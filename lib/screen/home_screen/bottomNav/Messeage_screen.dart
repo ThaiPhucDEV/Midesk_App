@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter/material.dart'; 
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:toggle_switch/toggle_switch.dart';
 
@@ -40,7 +39,7 @@ class _MessageScreenState extends State<MessageScreen> {
                       child: ToggleSwitch(
                         minHeight: 40.0,
                         minWidth: 55.0,
-                        cornerRadius: 20.0,
+                        cornerRadius: 15.0,
                         activeBgColors: [
                           [Colors.amber[800]!],
                           [Colors.green[800]!],
