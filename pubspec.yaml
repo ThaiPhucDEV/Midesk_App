@@ -37,6 +37,8 @@ dependencies:
   flutter_svg: ^1.0.3
   formz: ^0.3.2
   flutter_bloc: ^4.0.0
+  flutter_sticky_header: ^0.6.3
+  intl: ^0.17.0
   bloc: ^4.0.0
   rxdart: ^0.24.0
   introduction_screen: ^1.0.9

@@ -32,7 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
             // Navigator.pushAndRemoveUntil(
             //     context,
             //     MaterialPageRoute(builder: (context) => LoginForm()),
-            //     (route) => false);
+            //     (route) => false); 
             // SharedPreferences prefs = await SharedPreferences.getInstance();
             // prefs?.clear();
           },
