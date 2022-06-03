@@ -16,8 +16,9 @@ class _NotifiScreenState extends State<NotifiScreen> {
     size = MediaQuery.of(context).size;
     height = MediaQuery.of(context).size.height;
     width = MediaQuery.of(context).size.width;
-    return SafeArea(
-        child: Container(
+    return 
+    SafeArea(
+      child: Container(
       margin: EdgeInsets.only(top: 10.0),
       child: Stack(children: [
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -79,7 +80,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
             ],
           )
         ]),
-        Align(
+        const Align(
             alignment: Alignment.bottomLeft,
             child: Padding(
               padding: EdgeInsets.only(bottom: 15.0, left: 15.0),

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 
 class ItemTicket extends StatelessWidget {
   ItemTicket(
@@ -19,13 +20,14 @@ class ItemTicket extends StatelessWidget {
   final String description;
   final String sdt;
   final String status;
+
   @override
   Widget build(BuildContext context) {
-    Color colos = Color.fromARGB(255, 167, 167, 167);
-    // double c_width = MediaQuery.of(context).size.width * 0.5;
+    Color colors = const Color.fromARGB(255, 167, 167, 167);
+    SizeExtension().init(context);
 
     return Container(
-      padding: EdgeInsets.only(left: 10.0, right: 10.0),
+      padding: const EdgeInsets.only(left: 10.0, right: 10.0),
       child: Row(children: [
         const CircleAvatar(
           backgroundColor: Colors.blue,
@@ -41,7 +43,7 @@ class ItemTicket extends StatelessWidget {
                 Text(
                   '#$id-$sdt',
                   maxLines: 1,
-                  style: TextStyle(color: colos),
+                  style: TextStyle(color: colors),
                 ),
                 const SizedBox(
                   height: 6.0,
@@ -56,7 +58,7 @@ class ItemTicket extends StatelessWidget {
                 Container(
                   // width: c_width,
                   child: Text(description,
-                      maxLines: 1, style: TextStyle(color: colos)),
+                      maxLines: 1, style: TextStyle(color: colors)),
                 )
               ],
             ),
@@ -68,18 +70,20 @@ class ItemTicket extends StatelessWidget {
             children: [
               Text(
                 '${formatTime(DateTime.now())}',
-                style: TextStyle(color: colos),
+                style: TextStyle(color: colors),
               ),
-              Container(
-                height: 20.0,
-                width: 50.0,
-                color: Colors.red,
-                child: Center(
-                    child: Text(
-                  status,
-                  style: TextStyle(color: Colors.white),
-                )),
-              )
+              Padding(
+                  padding: const EdgeInsets.only(top: 5.0),
+                  child: Container(
+                    height: 20.0,
+                    width: SizeExtension.safeBlockVertical! * 8,
+                    color: Colors.red,
+                    child: Center(
+                        child: Text(
+                      status,
+                      style: const TextStyle(color: Colors.white),
+                    )),
+                  ))
             ],
           ),
         )

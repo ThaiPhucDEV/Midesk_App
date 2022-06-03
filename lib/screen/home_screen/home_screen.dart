@@ -2,12 +2,18 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/screen/chat/chats_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Messeage_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Nofiti_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Search_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Setting_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
+import 'package:midesk/screen/messages/components/body.dart';
+import 'package:midesk/screen/messages/message_screen.dart';
+import 'dart:io' show Platform;
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -26,28 +32,33 @@ class _HomeScreenState extends State<HomeScreen> {
   final Widget setting = SettingScreen();
   @override
   Widget build(BuildContext context) {
+    SizeExtension().init(context);
+    print(SizeExtension.safeBlockHorizontal! * 10);
+    print(SizeExtension.safeBlockHorizontal! * 10);
+    print(SizeExtension.safeBlockHorizontal! * 10);
+    print(SizeExtension.safeBlockHorizontal! * 10);
+    print(SizeExtension.safeBlockHorizontal! * 10);
     return Scaffold(
       bottomNavigationBar: SizedBox(
-        height: 70.0,
+        height: Platform.isIOS ? (SizeExtension.safeBlockVertical! * 14) : (SizeExtension.safeBlockVertical! * 10),
         child: BottomNavigationBar(
-            selectedFontSize: 14.0,
-            unselectedFontSize: 14.0,
-            selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold),
-            unselectedLabelStyle: TextStyle(fontWeight: FontWeight.bold),
+            selectedFontSize: Platform.isIOS ? (SizeExtension.safeBlockHorizontal! * 3) : (SizeExtension.safeBlockHorizontal! * 3),
+            unselectedFontSize: SizeExtension.safeBlockHorizontal! * 3,
+            selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
             unselectedItemColor: Colors.black,
             type: BottomNavigationBarType.fixed,
-            elevation: 10.0,
             selectedItemColor: Colors.blue,
             backgroundColor: Colors.white,
             items: <BottomNavigationBarItem>[
               BottomNavigationBarItem(
                 label: 'Ticket',
                 icon: Padding(
-                  padding: EdgeInsets.only(bottom: 10.0),
-                  child: SvgPicture.asset(
-                    'assets/icon/ticket-item.svg',
-                    width: 25.0,
-                    height: 25.0,
+                  padding: const EdgeInsets.only(bottom: 10.0),
+                  child: Image.asset(
+                    'assets/images/ticket.png',
+                    width: SizeExtension.safeBlockVertical! * 7,
+                    height: SizeExtension.safeBlockHorizontal! * 6.5,
                   ),
                 ),
               ),
@@ -55,30 +66,41 @@ class _HomeScreenState extends State<HomeScreen> {
                   label: 'Message',
                   icon: Padding(
                     padding: EdgeInsets.only(bottom: 10.0),
-
-                      child: SvgPicture.asset('assets/icon/chat.svg',
-                        width: 25.0, height: 25.0),
+                    child: Image.asset(
+                      'assets/images/chat.png',
+                      width: SizeExtension.safeBlockVertical! * 7,
+                      height: SizeExtension.safeBlockHorizontal! * 6,
+                    ),
                   )),
               BottomNavigationBarItem(
                   label: 'Customer',
                   icon: Padding(
                     padding: const EdgeInsets.only(bottom: 10.0),
-                    child: SvgPicture.asset('assets/icon/customer-item.svg',
-                        width: 25.0, height: 25.0),
+                    child: Image.asset(
+                      'assets/images/people.png',
+                      width: SizeExtension.safeBlockVertical! * 7,
+                      height: SizeExtension.safeBlockHorizontal! * 6.5,
+                    ),
                   )),
               BottomNavigationBarItem(
                   label: 'Notification',
                   icon: Padding(
                     padding: const EdgeInsets.only(bottom: 10.0),
-                    child: SvgPicture.asset('assets/icon/notification-item.svg',
-                        width: 25.0, height: 25.0),
+                    child: Image.asset(
+                      'assets/images/bell_ring.png',
+                      width: SizeExtension.safeBlockVertical! * 7,
+                      height: SizeExtension.safeBlockHorizontal! * 6,
+                    ),
                   )),
               BottomNavigationBarItem(
-                  label: 'Setting',
+                  label: 'Settings',
                   icon: Padding(
                     padding: const EdgeInsets.only(bottom: 10.0),
-                    child: SvgPicture.asset('assets/icon/setting-item.svg',
-                        width: 25.0, height: 25.0),
+                    child: Image.asset(
+                      'assets/images/settings.png',
+                      width: SizeExtension.safeBlockVertical! * 7,
+                      height: SizeExtension.safeBlockHorizontal! * 6,
+                    ),
                   )),
             ],
             currentIndex: bottomSelectedIndex,
@@ -101,10 +123,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   _buildBody() {
-    if (this.selectedIndex == 0) {
+    if (selectedIndex == 0) {
       return TicketScreen();
-    } else if (this.selectedIndex == 1) {
-      return MessageScreen();
+    } else if (selectedIndex == 1) {
+      return ChatsScreen();
     } else if (this.selectedIndex == 2) {
       return CustomerScreen();
     } else if (this.selectedIndex == 3) {

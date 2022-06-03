@@ -14,80 +14,82 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.only(top: 15.0),
-            child: Row(
-              children: [
-                BackButton(onPressed: () {
-                  Navigator.maybePop(context);
-                }),
-                const Text(
-                  'Phiếu mới',
-                  style: TextStyle(fontSize: 20.0),
-                ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.only(top: 15.0),
+              child: Row(
+                children: [
+                  BackButton(onPressed: () {
+                    Navigator.maybePop(context);
+                  }),
+                  const Text(
+                    'Phiếu mới',
+                    style: TextStyle(fontSize: 20.0),
+                  ),
+                  Expanded(
+                    child: IconButton(
+                        padding: const EdgeInsets.only(right: 15.0),
+                        alignment: Alignment.centerRight,
+                        onPressed: () {},
+                        icon: const Icon(
+                          Icons.send,
+                          color: Color(0xFF847E7E),
+                        )),
+                  )
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.only(left: 15.0, right: 15.0),
+              child: TextFormField(
+                controller: textPro,
+                decoration: InputDecoration(hintText: 'Tiêu đề'),
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.only(left: 15.0, top: 20.0),
+              child: Row(children: [
                 Expanded(
-                  child: IconButton(
-                      padding: const EdgeInsets.only(right: 15.0),
-                      alignment: Alignment.centerRight,
-                      onPressed: () {},
-                      icon: const Icon(
-                        Icons.send,
-                        color: Color(0xFF847E7E),
-                      )),
-                )
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.only(left: 15.0, right: 15.0),
-            child: TextFormField(
-              controller: textPro,
-              decoration: InputDecoration(hintText: 'Tiêu đề'),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.only(left: 15.0, top: 20.0),
-            child: Row(children: [
-              Expanded(
-                flex: 3,
-                child: InkWell(
-                  onTap: () {
-                    dialog(context);
-                  },
-                  child: Container(
-                    child: Row(children: const [
-                      Icon(
-                        Icons.add_circle,
-                        color: Colors.blue,
-                      ),
-                      SizedBox(
-                        width: 15.0,
-                      ),
-                      Text('Người yêu cầu')
-                    ]),
+                  flex: 3,
+                  child: InkWell(
+                    onTap: () {
+                      dialog(context);
+                    },
+                    child: Container(
+                      child: Row(children: const [
+                        Icon(
+                          Icons.add_circle,
+                          color: Colors.blue,
+                        ),
+                        SizedBox(
+                          width: 15.0,
+                        ),
+                        Text('Người yêu cầu')
+                      ]),
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                  flex: 2,
-                  child: ElevatedButton(
-                      onPressed: () {}, child: Text('CHỈ ĐỊNH'))),
-              SizedBox(
-                width: 15.0,
-              )
-            ]),
-          ),
-          const SizedBox(
-            height: 10.0,
-          ),
-          const Divider(
-            thickness: 1.0,
-          ),
-          buildPriority(context),
-          buildStatus(context)
-        ],
+                Expanded(
+                    flex: 2,
+                    child: ElevatedButton(
+                        onPressed: () {}, child: Text('CHỈ ĐỊNH'))),
+                SizedBox(
+                  width: 15.0,
+                )
+              ]),
+            ),
+            const SizedBox(
+              height: 10.0,
+            ),
+            const Divider(
+              thickness: 1.0,
+            ),
+            buildPriority(context),
+            buildStatus(context)
+          ],
+        ),
       ),
     );
   }

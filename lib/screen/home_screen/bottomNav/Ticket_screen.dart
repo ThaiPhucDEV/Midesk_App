@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
 import 'package:midesk/screen/home_screen/ticket/screen_newTicket.dart';
@@ -24,6 +25,18 @@ class TicketScreen extends StatefulWidget {
 
 class _TicketScreenState extends State<TicketScreen> {
   var api = ApiProvider();
+  var data = [{
+    "id": 1,
+    "title": "abc",
+    "id": 1,
+    "title": "abc",
+    "id": 1,
+    "title": "abc",
+    "id": 1,
+    "title": "abc",
+    "id": 1,
+    "title": "abc",
+  }];
 
   @override
   void initState() {
@@ -42,13 +55,14 @@ class _TicketScreenState extends State<TicketScreen> {
     width = MediaQuery.of(context).size.width;
     return Scaffold(
       floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.green,
         onPressed: () {
           Navigator.push(context,
-              MaterialPageRoute(builder: (context) => NewTicketScreen()));
+              MaterialPageRoute(builder: (context) => const NewTicketScreen()));
         },
-        child: Icon(
+        child: const Icon(
           Icons.add,
-          color: Colors.greenAccent,
+          color: Colors.white,
         ),
       ),
       body: SafeArea(child: _buildBody(context)),
@@ -57,9 +71,9 @@ class _TicketScreenState extends State<TicketScreen> {
 
   Widget builLoading() {
     return Container(
-      padding: EdgeInsets.only(left: 150.0),
+      padding: const EdgeInsets.only(left: 150.0),
       child: Row(children: [
-        Expanded(
+        const Expanded(
             flex: 2,
             child: Text(
               'Tất cả phiếu',
@@ -125,6 +139,7 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   Widget buildItem(BuildContext context, ListTicket tickets) {
+    SizeExtension().init(context);
     return Container(
       child: Column(
         children: [
@@ -149,7 +164,7 @@ class _TicketScreenState extends State<TicketScreen> {
               )
             ],
           ),
-          Divider(
+          const Divider(
             thickness: 1,
           ),
           Expanded(
@@ -157,7 +172,7 @@ class _TicketScreenState extends State<TicketScreen> {
             child: Row(
               children: const [
                 Padding(
-                  padding: EdgeInsets.all(10.0),
+                  padding: EdgeInsets.all(5.0),
                   child: Text(
                     'Nhân viên phụ trách: ',
                     style: TextStyle(fontWeight: FontWeight.bold),
@@ -168,9 +183,9 @@ class _TicketScreenState extends State<TicketScreen> {
             ),
           ),
           Expanded(
-            flex: 9,
+            flex: 12,
             child: ListView.separated(
-              separatorBuilder: (context, index) => Divider(
+              separatorBuilder: (context, index) => const Divider(
                 thickness: 1,
               ),
               shrinkWrap: true,

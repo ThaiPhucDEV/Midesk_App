@@ -8,7 +8,7 @@ class DioHttpProvider {
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
     print("dioGetRequest $urlPath");
     String token =
-        'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjUzOTkyODg4LCJleHAiOjE2NTQwMTA4ODgsIm5iZiI6MTY1Mzk5Mjg4OCwianRpIjoiTEVwc0lXNTNQRjB3a1UxSyIsInN1YiI6MTAzNCwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.ak5kCe-keeXnSlY_lwIlnQmPVLHmuTneqBErOP2uWrI';
+        'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjU0MjQxNzA5LCJleHAiOjE2NTQyNTk3MDksIm5iZiI6MTY1NDI0MTcwOSwianRpIjoib25yWGQ3NHdHOUt0Wm51biIsInN1YiI6MTMsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.AvLCR1us7pAUq34gIq7rWRzkcr9c-Pkem9xZZTDtZeI';
     var responseJson;
     Map<String, String> headers = {
       'Content-type': 'application/json',
