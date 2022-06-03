@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/screen/home_screen/ticket/screen_details_ticket.dart';
 
 class NewTicketScreen extends StatefulWidget {
   const NewTicketScreen({Key? key}) : super(key: key);
@@ -55,7 +57,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   flex: 3,
                   child: InkWell(
                     onTap: () {
-                      dialog(context);
+                      //dialog(context);
                     },
                     child: Container(
                       child: Row(children: const [
@@ -86,114 +88,68 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             const Divider(
               thickness: 1.0,
             ),
-            buildPriority(context),
-            buildStatus(context)
+            // buildPriority(context),
+            // buildStatus(context)
           ],
         ),
       ),
     );
   }
 
-  Widget buildStatus(BuildContext tc) {
-    return InkWell(
-      onTap: () {
-        dialogPriority(tc);
-      },
-      child: Container(
-        padding: const EdgeInsets.only(left: 15.0, right: 15.0),
-        child: Row(children: [
-          Expanded(flex: 14, child: Text('Status')),
+  Widget _buildBottom(BuildContext context) {
+    return Container(
+      height: 120.0,
+      width: MediaQuery.of(context).size.width,
+      child: Column(
+        children: [
+          Divider(
+            thickness: 1,
+          ),
           Expanded(
-              flex: 2,
-              child: Container(
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20.0),
-                    color: Colors.red),
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text('Mới'),
-                ),
-              )),
-        ]),
-      ),
-    );
-  }
-
-  Widget buildPriority(BuildContext tc) {
-    return InkWell(
-      onTap: () {
-        dialogPriority(tc);
-      },
-      child: Container(
-        padding: const EdgeInsets.only(left: 15.0, right: 15.0),
-        child: Row(children: [
-          Expanded(flex: 5, child: Text('Priority')),
+            flex: 1,
+            child: TextFormField(
+              maxLines: 100,
+              decoration: InputDecoration(
+                  hintText: 'Write the answer',
+                  border: InputBorder.none,
+                  suffixIcon: IconButton(
+                      onPressed: () {},
+                      icon: SvgPicture.asset(
+                        'assets/icon/thunder-icon.svg',
+                        width: 17.0,
+                        height: 17.0,
+                      ))),
+            ),
+          ),
           Expanded(
-              flex: 2,
-              child: TextField(
-                textAlign: TextAlign.right,
-                decoration: const InputDecoration(
-                    enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.white)),
-                    hintText: '-',
-                    focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: Colors.white))),
-                controller: textPro,
-                readOnly: true,
+              flex: 1,
+              child: Row(
+                children: [
+                  IconButton(
+                      onPressed: () {},
+                      icon: SvgPicture.asset(
+                        'assets/icon/image-icon.svg',
+                        width: 22.0,
+                        height: 22.0,
+                      )),
+                  IconButton(
+                      onPressed: () {},
+                      icon: SvgPicture.asset(
+                        'assets/icon/camera-icon.svg',
+                        width: 22.0,
+                        height: 22.0,
+                      )),
+                  IconButton(
+                      onPressed: () {},
+                      icon: SvgPicture.asset(
+                        'assets/icon/file-icon.svg',
+                        width: 22.0,
+                        height: 22.0,
+                      ))
+                ],
               ))
-        ]),
+        ],
       ),
     );
-  }
-
-  dialogPriority(BuildContext tc) {
-    return showDialog(
-        context: tc,
-        builder: (tc) {
-          return AlertDialog(
-            title: Text("Priority"),
-            content: _builAlert(tc),
-            actions: [
-              TextButton(
-                  onPressed: () {
-                    setState(() {
-                      textPro = TextEditingController(text: 'abs');
-                    });
-                    Navigator.pop(tc);
-                  },
-                  child: Text('HỦY BỎ'))
-            ],
-          );
-        });
-  }
-
-  _builAlert(BuildContext context) {
-    bool groupvalue = false;
-    final bool value;
-    return Flex(
-      direction: Axis.horizontal,
-      children: const [
-        Radio(value: null, groupValue: null, onChanged: null),
-        Radio(value: null, groupValue: null, onChanged: null),
-      ],
-    );
-  }
-
-  dialog(BuildContext tc) {
-    return showDialog(
-        context: tc,
-        builder: (tc) {
-          return AlertDialog(
-            title: Text("My title"),
-            content: Text("This is my message."),
-            actions: [
-              TextButton(
-                  onPressed: () {
-                    Navigator.pop(tc);
-                  },
-                  child: Text('Ok'))
-            ],
-          );
-        });
   }
 }
