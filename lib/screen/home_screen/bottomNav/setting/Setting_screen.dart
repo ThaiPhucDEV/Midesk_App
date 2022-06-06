@@ -12,17 +12,23 @@ class _SettingScreenState extends State<SettingScreen> {
   @override
   Widget build(BuildContext context) {
     return SafeArea(
-      child: Container(
-        margin: EdgeInsets.only(top: 10.0),
-        child: _buildBody(),
+      child: Scaffold(
+        body: Container(
+          margin: EdgeInsets.only(top: 10.0),
+          child: _buildBody(context),
+        ),
       ),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Padding(
-          padding: EdgeInsets.only(left: 10.0, bottom: 10.0),
+      Container(
+          height: MediaQuery.of(context).size.height * 0.06,
+          padding: EdgeInsets.only(
+            left: 10.0,
+            top: 10.0,
+          ),
           child: Text(
             'Settings',
             style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
@@ -229,7 +235,7 @@ class _SettingScreenState extends State<SettingScreen> {
               ),
             ),
             Expanded(
-              child: Container(
+              child: Align(
                 alignment: Alignment.bottomLeft,
                 child: TextButton(
                   onPressed: () {},

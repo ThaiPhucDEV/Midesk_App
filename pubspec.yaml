@@ -52,6 +52,8 @@ dependencies:
   flutter_svg: ^1.0.3
   toggle_switch: ^2.0.1
   font_awesome_flutter: ^10.1.0
+  chat_bubbles: ^1.2.0
+  audioplayers: ^0.20.1
 
 dev_dependencies:
   flutter_test:

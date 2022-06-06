@@ -19,7 +19,9 @@ class DetailTicketScreen extends StatelessWidget {
             Expanded(
               flex: 1,
               child: IconButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
                   icon: Icon(Icons.keyboard_backspace_rounded)),
             ),
             Expanded(
@@ -243,17 +245,20 @@ class DetailTicketScreen extends StatelessWidget {
           thickness: 1,
         ),
         Container(
-          child: TextField(
-            decoration: InputDecoration(
-              hintText: 'Write the answer',
-              border: InputBorder.none,
-              suffixIcon: IconButton(
-                  onPressed: () {},
-                  icon: SvgPicture.asset(
-                    'assets/icon/thunder-icon.svg',
-                    width: 17.0,
-                    height: 17.0,
-                  )),
+          child: Padding(
+            padding: const EdgeInsets.only(left: 5.0),
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: 'Write the answer',
+                border: InputBorder.none,
+                suffixIcon: IconButton(
+                    onPressed: () {},
+                    icon: SvgPicture.asset(
+                      'assets/icon/thunder-icon.svg',
+                      width: 17.0,
+                      height: 17.0,
+                    )),
+              ),
             ),
           ),
         ),
