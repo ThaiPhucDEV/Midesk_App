@@ -20,7 +20,7 @@ class TicketLoaded extends TicketState {
   List<Object> get props => [];
 }
 
-class TicketLoaderror extends TicketState {
+class TicketLoadError extends TicketState {
   @override
   List<Object> get props => [];
 }

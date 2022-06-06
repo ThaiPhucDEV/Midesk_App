@@ -30,9 +30,7 @@ class _SettingScreenState extends State<SettingScreen> {
           padding: EdgeInsets.only(left: 10.0, bottom: 10.0),
           child: Text(
             'Settings',
-            style: TextStyle(
-                fontSize: 30.0,
-                fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 30.0, fontWeight: FontWeight.bold),
           )),
       const Divider(
         thickness: 1,
@@ -69,15 +67,19 @@ class _SettingScreenState extends State<SettingScreen> {
                               ),
                             ),
                             Positioned(
-                              top: 64.0,
-                              left: 67.0,
+                              right: 25.0,
+                              bottom: 0,
                               child: Container(
-                                width: 16.0,
-                                height: 16.0,
-                                decoration: const BoxDecoration(
-                                    color: Colors.green,
-                                    borderRadius: BorderRadius.all(
-                                        Radius.circular(30.0))),
+                                width: 18.0,
+                                height: 18.0,
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                      color: Theme.of(context)
+                                          .scaffoldBackgroundColor,
+                                      width: 3),
+                                ),
                               ),
                             )
                           ],
@@ -230,12 +232,15 @@ class _SettingScreenState extends State<SettingScreen> {
                 alignment: Alignment.bottomLeft,
                 child: TextButton(
                   onPressed: () {
-                    BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
+                    BlocProvider.of<AuthenticationBloc>(context)
+                        .add(LoggedOut());
                   },
                   child: const Text(
                     'Log Out',
                     style: TextStyle(
-                        color: Colors.red, fontWeight: FontWeight.bold, fontSize: 18.0),
+                        color: Colors.red,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18.0),
                   ),
                 ),
               ),
@@ -286,7 +291,10 @@ class _SettingScreenState extends State<SettingScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.all(5.0),
-          child: Text('$char : $value', style: const TextStyle(fontSize: 16.0),),
+          child: Text(
+            '$char : $value',
+            style: const TextStyle(fontSize: 16.0),
+          ),
         ),
       ],
     );

@@ -20,7 +20,8 @@ class ChatCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
             horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
-        child: Row(
+        child: 
+        Row(
           children: [
             Stack(
               children: [
