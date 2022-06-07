@@ -16,14 +16,11 @@ class TicketLoaded extends TicketState {
   // Future<ListTicket> tickets;
   // TicketLoaded({ required  this.tickets,
   // });
-  // @override
-  // List<Object> get props => [];
-
   @override
   List<Object> get props => [];
 }
 
-class TicketLoaderror extends TicketState {
+class TicketLoadError extends TicketState {
   @override
   List<Object> get props => [];
 }

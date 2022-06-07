@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
+import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 
 class SettingScreen extends StatefulWidget {
-  SettingScreen({Key? key}) : super(key: key);
+  const SettingScreen({Key? key}) : super(key: key);
 
   @override
   State<SettingScreen> createState() => _SettingScreenState();
@@ -11,14 +15,13 @@ class SettingScreen extends StatefulWidget {
 class _SettingScreenState extends State<SettingScreen> {
   @override
   Widget build(BuildContext context) {
+    SizeExtension().init(context);
     return SafeArea(
-      child: Scaffold(
-        body: Container(
-          margin: EdgeInsets.only(top: 10.0),
-          child: _buildBody(context),
-        ),
-      ),
-    );
+        child: Scaffold(
+            body: Container(
+      margin: EdgeInsets.only(top: 10.0),
+      child: _buildBody(context),
+    )));
   }
 
   Widget _buildBody(BuildContext context) {
@@ -31,7 +34,7 @@ class _SettingScreenState extends State<SettingScreen> {
           ),
           child: Text(
             'Settings',
-            style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 28.0, fontWeight: FontWeight.bold),
           )),
       const Divider(
         thickness: 1,
@@ -53,38 +56,34 @@ class _SettingScreenState extends State<SettingScreen> {
                           child: Text(
                             'Profile',
                             style: TextStyle(
-                                fontSize: 16.0, fontWeight: FontWeight.bold),
+                                fontSize: 18.0, fontWeight: FontWeight.bold),
                           ),
                         ),
-                        const SizedBox(
-                          height: 20.0,
-                        ),
+                        // const SizedBox(
+                        //   height: 20.0,
+                        // ),
                         Stack(
                           children: [
                             Positioned(
                               child: CircleAvatar(
-                                minRadius: 30.0,
+                                minRadius: 40.0,
                                 backgroundColor: Colors.red[500],
                               ),
                             ),
                             Positioned(
-                                top: 18.0,
-                                left: 45.0,
-                                child: SvgPicture.asset(
-                                  'assets/icon/customer-item.svg',
-                                  height: 22.0,
-                                  width: 22.0,
-                                )),
-                            Positioned(
-                              top: 45.0,
-                              left: 65.0,
+                              right: 25.0,
+                              bottom: 0,
                               child: Container(
-                                width: 14.0,
-                                height: 14.0,
-                                decoration: const BoxDecoration(
-                                    color: Colors.green,
-                                    borderRadius: BorderRadius.all(
-                                        Radius.circular(20.0))),
+                                width: 18.0,
+                                height: 18.0,
+                                decoration: BoxDecoration(
+                                  color: Colors.green,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                      color: Theme.of(context)
+                                          .scaffoldBackgroundColor,
+                                      width: 3),
+                                ),
                               ),
                             )
                           ],
@@ -112,21 +111,19 @@ class _SettingScreenState extends State<SettingScreen> {
               flex: 1,
               child: Align(
                 alignment: Alignment.centerRight,
-                child: Container(
-                  child: TextButton.icon(
-                      onPressed: () {},
-                      icon: const Text(
-                        'Edit',
-                        style: TextStyle(color: Colors.blue),
-                      ),
-                      label: const Icon(
-                        Icons.arrow_right_alt,
-                        color: Colors.blue,
-                      )),
-                ),
+                child: TextButton.icon(
+                    onPressed: () {},
+                    icon: const Text(
+                      'Edit',
+                      style: TextStyle(color: Colors.blue),
+                    ),
+                    label: const Icon(
+                      Icons.arrow_right_alt,
+                      color: Colors.blue,
+                    )),
               ),
             ),
-            Divider(
+            const Divider(
               thickness: 1,
             ),
             Expanded(
@@ -140,7 +137,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           showDialog(
                               context: context,
                               builder: (context) {
-                                return AlertDialog(
+                                return const AlertDialog(
                                   content: Text('a'),
                                 );
                               });
@@ -151,7 +148,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           showDialog(
                               context: context,
                               builder: (context) {
-                                return AlertDialog(
+                                return const AlertDialog(
                                   content: Text('a'),
                                 );
                               });
@@ -162,7 +159,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           showDialog(
                               context: context,
                               builder: (context) {
-                                return AlertDialog(
+                                return const AlertDialog(
                                   content: Text('a'),
                                 );
                               });
@@ -195,7 +192,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           showDialog(
                               context: context,
                               builder: (context) {
-                                return AlertDialog(
+                                return const AlertDialog(
                                   content: Text('a'),
                                 );
                               });
@@ -206,7 +203,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           showDialog(
                               context: context,
                               builder: (context) {
-                                return AlertDialog(
+                                return const AlertDialog(
                                   content: Text('a'),
                                 );
                               });
@@ -217,13 +214,13 @@ class _SettingScreenState extends State<SettingScreen> {
                           showDialog(
                               context: context,
                               builder: (context) {
-                                return AlertDialog(
+                                return const AlertDialog(
                                   content: Text('a'),
                                 );
                               });
                         },
                         title: 'Midesk Support'),
-                    Align(
+                    const Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
                         'Versions ios 1.1.0',
@@ -238,11 +235,16 @@ class _SettingScreenState extends State<SettingScreen> {
               child: Align(
                 alignment: Alignment.bottomLeft,
                 child: TextButton(
-                  onPressed: () {},
-                  child: Text(
+                  onPressed: () {
+                    BlocProvider.of<AuthenticationBloc>(context)
+                        .add(LoggedOut());
+                  },
+                  child: const Text(
                     'Log Out',
                     style: TextStyle(
-                        color: Colors.red, fontWeight: FontWeight.bold),
+                        color: Colors.red,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18.0),
                   ),
                 ),
               ),
@@ -293,7 +295,10 @@ class _SettingScreenState extends State<SettingScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.all(5.0),
-          child: Text('$char : $value'),
+          child: Text(
+            '$char : $value',
+            style: const TextStyle(fontSize: 16.0),
+          ),
         ),
       ],
     );

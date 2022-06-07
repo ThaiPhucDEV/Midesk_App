@@ -6,6 +6,8 @@ import 'package:midesk/network/api_provider/api_provider.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart';
 
+import 'package:midesk/accessories/size/scale_size.dart';
+
 import '../../../../model/home/ticket/ticket.dart';
 import 'item_ticket/item_ticket.dart';
 
@@ -40,13 +42,14 @@ class _TicketScreenState extends State<TicketScreen> {
     width = MediaQuery.of(context).size.width;
     return Scaffold(
       floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.green,
         onPressed: () {
           Navigator.push(context,
-              MaterialPageRoute(builder: (context) => NewTicketScreen()));
+              MaterialPageRoute(builder: (context) => const NewTicketScreen()));
         },
-        child: Icon(
+        child: const Icon(
           Icons.add,
-          color: Colors.greenAccent,
+          color: Colors.white,
         ),
       ),
       body: SafeArea(child: _buildBody(context)),
@@ -55,9 +58,9 @@ class _TicketScreenState extends State<TicketScreen> {
 
   Widget builLoading() {
     return Container(
-      padding: EdgeInsets.only(left: 150.0),
+      padding: const EdgeInsets.only(left: 150.0),
       child: Row(children: [
-        Expanded(
+        const Expanded(
             flex: 2,
             child: Text(
               'Tất cả phiếu',
@@ -77,60 +80,23 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  Widget _buildBody(BuildContext ctt) {
+  _buildBody(BuildContext ctt) {
     return BlocBuilder<TicketBloc, TicketState>(
       builder: (ctt, state) {
         if (state is TicketInitial) {
-          return const CircularProgressIndicator();
-        } else if (state is TicketLoaded) {
-          return buildItem(
-            ctt,
-          );
-          // return FutureBuilder<ListTicket>(
-          //     future: api.getAllTicket(),
-          //     builder: (ctx, snapshot) {
-          //       if (!snapshot.hasData) {
-          //         return Stack(
-          //           children: [
-          //             builLoading(),
-          //             Center(
-          //               child: CircularProgressIndicator(
-          //                 color: Colors.red,
-          //               ),
-          //             ),
-          //           ],
-          //         );
-          //         // return (Column(
-          //         //   mainAxisAlignment: MainAxisAlignment.center,
-          //         //   children: const [
-          //         //     Center(
-          //         //       child: CircularProgressIndicator(
-          //         //         color: Colors.red,
-          //         //       ),
-          //         //     ),
-          //         //     Text('Loadingg...')
-          //         //   ],
-          //         // ));
-          //       } else {
-          //         final ListTicket? tickets = snapshot.data;
-          //         return SafeArea(
-          //           child: buildItem(ctx, tickets!),
-          //         );
-          //       }
-          //     });
+          return Center(child: CircularProgressIndicator());
+        }
+        if (state is TicketLoaded) {
+          return buildItem(ctt);
         } else {
-          return Text('data ticket error');
+          return Text('data error');
         }
       },
     );
   }
 
   Widget buildItem(BuildContext context) {
-    //,(BuildContext context,ListTicket tickets)
-    // var data = [
-    //   {"id": 1, "title": "abc"},
-    //   {"id": 2, "title": "abcd"}
-    // ];
+    SizeExtension().init(context);
     return Container(
       child: Column(
         children: [
@@ -154,7 +120,7 @@ class _TicketScreenState extends State<TicketScreen> {
               )
             ],
           ),
-          Divider(
+          const Divider(
             thickness: 1,
           ),
           Expanded(
@@ -162,7 +128,7 @@ class _TicketScreenState extends State<TicketScreen> {
             child: Row(
               children: const [
                 Padding(
-                  padding: EdgeInsets.all(10.0),
+                  padding: EdgeInsets.all(5.0),
                   child: Text(
                     'Nhân viên phụ trách: ',
                     style: TextStyle(fontWeight: FontWeight.bold),
@@ -173,7 +139,7 @@ class _TicketScreenState extends State<TicketScreen> {
             ),
           ),
           Expanded(
-            flex: 9,
+            flex: 12,
             child: ListView.separated(
               separatorBuilder: (context, index) => const Divider(
                 thickness: 1,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 
 class NewTicketScreen extends StatefulWidget {
   const NewTicketScreen({Key? key}) : super(key: key);
@@ -14,17 +15,26 @@ SingingCharacter? _character = SingingCharacter.moi;
 class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController textPro = TextEditingController();
 
-  Object? selectedRadioTitle;
+  Object? selectedRadioStatus;
+  Object? selectedRadioPriority;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    selectedRadioTitle = 0;
+    selectedRadioStatus = 0;
+    selectedRadioPriority = 0;
   }
 
   setSelectedRadioTitle(Object val) {
     setState(() {
-      selectedRadioTitle = val;
+      selectedRadioStatus = val;
+      Navigator.pop(context);
+    });
+  }
+
+  setSelectedRadioPriority(Object val) {
+    setState(() {
+      selectedRadioPriority = val;
       Navigator.pop(context);
     });
   }
@@ -83,115 +93,123 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             ),
             Expanded(
               flex: 5,
-              child: Column(
-                children: [
-                  Row(
-                    children: const [
-                      Padding(
-                        padding: EdgeInsets.all(15.0),
-                        child: Text(
-                          'Title',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      )
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(15.0),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: Colors.amber,
-                        ),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                child: Column(
+                  children: [
+                    Row(
+                      children: const [
                         Padding(
-                          padding: const EdgeInsets.only(left: 8.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text(
-                                'Customer',
-                                style: TextStyle(fontSize: 15.0),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2.0),
-                                child: Text(
-                                  'create date',
-                                  style: TextStyle(fontSize: 13.0),
-                                ),
-                              )
-                            ],
+                          padding: EdgeInsets.all(5.0),
+                          child: Text(
+                            'Title',
+                            style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                         )
                       ],
                     ),
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.all(15.0),
-                        child: Text('Propertices',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
-                      ),
-                      TextButton(
-                        child: Text(
-                          'See more',
-                          style: TextStyle(color: Colors.blue, fontSize: 13),
-                        ),
-                        onPressed: () {},
-                      )
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          showDialog(
-                              context: context, builder: _alertDialogStatus);
-                        },
-                        child: Padding(
-                          padding: EdgeInsets.all(15.0),
-                          child: Column(
-                            children: [
-                              Text('Status'),
-                              Container(
-                                child: const Padding(
-                                  padding:
-                                      EdgeInsets.only(left: 5.0, right: 5.0),
-                                  child: Text('open'),
-                                ),
-                                color: Colors.red,
-                              )
-                            ],
+                    Padding(
+                      padding: const EdgeInsets.all(5.0),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: Colors.amber,
                           ),
-                        ),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: const [
+                                Text(
+                                  'Customer',
+                                  style: TextStyle(fontSize: 15.0),
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2.0),
+                                  child: Text(
+                                    'create date',
+                                    style: TextStyle(fontSize: 13.0),
+                                  ),
+                                )
+                              ],
+                            ),
+                          )
+                        ],
                       ),
-                    ],
-                  ),
-                  Row(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(15.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [Text('Assignee'), Text('Name')],
-                        ),
-                      )
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 15.0, right: 15.0),
-                    child: Row(
+                    ),
+                    Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Priority'),
-                        Container(
-                          child: Text('Thấp'),
+                        const Padding(
+                          padding: EdgeInsets.all(5.0),
+                          child: Text('Propertices',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                        TextButton(
+                          child: const Text(
+                            'See more',
+                            style: TextStyle(color: Colors.blue, fontSize: 13),
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const SeemoreScreen(),
+                                ));
+                          },
                         )
                       ],
                     ),
-                  )
-                ],
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: _showBottomSheetStatus,
+                          child: Padding(
+                            padding: const EdgeInsets.all(5.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('Status'),
+                                _itemStatus(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              GestureDetector(
+                                  onTap: _showBottomSheetAssignee,
+                                  child: Text('Assignee')),
+                              Text('Name')
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: GestureDetector(
+                            onTap: _showBottomSheetPriority,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [Text('Priority'), _itemPriority()],
+                            ),
+                          ),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
               ),
             ),
             Expanded(
@@ -207,53 +225,168 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     ));
   }
 
-  Widget _alertDialogStatus(BuildContext context) {
-    return AlertDialog(
-      actions: [
-        TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            child: Text('Hủy Bỏ'))
-      ],
-      title: Text('Status'),
-      content: Column(
-        children: [
-          RadioListTile(
-            value: 1,
-            groupValue: selectedRadioTitle,
-            title: Text('Mới'),
-            onChanged: (vall) {
-              setSelectedRadioTitle(vall!);
-            },
+  Widget _itemStatus() {
+    return Column(children: [
+      if (selectedRadioStatus == 0) ...[
+        Container(
+          padding: const EdgeInsets.all(3.0),
+          child: Text('Mới'),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.cyan,
           ),
-          RadioListTile(
-            value: 2,
-            groupValue: selectedRadioTitle,
-            title: Text('Mở'),
-            onChanged: (vall) {
-              setSelectedRadioTitle(vall!);
-            },
+        )
+      ] else if (selectedRadioStatus == 1) ...[
+        Container(
+          child: Text('Mới'),
+          padding: const EdgeInsets.all(3.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.cyan,
           ),
-          RadioListTile(
-            value: 3,
-            groupValue: selectedRadioTitle,
-            title: Text('Chờ'),
-            onChanged: (vall) {
-              setSelectedRadioTitle(vall!);
-            },
+        )
+      ] else if (selectedRadioStatus == 2) ...[
+        Container(
+          child: Text('Mở'),
+          padding: const EdgeInsets.all(3.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.greenAccent,
           ),
-          RadioListTile(
-            value: 4,
-            groupValue: selectedRadioTitle,
-            title: Text('Xong'),
-            onChanged: (vall) {
-              setSelectedRadioTitle(vall!);
-            },
+        )
+      ] else if (selectedRadioStatus == 3) ...[
+        Container(
+          child: Text('Chờ'),
+          padding: const EdgeInsets.all(3.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.blueAccent,
           ),
-        ],
-      ),
-    );
+        )
+      ] else if (selectedRadioStatus == 4) ...[
+        Container(
+          child: Text('Xong'),
+          padding: const EdgeInsets.all(3.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.pinkAccent,
+          ),
+        )
+      ]
+    ]);
+  }
+
+  Widget _itemPriority() {
+    return Column(children: [
+      if (selectedRadioPriority == 0) ...[
+        Container(
+          padding: const EdgeInsets.all(3.0),
+          child: Text('Low'),
+        )
+      ] else if (selectedRadioPriority == 1) ...[
+        Text('Low')
+      ] else if (selectedRadioPriority == 2) ...[
+        Text('Normal')
+      ] else if (selectedRadioPriority == 3) ...[
+        Text('Hight')
+      ] else if (selectedRadioPriority == 4) ...[
+        Text('Urgent')
+      ]
+    ]);
+  }
+
+  _showBottomSheetStatus() {
+    return showModalBottomSheet(
+        context: context,
+        builder: (BuildContext context) {
+          return SizedBox(
+            height: 250.0,
+            child: Column(
+              children: [
+                Text('Status'),
+                RadioListTile(
+                  value: 1,
+                  groupValue: selectedRadioStatus,
+                  title: Text('Mới'),
+                  onChanged: (vall) {
+                    setSelectedRadioTitle(vall!);
+                  },
+                ),
+                RadioListTile(
+                  value: 2,
+                  groupValue: selectedRadioStatus,
+                  title: Text('Mở'),
+                  onChanged: (vall) {
+                    setSelectedRadioTitle(vall!);
+                  },
+                ),
+                RadioListTile(
+                  value: 3,
+                  groupValue: selectedRadioStatus,
+                  title: Text('Chờ'),
+                  onChanged: (vall) {
+                    setSelectedRadioTitle(vall!);
+                  },
+                ),
+                RadioListTile(
+                  value: 4,
+                  groupValue: selectedRadioStatus,
+                  title: Text('Xong'),
+                  onChanged: (vall) {
+                    setSelectedRadioTitle(vall!);
+                  },
+                ),
+              ],
+            ),
+          );
+        });
+  }
+
+  _showBottomSheetPriority() {
+    return showModalBottomSheet(
+        context: context,
+        builder: (BuildContext context) {
+          return SizedBox(
+            height: 250.0,
+            child: Column(
+              children: [
+                Text('Priority'),
+                RadioListTile(
+                  value: 1,
+                  groupValue: selectedRadioPriority,
+                  title: Text('Low'),
+                  onChanged: (vall) {
+                    setSelectedRadioPriority(vall!);
+                  },
+                ),
+                RadioListTile(
+                  value: 2,
+                  groupValue: selectedRadioPriority,
+                  title: Text('Normal'),
+                  onChanged: (vall) {
+                    setSelectedRadioPriority(vall!);
+                  },
+                ),
+                RadioListTile(
+                  value: 3,
+                  groupValue: selectedRadioPriority,
+                  title: Text('Hight'),
+                  onChanged: (vall) {
+                    setSelectedRadioPriority(vall!);
+                  },
+                ),
+                RadioListTile(
+                  value: 4,
+                  groupValue: selectedRadioPriority,
+                  title: Text('Urgent'),
+                  onChanged: (vall) {
+                    setSelectedRadioPriority(vall!);
+                  },
+                ),
+              ],
+            ),
+          );
+        });
   }
 
   Widget _buildBottom(BuildContext context) {
@@ -310,5 +443,61 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ],
     );
+  }
+
+  _showBottomSheetAssignee() {
+    return showModalBottomSheet(
+        backgroundColor: Colors.grey[300],
+        context: context,
+        builder: (BuildContext context) {
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width - 80.0,
+                    child: TextFormField(
+                      decoration: InputDecoration(
+                          hintText: 'Search by the employee in charge',
+                          suffixIcon: const Icon(Icons.search),
+                          border: InputBorder.none,
+                          focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0)),
+                          enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0))),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 5,
+                  child: ListView.builder(
+                      itemCount: 14,
+                      shrinkWrap: true,
+                      itemBuilder: (context, index) => Card(
+                            child: ListTile(
+                                title: Text('ABC'),
+                                subtitle: Text('DEF'),
+                                leading: Icon(Icons.heart_broken)),
+                          )),
+                ),
+                Expanded(
+                    flex: 1,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: Text('Hủy Bỏ'))
+                      ],
+                    ))
+              ],
+            ),
+          );
+        });
   }
 }

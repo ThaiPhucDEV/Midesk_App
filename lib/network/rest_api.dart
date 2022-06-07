@@ -8,7 +8,7 @@ class DioHttpProvider {
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
     print("dioGetRequest $urlPath");
     String token =
-        'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjUzOTkyODg4LCJleHAiOjE2NTQwMTA4ODgsIm5iZiI6MTY1Mzk5Mjg4OCwianRpIjoiTEVwc0lXNTNQRjB3a1UxSyIsInN1YiI6MTAzNCwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.ak5kCe-keeXnSlY_lwIlnQmPVLHmuTneqBErOP2uWrI';
+        'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjU0NDg3MzIxLCJleHAiOjE2NTQ1MDUzMjEsIm5iZiI6MTY1NDQ4NzMyMSwianRpIjoiRDRPNmdsdlhUcmdOdjRGYiIsInN1YiI6MTMsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.fimAp2eT62HJKaU6fwqb4gu3oCn9Zry6gAJmUcRHo58';
     var responseJson;
     Map<String, String> headers = {
       'Content-type': 'application/json',
@@ -35,6 +35,7 @@ class DioHttpProvider {
   Future<dynamic> dioPutRequest(String urlPath,
       {body, Map<String, dynamic>? params}) async {
     print("dioPutRequest $urlPath $body");
+    // ignore: prefer_typing_uninitialized_variables
     var responseJson;
 
     Map<String, String> headers = {
