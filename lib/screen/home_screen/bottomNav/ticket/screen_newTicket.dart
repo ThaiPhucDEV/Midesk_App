@@ -9,9 +9,6 @@ class NewTicketScreen extends StatefulWidget {
   State<NewTicketScreen> createState() => _NewTicketScreenState();
 }
 
-enum SingingCharacter { moi, mo, cho, xong }
-SingingCharacter? _character = SingingCharacter.moi;
-
 class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController textPro = TextEditingController();
 
@@ -300,10 +297,16 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         context: context,
         builder: (BuildContext context) {
           return SizedBox(
-            height: 250.0,
+            height: MediaQuery.of(context).size.height * 0.35,
             child: Column(
               children: [
-                Text('Status'),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(
+                    'Status',
+                    style: TextStyle(fontSize: 22.0),
+                  ),
+                ),
                 RadioListTile(
                   value: 1,
                   groupValue: selectedRadioStatus,
@@ -347,41 +350,48 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         context: context,
         builder: (BuildContext context) {
           return SizedBox(
-            height: 250.0,
+            height: MediaQuery.of(context).size.height * 0.4,
             child: Column(
               children: [
-                Text('Priority'),
-                RadioListTile(
-                  value: 1,
-                  groupValue: selectedRadioPriority,
-                  title: Text('Low'),
-                  onChanged: (vall) {
-                    setSelectedRadioPriority(vall!);
-                  },
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text('Priority', style: TextStyle(fontSize: 22.0)),
                 ),
-                RadioListTile(
-                  value: 2,
-                  groupValue: selectedRadioPriority,
-                  title: Text('Normal'),
-                  onChanged: (vall) {
-                    setSelectedRadioPriority(vall!);
-                  },
-                ),
-                RadioListTile(
-                  value: 3,
-                  groupValue: selectedRadioPriority,
-                  title: Text('Hight'),
-                  onChanged: (vall) {
-                    setSelectedRadioPriority(vall!);
-                  },
-                ),
-                RadioListTile(
-                  value: 4,
-                  groupValue: selectedRadioPriority,
-                  title: Text('Urgent'),
-                  onChanged: (vall) {
-                    setSelectedRadioPriority(vall!);
-                  },
+                Column(
+                  children: [
+                    RadioListTile(
+                      value: 1,
+                      groupValue: selectedRadioPriority,
+                      title: Text('Low'),
+                      onChanged: (vall) {
+                        setSelectedRadioPriority(vall!);
+                      },
+                    ),
+                    RadioListTile(
+                      value: 2,
+                      groupValue: selectedRadioPriority,
+                      title: Text('Normal'),
+                      onChanged: (vall) {
+                        setSelectedRadioPriority(vall!);
+                      },
+                    ),
+                    RadioListTile(
+                      value: 3,
+                      groupValue: selectedRadioPriority,
+                      title: Text('High'),
+                      onChanged: (vall) {
+                        setSelectedRadioPriority(vall!);
+                      },
+                    ),
+                    RadioListTile(
+                      value: 4,
+                      groupValue: selectedRadioPriority,
+                      title: Text('Urgent'),
+                      onChanged: (vall) {
+                        setSelectedRadioPriority(vall!);
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
