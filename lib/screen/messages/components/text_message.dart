@@ -25,7 +25,7 @@ class TextMessage extends StatelessWidget {
         message!.text,
         style: TextStyle(
           color: message!.isSender
-              ? Colors.red
+              ? Colors.white
               : Theme.of(context).textTheme.bodyText1!.color,
         ),
       ),

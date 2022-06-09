@@ -64,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               BottomNavigationBarItem(
-                  label: 'Messenger',
+                  label: 'Message',
                   icon: Padding(
                     padding: EdgeInsets.only(bottom: 10.0),
                     child: Image.asset(

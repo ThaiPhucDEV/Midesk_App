@@ -6,7 +6,7 @@ class VideoMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: MediaQuery.of(context).size.width * 0.60, // 45% of total width
+      width: MediaQuery.of(context).size.width * 0.45, // 45% of total width
       child: AspectRatio(
         aspectRatio: 1.6,
         child: Stack(
@@ -14,16 +14,16 @@ class VideoMessage extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.asset("assets/images/video_place_here.png"),
+              child: Image.asset("assets/images/Video Place Here.png"),
             ),
             Container(
               height: 25,
               width: 25,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: kPrimaryColor,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.play_arrow,
                 size: 16,
                 color: Colors.white,

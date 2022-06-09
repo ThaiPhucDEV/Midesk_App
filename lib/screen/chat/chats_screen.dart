@@ -2,9 +2,7 @@
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:midesk/accessories/size/scale_size.dart'; 
 import 'package:flutter/material.dart';
-import 'package:midesk/screen/chat/components/chat_card.dart';
-import 'package:midesk/screen/home_screen/bottomNav/messager/Messeage_screen.dart';
-import 'package:midesk/screen/messages/message_screen.dart';  
+import 'package:midesk/screen/chat/components/chat_card.dart';  
 import '../../model/chat/Chat.dart';  
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({Key? key}) : super(key: key);
@@ -30,7 +28,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
             const Padding(
                 padding: EdgeInsets.only(left: 10.0, bottom: 10.0),
                 child: Text(
-                  'Messenger',
+                  'Messengers',
                   style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
                 )),
             Container(
@@ -74,12 +72,12 @@ class _ChatsScreenState extends State<ChatsScreen> {
                 itemCount: chatsData.length,
                 itemBuilder: (context, index) => ChatCard(
                   chat: chatsData[index],
-                  press: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MessagesScreen(),
-                    ),
-                  ),
+                  // press: () => Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(
+                  //     builder: (context) => MessagesScreen(),
+                  //   ),
+                  // ),
                 ),
               ),
             ),

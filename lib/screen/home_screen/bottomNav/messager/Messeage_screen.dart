@@ -20,10 +20,10 @@ class _MessageScreenState extends State<MessageScreen> {
           children: [
             Container(
               height: MediaQuery.of(context).size.height * 0.07,
-              padding: const EdgeInsets.only(
+              padding: EdgeInsets.only(
                   left: 10.0, bottom: 10.0, top: 10.0, right: 15.0),
               child: Row(children: [
-                const Expanded(
+                Expanded(
                   flex: 1,
                   child: Text(
                     'Messenger',

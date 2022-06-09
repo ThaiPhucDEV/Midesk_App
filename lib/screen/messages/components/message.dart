@@ -25,7 +25,7 @@ class Message extends StatelessWidget {
         case ChatMessageType.video:
           return VideoMessage();
         default:
-          return const SizedBox();
+          return SizedBox();
       }
     }
 
@@ -37,10 +37,10 @@ class Message extends StatelessWidget {
         children: [
           if (!message.isSender) ...[
             const CircleAvatar(
-              radius: 20,
+              radius: 12,
               backgroundImage: AssetImage("assets/images/user_2.png"),
             ),
-            const SizedBox(width: kDefaultPadding / 2),
+            SizedBox(width: kDefaultPadding / 2),
           ],
           messageContaint(message),
           if (message.isSender) MessageStatusDot(status: message.messageStatus)
@@ -70,16 +70,16 @@ class MessageStatusDot extends StatelessWidget {
     }
 
     return Container(
-      margin: const EdgeInsets.only(left: kDefaultPadding / 2),
-      height: 15,
-      width: 15,
+      margin: EdgeInsets.only(left: kDefaultPadding / 2),
+      height: 12,
+      width: 12,
       decoration: BoxDecoration(
         color: dotColor(status!),
         shape: BoxShape.circle,
       ),
       child: Icon(
         status == MessageStatus.not_sent ? Icons.close : Icons.done,
-        size: 12,
+        size: 8,
         color: Theme.of(context).scaffoldBackgroundColor,
       ),
     );

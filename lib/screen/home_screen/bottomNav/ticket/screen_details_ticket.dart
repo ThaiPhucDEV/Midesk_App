@@ -6,8 +6,8 @@ class DetailTicketScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(child: SingleChildScrollView(child: _buildBody(context))),
+    return SafeArea(
+      child: Scaffold(body: SingleChildScrollView(child: _buildBody(context))),
     );
   }
 
@@ -24,7 +24,7 @@ class DetailTicketScreen extends StatelessWidget {
                   },
                   icon: Icon(Icons.keyboard_backspace_rounded)),
             ),
-            const Expanded(
+            Expanded(
               flex: 7,
               child: Text(
                 '#ID',
@@ -77,7 +77,7 @@ class DetailTicketScreen extends StatelessWidget {
           padding: const EdgeInsets.only(left: 15.0),
           child: Row(
             children: [
-              const Expanded(
+              Expanded(
                 flex: 1,
                 child: CircleAvatar(
                   backgroundColor: Colors.amber,
@@ -89,8 +89,7 @@ class DetailTicketScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 7.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    // ignore: prefer_const_literals_to_create_immutables
-                    children: [const Text('Customer'),const Text('create date')],
+                    children: [Text('Customer'), Text('create date')],
                   ),
                 ),
               ),
@@ -134,8 +133,8 @@ class DetailTicketScreen extends StatelessWidget {
                 children: [
                   Text('Status'),
                   Container(
-                    child: const Padding(
-                      padding: EdgeInsets.only(left: 5.0, right: 5.0),
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 5.0, right: 5.0),
                       child: Text('open'),
                     ),
                     color: Colors.red,
