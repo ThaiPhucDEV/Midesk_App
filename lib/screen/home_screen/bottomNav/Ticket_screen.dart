@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
+import 'package:midesk/preferences/common/share_preference.dart';
 import 'package:midesk/screen/home_screen/ticket/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/widget_item/item_ticket.dart';
 
@@ -44,6 +45,7 @@ class _TicketScreenState extends State<TicketScreen> {
 
     super.initState();
     BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
+    
   }
 
 // ignore: prefer_typing_uninitialized_variables
@@ -112,7 +114,7 @@ class _TicketScreenState extends State<TicketScreen> {
         children: [
           Row(
             children: [
-              SizedBox(
+              const SizedBox(
                 width: 150.0,
               ),
               Expanded(flex: 2, child: Item_DropDown(value: '')),
@@ -188,3 +190,4 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 }
+

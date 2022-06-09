@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'dart:convert' show jsonDecode;
 // ignore: import_of_legacy_library_into_null_safe
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:midesk/preferences/common/share_preference.dart';
 
 class UserRepository {
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
@@ -37,7 +38,9 @@ class UserRepository {
       "password": password,
     });
     Map<String, dynamic> jsonInput = jsonDecode(response.toString());
-    print("token nek" + jsonInput['data']['access_token'].toString());
+    // ignore: avoid_print
+    print("token nek" + jsonInput['data'].toString());
+    //await SharePreferences.setString("UserProfile", jsonInput['data']);
     return jsonInput['data']['access_token'];
   }
 }
