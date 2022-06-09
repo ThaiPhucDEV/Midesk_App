@@ -1,19 +1,15 @@
 // ignore_for_file: deprecated_member_use
 
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/screen/chat/chats_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Messeage_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Nofiti_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Search_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Setting_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
-import 'package:midesk/screen/messages/components/body.dart';
-import 'package:midesk/screen/messages/message_screen.dart';
-import 'dart:io' show Platform;
 
+import 'bottomNav/setting/Setting_screen.dart';
+import 'bottomNav/ticket/Ticket_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -37,12 +33,17 @@ class _HomeScreenState extends State<HomeScreen> {
     print(SizeExtension.safeBlockHorizontal! * 10);
     print(SizeExtension.safeBlockHorizontal! * 10);
     print(SizeExtension.safeBlockHorizontal! * 10);
-    print(SizeExtension.safeBlockHorizontal! * 10);
+    print(SizeExtension.safeBlockHorizontal! *
+        10); //khi pull source,xu ly pubspect
     return Scaffold(
       bottomNavigationBar: SizedBox(
-        height: Platform.isIOS ? (SizeExtension.safeBlockVertical! * 14) : (SizeExtension.safeBlockVertical! * 10),
+        height: Platform.isIOS
+            ? (SizeExtension.safeBlockVertical! * 14)
+            : (SizeExtension.safeBlockVertical! * 10),
         child: BottomNavigationBar(
-            selectedFontSize: Platform.isIOS ? (SizeExtension.safeBlockHorizontal! * 3) : (SizeExtension.safeBlockHorizontal! * 3),
+            selectedFontSize: Platform.isIOS
+                ? (SizeExtension.safeBlockHorizontal! * 3)
+                : (SizeExtension.safeBlockHorizontal! * 3),
             unselectedFontSize: SizeExtension.safeBlockHorizontal! * 3,
             selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
             unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
@@ -63,7 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               BottomNavigationBarItem(
-                  label: 'Message',
+                  label: 'Messenger',
                   icon: Padding(
                     padding: EdgeInsets.only(bottom: 10.0),
                     child: Image.asset(

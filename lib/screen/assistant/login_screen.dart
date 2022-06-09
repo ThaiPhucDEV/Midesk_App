@@ -17,9 +17,9 @@ class LoginScreen extends StatelessWidget {
       body: BlocProvider(
         create: (context) {
           return LoginBloc(
-            authenticationBloc: BlocProvider.of<AuthenticationBloc>(context),
-            userRepository: userRepository,
-          );
+              // authenticationBloc: BlocProvider.of<AuthenticationBloc>(context),
+              // userRepository: userRepository,
+              );
         },
         child: LoginForm(
           // ignore: null_check_always_fails

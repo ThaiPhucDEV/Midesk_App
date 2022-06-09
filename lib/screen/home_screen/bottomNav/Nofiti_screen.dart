@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../widget_item/item_notification.dart';
+import 'package:midesk/screen/home_screen/bottomNav/messager/item_messager/item_messager.dart';
+import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 
 class NotifiScreen extends StatefulWidget {
   const NotifiScreen({Key? key}) : super(key: key);
@@ -16,13 +17,12 @@ class _NotifiScreenState extends State<NotifiScreen> {
     size = MediaQuery.of(context).size;
     height = MediaQuery.of(context).size.height;
     width = MediaQuery.of(context).size.width;
-    return 
-    SafeArea(
-      child: Container(
+    return SafeArea(
+        child: Container(
       margin: EdgeInsets.only(top: 10.0),
       child: Stack(children: [
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-           const  Padding(
+          const Padding(
               padding: EdgeInsets.only(left: 10.0, bottom: 10.0),
               child: Text(
                 'Notifications',
@@ -55,29 +55,17 @@ class _NotifiScreenState extends State<NotifiScreen> {
                   icon: const Icon(Icons.more_vert),
                 ),
               ),
-               
             ],
           ),
           const Divider(
             thickness: 1,
           ),
-          ListView(
-            shrinkWrap: true,
-            children: [
-              ItemNotifications(
-                  title: 'Notification 1',
-                  name: 'A',
-                  description:
-                      'This is notification from Facebook and Skypeeee'),
-              ItemNotifications(
-                  title: 'Notification 1',
-                  name: 'B',
-                  description: 'Notification from Zalo'),
-              ItemNotifications(
-                  title: 'Notification 1',
-                  name: 'C',
-                  description: 'Notification from Telegram'),
-            ],
+          Expanded(
+            flex: 10,
+            child: Container(
+              child: _buildItem(context),
+              height: 550.0,
+            ),
           )
         ]),
         const Align(
@@ -92,5 +80,19 @@ class _NotifiScreenState extends State<NotifiScreen> {
             ))
       ]),
     ));
+  }
+
+  _buildItem(BuildContext contextt) {
+    return ListView.builder(
+      itemBuilder: (context, index) => ItemNotifications(
+          title: 'Notification 2',
+          voidCallback: () {
+            Navigator.push(
+                context, MaterialPageRoute(builder: (context) => ChatScreen()));
+          },
+          name: 'B',
+          description: 'Notification from Message'),
+      itemCount: 14,
+    );
   }
 }

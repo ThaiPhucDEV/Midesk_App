@@ -1,9 +1,6 @@
-import 'dart:ffi';
-
 import 'package:flutter/material.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
-import '../widget_item/item_ticket.dart';
-import 'Setting_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({Key? key}) : super(key: key);
@@ -106,7 +103,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20.0),
+                      borderRadius: BorderRadius.circular(25.0),
                       borderSide: BorderSide(
                         color: colors,
                         width: 2.0,

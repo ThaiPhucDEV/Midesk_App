@@ -27,13 +27,13 @@ class Colors {
   static const Color secondBlack = const Color(0xFF515C6F);
   static const Color facebookBlue = const Color(0xFF1877f2);
   
-  static const primaryGradient = const LinearGradient(
+  static const primaryGradient =   LinearGradient(
     colors: const [ Color(0xFF5BC0FF), Color(0xFF0063FF)],
     stops: const [0.0, 1.0],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
-  static const cardGradient = const LinearGradient(
+  static const cardGradient =   LinearGradient(
     colors: const [ Color(0xFF1e3c72), Color(0xFF2a5298)],
     stops: const [0.0, 1.0],
     begin: Alignment.topLeft,

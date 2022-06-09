@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
-import '../widget_item/item_custome.dart';
-import '../widget_item/item_ticket.dart';
-import 'Setting_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_custome.dart';  
 
 class CustomerScreen extends StatefulWidget {
   const CustomerScreen({Key? key}) : super(key: key);
@@ -66,27 +64,25 @@ class _CustomerScreenState extends State<CustomerScreen> {
             ),
             const Divider(
               thickness: 1,
+            ),  Expanded(
+            child: Container(
+              child: _buildItem(),
             ),
-            ItemCustomer(
-              title: 'DEC',
-              name: 'D',
-              description: 'Khách hàng Nguyễn Văn Sinh , AABBCCĐDEEFF ',
-            ),
-            ItemCustomer(
-              title: 'SAQ',
-              name: 'S',
-              description: 'Khách hàng Đinh Công Minh Thạnh',
-            ),
-            ItemCustomer(
-              title: 'VTT',
-              name: 'V',
-              description: 'Khách hàng Trần Thị Thanh Vy',
-            )
+          )
           ]),
         ),
       ),
     );
   }
-
+_buildItem() {
+    return ListView.builder(
+      itemBuilder: (context, index) => ItemCustomer(
+        title: 'DEC',
+        name: 'D',
+        description: 'Khách hàng Nguyễn Văn Sinh , AABBCCĐDEEFF ',
+      ),
+      itemCount: 14,
+    );
+  }
   Color colors = const Color.fromARGB(255, 223, 221, 221);
 }

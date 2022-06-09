@@ -1,0 +1,531 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+class SeemoreScreen extends StatefulWidget {
+  const SeemoreScreen({Key? key}) : super(key: key);
+
+  @override
+  State<SeemoreScreen> createState() => _SeemoreScreenState();
+}
+
+class _SeemoreScreenState extends State<SeemoreScreen> {
+  Object? selectedRadioStatus;
+  Object? selectedRadio;
+  Object? selectedRadioType;
+  TextEditingController txtControlerSubject = TextEditingController();
+  TextEditingController txtControlerNgayGoi = TextEditingController();
+  TextEditingController txtControlerResult = TextEditingController();
+  TextEditingController txtControlerMau = TextEditingController();
+  TextEditingController txtControlerSonhan = TextEditingController();
+  TextEditingController txtControlerGhiam = TextEditingController();
+  TextEditingController txtControlerDodai = TextEditingController();
+  TextEditingController txtControlerThoigiantraloi = TextEditingController();
+  TextEditingController txtControlerLoaicuocgoi = TextEditingController();
+  TextEditingController txtControlerSogoi = TextEditingController();
+  TextEditingController txtControlerIdcuocgoi = TextEditingController();
+  TextEditingController txtControlerThoigiancho = TextEditingController();
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    selectedRadio = 0;
+    // selectedRadioPriority = 0;
+    selectedRadioType = 0;
+  }
+
+  setSelectedRadio(Object val, Object? selectedRadios) {
+    setState(() {
+      selectedRadios = val;
+      Navigator.pop(context);
+    });
+  }
+
+  Widget _itemStatus() {
+    return Column(children: [
+      if (selectedRadioStatus == 0) ...[
+        Container(
+          padding: const EdgeInsets.all(3.0),
+          child: Text('Mới'),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.cyan,
+          ),
+        )
+      ] else if (selectedRadioStatus == 1) ...[
+        Container(
+          child: Text('Mới'),
+          padding: const EdgeInsets.all(3.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.cyan,
+          ),
+        )
+      ] else if (selectedRadioStatus == 2) ...[
+        Container(
+          child: Text('Mở'),
+          padding: const EdgeInsets.all(3.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.greenAccent,
+          ),
+        )
+      ] else if (selectedRadioStatus == 3) ...[
+        Container(
+          child: Text('Chờ'),
+          padding: const EdgeInsets.all(3.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.blueAccent,
+          ),
+        )
+      ] else if (selectedRadioStatus == 4) ...[
+        Container(
+          child: Text('Xong'),
+          padding: const EdgeInsets.all(3.0),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10.0),
+            color: Colors.pinkAccent,
+          ),
+        )
+      ]
+    ]);
+  }
+
+  _showBottomSheetRadio(String title, String txt1, String txt2, String txt3,
+      String txt4, Object? selected) {
+    return showModalBottomSheet(
+        context: context,
+        builder: (BuildContext context) {
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * 0.35,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(
+                    title,
+                    style: TextStyle(fontSize: 22.0),
+                  ),
+                ),
+                RadioListTile(
+                  value: 1,
+                  groupValue: selected,
+                  title: Text(txt1),
+                  onChanged: (vall) {
+                    setSelectedRadio(vall!, selected);
+                  },
+                ),
+                RadioListTile(
+                  value: 2,
+                  groupValue: selected,
+                  title: Text(txt2),
+                  onChanged: (vall) {
+                    setSelectedRadio(vall!, selected);
+                  },
+                ),
+                RadioListTile(
+                  value: 3,
+                  groupValue: selected,
+                  title: Text(txt3),
+                  onChanged: (vall) {
+                    setSelectedRadio(vall!, selected);
+                  },
+                ),
+                RadioListTile(
+                  value: 4,
+                  groupValue: selected,
+                  title: Text(txt4),
+                  onChanged: (vall) {
+                    setSelectedRadio(vall!, selected);
+                  },
+                ),
+              ],
+            ),
+          );
+        });
+  }
+
+  Widget _itemPriority() {
+    return Column(children: [
+      if (selectedRadio == 0) ...[
+        Container(
+          padding: const EdgeInsets.all(3.0),
+          child: Text('Low'),
+        )
+      ] else if (selectedRadio == 1) ...[
+        Text('Low')
+      ] else if (selectedRadio == 2) ...[
+        Text('Normal')
+      ] else if (selectedRadio == 3) ...[
+        Text('Hight')
+      ] else if (selectedRadio == 4) ...[
+        Text('Urgent')
+      ]
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+          child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+                padding: EdgeInsets.only(left: 10.0, top: 10.0, bottom: 10.0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () {
+                        Navigator.maybePop(context);
+                      },
+                      icon: Icon(Icons.keyboard_backspace_rounded),
+                    ),
+                    Text(
+                      'Seemore',
+                      style: TextStyle(
+                          fontSize: 24.0, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                )),
+            Divider(
+              thickness: 1,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(15.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildItemRow(
+                      txt: 'Subject',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerSubject,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Subject', txtControlerSubject);
+                      }),
+                  _buildItemRow(
+                      txt: 'Status',
+                      txt2: _itemStatus(),
+                      onTap: () {
+                        _showBottomSheetRadio('Status', 'Mới', 'Mở', 'Chờ',
+                            'Xong', selectedRadio!);
+                      }),
+                  _buildItemRow(
+                      txt: 'Người yêu cầu',
+                      txt2: Text(''),
+                      onTap: _showBottomSheetChallenger),
+                  _buildItemRow(
+                      txt: 'Assignee',
+                      txt2: Text('Chưa phân công'),
+                      onTap: _showBottomSheetAssignee),
+                  Divider(
+                    thickness: 1,
+                  ),
+                  _buildItemRow(
+                      txt: 'Mẫu',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerMau,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog('Mẫu', txtControlerMau);
+                      }),
+                  _buildItemRow(
+                      txt: 'Type',
+                      txt2: Text('-'),
+                      onTap: () {
+                        _showBottomSheetRadio('Type', 'Question', 'Incident',
+                            'Problem', 'Task', selectedRadio!);
+                      }),
+                  _buildItemRow(
+                      txt: 'Priority',
+                      txt2: _itemPriority(),
+                      onTap: () {
+                        _showBottomSheetRadio('Priority', 'Low', 'Normal',
+                            'High', 'Urgent', selectedRadio!);
+                      }),
+                  _buildItemRow(
+                      txt: 'Thẻ đánh dấu',
+                      txt2: Text('Không có'),
+                      onTap: () {}),
+                  _buildItemRow(
+                      txt: 'Ngày gọi',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerNgayGoi,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Ngày gọi', txtControlerNgayGoi);
+                      }),
+                  _buildItemRow(
+                      txt: 'Số nhận',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerSonhan,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Số nhận', txtControlerSonhan);
+                      }),
+                  _buildItemRow(
+                      txt: 'Ghi âm',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerGhiam,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Ghi âm', txtControlerGhiam);
+                      }),
+                  _buildItemRow(
+                      txt: 'Độ dài',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerDodai,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Độ dài', txtControlerDodai);
+                      }),
+                  _buildItemRow(
+                      txt: 'Thời gian trả lời',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerThoigiantraloi,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Thời gian trả lời', txtControlerThoigiantraloi);
+                      }),
+                  _buildItemRow(
+                      txt: 'Loại cuộc gọi',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerLoaicuocgoi,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Loại cuộc gọi', txtControlerLoaicuocgoi);
+                      }),
+                  _buildItemRow(
+                      txt: 'Số gọi',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerSogoi,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Số gọi', txtControlerSogoi);
+                      }),
+                  _buildItemRow(
+                      txt: 'Id cuộc gọi',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerIdcuocgoi,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Id cuộc gọi', txtControlerIdcuocgoi);
+                      }),
+                  _buildItemRow(
+                      txt: 'Thời gian chờ',
+                      txt2: TextFormField(
+                        readOnly: true,
+                        controller: txtControlerThoigiancho,
+                        decoration: InputDecoration(
+                            border: InputBorder.none, hintText: '-'),
+                      ),
+                      onTap: () {
+                        _customizeTextFieldAlertDialog(
+                            'Thời gian chờ', txtControlerThoigiancho);
+                      }),
+                ],
+              ),
+            )
+          ],
+        ),
+      )),
+    );
+  }
+
+  _customizeTextFieldAlertDialog(
+      String title, TextEditingController txtControler) {
+    return showDialog(
+        context: context,
+        builder: (BuildContext context) => AlertDialog(
+              actions: [
+                TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    child: Text('Hủy Bỏ')),
+                TextButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      setState(() {
+                        txtControlerResult.text = txtControler.text;
+                      });
+                    },
+                    child: Text('OK'))
+              ],
+              title: Text(title),
+              content: TextFormField(
+                controller: txtControler,
+                maxLength: 10,
+                inputFormatters: [LengthLimitingTextInputFormatter(100)],
+                decoration: InputDecoration(isDense: true),
+              ),
+            ));
+  }
+
+  Widget _buildItemRow(
+      {required String txt,
+      required Widget txt2,
+      required VoidCallback onTap}) {
+    return GestureDetector(
+        onTap: onTap,
+        child: Padding(
+            padding: const EdgeInsets.only(top: 7.0, bottom: 7.0),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Text(txt), txt2])));
+  }
+
+  _showBottomSheetChallenger() {
+    //show bottom nguoi yeu cau
+    return showModalBottomSheet(
+        backgroundColor: Colors.grey[300],
+        context: context,
+        builder: (BuildContext context) {
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width - 80.0,
+                    child: TextFormField(
+                      decoration: InputDecoration(
+                          hintText: 'Search by the employee in charge',
+                          suffixIcon: const Icon(Icons.search),
+                          border: InputBorder.none,
+                          focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0)),
+                          enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0))),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 5,
+                  child: ListView.builder(
+                      itemCount: 14,
+                      shrinkWrap: true,
+                      itemBuilder: (context, index) => Card(
+                            child: ListTile(
+                                title: Text('Nguyễn thành đạt'),
+                                subtitle: Text('Mitek'),
+                                leading: Icon(Icons.people)),
+                          )),
+                ),
+                Expanded(
+                    flex: 1,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: Text('Hủy Bỏ'))
+                      ],
+                    ))
+              ],
+            ),
+          );
+        });
+  }
+
+  _showBottomSheetAssignee() {
+    return showModalBottomSheet(
+        backgroundColor: Colors.grey[300],
+        context: context,
+        builder: (BuildContext context) {
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width - 80.0,
+                    child: TextFormField(
+                      decoration: InputDecoration(
+                          hintText: 'Search by the employee Assignee',
+                          suffixIcon: const Icon(Icons.search),
+                          border: InputBorder.none,
+                          focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0)),
+                          enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0))),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 5,
+                  child: ListView.builder(
+                      itemCount: 14,
+                      shrinkWrap: true,
+                      itemBuilder: (context, index) => Card(
+                            child: ListTile(
+                                title: Text('Đình Nam'),
+                                subtitle: Text('Mitek'),
+                                leading: Icon(Icons.message)),
+                          )),
+                ),
+                Expanded(
+                    flex: 1,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: Text('Hủy Bỏ'))
+                      ],
+                    ))
+              ],
+            ),
+          );
+        });
+  }
+}

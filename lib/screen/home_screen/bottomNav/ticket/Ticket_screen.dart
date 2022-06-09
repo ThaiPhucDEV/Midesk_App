@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/network/api_provider/api_provider.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart';
 
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
 import 'package:midesk/preferences/common/share_preference.dart';
 import 'package:midesk/screen/home_screen/ticket/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/widget_item/item_ticket.dart';
 
-import '../../../bloc/ticket_bloc/ticket_bloc.dart';
-import '../../../network/api_provider/api_provider.dart';
-import '../widget_item/item_dropdown.dart';
+import '../../../../model/home/ticket/ticket.dart';
+import 'item_ticket/item_ticket.dart';
 
 class TicketScreen extends StatefulWidget {
   int? page;
@@ -26,30 +27,17 @@ class TicketScreen extends StatefulWidget {
 
 class _TicketScreenState extends State<TicketScreen> {
   var api = ApiProvider();
-  var data = [{
-    "id": 1,
-    "title": "abc",
-    "id": 1,
-    "title": "abc",
-    "id": 1,
-    "title": "abc",
-    "id": 1,
-    "title": "abc",
-    "id": 1,
-    "title": "abc",
-  }];
 
   @override
   void initState() {
     // TODO: implement initState
-
     super.initState();
     BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
-    
   }
 
 // ignore: prefer_typing_uninitialized_variables
   var size, width, height;
+
   @override
   Widget build(BuildContext context) {
     size = MediaQuery.of(context).size;
@@ -95,19 +83,22 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  Widget _buildBody(BuildContext ctt) {
+  _buildBody(BuildContext ctt) {
     return BlocBuilder<TicketBloc, TicketState>(
       builder: (ctt, state) {
         if (state is TicketInitial) {
-          return const CircularProgressIndicator();
+          return Center(child: CircularProgressIndicator());
+        }
+        if (state is TicketLoaded) {
+          return buildItem(ctt);
         } else {
-          return Text('data ticket error');
+          return Text('data error');
         }
       },
     );
   }
 
-  Widget buildItem(BuildContext context, ListTicket tickets) {
+  Widget buildItem(BuildContext context) {
     SizeExtension().init(context);
     return Container(
       child: Column(
@@ -159,16 +150,15 @@ class _TicketScreenState extends State<TicketScreen> {
               shrinkWrap: true,
               itemBuilder: (context, index) {
                 return ItemTicket(
-                  callback: () {},
-                  title: 'Tin nhắn từ Facebook',
-                  description: 'description',
+                  title: '${datas[index].id}',
+                  description: '${datas[index].title}',
                   dateTime: 'dateTime',
                   id: '123',
                   status: 'new',
                   sdt: '01234567',
                 );
               },
-              itemCount: 40,
+              itemCount: datas.length,
             ),
             // child: ListView.builder(
             //   shrinkWrap: true,
@@ -177,7 +167,7 @@ class _TicketScreenState extends State<TicketScreen> {
             //       title: '${tickets.data![index].title}',
             //       description: '${tickets.data![index].requester}',
             //       dateTime: '${tickets.data![index].datecreate}',
-            //       id: '${tickets.data![index].ticket_id}',
+            //     id: '${tickets.data![index].ticket_id}',
             //       status: '${tickets.data![index].status}',
             //       sdt: '${tickets.data![index].channel}',
             //     );
@@ -189,5 +179,121 @@ class _TicketScreenState extends State<TicketScreen> {
       ),
     );
   }
-}
 
+  List<Ticket> datas = [
+    Ticket(
+        id: 1,
+        ticket_id: 123,
+        title: 'thông báo từ facebook',
+        priority: null,
+        status: 'status',
+        category: null,
+        assign_agent: null,
+        assign_team: null,
+        requester: null,
+        groupid: null,
+        createby: null,
+        channel: null,
+        requester_type: null,
+        datecreate: null,
+        is_delete: null,
+        is_delete_date: null,
+        is_delete_creby: null,
+        getTicketsDetail: null),
+    Ticket(
+        id: 2,
+        ticket_id: 456,
+        title: 'thông báo từ zalo',
+        priority: null,
+        status: 'status',
+        category: null,
+        assign_agent: null,
+        assign_team: null,
+        requester: null,
+        groupid: null,
+        createby: null,
+        channel: null,
+        requester_type: null,
+        datecreate: null,
+        is_delete: null,
+        is_delete_date: null,
+        is_delete_creby: null,
+        getTicketsDetail: null),
+    Ticket(
+        id: 3,
+        ticket_id: 133,
+        title: 'thông báo từ telegram',
+        priority: null,
+        status: 'status',
+        category: null,
+        assign_agent: null,
+        assign_team: null,
+        requester: null,
+        groupid: null,
+        createby: null,
+        channel: null,
+        requester_type: null,
+        datecreate: null,
+        is_delete: null,
+        is_delete_date: null,
+        is_delete_creby: null,
+        getTicketsDetail: null),
+    Ticket(
+        id: 4,
+        ticket_id: 123,
+        title: 'thông báo từ ytb',
+        priority: null,
+        status: 'status',
+        category: null,
+        assign_agent: null,
+        assign_team: null,
+        requester: null,
+        groupid: null,
+        createby: null,
+        channel: null,
+        requester_type: null,
+        datecreate: null,
+        is_delete: null,
+        is_delete_date: null,
+        is_delete_creby: null,
+        getTicketsDetail: null),
+    Ticket(
+        id: 5,
+        ticket_id: 123,
+        title: 'thông báo từ system',
+        priority: null,
+        status: 'status',
+        category: null,
+        assign_agent: null,
+        assign_team: null,
+        requester: null,
+        groupid: null,
+        createby: null,
+        channel: null,
+        requester_type: null,
+        datecreate: null,
+        is_delete: null,
+        is_delete_date: null,
+        is_delete_creby: null,
+        getTicketsDetail: null),
+    Ticket(
+        id: 6,
+        ticket_id: 123,
+        title: 'thông báo từ natiphuts',
+        priority: null,
+        status: 'status',
+        category: null,
+        assign_agent: null,
+        assign_team: null,
+        requester: null,
+        groupid: null,
+        createby: null,
+        channel: null,
+        requester_type: null,
+        datecreate: null,
+        is_delete: null,
+        is_delete_date: null,
+        is_delete_creby: null,
+        getTicketsDetail: null)
+  ];
+}
