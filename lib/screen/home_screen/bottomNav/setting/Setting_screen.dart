@@ -236,8 +236,8 @@ class _SettingScreenState extends State<SettingScreen> {
                 alignment: Alignment.bottomLeft,
                 child: TextButton(
                   onPressed: () {
-                    BlocProvider.of<AuthenticationBloc>(context)
-                        .add(LoggedOut());
+                    // BlocProvider.of<AuthenticationBloc>(context)
+                    //     .add(LoggedOut());
                   },
                   child: const Text(
                     'Log Out',

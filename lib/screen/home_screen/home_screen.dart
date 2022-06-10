@@ -35,84 +35,92 @@ class _HomeScreenState extends State<HomeScreen> {
     print(SizeExtension.safeBlockHorizontal! * 10);
     print(SizeExtension.safeBlockHorizontal! *
         10); //khi pull source,xu ly pubspect
-    return Scaffold(
-      bottomNavigationBar: SizedBox(
-        height: Platform.isIOS
-            ? (SizeExtension.safeBlockVertical! * 14)
-            : (SizeExtension.safeBlockVertical! * 10),
-        child: BottomNavigationBar(
-            selectedFontSize: Platform.isIOS
-                ? (SizeExtension.safeBlockHorizontal! * 3)
-                : (SizeExtension.safeBlockHorizontal! * 3),
-            unselectedFontSize: SizeExtension.safeBlockHorizontal! * 3,
-            selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
-            unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
-            unselectedItemColor: Colors.black,
-            type: BottomNavigationBarType.fixed,
-            selectedItemColor: Colors.blue,
-            backgroundColor: Colors.white,
-            items: <BottomNavigationBarItem>[
-              BottomNavigationBarItem(
-                label: 'Ticket',
-                icon: Padding(
-                  padding: const EdgeInsets.only(bottom: 10.0),
-                  child: Image.asset(
-                    'assets/images/ticket.png',
-                    width: SizeExtension.safeBlockVertical! * 7,
-                    height: SizeExtension.safeBlockHorizontal! * 6.5,
-                  ),
-                ),
-              ),
-              BottomNavigationBarItem(
-                  label: 'Message',
-                  icon: Padding(
-                    padding: EdgeInsets.only(bottom: 10.0),
-                    child: Image.asset(
-                      'assets/images/chat.png',
-                      width: SizeExtension.safeBlockVertical! * 7,
-                      height: SizeExtension.safeBlockHorizontal! * 6,
-                    ),
-                  )),
-              BottomNavigationBarItem(
-                  label: 'Customer',
+    return WillPopScope(
+      onWillPop: () async {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error ! You can\'t go back ')));
+        return false;
+      },
+      child: Scaffold(
+        bottomNavigationBar: SizedBox(
+          height: Platform.isIOS
+              ? (SizeExtension.safeBlockVertical! * 14)
+              : (SizeExtension.safeBlockVertical! * 10),
+          child: BottomNavigationBar(
+              selectedFontSize: Platform.isIOS
+                  ? (SizeExtension.safeBlockHorizontal! * 3)
+                  : (SizeExtension.safeBlockHorizontal! * 3),
+              unselectedFontSize: SizeExtension.safeBlockHorizontal! * 3,
+              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
+              unselectedLabelStyle:
+                  const TextStyle(fontWeight: FontWeight.bold),
+              unselectedItemColor: Colors.black,
+              type: BottomNavigationBarType.fixed,
+              selectedItemColor: Colors.blue,
+              backgroundColor: Colors.white,
+              items: <BottomNavigationBarItem>[
+                BottomNavigationBarItem(
+                  label: 'Ticket',
                   icon: Padding(
                     padding: const EdgeInsets.only(bottom: 10.0),
                     child: Image.asset(
-                      'assets/images/people.png',
+                      'assets/images/ticket.png',
                       width: SizeExtension.safeBlockVertical! * 7,
                       height: SizeExtension.safeBlockHorizontal! * 6.5,
                     ),
-                  )),
-              BottomNavigationBarItem(
-                  label: 'Notification',
-                  icon: Padding(
-                    padding: const EdgeInsets.only(bottom: 10.0),
-                    child: Image.asset(
-                      'assets/images/bell_ring.png',
-                      width: SizeExtension.safeBlockVertical! * 7,
-                      height: SizeExtension.safeBlockHorizontal! * 6,
-                    ),
-                  )),
-              BottomNavigationBarItem(
-                  label: 'Settings',
-                  icon: Padding(
-                    padding: const EdgeInsets.only(bottom: 10.0),
-                    child: Image.asset(
-                      'assets/images/settings.png',
-                      width: SizeExtension.safeBlockVertical! * 7,
-                      height: SizeExtension.safeBlockHorizontal! * 6,
-                    ),
-                  )),
-            ],
-            currentIndex: bottomSelectedIndex,
-            onTap: (index) {
-              setState(() {
-                bottomSelectedIndex = index;
-                selectedIndex = index;
-              });
-            }),
+                  ),
+                ),
+                BottomNavigationBarItem(
+                    label: 'Message',
+                    icon: Padding(
+                      padding: EdgeInsets.only(bottom: 10.0),
+                      child: Image.asset(
+                        'assets/images/chat.png',
+                        width: SizeExtension.safeBlockVertical! * 7,
+                        height: SizeExtension.safeBlockHorizontal! * 6,
+                      ),
+                    )),
+                BottomNavigationBarItem(
+                    label: 'Customer',
+                    icon: Padding(
+                      padding: const EdgeInsets.only(bottom: 10.0),
+                      child: Image.asset(
+                        'assets/images/people.png',
+                        width: SizeExtension.safeBlockVertical! * 7,
+                        height: SizeExtension.safeBlockHorizontal! * 6.5,
+                      ),
+                    )),
+                BottomNavigationBarItem(
+                    label: 'Notification',
+                    icon: Padding(
+                      padding: const EdgeInsets.only(bottom: 10.0),
+                      child: Image.asset(
+                        'assets/images/bell_ring.png',
+                        width: SizeExtension.safeBlockVertical! * 7,
+                        height: SizeExtension.safeBlockHorizontal! * 6,
+                      ),
+                    )),
+                BottomNavigationBarItem(
+                    label: 'Settings',
+                    icon: Padding(
+                      padding: const EdgeInsets.only(bottom: 10.0),
+                      child: Image.asset(
+                        'assets/images/settings.png',
+                        width: SizeExtension.safeBlockVertical! * 7,
+                        height: SizeExtension.safeBlockHorizontal! * 6,
+                      ),
+                    )),
+              ],
+              currentIndex: bottomSelectedIndex,
+              onTap: (index) {
+                setState(() {
+                  bottomSelectedIndex = index;
+                  selectedIndex = index;
+                });
+              }),
+        ),
+        body: _buildBody(),
       ),
-      body: _buildBody(),
     );
   }
 

@@ -1,8 +1,14 @@
 import 'package:flutter/material.dart';
 
-class Item_DropDown extends StatelessWidget {
+class Item_DropDown extends StatefulWidget {
   Item_DropDown({Key? key, required this.value}) : super(key: key);
   String value;
+
+  @override
+  State<Item_DropDown> createState() => _Item_DropDownState();
+}
+
+class _Item_DropDownState extends State<Item_DropDown> {
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -13,15 +19,15 @@ class Item_DropDown extends StatelessWidget {
             child: DropdownButton<String>(
               underline: SizedBox(),
               iconSize: 0.0,
-              value: value,
+              value: widget.value,
               items: <DropdownMenuItem<String>>[
                 DropdownMenuItem(
                   child: Text(
-                    'Tất cả phiếu',
+                    '${widget.value}',
                     style:
                         TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
                   ),
-                  value: value,
+                  value: widget.value,
                 ),
                 DropdownMenuItem(
                     child: Text('Phiếu theo tháng '),
@@ -29,7 +35,9 @@ class Item_DropDown extends StatelessWidget {
                 DropdownMenuItem(
                     child: Text('Phiếu theo năm '), value: 'Phiếu theo năm'),
               ],
-              onChanged: (_) {},
+              onChanged: (value) {
+                setState(() {});
+              },
             ),
           ),
         ],
