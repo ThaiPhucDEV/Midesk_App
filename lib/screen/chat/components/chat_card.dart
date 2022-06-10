@@ -7,16 +7,16 @@ class ChatCard extends StatelessWidget {
   const ChatCard({
     Key? key,
     required this.chat,
-    //required this.press,
+    required this.press,
   }) : super(key: key);
 
   final Chat chat;
-  //final VoidCallback press;
+  final VoidCallback press;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      //onTap: press,
+      onTap: press,
       child: Padding(
         padding: const EdgeInsets.symmetric(
             horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
