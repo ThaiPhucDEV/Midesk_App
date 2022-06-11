@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:midesk/screen/home_screen/bottomNav/messager/item_messager/item_messager.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 
-class NotifiScreen extends StatefulWidget {
-  const NotifiScreen({Key? key}) : super(key: key);
+class NotificationScreen extends StatefulWidget {
+  const NotificationScreen({Key? key}) : super(key: key);
 
   @override
-  State<NotifiScreen> createState() => _NotifiScreenState();
+  State<NotificationScreen> createState() => _NotificationScreenState();
 }
 
-class _NotifiScreenState extends State<NotifiScreen> {
+class _NotificationScreenState extends State<NotificationScreen> {
 // ignore: prefer_typing_uninitialized_variables
   var size, width, height;
   @override

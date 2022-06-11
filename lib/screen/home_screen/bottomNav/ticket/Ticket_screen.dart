@@ -27,7 +27,6 @@ class _TicketScreenState extends State<TicketScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
   }
@@ -52,7 +51,10 @@ class _TicketScreenState extends State<TicketScreen> {
           color: Colors.white,
         ),
       ),
-      body: SafeArea(child: _buildBody(context)),
+      body: Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: SafeArea(child: _buildBody(context)),
+      ),
     );
   }
 
@@ -84,12 +86,12 @@ class _TicketScreenState extends State<TicketScreen> {
     return BlocBuilder<TicketBloc, TicketState>(
       builder: (ctt, state) {
         if (state is TicketInitial) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         }
         if (state is TicketLoaded) {
           return buildItem(ctt);
         } else {
-          return Text('data error');
+          return const Text('data error');
         }
       },
     );
@@ -102,7 +104,7 @@ class _TicketScreenState extends State<TicketScreen> {
         children: [
           Row(
             children: [
-              SizedBox(
+              const SizedBox(
                 width: 150.0,
               ),
               Expanded(flex: 2, child: Item_DropDown(value: '')),
