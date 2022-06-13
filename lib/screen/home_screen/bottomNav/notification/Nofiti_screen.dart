@@ -20,8 +20,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
               height: MediaQuery.of(context).size.height * 0.06,
-              padding: EdgeInsets.only(left: 10.0, top: 10.0),
-              child: Text(
+              padding:const EdgeInsets.only(left: 10.0, top: 10.0),
+              child: const Text(
                 'Notifications',
                 style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
               )),
@@ -74,10 +74,12 @@ class _NotifiScreenState extends State<NotifiScreen> {
               padding: EdgeInsets.only(bottom: 15.0, left: 15.0),
               child: Text(
                 'Read All',
+                textAlign: TextAlign.center,
                 style:
-                    TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                    TextStyle(fontWeight: FontWeight.bold, color: Colors.blue,),
               ),
-            ))
+            )
+            )
       ]),
     ));
   }

@@ -22,7 +22,7 @@ class DetailTicketScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  icon: Icon(Icons.keyboard_backspace_rounded)),
+                  icon:const Icon(Icons.keyboard_backspace_rounded)),
             ),
             const Expanded(
               flex: 7,

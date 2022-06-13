@@ -86,7 +86,7 @@ class _TicketScreenState extends State<TicketScreen> {
     return BlocBuilder<TicketBloc, TicketState>(
       builder: (ctt, state) {
         if (state is TicketInitial) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         }
         if (state is TicketLoaded) {
           return buildItem(ctt);
@@ -104,7 +104,7 @@ class _TicketScreenState extends State<TicketScreen> {
         children: [
           Row(
             children: [
-              SizedBox(
+              const SizedBox(
                 width: 150.0,
               ),
               Expanded(flex: 2, child: Item_DropDown(value: 'Tất cả phiếu')),
@@ -140,11 +140,15 @@ class _TicketScreenState extends State<TicketScreen> {
             flex: 10,
             child: CustomScrollView(
               slivers: [
-                Item(),
-                Item(),
-                Item(),
+                Item(index: 0,),
+                Item(index: 1,),
+                Item(index: 2,),
+                Item(index: 3,),
+                Item(index: 4,),
+                Item(index: 5,),
+                Item(index: 6,),
               ],
-              shrinkWrap: true,
+              //shrinkWrap: true,
             ),
             // child: ListView.builder(
             //   shrinkWrap: true,
