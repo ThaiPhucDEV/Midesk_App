@@ -68,6 +68,27 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   )),
               BottomNavigationBarItem(
+                label: 'Customer',
+                icon: Padding(
+                  padding: const EdgeInsets.only(bottom: 10.0),
+                  child: Image.asset(
+                    'assets/images/ticket.png',
+                    width: SizeExtension.safeBlockVertical! * 7,
+                    height: SizeExtension.safeBlockHorizontal! * 6.5,
+                  ),
+                ),
+              ),
+              BottomNavigationBarItem(
+                  label: 'Message',
+                  icon: Padding(
+                    padding: EdgeInsets.only(bottom: 10.0),
+                    child: Image.asset(
+                      'assets/images/chat.png',
+                      width: SizeExtension.safeBlockVertical! * 7,
+                      height: SizeExtension.safeBlockHorizontal! * 6,
+                    ),
+                  )),
+              BottomNavigationBarItem(
                   label: 'Customer',
                   icon: Padding(
                     padding: const EdgeInsets.only(bottom: 10.0),

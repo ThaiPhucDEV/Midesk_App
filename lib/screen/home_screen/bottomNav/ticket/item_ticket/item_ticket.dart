@@ -21,16 +21,15 @@ class ItemTicket extends StatelessWidget {
   final String status;
   @override
   Widget build(BuildContext context) {
-    Color colos = Color.fromARGB(255, 167, 167, 167);
-    // double c_width = MediaQuery.of(context).size.width * 0.5;
+    Color colors = const Color.fromARGB(255, 167, 167, 167);
 
     return InkWell(
       onTap: () {
         Navigator.push(context,
-            MaterialPageRoute(builder: (context) => DetailTicketScreen()));
+            MaterialPageRoute(builder: (context) => const DetailTicketScreen()));
       },
       child: Container(
-        padding: EdgeInsets.only(left: 10.0, right: 10.0),
+        padding: const EdgeInsets.all(8.0),
         child: Row(children: [
           const CircleAvatar(
             backgroundColor: Colors.blue,
@@ -46,7 +45,7 @@ class ItemTicket extends StatelessWidget {
                   Text(
                     '#$id-$sdt',
                     maxLines: 1,
-                    style: TextStyle(color: colos),
+                    style: TextStyle(color: colors),
                   ),
                   const SizedBox(
                     height: 6.0,
@@ -58,11 +57,8 @@ class ItemTicket extends StatelessWidget {
                   const SizedBox(
                     height: 6.0,
                   ),
-                  Container(
-                    // width: c_width,
-                    child: Text(description,
-                        maxLines: 1, style: TextStyle(color: colos)),
-                  )
+                  Text(description,
+                      maxLines: 1, style: TextStyle(color: colors))
                 ],
               ),
             ),
@@ -73,7 +69,7 @@ class ItemTicket extends StatelessWidget {
               children: [
                 Text(
                   '${formatTime(DateTime.now())}',
-                  style: TextStyle(color: colos),
+                  style: TextStyle(color: colors),
                 ),
                 Container(
                   height: 20.0,
@@ -82,7 +78,7 @@ class ItemTicket extends StatelessWidget {
                   child: Center(
                       child: Text(
                     status,
-                    style: TextStyle(color: Colors.white),
+                    style: const TextStyle(color: Colors.white),
                   )),
                 )
               ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class SeemoreScreen extends StatefulWidget {
   const SeemoreScreen({Key? key}) : super(key: key);
@@ -34,6 +35,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   setSelectedRadio(Object val, Object? selectedRadios) {
+    print('val');
+    print('val');
+    print(val);
+    print(val);
     setState(() {
       selectedRadios = val;
       Navigator.pop(context);
@@ -42,7 +47,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
 
   Widget _itemStatus() {
     return Column(children: [
-      if (selectedRadioStatus == 0) ...[
+      if (selectedRadio == 0) ...[
         Container(
           padding: const EdgeInsets.all(3.0),
           child: Text('Mới'),
@@ -51,7 +56,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             color: Colors.cyan,
           ),
         )
-      ] else if (selectedRadioStatus == 1) ...[
+      ] else if (selectedRadio == 1) ...[
         Container(
           child: Text('Mới'),
           padding: const EdgeInsets.all(3.0),
@@ -60,7 +65,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             color: Colors.cyan,
           ),
         )
-      ] else if (selectedRadioStatus == 2) ...[
+      ] else if (selectedRadio == 2) ...[
         Container(
           child: Text('Mở'),
           padding: const EdgeInsets.all(3.0),
@@ -69,7 +74,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             color: Colors.greenAccent,
           ),
         )
-      ] else if (selectedRadioStatus == 3) ...[
+      ] else if (selectedRadio == 3) ...[
         Container(
           child: Text('Chờ'),
           padding: const EdgeInsets.all(3.0),
@@ -78,7 +83,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             color: Colors.blueAccent,
           ),
         )
-      ] else if (selectedRadioStatus == 4) ...[
+      ] else if (selectedRadio == 4) ...[
         Container(
           child: Text('Xong'),
           padding: const EdgeInsets.all(3.0),
@@ -113,6 +118,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   title: Text(txt1),
                   onChanged: (vall) {
                     setSelectedRadio(vall!, selected);
+                    print('selected');
+                    print('selected');
+                    print(selected);
+                    print(selected);
                   },
                 ),
                 RadioListTile(
@@ -172,23 +181,45 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-                padding: EdgeInsets.only(left: 10.0, top: 10.0, bottom: 10.0),
-                child: Row(
-                  children: [
-                    IconButton(
+            SizedBox(
+              width: MediaQuery.of(context).size.width,
+              height: MediaQuery.of(context).size.height * 0.06,
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: IconButton(
                       onPressed: () {
                         Navigator.maybePop(context);
                       },
                       icon: Icon(Icons.keyboard_backspace_rounded),
                     ),
-                    Text(
-                      'Seemore',
-                      style: TextStyle(
-                          fontSize: 24.0, fontWeight: FontWeight.bold),
+                  ),
+                  Expanded(
+                    flex: 4,
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: Text(
+                        'Seemore',
+                        style: TextStyle(
+                            fontSize: 24.0, fontWeight: FontWeight.bold),
+                      ),
                     ),
-                  ],
-                )),
+                  ),
+                  Expanded(
+                    flex: 1,
+                    child: IconButton(
+                        alignment: Alignment.centerRight,
+                        onPressed: () {},
+                        icon: SvgPicture.asset(
+                          'assets/icon/send_icon.svg',
+                          height: 20.0,
+                          width: 20.0,
+                        )),
+                  )
+                ],
+              ),
+            ),
             Divider(
               thickness: 1,
             ),
