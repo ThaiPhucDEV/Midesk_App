@@ -1,11 +1,13 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'dart:io';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
+import 'package:open_file/open_file.dart';
+import 'package:path_provider/path_provider.dart';
 
 class NewTicketScreen extends StatefulWidget {
   const NewTicketScreen({Key? key}) : super(key: key);
@@ -19,7 +21,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   Object? selectedRadioStatus;
   Object? selectedRadioPriority;
   List<XFile>? _image;
-
+  List<File>? _files;
   final ImagePicker imagePicker = ImagePicker();
   List<XFile>? imageFileList = [];
 
@@ -32,6 +34,17 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     setState(() {
       _image = imageFileList;
     });
+  }
+
+  getFile(BuildContext context) async {
+    FilePickerResult? result =
+        await FilePicker.platform.pickFiles(allowMultiple: true);
+
+    if (result != null) {
+      _files = result.paths.map((path) => File(path!)).toList();
+    } else {
+      return;
+    }
   }
 
   removeImages(BuildContext context, int index) async {
@@ -471,20 +484,22 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             child: TextFormField(
               maxLines: 3,
               decoration: InputDecoration(
-                  hintText: 'Write the answer',
-                  border: InputBorder.none,
-                  contentPadding: EdgeInsets.zero,
-                  suffixIcon: IconButton(
-                      onPressed: () {},
-                      icon: SvgPicture.asset(
-                        'assets/icon/thunder-icon.svg',
-                        width: 17.0,
-                        height: 17.0,
-                      ))),
+                hintText: 'Write the answer',
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+              ),
             )),
+        _image == null || _image!.length == 0
+            ? Text('')
+            : Padding(
+                padding: const EdgeInsets.only(left: 5.0, bottom: 3.0),
+                child: Text(
+                  'Tệp đính kèm ${imageFileList!.length}',
+                ),
+              ),
         _image == null
-            ? Text(' ')
-            : Container(
+            ? Container()
+            : SizedBox(
                 height: 80.0,
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
@@ -492,9 +507,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
                   ),
-                  itemBuilder: (BuildContext context, int index) {
+                  itemBuilder: (BuildContext contexts, int index) {
                     return HeroMode(
-                      enabled: true,
+                      enabled: false,
                       child: Hero(
                         tag: 'photo',
                         child: InkWell(
@@ -516,7 +531,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                               color: Colors.black,
                                             )),
                                         HeroMode(
-                                          enabled: true,
+                                          enabled: false,
                                           child: Hero(
                                               child: Image.file(
                                                 File(
@@ -535,17 +550,25 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           child: Stack(
                             children: [
                               Center(
-                                child: Image.file(
-                                  File(imageFileList![index].path),
-                                  height: 70.0,
-                                  width: 70.0,
+                                child: Column(
+                                  children: [
+                                    Expanded(
+                                      flex: 5,
+                                      child: Image.file(
+                                        File(imageFileList![index].path),
+                                        height: 80.0,
+                                        width: 80.0,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                               Positioned(
-                                right: 2.0,
+                                width: 20.0,
+                                right: 4.0,
                                 child: GestureDetector(
                                   onTap: () {
-                                    removeImages(context, index);
+                                    removeImages(contexts, index);
                                   },
                                   child: Icon(
                                     Icons.remove_circle,
@@ -556,6 +579,54 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             ],
                           ),
                         ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+        _files == null
+            ? Container()
+            : SizedBox(
+                height: 80.0,
+                child: GridView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: _files!.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 1,
+                  ),
+                  itemBuilder: (BuildContext contexts, int index) {
+                    return HeroMode(
+                      enabled: false,
+                      child: Stack(
+                        children: [
+                          Center(
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  flex: 5,
+                                  child: Image.file(
+                                    File(_files![index].path),
+                                    height: 80.0,
+                                    width: 80.0,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Positioned(
+                            width: 20.0,
+                            right: 4.0,
+                            child: GestureDetector(
+                              onTap: () {
+                                removeImages(contexts, index);
+                              },
+                              child: Icon(
+                                Icons.remove_circle,
+                                color: Colors.red,
+                              ),
+                            ),
+                          )
+                        ],
                       ),
                     );
                   },
@@ -584,9 +655,22 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   height: 20.0,
                 )),
             IconButton(
-                onPressed: () {},
+                onPressed: () async {
+                  //getFile(context);
+                  final rs = await FilePicker.platform.pickFiles();
+                  if (rs == null) return;
+                  final file = rs.files.first;
+                  openFile(file);
+                },
                 icon: SvgPicture.asset(
                   'assets/icon/file-icon.svg',
+                  width: 20.0,
+                  height: 20.0,
+                )),
+            IconButton(
+                onPressed: () {},
+                icon: SvgPicture.asset(
+                  'assets/icon/thunder-icon.svg',
                   width: 20.0,
                   height: 20.0,
                 ))
@@ -594,6 +678,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ],
     );
+  }
+
+  openFile(PlatformFile file) {
+    OpenFile.open(file.path!);
   }
 
   _showBottomSheetAssignee() {
@@ -650,5 +738,25 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             ),
           );
         });
+  }
+
+  Widget fileDetails(PlatformFile file) {
+    final kb = file.size / 1024;
+    final mb = kb / 1024;
+    final size = (mb >= 1)
+        ? '${mb.toStringAsFixed(2)} MB'
+        : '${kb.toStringAsFixed(2)} KB';
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('File Name: ${file.name}'),
+          Text('File Size: $size'),
+          Text('File Extension: ${file.extension}'),
+          Text('File Path: ${file.path}'),
+        ],
+      ),
+    );
   }
 }
