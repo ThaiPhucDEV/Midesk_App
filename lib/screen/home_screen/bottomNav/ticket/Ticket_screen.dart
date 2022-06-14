@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/network/api_provider/api_provider.dart';
@@ -10,8 +9,8 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart
 
 import 'package:midesk/accessories/size/scale_size.dart';
 
-import '../../../../model/home/ticket/ticket.dart';
-import 'item_ticket/item_ticket.dart';
+import 'item_ticket/item copy 2.dart';
+import 'item_ticket/item copy.dart';
 
 class TicketScreen extends StatefulWidget {
   int? page;
@@ -111,12 +110,14 @@ class _TicketScreenState extends State<TicketScreen> {
               Expanded(
                 flex: 1,
                 child: IconButton(
-                    onPressed: () {},
-                    icon: SvgPicture.asset(
-                      'assets/icon/filter-home.svg',
-                      width: 20.0,
-                      height: 20.0,
-                    )),
+                  alignment: Alignment.bottomCenter,
+                  icon: SvgPicture.asset(
+                    'assets/icon/filter-home.svg',
+                    width: 25.0,
+                    height: 25.0,
+                  ),
+                  onPressed: () {},
+                ),
               )
             ],
           ),
@@ -141,8 +142,8 @@ class _TicketScreenState extends State<TicketScreen> {
             child: CustomScrollView(
               slivers: [
                 Item(),
-                Item(),
-                Item(),
+                Item2(),
+                Item3(),
               ],
               shrinkWrap: true,
             ),

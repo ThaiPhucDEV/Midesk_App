@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
 
-class ItemTicket extends StatelessWidget { 
+class ItemTicket extends StatelessWidget {
   ItemTicket(
-      {Key? key, 
+      {Key? key,
       required this.id,
       required this.sdt,
       required this.dateTime,
@@ -30,7 +31,8 @@ class ItemTicket extends StatelessWidget {
             MaterialPageRoute(builder: (context) => DetailTicketScreen()));
       },
       child: Container(
-        padding: EdgeInsets.only(left: 10.0, right: 10.0),
+        padding: EdgeInsets.symmetric(
+            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
         child: Row(children: [
           const CircleAvatar(
             backgroundColor: Colors.blue,

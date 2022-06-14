@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/screen/assistant/login_screen.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -30,11 +31,10 @@ class _SettingScreenState extends State<SettingScreen> {
           height: MediaQuery.of(context).size.height * 0.06,
           padding: EdgeInsets.only(
             left: 10.0,
-            top: 10.0,
           ),
           child: Text(
             'Settings',
-            style: TextStyle(fontSize: 28.0, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
           )),
       const Divider(
         thickness: 1,
@@ -238,6 +238,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   onPressed: () {
                     // BlocProvider.of<AuthenticationBloc>(context)
                     //     .add(LoggedOut());
+                    Navigator.pop(context);
                   },
                   child: const Text(
                     'Log Out',

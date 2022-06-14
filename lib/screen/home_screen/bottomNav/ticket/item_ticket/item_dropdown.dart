@@ -12,6 +12,7 @@ class _Item_DropDownState extends State<Item_DropDown> {
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: EdgeInsets.only(top: 10.0),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[

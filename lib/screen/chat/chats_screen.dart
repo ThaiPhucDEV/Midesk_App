@@ -108,6 +108,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
             foregroundColor: Colors.white,
             onTap: () => debugPrint('SECOND CHILD'),
           ),
+           
         ],
       ),
     );

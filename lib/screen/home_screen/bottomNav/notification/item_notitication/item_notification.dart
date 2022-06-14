@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/constants.dart';
 
 class ItemNotifications extends StatelessWidget {
   String name;
@@ -19,7 +20,8 @@ class ItemNotifications extends StatelessWidget {
     return InkWell(
       onTap: voidCallback,
       child: Container(
-        padding: EdgeInsets.all(8.0),
+        padding: EdgeInsets.symmetric(
+            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
         child: Container(
           child: Column(children: [
             Row(

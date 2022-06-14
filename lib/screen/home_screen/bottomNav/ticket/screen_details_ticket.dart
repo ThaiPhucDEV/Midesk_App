@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:midesk/accessories/style/themes.dart' as Style;
+
 class DetailTicketScreen extends StatelessWidget {
   const DetailTicketScreen({Key? key}) : super(key: key);
 
@@ -22,7 +24,7 @@ class DetailTicketScreen extends StatelessWidget {
                   onPressed: () {
                     Navigator.pop(context);
                   },
-                  icon: Icon(Icons.keyboard_backspace_rounded)),
+                  icon: const Icon(Icons.keyboard_backspace_rounded)),
             ),
             const Expanded(
               flex: 7,
@@ -90,7 +92,10 @@ class DetailTicketScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     // ignore: prefer_const_literals_to_create_immutables
-                    children: [const Text('Customer'),const Text('create date')],
+                    children: [
+                      const Text('Customer'),
+                      const Text('create date')
+                    ],
                   ),
                 ),
               ),
@@ -242,13 +247,13 @@ class DetailTicketScreen extends StatelessWidget {
                 Text('Detail HTML')
               ],
             )),
-        Divider(
-          thickness: 1,
-        ),
         Container(
+          decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: Style.Colors.textMain))),
           child: Padding(
             padding: const EdgeInsets.only(left: 5.0),
             child: TextField(
+              maxLines: 3,
               decoration: InputDecoration(
                 hintText: 'Write the answer',
                 border: InputBorder.none,

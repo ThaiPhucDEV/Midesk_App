@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
+import 'package:midesk/accessories/style/themes.dart' as Style;
+import 'dart:io';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 
 class NewTicketScreen extends StatefulWidget {
@@ -11,9 +16,62 @@ class NewTicketScreen extends StatefulWidget {
 
 class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController textPro = TextEditingController();
-
   Object? selectedRadioStatus;
   Object? selectedRadioPriority;
+  List<XFile>? _image;
+
+  final ImagePicker imagePicker = ImagePicker();
+  List<XFile>? imageFileList = [];
+
+  getImageFromGallery(BuildContext context) async {
+    final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
+    if (selectedImages!.isNotEmpty) {
+      imageFileList!.addAll(selectedImages);
+    }
+    print("Image List Length:" + imageFileList!.length.toString());
+    setState(() {
+      _image = imageFileList;
+    });
+  }
+
+  removeImages(BuildContext context, int index) async {
+    if (_image!.isNotEmpty) {
+      _image!.removeAt(index);
+      setState(() {
+        _image;
+      });
+    }
+  }
+
+  //Future getImageFromGallery2(BuildContext context) async {
+  // try {
+  //     final image = await ImagePicker().pickImage(source: ImageSource.gallery);
+  //     if (image == null) {
+  //       return;
+  //     } else {
+  //       final imageTemporary = XFile(image.path);
+  //       setState(() {});
+  //     }
+  //   } on PlatformException catch (e) {
+  //     print('object error');
+  //   }
+  // }
+
+  Future getImageFromCamera(BuildContext context) async {
+    try {
+      final XFile? image =
+          await ImagePicker().pickImage(source: ImageSource.camera);
+      if (imageFileList != null) {
+        imageFileList!.add(image!);
+        setState(() {
+          _image = imageFileList;
+        });
+      }
+    } on PlatformException catch (e) {
+      print('object error');
+    }
+  }
+
   @override
   void initState() {
     // TODO: implement initState
@@ -41,13 +99,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     return Scaffold(
         //_buildBottom(context),
         body: SafeArea(
-      child: SingleChildScrollView(
-        child: SizedBox(
-          height: MediaQuery.of(context).size.height,
-          child: Column(children: [
-            SizedBox(
-              width: MediaQuery.of(context).size.width,
-              height: MediaQuery.of(context).size.height * 0.06,
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height,
+        child: Column(children: [
+          SizedBox(
+            width: MediaQuery.of(context).size.width,
+            height: MediaQuery.of(context).size.height * 0.06,
+            child: Expanded(
+              flex: 1,
               child: Row(
                 children: [
                   Expanded(
@@ -85,11 +144,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 ],
               ),
             ),
-            const Divider(
-              thickness: 1,
-            ),
-            Expanded(
-              flex: 5,
+          ),
+          const Divider(
+            thickness: 1,
+          ),
+          Expanded(
+            flex: 10,
+            child: SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.only(left: 10.0, right: 10.0),
                 child: Column(
@@ -209,15 +270,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 ),
               ),
             ),
-            Expanded(
-              flex: 1,
-              child: SizedBox(
-                child: _buildBottom(context),
-                height: MediaQuery.of(context).size.height * 0.15,
-              ),
-            )
-          ]),
-        ),
+          ),
+          SizedBox(
+            // height: MediaQuery.of(context).size.height * 0.17,
+            child: _buildBottom(context),
+          )
+        ]),
       ),
     ));
   }
@@ -401,42 +459,125 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
 
   Widget _buildBottom(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Divider(
-          thickness: 1,
-        ),
         Container(
-          height: MediaQuery.of(context).size.height * 0.06,
-          padding: const EdgeInsets.only(left: 5.0),
-          child: TextFormField(
-            maxLines: null,
-            decoration: InputDecoration(
-                hintText: 'Write the answer',
-                isDense: true,
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
-                suffixIcon: IconButton(
-                    onPressed: () {},
-                    icon: SvgPicture.asset(
-                      'assets/icon/thunder-icon.svg',
-                      width: 17.0,
-                      height: 17.0,
-                    ))),
-          ),
-        ),
+            decoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(color: Style.Colors.textMain),
+              ),
+            ),
+            padding: const EdgeInsets.only(left: 5.0, top: 3.0),
+            child: TextFormField(
+              maxLines: 3,
+              decoration: InputDecoration(
+                  hintText: 'Write the answer',
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.zero,
+                  suffixIcon: IconButton(
+                      onPressed: () {},
+                      icon: SvgPicture.asset(
+                        'assets/icon/thunder-icon.svg',
+                        width: 17.0,
+                        height: 17.0,
+                      ))),
+            )),
+        _image == null
+            ? Text(' ')
+            : Container(
+                height: 80.0,
+                child: GridView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: imageFileList!.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 1,
+                  ),
+                  itemBuilder: (BuildContext context, int index) {
+                    return HeroMode(
+                      enabled: true,
+                      child: Hero(
+                        tag: 'photo',
+                        child: InkWell(
+                          onTap: () {
+                            Navigator.push(context, MaterialPageRoute(
+                              builder: (context) {
+                                return Scaffold(
+                                  body: SafeArea(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        IconButton(
+                                            onPressed: () {
+                                              Navigator.pop(context);
+                                            },
+                                            icon: Icon(
+                                              Icons.keyboard_backspace_rounded,
+                                              color: Colors.black,
+                                            )),
+                                        HeroMode(
+                                          enabled: true,
+                                          child: Hero(
+                                              child: Image.file(
+                                                File(
+                                                    imageFileList![index].path),
+                                                fit: BoxFit.cover,
+                                              ),
+                                              tag: 'photo'),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ));
+                          },
+                          child: Stack(
+                            children: [
+                              Center(
+                                child: Image.file(
+                                  File(imageFileList![index].path),
+                                  height: 70.0,
+                                  width: 70.0,
+                                ),
+                              ),
+                              Positioned(
+                                right: 2.0,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    removeImages(context, index);
+                                  },
+                                  child: Icon(
+                                    Icons.remove_circle,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  getImageFromGallery(context);
+                },
                 icon: SvgPicture.asset(
                   'assets/icon/image-icon.svg',
                   width: 20.0,
                   height: 20.0,
                 )),
             IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  getImageFromCamera(context);
+                },
                 icon: SvgPicture.asset(
                   'assets/icon/camera-icon.svg',
                   width: 20.0,

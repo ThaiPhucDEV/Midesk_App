@@ -210,7 +210,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     flex: 1,
                     child: IconButton(
                         alignment: Alignment.centerRight,
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
                         icon: SvgPicture.asset(
                           'assets/icon/send_icon.svg',
                           height: 20.0,
@@ -238,7 +240,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       ),
                       onTap: () {
                         _customizeTextFieldAlertDialog(
-                            'Subject', txtControlerSubject);
+                                'Subject', txtControlerSubject)
+                            .then((value) {
+                          if (value) setState(() {});
+                        });
                       }),
                   _buildItemRow(
                       txt: 'Status',
@@ -405,7 +410,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   _customizeTextFieldAlertDialog(
-      String title, TextEditingController txtControler) {
+    String title, TextEditingController txtControler) {
+    String text = '';
+
     return showDialog(
         context: context,
         builder: (BuildContext context) => AlertDialog(
@@ -417,16 +424,18 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     child: Text('Hủy Bỏ')),
                 TextButton(
                     onPressed: () {
-                      Navigator.pop(context);
-                      setState(() {
-                        txtControlerResult.text = txtControler.text;
-                      });
+                      txtControler.text = text;
+                      Navigator.pop<bool>(context, true);
                     },
                     child: Text('OK'))
               ],
               title: Text(title),
               content: TextFormField(
-                controller: txtControler,
+                initialValue: txtControler.text,
+                // controller: currentController,
+                onChanged: (value) {
+                  text = value;
+                },
                 maxLength: 10,
                 inputFormatters: [LengthLimitingTextInputFormatter(100)],
                 decoration: InputDecoration(isDense: true),

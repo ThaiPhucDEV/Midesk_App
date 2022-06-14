@@ -38,8 +38,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return WillPopScope(
       onWillPop: () async {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error ! You can\'t go back ')));
         return false;
       },
       child: Scaffold(
@@ -72,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 BottomNavigationBarItem(
-                    label: 'Message',
+                    label: 'Messenger',
                     icon: Padding(
                       padding: EdgeInsets.only(bottom: 10.0),
                       child: Image.asset(
