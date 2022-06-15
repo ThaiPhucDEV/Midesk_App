@@ -9,7 +9,7 @@ class SeemoreScreen extends StatefulWidget {
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
 
-class _SeemoreScreenState extends State<SeemoreScreen> {
+class _SeemoreScreenState extends State<SeemoreScreen> { 
   Object? selectedRadioStatus;
   Object? selectedRadio;
   Object? selectedRadioType;

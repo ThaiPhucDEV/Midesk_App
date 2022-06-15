@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_pdf.dart';
 import 'dart:io';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 import 'package:open_file/open_file.dart';
@@ -24,6 +25,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   List<File>? _files;
   final ImagePicker imagePicker = ImagePicker();
   List<XFile>? imageFileList = [];
+  // ImageProvider? provider;
 
   getImageFromGallery(BuildContext context) async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
@@ -37,11 +39,25 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   }
 
   getFile(BuildContext context) async {
-    FilePickerResult? result =
-        await FilePicker.platform.pickFiles(allowMultiple: true);
+    // FilePickerResult? result =
+    //     await FilePicker.platform.pickFiles(allowMultiple: true);
 
-    if (result != null) {
-      _files = result.paths.map((path) => File(path!)).toList();
+    // if (result != null) {
+    //   _files = result.paths.map((path) => File(path!)).toList();
+    // } else {
+    //   return;
+    // }
+
+    FilePickerResult? rs =
+        await FilePicker.platform.pickFiles(allowMultiple: true);
+    if (rs != null) {
+      _files = rs.paths.map((path) => File(path!)).cast<File>().toList();
+      //_files!.addAll(rs);
+      print('length file ++++++++++${_files!.length}');
+      // getFile(context);
+      setState(() {
+        _files;
+      });
     } else {
       return;
     }
@@ -54,6 +70,19 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         _image;
       });
     }
+  }
+
+  removeFile(BuildContext context, int index) async {
+    if (_files!.isNotEmpty) {
+      _files!.removeAt(index);
+      setState(() {
+        _files;
+      });
+    }
+  }
+
+  openFile(File file) {
+    OpenFile.open(file.path);
   }
 
   //Future getImageFromGallery2(BuildContext context) async {
@@ -489,12 +518,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 contentPadding: EdgeInsets.zero,
               ),
             )),
-        _image == null || _image!.length == 0
+        _image == null || _image!.length == 0 && _files!.length == 0
             ? Text('')
             : Padding(
                 padding: const EdgeInsets.only(left: 5.0, bottom: 3.0),
                 child: Text(
-                  'Tệp đính kèm ${imageFileList!.length}',
+                  'Tệp đính kèm ${imageFileList!.length + _files!.length}',
                 ),
               ),
         _image == null
@@ -595,39 +624,51 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     crossAxisCount: 1,
                   ),
                   itemBuilder: (BuildContext contexts, int index) {
-                    return HeroMode(
-                      enabled: false,
-                      child: Stack(
-                        children: [
-                          Center(
-                            child: Column(
-                              children: [
-                                Expanded(
+                    // provider = FileImage(
+                    //   File(_files![index].path),
+                    // );
+                    return Stack(
+                      children: [
+                        Center(
+                          child: Column(
+                            children: [
+                              Expanded(
                                   flex: 5,
-                                  child: Image.file(
-                                    File(_files![index].path),
-                                    height: 80.0,
-                                    width: 80.0,
+                                  child: InkWell(
+                                      onTap: () {
+                                        openFile(_files![index]);
+                                      },
+                                      child: itemPDF(
+                                        files: _files![index],
+                                      )
+                                      //  Container(
+                                      //   child: Image(image: provider!),
+                                      //   color: Colors.blueAccent,
+                                      // )
+                                      )
+                                  // .(
+                                  //   File(_files[index].path),
+                                  //   height: 80.0,
+                                  //   width: 80.0,
+                                  // ),
                                   ),
-                                ),
-                              ],
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          width: 20.0,
+                          right: 4.0,
+                          child: GestureDetector(
+                            onTap: () {
+                              removeFile(contexts, index);
+                            },
+                            child: Icon(
+                              Icons.remove_circle,
+                              color: Colors.red,
                             ),
                           ),
-                          Positioned(
-                            width: 20.0,
-                            right: 4.0,
-                            child: GestureDetector(
-                              onTap: () {
-                                removeImages(contexts, index);
-                              },
-                              child: Icon(
-                                Icons.remove_circle,
-                                color: Colors.red,
-                              ),
-                            ),
-                          )
-                        ],
-                      ),
+                        )
+                      ],
                     );
                   },
                 ),
@@ -656,11 +697,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 )),
             IconButton(
                 onPressed: () async {
-                  //getFile(context);
-                  final rs = await FilePicker.platform.pickFiles();
-                  if (rs == null) return;
-                  final file = rs.files.first;
-                  openFile(file);
+                  getFile(context);
                 },
                 icon: SvgPicture.asset(
                   'assets/icon/file-icon.svg',
@@ -678,10 +715,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ],
     );
-  }
-
-  openFile(PlatformFile file) {
-    OpenFile.open(file.path!);
   }
 
   _showBottomSheetAssignee() {
