@@ -4,15 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_pdf.dart';
 import 'dart:io';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 import 'package:open_file/open_file.dart';
-import 'package:path_provider/path_provider.dart';
 
 class NewTicketScreen extends StatefulWidget {
-  const NewTicketScreen({Key? key}) : super(key: key);
-
+  NewTicketScreen({Key? key}) : super(key: key);
   @override
   State<NewTicketScreen> createState() => _NewTicketScreenState();
 }
@@ -21,12 +18,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController textPro = TextEditingController();
   Object? selectedRadioStatus;
   Object? selectedRadioPriority;
-  List<XFile>? _image;
-  List<File>? _files;
+  late List<XFile> _image = [];
+  late List<File> _files = [];
   final ImagePicker imagePicker = ImagePicker();
   List<XFile>? imageFileList = [];
-  // ImageProvider? provider;
-
+  File? provider;
   getImageFromGallery(BuildContext context) async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
     if (selectedImages!.isNotEmpty) {
@@ -34,26 +30,19 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     }
     print("Image List Length:" + imageFileList!.length.toString());
     setState(() {
-      _image = imageFileList;
+      _image = imageFileList!;
     });
   }
 
   getFile(BuildContext context) async {
-    // FilePickerResult? result =
-    //     await FilePicker.platform.pickFiles(allowMultiple: true);
-
-    // if (result != null) {
-    //   _files = result.paths.map((path) => File(path!)).toList();
-    // } else {
-    //   return;
-    // }
-
-    FilePickerResult? rs =
-        await FilePicker.platform.pickFiles(allowMultiple: true);
+    FilePickerResult? rs = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.custom,
+        allowedExtensions: ['doc', 'pdf']);
     if (rs != null) {
       _files = rs.paths.map((path) => File(path!)).cast<File>().toList();
       //_files!.addAll(rs);
-      print('length file ++++++++++${_files!.length}');
+      print('length file ++++++++++${_files.length}');
       // getFile(context);
       setState(() {
         _files;
@@ -64,8 +53,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   }
 
   removeImages(BuildContext context, int index) async {
-    if (_image!.isNotEmpty) {
-      _image!.removeAt(index);
+    if (_image.isNotEmpty) {
+      _image.removeAt(index);
       setState(() {
         _image;
       });
@@ -73,16 +62,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   }
 
   removeFile(BuildContext context, int index) async {
-    if (_files!.isNotEmpty) {
-      _files!.removeAt(index);
+    if (_files.isNotEmpty) {
+      _files.removeAt(index);
       setState(() {
         _files;
       });
     }
-  }
-
-  openFile(File file) {
-    OpenFile.open(file.path);
   }
 
   //Future getImageFromGallery2(BuildContext context) async {
@@ -106,7 +91,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       if (imageFileList != null) {
         imageFileList!.add(image!);
         setState(() {
-          _image = imageFileList;
+          _image = imageFileList!;
         });
       }
     } on PlatformException catch (e) {
@@ -119,6 +104,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     // TODO: implement initState
     super.initState();
     selectedRadioStatus = 0;
+    visibility = true;
     selectedRadioPriority = 0;
   }
 
@@ -136,190 +122,196 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     });
   }
 
+  final key = GlobalKey<ScaffoldState>();
+  bool? visibility = true;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+        key: key,
         //_buildBottom(context),
         body: SafeArea(
-      child: SizedBox(
-        height: MediaQuery.of(context).size.height,
-        child: Column(children: [
-          SizedBox(
-            width: MediaQuery.of(context).size.width,
-            height: MediaQuery.of(context).size.height * 0.06,
-            child: Expanded(
-              flex: 1,
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 1,
-                    child: IconButton(
-                      onPressed: () {
-                        Navigator.maybePop(context);
-                      },
-                      icon: Icon(Icons.keyboard_backspace_rounded),
-                    ),
-                  ),
-                  const Expanded(
-                    flex: 5,
-                    child: Align(
-                      alignment: Alignment.center,
-                      child: Text(
-                        'Created',
-                        style: TextStyle(
-                            fontSize: 24.0, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 1,
-                    child: IconButton(
-                        padding: const EdgeInsets.all(10.0),
-                        alignment: Alignment.centerRight,
-                        onPressed: () {},
-                        icon: SvgPicture.asset(
-                          'assets/icon/send_icon.svg',
-                          height: 20.0,
-                          width: 20.0,
-                        )),
-                  )
-                ],
-              ),
-            ),
-          ),
-          const Divider(
-            thickness: 1,
-          ),
-          Expanded(
-            flex: 10,
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 10.0, right: 10.0),
-                child: Column(
-                  children: [
-                    Row(
-                      children: const [
-                        Padding(
-                          padding: EdgeInsets.all(5.0),
-                          child: Text(
-                            'Title',
-                            style: TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                        )
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(5.0),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: Colors.amber,
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: const [
-                                Text(
-                                  'Customer',
-                                  style: TextStyle(fontSize: 15.0),
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 2.0),
-                                  child: Text(
-                                    'create date',
-                                    style: TextStyle(fontSize: 13.0),
-                                  ),
-                                )
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.all(5.0),
-                          child: Text('Propertices',
-                              style: TextStyle(fontWeight: FontWeight.bold)),
-                        ),
-                        TextButton(
-                          child: const Text(
-                            'See more',
-                            style: TextStyle(color: Colors.blue, fontSize: 13),
-                          ),
+          child: SizedBox(
+            height: MediaQuery.of(context).size.height,
+            child: Column(children: [
+              SizedBox(
+                width: MediaQuery.of(context).size.width,
+                height: MediaQuery.of(context).size.height * 0.06,
+                child: Expanded(
+                  flex: 1,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 1,
+                        child: IconButton(
                           onPressed: () {
-                            Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const SeemoreScreen(),
-                                ));
+                            Navigator.maybePop(context);
                           },
-                        )
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        GestureDetector(
-                          onTap: _showBottomSheetStatus,
-                          child: Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text('Status'),
-                                _itemStatus(),
-                              ],
-                            ),
+                          icon: Icon(Icons.keyboard_backspace_rounded),
+                        ),
+                      ),
+                      const Expanded(
+                        flex: 5,
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Created',
+                            style: TextStyle(
+                                fontSize: 24.0, fontWeight: FontWeight.bold),
                           ),
                         ),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(5.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              GestureDetector(
-                                  onTap: _showBottomSheetAssignee,
-                                  child: Text('Assignee')),
-                              Text('Name')
-                            ],
-                          ),
-                        )
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(5.0),
-                          child: GestureDetector(
-                            onTap: _showBottomSheetPriority,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [Text('Priority'), _itemPriority()],
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  ],
+                      ),
+                      Expanded(
+                        flex: 1,
+                        child: IconButton(
+                            padding: const EdgeInsets.all(10.0),
+                            alignment: Alignment.centerRight,
+                            onPressed: () {},
+                            icon: SvgPicture.asset(
+                              'assets/icon/send_icon.svg',
+                              height: 20.0,
+                              width: 20.0,
+                            )),
+                      )
+                    ],
+                  ),
                 ),
               ),
-            ),
+              const Divider(
+                thickness: 1,
+              ),
+              Expanded(
+                flex: 10,
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: const [
+                            Padding(
+                              padding: EdgeInsets.all(5.0),
+                              child: Text(
+                                'Title',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            )
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: Row(
+                            children: [
+                              CircleAvatar(
+                                backgroundColor: Colors.amber,
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: const [
+                                    Text(
+                                      'Customer',
+                                      style: TextStyle(fontSize: 15.0),
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2.0),
+                                      child: Text(
+                                        'create date',
+                                        style: TextStyle(fontSize: 13.0),
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Padding(
+                              padding: EdgeInsets.all(5.0),
+                              child: Text('Propertices',
+                                  style:
+                                      TextStyle(fontWeight: FontWeight.bold)),
+                            ),
+                            TextButton(
+                              child: const Text(
+                                'See more',
+                                style:
+                                    TextStyle(color: Colors.blue, fontSize: 13),
+                              ),
+                              onPressed: () {
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const SeemoreScreen(),
+                                    ));
+                              },
+                            )
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            GestureDetector(
+                              onTap: _showBottomSheetStatus,
+                              child: Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text('Status'),
+                                    _itemStatus(),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(5.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  GestureDetector(
+                                      onTap: _showBottomSheetAssignee,
+                                      child: Text('Assignee')),
+                                  const Text('Name')
+                                ],
+                              ),
+                            )
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(5.0),
+                              child: GestureDetector(
+                                onTap: _showBottomSheetPriority,
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [Text('Priority'), _itemPriority()],
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
+                // height: MediaQuery.of(context).size.height * 0.17,
+                child: _buildBottom(context),
+              )
+            ]),
           ),
-          SizedBox(
-            // height: MediaQuery.of(context).size.height * 0.17,
-            child: _buildBottom(context),
-          )
-        ]),
-      ),
-    ));
+        ));
   }
 
   Widget _itemStatus() {
@@ -509,25 +501,26 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 top: BorderSide(color: Style.Colors.textMain),
               ),
             ),
-            padding: const EdgeInsets.only(left: 5.0, top: 3.0),
+            padding: const EdgeInsets.only(left: 5.0),
             child: TextFormField(
-              maxLines: 3,
+              controller: textPro,
+              maxLines: 4,
+              minLines: 1,
               decoration: InputDecoration(
                 hintText: 'Write the answer',
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.zero,
               ),
             )),
-        _image == null || _image!.length == 0 && _files!.length == 0
+        _image.isEmpty && _files.isEmpty
             ? Text('')
             : Padding(
                 padding: const EdgeInsets.only(left: 5.0, bottom: 3.0),
                 child: Text(
-                  'Tệp đính kèm ${imageFileList!.length + _files!.length}',
+                  'Tệp đính kèm ${imageFileList!.length + _files.length}',
                 ),
               ),
-        _image == null
-            ? Container()
+        _image.isEmpty
+            ? Visibility(visible: visibility!, child: Container())
             : SizedBox(
                 height: 80.0,
                 child: GridView.builder(
@@ -547,29 +540,32 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               builder: (context) {
                                 return Scaffold(
                                   body: SafeArea(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        IconButton(
-                                            onPressed: () {
-                                              Navigator.pop(context);
-                                            },
-                                            icon: Icon(
-                                              Icons.keyboard_backspace_rounded,
-                                              color: Colors.black,
-                                            )),
-                                        HeroMode(
-                                          enabled: false,
-                                          child: Hero(
-                                              child: Image.file(
-                                                File(
-                                                    imageFileList![index].path),
-                                                fit: BoxFit.cover,
-                                              ),
-                                              tag: 'photo'),
-                                        ),
-                                      ],
+                                    child: SingleChildScrollView(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          IconButton(
+                                              onPressed: () {
+                                                Navigator.pop(context);
+                                              },
+                                              icon: Icon(
+                                                Icons
+                                                    .keyboard_backspace_rounded,
+                                                color: Colors.black,
+                                              )),
+                                          HeroMode(
+                                            enabled: false,
+                                            child: Hero(
+                                                child: Image.file(
+                                                  File(imageFileList![index]
+                                                      .path),
+                                                  fit: BoxFit.contain,
+                                                ),
+                                                tag: 'photo'),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 );
@@ -613,20 +609,22 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   },
                 ),
               ),
-        _files == null
-            ? Container()
+        SizedBox(
+          height: 5.0,
+        ),
+        _files.isEmpty
+            ? Visibility(visible: visibility!, child: Container())
             : SizedBox(
                 height: 80.0,
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
-                  itemCount: _files!.length,
+                  itemCount: _files.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
                   ),
                   itemBuilder: (BuildContext contexts, int index) {
-                    // provider = FileImage(
-                    //   File(_files![index].path),
-                    // );
+                    provider = File(_files[index].path);
+
                     return Stack(
                       children: [
                         Center(
@@ -634,24 +632,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             children: [
                               Expanded(
                                   flex: 5,
-                                  child: InkWell(
+                                  child: GestureDetector(
                                       onTap: () {
-                                        openFile(_files![index]);
+                                        OpenFile.open(_files[index].path);
                                       },
-                                      child: itemPDF(
-                                        files: _files![index],
-                                      )
-                                      //  Container(
-                                      //   child: Image(image: provider!),
-                                      //   color: Colors.blueAccent,
-                                      // )
-                                      )
-                                  // .(
-                                  //   File(_files[index].path),
-                                  //   height: 80.0,
-                                  //   width: 80.0,
-                                  // ),
-                                  ),
+                                      child: Image.file(provider!))),
                             ],
                           ),
                         ),

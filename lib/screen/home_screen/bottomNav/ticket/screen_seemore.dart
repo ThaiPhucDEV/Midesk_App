@@ -9,9 +9,9 @@ class SeemoreScreen extends StatefulWidget {
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
 
-class _SeemoreScreenState extends State<SeemoreScreen> { 
+class _SeemoreScreenState extends State<SeemoreScreen> {
+  Object? selectedRadioPriority;
   Object? selectedRadioStatus;
-  Object? selectedRadio;
   Object? selectedRadioType;
   TextEditingController txtControlerSubject = TextEditingController();
   TextEditingController txtControlerNgayGoi = TextEditingController();
@@ -27,27 +27,36 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   TextEditingController txtControlerThoigiancho = TextEditingController();
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    selectedRadio = 0;
-    // selectedRadioPriority = 0;
+    selectedRadioStatus = 0;
     selectedRadioType = 0;
+    selectedRadioPriority = 0;
   }
 
-  setSelectedRadio(Object val, Object? selectedRadios) {
-    print('val');
-    print('val');
-    print(val);
-    print(val);
+  setSelectedRadio(Object val) {
     setState(() {
-      selectedRadios = val;
+      selectedRadioStatus = val;
+      Navigator.pop(context);
+    });
+  }
+
+  setSelectedRadioPriority(Object val) {
+    setState(() {
+      selectedRadioPriority = val;
+      Navigator.pop(context);
+    });
+  }
+
+  setSelectedRadioType(Object val) {
+    setState(() {
+      selectedRadioType = val;
       Navigator.pop(context);
     });
   }
 
   Widget _itemStatus() {
     return Column(children: [
-      if (selectedRadio == 0) ...[
+      if (selectedRadioStatus == 0) ...[
         Container(
           padding: const EdgeInsets.all(3.0),
           child: Text('Mới'),
@@ -56,7 +65,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             color: Colors.cyan,
           ),
         )
-      ] else if (selectedRadio == 1) ...[
+      ] else if (selectedRadioStatus == 1) ...[
         Container(
           child: Text('Mới'),
           padding: const EdgeInsets.all(3.0),
@@ -65,7 +74,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             color: Colors.cyan,
           ),
         )
-      ] else if (selectedRadio == 2) ...[
+      ] else if (selectedRadioStatus == 2) ...[
         Container(
           child: Text('Mở'),
           padding: const EdgeInsets.all(3.0),
@@ -74,7 +83,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             color: Colors.greenAccent,
           ),
         )
-      ] else if (selectedRadio == 3) ...[
+      ] else if (selectedRadioStatus == 3) ...[
         Container(
           child: Text('Chờ'),
           padding: const EdgeInsets.all(3.0),
@@ -83,7 +92,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             color: Colors.blueAccent,
           ),
         )
-      ] else if (selectedRadio == 4) ...[
+      ] else if (selectedRadioStatus == 4) ...[
         Container(
           child: Text('Xong'),
           padding: const EdgeInsets.all(3.0),
@@ -117,11 +126,13 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   groupValue: selected,
                   title: Text(txt1),
                   onChanged: (vall) {
-                    setSelectedRadio(vall!, selected);
-                    print('selected');
-                    print('selected');
-                    print(selected);
-                    print(selected);
+                    if (selected == selectedRadioStatus) {
+                      setSelectedRadio(vall!);
+                    } else if (selected == selectedRadioPriority) {
+                      setSelectedRadioPriority(vall!);
+                    } else if (selected == selectedRadioType) {
+                      setSelectedRadioType(vall!);
+                    }
                   },
                 ),
                 RadioListTile(
@@ -129,7 +140,13 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   groupValue: selected,
                   title: Text(txt2),
                   onChanged: (vall) {
-                    setSelectedRadio(vall!, selected);
+                    if (selected == selectedRadioStatus) {
+                      setSelectedRadio(vall!);
+                    } else if (selected == selectedRadioPriority) {
+                      setSelectedRadioPriority(vall!);
+                    } else if (selected == selectedRadioType) {
+                      setSelectedRadioType(vall!);
+                    }
                   },
                 ),
                 RadioListTile(
@@ -137,7 +154,13 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   groupValue: selected,
                   title: Text(txt3),
                   onChanged: (vall) {
-                    setSelectedRadio(vall!, selected);
+                    if (selected == selectedRadioStatus) {
+                      setSelectedRadio(vall!);
+                    } else if (selected == selectedRadioPriority) {
+                      setSelectedRadioPriority(vall!);
+                    } else if (selected == selectedRadioType) {
+                      setSelectedRadioType(vall!);
+                    }
                   },
                 ),
                 RadioListTile(
@@ -145,7 +168,13 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   groupValue: selected,
                   title: Text(txt4),
                   onChanged: (vall) {
-                    setSelectedRadio(vall!, selected);
+                    if (selected == selectedRadioStatus) {
+                      setSelectedRadio(vall!);
+                    } else if (selected == selectedRadioPriority) {
+                      setSelectedRadioPriority(vall!);
+                    } else if (selected == selectedRadioType) {
+                      setSelectedRadioType(vall!);
+                    }
                   },
                 ),
               ],
@@ -156,18 +185,18 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
 
   Widget _itemPriority() {
     return Column(children: [
-      if (selectedRadio == 0) ...[
+      if (selectedRadioPriority == 0) ...[
         Container(
           padding: const EdgeInsets.all(3.0),
           child: Text('Low'),
         )
-      ] else if (selectedRadio == 1) ...[
+      ] else if (selectedRadioPriority == 1) ...[
         Text('Low')
-      ] else if (selectedRadio == 2) ...[
+      ] else if (selectedRadioPriority == 2) ...[
         Text('Normal')
-      ] else if (selectedRadio == 3) ...[
+      ] else if (selectedRadioPriority == 3) ...[
         Text('Hight')
-      ] else if (selectedRadio == 4) ...[
+      ] else if (selectedRadioPriority == 4) ...[
         Text('Urgent')
       ]
     ]);
@@ -231,6 +260,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildItemRow(
+                      context: context,
                       txt: 'Subject',
                       txt2: TextFormField(
                         readOnly: true,
@@ -246,17 +276,23 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         });
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Status',
                       txt2: _itemStatus(),
                       onTap: () {
                         _showBottomSheetRadio('Status', 'Mới', 'Mở', 'Chờ',
-                            'Xong', selectedRadio!);
+                            'Xong', selectedRadioStatus);
+                        print('selectedRadio+++++++++++++++');
+                        print('selectedRadio++++++++++++++++r');
+                        print(selectedRadioStatus);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Người yêu cầu',
                       txt2: Text(''),
                       onTap: _showBottomSheetChallenger),
                   _buildItemRow(
+                      context: context,
                       txt: 'Assignee',
                       txt2: Text('Chưa phân công'),
                       onTap: _showBottomSheetAssignee),
@@ -264,6 +300,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     thickness: 1,
                   ),
                   _buildItemRow(
+                      context: context,
                       txt: 'Mẫu',
                       txt2: TextFormField(
                         readOnly: true,
@@ -275,24 +312,32 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         _customizeTextFieldAlertDialog('Mẫu', txtControlerMau);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Type',
                       txt2: Text('-'),
                       onTap: () {
-                        _showBottomSheetRadio('Type', 'Question', 'Incident',
-                            'Problem', 'Task', selectedRadio!);
+                        setState(() {
+                          _showBottomSheetRadio('Type', 'Question', 'Incident',
+                              'Problem', 'Task', selectedRadioType);
+                        });
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Priority',
                       txt2: _itemPriority(),
                       onTap: () {
-                        _showBottomSheetRadio('Priority', 'Low', 'Normal',
-                            'High', 'Urgent', selectedRadio!);
+                        setState(() {
+                          _showBottomSheetRadio('Priority', 'Low', 'Normal',
+                              'High', 'Urgent', selectedRadioPriority);
+                        });
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Thẻ đánh dấu',
                       txt2: Text('Không có'),
                       onTap: () {}),
                   _buildItemRow(
+                      context: context,
                       txt: 'Ngày gọi',
                       txt2: TextFormField(
                         readOnly: true,
@@ -305,6 +350,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             'Ngày gọi', txtControlerNgayGoi);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Số nhận',
                       txt2: TextFormField(
                         readOnly: true,
@@ -317,6 +363,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             'Số nhận', txtControlerSonhan);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Ghi âm',
                       txt2: TextFormField(
                         readOnly: true,
@@ -329,6 +376,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             'Ghi âm', txtControlerGhiam);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Độ dài',
                       txt2: TextFormField(
                         readOnly: true,
@@ -341,6 +389,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             'Độ dài', txtControlerDodai);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Thời gian trả lời',
                       txt2: TextFormField(
                         readOnly: true,
@@ -353,6 +402,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             'Thời gian trả lời', txtControlerThoigiantraloi);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Loại cuộc gọi',
                       txt2: TextFormField(
                         readOnly: true,
@@ -365,6 +415,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             'Loại cuộc gọi', txtControlerLoaicuocgoi);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Số gọi',
                       txt2: TextFormField(
                         readOnly: true,
@@ -377,6 +428,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             'Số gọi', txtControlerSogoi);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Id cuộc gọi',
                       txt2: TextFormField(
                         readOnly: true,
@@ -389,6 +441,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             'Id cuộc gọi', txtControlerIdcuocgoi);
                       }),
                   _buildItemRow(
+                      context: context,
                       txt: 'Thời gian chờ',
                       txt2: TextFormField(
                         readOnly: true,
@@ -410,7 +463,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   _customizeTextFieldAlertDialog(
-    String title, TextEditingController txtControler) {
+      String title, TextEditingController txtControler) {
     String text = '';
 
     return showDialog(
@@ -446,7 +499,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   Widget _buildItemRow(
       {required String txt,
       required Widget txt2,
-      required VoidCallback onTap}) {
+      required VoidCallback onTap,
+      required BuildContext context}) {
     return GestureDetector(
         onTap: onTap,
         child: Padding(
