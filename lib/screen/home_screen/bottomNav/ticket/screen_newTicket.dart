@@ -280,7 +280,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   GestureDetector(
                                       onTap: _showBottomSheetAssignee,
                                       child: Text('Assignee')),
-                                  const Text('Name')
+                                  Text('Name')
                                 ],
                               ),
                             )
@@ -735,6 +735,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       itemBuilder: (context, index) => Card(
                             child: ListTile(
                                 title: Text('ABC'),
+                                onTap: () {},
                                 subtitle: Text('DEF'),
                                 leading: Icon(Icons.heart_broken)),
                           )),

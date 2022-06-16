@@ -3,6 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:midesk/accessories/style/themes.dart' as Style;
 
+import 'item_ticket/item_content_detai.dart';
+
 class DetailTicketScreen extends StatelessWidget {
   const DetailTicketScreen({Key? key}) : super(key: key);
 
@@ -177,76 +179,14 @@ class DetailTicketScreen extends StatelessWidget {
           ),
         ),
         Container(
-          padding: EdgeInsets.only(left: 15.0, top: 20.0, bottom: 20.0),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8.0, top: 2.0),
-                    child: Text('Comment'),
-                  )
-                ],
-              ),
-              Row(
-                children: [
-                  CircleAvatar(
-                    backgroundColor: Colors.amber,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 10.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Text('Username'), Text('create data')],
-                    ),
-                  )
-                ],
-              )
-            ],
+          height: MediaQuery.of(context).size.width -
+              MediaQuery.of(context).size.width * 0.1,
+          child: const Scrollbar(
+            child: ItemContentDetail(),
+            isAlwaysShown: true,
+            thickness: 8,
           ),
         ),
-        Container(
-          padding: const EdgeInsets.only(left: 15.0, bottom: 10.0),
-          alignment: Alignment.centerLeft,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 10.0),
-                child: Text('Detail Content'),
-              ),
-              Text('Detail HTML'),
-            ],
-          ),
-        ),
-        Container(
-          padding: const EdgeInsets.all(15.0),
-          child: Row(children: [
-            CircleAvatar(
-              backgroundColor: Colors.red,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 8.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text('Username'), Text('create date')],
-              ),
-            )
-          ]),
-        ),
-        Container(
-            padding: const EdgeInsets.all(15.0),
-            alignment: Alignment.centerLeft,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 5.0),
-                  child: Text('Detail Content'),
-                ),
-                Text('Detail HTML')
-              ],
-            )),
         Container(
           decoration: BoxDecoration(
               border: Border(top: BorderSide(color: Style.Colors.textMain))),
@@ -254,6 +194,7 @@ class DetailTicketScreen extends StatelessWidget {
             padding: const EdgeInsets.only(left: 5.0),
             child: TextField(
               maxLines: 3,
+              minLines: 1,
               decoration: InputDecoration(
                 hintText: 'Write the answer',
                 border: InputBorder.none,

@@ -23,7 +23,7 @@ class SeeMoreModel {
   }) {
     return SeeMoreModel(
       subject: subject ?? this.subject,
-      status: status ?? this.status,
+      status: status ?? this.status,                                                
       assignee: assignee ?? this.assignee,
       priority: priority ?? this.priority,
       type: type ?? this.type,
