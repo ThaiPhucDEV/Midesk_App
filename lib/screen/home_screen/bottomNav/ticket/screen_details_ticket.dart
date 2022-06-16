@@ -2,17 +2,48 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:midesk/accessories/style/themes.dart' as Style;
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 
 import 'item_ticket/item_content_detai.dart';
 
-class DetailTicketScreen extends StatelessWidget {
+class DetailTicketScreen extends StatefulWidget {
   const DetailTicketScreen({Key? key}) : super(key: key);
 
+  @override
+  State<DetailTicketScreen> createState() => _DetailTicketScreenState();
+}
+
+class _DetailTicketScreenState extends State<DetailTicketScreen> {
+  Object? selectedRadioStatus;
+  Object? selectedRadioPriority;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(child: SingleChildScrollView(child: _buildBody(context))),
     );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    selectedRadioStatus = 0;
+    selectedRadioPriority = 0;
+  }
+
+  setSelectedRadioTitle(Object val) {
+    setState(() {
+      selectedRadioStatus = val;
+      Navigator.pop(context);
+    });
+  }
+
+  setSelectedRadioPriority(Object val) {
+    setState(() {
+      selectedRadioPriority = val;
+      Navigator.pop(context);
+    });
   }
 
   Widget _buildBody(BuildContext context) {
@@ -46,7 +77,9 @@ class DetailTicketScreen extends StatelessWidget {
               flex: 1,
               child: IconButton(
                   alignment: Alignment.centerLeft,
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
                   icon: SvgPicture.asset(
                     'assets/icon/send_icon.svg',
                     height: 20.0,
@@ -129,7 +162,13 @@ class DetailTicketScreen extends StatelessWidget {
                 'See more',
                 style: TextStyle(color: Colors.blue, fontSize: 13),
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SeemoreScreen(),
+                    ));
+              },
             )
           ],
         ),
@@ -139,14 +178,9 @@ class DetailTicketScreen extends StatelessWidget {
               padding: const EdgeInsets.all(15.0),
               child: Column(
                 children: [
-                  Text('Status'),
-                  Container(
-                    child: const Padding(
-                      padding: EdgeInsets.only(left: 5.0, right: 5.0),
-                      child: Text('open'),
-                    ),
-                    color: Colors.red,
-                  )
+                  GestureDetector(
+                      onTap: _showBottomSheetStatus, child: Text('Status')),
+                  ItemStatus(selectedRadioStatus: selectedRadioStatus)
                 ],
               ),
             )
@@ -158,7 +192,11 @@ class DetailTicketScreen extends StatelessWidget {
               padding: const EdgeInsets.all(15.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text('Assignee'), Text('Name')],
+                children: [
+                  GestureDetector(
+                      onTap: _showBottomSheetAssignee, child: Text('Assignee')),
+                  Text('Name')
+                ],
               ),
             )
           ],
@@ -170,11 +208,15 @@ class DetailTicketScreen extends StatelessWidget {
             children: [
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text('Priority'), Text('-')],
+                children: [
+                  GestureDetector(
+                      onTap: _showBottomSheetPriority, child: Text('Priority')),
+                  ItemPriority(selectedRadioPriority: selectedRadioPriority)
+                ],
               ),
-              Container(
-                child: Text('Thấp'),
-              )
+              // Container(
+              //   child: Text('Thấp'),
+              // )
             ],
           ),
         ),
@@ -211,5 +253,226 @@ class DetailTicketScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  _showBottomSheetPriority() {
+    return showModalBottomSheet(
+        context: context,
+        builder: (BuildContext context) {
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * 0.4,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text('Priority', style: TextStyle(fontSize: 22.0)),
+                ),
+                Column(
+                  children: [
+                    RadioListTile(
+                      value: 1,
+                      groupValue: selectedRadioPriority,
+                      title: Text('Low'),
+                      onChanged: (vall) {
+                        setSelectedRadioPriority(vall!);
+                      },
+                    ),
+                    RadioListTile(
+                      value: 2,
+                      groupValue: selectedRadioPriority,
+                      title: Text('Normal'),
+                      onChanged: (vall) {
+                        setSelectedRadioPriority(vall!);
+                      },
+                    ),
+                    RadioListTile(
+                      value: 3,
+                      groupValue: selectedRadioPriority,
+                      title: Text('High'),
+                      onChanged: (vall) {
+                        setSelectedRadioPriority(vall!);
+                      },
+                    ),
+                    RadioListTile(
+                      value: 4,
+                      groupValue: selectedRadioPriority,
+                      title: Text('Urgent'),
+                      onChanged: (vall) {
+                        setSelectedRadioPriority(vall!);
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        });
+  }
+
+  _showBottomSheetAssignee() {
+    return showModalBottomSheet(
+        backgroundColor: Colors.grey[300],
+        context: context,
+        builder: (BuildContext context) {
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width - 80.0,
+                    child: TextFormField(
+                      decoration: InputDecoration(
+                          hintText: 'Search by the employee in charge',
+                          suffixIcon: const Icon(Icons.search),
+                          border: InputBorder.none,
+                          focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0)),
+                          enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0))),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 5,
+                  child: ListView.builder(
+                      itemCount: 14,
+                      shrinkWrap: true,
+                      itemBuilder: (context, index) => Card(
+                            child: ListTile(
+                                title: Text('ABC'),
+                                onTap: () {},
+                                subtitle: Text('DEF'),
+                                leading: Icon(Icons.heart_broken)),
+                          )),
+                ),
+                Expanded(
+                    flex: 1,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: Text('Hủy Bỏ'))
+                      ],
+                    ))
+              ],
+            ),
+          );
+        });
+  }
+
+  _showBottomSheetChallenger() {
+    return showModalBottomSheet(
+        backgroundColor: Colors.grey[300],
+        context: context,
+        builder: (BuildContext context) {
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              children: [
+                Expanded(
+                  flex: 1,
+                  child: SizedBox(
+                    width: MediaQuery.of(context).size.width - 80.0,
+                    child: TextFormField(
+                      decoration: InputDecoration(
+                          hintText: 'Search by the employee in charge',
+                          suffixIcon: const Icon(Icons.search),
+                          border: InputBorder.none,
+                          focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0)),
+                          enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(25.0))),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 5,
+                  child: ListView.builder(
+                      itemCount: 14,
+                      shrinkWrap: true,
+                      itemBuilder: (context, index) => Card(
+                            child: ListTile(
+                                title: Text('ABC'),
+                                onTap: () {},
+                                subtitle: Text('DEF'),
+                                leading: Icon(Icons.heart_broken)),
+                          )),
+                ),
+                Expanded(
+                    flex: 1,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: Text('Hủy Bỏ'))
+                      ],
+                    ))
+              ],
+            ),
+          );
+        });
+  }
+
+  _showBottomSheetStatus() {
+    return showModalBottomSheet(
+        context: context,
+        builder: (BuildContext context) {
+          return SizedBox(
+            height: MediaQuery.of(context).size.height * 0.35,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(
+                    'Status',
+                    style: TextStyle(fontSize: 22.0),
+                  ),
+                ),
+                RadioListTile(
+                  value: 1,
+                  groupValue: selectedRadioStatus,
+                  title: Text('Mới'),
+                  onChanged: (vall) {
+                    setSelectedRadioTitle(vall!);
+                  },
+                ),
+                RadioListTile(
+                  value: 2,
+                  groupValue: selectedRadioStatus,
+                  title: Text('Mở'),
+                  onChanged: (vall) {
+                    setSelectedRadioTitle(vall!);
+                  },
+                ),
+                RadioListTile(
+                  value: 3,
+                  groupValue: selectedRadioStatus,
+                  title: Text('Chờ'),
+                  onChanged: (vall) {
+                    setSelectedRadioTitle(vall!);
+                  },
+                ),
+                RadioListTile(
+                  value: 4,
+                  groupValue: selectedRadioStatus,
+                  title: Text('Xong'),
+                  onChanged: (vall) {
+                    setSelectedRadioTitle(vall!);
+                  },
+                ),
+              ],
+            ),
+          );
+        });
   }
 }

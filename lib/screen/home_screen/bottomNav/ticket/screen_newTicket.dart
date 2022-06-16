@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status.dart';
 import 'dart:io';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 import 'package:open_file/open_file.dart';
@@ -263,7 +265,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text('Status'),
-                                    _itemStatus(),
+                                    ItemStatus(
+                                        selectedRadioStatus:
+                                            selectedRadioStatus),
                                   ],
                                 ),
                               ),
@@ -294,7 +298,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 onTap: _showBottomSheetPriority,
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [Text('Priority'), _itemPriority()],
+                                  children: [
+                                    Text('Priority'),
+                                    ItemPriority(
+                                      selectedRadioPriority:
+                                          selectedRadioPriority,
+                                    )
+                                  ],
                                 ),
                               ),
                             ),
@@ -314,7 +324,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         ));
   }
 
-  Widget _itemStatus() {
+  Widget _itemStatuss() {
     return Column(children: [
       if (selectedRadioStatus == 0) ...[
         Container(
@@ -365,7 +375,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     ]);
   }
 
-  Widget _itemPriority() {
+  Widget _itemPrioritys() {
     return Column(children: [
       if (selectedRadioPriority == 0) ...[
         Container(

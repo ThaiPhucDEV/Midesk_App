@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_type.dart';
 
 class SeemoreScreen extends StatefulWidget {
   const SeemoreScreen({Key? key}) : super(key: key);
@@ -25,6 +26,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   TextEditingController txtControlerSogoi = TextEditingController();
   TextEditingController txtControlerIdcuocgoi = TextEditingController();
   TextEditingController txtControlerThoigiancho = TextEditingController();
+  TextEditingController txtControlerbookmarks = TextEditingController();
+
   @override
   void initState() {
     super.initState();
@@ -314,7 +317,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   _buildItemRow(
                       context: context,
                       txt: 'Type',
-                      txt2: Text('-'),
+                      txt2: ItemType(selectedRadioType: selectedRadioType),
                       onTap: () {
                         setState(() {
                           _showBottomSheetRadio('Type', 'Question', 'Incident',
@@ -335,7 +338,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       context: context,
                       txt: 'Thẻ đánh dấu',
                       txt2: Text('Không có'),
-                      onTap: () {}),
+                      onTap: () {
+                        _showBottomSheetAddbookmarks(context);
+                      }),
                   _buildItemRow(
                       context: context,
                       txt: 'Ngày gọi',
@@ -567,6 +572,73 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         });
   }
 
+  _showBottomSheetAddbookmarks(BuildContext context) {
+    //show bottom nguoi yeu cau
+    return showModalBottomSheet(
+        backgroundColor: Colors.grey[300],
+        context: context,
+        builder: (BuildContext context) {
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: SizedBox(
+              height: MediaQuery.of(context).size.width -
+                  MediaQuery.of(context).size.width * 0.1,
+              child: Column(
+                children: [
+                  Expanded(
+                    flex: 1,
+                    child: SizedBox(
+                      width: MediaQuery.of(context).size.width - 80.0,
+                      child: TextFormField(
+                        controller: txtControlerbookmarks,
+                        decoration: InputDecoration(
+                            hintText: 'Search bookmarks ',
+                            suffixIcon: const Icon(Icons.search),
+                            border: InputBorder.none,
+                            focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(25.0)),
+                            enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(25.0))),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 5,
+                    child: ListView.builder(
+                        itemCount: 1,
+                        shrinkWrap: true,
+                        itemBuilder: (context, index) => Card(
+                              child: SizedBox(
+                                height: 35.0,
+                                child: Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                      '   add ${txtControlerbookmarks.text} at list'),
+                                ),
+                              ),
+                            )),
+                  ),
+                  Expanded(
+                      flex: 1,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(onPressed: () {}, child: Text('OK')),
+                          TextButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                                txtControlerbookmarks.clear();
+                              },
+                              child: Text('Hủy Bỏ'))
+                        ],
+                      ))
+                ],
+              ),
+            ),
+          );
+        });
+  }
+ 
   _showBottomSheetAssignee() {
     return showModalBottomSheet(
         backgroundColor: Colors.grey[300],

@@ -76,6 +76,9 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
       itemBuilder: (context, index) => SingleChildScrollView(
         child: Column(
           children: [
+            Divider(
+              thickness: 1,
+            ),
             Container(
               padding: EdgeInsets.only(left: 15.0, top: 20.0, bottom: 20.0),
               child: Column(
@@ -154,6 +157,9 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                   // )
                 ],
               ),
+            ),
+            Divider(
+              thickness: 1,
             ),
             Container(
               padding: const EdgeInsets.all(15.0),
