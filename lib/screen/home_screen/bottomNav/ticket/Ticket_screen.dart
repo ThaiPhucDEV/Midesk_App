@@ -5,7 +5,6 @@ import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/network/api_provider/api_provider.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -137,7 +136,6 @@ class _TicketScreenState extends State<TicketScreen> {
           //       Text('Phạm văn A'),
           //     ],
           //   ),
-          // ),
           Expanded(
             flex: 10,
             child: CustomScrollView(

@@ -1,13 +1,12 @@
-// ignore_for_file: deprecated_member_use
 
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/screen/chat/chats_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Nofiti_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart'; 
 import 'package:midesk/screen/home_screen/bottomNav/Search_screen.dart';
 
+import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/ticket/Ticket_screen.dart';
 

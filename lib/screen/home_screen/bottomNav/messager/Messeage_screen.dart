@@ -125,7 +125,7 @@ class _MessageScreenState extends State<MessageScreen> {
                     builder: (context) => ChatScreen(),
                   ));
             },
-            trailing: Text(
+            trailing: const Text(
               'Ngày/Giờ',
               style: TextStyle(fontSize: 12, color: Colors.grey),
             ),
@@ -135,8 +135,8 @@ class _MessageScreenState extends State<MessageScreen> {
                 child: Text('A'),
               )
             ]),
-            title: Text('username'),
-            subtitle: Text('message'),
+            title: const Text('username'),
+            subtitle: const Text('message'),
           ),
         );
       },

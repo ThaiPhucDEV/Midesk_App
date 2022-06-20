@@ -23,8 +23,8 @@ class ItemNotifications extends StatelessWidget {
         padding: EdgeInsets.symmetric(
             horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
         child: Container(
-          child: Column(children: [
-            Row(
+            padding: const EdgeInsets.all(2.0),
+            child: Row(
               children: [
                 Expanded(
                   flex: 1,
@@ -34,13 +34,13 @@ class ItemNotifications extends StatelessWidget {
                 Expanded(
                   flex: 5,
                   child: Container(
-                    padding: EdgeInsets.only(left: 10.0),
+                    padding: const EdgeInsets.only(left: 10.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           title,
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                           maxLines: 1,
                         ),
                         const SizedBox(
@@ -48,7 +48,7 @@ class ItemNotifications extends StatelessWidget {
                         ),
                         Text(
                           description,
-                          style: TextStyle(color: Colors.grey),
+                          style: const TextStyle(color: Colors.grey),
                           maxLines: 1,
                         )
                       ],
@@ -60,14 +60,12 @@ class ItemNotifications extends StatelessWidget {
                   child: Column(
                     children: [
                       Text('${formatTime(DateTime.now())}',
-                          style: TextStyle(color: Colors.grey)),
+                          style: const TextStyle(color: Colors.grey)),
                     ],
                   ),
                 )
               ],
-            )
-          ]),
-        ),
+            )),
       ),
     );
   }
