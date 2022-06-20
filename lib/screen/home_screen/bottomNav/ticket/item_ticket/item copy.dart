@@ -29,7 +29,7 @@ class Item2 extends StatelessWidget {
       ),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate(
-            (context, index) => ItemTicket(
+            (context, index) => ItemTicket(name: 'A',
                   title: 'id  $index',
                   description: 'title  ',
                   dateTime: 'dateTime   ',
