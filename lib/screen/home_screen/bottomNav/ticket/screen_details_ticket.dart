@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 
 import 'package:midesk/accessories/style/themes.dart' as Style;
-import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 
 import 'item_ticket/item_content_detai.dart';
 
 class DetailTicketScreen extends StatefulWidget {
-  const DetailTicketScreen({Key? key}) : super(key: key);
+  DetailTicketScreen({Key? key, required this.itemTicket}) : super(key: key);
 
+  late ItemTicket itemTicket;
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
 }
@@ -30,7 +31,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void initState() {
     super.initState();
-    selectedRadioStatus = 0;
+    selectedRadioStatus = widget.itemTicket.status.toString();
     selectedRadioPriority = 0;
   }
 
@@ -54,17 +55,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         Row(
           children: [
             Expanded(
-              flex: 1,
+              flex: 2,
               child: IconButton(
+                  alignment: Alignment.centerLeft,
                   onPressed: () {
                     Navigator.pop(context);
                   },
                   icon: const Icon(Icons.keyboard_backspace_rounded)),
             ),
-            const Expanded(
-              flex: 7,
+            Expanded(
+              flex: 5,
               child: Text(
-                '#ID',
+                '${widget.itemTicket.id}',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
@@ -96,9 +98,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         Padding(
           padding: const EdgeInsets.all(15.0),
           child: Row(
-            children: const [
+            children: [
               Text(
-                'ABC',
+                '${widget.itemTicket.title}',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
@@ -106,7 +108,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
-                'Title',
+                '${widget.itemTicket.sdt}',
                 style: TextStyle(fontWeight: FontWeight.bold),
               )
             ],
@@ -130,8 +132,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     // ignore: prefer_const_literals_to_create_immutables
                     children: [
-                      const Text('Customer'),
-                      const Text('create date')
+                      Text('${widget.itemTicket.name}'),
+                      Text(formatTime(DateTime.now()))
                     ],
                   ),
                 ),
@@ -182,7 +184,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 children: [
                   GestureDetector(
                       onTap: _showBottomSheetStatus, child: Text('Status')),
-                  ItemStatus(selectedRadioStatus: selectedRadioStatus)
+                  ItemStatusDetail(selectedRadioStatus: selectedRadioStatus)
                 ],
               ),
             )
@@ -213,7 +215,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 children: [
                   GestureDetector(
                       onTap: _showBottomSheetPriority, child: Text('Priority')),
-                  ItemPriority(selectedRadioPriority: selectedRadioPriority)
+                  ItemPriority(selectedRadioPriority: selectedRadioPriority),
                 ],
               ),
               // Container(
@@ -225,8 +227,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         Container(
           height: MediaQuery.of(context).size.width -
               MediaQuery.of(context).size.width * 0.1,
-          child: const Scrollbar(
-            child: ItemContentDetail(),
+          child: Scrollbar(
+            child: ItemContentDetail(
+                urlDetail: widget.itemTicket.urlDetail!,
+                urlContent: widget.itemTicket.urlContent!,
+                customer: widget.itemTicket.id,
+                createdate: formatTime(DateTime.now()),
+                username: widget.itemTicket.name),
             isAlwaysShown: true,
             thickness: 8,
           ),
@@ -441,7 +448,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ),
                 RadioListTile(
-                  value: 1,
+                  value: 'Mới',
                   groupValue: selectedRadioStatus,
                   title: Text('Mới'),
                   onChanged: (vall) {
@@ -449,7 +456,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   },
                 ),
                 RadioListTile(
-                  value: 2,
+                  value: 'Mở',
                   groupValue: selectedRadioStatus,
                   title: Text('Mở'),
                   onChanged: (vall) {
@@ -457,7 +464,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   },
                 ),
                 RadioListTile(
-                  value: 3,
+                  value: 'Chờ',
                   groupValue: selectedRadioStatus,
                   title: Text('Chờ'),
                   onChanged: (vall) {
@@ -465,7 +472,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   },
                 ),
                 RadioListTile(
-                  value: 4,
+                  value: 'Xong',
                   groupValue: selectedRadioStatus,
                   title: Text('Xong'),
                   onChanged: (vall) {
@@ -476,5 +483,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
           );
         });
+  }
+
+  String formatTime(DateTime? time) {
+    if (time != null) {
+      String dateString = DateFormat('d/M/y').format(time);
+      return dateString;
+    }
+    return 'n/a';
   }
 }

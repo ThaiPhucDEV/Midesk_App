@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
 
 Color colos = Color.fromARGB(255, 167, 167, 167);
@@ -14,33 +13,33 @@ class ItemTicket extends StatefulWidget {
       required this.dateTime,
       required this.description,
       required this.title,
+      required this.urlDetail,
+      required this.urlContent,
       required this.status,
       required this.name})
       : super(key: key);
 
   final String dateTime;
   final String id;
+  final String? urlContent;
+  final String? urlDetail;
   final String title;
   final String description;
   final String sdt;
   final String status;
-  final String  name;
+  final String name;
 
   @override
   State<ItemTicket> createState() => _ItemTicketState();
 }
 
 class _ItemTicketState extends State<ItemTicket> {
-  bool? _isVisib = true;
   @override
   Widget build(BuildContext context) {
     // double c_width = MediaQuery.of(context).size.width * 0.5;
 
-    return InkWell(
-        onTap: () {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (context) => DetailTicketScreen()));
-        },
+    bool? _isVisib = true;
+    return GestureDetector(
         onLongPress: () {
           setState(() {
             _isVisib = !_isVisib!;
@@ -55,7 +54,9 @@ class _ItemTicketState extends State<ItemTicket> {
       padding: EdgeInsets.symmetric(
           horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
       child: Row(children: [
-        CircleAvatar(backgroundColor: Colors.blue, child: Text('${widget.name}')),
+        CircleAvatar(
+            backgroundColor: Colors.blue,
+            child: Text(widget.name.substring(0, 1))),
         Expanded(
           flex: 3,
           child: Padding(
@@ -64,7 +65,7 @@ class _ItemTicketState extends State<ItemTicket> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '#${widget.id}-${widget.sdt}',
+                  '#${widget.id}-${widget.name}',
                   maxLines: 1,
                   style: TextStyle(color: colos),
                 ),

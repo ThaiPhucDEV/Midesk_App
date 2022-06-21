@@ -126,8 +126,10 @@ class _SearchScreenState extends State<SearchScreen> {
               child: ListView.builder(
                 itemBuilder: (context, index) => ItemTicket(
                     name: '',
+                    urlContent: null,
                     id: '${tickets[index].id}',
                     status: '${tickets[index].status}',
+                    urlDetail: null,
                     sdt: '${tickets[index].channel}',
                     dateTime: '${tickets[index].datecreate}',
                     description: '${tickets[index].id}',

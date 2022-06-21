@@ -9,9 +9,6 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart
 
 import 'package:midesk/accessories/size/scale_size.dart';
 
-import 'item_ticket/item copy 2.dart';
-import 'item_ticket/item copy.dart';
-
 class TicketScreen extends StatefulWidget {
   int? page;
   TicketScreen({
@@ -46,7 +43,7 @@ class _TicketScreenState extends State<TicketScreen> {
         backgroundColor: Colors.green,
         onPressed: () {
           Navigator.push(context,
-              MaterialPageRoute(builder: (context) => NewTicketScreen()));
+              MaterialPageRoute(builder: (context) => NewTicketScreen(  )));
         },
         child: const Icon(
           Icons.add,
@@ -122,27 +119,15 @@ class _TicketScreenState extends State<TicketScreen> {
             ],
           ),
           const Divider(),
-          // Expanded(
-          //   flex: 1,
-          //   child: Row(
-          //     children: const [
-          //       Padding(
-          //         padding: EdgeInsets.all(5.0),
-          //         child: Text(
-          //           'Nhân viên phụ trách: ',
-          //           style: TextStyle(fontWeight: FontWeight.bold),
-          //         ),
-          //       ),
-          //       Text('Phạm văn A'),
-          //     ],
-          //   ),
+          
           Expanded(
             flex: 10,
             child: CustomScrollView(
               slivers: [
-                Item(),
-                Item2(),
-                Item3(),
+                Item(title: 'Phạm Quang Hải'),
+                Item(title: 'Trần Thị Minh'),
+                Item(title: 'Lý Văn Toàn'),
+                Item(title: 'Đào Bích Phượng'),
               ],
               shrinkWrap: true,
             ),
@@ -165,121 +150,5 @@ class _TicketScreenState extends State<TicketScreen> {
       ),
     );
   }
-
-  // List<Ticket> datas = [
-  //   Ticket(
-  //       id: 1,
-  //       ticket_id: 123,
-  //       title: 'thông báo từ facebook',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 2,
-  //       ticket_id: 456,
-  //       title: 'thông báo từ zalo',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 3,
-  //       ticket_id: 133,
-  //       title: 'thông báo từ telegram',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 4,
-  //       ticket_id: 123,
-  //       title: 'thông báo từ ytb',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 5,
-  //       ticket_id: 123,
-  //       title: 'thông báo từ system',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 6,
-  //       ticket_id: 123,
-  //       title: 'thông báo từ natiphuts',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null)
-  // ];
+ 
 }

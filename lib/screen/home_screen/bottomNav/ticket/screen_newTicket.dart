@@ -1,17 +1,21 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_created.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_macro.dart';
 import 'dart:io';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 import 'package:open_file/open_file.dart';
 
 class NewTicketScreen extends StatefulWidget {
   NewTicketScreen({Key? key}) : super(key: key);
+
   @override
   State<NewTicketScreen> createState() => _NewTicketScreenState();
 }
@@ -99,6 +103,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     } on PlatformException catch (e) {
       print('object error');
     }
+  }
+
+  String formatTime(DateTime? time) {
+    if (time != null) {
+      String dateString = DateFormat('d/M/y').format(time);
+      return dateString;
+    }
+    return 'n/a';
   }
 
   @override
@@ -205,20 +217,21 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             children: [
                               CircleAvatar(
                                 backgroundColor: Colors.amber,
+                                child: Text(' '),
                               ),
                               Padding(
                                 padding: const EdgeInsets.only(left: 8.0),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: const [
+                                  children: [
                                     Text(
-                                      'Customer',
+                                      'Nguyễn Văn Thái',
                                       style: TextStyle(fontSize: 15.0),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.only(top: 2.0),
+                                      padding: EdgeInsets.only(top: 2.0),
                                       child: Text(
-                                        'create date',
+                                        '${formatTime(DateTime.now())}',
                                         style: TextStyle(fontSize: 13.0),
                                       ),
                                     )
@@ -265,7 +278,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text('Status'),
-                                    ItemStatus(
+                                    ItemStatusCreated(
                                         selectedRadioStatus:
                                             selectedRadioStatus),
                                   ],
@@ -532,7 +545,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         _image.isEmpty
             ? Visibility(visible: visibility!, child: Container())
             : SizedBox(
-                height: 80.0,
+                height: 120.0,
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: imageFileList!.length,
@@ -567,10 +580,20 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                           HeroMode(
                                             enabled: false,
                                             child: Hero(
-                                                child: Image.file(
-                                                  File(imageFileList![index]
-                                                      .path),
-                                                  fit: BoxFit.contain,
+                                                child: Column(
+                                                  children: [
+                                                    Image.file(
+                                                      File(imageFileList![index]
+                                                          .path),
+                                                      fit: BoxFit.contain,
+                                                    ),
+                                                    Text(
+                                                      '${File(imageFileList![index].path).toString().split('/').last}',
+                                                      style: TextStyle(
+                                                          fontSize: 9.0),
+                                                      maxLines: 1,
+                                                    ),
+                                                  ],
                                                 ),
                                                 tag: 'photo'),
                                           ),
@@ -593,6 +616,21 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                         File(imageFileList![index].path),
                                         height: 80.0,
                                         width: 80.0,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      flex: 1,
+                                      child: ConstrainedBox(
+                                        constraints: BoxConstraints(
+                                            maxHeight: MediaQuery.of(context)
+                                                    .size
+                                                    .height *
+                                                0.09,
+                                            maxWidth: 100),
+                                        child: Text(
+                                          '${File(imageFileList![index].path).toString().split('/').last}',
+                                          style: TextStyle(fontSize: 9.0),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -625,7 +663,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         _files.isEmpty
             ? Visibility(visible: visibility!, child: Container())
             : SizedBox(
-                height: 80.0,
+                height: 100.0,
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: _files.length,
@@ -635,35 +673,56 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   itemBuilder: (BuildContext contexts, int index) {
                     provider = File(_files[index].path);
 
-                    return Stack(
-                      children: [
-                        Center(
-                          child: Column(
-                            children: [
-                              Expanded(
-                                  flex: 5,
-                                  child: GestureDetector(
-                                      onTap: () {
-                                        OpenFile.open(_files[index].path);
-                                      },
-                                      child: Image.file(provider!))),
-                            ],
-                          ),
-                        ),
-                        Positioned(
-                          width: 20.0,
-                          right: 4.0,
-                          child: GestureDetector(
-                            onTap: () {
-                              removeFile(contexts, index);
-                            },
-                            child: Icon(
-                              Icons.remove_circle,
-                              color: Colors.red,
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 5.0),
+                      child: Stack(
+                        children: [
+                          Center(
+                            child: Column(
+                              children: [
+                                GestureDetector(
+                                    onTap: () {
+                                      OpenFile.open(_files[index].path);
+                                    },
+                                    child: Column(
+                                      children: [
+                                        // Image.file(provider!),
+                                        SvgPicture.asset(
+                                          'assets/icon/pdf-icon.svg',
+                                          height: 30.0,
+                                          width: 30.0,
+                                        ),
+                                        ConstrainedBox(
+                                          constraints: BoxConstraints(
+                                              maxHeight: MediaQuery.of(context)
+                                                      .size
+                                                      .height *
+                                                  0.08,
+                                              maxWidth: 100),
+                                          child: Text(
+                                              '${File(_files[index].toString().split('/').last)}',
+                                              style: TextStyle(fontSize: 9.0)),
+                                        )
+                                      ],
+                                    )),
+                              ],
                             ),
                           ),
-                        )
-                      ],
+                          Positioned(
+                            width: 20.0,
+                            right: 4.0,
+                            child: GestureDetector(
+                              onTap: () {
+                                removeFile(contexts, index);
+                              },
+                              child: Icon(
+                                Icons.remove_circle,
+                                color: Colors.red,
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
                     );
                   },
                 ),
@@ -700,7 +759,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   height: 20.0,
                 )),
             IconButton(
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (BuildContext context) => MacroScreen()));
+                },
                 icon: SvgPicture.asset(
                   'assets/icon/thunder-icon.svg',
                   width: 20.0,

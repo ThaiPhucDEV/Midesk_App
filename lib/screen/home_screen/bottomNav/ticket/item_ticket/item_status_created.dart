@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 
-class ItemStatus extends StatefulWidget {
-  ItemStatus({Key? key, required this.selectedRadioStatus}) : super(key: key);
+class ItemStatusCreated extends StatefulWidget {
+  ItemStatusCreated({Key? key, required this.selectedRadioStatus})
+      : super(key: key);
   Object? selectedRadioStatus;
   @override
-  State<ItemStatus> createState() => _ItemStatusState();
+  State<ItemStatusCreated> createState() => _ItemStatusCreatedState();
 }
 
-class _ItemStatusState extends State<ItemStatus> {
+class _ItemStatusCreatedState extends State<ItemStatusCreated> {
   @override
   void initState() {
     // TODO: implement initState
