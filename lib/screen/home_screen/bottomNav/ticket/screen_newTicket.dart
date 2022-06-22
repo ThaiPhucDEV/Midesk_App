@@ -6,8 +6,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_created.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_macro.dart';
 import 'dart:io';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
@@ -21,7 +23,9 @@ class NewTicketScreen extends StatefulWidget {
 }
 
 class _NewTicketScreenState extends State<NewTicketScreen> {
-  TextEditingController textPro = TextEditingController();
+  TextEditingController edittingTitle = TextEditingController();
+  TextEditingController edittingName = TextEditingController();
+  TextEditingController edittingAnswer = TextEditingController();
   Object? selectedRadioStatus;
   Object? selectedRadioPriority;
   late List<XFile> _image = [];
@@ -117,8 +121,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    selectedRadioStatus = 0;
+    selectedRadioStatus = 'Mới';
     visibility = true;
+    //edittingName.text = 'Name';
     selectedRadioPriority = 0;
   }
 
@@ -138,6 +143,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
 
   final key = GlobalKey<ScaffoldState>();
   bool? visibility = true;
+  late final Function func;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -179,7 +185,19 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         child: IconButton(
                             padding: const EdgeInsets.all(10.0),
                             alignment: Alignment.centerRight,
-                            onPressed: () {},
+                            onPressed: () {
+                              listData.add(ItemTicket(
+                                  id: '1234',
+                                  sdt: 'sdt',
+                                  dateTime: 'dateTime',
+                                  description: edittingAnswer.text,
+                                  title: edittingTitle.text,
+                                  urlDetail: 'urlDetail',
+                                  urlContent: 'urlContent',
+                                  status: selectedRadioStatus.toString(),
+                                  name: edittingName.text));
+                              Navigator.pop(context);
+                            },
                             icon: SvgPicture.asset(
                               'assets/icon/send_icon.svg',
                               height: 20.0,
@@ -199,17 +217,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(left: 10.0, right: 10.0),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          children: const [
-                            Padding(
-                              padding: EdgeInsets.all(5.0),
-                              child: Text(
-                                'Title',
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                            )
-                          ],
+                        Padding(
+                          padding: EdgeInsets.all(5.0),
+                          child: TextFormField(
+                              controller: edittingTitle,
+                              decoration: InputDecoration(
+                                  hintText: 'Title',
+                                  border: InputBorder.none,
+                                  hintStyle: TextStyle(color: Colors.grey)),
+                              style: TextStyle(
+                                  color: Colors.black, fontSize: 14.0)),
                         ),
                         Padding(
                           padding: const EdgeInsets.all(5.0),
@@ -217,25 +236,33 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             children: [
                               CircleAvatar(
                                 backgroundColor: Colors.amber,
-                                child: Text(' '),
+                                child: Text(''),
+                                // child: Text(
+                                //  '${edittingName.text.substring(0, 1)}'),
                               ),
-                              Padding(
-                                padding: const EdgeInsets.only(left: 8.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Nguyễn Văn Thái',
-                                      style: TextStyle(fontSize: 15.0),
-                                    ),
-                                    Padding(
-                                      padding: EdgeInsets.only(top: 2.0),
-                                      child: Text(
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 8.0),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      TextFormField(
+                                          controller: edittingName,
+                                          decoration: InputDecoration(
+                                              hintText: 'Enter Name',
+                                              border: InputBorder.none,
+                                              hintStyle: TextStyle(
+                                                  color: Colors.grey)),
+                                          style: TextStyle(
+                                              color: Colors.black,
+                                              fontSize: 14.0)),
+                                      Text(
                                         '${formatTime(DateTime.now())}',
                                         style: TextStyle(fontSize: 13.0),
                                       ),
-                                    )
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               )
                             ],
@@ -339,7 +366,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
 
   Widget _itemStatuss() {
     return Column(children: [
-      if (selectedRadioStatus == 0) ...[
+      if (selectedRadioStatus == 'Mới') ...[
         Container(
           padding: const EdgeInsets.all(3.0),
           child: Text('Mới'),
@@ -348,7 +375,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             color: Colors.cyan,
           ),
         )
-      ] else if (selectedRadioStatus == 1) ...[
+      ] else if (selectedRadioStatus == 'Mới') ...[
         Container(
           child: Text('Mới'),
           padding: const EdgeInsets.all(3.0),
@@ -357,7 +384,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             color: Colors.cyan,
           ),
         )
-      ] else if (selectedRadioStatus == 2) ...[
+      ] else if (selectedRadioStatus == 'Mở') ...[
         Container(
           child: Text('Mở'),
           padding: const EdgeInsets.all(3.0),
@@ -366,7 +393,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             color: Colors.greenAccent,
           ),
         )
-      ] else if (selectedRadioStatus == 3) ...[
+      ] else if (selectedRadioStatus == 'Chờ') ...[
         Container(
           child: Text('Chờ'),
           padding: const EdgeInsets.all(3.0),
@@ -423,7 +450,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   ),
                 ),
                 RadioListTile(
-                  value: 1,
+                  value: 'Mới',
                   groupValue: selectedRadioStatus,
                   title: Text('Mới'),
                   onChanged: (vall) {
@@ -431,7 +458,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   },
                 ),
                 RadioListTile(
-                  value: 2,
+                  value: 'Mở',
                   groupValue: selectedRadioStatus,
                   title: Text('Mở'),
                   onChanged: (vall) {
@@ -439,7 +466,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   },
                 ),
                 RadioListTile(
-                  value: 3,
+                  value: 'Chờ',
                   groupValue: selectedRadioStatus,
                   title: Text('Chờ'),
                   onChanged: (vall) {
@@ -447,7 +474,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   },
                 ),
                 RadioListTile(
-                  value: 4,
+                  value: 'Xong',
                   groupValue: selectedRadioStatus,
                   title: Text('Xong'),
                   onChanged: (vall) {
@@ -526,8 +553,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             ),
             padding: const EdgeInsets.only(left: 5.0),
             child: TextFormField(
-              controller: textPro,
-              maxLines: 4,
+              controller: edittingAnswer,
+              maxLines: 3,
               minLines: 1,
               decoration: InputDecoration(
                 hintText: 'Write the answer',
@@ -692,16 +719,22 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                           height: 30.0,
                                           width: 30.0,
                                         ),
-                                        ConstrainedBox(
-                                          constraints: BoxConstraints(
-                                              maxHeight: MediaQuery.of(context)
-                                                      .size
-                                                      .height *
-                                                  0.08,
-                                              maxWidth: 100),
-                                          child: Text(
-                                              '${File(_files[index].toString().split('/').last)}',
-                                              style: TextStyle(fontSize: 9.0)),
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(left: 5.0),
+                                          child: ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                                maxHeight:
+                                                    MediaQuery.of(context)
+                                                            .size
+                                                            .height *
+                                                        0.08,
+                                                maxWidth: 100),
+                                            child: Text(
+                                                '${File(_files[index].toString().split('/').last)}',
+                                                style:
+                                                    TextStyle(fontSize: 9.0)),
+                                          ),
                                         )
                                       ],
                                     )),

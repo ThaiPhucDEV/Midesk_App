@@ -23,7 +23,7 @@ class _ItemPriorityState extends State<ItemPriority> {
       if (widget.selectedRadioPriority == 0) ...[
         Container(
           padding: const EdgeInsets.all(3.0),
-          child: Text('Low'),
+          child: Text('-'),
         )
       ] else if (widget.selectedRadioPriority == 1) ...[
         Text('Low')

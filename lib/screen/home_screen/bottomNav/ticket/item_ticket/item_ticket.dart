@@ -133,7 +133,7 @@ class _ItemTicketState extends State<ItemTicket> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '#${widget.id}-${widget.sdt}',
+                  '#${widget.id}-${widget.name}',
                   maxLines: 1,
                   style: TextStyle(color: colos),
                 ),

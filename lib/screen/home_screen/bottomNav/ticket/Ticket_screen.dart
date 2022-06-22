@@ -5,6 +5,7 @@ import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/network/api_provider/api_provider.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -35,6 +36,12 @@ class _TicketScreenState extends State<TicketScreen> {
 
   @override
   Widget build(BuildContext context) {
+    function(value) {
+      setState(() {
+        listData = value;
+      });
+    }
+
     size = MediaQuery.of(context).size;
     height = MediaQuery.of(context).size.height;
     width = MediaQuery.of(context).size.width;
@@ -42,8 +49,12 @@ class _TicketScreenState extends State<TicketScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.green,
         onPressed: () {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (context) => NewTicketScreen()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => NewTicketScreen()),
+          ).then((value) {
+            setState(() {});
+          });
         },
         child: const Icon(
           Icons.add,

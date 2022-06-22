@@ -241,10 +241,10 @@ class _ItemState extends State<Item> {
                                       style: TextStyle(color: Colors.black),
                                     ),
                                     onPressed: () {
-                                      setState(() {
+                                     setState(() {
                                         List items = listData;
-                                        items.removeAt(indexx);
-                                      });
+                                      items.removeAt(indexx);
+                                     });
                                       Navigator.pop(context);
                                     },
                                   ),

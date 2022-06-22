@@ -19,7 +19,7 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      if (widget.selectedRadioStatus == 0) ...[
+      if (widget.selectedRadioStatus == 'Mới') ...[
         Container(
           padding: const EdgeInsets.all(3.0),
           child: Text('Mới'),
@@ -28,7 +28,7 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
             color: Colors.cyan,
           ),
         )
-      ] else if (widget.selectedRadioStatus == 1) ...[
+      ] else if (widget.selectedRadioStatus == 'Mới') ...[
         Container(
           child: Text('Mới'),
           padding: const EdgeInsets.all(3.0),
@@ -37,7 +37,7 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
             color: Colors.cyan,
           ),
         )
-      ] else if (widget.selectedRadioStatus == 2) ...[
+      ] else if (widget.selectedRadioStatus == 'Mở') ...[
         Container(
           child: Text('Mở'),
           padding: const EdgeInsets.all(3.0),
@@ -46,7 +46,7 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
             color: Colors.greenAccent,
           ),
         )
-      ] else if (widget.selectedRadioStatus == 3) ...[
+      ] else if (widget.selectedRadioStatus == 'Chờ') ...[
         Container(
           child: Text('Chờ'),
           padding: const EdgeInsets.all(3.0),
@@ -55,7 +55,7 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
             color: Colors.blueAccent,
           ),
         )
-      ] else if (widget.selectedRadioStatus == 4) ...[
+      ] else if (widget.selectedRadioStatus == 'Xong') ...[
         Container(
           child: Text('Xong'),
           padding: const EdgeInsets.all(3.0),
