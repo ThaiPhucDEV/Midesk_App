@@ -43,7 +43,7 @@ class _TicketScreenState extends State<TicketScreen> {
         backgroundColor: Colors.green,
         onPressed: () {
           Navigator.push(context,
-              MaterialPageRoute(builder: (context) => NewTicketScreen(  )));
+              MaterialPageRoute(builder: (context) => NewTicketScreen()));
         },
         child: const Icon(
           Icons.add,
@@ -119,15 +119,11 @@ class _TicketScreenState extends State<TicketScreen> {
             ],
           ),
           const Divider(),
-          
           Expanded(
             flex: 10,
             child: CustomScrollView(
               slivers: [
                 Item(title: 'Phạm Quang Hải'),
-                Item(title: 'Trần Thị Minh'),
-                Item(title: 'Lý Văn Toàn'),
-                Item(title: 'Đào Bích Phượng'),
               ],
               shrinkWrap: true,
             ),
@@ -150,5 +146,4 @@ class _TicketScreenState extends State<TicketScreen> {
       ),
     );
   }
- 
 }

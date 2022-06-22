@@ -183,6 +183,7 @@ class _ItemState extends State<Item> {
         ),
       ),
       sliver: SliverList(
+        key: UniqueKey(),
         delegate: SliverChildBuilderDelegate(
             (context, indexx) => Slidable(
                 key: UniqueKey(),
@@ -194,6 +195,7 @@ class _ItemState extends State<Item> {
                                 itemTicket: listData[indexx],
                               ))),
                   child: ItemTicket(
+                    key: UniqueKey(),
                     title: listData[indexx].id,
                     urlDetail: listData[indexx].urlDetail,
                     urlContent: listData[indexx].urlContent,
@@ -207,9 +209,48 @@ class _ItemState extends State<Item> {
                 ),
                 endActionPane: ActionPane(
                   motion: ScrollMotion(),
-                  dismissible: DismissiblePane(onDismissed: () async {}),
+                  dismissible: DismissiblePane(
+                      key: UniqueKey(),
+                      onDismissed: () async {
+                        return await showDialog(
+                            context: context,
+                            builder: (BuildContext context) {
+                              return AlertDialog(
+                                title: Text('Delete Ticket'),
+                                content: SingleChildScrollView(
+                                  child: ListBody(children: [
+                                    Text('You deleted this Ticket!'),
+                                  ]),
+                                ),
+                                actions: [
+                                  ElevatedButton(
+                                    style: ButtonStyle(
+                                      backgroundColor:
+                                          MaterialStateProperty.resolveWith(
+                                              (states) {
+                                        // If the button is pressed, return green, otherwise blue
+                                        if (states
+                                            .contains(MaterialState.pressed)) {
+                                          return Colors.green;
+                                        }
+                                        return Colors.grey[200];
+                                      }),
+                                    ),
+                                    child: const Text(
+                                      'Ok',
+                                      style: TextStyle(color: Colors.black),
+                                    ),
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                    },
+                                  ),
+                                ],
+                              );
+                            });
+                      }),
                   children: [
                     SlidableAction(
+                      key: UniqueKey(),
                       // An action can be bigger than the others.
                       flex: 1,
                       onPressed: null,
@@ -219,6 +260,7 @@ class _ItemState extends State<Item> {
                       label: 'Update',
                     ),
                     SlidableAction(
+                      key: UniqueKey(),
                       flex: 1,
                       onPressed: (context) async {
                         return await showDialog(

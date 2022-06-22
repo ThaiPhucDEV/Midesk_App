@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
 
 Color colos = Color.fromARGB(255, 167, 167, 167);
 
@@ -34,15 +33,16 @@ class ItemTicket extends StatefulWidget {
 }
 
 class _ItemTicketState extends State<ItemTicket> {
+  bool _isVisib = true;
   @override
   Widget build(BuildContext context) {
     // double c_width = MediaQuery.of(context).size.width * 0.5;
 
-    bool? _isVisib = true;
     return GestureDetector(
         onLongPress: () {
           setState(() {
-            _isVisib = !_isVisib!;
+            _isVisib = !_isVisib;
+            print(_isVisib);
           });
         },
         child:
