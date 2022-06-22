@@ -56,6 +56,15 @@ dependencies:
   chat_bubbles: ^1.2.0
   audioplayers: ^0.20.1
   google_fonts: ^3.0.1 
+  flutter_webrtc: ^0.8.2
+  logger: ^1.0.0
+  parser_error: ^0.2.0
+  path: ^1.6.4
+  random_string: ^2.0.0
+  recase: ^4.0.0
+  sdp_transform: ^0.3.2
+  uuid: ^3.0.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

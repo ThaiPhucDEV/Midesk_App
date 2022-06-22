@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../constants.dart';
-import '../../../model/chat/ChatMessage.dart';
+import '../../../../constants.dart';
+import '../../../../model/chat/ChatMessage.dart';
 
 class AudioMessage extends StatelessWidget {
   final ChatMessage? message;

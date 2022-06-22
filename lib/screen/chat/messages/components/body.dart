@@ -1,6 +1,6 @@
 import 'package:midesk/constants.dart';
 import 'package:flutter/material.dart';
-import '../../../model/chat/ChatMessage.dart';
+import '../../../../model/chat/ChatMessage.dart';
 import 'chat_input_field.dart';
 import 'message.dart';
 

@@ -2,9 +2,10 @@
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:midesk/accessories/size/scale_size.dart'; 
 import 'package:flutter/material.dart';
+import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/home_screen/bottomNav/messager/Messeage_screen.dart';
-import 'package:midesk/screen/messages/message_screen.dart';  
+import 'package:midesk/screen/chat/messages/message_screen.dart';  
 import '../../model/chat/Chat.dart';  
 class ChatsScreen extends StatefulWidget {
   const ChatsScreen({Key? key}) : super(key: key);
@@ -14,7 +15,7 @@ class ChatsScreen extends StatefulWidget {
 }
 
 class _ChatsScreenState extends State<ChatsScreen> {
-  int _selectedIndex = 1;
+  final int _selectedIndex = 1;
   bool extend = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
@@ -91,9 +92,21 @@ class _ChatsScreenState extends State<ChatsScreen> {
         spacing: 3,
         overlayColor: Colors.white,
         backgroundColor: Colors.green,
-        animatedIconTheme: IconThemeData.fallback(),
+        animatedIconTheme: const IconThemeData.fallback(),
         shape: const CircleBorder(),
         children: [
+          SpeedDialChild(
+            child: !rmIcons ? const Icon(Icons.call) : null,
+            backgroundColor: Color.fromARGB(255, 98, 59, 241),
+            foregroundColor: Colors.white,
+            onTap: () =>Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => CallContent(),
+                    ),
+                  ),
+            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+          ),
           SpeedDialChild(
             child: !rmIcons ? const Icon(Icons.account_circle) : null,
             backgroundColor: Colors.red,

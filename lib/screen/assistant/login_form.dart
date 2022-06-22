@@ -85,7 +85,7 @@ class _LoginFormState extends State<LoginForm> {
 
     return BlocListener<LoginBloc, LoginState>(listener: (context, state) {
       if (state is LoginFailure) {
-        Scaffold.of(context).showSnackBar(
+        ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Login failed."),
             backgroundColor: Colors.red,
@@ -199,13 +199,13 @@ class _LoginFormState extends State<LoginForm> {
                                       ))
                                     ],
                                   )
-                                : RaisedButton(
-                                    color: Style.Colors.mainColor,
-                                    disabledColor: Style.Colors.mainColor,
-                                    disabledTextColor: Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(30.0),
-                                    ),
+                                : ElevatedButton(
+                                    // color: Style.Colors.mainColor,
+                                    // disabledColor: Style.Colors.mainColor,
+                                    // disabledTextColor: Colors.white,
+                                    // shape: RoundedRectangleBorder(
+                                    //   borderRadius: BorderRadius.circular(30.0),
+                                    // ),
                                     onPressed: _onLoginButtonPressed,
                                     child: const Text("LOG IN",
                                         style: TextStyle(
