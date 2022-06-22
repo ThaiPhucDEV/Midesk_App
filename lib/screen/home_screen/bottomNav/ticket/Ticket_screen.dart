@@ -46,7 +46,7 @@ class _TicketScreenState extends State<TicketScreen> {
         backgroundColor: Colors.green,
         onPressed: () {
           Navigator.push(context,
-              MaterialPageRoute(builder: (context) => const NewTicketScreen()));
+              MaterialPageRoute(builder: (context) => NewTicketScreen()));
         },
         child: const Icon(
           Icons.add,
