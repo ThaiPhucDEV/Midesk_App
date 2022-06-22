@@ -129,10 +129,6 @@ class SipMethodHelper {
   }
 }
 
-/* SIP Response Reasons
-   * DOC: https://www.iana.org/assignments/sip-parameters
-   * Copied from https://github.com/versatica/OverSIP/blob/master/lib/oversip/sip/constants.rb#L7
-   */
 Map<int, String> REASON_PHRASE = <int, String>{
   100: 'Trying',
   180: 'Ringing',

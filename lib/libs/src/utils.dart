@@ -137,13 +137,6 @@ String escapeUser(String user) => encodeURIComponent(decodeURIComponent(user))
     .replaceAll(RegExp(r'%3F', caseSensitive: false), '?')
     .replaceAll(RegExp(r'%2F', caseSensitive: false), '/');
 
-/**
-* Normalize SIP URI.
-* NOTE: It does not allow a SIP URI without username.
-* Accepts 'sip', 'sips' and 'tel' URIs and convert them into 'sip'.
-* Detects the domain part (if given) and properly hex-escapes the user portion.
-* If the user portion has only 'tel' number symbols the user portion is clean of 'tel' visual separators.
-*/
 URI? normalizeTarget(dynamic target, [String? domain]) {
   // If no target is given then raise an error.
   if (target == null) {
@@ -153,8 +146,6 @@ URI? normalizeTarget(dynamic target, [String? domain]) {
     return target;
 
     // If a string is given split it by '@':
-    // - Last fragment is the desired domain.
-    // - Otherwise append the given domain argument.
   } else if (target is String) {
     List<String> targetArray = target.split('@');
     String targetUser;

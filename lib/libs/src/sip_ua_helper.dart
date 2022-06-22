@@ -616,7 +616,6 @@ class Notify {
 class RegisterParams {
   /// Allow extra headers and Contact Params to be sent on REGISTER
   /// Mainly used for RFC8599 Support
-  /// https://github.com/cloudwebrtc/dart-sip-ua/issues/89
   Map<String, dynamic> extraContactUriParams = <String, dynamic>{};
 }
 
@@ -675,11 +674,5 @@ class UaSettings {
 
   List<Map<String, String>> iceServers = <Map<String, String>>[
     <String, String>{'url': 'stun:stun.l.google.com:19302'},
-// turn server configuration example.
-//    {
-//      'url': 'turn:123.45.67.89:3478',
-//      'username': 'change_to_real_user',
-//      'credential': 'change_to_real_secret'
-//    },
   ];
 }

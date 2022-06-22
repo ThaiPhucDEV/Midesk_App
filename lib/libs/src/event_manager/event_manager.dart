@@ -10,22 +10,6 @@ export 'register_events.dart';
 export 'transport_events.dart';
 
 /// This class serves as a Typed event bus.
-///
-/// Events can be subscribed to by calling the "on" method.
-///
-/// Events are distributed by calling the "emit" method.
-///
-/// Subscribers my unsubscrive by calling "remove" with both the EventType and the callback function that was
-/// originally subscribed with.
-///
-/// Subscribers will implement a callback function taking exactly one argument of the same type as the
-/// Event they wish to receive.
-///
-/// Thus:
-///
-/// on(EventCallState(),(EventCallState event){
-///  -- do something here
-/// });
 class EventManager {
   Map<Type, List<dynamic>> listeners = <Type, List<dynamic>>{};
 
@@ -39,15 +23,6 @@ class EventManager {
   }
 
   /// call "on" to subscribe to events of a particular type
-  ///
-  /// Subscribers will implement a callback function taking exactly one argument of the same type as the
-  /// Event they wish to receive.
-  ///
-  /// Thus:
-  ///
-  /// on(EventCallState(),(EventCallState event){
-  ///  -- do something here
-  /// });
   void on<T extends EventType>(T eventType, void Function(T event) listener) {
     assert(listener != null, 'Null listener');
     assert(eventType != null, 'Null eventType');

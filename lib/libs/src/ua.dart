@@ -76,13 +76,6 @@ class Contact {
   }
 }
 
-/**
- * The User-Agent class.
- * @class DartSIP.UA
- * @param {Object} configuration Configuration parameters.
- * @throws {DartSIP.Exceptions.ConfigurationError} If a configuration parameter is invalid.
- * @throws {TypeError} If no configuration is given.
- */
 class UA extends EventManager {
   UA(Settings? configuration) {
     logger.debug('new() [configuration:${configuration.toString()}]');

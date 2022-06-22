@@ -80,7 +80,7 @@ class _MyRegisterWidget extends State<RegisterWidget>
           content: Text('Please enter $alertFieldName!'),
           actions: <Widget>[
             TextButton(
-              child: Text('Ok'),
+              child: const Text('Ok'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -119,10 +119,10 @@ class _MyRegisterWidget extends State<RegisterWidget>
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          title: Text("SIP Account"),
+          title: const Text("SIP Account"),
         ),
         body: Align(
-            alignment: Alignment(0, 0),
+            alignment: const Alignment(0, 0),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -135,11 +135,11 @@ class _MyRegisterWidget extends State<RegisterWidget>
                         child: Center(
                             child: Text(
                           'Register Status: ${EnumHelper.getName(_registerState.state)}',
-                          style: TextStyle(fontSize: 18, color: Colors.black54),
+                          style: const TextStyle(fontSize: 18, color: Colors.black54),
                         )),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(48.0, 18.0, 48.0, 0),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(48.0, 18.0, 48.0, 0),
                         child: Align(
                           child: Text('WebSocket:'),
                           alignment: Alignment.centerLeft,
@@ -152,7 +152,7 @@ class _MyRegisterWidget extends State<RegisterWidget>
                           controller: _wsUriController,
                           keyboardType: TextInputType.text,
                           textAlign: TextAlign.center,
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             contentPadding: EdgeInsets.all(10.0),
                             border: UnderlineInputBorder(
                                 borderSide: BorderSide(color: Colors.black12)),
@@ -163,8 +163,8 @@ class _MyRegisterWidget extends State<RegisterWidget>
                   ),
                   Column(
                     children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(46.0, 18.0, 48.0, 0),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(46.0, 18.0, 48.0, 0),
                         child: Align(
                           child: Text('SIP URI:'),
                           alignment: Alignment.centerLeft,
@@ -176,7 +176,7 @@ class _MyRegisterWidget extends State<RegisterWidget>
                           controller: _sipUriController,
                           keyboardType: TextInputType.text,
                           textAlign: TextAlign.center,
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             contentPadding: EdgeInsets.all(10.0),
                             border: UnderlineInputBorder(
                                 borderSide: BorderSide(color: Colors.black12)),
@@ -187,8 +187,8 @@ class _MyRegisterWidget extends State<RegisterWidget>
                   ),
                   Column(
                     children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(46.0, 18.0, 48.0, 0),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(46.0, 18.0, 48.0, 0),
                         child: Align(
                           child: Text('Authorization User:'),
                           alignment: Alignment.centerLeft,
@@ -201,8 +201,8 @@ class _MyRegisterWidget extends State<RegisterWidget>
                           keyboardType: TextInputType.text,
                           textAlign: TextAlign.center,
                           decoration: InputDecoration(
-                            contentPadding: EdgeInsets.all(10.0),
-                            border: UnderlineInputBorder(
+                            contentPadding: const EdgeInsets.all(10.0),
+                            border: const UnderlineInputBorder(
                                 borderSide: BorderSide(color: Colors.black12)),
                             hintText: _authorizationUserController.text.isEmpty
                                 ? '[Empty]'
@@ -214,8 +214,8 @@ class _MyRegisterWidget extends State<RegisterWidget>
                   ),
                   Column(
                     children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(46.0, 18.0, 48.0, 0),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(46.0, 18.0, 48.0, 0),
                         child: Align(
                           child: Text('Password:'),
                           alignment: Alignment.centerLeft,
@@ -228,8 +228,8 @@ class _MyRegisterWidget extends State<RegisterWidget>
                           keyboardType: TextInputType.text,
                           textAlign: TextAlign.center,
                           decoration: InputDecoration(
-                            contentPadding: EdgeInsets.all(10.0),
-                            border: UnderlineInputBorder(
+                            contentPadding: const EdgeInsets.all(10.0),
+                            border: const UnderlineInputBorder(
                                 borderSide: BorderSide(color: Colors.black12)),
                             hintText: _passwordController.text.isEmpty
                                 ? '[Empty]'
@@ -241,8 +241,8 @@ class _MyRegisterWidget extends State<RegisterWidget>
                   ),
                   Column(
                     children: <Widget>[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(46.0, 18.0, 48.0, 0),
+                      const Padding(
+                        padding: EdgeInsets.fromLTRB(46.0, 18.0, 48.0, 0),
                         child: Align(
                           child: Text('Display Name:'),
                           alignment: Alignment.centerLeft,
@@ -254,7 +254,7 @@ class _MyRegisterWidget extends State<RegisterWidget>
                           controller: _displayNameController,
                           keyboardType: TextInputType.text,
                           textAlign: TextAlign.center,
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             contentPadding: EdgeInsets.all(10.0),
                             border: UnderlineInputBorder(
                                 borderSide: BorderSide(color: Colors.black12)),
@@ -265,11 +265,11 @@ class _MyRegisterWidget extends State<RegisterWidget>
                   ),
                   Padding(
                       padding: const EdgeInsets.fromLTRB(0.0, 18.0, 0.0, 0.0),
-                      child: Container(
+                      child: SizedBox(
                         height: 48.0,
                         width: 160.0,
                         child: MaterialButton(
-                          child: Text(
+                          child: const Text(
                             'Register',
                             style:
                                 TextStyle(fontSize: 16.0, color: Colors.white),

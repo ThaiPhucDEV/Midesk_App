@@ -64,11 +64,6 @@ class DigestAuthentication {
     }
   }
 
-/**
-* Performs Digest authentication given a SIP request and the challenge
-* received in a response to that request.
-* Returns true if auth was successfully generated, false otherwise.
-*/
   bool authenticate(SipMethod method, Challenge challenge,
       [dynamic ruri, String? cnonce, String? body]) {
     _algorithm = challenge.algorithm;

@@ -53,11 +53,11 @@ class _MyDialPadWidget extends State<DialPadWidget>
         barrierDismissible: false,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: Text('Target is empty.'),
-            content: Text('Please enter a SIP URI or username!'),
+            title: const Text('Target is empty.'),
+            content: const Text('Please enter a SIP URI or username!'),
             actions: <Widget>[
               TextButton(
-                child: Text('Ok'),
+                child: const Text('Ok'),
                 onPressed: () {
                   Navigator.of(context).pop();
                 },
@@ -148,19 +148,19 @@ class _MyDialPadWidget extends State<DialPadWidget>
 
   List<Widget> _buildDialPad() {
     return [
-      Container(
+      SizedBox(
           width: 360,
           child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Container(
+                SizedBox(
                     width: 360,
                     child: TextField(
                       keyboardType: TextInputType.text,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 24, color: Colors.black54),
-                      decoration: InputDecoration(
+                      style: const TextStyle(fontSize: 24, color: Colors.black54),
+                      decoration: const InputDecoration(
                         border: InputBorder.none,
                       ),
                       controller: _textController,
@@ -203,7 +203,7 @@ class _MyDialPadWidget extends State<DialPadWidget>
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          title: Text("SIP UA Client"),
+          title: const Text("SIP UA Client"),
           actions: <Widget>[
             PopupMenuButton<String>(
                 onSelected: (String value) {
@@ -218,14 +218,14 @@ class _MyDialPadWidget extends State<DialPadWidget>
                       break;
                   }
                 },
-                icon: Icon(Icons.menu),
+                icon: const Icon(Icons.menu),
                 itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
                       PopupMenuItem(
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: <Widget>[
+                          children: const <Widget>[
                             Padding(
-                              padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
+                              padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
                               child: Icon(
                                 Icons.account_circle,
                                 color: Colors.black38,
@@ -242,12 +242,13 @@ class _MyDialPadWidget extends State<DialPadWidget>
                       PopupMenuItem(
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          // ignore: prefer_const_literals_to_create_immutables
                           children: <Widget>[
-                            Icon(
+                            const Icon(
                               Icons.info,
                               color: Colors.black38,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               child: Text('About'),
                               width: 64,
                             )
@@ -259,7 +260,7 @@ class _MyDialPadWidget extends State<DialPadWidget>
           ],
         ),
         body: Align(
-            alignment: Alignment(0, 0),
+            alignment: const Alignment(0, 0),
             child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -269,7 +270,7 @@ class _MyDialPadWidget extends State<DialPadWidget>
                     child: Center(
                         child: Text(
                       'Status: ${EnumHelper.getName(helper!.registerState.state)}',
-                      style: TextStyle(fontSize: 14, color: Colors.black54),
+                      style: const TextStyle(fontSize: 14, color: Colors.black54),
                     )),
                   ),
                   Padding(
@@ -277,7 +278,7 @@ class _MyDialPadWidget extends State<DialPadWidget>
                     child: Center(
                         child: Text(
                       'Received Message: ${receivedMsg}',
-                      style: TextStyle(fontSize: 14, color: Colors.black54),
+                      style: const TextStyle(fontSize: 14, color: Colors.black54),
                     )),
                   ),
                   Container(
