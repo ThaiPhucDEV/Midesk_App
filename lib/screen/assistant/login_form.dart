@@ -201,24 +201,6 @@ class _LoginFormState extends State<LoginForm> {
                                       ))
                                     ],
                                   )
-<<<<<<< HEAD
-                                : RaisedButton(
-                                    color: Style.Colors.mainColor,
-                                    disabledColor: Style.Colors.mainColor,
-                                    disabledTextColor: Colors.white,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(30.0),
-                                    ),
-                                    onPressed:
-                                        //_onLoginButtonPressed,
-                                        () {
-                                      Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) => HomeScreen(),
-                                          ));
-                                    },
-=======
                                 : ElevatedButton(
                                     // color: Style.Colors.mainColor,
                                     // disabledColor: Style.Colors.mainColor,
@@ -227,7 +209,6 @@ class _LoginFormState extends State<LoginForm> {
                                     //   borderRadius: BorderRadius.circular(30.0),
                                     // ),
                                     onPressed: _onLoginButtonPressed,
->>>>>>> 698a9d41d408a60100f457cd3453cf517ec4f316
                                     child: const Text("LOG IN",
                                         style: TextStyle(
                                             fontSize: 12.0,
