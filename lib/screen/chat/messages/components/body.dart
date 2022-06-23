@@ -19,7 +19,7 @@ class Body extends StatelessWidget {
             ),
           ),
         ),
-        const ChatInputField(),
+          ChatInputField(),
       ],
     );
   }

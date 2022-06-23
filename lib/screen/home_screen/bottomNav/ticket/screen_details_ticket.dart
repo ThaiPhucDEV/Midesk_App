@@ -24,7 +24,55 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(child: SingleChildScrollView(child: _buildBody(context))),
+      resizeToAvoidBottomInset: true,
+      appBar: buildAppbar(),
+      body: _buildBody(context),
+    );
+  }
+
+  buildAppbar() {
+    return AppBar(
+      automaticallyImplyLeading: false,
+      title: Row(
+        children: [
+          Expanded(
+            flex: 2,
+            child: IconButton(
+                alignment: Alignment.centerLeft,
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                icon: const Icon(Icons.keyboard_backspace_rounded)),
+          ),
+          Expanded(
+            flex: 5,
+            child: Text(
+              '${widget.itemTicket.id}',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+          ),
+          Expanded(
+              flex: 1,
+              child: IconButton(
+                  alignment: Alignment.centerRight,
+                  onPressed: () {},
+                  icon: Icon(Icons.more_vert_rounded))),
+          Expanded(
+            flex: 1,
+            child: IconButton(
+                alignment: Alignment.centerLeft,
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                icon: SvgPicture.asset(
+                  'assets/icon/send_icon.svg',
+                  height: 20.0,
+                  width: 20.0,
+                )),
+          )
+        ],
+      ),
     );
   }
 
@@ -50,217 +98,185 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              flex: 2,
-              child: IconButton(
-                  alignment: Alignment.centerLeft,
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  icon: const Icon(Icons.keyboard_backspace_rounded)),
+    return SizedBox(
+      child: ListView(
+        children: [
+          const Divider(
+            thickness: 1,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Row(
+              children: [
+                Text(
+                  '${widget.itemTicket.title}',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  '-',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                Text(
+                  '${widget.itemTicket.sdt}',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                )
+              ],
             ),
-            Expanded(
-              flex: 5,
-              child: Text(
-                '${widget.itemTicket.id}',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 15.0),
+            child: Row(
+              children: [
+                const Expanded(
+                  flex: 1,
+                  child: CircleAvatar(
+                    backgroundColor: Colors.amber,
+                  ),
+                ),
+                Expanded(
+                  flex: 6,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 7.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      // ignore: prefer_const_literals_to_create_immutables
+                      children: [
+                        Text('${widget.itemTicket.name}'),
+                        Text(formatTime(DateTime.now()))
+                      ],
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 5.0),
+                    child: TextButton(
+                        onPressed: () {},
+                        child: Text(
+                          'Edit',
+                          style: TextStyle(color: Colors.blue),
+                        )),
+                  ),
+                ),
+              ],
             ),
-            Expanded(
-                flex: 1,
-                child: IconButton(
-                    alignment: Alignment.centerRight,
-                    onPressed: () {},
-                    icon: Icon(Icons.more_vert_rounded))),
-            Expanded(
-              flex: 1,
-              child: IconButton(
-                  alignment: Alignment.centerLeft,
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                  icon: SvgPicture.asset(
-                    'assets/icon/send_icon.svg',
-                    height: 20.0,
-                    width: 20.0,
-                  )),
-            )
-          ],
-        ),
-        const Divider(
-          thickness: 1,
-        ),
-        Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Row(
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                '${widget.itemTicket.title}',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Text('Propertices',
+                    style: TextStyle(fontWeight: FontWeight.bold)),
               ),
-              Text(
-                '-',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              Text(
-                '${widget.itemTicket.sdt}',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              TextButton(
+                child: Text(
+                  'See more',
+                  style: TextStyle(color: Colors.blue, fontSize: 13),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const SeemoreScreen(),
+                      ));
+                },
               )
             ],
           ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 15.0),
-          child: Row(
+          Row(
             children: [
-              const Expanded(
-                flex: 1,
-                child: CircleAvatar(
-                  backgroundColor: Colors.amber,
+              Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Column(
+                  children: [
+                    GestureDetector(
+                        onTap: _showBottomSheetStatus, child: Text('Status')),
+                    ItemStatusDetail(selectedRadioStatus: selectedRadioStatus)
+                  ],
+                ),
+              )
+            ],
+          ),
+          Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GestureDetector(
+                        onTap: _showBottomSheetAssignee,
+                        child: Text('Assignee')),
+                    Text('Name')
+                  ],
+                ),
+              )
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 15.0, right: 15.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    GestureDetector(
+                        onTap: _showBottomSheetPriority,
+                        child: Text('Priority')),
+                    ItemPriority(selectedRadioPriority: selectedRadioPriority),
+                  ],
+                ),
+                // Container(
+                //   child: Text('Thấp'),
+                // )
+              ],
+            ),
+          ),
+          Container(
+            height: MediaQuery.of(context).size.height * 0.4,
+            child: Scrollbar(
+              child: ItemContentDetail(
+                  urlDetail: widget.itemTicket.urlDetail!,
+                  urlContent: widget.itemTicket.urlContent!,
+                  customer: widget.itemTicket.id,
+                  createdate: formatTime(DateTime.now()),
+                  username: widget.itemTicket.name),
+              isAlwaysShown: true,
+              thickness: 8,
+            ),
+          ),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(color: Style.Colors.textMain),
                 ),
               ),
-              Expanded(
-                flex: 6,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 7.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    // ignore: prefer_const_literals_to_create_immutables
-                    children: [
-                      Text('${widget.itemTicket.name}'),
-                      Text(formatTime(DateTime.now()))
-                    ],
+              child: Padding(
+                padding: const EdgeInsets.only(left: 5.0),
+                child: TextField(
+                  maxLines: 3,
+                  minLines: 1,
+                  decoration: InputDecoration(
+                    hintText: 'Write the answer',
+                    border: InputBorder.none,
+                    suffixIcon: IconButton(
+                        onPressed: () {},
+                        icon: SvgPicture.asset(
+                          'assets/icon/thunder-icon.svg',
+                          width: 17.0,
+                          height: 17.0,
+                        )),
                   ),
                 ),
               ),
-              Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: const EdgeInsets.only(right: 5.0),
-                  child: TextButton(
-                      onPressed: () {},
-                      child: Text(
-                        'Edit',
-                        style: TextStyle(color: Colors.blue),
-                      )),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Text('Propertices',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-            ),
-            TextButton(
-              child: Text(
-                'See more',
-                style: TextStyle(color: Colors.blue, fontSize: 13),
-              ),
-              onPressed: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => const SeemoreScreen(),
-                    ));
-              },
-            )
-          ],
-        ),
-        Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Column(
-                children: [
-                  GestureDetector(
-                      onTap: _showBottomSheetStatus, child: Text('Status')),
-                  ItemStatusDetail(selectedRadioStatus: selectedRadioStatus)
-                ],
-              ),
-            )
-          ],
-        ),
-        Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(15.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GestureDetector(
-                      onTap: _showBottomSheetAssignee, child: Text('Assignee')),
-                  Text('Name')
-                ],
-              ),
-            )
-          ],
-        ),
-        Padding(
-          padding: const EdgeInsets.only(left: 15.0, right: 15.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GestureDetector(
-                      onTap: _showBottomSheetPriority, child: Text('Priority')),
-                  ItemPriority(selectedRadioPriority: selectedRadioPriority),
-                ],
-              ),
-              // Container(
-              //   child: Text('Thấp'),
-              // )
-            ],
-          ),
-        ),
-        Container(
-          height: MediaQuery.of(context).size.width -
-              MediaQuery.of(context).size.width * 0.1,
-          child: Scrollbar(
-            child: ItemContentDetail(
-                urlDetail: widget.itemTicket.urlDetail!,
-                urlContent: widget.itemTicket.urlContent!,
-                customer: widget.itemTicket.id,
-                createdate: formatTime(DateTime.now()),
-                username: widget.itemTicket.name),
-            isAlwaysShown: true,
-            thickness: 8,
-          ),
-        ),
-        Container(
-          decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: Style.Colors.textMain))),
-          child: Padding(
-            padding: const EdgeInsets.only(left: 5.0),
-            child: TextField(
-              maxLines: 3,
-              minLines: 1,
-              decoration: InputDecoration(
-                hintText: 'Write the answer',
-                border: InputBorder.none,
-                suffixIcon: IconButton(
-                    onPressed: () {},
-                    icon: SvgPicture.asset(
-                      'assets/icon/thunder-icon.svg',
-                      width: 17.0,
-                      height: 17.0,
-                    )),
-              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
