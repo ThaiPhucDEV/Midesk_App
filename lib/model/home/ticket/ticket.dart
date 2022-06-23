@@ -63,8 +63,7 @@ class Ticket {
 //                     "private": 0,
 //                     "file_name": null
 //                 }
- 
-   
+
   Ticket(
       {required this.id,
       required this.ticket_id,
@@ -86,6 +85,6 @@ class Ticket {
       required this.getTicketsDetail});
 
   Map<String, dynamic> toJson() => _$TicketToJson(this);
-
-  factory Ticket.fromJson(Map<String, dynamic> json) => _$TicketFromJson(json);
+  
+  factory Ticket.fromJson(Map<String, dynamic> json) => _$TicketFromJson(json); 
 }

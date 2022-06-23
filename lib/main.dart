@@ -7,7 +7,6 @@ import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
-import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 
 import 'bloc/ticket_bloc/ticket_bloc.dart';
@@ -19,12 +18,11 @@ void main() {
   BlocOverrides.runZoned(
       () => runApp(
             BlocProvider<AuthenticationBloc>(
-              create: (context) {
-                return AuthenticationBloc(userRepository: userRepository)
-                  ..add(AppStarted());
-              },
-              child: MyApp(userRepository: userRepository),
-            ),
+                create: (context) {
+                  return AuthenticationBloc(userRepository: userRepository)
+                    ..add(AppStarted());
+                },
+                child: MyApp(userRepository: userRepository)),
           ),
       blocObserver: MyBlocObserver());
 }
@@ -72,8 +70,8 @@ class MyApp extends StatelessWidget {
                         height: 25.0,
                         width: 25.0,
                         child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              Style.Colors.mainColor),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
                           strokeWidth: 4.0,
                         ),
                       )
@@ -94,8 +92,8 @@ class MyApp extends StatelessWidget {
                       height: 25.0,
                       width: 25.0,
                       child: CircularProgressIndicator(
-                        valueColor: AlwaysStoppedAnimation<Color>(
-                            Style.Colors.mainColor),
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
                         strokeWidth: 4.0,
                       ),
                     )

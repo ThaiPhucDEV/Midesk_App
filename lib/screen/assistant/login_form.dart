@@ -10,6 +10,8 @@ import '../../theme/image.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:flutter/cupertino.dart';
 
+import '../home_screen/home_screen.dart';
+
 class LoginForm extends StatefulWidget {
   final UserRepository userRepository;
   LoginForm({Key? key, required this.userRepository})
@@ -68,13 +70,18 @@ class _LoginFormState extends State<LoginForm> {
   Widget build(BuildContext context) {
     _onLoginButtonPressed() {
       // ignore: avoid_print
-      print(Urtext.text);
+      // print(Urtext.text);
       // BlocProvider.of<LoginBloc>(context).add(
       //   LoginButtonPressed(
       //     username: Urtext.text,
       //     password: Passkeys.text,
       //   ),
       // );
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HomeScreen(),
+          ));
     }
 
     return BlocListener<LoginBloc, LoginState>(listener: (context, state) {
