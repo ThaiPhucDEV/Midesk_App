@@ -49,12 +49,17 @@ class _TicketScreenState extends State<TicketScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.green,
         onPressed: () {
+<<<<<<< HEAD
           Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => NewTicketScreen()),
           ).then((value) {
             setState(() {});
           });
+=======
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => NewTicketScreen()));
+>>>>>>> 698a9d41d408a60100f457cd3453cf517ec4f316
         },
         child: const Icon(
           Icons.add,
