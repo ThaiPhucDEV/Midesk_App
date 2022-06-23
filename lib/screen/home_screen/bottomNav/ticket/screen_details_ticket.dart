@@ -288,8 +288,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             height: MediaQuery.of(context).size.height * 0.4,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8.0),
                   child: Text('Priority', style: TextStyle(fontSize: 22.0)),
                 ),
                 Column(
@@ -297,7 +297,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     RadioListTile(
                       value: 1,
                       groupValue: selectedRadioPriority,
-                      title: Text('Low'),
+                      title: const Text('Low'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -305,7 +305,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     RadioListTile(
                       value: 2,
                       groupValue: selectedRadioPriority,
-                      title: Text('Normal'),
+                      title: const Text('Normal'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -313,7 +313,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     RadioListTile(
                       value: 3,
                       groupValue: selectedRadioPriority,
-                      title: Text('High'),
+                      title: const Text('High'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -321,7 +321,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     RadioListTile(
                       value: 4,
                       groupValue: selectedRadioPriority,
-                      title: Text('Urgent'),
+                      title: const Text('Urgent'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -366,10 +366,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) => Card(
                             child: ListTile(
-                                title: Text('ABC'),
+                                title: const Text('ABC'),
                                 onTap: () {},
-                                subtitle: Text('DEF'),
-                                leading: Icon(Icons.heart_broken)),
+                                subtitle: const Text('DEF'),
+                                leading: const Icon(Icons.heart_broken)),
                           )),
                 ),
                 Expanded(
@@ -377,12 +377,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(
+                            onPressed: () {}, child: const Text('Giải Quyết')),
                         TextButton(
                             onPressed: () {
                               Navigator.pop(context);
                             },
-                            child: Text('Hủy Bỏ'))
+                            child: const Text('Hủy Bỏ'))
                       ],
                     ))
               ],
@@ -423,10 +424,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) => Card(
                             child: ListTile(
-                                title: Text('ABC'),
+                                title: const Text('ABC'),
                                 onTap: () {},
-                                subtitle: Text('DEF'),
-                                leading: Icon(Icons.heart_broken)),
+                                subtitle: const Text('DEF'),
+                                leading: const Icon(Icons.heart_broken)),
                           )),
                 ),
                 Expanded(
@@ -434,12 +435,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(
+                            onPressed: () {}, child: const Text('Giải Quyết')),
                         TextButton(
                             onPressed: () {
                               Navigator.pop(context);
                             },
-                            child: Text('Hủy Bỏ'))
+                            child: const Text('Hủy Bỏ'))
                       ],
                     ))
               ],
@@ -456,8 +458,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             height: MediaQuery.of(context).size.height * 0.35,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8.0),
                   child: Text(
                     'Status',
                     style: TextStyle(fontSize: 22.0),
@@ -466,7 +468,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 RadioListTile(
                   value: 'Mới',
                   groupValue: selectedRadioStatus,
-                  title: Text('Mới'),
+                  title: const Text('Mới'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -474,7 +476,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 RadioListTile(
                   value: 'Mở',
                   groupValue: selectedRadioStatus,
-                  title: Text('Mở'),
+                  title: const Text('Mở'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -482,7 +484,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 RadioListTile(
                   value: 'Chờ',
                   groupValue: selectedRadioStatus,
-                  title: Text('Chờ'),
+                  title: const Text('Chờ'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -490,7 +492,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 RadioListTile(
                   value: 'Xong',
                   groupValue: selectedRadioStatus,
-                  title: Text('Xong'),
+                  title: const Text('Xong'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },

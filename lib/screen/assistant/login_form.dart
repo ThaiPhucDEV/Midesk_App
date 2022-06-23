@@ -68,21 +68,30 @@ class _LoginFormState extends State<LoginForm> {
 
   @override
   Widget build(BuildContext context) {
+    var _isLoading = false;
     _onLoginButtonPressed() {
-      // ignore: avoid_print
-      // print(Urtext.text);
-      // BlocProvider.of<LoginBloc>(context).add(
-      //   LoginButtonPressed(
-      //     username: Urtext.text,
-      //     password: Passkeys.text,
-      //   ),
-      // );
-      Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => HomeScreen(),
-          ));
+      BlocProvider.of<LoginBloc>(context).add(
+        LoginButtonPressed(
+          username: Urtext.text,
+          password: Passkeys.text,
+        ),
+      );
+      // Navigator.push(
+      //     context,
+      //     MaterialPageRoute(
+      //       builder: (context) => HomeScreen(),
+      //     ));
     }
+
+    final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
+      onPrimary: Colors.black87,
+      primary: const Color.fromARGB(255, 11, 147, 115),
+      minimumSize: const Size(88, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(2)),
+      ),
+    );
 
     return BlocListener<LoginBloc, LoginState>(listener: (context, state) {
       if (state is LoginFailure) {
@@ -191,7 +200,6 @@ class _LoginFormState extends State<LoginForm> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: const [
-                                          
                                           SizedBox(
                                             height: 25.0,
                                             width: 25.0,
@@ -202,12 +210,7 @@ class _LoginFormState extends State<LoginForm> {
                                     ],
                                   )
                                 : ElevatedButton(
-                                    // color: Style.Colors.mainColor,
-                                    // disabledColor: Style.Colors.mainColor,
-                                    // disabledTextColor: Colors.white,
-                                    // shape: RoundedRectangleBorder(
-                                    //   borderRadius: BorderRadius.circular(30.0),
-                                    // ),
+                                    style: raisedButtonStyle,
                                     onPressed: _onLoginButtonPressed,
                                     child: const Text("LOG IN",
                                         style: TextStyle(

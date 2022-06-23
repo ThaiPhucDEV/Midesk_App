@@ -9,29 +9,30 @@ import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/respository/user_repository.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
-  // final UserRepository userRepository;
-  // final AuthenticationBloc authenticationBloc;
+  final UserRepository userRepository;
+  final AuthenticationBloc authenticationBloc;
 
-  LoginBloc(
-      // required this.userRepository,
-      // required this.authenticationBloc,
-      )
+  LoginBloc({
+      required this.userRepository,
+      required this.authenticationBloc,
+      })
       : super(LoginInitial()) {
     on<LoginButtonPressed>(loginButton);
   }
   void loginButton(LoginButtonPressed event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
 
-    //try {
-    //   final token = await userRepository.login(
-    //     event.username,
-    //     event.password,
-    //   );
-    //   print("token " + token);
-    //   authenticationBloc.add(LoggedIn(token: token));
-    //   emit(LoginInitial());
-    // } catch (error) {
-    //   print("LoginFailureToken " + error.toString());
-    //   emit(LoginFailure(error: error.toString()));
+    try {
+      final token = await userRepository.login(
+        event.username,
+        event.password,
+      );
+      print("token " + token);
+      authenticationBloc.add(LoggedIn(token: token));
+      emit(LoginInitial());
+    } catch (error) {
+      print("LoginFailureToken " + error.toString());
+      emit(LoginFailure(error: error.toString()));
   }
+}
 }
