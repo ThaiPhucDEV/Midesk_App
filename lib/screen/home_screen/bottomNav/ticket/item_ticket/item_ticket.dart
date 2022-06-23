@@ -1,91 +1,183 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
+import 'package:midesk/constants.dart';
 
-class ItemTicket extends StatelessWidget { 
+Color colos = Color.fromARGB(255, 167, 167, 167);
+
+class ItemTicket extends StatefulWidget {
   ItemTicket(
-      {Key? key, 
+      {Key? key,
       required this.id,
       required this.sdt,
       required this.dateTime,
       required this.description,
       required this.title,
-      required this.status})
+      required this.urlDetail,
+      required this.urlContent,
+      required this.status,
+      required this.name})
       : super(key: key);
 
   final String dateTime;
   final String id;
+  final String? urlContent;
+  final String? urlDetail;
   final String title;
   final String description;
   final String sdt;
   final String status;
+  final String name;
+
+  @override
+  State<ItemTicket> createState() => _ItemTicketState();
+}
+
+class _ItemTicketState extends State<ItemTicket> {
+  bool _isVisib = true;
   @override
   Widget build(BuildContext context) {
-    Color colors = const Color.fromARGB(255, 167, 167, 167);
+    // double c_width = MediaQuery.of(context).size.width * 0.5;
 
-    return InkWell(
-      onTap: () {
-        Navigator.push(context,
-            MaterialPageRoute(builder: (context) => const DetailTicketScreen()));
-      },
-      child: Container(
-        padding: const EdgeInsets.all(8.0),
-        child: Row(children: [
-          const CircleAvatar(
+    return GestureDetector(
+        onLongPress: () {
+          setState(() {
+            _isVisib = !_isVisib;
+            print(_isVisib);
+          });
+        },
+        child:
+            _isVisib == true ? _buildBody(context) : _buildBodyDelete(context));
+  }
+
+  _buildBody(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+          horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
+      child: Row(children: [
+        CircleAvatar(
             backgroundColor: Colors.blue,
-            child: Text('A'),
-          ),
-          Expanded(
-            flex: 3,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 10.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '#$id-$sdt',
-                    maxLines: 1,
-                    style: TextStyle(color: colors),
-                  ),
-                  const SizedBox(
-                    height: 6.0,
-                  ),
-                  Text(
-                    title,
-                    maxLines: 1,
-                  ),
-                  const SizedBox(
-                    height: 6.0,
-                  ),
-                  Text(description,
-                      maxLines: 1, style: TextStyle(color: colors))
-                ],
-              ),
-            ),
-          ),
-          Expanded(
+            child: Text(widget.name.substring(0, 1))),
+        Expanded(
+          flex: 3,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 10.0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${formatTime(DateTime.now())}',
-                  style: TextStyle(color: colors),
+                  '#${widget.id}-${widget.name}',
+                  maxLines: 1,
+                  style: TextStyle(color: colos),
+                ),
+                const SizedBox(
+                  height: 6.0,
+                ),
+                Text(
+                  widget.title,
+                  maxLines: 1,
+                ),
+                const SizedBox(
+                  height: 6.0,
                 ),
                 Container(
-                  height: 20.0,
-                  width: 50.0,
-                  color: Colors.red,
-                  child: Center(
-                      child: Text(
-                    status,
-                    style: const TextStyle(color: Colors.white),
-                  )),
+                  // width: c_width,
+                  child: Text(widget.description,
+                      maxLines: 1, style: TextStyle(color: colos)),
                 )
               ],
             ),
-          )
-        ]),
-      ),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${formatTime(DateTime.now())}',
+                style: TextStyle(color: colos),
+              ),
+              Container(
+                height: 20.0,
+                width: 50.0,
+                color: Colors.red,
+                child: Center(
+                    child: Text(
+                  widget.status,
+                  style: TextStyle(color: Colors.white),
+                )),
+              )
+            ],
+          ),
+        )
+      ]),
+    );
+  }
+
+  _buildBodyDelete(BuildContext context) {
+    return Container(
+      color: Colors.grey[300],
+      padding: EdgeInsets.symmetric(
+          horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
+      child: Row(children: [
+        CircleAvatar(
+            backgroundColor: Colors.grey[100],
+            child: Icon(
+              Icons.check,
+              color: Colors.green,
+            )),
+        Expanded(
+          flex: 3,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 10.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '#${widget.id}-${widget.name}',
+                  maxLines: 1,
+                  style: TextStyle(color: colos),
+                ),
+                const SizedBox(
+                  height: 6.0,
+                ),
+                Text(
+                  widget.title,
+                  maxLines: 1,
+                ),
+                const SizedBox(
+                  height: 6.0,
+                ),
+                Container(
+                  // width: c_width,
+                  child: Text(widget.description,
+                      maxLines: 1, style: TextStyle(color: colos)),
+                )
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '${formatTime(DateTime.now())}',
+                style: TextStyle(color: colos),
+              ),
+              Container(
+                height: 20.0,
+                width: 50.0,
+                color: Colors.red,
+                child: Center(
+                    child: Text(
+                  widget.status,
+                  style: TextStyle(color: Colors.white),
+                )),
+              )
+            ],
+          ),
+        )
+      ]),
     );
   }
 

@@ -19,9 +19,9 @@ class ItemNotifications extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: voidCallback,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.60),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
         child: Container(
             padding: const EdgeInsets.all(2.0),
             child: Row(

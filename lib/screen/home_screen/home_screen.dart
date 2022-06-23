@@ -1,13 +1,12 @@
-// ignore_for_file: deprecated_member_use
 
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/screen/chat/chats_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Notification_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart'; 
 import 'package:midesk/screen/home_screen/bottomNav/Search_screen.dart';
 
+import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/ticket/Ticket_screen.dart';
 
@@ -24,7 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int bottomSelectedIndex = 0;
   final Widget search = SearchScreen();
   final Widget customer = CustomerScreen();
-  final Widget notification = NotificationScreen();
+  final Widget notifi = NotifiScreen();
   final Widget setting = SettingScreen();
   @override
   Widget build(BuildContext context) {
@@ -107,15 +106,13 @@ class _HomeScreenState extends State<HomeScreen> {
               });
             }),
       ),
-      body: _buildBody(),
     );
   }
 
-  // ignore: unused_element
-  Text _customerText(String txt) {
+  Text _customeText(String txt) {
     return Text(
       txt,
-      style: const TextStyle(fontWeight: FontWeight.bold),
+      style: TextStyle(fontWeight: FontWeight.bold),
     );
   }
 
@@ -123,13 +120,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (selectedIndex == 0) {
       return TicketScreen();
     } else if (selectedIndex == 1) {
-      return const ChatsScreen();
-    } else if (selectedIndex == 2) {
-      return const CustomerScreen();
-    } else if (selectedIndex == 3) {
-      return const NotificationScreen();
-    } else if (selectedIndex == 4) {
-      return const SettingScreen();
+      return ChatsScreen();
+    } else if (this.selectedIndex == 2) {
+      return CustomerScreen();
+    } else if (this.selectedIndex == 3) {
+      return NotifiScreen();
+    } else if (this.selectedIndex == 4) {
+      return SettingScreen();
     } else {
       return TicketScreen();
     }

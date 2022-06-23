@@ -85,6 +85,6 @@ class Ticket {
       required this.getTicketsDetail});
 
   Map<String, dynamic> toJson() => _$TicketToJson(this);
-
+  
   factory Ticket.fromJson(Map<String, dynamic> json) => _$TicketFromJson(json); 
 }

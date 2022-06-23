@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/network/api_provider/api_provider.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
-
-import '../../../../model/home/ticket/ticket.dart';
-import 'item_ticket/item_ticket.dart';
 
 class TicketScreen extends StatefulWidget {
   int? page;
@@ -29,6 +26,7 @@ class _TicketScreenState extends State<TicketScreen> {
 
   @override
   void initState() {
+    // TODO: implement initState
     super.initState();
     BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
   }
@@ -38,6 +36,12 @@ class _TicketScreenState extends State<TicketScreen> {
 
   @override
   Widget build(BuildContext context) {
+    function(value) {
+      setState(() {
+        listData = value;
+      });
+    }
+
     size = MediaQuery.of(context).size;
     height = MediaQuery.of(context).size.height;
     width = MediaQuery.of(context).size.width;
@@ -45,18 +49,19 @@ class _TicketScreenState extends State<TicketScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.green,
         onPressed: () {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (context) => NewTicketScreen()));
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => NewTicketScreen()),
+          ).then((value) {
+            setState(() {});
+          });
         },
         child: const Icon(
           Icons.add,
           color: Colors.white,
         ),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: SafeArea(child: _buildBody(context)),
-      ),
+      body: SafeArea(child: _buildBody(context)),
     );
   }
 
@@ -88,12 +93,12 @@ class _TicketScreenState extends State<TicketScreen> {
     return BlocBuilder<TicketBloc, TicketState>(
       builder: (ctt, state) {
         if (state is TicketInitial) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         if (state is TicketLoaded) {
           return buildItem(ctt);
         } else {
-          return const Text('data error');
+          return Text('data error');
         }
       },
     );
@@ -106,51 +111,32 @@ class _TicketScreenState extends State<TicketScreen> {
         children: [
           Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 150.0,
               ),
               Expanded(flex: 2, child: Item_DropDown(value: 'Tất cả phiếu')),
               Expanded(
                 flex: 1,
                 child: IconButton(
-                    onPressed: () {},
-                    icon: SvgPicture.asset(
-                      'assets/icon/filter-home.svg',
-                      width: 20.0,
-                      height: 20.0,
-                    )),
+                  alignment: Alignment.bottomCenter,
+                  icon: SvgPicture.asset(
+                    'assets/icon/filter-home.svg',
+                    width: 25.0,
+                    height: 25.0,
+                  ),
+                  onPressed: () {},
+                ),
               )
             ],
           ),
           const Divider(),
-          // Expanded(
-          //   flex: 1,
-          //   child: Row(
-          //     children: const [
-          //       Padding(
-          //         padding: EdgeInsets.all(5.0),
-          //         child: Text(
-          //           'Nhân viên phụ trách: ',
-          //           style: TextStyle(fontWeight: FontWeight.bold),
-          //         ),
-          //       ),
-          //       Text('Phạm văn A'),
-          //     ],
-          //   ),
-          // ),
-          const Expanded(
+          Expanded(
             flex: 10,
             child: CustomScrollView(
               slivers: [
-                Item(index: 0,),
-                Item(index: 1,),
-                Item(index: 2,),
-                Item(index: 3,),
-                Item(index: 4,),
-                Item(index: 5,),
-                Item(index: 6,),
+                Item(title: 'Phạm Quang Hải'),
               ],
-              //shrinkWrap: true,
+              shrinkWrap: true,
             ),
             // child: ListView.builder(
             //   shrinkWrap: true,
@@ -171,121 +157,4 @@ class _TicketScreenState extends State<TicketScreen> {
       ),
     );
   }
-
-  // List<Ticket> datas = [
-  //   Ticket(
-  //       id: 1,
-  //       ticket_id: 123,
-  //       title: 'thông báo từ facebook',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 2,
-  //       ticket_id: 456,
-  //       title: 'thông báo từ zalo',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 3,
-  //       ticket_id: 133,
-  //       title: 'thông báo từ telegram',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 4,
-  //       ticket_id: 123,
-  //       title: 'thông báo từ ytb',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 5,
-  //       ticket_id: 123,
-  //       title: 'thông báo từ system',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null),
-  //   Ticket(
-  //       id: 6,
-  //       ticket_id: 123,
-  //       title: 'thông báo từ natiphuts',
-  //       priority: null,
-  //       status: 'status',
-  //       category: null,
-  //       assign_agent: null,
-  //       assign_team: null,
-  //       requester: null,
-  //       groupid: null,
-  //       createby: null,
-  //       channel: null,
-  //       requester_type: null,
-  //       datecreate: null,
-  //       is_delete: null,
-  //       is_delete_date: null,
-  //       is_delete_creby: null,
-  //       getTicketsDetail: null)
-  // ];
 }
