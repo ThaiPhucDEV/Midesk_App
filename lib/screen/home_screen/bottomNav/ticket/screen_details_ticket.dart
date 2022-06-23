@@ -49,7 +49,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             child: Text(
               '${widget.itemTicket.id}',
               textAlign: TextAlign.center,
-              style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           Expanded(
