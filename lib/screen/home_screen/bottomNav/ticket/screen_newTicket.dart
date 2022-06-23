@@ -43,7 +43,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       _image = imageFileList!;
     });
   }
-
+  
   getFile(BuildContext context) async {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         allowMultiple: true,
