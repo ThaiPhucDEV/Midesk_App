@@ -24,7 +24,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(child: SingleChildScrollView(child: _buildBody(context))),
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(child: _buildBody(context)),
+      //body: SafeArea(child: Text('ashjahs')),
     );
   }
 
@@ -68,7 +70,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               child: Text(
                 '${widget.itemTicket.id}',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
             Expanded(
@@ -76,7 +78,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 child: IconButton(
                     alignment: Alignment.centerRight,
                     onPressed: () {},
-                    icon: Icon(Icons.more_vert_rounded))),
+                    icon: const Icon(Icons.more_vert_rounded))),
             Expanded(
               flex: 1,
               child: IconButton(
@@ -101,15 +103,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             children: [
               Text(
                 '${widget.itemTicket.title}',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              Text(
+              const Text(
                 '-',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
               Text(
                 '${widget.itemTicket.sdt}',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               )
             ],
           ),
@@ -144,7 +146,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   padding: const EdgeInsets.only(right: 5.0),
                   child: TextButton(
                       onPressed: () {},
-                      child: Text(
+                      child: const Text(
                         'Edit',
                         style: TextStyle(color: Colors.blue),
                       )),
@@ -156,13 +158,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Padding(
-              padding: const EdgeInsets.all(15.0),
+            const Padding(
+              padding: EdgeInsets.all(15.0),
               child: Text('Propertices',
                   style: TextStyle(fontWeight: FontWeight.bold)),
             ),
             TextButton(
-              child: Text(
+              child: const Text(
                 'See more',
                 style: TextStyle(color: Colors.blue, fontSize: 13),
               ),
@@ -183,7 +185,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               child: Column(
                 children: [
                   GestureDetector(
-                      onTap: _showBottomSheetStatus, child: Text('Status')),
+                      onTap: _showBottomSheetStatus, child: const Text('Status')),
                   ItemStatusDetail(selectedRadioStatus: selectedRadioStatus)
                 ],
               ),
@@ -198,8 +200,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   GestureDetector(
-                      onTap: _showBottomSheetAssignee, child: Text('Assignee')),
-                  Text('Name')
+                      onTap: _showBottomSheetAssignee, child: const Text('Assignee')),
+                  const Text('Name')
                 ],
               ),
             )
@@ -214,7 +216,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   GestureDetector(
-                      onTap: _showBottomSheetPriority, child: Text('Priority')),
+                      onTap: _showBottomSheetPriority, child: const Text('Priority')),
                   ItemPriority(selectedRadioPriority: selectedRadioPriority),
                 ],
               ),
@@ -239,7 +241,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           ),
         ),
         Container(
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
               border: Border(top: BorderSide(color: Style.Colors.textMain))),
           child: Padding(
             padding: const EdgeInsets.only(left: 5.0),
@@ -272,8 +274,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             height: MediaQuery.of(context).size.height * 0.4,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8.0),
                   child: Text('Priority', style: TextStyle(fontSize: 22.0)),
                 ),
                 Column(
@@ -281,7 +283,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     RadioListTile(
                       value: 1,
                       groupValue: selectedRadioPriority,
-                      title: Text('Low'),
+                      title: const Text('Low'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -289,7 +291,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     RadioListTile(
                       value: 2,
                       groupValue: selectedRadioPriority,
-                      title: Text('Normal'),
+                      title: const Text('Normal'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -297,7 +299,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     RadioListTile(
                       value: 3,
                       groupValue: selectedRadioPriority,
-                      title: Text('High'),
+                      title: const Text('High'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -305,7 +307,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     RadioListTile(
                       value: 4,
                       groupValue: selectedRadioPriority,
-                      title: Text('Urgent'),
+                      title: const Text('Urgent'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -350,10 +352,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) => Card(
                             child: ListTile(
-                                title: Text('ABC'),
+                                title: const Text('ABC'),
                                 onTap: () {},
-                                subtitle: Text('DEF'),
-                                leading: Icon(Icons.heart_broken)),
+                                subtitle: const Text('DEF'),
+                                leading: const Icon(Icons.heart_broken)),
                           )),
                 ),
                 Expanded(
@@ -361,12 +363,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(onPressed: () {}, child: const Text('Giải Quyết')),
                         TextButton(
                             onPressed: () {
                               Navigator.pop(context);
                             },
-                            child: Text('Hủy Bỏ'))
+                            child: const Text('Hủy Bỏ'))
                       ],
                     ))
               ],
@@ -407,10 +409,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) => Card(
                             child: ListTile(
-                                title: Text('ABC'),
+                                title: const Text('ABC'),
                                 onTap: () {},
-                                subtitle: Text('DEF'),
-                                leading: Icon(Icons.heart_broken)),
+                                subtitle: const Text('DEF'),
+                                leading: const Icon(Icons.heart_broken)),
                           )),
                 ),
                 Expanded(
@@ -418,12 +420,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(onPressed: () {}, child: const Text('Giải Quyết')),
                         TextButton(
                             onPressed: () {
                               Navigator.pop(context);
                             },
-                            child: Text('Hủy Bỏ'))
+                            child: const Text('Hủy Bỏ'))
                       ],
                     ))
               ],
@@ -440,8 +442,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             height: MediaQuery.of(context).size.height * 0.35,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8.0),
                   child: Text(
                     'Status',
                     style: TextStyle(fontSize: 22.0),
@@ -450,7 +452,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 RadioListTile(
                   value: 'Mới',
                   groupValue: selectedRadioStatus,
-                  title: Text('Mới'),
+                  title: const Text('Mới'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -458,7 +460,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 RadioListTile(
                   value: 'Mở',
                   groupValue: selectedRadioStatus,
-                  title: Text('Mở'),
+                  title: const Text('Mở'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -466,7 +468,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 RadioListTile(
                   value: 'Chờ',
                   groupValue: selectedRadioStatus,
-                  title: Text('Chờ'),
+                  title: const Text('Chờ'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -474,7 +476,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 RadioListTile(
                   value: 'Xong',
                   groupValue: selectedRadioStatus,
-                  title: Text('Xong'),
+                  title: const Text('Xong'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
