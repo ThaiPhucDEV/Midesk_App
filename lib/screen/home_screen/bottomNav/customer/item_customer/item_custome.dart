@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/constants.dart';
 
 class ItemCustomer extends StatelessWidget {
   String name;
@@ -15,7 +16,8 @@ class ItemCustomer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(8.0),
+      padding: EdgeInsets.symmetric(
+          horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
       child: Container(
         child: Column(children: [
           Row(
@@ -37,7 +39,7 @@ class ItemCustomer extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.bold),
                         maxLines: 1,
                       ),
-                    const  SizedBox(
+                      const SizedBox(
                         height: 5.0,
                       ),
                       Text(

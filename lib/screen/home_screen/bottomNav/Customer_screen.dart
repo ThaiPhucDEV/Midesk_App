@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_custome.dart';  
+import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_custome.dart';
 
 class CustomerScreen extends StatefulWidget {
   const CustomerScreen({Key? key}) : super(key: key);
@@ -28,16 +28,13 @@ class _CustomerScreenState extends State<CustomerScreen> {
             ),
             Container(
               height: SizeExtension.safeBlockHorizontal! * 10,
-              padding:
-                  const EdgeInsets.only(left: 10.0, right: 10.0),
-              child: 
-              TextFormField(
+              padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+              child: TextFormField(
                 cursorColor: Colors.black,
                 textAlign: TextAlign.justify,
                 decoration: InputDecoration(
                     hintText: 'Search',
-                    contentPadding:
-                        const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
+                    contentPadding: const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(50.0),
                       borderSide: BorderSide(
@@ -64,17 +61,19 @@ class _CustomerScreenState extends State<CustomerScreen> {
             ),
             const Divider(
               thickness: 1,
-            ),  Expanded(
-            child: Container(
-              child: _buildItem(),
             ),
-          )
+            Expanded(
+              child: Container(
+                child: _buildItem(),
+              ),
+            )
           ]),
         ),
       ),
     );
   }
-_buildItem() {
+
+  _buildItem() {
     return ListView.builder(
       itemBuilder: (context, index) => ItemCustomer(
         title: 'DEC',
@@ -84,5 +83,6 @@ _buildItem() {
       itemCount: 14,
     );
   }
+
   Color colors = const Color.fromARGB(255, 223, 221, 221);
 }

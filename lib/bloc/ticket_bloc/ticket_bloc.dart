@@ -12,8 +12,9 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     // final api = ApiProvider();
     // emit(TicketLoaded(tickets: api.getAllTicket()));
     emit(TicketInitial());
-    await Future.delayed(Duration(seconds: 1), () {
-      emit(TicketLoaded());
-    });
+    emit(TicketLoaded());
+    // await Future.delayed(Duration(seconds: 1), () {
+    //   emit(TicketLoaded());
+    // });
   }
 }

@@ -18,12 +18,11 @@ void main() {
   BlocOverrides.runZoned(
       () => runApp(
             BlocProvider<AuthenticationBloc>(
-              create: (context) {
-                return AuthenticationBloc(userRepository: userRepository)
-                  ..add(AppStarted());
-              },
-              child: MyApp(userRepository: userRepository),
-            ),
+                create: (context) {
+                  return AuthenticationBloc(userRepository: userRepository)
+                    ..add(AppStarted());
+                },
+                child: MyApp(userRepository: userRepository)),
           ),
       blocObserver: MyBlocObserver());
 }

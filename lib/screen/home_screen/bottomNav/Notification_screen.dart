@@ -16,11 +16,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   var size, width, height;
   String selectedValue = "all";
   @override
-  Widget build(BuildContext context) {
-    SizeExtension().init(context);
-    size = MediaQuery.of(context).size;
-    height = MediaQuery.of(context).size.height;
-    width = MediaQuery.of(context).size.width;
+  Widget build(BuildContext context) { 
     Color colors = const Color.fromARGB(255, 223, 221, 221);
     return SafeArea(
         child: Container(
