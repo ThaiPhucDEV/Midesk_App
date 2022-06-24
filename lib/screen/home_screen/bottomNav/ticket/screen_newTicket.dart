@@ -1,5 +1,5 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -27,6 +27,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController edittingName = TextEditingController();
   TextEditingController edittingAnswer = TextEditingController();
   Object? selectedRadioStatus;
+  bool? resultShowItemFile;
   Object? selectedRadioPriority;
   late List<XFile> _image = [];
   late List<File> _files = [];
@@ -42,24 +43,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     setState(() {
       _image = imageFileList!;
     });
-  }
-  
-  getFile(BuildContext context) async {
-    FilePickerResult? rs = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
-        type: FileType.custom,
-        allowedExtensions: ['doc', 'pdf']);
-    if (rs != null) {
-      _files = rs.paths.map((path) => File(path!)).cast<File>().toList();
-      //_files!.addAll(rs);
-      print('length file ++++++++++${_files.length}');
-      // getFile(context);
-      setState(() {
-        _files;
-      });
-    } else {
-      return;
-    }
   }
 
   removeImages(BuildContext context, int index) async {
@@ -141,9 +124,35 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     });
   }
 
+  var result;
+  getFile(BuildContext context) async {
+    FilePickerResult? rs = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.custom,
+        allowedExtensions: ['docx', 'pdf']);
+    final path = rs.toString();
+    final extension = p.extension(path);
+    result = extension.contains('pdf');
+
+    print('extension');
+
+    //print(extension);
+    if (rs != null) {
+      _files = rs.paths.map((path) => File(path!)).cast<File>().toList();
+      //_files!.addAll(rs);
+      print('length file ${_files.length}');
+      // getFile(context);
+
+      setState(() {
+        _files;
+      });
+    } else {
+      return;
+    }
+  }
+
   final key = GlobalKey<ScaffoldState>();
   bool? visibility = true;
-  late final Function func;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -287,8 +296,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) =>
-                                          const SeemoreScreen(),
+                                      builder: (context) => SeemoreScreen(
+                                          itemTicket: ItemTicket(
+                                              id: 'id',
+                                              sdt: 'sdt',
+                                              dateTime: 'datetime',
+                                              description: 'description',
+                                              title: edittingTitle.text,
+                                              urlDetail: 'urlDetail',
+                                              urlContent: 'urlContent',
+                                              status: selectedRadioStatus
+                                                  .toString(),
+                                              name: edittingName.text)),
                                     ));
                               },
                             )
@@ -349,7 +368,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               ),
                             ),
                           ],
-                        )
+                        ),
                       ],
                     ),
                   ),
@@ -613,13 +632,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                       File(imageFileList![index]
                                                           .path),
                                                       fit: BoxFit.contain,
-                                                    ),
-                                                    Text(
-                                                      '${File(imageFileList![index].path).toString().split('/').last}',
-                                                      style: TextStyle(
-                                                          fontSize: 9.0),
-                                                      maxLines: 1,
-                                                    ),
+                                                    ), 
                                                   ],
                                                 ),
                                                 tag: 'photo'),
@@ -714,11 +727,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                     child: Column(
                                       children: [
                                         // Image.file(provider!),
-                                        SvgPicture.asset(
-                                          'assets/icon/pdf-icon.svg',
-                                          height: 30.0,
-                                          width: 30.0,
-                                        ),
+                                        result
+                                            ? SvgPicture.asset(
+                                                'assets/icon/pdf-icon.svg',
+                                                height: 30.0,
+                                                width: 30.0,
+                                              )
+                                            : SvgPicture.asset(
+                                                'assets/icon/docx-icon.svg',
+                                                height: 30.0,
+                                                width: 30.0,
+                                              ),
+
                                         Padding(
                                           padding:
                                               const EdgeInsets.only(left: 5.0),
@@ -841,10 +861,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) => Card(
                             child: ListTile(
-                                title: Text('ABC'),
+                                title: Text('Nguyễn Thanh Nhàn'),
                                 onTap: () {},
-                                subtitle: Text('DEF'),
-                                leading: Icon(Icons.heart_broken)),
+                                subtitle: Text('1 thành viên'),
+                                leading: Icon(Icons.people_alt_outlined)),
                           )),
                 ),
                 Expanded(

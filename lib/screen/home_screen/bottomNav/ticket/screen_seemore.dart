@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_type.dart';
 
 class SeemoreScreen extends StatefulWidget {
-  const SeemoreScreen({Key? key}) : super(key: key);
-
+  SeemoreScreen({Key? key, required this.itemTicket}) : super(key: key);
+  ItemTicket itemTicket;
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
@@ -18,6 +19,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   TextEditingController txtControlerNgayGoi = TextEditingController();
   TextEditingController txtControlerResult = TextEditingController();
   TextEditingController txtControlerMau = TextEditingController();
+  TextEditingController txtControlerAssignee = TextEditingController();
   TextEditingController txtControlerSonhan = TextEditingController();
   TextEditingController txtControlerGhiam = TextEditingController();
   TextEditingController txtControlerDodai = TextEditingController();
@@ -31,6 +33,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   @override
   void initState() {
     super.initState();
+
     selectedRadioStatus = 0;
     selectedRadioType = 0;
     selectedRadioPriority = 0;
@@ -62,7 +65,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       if (selectedRadioStatus == 0) ...[
         Container(
           padding: const EdgeInsets.all(3.0),
-          child: Text('Mới'),
+          child: Text(widget.itemTicket.status),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
             color: Colors.cyan,
@@ -244,6 +247,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         alignment: Alignment.centerRight,
                         onPressed: () {
                           Navigator.pop(context);
+                          setState(() {});
                         },
                         icon: SvgPicture.asset(
                           'assets/icon/send_icon.svg',
@@ -266,7 +270,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       context: context,
                       txt: 'Subject',
                       txt2: TextFormField(
-                        readOnly: true,
                         controller: txtControlerSubject,
                         decoration: InputDecoration(
                             border: InputBorder.none, hintText: '-'),
@@ -297,7 +300,12 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   _buildItemRow(
                       context: context,
                       txt: 'Assignee',
-                      txt2: Text('Chưa phân công'),
+                      txt2: TextFormField(
+                        controller: txtControlerAssignee,
+                        decoration: InputDecoration(
+                            border: InputBorder.none,
+                            hintText: 'Chưa phân công'),
+                      ),
                       onTap: _showBottomSheetAssignee),
                   Divider(
                     thickness: 1,
@@ -638,7 +646,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           );
         });
   }
- 
+
   _showBottomSheetAssignee() {
     return showModalBottomSheet(
         backgroundColor: Colors.grey[300],
