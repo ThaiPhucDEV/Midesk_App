@@ -26,7 +26,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       key: key,
-      appBar:  buildAppbar() ,
       body: SafeArea(child: _buildBody(context)),
     );
   }
@@ -101,7 +100,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Widget _buildBody(BuildContext context) {
     return Column(
       children: [
-       
+        buildAppbar(),
         Expanded(
           child: SingleChildScrollView(
             child: Column(
