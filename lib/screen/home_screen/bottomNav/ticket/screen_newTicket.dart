@@ -7,13 +7,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_created.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_macro.dart';
 import 'dart:io';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 import 'package:open_file/open_file.dart';
+
+import 'item_ticket/item_priority.dart';
+import 'item_ticket/item_status_created.dart';
+import 'screen_seemore.dart';
 
 class NewTicketScreen extends StatefulWidget {
   NewTicketScreen({Key? key}) : super(key: key);
@@ -100,6 +101,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     return 'n/a';
   }
 
+  bool visibility = true;
+
   @override
   void initState() {
     // TODO: implement initState
@@ -151,236 +154,224 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     }
   }
 
-  final key = GlobalKey<ScaffoldState>();
-  bool? visibility = true;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        key: key,
-        //_buildBottom(context),
-        body: SafeArea(
-          child: SizedBox(
-            height: MediaQuery.of(context).size.height,
-            child: Column(children: [
-              SizedBox(
-                width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.height * 0.06,
-                child: Expanded(
+      //_buildBottom(context),
+      body: SafeArea(
+        child: Column(children: [
+          SizedBox(
+            height: 46.0,
+            child: Row(
+              children: [
+                Expanded(
                   flex: 1,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 1,
-                        child: IconButton(
-                          onPressed: () {
-                            Navigator.maybePop(context);
-                          },
-                          icon: Icon(Icons.keyboard_backspace_rounded),
-                        ),
-                      ),
-                      const Expanded(
-                        flex: 5,
-                        child: Align(
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Created',
-                            style: TextStyle(
-                                fontSize: 24.0, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 1,
-                        child: IconButton(
-                            padding: const EdgeInsets.all(10.0),
-                            alignment: Alignment.centerRight,
-                            onPressed: () {
-                              listData.add(ItemTicket(
-                                  id: '1234',
-                                  sdt: 'sdt',
-                                  dateTime: 'dateTime',
-                                  description: edittingAnswer.text,
-                                  title: edittingTitle.text,
-                                  urlDetail: 'urlDetail',
-                                  urlContent: 'urlContent',
-                                  status: selectedRadioStatus.toString(),
-                                  name: edittingName.text));
-                              Navigator.pop(context);
-                            },
-                            icon: SvgPicture.asset(
-                              'assets/icon/send_icon.svg',
-                              height: 20.0,
-                              width: 20.0,
-                            )),
-                      )
-                    ],
+                  child: IconButton(
+                    onPressed: () {
+                      Navigator.maybePop(context);
+                    },
+                    icon: Icon(Icons.keyboard_backspace_rounded),
                   ),
                 ),
-              ),
-              const Divider(
-                thickness: 1,
-              ),
-              Expanded(
-                flex: 10,
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 10.0, right: 10.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.all(5.0),
-                          child: TextFormField(
-                              controller: edittingTitle,
-                              decoration: InputDecoration(
-                                  hintText: 'Title',
-                                  border: InputBorder.none,
-                                  hintStyle: TextStyle(color: Colors.grey)),
-                              style: TextStyle(
-                                  color: Colors.black, fontSize: 14.0)),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(5.0),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                backgroundColor: Colors.amber,
-                                child: Text(''),
-                                // child: Text(
-                                //  '${edittingName.text.substring(0, 1)}'),
-                              ),
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 8.0),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      TextFormField(
-                                          controller: edittingName,
-                                          decoration: InputDecoration(
-                                              hintText: 'Enter Name',
-                                              border: InputBorder.none,
-                                              hintStyle: TextStyle(
-                                                  color: Colors.grey)),
-                                          style: TextStyle(
-                                              color: Colors.black,
-                                              fontSize: 14.0)),
-                                      Text(
-                                        '${formatTime(DateTime.now())}',
-                                        style: TextStyle(fontSize: 13.0),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.all(5.0),
-                              child: Text('Propertices',
-                                  style:
-                                      TextStyle(fontWeight: FontWeight.bold)),
-                            ),
-                            TextButton(
-                              child: const Text(
-                                'See more',
-                                style:
-                                    TextStyle(color: Colors.blue, fontSize: 13),
-                              ),
-                              onPressed: () {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) => SeemoreScreen(
-                                          itemTicket: ItemTicket(
-                                              id: 'id',
-                                              sdt: 'sdt',
-                                              dateTime: 'datetime',
-                                              description: 'description',
-                                              title: edittingTitle.text,
-                                              urlDetail: 'urlDetail',
-                                              urlContent: 'urlContent',
-                                              status: selectedRadioStatus
-                                                  .toString(),
-                                              name: edittingName.text)),
-                                    ));
-                              },
-                            )
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            GestureDetector(
-                              onTap: _showBottomSheetStatus,
-                              child: Padding(
-                                padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('Status'),
-                                    ItemStatusCreated(
-                                        selectedRadioStatus:
-                                            selectedRadioStatus),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  GestureDetector(
-                                      onTap: _showBottomSheetAssignee,
-                                      child: Text('Assignee')),
-                                  Text('Name')
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: GestureDetector(
-                                onTap: _showBottomSheetPriority,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Priority'),
-                                    ItemPriority(
-                                      selectedRadioPriority:
-                                          selectedRadioPriority,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                Expanded(
+                  flex: 5,
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Created',
+                      style: TextStyle(
+                          fontSize: 24.0, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ),
-              ),
-              SizedBox(
-                // height: MediaQuery.of(context).size.height * 0.17,
-                child: _buildBottom(context),
-              )
-            ]),
+                Expanded(
+                  flex: 1,
+                  child: IconButton(
+                      padding: const EdgeInsets.all(10.0),
+                      alignment: Alignment.centerRight,
+                      onPressed: () {
+                        listData.add(ItemTicket(
+                            id: '1234',
+                            sdt: 'sdt',
+                            dateTime: 'dateTime',
+                            description: edittingAnswer.text,
+                            title: edittingTitle.text,
+                            urlDetail: 'urlDetail',
+                            urlContent: 'urlContent',
+                            status: selectedRadioStatus.toString(),
+                            name: edittingName.text));
+                        Navigator.pop(context);
+                      },
+                      icon: SvgPicture.asset(
+                        'assets/icon/send_icon.svg',
+                        height: 20.0,
+                        width: 20.0,
+                      )),
+                )
+              ],
+            ),
           ),
-        ));
+          const Divider(
+            thickness: 1,
+          ),
+          Expanded(
+            flex: 5,
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.all(5.0),
+                      child: TextFormField(
+                          controller: edittingTitle,
+                          decoration: InputDecoration(
+                              hintText: 'Title',
+                              border: InputBorder.none,
+                              hintStyle: TextStyle(color: Colors.grey)),
+                          style:
+                              TextStyle(color: Colors.black, fontSize: 14.0)),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(5.0),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: Colors.amber,
+                            child: Text(''),
+                            // child: Text(
+                            //  '${edittingName.text.substring(0, 1)}'),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  TextFormField(
+                                      controller: edittingName,
+                                      decoration: InputDecoration(
+                                          hintText: 'Enter Name',
+                                          border: InputBorder.none,
+                                          hintStyle:
+                                              TextStyle(color: Colors.grey)),
+                                      style: TextStyle(
+                                          color: Colors.black, fontSize: 14.0)),
+                                  Text(
+                                    '${formatTime(DateTime.now())}',
+                                    style: TextStyle(fontSize: 13.0),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Padding(
+                          padding: EdgeInsets.all(5.0),
+                          child: Text('Propertices',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                        ),
+                        TextButton(
+                          child: const Text(
+                            'See more',
+                            style: TextStyle(color: Colors.blue, fontSize: 13),
+                          ),
+                          onPressed: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => SeemoreScreen(
+                                      itemTicket: ItemTicket(
+                                          id: 'id',
+                                          sdt: 'sdt',
+                                          dateTime: 'datetime',
+                                          description: 'description',
+                                          title: edittingTitle.text,
+                                          urlDetail: 'urlDetail',
+                                          urlContent: 'urlContent',
+                                          status:
+                                              selectedRadioStatus.toString(),
+                                          name: edittingName.text)),
+                                ));
+                          },
+                        )
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: _showBottomSheetStatus,
+                          child: Padding(
+                            padding: const EdgeInsets.all(5.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('Status'),
+                                ItemStatusCreated(
+                                    selectedRadioStatus: selectedRadioStatus),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              GestureDetector(
+                                  onTap: _showBottomSheetAssignee,
+                                  child: Text('Assignee')),
+                              Text('Name')
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: GestureDetector(
+                            onTap: _showBottomSheetPriority,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Priority'),
+                                ItemPriority(
+                                  selectedRadioPriority: selectedRadioPriority,
+                                )
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height * 0.17,
+              child: _buildBottom(context),
+            ),
+          )
+        ]),
+      ),
+    );
   }
 
   Widget _itemStatuss() {
@@ -589,7 +580,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 ),
               ),
         _image.isEmpty
-            ? Visibility(visible: visibility!, child: Container())
+            ? Visibility(visible: visibility, child: Container())
             : SizedBox(
                 height: 120.0,
                 child: GridView.builder(
@@ -632,7 +623,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                       File(imageFileList![index]
                                                           .path),
                                                       fit: BoxFit.contain,
-                                                    ), 
+                                                    ),
                                                   ],
                                                 ),
                                                 tag: 'photo'),
@@ -701,7 +692,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           height: 5.0,
         ),
         _files.isEmpty
-            ? Visibility(visible: visibility!, child: Container())
+            ? Visibility(visible: visibility, child: Container())
             : SizedBox(
                 height: 100.0,
                 child: GridView.builder(

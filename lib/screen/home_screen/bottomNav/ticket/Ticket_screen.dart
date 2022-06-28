@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/network/api_provider/api_provider.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/Setting_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';

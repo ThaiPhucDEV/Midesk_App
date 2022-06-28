@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/appdata/app_data.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
@@ -13,6 +14,7 @@ import 'bloc/ticket_bloc/ticket_bloc.dart';
 
 void main() {
   // BlocSupervisor.delegate = SimpleBlocDelegate();
+  StartScreen().initLocator();
   debugPaintSizeEnabled = false;
   final userRepository = UserRepository();
   BlocOverrides.runZoned(
