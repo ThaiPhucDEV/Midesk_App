@@ -159,7 +159,10 @@ var listData = [
       status: 'Xong',
       name: 'Lương Văn Mạnh'),
 ];
-
+var map = {};
+var kq = listData.forEach((ItemTicket) {
+  map[ItemTicket.id] = ItemTicket.name;
+}); 
 class _ItemState extends State<Item> {
   @override
   Widget build(BuildContext context) {
@@ -241,10 +244,10 @@ class _ItemState extends State<Item> {
                                       style: TextStyle(color: Colors.black),
                                     ),
                                     onPressed: () {
-                                     setState(() {
+                                      setState(() {
                                         List items = listData;
-                                      items.removeAt(indexx);
-                                     });
+                                        items.removeAt(indexx);
+                                      });
                                       Navigator.pop(context);
                                     },
                                   ),

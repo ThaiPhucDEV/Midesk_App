@@ -67,5 +67,10 @@
 	<string>Post videos to profile</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+<<<<<<< HEAD
+=======
+	<key>MinimumOSVersion</key>
+	<string>10.0</string>
+>>>>>>> 0109d470debc96af2f98a31801503690154f2689
 </dict>
 </plist>
