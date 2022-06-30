@@ -17,7 +17,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
           Container(
             height: MediaQuery.of(context).size.height * 0.07,
             padding: const EdgeInsets.only(left: 10.0, top: 10.0, bottom: 10.0),
-            child: Text(
+            child: const Text(
               'Customer',
               style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
             ),
@@ -55,7 +55,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                   )),
             ),
           ),
-          Divider(
+          const Divider(
             thickness: 1,
           ),
           Expanded(

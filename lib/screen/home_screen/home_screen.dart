@@ -142,21 +142,5 @@ class _HomeScreenState extends State<HomeScreen> {
     } else {
       return TicketScreen();
     }
-
-    // return PageView(
-    //   children: [
-    //     TicketScreen(),
-    //     SearchScreen(),
-    //     CustomerScreen(),
-    //     NotifiScreen(),
-    //     SettingScreen()
-    //   ],
-    //   onPageChanged: (index) {
-    //     setState(() {
-    //       bottomSelectedIndex = index;
-    //       selectedIndex =index;
-    //     });
-    //   },
-    // );
   }
 }

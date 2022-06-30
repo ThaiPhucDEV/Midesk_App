@@ -1,5 +1,5 @@
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
+import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -7,13 +7,14 @@ import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_created.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_macro.dart';
 import 'dart:io';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 import 'package:open_file/open_file.dart';
+
+import 'item_ticket/item_priority.dart';
+import 'item_ticket/item_status_created.dart';
+import 'screen_seemore.dart';
 
 class NewTicketScreen extends StatefulWidget {
   const NewTicketScreen({Key? key}) : super(key: key);
@@ -27,12 +28,16 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController edittingName = TextEditingController();
   TextEditingController edittingAnswer = TextEditingController();
   Object? selectedRadioStatus;
+  bool? resultShowItemFile;
   Object? selectedRadioPriority;
   late List<XFile> _image = [];
   late List<File> _files = [];
   final ImagePicker imagePicker = ImagePicker();
   List<XFile>? imageFileList = [];
   File? provider;
+  final _key = GlobalKey<FormState>();
+  var result;
+
   getImageFromGallery(BuildContext context) async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
     if (selectedImages!.isNotEmpty) {
@@ -42,24 +47,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     setState(() {
       _image = imageFileList!;
     });
-  }
-  
-  getFile(BuildContext context) async {
-    FilePickerResult? rs = await FilePicker.platform.pickFiles(
-        allowMultiple: true,
-        type: FileType.custom,
-        allowedExtensions: ['doc', 'pdf']);
-    if (rs != null) {
-      _files = rs.paths.map((path) => File(path!)).cast<File>().toList();
-      //_files!.addAll(rs);
-      print('length file ++++++++++${_files.length}');
-      // getFile(context);
-      setState(() {
-        _files;
-      });
-    } else {
-      return;
-    }
   }
 
   removeImages(BuildContext context, int index) async {
@@ -103,6 +90,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     return 'n/a';
   }
 
+  bool visibility = true;
+
   @override
   void initState() {
     // TODO: implement initState
@@ -127,230 +116,278 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     });
   }
 
-  final key = GlobalKey<ScaffoldState>();
-  bool? visibility = true;
-  late final Function func;
+  getFile(BuildContext context) async {
+    FilePickerResult? rs = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.custom,
+        allowedExtensions: ['docx', 'pdf']);
+    final path = rs.toString();
+    final extension = p.extension(path);
+    result = extension.contains('pdf');
+
+    print('extension');
+
+    //print(extension);
+    if (rs != null) {
+      _files = rs.paths.map((path) => File(path!)).cast<File>().toList();
+      //_files!.addAll(rs);
+      print('length file ${_files.length}');
+      // getFile(context);
+
+      setState(() {
+        _files;
+      });
+    } else {
+      return;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        key: key,
-        //_buildBottom(context),
-        body: SafeArea(
-          child: 
+      //_buildBottom(context),
+      body: SafeArea(
+        child: Column(children: [
           SizedBox(
-            height: MediaQuery.of(context).size.height,
-            child: Column(children: [
-              SizedBox(
-                width: MediaQuery.of(context).size.width,
-                height: MediaQuery.of(context).size.height * 0.06,
-                child: Expanded(
+            height: MediaQuery.of(context).size.height * 0.06,
+            child: Row(
+              children: [
+                Expanded(
                   flex: 1,
-                  child: Row(
+                  child: IconButton(
+                      onPressed: () {
+                        Navigator.maybePop(context);
+                      },
+                      icon: Icon(Icons.keyboard_backspace_rounded),
+                      alignment: Alignment.centerLeft),
+                ),
+                Expanded(
+                  child: Align(
+                    alignment: Alignment.center,
+                    child: Text(
+                      'Created',
+                      style: TextStyle(
+                          fontSize: 24.0, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                ),
+                Expanded(
+                    flex: 1,
+                    child: IconButton(
+                        padding: const EdgeInsets.all(10.0),
+                        alignment: Alignment.centerRight,
+                        onPressed: () {
+                          if (_key.currentState!.validate()) {
+                            listData.add(ItemTicket(
+                                id: '1234',
+                                sdt: 'sdt',
+                                dateTime: 'dateTime',
+                                description: edittingAnswer.text,
+                                title: edittingTitle.text,
+                                urlDetail: 'urlDetail',
+                                urlContent: 'urlContent',
+                                status: selectedRadioStatus.toString(),
+                                name: edittingName.text));
+                            Navigator.pop(context);
+                          } else {
+                            // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            //     content: Text(
+                            //         'Vui lòng kiểm tra lại trước khi tạo mới')));
+                            return null;
+                          }
+                        },
+                        icon: buildIconSend()
+                            ? SvgPicture.asset(
+                                'assets/icon/send_icon.svg',
+                                height: 20.0,
+                                width: 20.0,
+                              )
+                            : SvgPicture.asset(
+                                'assets/icon/unsend_icon.svg',
+                                height: 20.0,
+                                width: 20.0,
+                              )))
+              ],
+            ),
+          ),
+          const Divider(
+            thickness: 1,
+          ),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                child: Form(
+                  key: _key,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        flex: 1,
-                        child: IconButton(
-                          onPressed: () {
-                            Navigator.maybePop(context);
-                          },
-                          icon: const Icon(Icons.keyboard_backspace_rounded),
-                        ),
-                      ),
-                      const Expanded(
-                        flex: 5,
-                        child: Align(
-                          alignment: Alignment.center,
-                          child: Text(
-                            'Created',
-                            style: TextStyle(
-                                fontSize: 24.0, fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        flex: 1,
-                        child: IconButton(
-                            padding: const EdgeInsets.all(10.0),
-                            alignment: Alignment.centerRight,
-                            onPressed: () {
-                              listData.add(ItemTicket(
-                                  id: '1234',
-                                  sdt: 'sdt',
-                                  dateTime: 'dateTime',
-                                  description: edittingAnswer.text,
-                                  title: edittingTitle.text,
-                                  urlDetail: 'urlDetail',
-                                  urlContent: 'urlContent',
-                                  status: selectedRadioStatus.toString(),
-                                  name: edittingName.text));
-                              Navigator.pop(context);
+                      Padding(
+                        padding: EdgeInsets.all(5.0),
+                        child: TextFormField(
+                            controller: edittingTitle,
+                            validator: (value) {
+                              if (value!.isEmpty) {
+                                return 'Please, enter title';
+                              }
+                              return null;
                             },
-                            icon: SvgPicture.asset(
-                              'assets/icon/send_icon.svg',
-                              height: 20.0,
-                              width: 20.0,
-                            )),
-                      )
+                            decoration: InputDecoration(
+                                hintText: 'Title',
+                                border: InputBorder.none,
+                                hintStyle: TextStyle(color: Colors.grey)),
+                            style:
+                                TextStyle(color: Colors.black, fontSize: 14.0)),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(5.0),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: Colors.amber,
+                              child: Text(''),
+                              // child: Text(
+                              //  '${edittingName.text.substring(0, 1)}'),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 8.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    TextFormField(
+                                        validator: (value) {
+                                          if (value!.isEmpty) {
+                                            return 'Please, enter name';
+                                          }
+                                          return null;
+                                        },
+                                        controller: edittingName,
+                                        decoration: InputDecoration(
+                                            hintText: 'Enter Name',
+                                            border: InputBorder.none,
+                                            hintStyle:
+                                                TextStyle(color: Colors.grey)),
+                                        style: TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 14.0)),
+                                    Text(
+                                      '${formatTime(DateTime.now())}',
+                                      style: TextStyle(fontSize: 13.0),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.all(5.0),
+                            child: Text('Propertices',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
+                          ),
+                          TextButton(
+                            child: const Text(
+                              'See more',
+                              style:
+                                  TextStyle(color: Colors.blue, fontSize: 13),
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => SeemoreScreen(
+                                        itemTicket: ItemTicket(
+                                            id: 'id',
+                                            sdt: 'sdt',
+                                            dateTime: 'datetime',
+                                            description: 'description',
+                                            title: edittingTitle.text,
+                                            urlDetail: 'urlDetail',
+                                            urlContent: 'urlContent',
+                                            status:
+                                                selectedRadioStatus.toString(),
+                                            name: edittingName.text)),
+                                  ));
+                            },
+                          )
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: _showBottomSheetStatus,
+                            child: Padding(
+                              padding: const EdgeInsets.all(5.0),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text('Status'),
+                                  ItemStatusCreated(
+                                      selectedRadioStatus: selectedRadioStatus),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(5.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                GestureDetector(
+                                    onTap: _showBottomSheetAssignee,
+                                    child: Text('Assignee')),
+                                Text('Name')
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(5.0),
+                            child: GestureDetector(
+                              onTap: _showBottomSheetPriority,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Priority'),
+                                  ItemPriority(
+                                    selectedRadioPriority:
+                                        selectedRadioPriority,
+                                  )
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
               ),
-              const Divider(
-                thickness: 1,
-              ),
-              Expanded(
-                flex: 10,
-                // child: SingleChildScrollView(
-                  child: Container(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 10.0, right: 10.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: TextFormField(
-                                controller: edittingTitle,
-                                decoration: const InputDecoration(
-                                    hintText: 'Title',
-                                    border: InputBorder.none,
-                                    hintStyle: TextStyle(color: Colors.grey)),
-                                style: const TextStyle(
-                                    color: Colors.black, fontSize: 14.0)),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: Row(
-                              children: [
-                                const CircleAvatar(
-                                  backgroundColor: Colors.amber,
-                                  child: Text(''),
-                                  // child: Text(
-                                  //  '${edittingName.text.substring(0, 1)}'),
-                                ),
-                                Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(left: 8.0),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        TextFormField(
-                                            controller: edittingName,
-                                            decoration: const InputDecoration(
-                                                hintText: 'Enter Name',
-                                                border: InputBorder.none,
-                                                hintStyle: TextStyle(
-                                                    color: Colors.grey)),
-                                            style: const TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 14.0)),
-                                        Text(
-                                          '${formatTime(DateTime.now())}',
-                                          style: const TextStyle(fontSize: 13.0),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Padding(
-                                padding: EdgeInsets.all(5.0),
-                                child: Text('Propertices',
-                                    style:
-                                        TextStyle(fontWeight: FontWeight.bold)),
-                              ),
-                              TextButton(
-                                child: const Text(
-                                  'See more',
-                                  style:
-                                      TextStyle(color: Colors.blue, fontSize: 13),
-                                ),
-                                onPressed: () {
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            const SeemoreScreen(),
-                                      ));
-                                },
-                              )
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              GestureDetector(
-                                onTap: _showBottomSheetStatus,
-                                child: Padding(
-                                  padding: const EdgeInsets.all(5.0),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Text('Status'),
-                                      ItemStatusCreated(
-                                          selectedRadioStatus:
-                                              selectedRadioStatus),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    GestureDetector(
-                                        onTap: _showBottomSheetAssignee,
-                                        child: const Text('Assignee')),
-                                    const Text('Name')
-                                  ],
-                                ),
-                              )
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(5.0),
-                                child: GestureDetector(
-                                  onTap: _showBottomSheetPriority,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      const Text('Priority'),
-                                      ItemPriority(
-                                        selectedRadioPriority:
-                                            selectedRadioPriority,
-                                      )
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ],
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              //),
-              SizedBox(
-                // height: MediaQuery.of(context).size.height * 0.17,
-                child: _buildBottom(context),
-              )
-            ]),
+            ),
           ),
-        ));
+          _buildBottom(context),
+          // Expanded(
+          //   child: SizedBox(
+          //     height: MediaQuery.of(context).size.height * 0.17,
+          //    // child:
+          //   ),
+          // )
+        ]),
+      ),
+    );
   }
 
   Widget _itemStatuss() {
@@ -476,6 +513,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
+  buildIconSend() {
+    if (edittingAnswer.text.isEmpty) {
+      return true;
+    }
+    return false;
+  }
+
   _showBottomSheetPriority() {
     return showModalBottomSheet(
         context: context,
@@ -542,7 +586,19 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             ),
             padding: const EdgeInsets.only(left: 5.0),
             child: TextFormField(
+              onChanged: (text) {
+                setState(() {
+                  edittingAnswer.text;
+                });
+              },
               controller: edittingAnswer,
+              validator: (value) {
+                if (value!.isEmpty) {
+                  return 'asdad';
+                } else {
+                  return null;
+                }
+              },
               maxLines: 3,
               minLines: 1,
               decoration: const InputDecoration(
@@ -559,7 +615,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 ),
               ),
         _image.isEmpty
-            ? Visibility(visible: visibility!, child: Container())
+            ? Visibility(visible: visibility, child: Container())
             : SizedBox(
                 height: 120.0,
                 child: GridView.builder(
@@ -602,12 +658,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                       File(imageFileList![index]
                                                           .path),
                                                       fit: BoxFit.contain,
-                                                    ),
-                                                    Text(
-                                                      '${File(imageFileList![index].path).toString().split('/').last}',
-                                                      style: const TextStyle(
-                                                          fontSize: 9.0),
-                                                      maxLines: 1,
                                                     ),
                                                   ],
                                                 ),
@@ -677,7 +727,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           height: 5.0,
         ),
         _files.isEmpty
-            ? Visibility(visible: visibility!, child: Container())
+            ? Visibility(visible: visibility, child: Container())
             : SizedBox(
                 height: 100.0,
                 child: GridView.builder(
@@ -703,11 +753,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                     child: Column(
                                       children: [
                                         // Image.file(provider!),
-                                        SvgPicture.asset(
-                                          'assets/icon/pdf-icon.svg',
-                                          height: 30.0,
-                                          width: 30.0,
-                                        ),
+                                        result
+                                            ? SvgPicture.asset(
+                                                'assets/icon/pdf-icon.svg',
+                                                height: 30.0,
+                                                width: 30.0,
+                                              )
+                                            : SvgPicture.asset(
+                                                'assets/icon/docx-icon.svg',
+                                                height: 30.0,
+                                                width: 30.0,
+                                              ),
+
                                         Padding(
                                           padding:
                                               const EdgeInsets.only(left: 5.0),
@@ -830,10 +887,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) => Card(
                             child: ListTile(
-                                title: const Text('ABC'),
+                                title: Text('Nguyễn Thanh Nhàn'),
                                 onTap: () {},
-                                subtitle: const Text('DEF'),
-                                leading: const Icon(Icons.heart_broken)),
+                                subtitle: Text('1 thành viên'),
+                                leading: Icon(Icons.people_alt_outlined)),
                           )),
                 ),
                 Expanded(
