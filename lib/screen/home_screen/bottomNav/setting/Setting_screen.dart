@@ -20,7 +20,7 @@ class _SettingScreenState extends State<SettingScreen> {
     return SafeArea(
         child: Scaffold(
             body: Container(
-      margin: EdgeInsets.only(top: 10.0),
+      margin: const EdgeInsets.only(top: 10.0),
       child: _buildBody(context),
     )));
   }
@@ -29,10 +29,10 @@ class _SettingScreenState extends State<SettingScreen> {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(
           height: MediaQuery.of(context).size.height * 0.06,
-          padding: EdgeInsets.only(
+          padding: const EdgeInsets.only(
             left: 10.0,
           ),
-          child: Text(
+          child: const Text(
             'Settings',
             style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
           )),
@@ -129,7 +129,7 @@ class _SettingScreenState extends State<SettingScreen> {
             Expanded(
               flex: 8,
               child: Padding(
-                padding: EdgeInsets.all(8.0),
+                padding: const EdgeInsets.all(8.0),
                 child: Column(
                   children: [
                     buildRowSetting(
@@ -170,7 +170,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           showDialog(
                               context: context,
                               builder: (context) {
-                                return AlertDialog(
+                                return const AlertDialog(
                                   content: Text('a'),
                                 );
                               });
@@ -181,7 +181,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           showDialog(
                               context: context,
                               builder: (context) {
-                                return AlertDialog(
+                                return const AlertDialog(
                                   content: Text('a'),
                                 );
                               });
@@ -236,9 +236,9 @@ class _SettingScreenState extends State<SettingScreen> {
                 alignment: Alignment.bottomLeft,
                 child: TextButton(
                   onPressed: () {
-                    // BlocProvider.of<AuthenticationBloc>(context)
-                    //     .add(LoggedOut());
-                    Navigator.pop(context);
+                    BlocProvider.of<AuthenticationBloc>(context)
+                        .add(LoggedOut());
+                    //Navigator.pop(context);
                   },
                   child: const Text(
                     'Log Out',
@@ -272,7 +272,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       flex: 9,
                       child: Text(
                         '$title',
-                        style: TextStyle(fontSize: 15.0),
+                        style: const TextStyle(fontSize: 15.0),
                       )),
                   Expanded(
                     flex: 1,

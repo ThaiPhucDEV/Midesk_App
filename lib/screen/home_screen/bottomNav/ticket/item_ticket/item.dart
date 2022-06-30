@@ -171,7 +171,7 @@ class _ItemState extends State<Item> {
         alignment: Alignment.centerLeft,
         child: Row(
           children: [
-            Padding(
+            const Padding(
               padding: EdgeInsets.all(5.0),
               child: Text(
                 'Nhân Viên Phụ Trách:',
@@ -208,7 +208,7 @@ class _ItemState extends State<Item> {
                   ),
                 ),
                 endActionPane: ActionPane(
-                  motion: ScrollMotion(),
+                  motion: const ScrollMotion(),
                   dismissible: DismissiblePane(
                       key: UniqueKey(),
                       onDismissed: () async {
@@ -216,9 +216,9 @@ class _ItemState extends State<Item> {
                             context: context,
                             builder: (BuildContext context) {
                               return AlertDialog(
-                                title: Text('Delete Ticket'),
+                                title: const Text('Delete Ticket'),
                                 content: SingleChildScrollView(
-                                  child: ListBody(children: [
+                                  child: ListBody(children: const [
                                     Text('You deleted this Ticket!'),
                                   ]),
                                 ),
@@ -258,7 +258,7 @@ class _ItemState extends State<Item> {
                       // An action can be bigger than the others.
                       flex: 1,
                       onPressed: null,
-                      backgroundColor: Color(0xFF7BC043),
+                      backgroundColor: const Color(0xFF7BC043),
                       foregroundColor: Colors.white,
                       icon: Icons.draw_outlined,
                       label: 'Update',
@@ -271,9 +271,9 @@ class _ItemState extends State<Item> {
                             context: context,
                             builder: (BuildContext context) {
                               return AlertDialog(
-                                title: Text('Delete Ticket?'),
+                                title: const Text('Delete Ticket?'),
                                 content: SingleChildScrollView(
-                                  child: ListBody(children: [
+                                  child: ListBody(children: const [
                                     Text('Do you want to delete this ticket?'),
                                   ]),
                                 ),

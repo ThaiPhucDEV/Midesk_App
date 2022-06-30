@@ -16,7 +16,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_seemore.dart';
 import 'package:open_file/open_file.dart';
 
 class NewTicketScreen extends StatefulWidget {
-  NewTicketScreen({Key? key}) : super(key: key);
+  const NewTicketScreen({Key? key}) : super(key: key);
 
   @override
   State<NewTicketScreen> createState() => _NewTicketScreenState();
@@ -80,20 +80,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     }
   }
 
-  //Future getImageFromGallery2(BuildContext context) async {
-  // try {
-  //     final image = await ImagePicker().pickImage(source: ImageSource.gallery);
-  //     if (image == null) {
-  //       return;
-  //     } else {
-  //       final imageTemporary = XFile(image.path);
-  //       setState(() {});
-  //     }
-  //   } on PlatformException catch (e) {
-  //     print('object error');
-  //   }
-  // }
-
   Future getImageFromCamera(BuildContext context) async {
     try {
       final XFile? image =
@@ -150,7 +136,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         key: key,
         //_buildBottom(context),
         body: SafeArea(
-          child: SizedBox(
+          child: 
+          SizedBox(
             height: MediaQuery.of(context).size.height,
             child: Column(children: [
               SizedBox(
@@ -166,7 +153,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           onPressed: () {
                             Navigator.maybePop(context);
                           },
-                          icon: Icon(Icons.keyboard_backspace_rounded),
+                          icon: const Icon(Icons.keyboard_backspace_rounded),
                         ),
                       ),
                       const Expanded(
@@ -213,148 +200,150 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               ),
               Expanded(
                 flex: 10,
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 10.0, right: 10.0),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.all(5.0),
-                          child: TextFormField(
-                              controller: edittingTitle,
-                              decoration: InputDecoration(
-                                  hintText: 'Title',
-                                  border: InputBorder.none,
-                                  hintStyle: TextStyle(color: Colors.grey)),
-                              style: TextStyle(
-                                  color: Colors.black, fontSize: 14.0)),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(5.0),
-                          child: Row(
+                // child: SingleChildScrollView(
+                  child: Container(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(5.0),
+                            child: TextFormField(
+                                controller: edittingTitle,
+                                decoration: const InputDecoration(
+                                    hintText: 'Title',
+                                    border: InputBorder.none,
+                                    hintStyle: TextStyle(color: Colors.grey)),
+                                style: const TextStyle(
+                                    color: Colors.black, fontSize: 14.0)),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(5.0),
+                            child: Row(
+                              children: [
+                                const CircleAvatar(
+                                  backgroundColor: Colors.amber,
+                                  child: Text(''),
+                                  // child: Text(
+                                  //  '${edittingName.text.substring(0, 1)}'),
+                                ),
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(left: 8.0),
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        TextFormField(
+                                            controller: edittingName,
+                                            decoration: const InputDecoration(
+                                                hintText: 'Enter Name',
+                                                border: InputBorder.none,
+                                                hintStyle: TextStyle(
+                                                    color: Colors.grey)),
+                                            style: const TextStyle(
+                                                color: Colors.black,
+                                                fontSize: 14.0)),
+                                        Text(
+                                          '${formatTime(DateTime.now())}',
+                                          style: const TextStyle(fontSize: 13.0),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              CircleAvatar(
-                                backgroundColor: Colors.amber,
-                                child: Text(''),
-                                // child: Text(
-                                //  '${edittingName.text.substring(0, 1)}'),
+                              const Padding(
+                                padding: EdgeInsets.all(5.0),
+                                child: Text('Propertices',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.bold)),
                               ),
-                              Expanded(
+                              TextButton(
+                                child: const Text(
+                                  'See more',
+                                  style:
+                                      TextStyle(color: Colors.blue, fontSize: 13),
+                                ),
+                                onPressed: () {
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            const SeemoreScreen(),
+                                      ));
+                                },
+                              )
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: _showBottomSheetStatus,
                                 child: Padding(
-                                  padding: const EdgeInsets.only(left: 8.0),
+                                  padding: const EdgeInsets.all(5.0),
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      TextFormField(
-                                          controller: edittingName,
-                                          decoration: InputDecoration(
-                                              hintText: 'Enter Name',
-                                              border: InputBorder.none,
-                                              hintStyle: TextStyle(
-                                                  color: Colors.grey)),
-                                          style: TextStyle(
-                                              color: Colors.black,
-                                              fontSize: 14.0)),
-                                      Text(
-                                        '${formatTime(DateTime.now())}',
-                                        style: TextStyle(fontSize: 13.0),
-                                      ),
+                                      const Text('Status'),
+                                      ItemStatusCreated(
+                                          selectedRadioStatus:
+                                              selectedRadioStatus),
                                     ],
                                   ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    GestureDetector(
+                                        onTap: _showBottomSheetAssignee,
+                                        child: const Text('Assignee')),
+                                    const Text('Name')
+                                  ],
                                 ),
                               )
                             ],
                           ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.all(5.0),
-                              child: Text('Propertices',
-                                  style:
-                                      TextStyle(fontWeight: FontWeight.bold)),
-                            ),
-                            TextButton(
-                              child: const Text(
-                                'See more',
-                                style:
-                                    TextStyle(color: Colors.blue, fontSize: 13),
-                              ),
-                              onPressed: () {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const SeemoreScreen(),
-                                    ));
-                              },
-                            )
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            GestureDetector(
-                              onTap: _showBottomSheetStatus,
-                              child: Padding(
+                          Row(
+                            children: [
+                              Padding(
                                 padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text('Status'),
-                                    ItemStatusCreated(
-                                        selectedRadioStatus:
-                                            selectedRadioStatus),
-                                  ],
+                                child: GestureDetector(
+                                  onTap: _showBottomSheetPriority,
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text('Priority'),
+                                      ItemPriority(
+                                        selectedRadioPriority:
+                                            selectedRadioPriority,
+                                      )
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  GestureDetector(
-                                      onTap: _showBottomSheetAssignee,
-                                      child: Text('Assignee')),
-                                  Text('Name')
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: GestureDetector(
-                                onTap: _showBottomSheetPriority,
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text('Priority'),
-                                    ItemPriority(
-                                      selectedRadioPriority:
-                                          selectedRadioPriority,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        )
-                      ],
+                            ],
+                          )
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
+              //),
               SizedBox(
                 // height: MediaQuery.of(context).size.height * 0.17,
                 child: _buildBottom(context),
@@ -369,7 +358,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       if (selectedRadioStatus == 'Mới') ...[
         Container(
           padding: const EdgeInsets.all(3.0),
-          child: Text('Mới'),
+          child: const Text('Mới'),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
             color: Colors.cyan,
@@ -377,7 +366,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ] else if (selectedRadioStatus == 'Mới') ...[
         Container(
-          child: Text('Mới'),
+          child: const Text('Mới'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -386,7 +375,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ] else if (selectedRadioStatus == 'Mở') ...[
         Container(
-          child: Text('Mở'),
+          child: const Text('Mở'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -395,7 +384,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ] else if (selectedRadioStatus == 'Chờ') ...[
         Container(
-          child: Text('Chờ'),
+          child: const Text('Chờ'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -404,7 +393,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ] else if (selectedRadioStatus == 4) ...[
         Container(
-          child: Text('Xong'),
+          child: const Text('Xong'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -420,16 +409,16 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       if (selectedRadioPriority == 0) ...[
         Container(
           padding: const EdgeInsets.all(3.0),
-          child: Text('Low'),
+          child: const Text('Low'),
         )
       ] else if (selectedRadioPriority == 1) ...[
-        Text('Low')
+        const Text('Low')
       ] else if (selectedRadioPriority == 2) ...[
-        Text('Normal')
+        const Text('Normal')
       ] else if (selectedRadioPriority == 3) ...[
-        Text('Hight')
+        const Text('Hight')
       ] else if (selectedRadioPriority == 4) ...[
-        Text('Urgent')
+        const Text('Urgent')
       ]
     ]);
   }
@@ -442,8 +431,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             height: MediaQuery.of(context).size.height * 0.35,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8.0),
                   child: Text(
                     'Status',
                     style: TextStyle(fontSize: 22.0),
@@ -452,7 +441,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 RadioListTile(
                   value: 'Mới',
                   groupValue: selectedRadioStatus,
-                  title: Text('Mới'),
+                  title: const Text('Mới'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -460,7 +449,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 RadioListTile(
                   value: 'Mở',
                   groupValue: selectedRadioStatus,
-                  title: Text('Mở'),
+                  title: const Text('Mở'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -468,7 +457,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 RadioListTile(
                   value: 'Chờ',
                   groupValue: selectedRadioStatus,
-                  title: Text('Chờ'),
+                  title: const Text('Chờ'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -476,7 +465,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 RadioListTile(
                   value: 'Xong',
                   groupValue: selectedRadioStatus,
-                  title: Text('Xong'),
+                  title: const Text('Xong'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -495,8 +484,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             height: MediaQuery.of(context).size.height * 0.4,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8.0),
                   child: Text('Priority', style: TextStyle(fontSize: 22.0)),
                 ),
                 Column(
@@ -504,7 +493,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     RadioListTile(
                       value: 1,
                       groupValue: selectedRadioPriority,
-                      title: Text('Low'),
+                      title: const Text('Low'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -512,7 +501,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     RadioListTile(
                       value: 2,
                       groupValue: selectedRadioPriority,
-                      title: Text('Normal'),
+                      title: const Text('Normal'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -520,7 +509,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     RadioListTile(
                       value: 3,
                       groupValue: selectedRadioPriority,
-                      title: Text('High'),
+                      title: const Text('High'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -528,7 +517,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     RadioListTile(
                       value: 4,
                       groupValue: selectedRadioPriority,
-                      title: Text('Urgent'),
+                      title: const Text('Urgent'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -546,7 +535,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               border: Border(
                 top: BorderSide(color: Style.Colors.textMain),
               ),
@@ -556,13 +545,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               controller: edittingAnswer,
               maxLines: 3,
               minLines: 1,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 hintText: 'Write the answer',
                 border: InputBorder.none,
               ),
             )),
         _image.isEmpty && _files.isEmpty
-            ? Text('')
+            ? const Text('')
             : Padding(
                 padding: const EdgeInsets.only(left: 5.0, bottom: 3.0),
                 child: Text(
@@ -576,7 +565,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: imageFileList!.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
                   ),
                   itemBuilder: (BuildContext contexts, int index) {
@@ -599,7 +588,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                               onPressed: () {
                                                 Navigator.pop(context);
                                               },
-                                              icon: Icon(
+                                              icon: const Icon(
                                                 Icons
                                                     .keyboard_backspace_rounded,
                                                 color: Colors.black,
@@ -616,7 +605,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                     ),
                                                     Text(
                                                       '${File(imageFileList![index].path).toString().split('/').last}',
-                                                      style: TextStyle(
+                                                      style: const TextStyle(
                                                           fontSize: 9.0),
                                                       maxLines: 1,
                                                     ),
@@ -656,7 +645,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             maxWidth: 100),
                                         child: Text(
                                           '${File(imageFileList![index].path).toString().split('/').last}',
-                                          style: TextStyle(fontSize: 9.0),
+                                          style: const TextStyle(fontSize: 9.0),
                                         ),
                                       ),
                                     ),
@@ -670,7 +659,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   onTap: () {
                                     removeImages(contexts, index);
                                   },
-                                  child: Icon(
+                                  child: const Icon(
                                     Icons.remove_circle,
                                     color: Colors.red,
                                   ),
@@ -684,7 +673,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   },
                 ),
               ),
-        SizedBox(
+        const SizedBox(
           height: 5.0,
         ),
         _files.isEmpty
@@ -694,7 +683,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: _files.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
                   ),
                   itemBuilder: (BuildContext contexts, int index) {
@@ -733,7 +722,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             child: Text(
                                                 '${File(_files[index].toString().split('/').last)}',
                                                 style:
-                                                    TextStyle(fontSize: 9.0)),
+                                                    const TextStyle(fontSize: 9.0)),
                                           ),
                                         )
                                       ],
@@ -748,7 +737,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               onTap: () {
                                 removeFile(contexts, index);
                               },
-                              child: Icon(
+                              child: const Icon(
                                 Icons.remove_circle,
                                 color: Colors.red,
                               ),
@@ -796,7 +785,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (BuildContext context) => MacroScreen()));
+                          builder: (BuildContext context) => const MacroScreen()));
                 },
                 icon: SvgPicture.asset(
                   'assets/icon/thunder-icon.svg',
@@ -841,10 +830,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       shrinkWrap: true,
                       itemBuilder: (context, index) => Card(
                             child: ListTile(
-                                title: Text('ABC'),
+                                title: const Text('ABC'),
                                 onTap: () {},
-                                subtitle: Text('DEF'),
-                                leading: Icon(Icons.heart_broken)),
+                                subtitle: const Text('DEF'),
+                                leading: const Icon(Icons.heart_broken)),
                           )),
                 ),
                 Expanded(
@@ -852,12 +841,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(onPressed: () {}, child: const Text('Giải Quyết')),
                         TextButton(
                             onPressed: () {
                               Navigator.pop(context);
                             },
-                            child: Text('Hủy Bỏ'))
+                            child: const Text('Hủy Bỏ'))
                       ],
                     ))
               ],
