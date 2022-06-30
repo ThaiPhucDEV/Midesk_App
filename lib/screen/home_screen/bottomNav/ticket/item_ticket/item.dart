@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 import '../screen_details_ticket.dart';
@@ -65,7 +66,7 @@ var listData = [
       sdt: '0375019474',
       dateTime: 'dateTime',
       description: 'Thông báo từ facebook',
-      title: '123',
+      title: 'It first worth adding (as this answer is still popular 6 years after I initially wrote it...)',
       status: 'Mới',
       name: 'Nguyễn Công Duy'),
   ItemTicket(
@@ -75,7 +76,7 @@ var listData = [
       sdt: '0375584474',
       dateTime: 'dateTime',
       description: 'Vui lòng hỗ trợ tư vấn',
-      title: '231',
+      title: 'For AFNetworking 2.0 (and also using the new NSDictionary syntax):',
       status: 'Mở',
       name: 'Tạ Quang Thắng'),
   ItemTicket(
@@ -85,7 +86,7 @@ var listData = [
       sdt: '0325652652',
       dateTime: 'dateTime',
       description: 'Kiểm tra hệ thống',
-      title: '321',
+      title: 'f you are stuck using AFNetworking 1.0, you need to do it this way:',
       status: 'Xong',
       name: 'Dương Đình Quang'),
   ItemTicket(
@@ -95,7 +96,7 @@ var listData = [
       sdt: '021462626',
       dateTime: 'dateTime',
       description: 'Cuộc gọi nhỡ từ khách hàng ',
-      title: '324',
+      title: 'Thank you very much Joseph it worked very well. I just had a question after I alloc the httpClient I release it after creating the request, I dont seem to have any crashes and seems to work well.',
       status: 'Chờ',
       name: '09094453412'),
   ItemTicket(
@@ -105,7 +106,7 @@ var listData = [
       sdt: '5958666',
       dateTime: 'dateTime',
       description: 'Cuộc hội thoại kết thúc',
-      title: '535',
+      title: 'AFNetworking doc, wkiki, ref, etc, I learned a lot by following',
       status: 'Mới',
       name: 'Nguyễn Trần Thị Loan'),
   ItemTicket(
@@ -115,7 +116,7 @@ var listData = [
       urlContent: valueContent,
       dateTime: 'dateTime',
       description: 'Thông báo từ Zalo ',
-      title: '462',
+      title: 'For anyone interested to implement a DropDown of custom class',
       status: 'Mở',
       name: 'Vũ Đình Giáp'),
   ItemTicket(
@@ -125,7 +126,7 @@ var listData = [
       sdt: '090923231',
       dateTime: 'dateTime',
       description: 'Yêu cầu tư vấn từ khách hàng',
-      title: '4231',
+      title: 'Anywhere you want to implement a DropDown you can import the Language class first use it as follow',
       status: 'Mở',
       name: '0375019477'),
   ItemTicket(
@@ -135,7 +136,7 @@ var listData = [
       sdt: '09083232321',
       dateTime: 'dateTime',
       description: 'Hỗ trợ khách hàng từ telegram',
-      title: '546',
+      title: 'Place the value inside the items.then it will work',
       status: 'Mở',
       name: 'Trương Quốc Hùng'),
   ItemTicket(
@@ -145,7 +146,7 @@ var listData = [
       urlContent: valueContent,
       dateTime: 'dateTime',
       description: 'Thông báo từ Skype',
-      title: '544',
+      title: 'A RenderFlex overflowed by 35 pixels on the right',
       status: 'Xong',
       name: 'Phùng Châu Đào'),
   ItemTicket(
@@ -155,7 +156,7 @@ var listData = [
       sdt: '0876454143',
       dateTime: 'dateTime',
       description: 'Hãy hỗ trợ tôi',
-      title: '2321',
+      title: 'Phiếu 10',
       status: 'Xong',
       name: 'Lương Văn Mạnh'),
 ];
@@ -166,10 +167,12 @@ var kq = listData.forEach((ItemTicket) {
 class _ItemState extends State<Item> {
   @override
   Widget build(BuildContext context) {
+    SizeExtension().init(context);
     return SliverStickyHeader.builder(
       builder: (context, state) => Container(
-        height: 60.0,
-        color: (state.isPinned ? Colors.lightBlue : Colors.red)
+        padding: const EdgeInsets.all(5.0),
+        height: SizeExtension.safeBlockVertical! * 5,
+        color: (Colors.white)
             .withOpacity(1.0 - state.scrollPercentage),
         alignment: Alignment.centerLeft,
         child: Row(
@@ -178,10 +181,10 @@ class _ItemState extends State<Item> {
               padding: EdgeInsets.all(5.0),
               child: Text(
                 'Nhân Viên Phụ Trách:',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                style: TextStyle(fontWeight: FontWeight.bold, color: Color.fromARGB(255, 64, 64, 64)),
               ),
             ),
-            Text('${widget.title}'),
+            Text('${widget.title}', style: const TextStyle(fontSize: 15),),
           ],
         ),
       ),
@@ -197,14 +200,15 @@ class _ItemState extends State<Item> {
                           builder: (context) => DetailTicketScreen(
                                 itemTicket: listData[indexx],
                               ))),
+                              // Check data params
                   child: ItemTicket(
                     key: UniqueKey(),
-                    title: listData[indexx].id,
+                    title: listData[indexx].title,
                     urlDetail: listData[indexx].urlDetail,
                     urlContent: listData[indexx].urlContent,
                     description: '${listData[indexx].description}  ',
                     dateTime: '${DateTime.now().toString()}   ',
-                    id: '${listData[indexx].title}  ',
+                    id: '${listData[indexx].id}  ',
                     status: '${listData[indexx].status}  ',
                     sdt: '${listData[indexx].sdt}  ',
                     name: listData[indexx].name,

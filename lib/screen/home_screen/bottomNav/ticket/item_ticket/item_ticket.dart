@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/constants.dart';
+import 'package:path/path.dart';
 
-Color colos = Color.fromARGB(255, 167, 167, 167);
+Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
   ItemTicket(
@@ -50,31 +52,33 @@ class _ItemTicketState extends State<ItemTicket> {
   }
 
   _buildBody(BuildContext context) {
+    SizeExtension().init(context);
+    double? text = SizeExtension.textSize(10.0);
     return Container(
-      padding: EdgeInsets.symmetric(
-          horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
+      color: Colors.white,
+      padding: const EdgeInsets.all(kDefaultPadding),
       child: Row(children: [
         CircleAvatar(
             backgroundColor: Colors.blue,
-            child: Text(widget.name.substring(0, 1))),
+            child: Text(widget.name.substring(0, 1), style: const TextStyle(color: Colors.white),)),
         Expanded(
           flex: 3,
           child: Padding(
-            padding: const EdgeInsets.only(left: 10.0),
+            padding: const EdgeInsets.only(left: kDefaultPaddingScale + 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '#${widget.id}-${widget.name}',
                   maxLines: 1,
-                  style: TextStyle(color: colos),
+                  style: TextStyle(color: colors),
                 ),
                 const SizedBox(
                   height: 6.0,
                 ),
                 Text(
                   widget.title,
-                  maxLines: 1,
+                  maxLines: 3,
                 ),
                 const SizedBox(
                   height: 6.0,
@@ -82,7 +86,7 @@ class _ItemTicketState extends State<ItemTicket> {
                 Container(
                   // width: c_width,
                   child: Text(widget.description,
-                      maxLines: 1, style: TextStyle(color: colos)),
+                      maxLines: 1, style: TextStyle(color: colors)),
                 )
               ],
             ),
@@ -94,17 +98,21 @@ class _ItemTicketState extends State<ItemTicket> {
             children: [
               Text(
                 '${formatTime(DateTime.now())}',
-                style: TextStyle(color: colos),
+                style: TextStyle(color: colors),
               ),
-              Container(
-                height: 20.0,
-                width: 50.0,
-                color: Colors.red,
-                child: Center(
-                    child: Text(
-                  widget.status,
-                  style: TextStyle(color: Colors.white),
-                )),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
+                child: Container(
+                  height: 20.0,
+                  width: 50.0,
+                  color: Colors.red,
+                  child: Center(
+                      child: Text(
+                    widget.status,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                  )),
+                ),
               )
             ],
           ),
@@ -116,12 +124,12 @@ class _ItemTicketState extends State<ItemTicket> {
   _buildBodyDelete(BuildContext context) {
     return Container(
       color: Colors.grey[300],
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
           horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
       child: Row(children: [
         CircleAvatar(
             backgroundColor: Colors.grey[100],
-            child: Icon(
+            child: const Icon(
               Icons.check,
               color: Colors.green,
             )),
@@ -135,7 +143,7 @@ class _ItemTicketState extends State<ItemTicket> {
                 Text(
                   '#${widget.id}-${widget.name}',
                   maxLines: 1,
-                  style: TextStyle(color: colos),
+                  style: TextStyle(color: colors),
                 ),
                 const SizedBox(
                   height: 6.0,
@@ -150,7 +158,7 @@ class _ItemTicketState extends State<ItemTicket> {
                 Container(
                   // width: c_width,
                   child: Text(widget.description,
-                      maxLines: 1, style: TextStyle(color: colos)),
+                      maxLines: 1, style: TextStyle(color: colors)),
                 )
               ],
             ),
@@ -161,8 +169,8 @@ class _ItemTicketState extends State<ItemTicket> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${formatTime(DateTime.now())}',
-                style: TextStyle(color: colos),
+                formatTime(DateTime.now()),
+                style: TextStyle(color: colors),
               ),
               Container(
                 height: 20.0,
@@ -171,7 +179,7 @@ class _ItemTicketState extends State<ItemTicket> {
                 child: Center(
                     child: Text(
                   widget.status,
-                  style: TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Colors.white),
                 )),
               )
             ],

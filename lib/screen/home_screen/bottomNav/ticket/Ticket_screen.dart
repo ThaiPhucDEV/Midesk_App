@@ -52,7 +52,7 @@ class _TicketScreenState extends State<TicketScreen> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => NewTicketScreen()),
+            MaterialPageRoute(builder: (context) => const NewTicketScreen()),
           ).then((value) {
             setState(() {});
           });
@@ -80,11 +80,15 @@ class _TicketScreenState extends State<TicketScreen> {
           flex: 1,
           child: IconButton(
               onPressed: () {},
-              icon: SvgPicture.asset(
-                'assets/icon/filter-home.svg',
-                width: 20.0,
-                height: 20.0,
-              )),
+              icon: const Icon(
+                      Icons.sort,
+                      color: Colors.black87,
+                    )),
+              // icon: SvgPicture.asset(
+              //   'assets/icon/filter-home.svg',
+              //   width: 20.0,
+              //   height: 20.0,
+              // )),
         )
       ]),
     );
@@ -94,12 +98,12 @@ class _TicketScreenState extends State<TicketScreen> {
     return BlocBuilder<TicketBloc, TicketState>(
       builder: (ctt, state) {
         if (state is TicketInitial) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         }
         if (state is TicketLoaded) {
           return buildItem(ctt);
         } else {
-          return Text('data error');
+          return const Text('data error');
         }
       },
     );
@@ -107,53 +111,55 @@ class _TicketScreenState extends State<TicketScreen> {
 
   Widget buildItem(BuildContext context) {
     SizeExtension().init(context);
-    return Column(
-      children: [
-        Row(
-          children: [
-            SizedBox(
-              width: 150.0,
-            ),
-            Expanded(flex: 2, child: Item_DropDown(value: 'Tất cả phiếu')),
-            Expanded(
-              flex: 1,
-              child: IconButton(
-                alignment: Alignment.bottomCenter,
-                icon: SvgPicture.asset(
-                  'assets/icon/filter-home.svg',
-                  width: 25.0,
-                  height: 25.0,
+    return Padding(
+      padding: const EdgeInsets.all(5.0),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(flex: 3, child: Item_DropDown(value: 'Tất cả phiếu')),
+              Expanded(
+                flex: 1,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 0, 10.0, 0),
+                  child: IconButton(
+                    alignment: Alignment.bottomRight,
+                    icon: const Icon(
+                          Icons.sort,
+                          color: Colors.black87,
+                        ),
+                    onPressed: () {},
+                  ),
                 ),
-                onPressed: () {},
-              ),
-            )
-          ],
-        ),
-        const Divider(),
-        Expanded(
-          flex: 10,
-          child: CustomScrollView(
-            slivers: [
-              Item(title: 'Phạm Quang Hải'),
+              )
             ],
-            shrinkWrap: true,
           ),
-          // child: ListView.builder(
-          //   shrinkWrap: true,
-          //   itemBuilder: (context, index) {
-          //     return ItemTicket(
-          //       title: '${tickets.data![index].title}',
-          //       description: '${tickets.data![index].requester}',
-          //       dateTime: '${tickets.data![index].datecreate}',
-          //     id: '${tickets.data![index].ticket_id}',
-          //       status: '${tickets.data![index].status}',
-          //       sdt: '${tickets.data![index].channel}',
-          //     );
-          //   },
-          //   itemCount: tickets.data!.length,
-          // ),
-        ),
-      ],
+          const Divider(),
+          Expanded(
+            flex: 10,
+            child: CustomScrollView(
+              slivers: [
+                Item(title: 'Phạm Quang Hải'),
+              ],
+              shrinkWrap: true,
+            ),
+            // child: ListView.builder(
+            //   shrinkWrap: true,
+            //   itemBuilder: (context, index) {
+            //     return ItemTicket(
+            //       title: '${tickets.data![index].title}',
+            //       description: '${tickets.data![index].requester}',
+            //       dateTime: '${tickets.data![index].datecreate}',
+            //     id: '${tickets.data![index].ticket_id}',
+            //       status: '${tickets.data![index].status}',
+            //       sdt: '${tickets.data![index].channel}',
+            //     );
+            //   },
+            //   itemCount: tickets.data!.length,
+            // ),
+          ),
+        ],
+      ),
     );
   }
 }

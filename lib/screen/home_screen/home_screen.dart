@@ -45,12 +45,10 @@ class _HomeScreenState extends State<HomeScreen> {
               : (SizeExtension.safeBlockVertical! * 10),
           child: BottomNavigationBar(
               selectedFontSize: Platform.isIOS
-                  ? (SizeExtension.safeBlockHorizontal! * 3)
-                  : (SizeExtension.safeBlockHorizontal! * 3),
-              unselectedFontSize: SizeExtension.safeBlockHorizontal! * 3,
+                  ? (SizeExtension.safeBlockHorizontal! * 2.5)
+                  : (SizeExtension.safeBlockHorizontal! * 2.5),
+              unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
               selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
-              unselectedLabelStyle:
-                  const TextStyle(fontWeight: FontWeight.bold),
               unselectedItemColor: Colors.black,
               type: BottomNavigationBarType.fixed,
               selectedItemColor: Colors.blue,
