@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 
 import 'package:midesk/accessories/style/themes.dart' as Style;
+import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
@@ -13,7 +14,7 @@ import 'item_ticket/item_content_detai.dart';
 class DetailTicketScreen extends StatefulWidget {
   DetailTicketScreen({Key? key, required this.itemTicket}) : super(key: key);
 
-  late ItemTicket itemTicket;
+   Ticket itemTicket;
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
 }
@@ -121,7 +122,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(
-                        '${widget.itemTicket.sdt}',
+                        '${widget.itemTicket.assign_agent}',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       )
                     ],
@@ -145,7 +146,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             // ignore: prefer_const_literals_to_create_immutables
                             children: [
-                              Text('${widget.itemTicket.name}'),
+                              Text('${widget.itemTicket.groupid}'),
                               Text(formatTime(DateTime.now()))
                             ],
                           ),
@@ -180,21 +181,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         style: TextStyle(color: Colors.blue, fontSize: 13),
                       ),
                       onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => SeemoreScreen(
-                                  itemTicket: ItemTicket(
-                                      id: 'id',
-                                      sdt: 'sdt',
-                                      dateTime: 'datetime',
-                                      description: 'description',
-                                      title: '${widget.itemTicket.title}',
-                                      urlDetail: 'urlDetail',
-                                      urlContent: 'urlContent',
-                                      status: selectedRadioStatus.toString(),
-                                      name: widget.itemTicket.name)),
-                            ));
+                        // Navigator.push(
+                        //     context,
+                        //     MaterialPageRoute(
+                        //       builder: (context) => SeemoreScreen(
+                        //           itemTicket: ItemTicket(isVisib: false,
+                        //               id: 'id',
+                        //               sdt: 'sdt',
+                        //               dateTime: 'datetime',
+                        //               description: 'description',
+                        //               title: '${widget.itemTicket.title}',
+                        //               urlDetail: 'urlDetail',
+                        //               urlContent: 'urlContent',
+                        //               status: selectedRadioStatus.toString(),
+                        //               name: widget.itemTicket.name)),
+                        //     ));
                       },
                     )
                   ],
@@ -256,11 +257,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   height: MediaQuery.of(context).size.height * 0.5,
                   child: Scrollbar(
                     child: ItemContentDetail(
-                        urlDetail: widget.itemTicket.urlDetail!,
-                        urlContent: widget.itemTicket.urlContent!,
-                        customer: widget.itemTicket.id,
+                        urlDetail: 'widget.itemTicket.',
+                        urlContent: 'widget.itemTicket.urlContent!',
+                        customer: 'widget.itemTicket.id',
                         createdate: formatTime(DateTime.now()),
-                        username: widget.itemTicket.name),
+                        username:' widget.itemTicket.name'),
                     thickness: 8,
                   ),
                 ),

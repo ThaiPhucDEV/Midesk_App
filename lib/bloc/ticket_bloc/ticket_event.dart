@@ -7,6 +7,9 @@ abstract class TicketEvent extends Equatable {
   List<Object> get props => [];
 }
 
+class TicketInitialEvent  extends TicketEvent{
+
+}
+
 class onLoadingTicket extends TicketEvent {
-  
 }

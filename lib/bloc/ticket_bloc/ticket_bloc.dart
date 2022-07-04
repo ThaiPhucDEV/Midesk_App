@@ -1,18 +1,35 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:midesk/model/home/ticket/ticket.dart';
 part 'ticket_event.dart';
 part 'ticket_state.dart';
 
 class TicketBloc extends Bloc<TicketEvent, TicketState> {
   TicketBloc() : super(TicketInitial()) {
+    on<TicketInitialEvent>(onInitial);
     on<onLoadingTicket>(onLoading);
+  }
+
+  List<Ticket> selected = [];
+
+  void onInitial(event, emit) {
+    // emit(TicketInitial());
+
+    emit(TicketLoaded());
   }
 
   void onLoading(onLoadingTicket event, Emitter<TicketState> emit) async {
     // final api = ApiProvider();
     // emit(TicketLoaded(tickets: api.getAllTicket()));
-    emit(TicketInitial());
-    emit(TicketLoaded());
+    // emit(TicketInitial());
+    if (selected.isEmpty) {
+      emit(TicketLoaded());
+      print('on false');
+    } else {
+      emit(TicketLoaded());
+      print('on true');
+    }
+
     // await Future.delayed(Duration(seconds: 1), () {
     //   emit(TicketLoaded());
     // });

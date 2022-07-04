@@ -1,62 +1,94 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
 
 Color colos = Color.fromARGB(255, 167, 167, 167);
 
-class ItemTicket extends StatefulWidget {
-  ItemTicket(
-      {Key? key,
-      required this.id,
-      required this.sdt,
-      required this.dateTime,
-      required this.description,
-      required this.title,
-      required this.urlDetail,
-      required this.urlContent,
-      required this.status,
-      required this.name})
-      : super(key: key);
+class ItemTicket extends StatelessWidget {
+  ItemTicket({
+    Key? key,
+    // required this.id,
+    // required this.sdt,
+    // required this.dateTime,
+    // required this.description,
+    // required this.title,
+    // required this.urlDetail,
+    // required this.urlContent,
+    // required this.status,
+    // required this.name
+    required this.ticket,
+  }) : super(key: key);
 
-  final String dateTime;
-  final String id;
-  final String? urlContent;
-  final String? urlDetail;
-  final String title;
-  final String description;
-  final String sdt;
-  final String status;
-  final String name;
+  final Ticket ticket;
 
-  @override
-  State<ItemTicket> createState() => _ItemTicketState();
-}
+  // final String dateTime;
+  // final String id;
+  // final String? urlContent;
+  // final String? urlDetail;b
+  // final String title;
+  // final String description;
+  // final String sdt;
+  // final String status;
+  // final String name;
+  ValueNotifier<bool> isVisible = ValueNotifier(false);
 
-class _ItemTicketState extends State<ItemTicket> {
-  bool _isVisib = true;
   @override
   Widget build(BuildContext context) {
     // double c_width = MediaQuery.of(context).size.width * 0.5;
+    return ValueListenableBuilder<bool>(
+        valueListenable: isVisible,
+        builder: (_, value, child) => InkWell(
+            onLongPress: () {
+              isVisible.value = !value;
 
-    return GestureDetector(
-        onLongPress: () {
-          setState(() {
-            _isVisib = !_isVisib;
-            print(_isVisib);
-          });
-        },
-        child:
-            _isVisib == true ? _buildBody(context) : _buildBodyDelete(context));
+              // kiểm tra value == false vì sau khi onPress value trong hàm này chưa đổi
+              if (value == false) {
+                context.read<TicketBloc>().selected.add(ticket);
+              } else {
+                context.read<TicketBloc>().selected.remove(ticket);
+              }
+              context.read<TicketBloc>().add(onLoadingTicket());
+            },
+            onTap: () {
+              if (context.read<TicketBloc>().selected.isEmpty) {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => DetailTicketScreen(
+                              itemTicket: ticket,
+                            )));
+              }
+
+              // nếu selected không chứa ticket và selected không rỗng
+              if (!context.read<TicketBloc>().selected.contains(ticket) &&
+                  context.read<TicketBloc>().selected.isNotEmpty) {
+                context.read<TicketBloc>().selected.add(ticket);
+                isVisible.value = true;
+              } else {
+                context.read<TicketBloc>().selected.remove(ticket);
+                isVisible.value = false;
+              }
+
+              print('danh sách đang đc chọn');
+              print(context.read<TicketBloc>().selected);
+            },
+            child: value == false
+                ? _buildBody(context)
+                : _buildBodyDelete(context)));
   }
 
   _buildBody(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
           horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
       child: Row(children: [
         CircleAvatar(
             backgroundColor: Colors.blue,
-            child: Text(widget.name.substring(0, 1))),
+            child: Text(ticket.assign_agent.toString().substring(0, 1))),
         Expanded(
           flex: 3,
           child: Padding(
@@ -65,7 +97,7 @@ class _ItemTicketState extends State<ItemTicket> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '#${widget.id}-${widget.name}',
+                  '#${ticket.id}-${ticket.assign_agent}',
                   maxLines: 1,
                   style: TextStyle(color: colos),
                 ),
@@ -73,7 +105,7 @@ class _ItemTicketState extends State<ItemTicket> {
                   height: 6.0,
                 ),
                 Text(
-                  widget.title,
+                  ticket.assign_team.toString(),
                   maxLines: 1,
                 ),
                 const SizedBox(
@@ -81,7 +113,7 @@ class _ItemTicketState extends State<ItemTicket> {
                 ),
                 Container(
                   // width: c_width,
-                  child: Text(widget.description,
+                  child: Text(ticket.assign_agent.toString(),
                       maxLines: 1, style: TextStyle(color: colos)),
                 )
               ],
@@ -102,7 +134,7 @@ class _ItemTicketState extends State<ItemTicket> {
                 color: Colors.red,
                 child: Center(
                     child: Text(
-                  widget.status,
+                  ticket.assign_agent.toString(),
                   style: TextStyle(color: Colors.white),
                 )),
               )
@@ -116,12 +148,12 @@ class _ItemTicketState extends State<ItemTicket> {
   _buildBodyDelete(BuildContext context) {
     return Container(
       color: Colors.grey[300],
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
           horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
       child: Row(children: [
         CircleAvatar(
             backgroundColor: Colors.grey[100],
-            child: Icon(
+            child: const Icon(
               Icons.check,
               color: Colors.green,
             )),
@@ -133,7 +165,7 @@ class _ItemTicketState extends State<ItemTicket> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '#${widget.id}-${widget.name}',
+                  '#${ticket.id}-${ticket.assign_agent}',
                   maxLines: 1,
                   style: TextStyle(color: colos),
                 ),
@@ -141,17 +173,14 @@ class _ItemTicketState extends State<ItemTicket> {
                   height: 6.0,
                 ),
                 Text(
-                  widget.title,
+                  ticket.assign_team.toString(),
                   maxLines: 1,
                 ),
                 const SizedBox(
                   height: 6.0,
                 ),
-                Container(
-                  // width: c_width,
-                  child: Text(widget.description,
-                      maxLines: 1, style: TextStyle(color: colos)),
-                )
+                Text(ticket.title.toString(),
+                    maxLines: 1, style: TextStyle(color: colos))
               ],
             ),
           ),
@@ -170,7 +199,7 @@ class _ItemTicketState extends State<ItemTicket> {
                 color: Colors.red,
                 child: Center(
                     child: Text(
-                  widget.status,
+                  ticket.status.toString(),
                   style: TextStyle(color: Colors.white),
                 )),
               )

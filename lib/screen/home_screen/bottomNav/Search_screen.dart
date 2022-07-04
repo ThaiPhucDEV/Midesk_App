@@ -122,21 +122,21 @@ class _SearchScreenState extends State<SearchScreen> {
             const Divider(
               thickness: 1,
             ),
-            Expanded(
-              child: ListView.builder(
-                itemBuilder: (context, index) => ItemTicket(
-                    name: '',
-                    urlContent: null,
-                    id: '${tickets[index].id}',
-                    status: '${tickets[index].status}',
-                    urlDetail: null,
-                    sdt: '${tickets[index].channel}',
-                    dateTime: '${tickets[index].datecreate}',
-                    description: '${tickets[index].id}',
-                    title: '${tickets[index].title}'),
-                itemCount: tickets.length,
-              ),
-            )
+            // Expanded(
+            //   child: ListView.builder(
+            //     itemBuilder: (context, index) => ItemTicket(
+            //         name: '',
+            //         urlContent: null,
+            //         id: '${tickets[index].id}',isVisib: false,
+            //         status: '${tickets[index].status}',
+            //         urlDetail: null,
+            //         sdt: '${tickets[index].channel}',
+            //         dateTime: '${tickets[index].datecreate}',
+            //         description: '${tickets[index].id}',
+            //         title: '${tickets[index].title}'),
+            //     itemCount: tickets.length,
+            //   ),
+            // )
           ]),
         ),
       ),

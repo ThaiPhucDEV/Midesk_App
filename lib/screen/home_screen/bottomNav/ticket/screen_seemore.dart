@@ -65,7 +65,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       if (selectedRadioStatus == 0) ...[
         Container(
           padding: const EdgeInsets.all(3.0),
-          child: Text(widget.itemTicket.status),
+          child: Text(widget.itemTicket.toString()),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
             color: Colors.cyan,

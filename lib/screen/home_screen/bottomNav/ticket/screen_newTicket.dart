@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -6,7 +7,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_macro.dart';
 import 'dart:io';
@@ -192,16 +192,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         alignment: Alignment.centerRight,
                         onPressed: () {
                           if (_key.currentState!.validate()) {
-                            listData.add(ItemTicket(
-                                id: '1234',
-                                sdt: 'sdt',
-                                dateTime: 'dateTime',
-                                description: edittingAnswer.text,
-                                title: edittingTitle.text,
-                                urlDetail: 'urlDetail',
-                                urlContent: 'urlContent',
-                                status: selectedRadioStatus.toString(),
-                                name: edittingName.text));
                             Navigator.pop(context);
                           } else {
                             // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -314,19 +304,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (context) => SeemoreScreen(
-                                        itemTicket: ItemTicket(
-                                            id: 'id',
-                                            sdt: 'sdt',
-                                            dateTime: 'datetime',
-                                            description: 'description',
-                                            title: edittingTitle.text,
-                                            urlDetail: 'urlDetail',
-                                            urlContent: 'urlContent',
-                                            status:
-                                                selectedRadioStatus.toString(),
-                                            name: edittingName.text)),
-                                  ));
+                                      builder: (context) => SeemoreScreen(
+                                              itemTicket: ItemTicket(
+                                            ticket: Ticket.empty(),
+                                          ))));
                             },
                           )
                         ],

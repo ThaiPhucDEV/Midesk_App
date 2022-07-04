@@ -3,17 +3,7 @@ part 'detail_ticket.g.dart';
 
 @JsonSerializable()
 class GetTicketDetail {
-  //  {
-  //                   "id": 9580,
-  //                   "title": "[Tin nhắn từ facebook] alo nè",
-  //                   "content": "<i style=\"color: #505050;\">Nội dung phiếu sẽ được bổ sung khi Agent đóng chat.</i>",
-  //                   "content_system": null,
-  //                   "ticket_id": 4746,
-  //                   "status": "new",
-  //                   "type": "text",
-  //                   "private": 0,
-  //                   "file_name": null
-  //               }
+
   num id;
   String? title;
   String? content;
