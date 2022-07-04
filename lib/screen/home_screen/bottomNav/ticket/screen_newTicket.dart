@@ -1,5 +1,7 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,7 +19,7 @@ import 'item_ticket/item_status_created.dart';
 import 'screen_seemore.dart';
 
 class NewTicketScreen extends StatefulWidget {
-  NewTicketScreen({Key? key}) : super(key: key);
+  const NewTicketScreen({Key? key}) : super(key: key);
 
   @override
   State<NewTicketScreen> createState() => _NewTicketScreenState();
@@ -66,20 +68,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       });
     }
   }
-
-  //Future getImageFromGallery2(BuildContext context) async {
-  // try {
-  //     final image = await ImagePicker().pickImage(source: ImageSource.gallery);
-  //     if (image == null) {
-  //       return;
-  //     } else {
-  //       final imageTemporary = XFile(image.path);
-  //       setState(() {});
-  //     }
-  //   } on PlatformException catch (e) {
-  //     print('object error');
-  //   }
-  // }
 
   Future getImageFromCamera(BuildContext context) async {
     try {
@@ -193,6 +181,27 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         onPressed: () {
                           if (_key.currentState!.validate()) {
                             Navigator.pop(context);
+
+                            (Ticket(
+                                id: 123,
+                                ticket_id: 245,
+                                title: edittingTitle.text,
+                                priority: 1,
+                                status: setSelectedRadioTitle(
+                                    selectedRadioStatus.toString()),
+                                category: 222,
+                                assign_agent: 123,
+                                assign_team: 321,
+                                requester: 11,
+                                groupid: 11,
+                                createby: '22/2 /2022',
+                                channel: 'channel',
+                                requester_type: 'requester_type',
+                                datecreate: 34,
+                                is_delete: 2,
+                                is_delete_date: null,
+                                is_delete_creby: null,
+                                getTicketsDetail: null));
                           } else {
                             // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             //     content: Text(
@@ -306,7 +315,26 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   MaterialPageRoute(
                                       builder: (context) => SeemoreScreen(
                                               itemTicket: ItemTicket(
-                                            ticket: Ticket.empty(),
+                                            ticket: Ticket(
+                                              id: 2,
+                                              ticket_id: 3,
+                                              title: 'title',
+                                              priority: 21,
+                                              status: 'status',
+                                              category: 21,
+                                              assign_agent: 21,
+                                              assign_team: 21,
+                                              requester: 21,
+                                              groupid: 21,
+                                              createby: '21',
+                                              channel: 'channel',
+                                              requester_type: 'requester_type',
+                                              datecreate: 21,
+                                              is_delete: 21,
+                                              is_delete_date: null,
+                                              is_delete_creby: null,
+                                              getTicketsDetail: null,
+                                            ),
                                           ))));
                             },
                           )
@@ -390,7 +418,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       if (selectedRadioStatus == 'Mới') ...[
         Container(
           padding: const EdgeInsets.all(3.0),
-          child: Text('Mới'),
+          child: const Text('Mới'),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
             color: Colors.cyan,
@@ -398,7 +426,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ] else if (selectedRadioStatus == 'Mới') ...[
         Container(
-          child: Text('Mới'),
+          child: const Text('Mới'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -407,7 +435,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ] else if (selectedRadioStatus == 'Mở') ...[
         Container(
-          child: Text('Mở'),
+          child: const Text('Mở'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -416,7 +444,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ] else if (selectedRadioStatus == 'Chờ') ...[
         Container(
-          child: Text('Chờ'),
+          child: const Text('Chờ'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -425,7 +453,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         )
       ] else if (selectedRadioStatus == 4) ...[
         Container(
-          child: Text('Xong'),
+          child: const Text('Xong'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -441,16 +469,16 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       if (selectedRadioPriority == 0) ...[
         Container(
           padding: const EdgeInsets.all(3.0),
-          child: Text('Low'),
+          child: const Text('Low'),
         )
       ] else if (selectedRadioPriority == 1) ...[
-        Text('Low')
+        const Text('Low')
       ] else if (selectedRadioPriority == 2) ...[
-        Text('Normal')
+        const Text('Normal')
       ] else if (selectedRadioPriority == 3) ...[
-        Text('Hight')
+        const Text('Hight')
       ] else if (selectedRadioPriority == 4) ...[
-        Text('Urgent')
+        const Text('Urgent')
       ]
     ]);
   }
@@ -463,8 +491,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             height: MediaQuery.of(context).size.height * 0.35,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8.0),
                   child: Text(
                     'Status',
                     style: TextStyle(fontSize: 22.0),
@@ -473,7 +501,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 RadioListTile(
                   value: 'Mới',
                   groupValue: selectedRadioStatus,
-                  title: Text('Mới'),
+                  title: const Text('Mới'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -481,7 +509,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 RadioListTile(
                   value: 'Mở',
                   groupValue: selectedRadioStatus,
-                  title: Text('Mở'),
+                  title: const Text('Mở'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -489,7 +517,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 RadioListTile(
                   value: 'Chờ',
                   groupValue: selectedRadioStatus,
-                  title: Text('Chờ'),
+                  title: const Text('Chờ'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -497,7 +525,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 RadioListTile(
                   value: 'Xong',
                   groupValue: selectedRadioStatus,
-                  title: Text('Xong'),
+                  title: const Text('Xong'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -523,8 +551,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             height: MediaQuery.of(context).size.height * 0.4,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                const Padding(
+                  padding: EdgeInsets.only(top: 8.0),
                   child: Text('Priority', style: TextStyle(fontSize: 22.0)),
                 ),
                 Column(
@@ -532,7 +560,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     RadioListTile(
                       value: 1,
                       groupValue: selectedRadioPriority,
-                      title: Text('Low'),
+                      title: const Text('Low'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -540,7 +568,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     RadioListTile(
                       value: 2,
                       groupValue: selectedRadioPriority,
-                      title: Text('Normal'),
+                      title: const Text('Normal'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -548,7 +576,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     RadioListTile(
                       value: 3,
                       groupValue: selectedRadioPriority,
-                      title: Text('High'),
+                      title: const Text('High'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -556,7 +584,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     RadioListTile(
                       value: 4,
                       groupValue: selectedRadioPriority,
-                      title: Text('Urgent'),
+                      title: const Text('Urgent'),
                       onChanged: (vall) {
                         setSelectedRadioPriority(vall!);
                       },
@@ -574,7 +602,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               border: Border(
                 top: BorderSide(color: Style.Colors.textMain),
               ),
@@ -596,13 +624,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               },
               maxLines: 3,
               minLines: 1,
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 hintText: 'Write the answer',
                 border: InputBorder.none,
               ),
             )),
         _image.isEmpty && _files.isEmpty
-            ? Text('')
+            ? const Text('')
             : Padding(
                 padding: const EdgeInsets.only(left: 5.0, bottom: 3.0),
                 child: Text(
@@ -616,7 +644,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: imageFileList!.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
                   ),
                   itemBuilder: (BuildContext contexts, int index) {
@@ -639,7 +667,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                               onPressed: () {
                                                 Navigator.pop(context);
                                               },
-                                              icon: Icon(
+                                              icon: const Icon(
                                                 Icons
                                                     .keyboard_backspace_rounded,
                                                 color: Colors.black,
@@ -690,7 +718,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             maxWidth: 100),
                                         child: Text(
                                           '${File(imageFileList![index].path).toString().split('/').last}',
-                                          style: TextStyle(fontSize: 9.0),
+                                          style: const TextStyle(fontSize: 9.0),
                                         ),
                                       ),
                                     ),
@@ -704,7 +732,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   onTap: () {
                                     removeImages(contexts, index);
                                   },
-                                  child: Icon(
+                                  child: const Icon(
                                     Icons.remove_circle,
                                     color: Colors.red,
                                   ),
@@ -718,7 +746,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   },
                 ),
               ),
-        SizedBox(
+        const SizedBox(
           height: 5.0,
         ),
         _files.isEmpty
@@ -728,7 +756,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: _files.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 1,
                   ),
                   itemBuilder: (BuildContext contexts, int index) {
@@ -773,8 +801,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                 maxWidth: 100),
                                             child: Text(
                                                 '${File(_files[index].toString().split('/').last)}',
-                                                style:
-                                                    TextStyle(fontSize: 9.0)),
+                                                style: const TextStyle(
+                                                    fontSize: 9.0)),
                                           ),
                                         )
                                       ],
@@ -789,7 +817,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               onTap: () {
                                 removeFile(contexts, index);
                               },
-                              child: Icon(
+                              child: const Icon(
                                 Icons.remove_circle,
                                 color: Colors.red,
                               ),
@@ -837,7 +865,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (BuildContext context) => MacroScreen()));
+                          builder: (BuildContext context) =>
+                              const MacroScreen()));
                 },
                 icon: SvgPicture.asset(
                   'assets/icon/thunder-icon.svg',
@@ -893,12 +922,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        TextButton(onPressed: () {}, child: Text('Giải Quyết')),
+                        TextButton(
+                            onPressed: () {}, child: const Text('Giải Quyết')),
                         TextButton(
                             onPressed: () {
                               Navigator.pop(context);
                             },
-                            child: Text('Hủy Bỏ'))
+                            child: const Text('Hủy Bỏ'))
                       ],
                     ))
               ],

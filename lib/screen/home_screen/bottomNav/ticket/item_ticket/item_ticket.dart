@@ -6,7 +6,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
 
-Color colos = Color.fromARGB(255, 167, 167, 167);
+Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatelessWidget {
   ItemTicket({
@@ -82,6 +82,8 @@ class ItemTicket extends StatelessWidget {
   }
 
   _buildBody(BuildContext context) {
+    // SizeExtension().init(context);
+    // double? text = SizeExtension.textSize(10.0);
     return Container(
       padding: const EdgeInsets.symmetric(
           horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
@@ -92,14 +94,14 @@ class ItemTicket extends StatelessWidget {
         Expanded(
           flex: 3,
           child: Padding(
-            padding: const EdgeInsets.only(left: 10.0),
+            padding: const EdgeInsets.only(left: kDefaultPaddingScale + 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '#${ticket.id}-${ticket.assign_agent}',
                   maxLines: 1,
-                  style: TextStyle(color: colos),
+                  style: TextStyle(color: colors),
                 ),
                 const SizedBox(
                   height: 6.0,
@@ -114,7 +116,7 @@ class ItemTicket extends StatelessWidget {
                 Container(
                   // width: c_width,
                   child: Text(ticket.assign_agent.toString(),
-                      maxLines: 1, style: TextStyle(color: colos)),
+                      maxLines: 1, style: TextStyle(color: colors)),
                 )
               ],
             ),
@@ -126,7 +128,7 @@ class ItemTicket extends StatelessWidget {
             children: [
               Text(
                 '${formatTime(DateTime.now())}',
-                style: TextStyle(color: colos),
+                style: TextStyle(color: colors),
               ),
               Container(
                 height: 20.0,
@@ -167,7 +169,7 @@ class ItemTicket extends StatelessWidget {
                 Text(
                   '#${ticket.id}-${ticket.assign_agent}',
                   maxLines: 1,
-                  style: TextStyle(color: colos),
+                  style: TextStyle(color: colors),
                 ),
                 const SizedBox(
                   height: 6.0,
@@ -180,7 +182,7 @@ class ItemTicket extends StatelessWidget {
                   height: 6.0,
                 ),
                 Text(ticket.title.toString(),
-                    maxLines: 1, style: TextStyle(color: colos))
+                    maxLines: 1, style: TextStyle(color: colors))
               ],
             ),
           ),
@@ -190,8 +192,8 @@ class ItemTicket extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '${formatTime(DateTime.now())}',
-                style: TextStyle(color: colos),
+                formatTime(DateTime.now()),
+                style: TextStyle(color: colors),
               ),
               Container(
                 height: 20.0,

@@ -27,7 +27,208 @@ class TicketScreen extends StatefulWidget {
 
 class _TicketScreenState extends State<TicketScreen> {
   var api = ApiProvider();
-
+  var data = [
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+    Ticket(
+      id: 2,
+      ticket_id: 3,
+      title: 'title',
+      priority: 21,
+      status: 'status',
+      category: 21,
+      assign_agent: 21,
+      assign_team: 21,
+      requester: 21,
+      groupid: 21,
+      createby: '21',
+      channel: 'channel',
+      requester_type: 'requester_type',
+      datecreate: 21,
+      is_delete: 21,
+      is_delete_date: null,
+      is_delete_creby: null,
+      getTicketsDetail: null,
+    ),
+  ];
   bool isValueCheck = false;
 
   @override
@@ -50,7 +251,7 @@ class _TicketScreenState extends State<TicketScreen> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => NewTicketScreen()),
+            MaterialPageRoute(builder: (context) => const NewTicketScreen()),
           ).then((value) {
             setState(() {});
           });
@@ -78,10 +279,9 @@ class _TicketScreenState extends State<TicketScreen> {
           flex: 1,
           child: IconButton(
               onPressed: () {},
-              icon: SvgPicture.asset(
-                'assets/icon/filter-home.svg',
-                width: 20.0,
-                height: 20.0,
+              icon: const Icon(
+                Icons.sort,
+                color: Colors.black87,
               )),
         )
       ]),
@@ -92,12 +292,12 @@ class _TicketScreenState extends State<TicketScreen> {
     return BlocBuilder<TicketBloc, TicketState>(
       builder: (ctt, state) {
         if (state is TicketInitial) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         }
         if (state is TicketLoaded) {
           return buildItem(ctt);
         } else {
-          return Text('data error');
+          return const Text('data error');
         }
       },
     );
@@ -105,25 +305,25 @@ class _TicketScreenState extends State<TicketScreen> {
 
   Widget buildItem(BuildContext context) {
     SizeExtension().init(context);
-    return Container(
+    return Padding(
+      padding: const EdgeInsets.all(0.0),
       child: Column(
         children: [
           Row(
             children: [
-              SizedBox(
-                width: 150.0,
-              ),
-              Expanded(flex: 2, child: Item_DropDown(value: 'Tất cả phiếu')),
+              Expanded(flex: 3, child: Item_DropDown(value: 'Tất cả phiếu')),
               Expanded(
                 flex: 1,
-                child: IconButton(
-                  alignment: Alignment.bottomCenter,
-                  icon: SvgPicture.asset(
-                    'assets/icon/filter-home.svg',
-                    width: 25.0,
-                    height: 25.0,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 0, 10.0, 0),
+                  child: IconButton(
+                    alignment: Alignment.bottomRight,
+                    icon: const Icon(
+                      Icons.sort,
+                      color: Colors.black87,
+                    ),
+                    onPressed: () {},
                   ),
-                  onPressed: () {},
                 ),
               )
             ],
@@ -133,25 +333,25 @@ class _TicketScreenState extends State<TicketScreen> {
             child: CustomScrollView(shrinkWrap: true, slivers: [
               SliverStickyHeader.builder(
                 builder: (context, state) => Container(
-                  height: 60.0,
-                  color: (state.isPinned
-                          ? Color.fromARGB(255, 125, 186, 214)
-                          : Colors.red)
-                      .withOpacity(1.0 - state.scrollPercentage),
-                  alignment: Alignment.centerLeft,
-                  child: Row(
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.all(5.0),
-                        child: Text(
-                          'Nhân Viên Phụ Trách:',
-                          style: TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Text('Đinh văn công'),
-                    ],
-                  ),
-                ),
+                    // height: 60.0,
+                    // color: (state.isPinned
+                    //         ? Color.fromARGB(255, 125, 186, 214)
+                    //         : Colors.red)
+                    //     .withOpacity(1.0 - state.scrollPercentage),
+                    // alignment: Alignment.centerLeft,
+                    // child: Row(
+                    //   children: [
+                    //     const Padding(
+                    //       padding: EdgeInsets.all(5.0),
+                    //       child: Text(
+                    //         'Nhân Viên Phụ Trách:',
+                    //         style: TextStyle(fontWeight: FontWeight.bold),
+                    //       ),
+                    //     ),
+                    //     Text('Đinh văn công'),
+                    //   ],
+                    // ),
+                    ),
                 sliver: SliverList(
                   key: UniqueKey(),
                   delegate: SliverChildBuilderDelegate(
@@ -164,7 +364,7 @@ class _TicketScreenState extends State<TicketScreen> {
                               });
                             },
                             child: ItemTicket(
-                              ticket: Ticket.empty(),
+                              ticket: data[indexx],
                             ),
                           ),
                           endActionPane: ActionPane(
@@ -203,8 +403,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                               ),
                                               onPressed: () {
                                                 setState(() {
-                                                  // List items = listData;
-                                                  // items.removeAt(indexx);
+                                                  data.removeAt(indexx);
                                                 });
                                                 Navigator.pop(context);
                                               },
@@ -298,7 +497,7 @@ class _TicketScreenState extends State<TicketScreen> {
                               ),
                             ],
                           )),
-                      childCount: 6),
+                      childCount: data.length),
                 ),
 
                 // ListView.separated(
