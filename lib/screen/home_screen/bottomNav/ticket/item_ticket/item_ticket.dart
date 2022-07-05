@@ -107,7 +107,7 @@ class ItemTicket extends StatelessWidget {
                   height: 6.0,
                 ),
                 Text(
-                  ticket.assign_team.toString(),
+                  '${ticket.title}',
                   maxLines: 1,
                 ),
                 const SizedBox(
@@ -136,7 +136,7 @@ class ItemTicket extends StatelessWidget {
                 color: Colors.red,
                 child: Center(
                     child: Text(
-                  ticket.assign_agent.toString(),
+                  '${ticket.status}',
                   style: TextStyle(color: Colors.white),
                 )),
               )
@@ -167,7 +167,7 @@ class ItemTicket extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '#${ticket.id}-${ticket.assign_agent}',
+                  '#${ticket.id}-${ticket.title}',
                   maxLines: 1,
                   style: TextStyle(color: colors),
                 ),

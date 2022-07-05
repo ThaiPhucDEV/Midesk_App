@@ -40,6 +40,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   final _key = GlobalKey<FormState>();
   var result;
 
+  var data = Ticket.fakeData;
   getImageFromGallery(BuildContext context) async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
     if (selectedImages!.isNotEmpty) {
@@ -180,28 +181,33 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         alignment: Alignment.centerRight,
                         onPressed: () {
                           if (_key.currentState!.validate()) {
+                            try {
+                              data.insert(
+                                  0,
+                                  Ticket(
+                                      id: null,
+                                      ticket_id: null,
+                                      title: edittingTitle.text,
+                                      priority: 1,
+                                      status: setSelectedRadioTitle(
+                                          selectedRadioStatus.toString()),
+                                      category: 222,
+                                      assign_agent: 123,
+                                      assign_team: 321,
+                                      requester: 11,
+                                      groupid: 11,
+                                      createby: '22/02/2022',
+                                      channel: 'channel',
+                                      requester_type: 'requester_type',
+                                      datecreate: 34,
+                                      is_delete: 2,
+                                      is_delete_date: null,
+                                      is_delete_creby: null,
+                                      getTicketsDetail: null));
+                            } catch (Exeption) {
+                              print('eerrorr + $Exeption');
+                            }
                             Navigator.pop(context);
-
-                            (Ticket(
-                                id: 123,
-                                ticket_id: 245,
-                                title: edittingTitle.text,
-                                priority: 1,
-                                status: setSelectedRadioTitle(
-                                    selectedRadioStatus.toString()),
-                                category: 222,
-                                assign_agent: 123,
-                                assign_team: 321,
-                                requester: 11,
-                                groupid: 11,
-                                createby: '22/2 /2022',
-                                channel: 'channel',
-                                requester_type: 'requester_type',
-                                datecreate: 34,
-                                is_delete: 2,
-                                is_delete_date: null,
-                                is_delete_creby: null,
-                                getTicketsDetail: null));
                           } else {
                             // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             //     content: Text(
