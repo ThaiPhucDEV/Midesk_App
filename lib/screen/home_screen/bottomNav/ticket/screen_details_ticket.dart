@@ -14,12 +14,13 @@ import 'item_ticket/item_content_detai.dart';
 class DetailTicketScreen extends StatefulWidget {
   DetailTicketScreen({Key? key, required this.itemTicket}) : super(key: key);
 
-   Ticket itemTicket;
+  Ticket itemTicket;
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
 }
 
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
+  late bool isVisible = false;
   Object? selectedRadioStatus;
   Object? selectedRadioPriority;
   final key = GlobalKey<ScaffoldState>();
@@ -254,17 +255,52 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ),
                 SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.5,
-                  child: Scrollbar(
-                    child: ItemContentDetail(
-                        urlDetail: 'widget.itemTicket.',
-                        urlContent: 'widget.itemTicket.urlContent!',
-                        customer: 'widget.itemTicket.id',
-                        createdate: formatTime(DateTime.now()),
-                        username:' widget.itemTicket.name'),
-                    thickness: 8,
+                  child: Column(
+                    children: [
+                      SizedBox(
+                        width: MediaQuery.of(context).size.width,
+                        child: ElevatedButton(
+                            child: Icon(Icons.other_houses),
+                            onPressed: () {
+                              setState(() {
+                                isVisible = !isVisible;
+                              });
+                            }),
+                      ),
+                      Visibility(
+                          visible: isVisible,
+                          child: SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.5,
+                            child: Scrollbar(
+                              child: ItemContentDetail(
+                                  urlDetail:
+                                      ' ${widget.itemTicket.assign_agent}',
+                                  urlContent:
+                                      '${widget.itemTicket.assign_agent!}',
+                                  customer: '${widget.itemTicket.id}',
+                                  createdate: formatTime(DateTime.now()),
+                                  username: '${widget.itemTicket.id}'),
+                              thickness: 8,
+                            ),
+                          )),
+                    ],
                   ),
+                  // height: MediaQuery.of(context).size.height * 0.5,
+                  // child: Scrollbar(
+                  //   child: ItemContentDetail(
+                  //       urlDetail: ' ${widget.itemTicket.assign_agent}',
+                  //       urlContent: '${widget.itemTicket.assign_agent!}',
+                  //       customer: '${widget.itemTicket.id}',
+                  //       createdate: formatTime(DateTime.now()),
+                  //       username: '${widget.itemTicket.id}'),
+                  //   thickness: 8,
+                  // ),
                 ),
+                Container(
+                  height: 50.0,
+                  width: 50.0,
+                  color: Colors.redAccent,
+                )
               ],
             ),
           ),
@@ -488,33 +524,33 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ),
                 RadioListTile(
-                  value: 'Mới',
+                  value: 'New',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Mới'),
+                  title: const Text('New'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
                 ),
                 RadioListTile(
-                  value: 'Mở',
+                  value: 'Open',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Mở'),
+                  title: const Text('Open'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
                 ),
                 RadioListTile(
-                  value: 'Chờ',
+                  value: 'Wait',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Chờ'),
+                  title: const Text('Wait'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
                 ),
                 RadioListTile(
-                  value: 'Xong',
+                  value: 'Done',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Xong'),
+                  title: const Text('Done'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },

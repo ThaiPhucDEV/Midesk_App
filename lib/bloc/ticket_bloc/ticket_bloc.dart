@@ -24,10 +24,10 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     // emit(TicketInitial());
     if (selected.isEmpty) {
       emit(TicketLoaded());
-      print('on false');
+      print('on trues');
     } else {
       emit(TicketLoaded());
-      print('on true');
+      print('on false');
     }
 
     // await Future.delayed(Duration(seconds: 1), () {

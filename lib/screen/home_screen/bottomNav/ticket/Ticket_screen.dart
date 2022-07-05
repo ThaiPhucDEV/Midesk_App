@@ -16,10 +16,7 @@ import 'screen_details_ticket.dart';
 
 class TicketScreen extends StatefulWidget {
   int? page;
-  TicketScreen({
-    Key? key,
-    this.page,
-  }) : super(key: key);
+  TicketScreen({Key? key, this.page}) : super(key: key);
 
   @override
   State<TicketScreen> createState() => _TicketScreenState();
@@ -32,6 +29,7 @@ class _TicketScreenState extends State<TicketScreen> {
   @override
   void initState() {
     super.initState();
+
     BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
   }
 
@@ -76,14 +74,14 @@ class _TicketScreenState extends State<TicketScreen> {
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
             )),
         Expanded(
-          flex: 1,
-          child: IconButton(
-              onPressed: () {},
-              icon: const Icon(
+            flex: 1,
+            child: GestureDetector(
+              onTap: () {},
+              child: Icon(
                 Icons.sort,
                 color: Colors.black87,
-              )),
-        )
+              ),
+            ))
       ]),
     );
   }
@@ -103,6 +101,28 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
+  _buildAppBar(BuildContext context) {
+    return BlocBuilder<TicketBloc, TicketState>(
+      builder: (context, state) {
+        if (state is TicketInitial) {
+          return Center(child: CircularProgressIndicator());
+        }
+        if (state is TicketLoaded) {
+          if (context.read<TicketBloc>().selected.isEmpty) {
+            return Text('data   null ');
+          }
+          if (context.read<TicketBloc>().selected.isNotEmpty) {
+            return Text('data not null');
+          } else {
+            return Text('data error list');
+          }
+        } else {
+          return Text('data');
+        }
+      },
+    );
+  }
+
   Widget buildItem(BuildContext context) {
     SizeExtension().init(context);
     return Padding(
@@ -115,17 +135,19 @@ class _TicketScreenState extends State<TicketScreen> {
               Expanded(
                 flex: 1,
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 0, 10.0, 0),
-                  child: IconButton(
-                    alignment: Alignment.bottomRight,
-                    icon: const Icon(
-                      Icons.sort,
-                      color: Colors.black87,
-                    ),
-                    onPressed: () {},
-                  ),
-                ),
-              )
+                    padding: const EdgeInsets.fromLTRB(0, 0, 10.0, 0),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: GestureDetector(
+                        onTap: () {},
+                        child: Icon(
+                          Icons.sort,
+                          color: Colors.black87,
+                        ),
+                      ),
+                    )),
+              ),
+              _buildAppBar(context),
             ],
           ),
           const Divider(),

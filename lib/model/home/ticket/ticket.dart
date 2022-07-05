@@ -11,7 +11,6 @@ class Ticket {
   int? priority;
   String? status;
   int? category;
-
   int? assign_agent;
   int? assign_team;
   int? requester;
@@ -69,11 +68,11 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
-      id: 2,
+      id: 1122,
       ticket_id: 3,
-      title: 'title',
+      title: 'Tôi cần tư vấn ',
       priority: 21,
-      status: 'status',
+      status: 'Done',
       category: 21,
       assign_agent: 21,
       assign_team: 21,
@@ -89,11 +88,11 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
-      id: 2,
+      id: 4421,
       ticket_id: 3,
-      title: 'title',
+      title: 'Đã trả lời vấn đáp của Khách',
       priority: 21,
-      status: 'status',
+      status: 'Done',
       category: 21,
       assign_agent: 21,
       assign_team: 21,
@@ -109,11 +108,11 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
-      id: 2,
+      id: 2245,
       ticket_id: 3,
-      title: 'title',
+      title: 'Thông báo từ Zalo ',
       priority: 21,
-      status: 'status',
+      status: 'Wait',
       category: 21,
       assign_agent: 21,
       assign_team: 21,
@@ -129,11 +128,11 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
-      id: 2,
+      id: 332,
       ticket_id: 3,
-      title: 'title',
+      title: 'Chỉnh sửa lỗi hệ thống',
       priority: 21,
-      status: 'status',
+      status: 'Done',
       category: 21,
       assign_agent: 21,
       assign_team: 21,
@@ -149,11 +148,11 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
-      id: 2,
+      id: 257,
       ticket_id: 3,
-      title: 'title',
+      title: 'Cập nhật dữ liệu thành công',
       priority: 21,
-      status: 'status',
+      status: 'New',
       category: 21,
       assign_agent: 21,
       assign_team: 21,
@@ -169,11 +168,11 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
-      id: 2,
+      id: 2444,
       ticket_id: 3,
-      title: 'title',
+      title: 'Tin nhắn từ facebook',
       priority: 21,
-      status: 'status',
+      status: 'Done',
       category: 21,
       assign_agent: 21,
       assign_team: 21,

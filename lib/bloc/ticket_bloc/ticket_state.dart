@@ -12,9 +12,13 @@ class TicketInitial extends TicketState {
   List<Object> get props => [];
 }
 
+class TicketLoading extends TicketState {
+  @override
+  List<Object> get props => [];
+}
+
 class TicketLoaded extends TicketState {
-   
-  TicketLoaded( );
+  TicketLoaded();
 
   // Future<ListTicket> tickets;
   // TicketLoaded({ required  this.tickets,
@@ -27,4 +31,3 @@ class TicketLoadError extends TicketState {
   @override
   List<Object> get props => [];
 }
- 

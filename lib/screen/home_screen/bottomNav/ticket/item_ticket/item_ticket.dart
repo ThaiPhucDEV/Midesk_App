@@ -8,7 +8,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket
 
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
-class ItemTicket extends StatelessWidget {
+class ItemTicket extends StatefulWidget {
   ItemTicket({
     Key? key,
     // required this.id,
@@ -25,15 +25,12 @@ class ItemTicket extends StatelessWidget {
 
   final Ticket ticket;
 
+  @override
+  State<ItemTicket> createState() => _ItemTicketState();
+}
+
+class _ItemTicketState extends State<ItemTicket> {
   // final String dateTime;
-  // final String id;
-  // final String? urlContent;
-  // final String? urlDetail;b
-  // final String title;
-  // final String description;
-  // final String sdt;
-  // final String status;
-  // final String name;
   ValueNotifier<bool> isVisible = ValueNotifier(false);
 
   @override
@@ -47,9 +44,11 @@ class ItemTicket extends StatelessWidget {
 
               // kiểm tra value == false vì sau khi onPress value trong hàm này chưa đổi
               if (value == false) {
-                context.read<TicketBloc>().selected.add(ticket);
+                context.read<TicketBloc>().selected.add(widget.ticket);
+
+                // BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
               } else {
-                context.read<TicketBloc>().selected.remove(ticket);
+                context.read<TicketBloc>().selected.remove(widget.ticket);
               }
               context.read<TicketBloc>().add(onLoadingTicket());
             },
@@ -59,17 +58,21 @@ class ItemTicket extends StatelessWidget {
                     context,
                     MaterialPageRoute(
                         builder: (context) => DetailTicketScreen(
-                              itemTicket: ticket,
+                              itemTicket: widget.ticket,
                             )));
               }
 
               // nếu selected không chứa ticket và selected không rỗng
-              if (!context.read<TicketBloc>().selected.contains(ticket) &&
+              if (!context
+                      .read<TicketBloc>()
+                      .selected
+                      .contains(widget.ticket) &&
                   context.read<TicketBloc>().selected.isNotEmpty) {
-                context.read<TicketBloc>().selected.add(ticket);
+                context.read<TicketBloc>().selected.add(widget.ticket);
                 isVisible.value = true;
               } else {
-                context.read<TicketBloc>().selected.remove(ticket);
+                context.read<TicketBloc>().selected.remove(widget.ticket);
+                context.read<TicketBloc>().add(onLoadingTicket());
                 isVisible.value = false;
               }
 
@@ -90,16 +93,16 @@ class ItemTicket extends StatelessWidget {
       child: Row(children: [
         CircleAvatar(
             backgroundColor: Colors.blue,
-            child: Text(ticket.assign_agent.toString().substring(0, 1))),
+            child: Text(widget.ticket.title.toString().substring(0, 1))),
         Expanded(
           flex: 3,
           child: Padding(
-            padding: const EdgeInsets.only(left: kDefaultPaddingScale + 8),
+            padding: const EdgeInsets.only(left: kDefaultPaddingScale + 5.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '#${ticket.id}-${ticket.assign_agent}',
+                  '#${widget.ticket.id}-${widget.ticket.assign_agent}',
                   maxLines: 1,
                   style: TextStyle(color: colors),
                 ),
@@ -107,7 +110,7 @@ class ItemTicket extends StatelessWidget {
                   height: 6.0,
                 ),
                 Text(
-                  '${ticket.title}',
+                  '${widget.ticket.title}',
                   maxLines: 1,
                 ),
                 const SizedBox(
@@ -115,7 +118,7 @@ class ItemTicket extends StatelessWidget {
                 ),
                 Container(
                   // width: c_width,
-                  child: Text(ticket.assign_agent.toString(),
+                  child: Text(widget.ticket.id.toString(),
                       maxLines: 1, style: TextStyle(color: colors)),
                 )
               ],
@@ -136,7 +139,7 @@ class ItemTicket extends StatelessWidget {
                 color: Colors.red,
                 child: Center(
                     child: Text(
-                  '${ticket.status}',
+                  '${widget.ticket.status}',
                   style: TextStyle(color: Colors.white),
                 )),
               )
@@ -167,7 +170,7 @@ class ItemTicket extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '#${ticket.id}-${ticket.title}',
+                  '#${widget.ticket.id}-${widget.ticket.assign_agent}',
                   maxLines: 1,
                   style: TextStyle(color: colors),
                 ),
@@ -175,14 +178,17 @@ class ItemTicket extends StatelessWidget {
                   height: 6.0,
                 ),
                 Text(
-                  ticket.assign_team.toString(),
+                  '${widget.ticket.title}',
                   maxLines: 1,
                 ),
                 const SizedBox(
                   height: 6.0,
                 ),
-                Text(ticket.title.toString(),
-                    maxLines: 1, style: TextStyle(color: colors))
+                Container(
+                  // width: c_width,
+                  child: Text(widget.ticket.id.toString(),
+                      maxLines: 1, style: TextStyle(color: colors)),
+                )
               ],
             ),
           ),
@@ -201,7 +207,7 @@ class ItemTicket extends StatelessWidget {
                 color: Colors.red,
                 child: Center(
                     child: Text(
-                  ticket.status.toString(),
+                  widget.ticket.status.toString(),
                   style: TextStyle(color: Colors.white),
                 )),
               )

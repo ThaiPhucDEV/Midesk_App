@@ -99,7 +99,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    selectedRadioStatus = 'Mới';
+    selectedRadioStatus = 'New';
     visibility = true;
     //edittingName.text = 'Name';
     selectedRadioPriority = 0;
@@ -185,12 +185,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               data.insert(
                                   0,
                                   Ticket(
-                                      id: null,
+                                      id: 1,
                                       ticket_id: null,
                                       title: edittingTitle.text,
                                       priority: 1,
-                                      status: setSelectedRadioTitle(
-                                          selectedRadioStatus.toString()),
+                                      status: selectedRadioStatus.toString(),
                                       category: 222,
                                       assign_agent: 123,
                                       assign_team: 321,
@@ -316,32 +315,15 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   TextStyle(color: Colors.blue, fontSize: 13),
                             ),
                             onPressed: () {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => SeemoreScreen(
-                                              itemTicket: ItemTicket(
-                                            ticket: Ticket(
-                                              id: 2,
-                                              ticket_id: 3,
-                                              title: 'title',
-                                              priority: 21,
-                                              status: 'status',
-                                              category: 21,
-                                              assign_agent: 21,
-                                              assign_team: 21,
-                                              requester: 21,
-                                              groupid: 21,
-                                              createby: '21',
-                                              channel: 'channel',
-                                              requester_type: 'requester_type',
-                                              datecreate: 21,
-                                              is_delete: 21,
-                                              is_delete_date: null,
-                                              is_delete_creby: null,
-                                              getTicketsDetail: null,
-                                            ),
-                                          ))));
+                              // Navigator.push(
+                              //     context,
+                              //     MaterialPageRoute(
+                              //         builder: (context)
+                              //          => SeemoreScreen(
+                              //                 itemTicket: ItemTicket(
+                              //               ticket:  ,
+                              //             )))
+                              //             );
                             },
                           )
                         ],
@@ -505,33 +487,33 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   ),
                 ),
                 RadioListTile(
-                  value: 'Mới',
+                  value: 'New',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Mới'),
+                  title: const Text('New'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
                 ),
                 RadioListTile(
-                  value: 'Mở',
+                  value: 'Open',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Mở'),
+                  title: const Text('Open'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
                 ),
                 RadioListTile(
-                  value: 'Chờ',
+                  value: 'Wait',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Chờ'),
+                  title: const Text('Wait'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
                 ),
                 RadioListTile(
-                  value: 'Xong',
+                  value: 'Done',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Xong'),
+                  title: const Text('Done'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -623,7 +605,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               controller: edittingAnswer,
               validator: (value) {
                 if (value!.isEmpty) {
-                  return 'asdad';
+                  return null;
                 } else {
                   return null;
                 }
