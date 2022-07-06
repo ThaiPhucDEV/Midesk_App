@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'detail_ticket.dart';
 
@@ -22,11 +25,15 @@ class Ticket {
   int? is_delete;
   DateTime? is_delete_date;
   DateTime? is_delete_creby;
+  List<XFile>? list;
+  List<File>? files;
 
   List<GetTicketDetail>? getTicketsDetail;
 
   Ticket(
       {required this.id,
+      required this.list,
+      this.files,
       required this.ticket_id,
       required this.title,
       required this.priority,
@@ -48,7 +55,9 @@ class Ticket {
   Map<String, dynamic> toJson() => _$TicketToJson(this);
   static List<Ticket> fakeData = [
     Ticket(
+      list: [],
       id: 2224,
+      files: [],
       ticket_id: 3,
       title: 'Thông báo từ Vexere',
       priority: 211,
@@ -68,6 +77,8 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
+      list: [],
+      files: [],
       id: 1122,
       ticket_id: 3,
       title: 'Tôi cần tư vấn ',
@@ -88,6 +99,8 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
+      list: [],
+      files: [],
       id: 4421,
       ticket_id: 3,
       title: 'Đã trả lời vấn đáp của Khách',
@@ -108,6 +121,8 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
+      list: [],
+      files: [],
       id: 2245,
       ticket_id: 3,
       title: 'Thông báo từ Zalo ',
@@ -128,6 +143,8 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
+      list: [],
+      files: [],
       id: 332,
       ticket_id: 3,
       title: 'Chỉnh sửa lỗi hệ thống',
@@ -148,6 +165,8 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
+      list: [],
+      files: [],
       id: 257,
       ticket_id: 3,
       title: 'Cập nhật dữ liệu thành công',
@@ -168,6 +187,8 @@ class Ticket {
       getTicketsDetail: null,
     ),
     Ticket(
+      list: [],
+      files: [],
       id: 2444,
       ticket_id: 3,
       title: 'Tin nhắn từ facebook',

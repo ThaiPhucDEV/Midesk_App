@@ -4,7 +4,7 @@ import 'package:html/parser.dart' as htmlparser;
 import 'package:html/dom.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
-import 'package:html_unescape/html_unescape.dart'; 
+import 'package:html_unescape/html_unescape.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class ItemContentDetail extends StatefulWidget {
@@ -48,9 +48,8 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
   Widget build(BuildContext context) {
     return ListView.builder(
       shrinkWrap: true,
-      physics: AlwaysScrollableScrollPhysics(),
       controller: _controller,
-      itemCount: 1,
+      itemCount: 2,
       itemBuilder: (context, index) => SingleChildScrollView(
         child: Column(
           children: [
@@ -167,7 +166,7 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                     Padding(
                       padding: const EdgeInsets.only(left: 8.0, top: 5.0),
                       child: Text(
-                        'This is example of Detail content Midesk 2022',
+                        'This is example of Detail content Midesk 20223',
                         style: TextStyle(color: Colors.grey),
                       ),
                     ),
@@ -177,9 +176,9 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                         decoration: TextDecoration.underline,
                       ),
                     ),
-                    widget.urlContent.isEmpty
+                    widget.urlDetail.isEmpty
                         ? Container()
-                        : buildDetailHTML(context, widget.urlContent)
+                        : buildDetailHTML(context, widget.urlDetail)
                   ],
                 )),
           ],

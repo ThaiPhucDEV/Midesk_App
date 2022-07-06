@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -33,7 +34,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   @override
   void initState() {
     super.initState();
-
+    txtControlerSubject.text = widget.itemTicket.ticket.title.toString();
     selectedRadioStatus = 0;
     selectedRadioType = 0;
     selectedRadioPriority = 0;
@@ -65,7 +66,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       if (selectedRadioStatus == 0) ...[
         Container(
           padding: const EdgeInsets.all(3.0),
-          child: Text(widget.itemTicket.toString()),
+          child: Text(widget.itemTicket.ticket.status.toString()),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
             color: Colors.cyan,
@@ -73,7 +74,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         )
       ] else if (selectedRadioStatus == 1) ...[
         Container(
-          child: Text('Mới'),
+          child: Text('New'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -82,7 +83,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         )
       ] else if (selectedRadioStatus == 2) ...[
         Container(
-          child: Text('Mở'),
+          child: Text('Open'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -91,7 +92,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         )
       ] else if (selectedRadioStatus == 3) ...[
         Container(
-          child: Text('Chờ'),
+          child: Text('Wait'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -100,7 +101,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         )
       ] else if (selectedRadioStatus == 4) ...[
         Container(
-          child: Text('Xong'),
+          child: Text('Done'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),
@@ -247,7 +248,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         alignment: Alignment.centerRight,
                         onPressed: () {
                           Navigator.pop(context);
-                          setState(() {});
                         },
                         icon: SvgPicture.asset(
                           'assets/icon/send_icon.svg',

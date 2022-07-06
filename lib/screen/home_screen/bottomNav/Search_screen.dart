@@ -12,6 +12,7 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   List<Ticket> tickets = [
     Ticket(
+        list: [],
         id: 1,
         ticket_id: 3,
         title: 'lịch sử',
@@ -48,8 +49,10 @@ class _SearchScreenState extends State<SearchScreen> {
         is_delete: null,
         is_delete_date: null,
         is_delete_creby: null,
+        list: [],
         getTicketsDetail: null),
     Ticket(
+        list: [],
         id: 1,
         ticket_id: 3,
         title: 'title',

@@ -157,12 +157,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               children: [
                 Expanded(
                   flex: 1,
-                  child: IconButton(
-                      onPressed: () {
+                  child: GestureDetector(
+                      onTap: () {
                         Navigator.maybePop(context);
                       },
-                      icon: Icon(Icons.keyboard_backspace_rounded),
-                      alignment: Alignment.centerLeft),
+                      child: Container(
+                          padding: EdgeInsets.only(left: 10.0),
+                          alignment: Alignment.centerLeft,
+                          child: Icon(Icons.keyboard_backspace_rounded))),
                 ),
                 Expanded(
                   child: Align(
@@ -176,45 +178,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 ),
                 Expanded(
                     flex: 1,
-                    child: IconButton(
-                        padding: const EdgeInsets.all(10.0),
+                    child: GestureDetector(
+                      child: Container(
+                        padding: const EdgeInsets.only(right: 10.0),
                         alignment: Alignment.centerRight,
-                        onPressed: () {
-                          if (_key.currentState!.validate()) {
-                            try {
-                              data.insert(
-                                  0,
-                                  Ticket(
-                                      id: 1,
-                                      ticket_id: null,
-                                      title: edittingTitle.text,
-                                      priority: 1,
-                                      status: selectedRadioStatus.toString(),
-                                      category: 222,
-                                      assign_agent: 123,
-                                      assign_team: 321,
-                                      requester: 11,
-                                      groupid: 11,
-                                      createby: '22/02/2022',
-                                      channel: 'channel',
-                                      requester_type: 'requester_type',
-                                      datecreate: 34,
-                                      is_delete: 2,
-                                      is_delete_date: null,
-                                      is_delete_creby: null,
-                                      getTicketsDetail: null));
-                            } catch (Exeption) {
-                              print('eerrorr + $Exeption');
-                            }
-                            Navigator.pop(context);
-                          } else {
-                            // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                            //     content: Text(
-                            //         'Vui lòng kiểm tra lại trước khi tạo mới')));
-                            return null;
-                          }
-                        },
-                        icon: buildIconSend()
+                        child: buildIconSend()
                             ? SvgPicture.asset(
                                 'assets/icon/send_icon.svg',
                                 height: 20.0,
@@ -224,7 +192,46 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 'assets/icon/unsend_icon.svg',
                                 height: 20.0,
                                 width: 20.0,
-                              )))
+                              ),
+                      ),
+                      onTap: () {
+                        if (_key.currentState!.validate()) {
+                          try {
+                            data.insert(
+                                0,
+                                Ticket(
+                                    list: _image,
+                                    id: 1,
+                                    files: _files,
+                                    ticket_id: null,
+                                    title: edittingTitle.text,
+                                    priority: 1,
+                                    status: selectedRadioStatus.toString(),
+                                    category: 222,
+                                    assign_agent: 123,
+                                    assign_team: 321,
+                                    requester: 11,
+                                    groupid: 11,
+                                    createby: '22/02/2022',
+                                    channel: 'channel',
+                                    requester_type: 'requester_type',
+                                    datecreate: 34,
+                                    is_delete: 2,
+                                    is_delete_date: null,
+                                    is_delete_creby: null,
+                                    getTicketsDetail: null));
+                          } catch (Exeption) {
+                            print('eerrorr + $Exeption');
+                          }
+                          Navigator.pop(context);
+                        } else {
+                          // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          //     content: Text(
+                          //         'Vui lòng kiểm tra lại trước khi tạo mới')));
+                          return null;
+                        }
+                      },
+                    ))
               ],
             ),
           ),
@@ -315,15 +322,34 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   TextStyle(color: Colors.blue, fontSize: 13),
                             ),
                             onPressed: () {
-                              // Navigator.push(
-                              //     context,
-                              //     MaterialPageRoute(
-                              //         builder: (context)
-                              //          => SeemoreScreen(
-                              //                 itemTicket: ItemTicket(
-                              //               ticket:  ,
-                              //             )))
-                              //             );
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (context) => SeemoreScreen(
+                                              itemTicket: ItemTicket(
+                                            ticket: Ticket(
+                                                id: 2,
+                                                list: [],
+                                                ticket_id: 232,
+                                                title: edittingTitle.text,
+                                                priority: 23,
+                                                status: selectedRadioStatus
+                                                    .toString(),
+                                                category: 23,
+                                                assign_agent: 1,
+                                                assign_team: 2,
+                                                requester: 3,
+                                                groupid: 23,
+                                                createby: null,
+                                                channel: 'channel',
+                                                requester_type:
+                                                    'requester_type',
+                                                datecreate: null,
+                                                is_delete: null,
+                                                is_delete_date: null,
+                                                is_delete_creby: null,
+                                                getTicketsDetail: null),
+                                          ))));
                             },
                           )
                         ],
@@ -603,13 +629,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 });
               },
               controller: edittingAnswer,
-              validator: (value) {
-                if (value!.isEmpty) {
-                  return null;
-                } else {
-                  return null;
-                }
-              },
+              // validator: (value) {
+              //   if (value!.isEmpty) {
+              //     return null;
+              //   } else {
+              //     return null;
+              //   }
+              // },
               maxLines: 3,
               minLines: 1,
               decoration: const InputDecoration(
@@ -698,12 +724,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                     Expanded(
                                       flex: 1,
                                       child: ConstrainedBox(
-                                        constraints: BoxConstraints(
-                                            maxHeight: MediaQuery.of(context)
-                                                    .size
-                                                    .height *
-                                                0.09,
-                                            maxWidth: 100),
+                                        constraints:
+                                            BoxConstraints(maxWidth: 100),
                                         child: Text(
                                           '${File(imageFileList![index].path).toString().split('/').last}',
                                           style: const TextStyle(fontSize: 9.0),
