@@ -10,3 +10,5 @@ abstract class TicketEvent extends Equatable {
 class TicketInitialEvent extends TicketEvent {}
 
 class onLoadingTicket extends TicketEvent {}
+
+class onRemoveTicktes extends TicketEvent {}

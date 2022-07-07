@@ -109,10 +109,10 @@ class _TicketScreenState extends State<TicketScreen> {
         }
         if (state is TicketLoaded) {
           if (context.read<TicketBloc>().selected.isEmpty) {
-            return Text('data   null ');
+            return Text(' null ');
           }
           if (context.read<TicketBloc>().selected.isNotEmpty) {
-            return Text('data not null');
+            return Text('n null');
           } else {
             return Text('data error list');
           }
@@ -148,6 +148,26 @@ class _TicketScreenState extends State<TicketScreen> {
                     )),
               ),
               _buildAppBar(context),
+              IconButton(
+                icon: Icon(Icons.delete_forever),
+                onPressed: () {
+                  if (context.read<TicketBloc>().selected.isNotEmpty) {
+                    // setState(() {
+                    //   Map<String, dynamic> arr = {};
+                    //   data.forEach((Ticket) =>
+                    //       arr[Ticket.id.toString()] = [Ticket.title]);
+
+                    //       arr.removeWhere((key, value) => key==context.read<TicketBloc>().selected.)
+                    //   data.remove(context.read<TicketBloc>().selected.length);
+                    // });
+                    print('context.read<TicketBloc>().selected ');
+                    print(context.read<TicketBloc>().selected);
+                    // context.read<TicketBloc>().add(TicketInitialEvent());
+                  } else {
+                    return null;
+                  }
+                },
+              )
             ],
           ),
           const Divider(),
@@ -179,13 +199,8 @@ class _TicketScreenState extends State<TicketScreen> {
                   delegate: SliverChildBuilderDelegate(
                       (context, indexx) => Slidable(
                           key: UniqueKey(),
-                          child: InkWell(
-                            onLongPress: () {
-                              setState(() {});
-                            },
-                            child: ItemTicket(
-                              ticket: data[indexx],
-                            ),
+                          child: ItemTicket(
+                            ticket: data[indexx],
                           ),
                           endActionPane: ActionPane(
                             motion: ScrollMotion(),
@@ -222,8 +237,20 @@ class _TicketScreenState extends State<TicketScreen> {
                                                     color: Colors.black),
                                               ),
                                               onPressed: () {
+                                                Map<String, dynamic> arr = {};
+                                                data.forEach((Ticket) =>
+                                                    arr[Ticket.id.toString()] =
+                                                        [Ticket.title]);
+
+                                                arr.removeWhere((key, value) =>
+                                                    key ==
+                                                    context
+                                                        .read<TicketBloc>()
+                                                        .selected[indexx]
+                                                        .id
+                                                        .toString());
                                                 setState(() {
-                                                  data.removeAt(indexx);
+                                                  // data.removeAt(indexx);
                                                 });
                                                 Navigator.pop(context);
                                               },

@@ -8,15 +8,17 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
   TicketBloc() : super(TicketInitial()) {
     on<TicketInitialEvent>(onInitial);
     on<onLoadingTicket>(onLoading);
+    on<onRemoveTicktes>(onRemoveTickets);
   }
 
   List<Ticket> selected = [];
 
   void onInitial(event, emit) {
     // emit(TicketInitial());
-
     emit(TicketLoaded());
   }
+
+  void onRemoveTickets(onRemoveTicktes event, Emitter<TicketState> emit) {}
 
   void onLoading(onLoadingTicket event, Emitter<TicketState> emit) async {
     // final api = ApiProvider();

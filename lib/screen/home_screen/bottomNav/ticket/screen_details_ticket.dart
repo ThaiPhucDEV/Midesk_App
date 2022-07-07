@@ -347,12 +347,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         Border.all(color: Color.fromARGB(255, 168, 168, 168)),
                   )),
                 ),
-                Container(
-                  child: Column(
-                    children: [
-                      Visibility(
-                        visible: isVisible,
-                        child: SizedBox(
+                Visibility(
+                  visible: isVisible,
+                  child: Container(
+                    child: Column(
+                      children: [
+                        SizedBox(
                           child: Scrollbar(
                             child: ItemContentDetail(
                                 urlDetail:
@@ -366,19 +366,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             thickness: 8,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                    // height: MediaQuery.of(context).size.height * 0.5,
+                    // child: Scrollbar(
+                    //   child: ItemContentDetail(
+                    //       urlDetail: ' ${widget.itemTicket.assign_agent}',
+                    //       urlContent: '${widget.itemTicket.assign_agent!}',
+                    //       customer: '${widget.itemTicket.id}',
+                    //       createdate: formatTime(DateTime.now()),
+                    //       username: '${widget.itemTicket.id}'),
+                    //   thickness: 8,
+                    // ),
                   ),
-                  // height: MediaQuery.of(context).size.height * 0.5,
-                  // child: Scrollbar(
-                  //   child: ItemContentDetail(
-                  //       urlDetail: ' ${widget.itemTicket.assign_agent}',
-                  //       urlContent: '${widget.itemTicket.assign_agent!}',
-                  //       customer: '${widget.itemTicket.id}',
-                  //       createdate: formatTime(DateTime.now()),
-                  //       username: '${widget.itemTicket.id}'),
-                  //   thickness: 8,
-                  // ),
                 ),
                 imageFileList.isNotEmpty
                     ? Column(
