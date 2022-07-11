@@ -12,7 +12,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart
 
 import 'package:midesk/accessories/size/scale_size.dart';
 
-import 'screen_details_ticket.dart';
+import 'ticket/screen_details_ticket.dart';
 
 class TicketScreen extends StatefulWidget {
   int? page;
@@ -48,11 +48,7 @@ class _TicketScreenState extends State<TicketScreen> {
           Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => NewTicketScreen()),
-          ).then((value) {
-            setState(() {
-              value;
-            });
-          });
+          );
         },
         child: const Icon(
           Icons.add,
@@ -60,29 +56,6 @@ class _TicketScreenState extends State<TicketScreen> {
         ),
       ),
       body: SafeArea(child: _buildBody(context)),
-    );
-  }
-
-  Widget builLoading() {
-    return Container(
-      padding: const EdgeInsets.only(left: 150.0),
-      child: Row(children: [
-        const Expanded(
-            flex: 2,
-            child: Text(
-              'Tất cả phiếu',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
-            )),
-        Expanded(
-            flex: 1,
-            child: GestureDetector(
-              onTap: () {},
-              child: Icon(
-                Icons.sort,
-                color: Colors.black87,
-              ),
-            ))
-      ]),
     );
   }
 
@@ -147,27 +120,27 @@ class _TicketScreenState extends State<TicketScreen> {
                       ),
                     )),
               ),
-              _buildAppBar(context),
-              IconButton(
-                icon: Icon(Icons.delete_forever),
-                onPressed: () {
-                  if (context.read<TicketBloc>().selected.isNotEmpty) {
-                    // setState(() {
-                    //   Map<String, dynamic> arr = {};
-                    //   data.forEach((Ticket) =>
-                    //       arr[Ticket.id.toString()] = [Ticket.title]);
+              //   _buildAppBar(context),
+              // IconButton(
+              //   icon: Icon(Icons.delete_forever),
+              //   onPressed: () {
+              //     if (context.read<TicketBloc>().selected.isNotEmpty) {
+              //       // setState(() {
+              //       //   Map<String, dynamic> arr = {};
+              //       //   data.forEach((Ticket) =>
+              //       //       arr[Ticket.id.toString()] = [Ticket.title]);
 
-                    //       arr.removeWhere((key, value) => key==context.read<TicketBloc>().selected.)
-                    //   data.remove(context.read<TicketBloc>().selected.length);
-                    // });
-                    print('context.read<TicketBloc>().selected ');
-                    print(context.read<TicketBloc>().selected);
-                    // context.read<TicketBloc>().add(TicketInitialEvent());
-                  } else {
-                    return null;
-                  }
-                },
-              )
+              //       //       arr.removeWhere((key, value) => key==context.read<TicketBloc>().selected.)
+              //       //   data.remove(context.read<TicketBloc>().selected.length);
+              //       // });
+              //       print('context.read<TicketBloc>().selected ');
+              //       print(context.read<TicketBloc>().selected);
+              //       // context.read<TicketBloc>().add(TicketInitialEvent());
+              //     } else {
+              //       return null;
+              //     }
+              //   },
+              // )
             ],
           ),
           const Divider(),
@@ -237,21 +210,21 @@ class _TicketScreenState extends State<TicketScreen> {
                                                     color: Colors.black),
                                               ),
                                               onPressed: () {
-                                                Map<String, dynamic> arr = {};
-                                                data.forEach((Ticket) =>
-                                                    arr[Ticket.id.toString()] =
-                                                        [Ticket.title]);
+                                                // Map<String, dynamic> arr = {};
+                                                // data.forEach((Ticket) =>
+                                                //     arr[Ticket.id.toString()] =
+                                                //         [Ticket.title]);
 
-                                                arr.removeWhere((key, value) =>
-                                                    key ==
-                                                    context
-                                                        .read<TicketBloc>()
-                                                        .selected[indexx]
-                                                        .id
-                                                        .toString());
-                                                setState(() {
-                                                  // data.removeAt(indexx);
-                                                });
+                                                // arr.removeWhere((key, value) =>
+                                                //     key ==
+                                                //     context
+                                                //         .read<TicketBloc>()
+                                                //         .selected[indexx]
+                                                //         .id
+                                                //         .toString());
+                                                // setState(() {
+                                                data.removeAt(indexx);
+                                                // });
                                                 Navigator.pop(context);
                                               },
                                             ),
@@ -261,6 +234,9 @@ class _TicketScreenState extends State<TicketScreen> {
                                 }),
                             children: [
                               SlidableAction(
+                                spacing: 2,
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(20.0)),
                                 key: UniqueKey(),
                                 // An action can be bigger than the others.
                                 flex: 1,
@@ -271,6 +247,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                 label: 'Update',
                               ),
                               SlidableAction(
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(20.0)),
                                 key: UniqueKey(),
                                 flex: 1,
                                 onPressed: (context) async {

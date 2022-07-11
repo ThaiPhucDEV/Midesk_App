@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:midesk/appdata/HexColor.dart';
 
 class ItemStatusDetail extends StatefulWidget {
   ItemStatusDetail({Key? key, required this.selectedRadioStatus})
@@ -20,51 +21,27 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
   Widget build(BuildContext context) {
     return Column(children: [
       if (widget.selectedRadioStatus == 'New') ...[
-        Container(
-          padding: const EdgeInsets.all(3.0),
-          child: Text('New'),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.cyan,
-          ),
-        )
+        item(value: 'New', color: '#FFC122'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'New') ...[
-        Container(
-          child: Text('New'),
-          padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.cyan,
-          ),
-        )
+        item(value: 'New', color: '#FFC122'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'Open') ...[
-        Container(
-          child: Text('Open'),
-          padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.greenAccent,
-          ),
-        )
-      ] else if (widget.selectedRadioStatus == 'Wait') ...[
-        Container(
-          child: Text('Wait'),
-          padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.blueAccent,
-          ),
-        )
+        item(value: 'Open', color: '#C80000'.ConvertHextoColor())
+      ] else if (widget.selectedRadioStatus == 'Pending') ...[
+        item(value: 'Pending', color: '#15BDE9'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'Done') ...[
-        Container(
-          child: Text('Done'),
-          padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.pinkAccent,
-          ),
-        )
+        item(value: 'Done', color: Colors.grey)
       ]
     ]);
+  }
+
+  Widget item({required String value, required Color color}) {
+    return Container(
+      child: Text(
+        value.toString(),
+        style: TextStyle(color: Colors.white),
+      ),
+      color: color,
+      padding: const EdgeInsets.all(3.0),
+    );
   }
 }
