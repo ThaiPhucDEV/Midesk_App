@@ -21,12 +21,12 @@ class _Item_DropDownState extends State<Item_DropDown> {
             iconSize: 0.0,
             value: widget.value,
             items: <String>[
-              'Tất cả phiếu',
-              'Các phiếu chưa phân công',
-              'Tất cả phiếu chưa giải quyết',
-              'Các phiếu đã cập nhật gần đây',
-              'Phiếu đang chờ',
-              'Xem phiếu mới'
+              'Unassigned tickets(2)',
+              'All unsolved tickets(3)',
+              'Pending tickets(2)',
+              'Recently solved tickets',
+              'All Ticket',
+              'Your unsolved tickets'
             ].map((String value) {
               return DropdownMenuItem<String>(
                   value: value,

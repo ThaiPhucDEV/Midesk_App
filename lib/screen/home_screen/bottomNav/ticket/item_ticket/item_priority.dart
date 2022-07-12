@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:midesk/appdata/HexColor.dart';
 
 class ItemPriority extends StatefulWidget {
   ItemPriority({Key? key, required this.selectedRadioPriority})
@@ -23,13 +24,13 @@ class _ItemPriorityState extends State<ItemPriority> {
       if (widget.selectedRadioPriority == '-') ...[
         item(value: '-', color: null)
       ] else if (widget.selectedRadioPriority == 'Low') ...[
-        item(value: 'Low', color: Colors.red)
+        item(value: 'Low', color: '#754CCE'.ConvertHextoColor())
       ] else if (widget.selectedRadioPriority == 'Normal') ...[
-        item(value: 'Normal', color: Color.fromARGB(255, 195, 171, 169))
+        item(value: 'Normal', color: '#4CCE66'.ConvertHextoColor())
       ] else if (widget.selectedRadioPriority == 'High') ...[
-        item(value: 'High', color: Color.fromARGB(255, 86, 87, 175))
+        item(value: 'High', color: '#CE4C4C'.ConvertHextoColor())
       ] else if (widget.selectedRadioPriority == 'Urgent') ...[
-        item(value: 'Urgent', color: Color.fromARGB(255, 198, 151, 201))
+        item(value: 'Urgent', color: '#FF0000'.ConvertHextoColor())
       ]
     ]);
   }
