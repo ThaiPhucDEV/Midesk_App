@@ -182,7 +182,7 @@ class _ItemTicketState extends State<ItemTicket>
                   ],
                 ),
                 Container(
-                  padding: EdgeInsets.only(left: 5.0, top: 5.0),
+                  padding: EdgeInsets.only(left: 5.0, top: 5.0, bottom: 5.0),
                   // width: c_width,
                   child: Row(
                     children: [
@@ -308,7 +308,7 @@ class _ItemTicketState extends State<ItemTicket>
                   ],
                 ),
                 Container(
-                  padding: EdgeInsets.only(left: 5.0, top: 5.0),
+                  padding: EdgeInsets.only(left: 5.0, top: 5.0, bottom: 5.0),
                   // width: c_width,
                   child: Row(
                     children: [

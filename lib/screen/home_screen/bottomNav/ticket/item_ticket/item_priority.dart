@@ -20,25 +20,24 @@ class _ItemPriorityState extends State<ItemPriority> {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      if (widget.selectedRadioPriority == 0) ...[
-        item(value: 'Low', color: Colors.pinkAccent)
-      ] else if (widget.selectedRadioPriority == 1) ...[
+      if (widget.selectedRadioPriority == '-') ...[
+        item(value: '-', color: null)
+      ] else if (widget.selectedRadioPriority == 'Low') ...[
         item(value: 'Low', color: Colors.red)
-      ] else if (widget.selectedRadioPriority == 2) ...[
-        item(value: 'Normal', color: Colors.red)
-      ] else if (widget.selectedRadioPriority == 3) ...[
-        item(value: 'Hight', color: Colors.red)
-      ] else if (widget.selectedRadioPriority == 4) ...[
-        item(value: 'Urgent', color: Colors.red)
+      ] else if (widget.selectedRadioPriority == 'Normal') ...[
+        item(value: 'Normal', color: Color.fromARGB(255, 195, 171, 169))
+      ] else if (widget.selectedRadioPriority == 'High') ...[
+        item(value: 'High', color: Color.fromARGB(255, 86, 87, 175))
+      ] else if (widget.selectedRadioPriority == 'Urgent') ...[
+        item(value: 'Urgent', color: Color.fromARGB(255, 198, 151, 201))
       ]
     ]);
   }
 
-  Widget item({required String value, required Color color}) {
+  Widget item({required String value, required Color? color}) {
     return Container(
       child: Text(
         value.toString(),
-        style: TextStyle(color: Colors.white),
       ),
       color: color,
       padding: const EdgeInsets.all(3.0),

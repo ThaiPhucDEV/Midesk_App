@@ -118,11 +118,12 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                           Text('${widget.ticket.createby} ',
                               style: TextStyle(
                                 color: ColorHex.name.ConvertHextoColor(),
-                                fontSize: 18.0,
+                                fontSize: 16.0,
                               )),
                           Text(
                               '${formatTime(DateTime.now()) + '-' + formatTimeShort(DateTime.now())}',
                               style: TextStyle(
+                                fontSize: 13.0,
                                 color: '#9E9E9E'.ConvertHextoColor(),
                               ))
                         ],
@@ -168,11 +169,12 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                     Text(widget.ticket.createby.toString(),
                         style: TextStyle(
                           color: '#69BC86'.ConvertHextoColor(),
-                          fontSize: 18.0,
+                          fontSize: 16.0,
                         )),
                     Text(
                         '${formatTime(DateTime.now()) + '-' + formatTimeShort(DateTime.now())}',
                         style: TextStyle(
+                          fontSize: 13.0,
                           color: '#9E9E9E'.ConvertHextoColor(),
                         ))
                   ],

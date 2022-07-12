@@ -19,37 +19,27 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      if (widget.selectedRadioStatus == 'New') ...[
-        Container(
-          padding: const EdgeInsets.all(3.0),
-          child: Text('New'),
-          color: Colors.cyan,
-        )
+      if (widget.selectedRadioStatus == '-') ...[
+        item(value: '-', color: null)
       ] else if (widget.selectedRadioStatus == 'New') ...[
-        Container(
-          child: Text('New'),
-          color: Colors.cyan,
-          padding: const EdgeInsets.all(3.0),
-        )
+        item(value: 'New', color: Colors.cyan)
       ] else if (widget.selectedRadioStatus == 'Open') ...[
-        Container(
-          child: Text('Open'),
-          color: Colors.greenAccent,
-          padding: const EdgeInsets.all(3.0),
-        )
+        item(value: 'Open', color: Colors.greenAccent)
       ] else if (widget.selectedRadioStatus == 'Pending') ...[
-        Container(
-          child: Text('Pending'),
-          color: Colors.blueAccent,
-          padding: const EdgeInsets.all(3.0),
-        )
+        item(value: 'Pending', color: Colors.blueAccent)
       ] else if (widget.selectedRadioStatus == 'Done') ...[
-        Container(
-          child: Text('Done'),
-          color: Colors.pinkAccent,
-          padding: const EdgeInsets.all(3.0),
-        )
+        item(value: 'Done', color: Colors.pinkAccent)
       ]
     ]);
+  }
+
+  item({required String value, required Color? color}) {
+    return Container(
+      padding: const EdgeInsets.all(3.0),
+      child: Text(
+        value.toString(),
+      ),
+      color: color,
+    );
   }
 }

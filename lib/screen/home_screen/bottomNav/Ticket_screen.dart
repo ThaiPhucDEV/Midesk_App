@@ -224,6 +224,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                 //         .toString());
                                                 // setState(() {
                                                 data.removeAt(indexx);
+                                                setState(() {});
                                                 // });
                                                 Navigator.pop(context);
                                               },
