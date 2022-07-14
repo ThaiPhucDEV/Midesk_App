@@ -163,11 +163,15 @@ class _ItemTicketState extends State<ItemTicket>
                   ),
                 ]),
                 Container(
-                  padding: EdgeInsets.all(5.0),
+                  padding: EdgeInsets.only(
+                    top: 10.0,
+                    bottom: 10.0,
+                  ),
                   child: Text(
                     '${widget.ticket.title}',
-                    maxLines: 3,
-                    style: TextStyle(fontSize: 16.0),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 18.0),
                   ),
                 ),
                 Container(
@@ -278,11 +282,12 @@ class _ItemTicketState extends State<ItemTicket>
                   ),
                 ]),
                 Container(
-                  padding: EdgeInsets.all(5.0),
+                  padding: EdgeInsets.only(top: 10.0, bottom: 10.0),
                   child: Text(
                     '${widget.ticket.title}',
-                    maxLines: 3,
-                    style: TextStyle(fontSize: 16.0),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 18.0),
                   ),
                 ),
                 Container(
