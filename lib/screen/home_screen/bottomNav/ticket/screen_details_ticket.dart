@@ -45,14 +45,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final key = GlobalKey<ScaffoldState>();
   final List<String> items = [
     'Public Reply',
-    'Private Reply',
+    'Internal Note',
   ];
+  String dropdownValue = 'Internal Note';
+
+  bool isHiddenReply = false;
+
   String? selectedValue;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: key,
-      body: SafeArea(child: _buildBody(context)),
+    return GestureDetector(
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: Scaffold(
+        key: key,
+        body: SafeArea(child: _buildBody(context)),
+      ),
     );
   }
 
@@ -138,7 +145,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     try {
       final XFile? image =
           await ImagePicker().pickImage(source: ImageSource.camera);
-      if (imageFileList!.isEmpty) {
+      if (imageFileList != null) {
         imageFileList!.add(image!);
         setState(() {
           _image = imageFileList!;
@@ -151,7 +158,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   String formatTime(DateTime? time) {
     if (time != null) {
-      String dateString = DateFormat('d/M/y').format(time);
+      String dateString = DateFormat('dd/MM/yyyy').format(time);
       return dateString;
     }
     return 'n/a';
@@ -162,8 +169,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.initState();
     _files = widget.itemTicket.files!;
     imageFileList = widget.itemTicket.list!;
-    selectedRadioStatus = widget.itemTicket.status.toString();
-    selectedRadioPriority = 0;
+    selectedRadioStatus = widget.itemTicket.status;
+    selectedRadioPriority = widget.itemTicket.channel;
   }
 
   getFile(BuildContext context) async {
@@ -212,164 +219,195 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         buildAppbar(context),
         Expanded(
           child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             physics: BouncingScrollPhysics(),
             child: Column(
               children: [
-                const Divider(
-                  thickness: 1,
-                ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: MediaQuery.of(context).size.width,
-                      padding: const EdgeInsets.all(20.0),
-                      child: Text(
-                        '${widget.itemTicket.title}',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: 18.0),
-                      ),
+                Container(
+                  color: '#F2F2F2'.ConvertHextoColor(),
+                  child: Column(children: [
+                    const Divider(
+                      thickness: 1,
                     ),
-                  ],
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 15.0),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        flex: 6,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 7.0),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            // ignore: prefer_const_literals_to_create_immutables
-                            children: [
-                              Text('${widget.itemTicket.createby}',
-                                  style: TextStyle(
-                                      color: '#69BC86'.ConvertHextoColor(),
-                                      fontSize: 18.0,
-                                      fontWeight: FontWeight.bold)),
-                              Text(formatTime(DateTime.now()),
-                                  style: TextStyle(
-                                    color: '#9E9E9E'.ConvertHextoColor(),
-                                  ))
-                            ],
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: MediaQuery.of(context).size.width,
+                          padding: const EdgeInsets.all(20.0),
+                          child: Text(
+                            '${widget.itemTicket.title}',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 18.0),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      InkWell(
-                        onTap: _showBottomSheetStatus,
-                        child: Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(15.0),
+                      ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 15.0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            flex: 6,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 7.0),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
+                                // ignore: prefer_const_literals_to_create_immutables
                                 children: [
-                                  Container(
-                                    child: Text('Status'),
-                                    width: 60.0,
+                                  Padding(
+                                    padding: EdgeInsets.only(bottom: 5.0),
+                                    child: Text('${widget.itemTicket.createby}',
+                                        style: TextStyle(
+                                          color: '#69BC86'.ConvertHextoColor(),
+                                          fontSize: 16.0,
+                                        )),
                                   ),
-                                  ItemStatusDetail(
-                                      selectedRadioStatus: selectedRadioStatus)
+                                  Text(formatTime(DateTime.now()),
+                                      style: TextStyle(
+                                        fontSize: 13.0,
+                                        color: '#9E9E9E'.ConvertHextoColor(),
+                                      ))
                                 ],
                               ),
-                            )
-                          ],
-                        ),
-                      ),
-                      InkWell(
-                        onTap: _showBottomSheetPriority,
-                        child: Padding(
-                          padding: const EdgeInsets.all(15.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    child: Text('Priority'),
-                                    width: 60.0,
-                                  ),
-                                  ItemPriority(
-                                      selectedRadioPriority:
-                                          selectedRadioPriority),
-                                ],
-                              ),
-                              // Container(
-                              //   child: Text('Thấp'),
-                              // )
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: _showBottomSheetAssignee,
-                        child: Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(15.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    child: Text('Chanel'),
-                                    width: 60.0,
-                                  ),
-                                  Container(
-                                      color: '#03A9F4'.ConvertHextoColor(),
-                                      padding: EdgeInsets.all(3.0),
-                                      child: Text('Zalo'))
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    InkWell(
-                      onTap: _showBottomSheetAssignee,
-                      child: Padding(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [Text('Assignee'), Text('-')],
-                        ),
+                        ],
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(right: 8.0),
-                      child: TextButton(
-                        child: Text(
-                          'See more',
-                          style: TextStyle(color: Colors.blue, fontSize: 13),
-                        ),
-                        onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => SeemoreScreen(
-                                    itemTicket:
-                                        ItemTicket(ticket: widget.itemTicket)),
-                              ));
-                        },
+                      padding: const EdgeInsets.only(left: 8.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          InkWell(
+                            onTap: _showBottomSheetStatus,
+                            child: Row(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(15.0),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        child: Text('Status'),
+                                        width: 60.0,
+                                        padding: EdgeInsets.only(bottom: 5.0),
+                                      ),
+                                      ItemStatusDetail(
+                                          selectedRadioStatus:
+                                              selectedRadioStatus)
+                                    ],
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                          InkWell(
+                            onTap: _showBottomSheetPriority,
+                            child: Padding(
+                              padding: const EdgeInsets.all(15.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        child: Text('Priority'),
+                                        width: 60.0,
+                                        padding: EdgeInsets.only(bottom: 5.0),
+                                      ),
+                                      ItemPriority(
+                                          selectedRadioPriority:
+                                              selectedRadioPriority),
+                                    ],
+                                  ),
+                                  // Container(
+                                  //   child: Text('Thấp'),
+                                  // )
+                                ],
+                              ),
+                            ),
+                          ),
+                          InkWell(
+                            onTap: _showBottomSheetAssignee,
+                            child: Row(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(15.0),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        child: Text('Chanel'),
+                                        width: 60.0,
+                                        padding: EdgeInsets.only(bottom: 5.0),
+                                      ),
+                                      Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6.0, vertical: 3.0),
+                                          color: '#03A9F4'.ConvertHextoColor(),
+                                          child: Text(
+                                            'Zalo',
+                                            style:
+                                                TextStyle(color: Colors.white),
+                                          ))
+                                    ],
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    )
-                  ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        InkWell(
+                          onTap: _showBottomSheetAssignee,
+                          child: Padding(
+                            padding: const EdgeInsets.all(20.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                    padding: EdgeInsets.only(bottom: 5.0),
+                                    child: Text('Assignee')),
+                                Text('Đinh Tiến Phong',
+                                    style: TextStyle(color: Colors.grey))
+                              ],
+                            ),
+                          ),
+                        ),
+                        Padding(
+                          padding:
+                              const EdgeInsets.only(right: 25.0, top: 15.0),
+                          child: TextButton(
+                            child: Text(
+                              'See more',
+                              style:
+                                  TextStyle(color: Colors.blue, fontSize: 13),
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => SeemoreScreen(
+                                        itemTicket: ItemTicket(
+                                            ticket: widget.itemTicket)),
+                                  ));
+                            },
+                          ),
+                        )
+                      ],
+                    ),
+                  ]),
                 ),
                 Padding(
                   padding: EdgeInsets.all(20.0),
@@ -387,8 +425,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ),
                           borderRadius:
                               BorderRadius.all(Radius.circular(17.0))),
-                      padding: EdgeInsets.only(
-                          left: 15.0, top: 10.0, bottom: 20.0, right: 10.0),
+                      padding: EdgeInsets.all(20.0),
                       child: Column(
                         children: [
                           Row(
@@ -403,13 +440,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('${widget.itemTicket.createby}',
-                                        style: TextStyle(
-                                          color: '#69BC86'.ConvertHextoColor(),
-                                          fontSize: 18.0,
-                                        )),
+                                    Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 5.0),
+                                      child:
+                                          Text('${widget.itemTicket.createby}',
+                                              style: TextStyle(
+                                                color: '#69BC86'
+                                                    .ConvertHextoColor(),
+                                                fontSize: 16.0,
+                                              )),
+                                    ),
                                     Text(formatTime(DateTime.now()),
                                         style: TextStyle(
+                                          fontSize: 13.0,
                                           color: '#9E9E9E'.ConvertHextoColor(),
                                         )),
                                   ],
@@ -422,9 +466,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             child: Text(
                               '${widget.itemTicket.getTicketsDetail![0].content}',
                               style: TextStyle(
-                                  color: ColorHex.borderMessage
-                                      .ConvertHextoColor(),
-                                  overflow: TextOverflow.ellipsis),
+                                color:
+                                    ColorHex.borderMessage.ConvertHextoColor(),
+                                // overflow: TextOverflow.ellipsis
+                              ),
                             ),
                           ),
                         ],
@@ -443,8 +488,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         )),
                     Container(
                       padding: EdgeInsets.only(left: 10.0),
-                      child: Positioned(
-                          child: GestureDetector(
+                      child: GestureDetector(
                         onTap: () {
                           setState(() {
                             isVisible = !isVisible;
@@ -460,7 +504,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 TextStyle(fontSize: 13.0, color: Colors.black),
                           ),
                         ),
-                      )),
+                      ),
                     )
                   ], alignment: AlignmentDirectional.centerStart),
                 ),
@@ -485,7 +529,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   assign_team: null,
                                   requester: null,
                                   groupid: null,
-                                  createby: 'Nguyễn Thanh Hà',
+                                  createby: widget.itemTicket.createby,
                                   channel:
                                       '<div>Cuộc gọi nhỡ từ <b>02877770888</b></div><div>Queue <b>Queues Test Fím 8 (20001)</b></div><div>Queue <b>Queues Test Fím 8 (20001)</b></div><div>Thời gian đợi: <b>00:00:01</b>',
                                   requester_type: null,
@@ -502,91 +546,59 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ),
                   ),
                 ),
-                imageFileList!.isNotEmpty
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Divider(
-                            thickness: 1,
-                          ),
-                          Text(
-                            '  Tệp đính kèm ${widget.itemTicket.list!.length + widget.itemTicket.files!.length}',
-                            style: TextStyle(fontSize: 13.0),
-                          ),
-                          _buildItemImageFile(context),
-                        ],
-                      )
-                    : Container(),
-                _files.isNotEmpty
-                    ? SizedBox(
-                        height: 100.0,
-                        child: GridView.builder(
-                          scrollDirection: Axis.horizontal,
-                          itemCount: _files.length,
-                          gridDelegate:
-                              const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 1,
-                          ),
-                          itemBuilder: (BuildContext contexts, int index) {
-                            provider = File(_files[index].path);
-
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 5.0),
-                              child: Stack(
+                Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                        border: Border.all(
+                          width: 0.3,
+                          color: ColorHex.borderMessage.ConvertHextoColor(),
+                        ),
+                        borderRadius: BorderRadius.all(Radius.circular(17.0))),
+                    padding: EdgeInsets.all(15.0),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundImage:
+                                  AssetImage('assets/images/user_2.png'),
+                              backgroundColor: Colors.amber,
+                            ),
+                            Container(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Center(
-                                    child: Column(
-                                      children: [
-                                        GestureDetector(
-                                            onTap: () {
-                                              OpenFile.open(_files[index].path);
-                                            },
-                                            child: Column(
-                                              children: [
-                                                // Image.file(provider!),
-                                                result
-                                                    ? SvgPicture.asset(
-                                                        'assets/icon/pdf-icon.svg',
-                                                        height: 30.0,
-                                                        width: 30.0,
-                                                      )
-                                                    : SvgPicture.asset(
-                                                        'assets/icon/docx-icon.svg',
-                                                        height: 30.0,
-                                                        width: 30.0,
-                                                      ),
-
-                                                Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          left: 5.0),
-                                                  child: ConstrainedBox(
-                                                    constraints: BoxConstraints(
-                                                        maxHeight:
-                                                            MediaQuery.of(
-                                                                        context)
-                                                                    .size
-                                                                    .height *
-                                                                0.08,
-                                                        maxWidth: 100),
-                                                    child: Text(
-                                                        '${File(_files[index].toString().split('/').last)}',
-                                                        style: const TextStyle(
-                                                            fontSize: 9.0)),
-                                                  ),
-                                                )
-                                              ],
-                                            )),
-                                      ],
-                                    ),
-                                  ),
+                                  Text('Đặng Văn Chất',
+                                      style: TextStyle(
+                                        color: '#69BC86'.ConvertHextoColor(),
+                                        fontSize: 16.0,
+                                      )),
+                                  Text(formatTime(DateTime.now()),
+                                      style: TextStyle(
+                                        fontSize: 13.0,
+                                        color: '#9E9E9E'.ConvertHextoColor(),
+                                      )),
                                 ],
                               ),
-                            );
-                          },
+                            )
+                          ],
                         ),
-                      )
-                    : Container()
+                        Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: Text(
+                            'Dịch vụ tốt , có những chi tiết nhỏ ko đáng kể , chất lượng dịch vụ doanh nghiệp 5 sao',
+                            style: TextStyle(
+                              color: ColorHex.borderMessage.ConvertHextoColor(),
+                              // overflow: TextOverflow.ellipsis
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
@@ -696,7 +708,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 top: BorderSide(color: Style.Colors.textMain),
               ),
             ),
-            padding: const EdgeInsets.all(15.0),
+            padding: const EdgeInsets.fromLTRB(15.0, 15.0, 15.0, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -710,7 +722,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   controller: edittingAnswer,
                   maxLines: 3,
                   minLines: 1,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     hintText: 'Write a reply...',
                     border: InputBorder.none,
                   ),
@@ -963,6 +975,27 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
+  dropdownCallback(String? selectedValue) {
+    setState(() {
+      dropdownValue = selectedValue!.toString();
+    });
+  }
+
+  // _offsetPopup() => DropdownButton(
+  //       items: items
+  //           .map((e) => DropdownMenuItem(
+  //                 child: Text(
+  //                   e,
+  //                   style: TextStyle(color: Colors.black),
+  //                 ),
+  //                 value: items,
+  //               ))
+  //           .toList(),
+  //       onChanged: (_) {
+  //         dropdownCallback;
+  //       },
+  //     );
+
   Widget _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
           iconEnabledColor: Colors.blue,
@@ -970,7 +1003,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             'Public Reply',
             style: TextStyle(
               fontSize: 14,
-              color: Theme.of(context).hintColor,
+              color: Colors.blue,
             ),
           ),
           items: items

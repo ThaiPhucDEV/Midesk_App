@@ -202,7 +202,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       ] else if (selectedRadioPriority == 2) ...[
         Text('Normal')
       ] else if (selectedRadioPriority == 3) ...[
-        Text('Hight')
+        Text('High')
       ] else if (selectedRadioPriority == 4) ...[
         Text('Urgent')
       ]

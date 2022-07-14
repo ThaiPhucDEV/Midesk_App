@@ -99,6 +99,7 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
             width: 0.2,
             color: ColorHex.borderMessage.ConvertHextoColor(),
           ),
+          color: ColorHex.backgroundNote.ConvertHextoColor(),
           borderRadius: BorderRadius.all(Radius.circular(17.0))),
       child: Column(
         children: [
@@ -115,14 +116,18 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('${widget.ticket.createby} ',
-                              style: TextStyle(
-                                color: ColorHex.name.ConvertHextoColor(),
-                                fontSize: 18.0,
-                              )),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 5.0),
+                            child: Text('${widget.ticket.createby} ',
+                                style: TextStyle(
+                                  color: ColorHex.name.ConvertHextoColor(),
+                                  fontSize: 16.0,
+                                )),
+                          ),
                           Text(
                               '${formatTime(DateTime.now()) + '-' + formatTimeShort(DateTime.now())}',
                               style: TextStyle(
+                                fontSize: 13.0,
                                 color: '#9E9E9E'.ConvertHextoColor(),
                               ))
                         ],
@@ -165,14 +170,18 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(widget.ticket.createby.toString(),
-                        style: TextStyle(
-                          color: '#69BC86'.ConvertHextoColor(),
-                          fontSize: 18.0,
-                        )),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 5.0),
+                      child: Text('Trương Chấn Danh',
+                          style: TextStyle(
+                            color: '#69BC86'.ConvertHextoColor(),
+                            fontSize: 16.0,
+                          )),
+                    ),
                     Text(
                         '${formatTime(DateTime.now()) + '-' + formatTimeShort(DateTime.now())}',
                         style: TextStyle(
+                          fontSize: 13.0,
                           color: '#9E9E9E'.ConvertHextoColor(),
                         ))
                   ],

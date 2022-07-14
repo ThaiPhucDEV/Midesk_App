@@ -41,7 +41,7 @@ class GetTicketDetail {
         contentSystem: 'Lương Chí Minh',
         ticket_Id: 23,
         status: 'status',
-        type: 'type',
+        type: 'Hồ Quang Hiếu',
         private: 4,
         fileName: 'fileName')
   ];

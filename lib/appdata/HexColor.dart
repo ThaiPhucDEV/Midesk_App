@@ -13,4 +13,12 @@ extension ColorExtension on String {
 class ColorHex {
   static const String name = '#69BC86';
   static const String borderMessage = '#B9B9B9';
+  static const String backgroundNote = '#FFFAED';
+  //
+  static const String title = '#000000';
+  static const String subtitle = '#818181';
+  static const String name_customer = '#69BC86';
+  static const String chanel_zalo = '#03A9F4';
+  static const String status = '#FFC122';
+  static const String Priority = '#FF3C3C';
 }

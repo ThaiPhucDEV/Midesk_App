@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:midesk/appdata/HexColor.dart';
 
 class ItemPriority extends StatefulWidget {
   ItemPriority({Key? key, required this.selectedRadioPriority})
@@ -20,28 +21,28 @@ class _ItemPriorityState extends State<ItemPriority> {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      if (widget.selectedRadioPriority == 0) ...[
-        item(value: 'Low', color: Colors.pinkAccent)
-      ] else if (widget.selectedRadioPriority == 1) ...[
-        item(value: 'Low', color: Colors.red)
-      ] else if (widget.selectedRadioPriority == 2) ...[
-        item(value: 'Normal', color: Colors.red)
-      ] else if (widget.selectedRadioPriority == 3) ...[
-        item(value: 'Hight', color: Colors.red)
-      ] else if (widget.selectedRadioPriority == 4) ...[
-        item(value: 'Urgent', color: Colors.red)
+      if (widget.selectedRadioPriority == '-') ...[
+        Text('-')
+      ] else if (widget.selectedRadioPriority == 'Low') ...[
+        item(value: 'Low', color: '#754CCE'.ConvertHextoColor())
+      ] else if (widget.selectedRadioPriority == 'Normal') ...[
+        item(value: 'Normal', color: '#4CCE66'.ConvertHextoColor())
+      ] else if (widget.selectedRadioPriority == 'High') ...[
+        item(value: 'High', color: '#CE4C4C'.ConvertHextoColor())
+      ] else if (widget.selectedRadioPriority == 'Urgent') ...[
+        item(value: 'Urgent', color: '#FF0000'.ConvertHextoColor())
       ]
     ]);
   }
 
-  Widget item({required String value, required Color color}) {
+  Widget item({required String value, required Color? color}) {
     return Container(
       child: Text(
         value.toString(),
         style: TextStyle(color: Colors.white),
       ),
       color: color,
-      padding: const EdgeInsets.all(3.0),
+      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
     );
   }
 }

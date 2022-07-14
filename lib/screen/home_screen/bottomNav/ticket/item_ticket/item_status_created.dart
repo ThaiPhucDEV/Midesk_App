@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:midesk/appdata/HexColor.dart';
 
 class ItemStatusCreated extends StatefulWidget {
   ItemStatusCreated({Key? key, required this.selectedRadioStatus})
@@ -19,37 +20,28 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      if (widget.selectedRadioStatus == 'New') ...[
+      if (widget.selectedRadioStatus == '-') ...[
         Container(
           padding: const EdgeInsets.all(3.0),
-          child: Text('New'),
-          color: Colors.cyan,
+          child: Text('-', style: TextStyle(color: Colors.black)),
         )
       ] else if (widget.selectedRadioStatus == 'New') ...[
-        Container(
-          child: Text('New'),
-          color: Colors.cyan,
-          padding: const EdgeInsets.all(3.0),
-        )
+        item(value: 'New', color: '#FFC122'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'Open') ...[
-        Container(
-          child: Text('Open'),
-          color: Colors.greenAccent,
-          padding: const EdgeInsets.all(3.0),
-        )
+        item(value: 'Open', color: '#C80000'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'Pending') ...[
-        Container(
-          child: Text('Pending'),
-          color: Colors.blueAccent,
-          padding: const EdgeInsets.all(3.0),
-        )
-      ] else if (widget.selectedRadioStatus == 'Done') ...[
-        Container(
-          child: Text('Done'),
-          color: Colors.pinkAccent,
-          padding: const EdgeInsets.all(3.0),
-        )
+        item(value: 'Pending', color: '#15BDE9'.ConvertHextoColor())
+      ] else ...[
+        item(value: 'Done', color: Colors.grey)
       ]
     ]);
+  }
+
+  item({required String value, required Color? color}) {
+    return Container(
+      padding: const EdgeInsets.all(3.0),
+      child: Text(value.toString(), style: TextStyle(color: Colors.white)),
+      color: color,
+    );
   }
 }

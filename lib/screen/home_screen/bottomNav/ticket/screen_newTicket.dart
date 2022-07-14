@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:path/path.dart' as p;
@@ -99,10 +100,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    selectedRadioStatus = 'New';
+    selectedRadioStatus = '-';
     visibility = true;
     //edittingName.text = 'Name';
-    selectedRadioPriority = 0;
+    selectedRadioPriority = '-';
   }
 
   setSelectedRadioTitle(Object val) {
@@ -147,177 +148,253 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      //_buildBottom(context),
-      body: SafeArea(
-        child: Column(children: [
-          SizedBox(
-            height: MediaQuery.of(context).size.height * 0.06,
-            child: Row(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: GestureDetector(
-                      onTap: () {
-                        Navigator.maybePop(context);
-                      },
-                      child: Container(
-                          padding: EdgeInsets.only(left: 10.0),
-                          alignment: Alignment.centerLeft,
-                          child: Icon(Icons.keyboard_backspace_rounded))),
-                ),
-                Expanded(
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: Text(
-                      'Created',
-                      style: TextStyle(
-                          fontSize: 24.0, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-                ),
-                Expanded(
+    return GestureDetector(
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: Scaffold(
+        //_buildBottom(context),
+        body: SafeArea(
+          child: Column(children: [
+            SizedBox(
+              height: MediaQuery.of(context).size.height * 0.06,
+              child: Row(
+                children: [
+                  Expanded(
                     flex: 1,
                     child: GestureDetector(
-                      child: Container(
-                        padding: const EdgeInsets.only(right: 10.0),
-                        alignment: Alignment.centerRight,
-                        child: buildIconSend()
-                            ? SvgPicture.asset(
-                                'assets/icon/send_icon.svg',
-                                height: 20.0,
-                                width: 20.0,
-                              )
-                            : SvgPicture.asset(
-                                'assets/icon/unsend_icon.svg',
-                                height: 20.0,
-                                width: 20.0,
-                              ),
+                        onTap: () {
+                          Navigator.maybePop(context);
+                        },
+                        child: Container(
+                            padding: EdgeInsets.only(left: 10.0),
+                            alignment: Alignment.centerLeft,
+                            child: Icon(Icons.keyboard_backspace_rounded))),
+                  ),
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: Text(
+                        'New Ticket',
+                        style: TextStyle(
+                            fontSize: 24.0, fontWeight: FontWeight.bold),
                       ),
-                      onTap: () {
-                        if (_key.currentState!.validate()) {
-                          try {
-                            data.insert(
-                                0,
-                                Ticket(
-                                    list: _image,
-                                    id: 1,
-                                    files: _files,
-                                    ticket_id: null,
-                                    title: edittingTitle.text,
-                                    priority: 1,
-                                    status: selectedRadioStatus.toString(),
-                                    category: 222,
-                                    assign_agent: 123,
-                                    assign_team: 321,
-                                    requester: 11,
-                                    groupid: 11,
-                                    createby: '22/02/2022',
-                                    channel: 'channel',
-                                    requester_type: 'requester_type',
-                                    datecreate: 34,
-                                    is_delete: 2,
-                                    is_delete_date: null,
-                                    is_delete_creby: null,
-                                    getTicketsDetail: null));
-                          } catch (Exeption) {
-                            print('eerrorr + $Exeption');
+                    ),
+                  ),
+                  Expanded(
+                      flex: 1,
+                      child: GestureDetector(
+                        child: Container(
+                          padding: const EdgeInsets.only(right: 10.0),
+                          alignment: Alignment.centerRight,
+                          child: buildIconSend()
+                              ? SvgPicture.asset(
+                                  'assets/icon/send_icon.svg',
+                                  height: 20.0,
+                                  width: 20.0,
+                                )
+                              : SvgPicture.asset(
+                                  'assets/icon/unsend_icon.svg',
+                                  height: 20.0,
+                                  width: 20.0,
+                                ),
+                        ),
+                        onTap: () {
+                          if (_key.currentState!.validate()) {
+                            try {
+                              data.insert(
+                                  0,
+                                  Ticket(
+                                      list: _image,
+                                      id: 1,
+                                      files: _files,
+                                      ticket_id: null,
+                                      title: edittingTitle.text,
+                                      priority: 1,
+                                      status: selectedRadioStatus.toString(),
+                                      category: 222,
+                                      assign_agent: 123,
+                                      assign_team: 321,
+                                      requester: 11,
+                                      groupid: 11,
+                                      createby:
+                                          formatTime(DateTime.now()).toString(),
+                                      channel: selectedRadioPriority.toString(),
+                                      requester_type: 'requester_type',
+                                      datecreate: 34,
+                                      is_delete: 2,
+                                      is_delete_date: null,
+                                      is_delete_creby: null,
+                                      getTicketsDetail: null));
+                            } catch (Exeption) {
+                              print('eerrorr + $Exeption');
+                            }
+                            Navigator.pop(context);
+                          } else {
+                            // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                            //     content: Text(
+                            //         'Vui lòng kiểm tra lại trước khi tạo mới')));
+                            return null;
                           }
-                          Navigator.pop(context);
-                        } else {
-                          // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          //     content: Text(
-                          //         'Vui lòng kiểm tra lại trước khi tạo mới')));
-                          return null;
-                        }
-                      },
-                    ))
-              ],
+                        },
+                      ))
+                ],
+              ),
             ),
-          ),
-          const Divider(
-            thickness: 1,
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 10.0, right: 10.0),
-                child: Form(
-                  key: _key,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.all(5.0),
-                        child: TextFormField(
-                            controller: edittingTitle,
-                            validator: (value) {
-                              if (value!.isEmpty) {
-                                return 'Please, enter title';
-                              }
-                              return null;
+            const Divider(
+              thickness: 1,
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                  child: Form(
+                    key: _key,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.all(5.0),
+                          child: TextFormField(
+                              controller: edittingTitle,
+                              validator: (value) {
+                                if (value!.isEmpty) {
+                                  return 'Please, enter title';
+                                }
+                                return null;
+                              },
+                              decoration: InputDecoration(
+                                  hintText: 'Write a subject...',
+                                  hintStyle: TextStyle(
+                                    color:
+                                        ColorHex.subtitle.ConvertHextoColor(),
+                                  )),
+                              style: TextStyle(
+                                  color: Colors.black, fontSize: 15.0)),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.all(5.0),
+                          child: InkWell(
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('I am Snackbar')));
                             },
-                            decoration: InputDecoration(
-                                hintText: 'Title',
-                                border: InputBorder.none,
-                                hintStyle: TextStyle(color: Colors.grey)),
-                            style:
-                                TextStyle(color: Colors.black, fontSize: 14.0)),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.all(5.0),
-                        child: Row(
-                          children: [
-                            CircleAvatar(
-                              backgroundColor: Colors.amber,
-                              child: Text(''),
-                              // child: Text(
-                              //  '${edittingName.text.substring(0, 1)}'),
+                            child: Row(
+                              children: const [
+                                CircleAvatar(
+                                  minRadius: 0.0,
+                                  backgroundColor: Colors.blue,
+                                  child: Icon(
+                                    Icons.add,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                                Padding(
+                                  padding: EdgeInsets.all(8.0),
+                                  child: Text(
+                                    'Requester',
+                                    style: TextStyle(fontSize: 16.0),
+                                  ),
+                                )
+                              ],
                             ),
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.only(left: 8.0),
+                          ),
+                        ),
+                        InkWell(
+                          onTap: _showBottomSheetStatus,
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(5.0),
                                 child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    TextFormField(
-                                        validator: (value) {
-                                          if (value!.isEmpty) {
-                                            return 'Please, enter name';
-                                          }
-                                          return null;
-                                        },
-                                        controller: edittingName,
-                                        decoration: InputDecoration(
-                                            hintText: 'Enter Name',
-                                            border: InputBorder.none,
-                                            hintStyle:
-                                                TextStyle(color: Colors.grey)),
-                                        style: TextStyle(
-                                            color: Colors.black,
-                                            fontSize: 14.0)),
-                                    Text(
-                                      '${formatTime(DateTime.now())}',
-                                      style: TextStyle(fontSize: 13.0),
+                                    Padding(
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text('Status'),
                                     ),
+                                    ItemStatusCreated(
+                                        selectedRadioStatus:
+                                            selectedRadioStatus),
                                   ],
                                 ),
                               ),
-                            )
-                          ],
-                        ),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.all(5.0),
-                            child: Text('Propertices',
-                                style: TextStyle(fontWeight: FontWeight.bold)),
+                            ],
                           ),
-                          TextButton(
+                        ),
+                        InkWell(
+                          onTap: _showBottomSheetAssignee,
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text('Assignee'),
+                                    ),
+                                    Text('-')
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                        InkWell(
+                          onTap: _showBottomSheetPriority,
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.all(5.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text('Priority'),
+                                    ),
+                                    ItemPriority(
+                                      selectedRadioPriority:
+                                          selectedRadioPriority,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        InkWell(
+                          onTap: _showBottomSheetStatus,
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 8.0),
+                                      child: Text('Ticket Type'),
+                                    ),
+                                    ItemStatusCreated(
+                                        selectedRadioStatus:
+                                            selectedRadioStatus),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
                             child: const Text(
-                              'See more',
+                              'Add more',
                               style:
                                   TextStyle(color: Colors.blue, fontSize: 13),
                             ),
@@ -351,150 +428,25 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                 getTicketsDetail: null),
                                           ))));
                             },
-                          )
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          GestureDetector(
-                            onTap: _showBottomSheetStatus,
-                            child: Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text('Status'),
-                                  ItemStatusCreated(
-                                      selectedRadioStatus: selectedRadioStatus),
-                                ],
-                              ),
-                            ),
                           ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                GestureDetector(
-                                    onTap: _showBottomSheetAssignee,
-                                    child: Text('Assignee')),
-                                Text('Name')
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: GestureDetector(
-                              onTap: _showBottomSheetPriority,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Priority'),
-                                  ItemPriority(
-                                    selectedRadioPriority:
-                                        selectedRadioPriority,
-                                  )
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                        )
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          _buildBottom(context),
-          // Expanded(
-          //   child: SizedBox(
-          //     height: MediaQuery.of(context).size.height * 0.17,
-          //    // child:
-          //   ),
-          // )
-        ]),
+            _buildBottom(context),
+            // Expanded(
+            //   child: SizedBox(
+            //     height: MediaQuery.of(context).size.height * 0.17,
+            //    // child:
+            //   ),
+            // )
+          ]),
+        ),
       ),
     );
-  }
-
-  Widget _itemStatuss() {
-    return Column(children: [
-      if (selectedRadioStatus == 'Mới') ...[
-        Container(
-          padding: const EdgeInsets.all(3.0),
-          child: const Text('Mới'),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.cyan,
-          ),
-        )
-      ] else if (selectedRadioStatus == 'Mới') ...[
-        Container(
-          child: const Text('Mới'),
-          padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.cyan,
-          ),
-        )
-      ] else if (selectedRadioStatus == 'Mở') ...[
-        Container(
-          child: const Text('Mở'),
-          padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.greenAccent,
-          ),
-        )
-      ] else if (selectedRadioStatus == 'Chờ') ...[
-        Container(
-          child: const Text('Chờ'),
-          padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.blueAccent,
-          ),
-        )
-      ] else if (selectedRadioStatus == 4) ...[
-        Container(
-          child: const Text('Xong'),
-          padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.pinkAccent,
-          ),
-        )
-      ]
-    ]);
-  }
-
-  Widget _itemPrioritys() {
-    return Column(children: [
-      if (selectedRadioPriority == 0) ...[
-        Container(
-          padding: const EdgeInsets.all(3.0),
-          child: const Text('Low'),
-        )
-      ] else if (selectedRadioPriority == 1) ...[
-        const Text('Low')
-      ] else if (selectedRadioPriority == 2) ...[
-        const Text('Normal')
-      ] else if (selectedRadioPriority == 3) ...[
-        const Text('Hight')
-      ] else if (selectedRadioPriority == 4) ...[
-        const Text('Urgent')
-      ]
-    ]);
   }
 
   _showBottomSheetStatus() {
@@ -572,7 +524,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 Column(
                   children: [
                     RadioListTile(
-                      value: 1,
+                      value: 'Low',
                       groupValue: selectedRadioPriority,
                       title: const Text('Low'),
                       onChanged: (vall) {
@@ -580,7 +532,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       },
                     ),
                     RadioListTile(
-                      value: 2,
+                      value: 'Normal',
                       groupValue: selectedRadioPriority,
                       title: const Text('Normal'),
                       onChanged: (vall) {
@@ -588,7 +540,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       },
                     ),
                     RadioListTile(
-                      value: 3,
+                      value: 'High',
                       groupValue: selectedRadioPriority,
                       title: const Text('High'),
                       onChanged: (vall) {
@@ -596,7 +548,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       },
                     ),
                     RadioListTile(
-                      value: 4,
+                      value: 'Urgent',
                       groupValue: selectedRadioPriority,
                       title: const Text('Urgent'),
                       onChanged: (vall) {
