@@ -70,7 +70,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           flex: 2,
           child: GestureDetector(
             child: Container(
-              padding: EdgeInsets.only(left: 10.0),
+              padding: const EdgeInsets.only(left: 10.0),
               alignment: Alignment.centerLeft,
               child: Padding(
                 padding: const EdgeInsets.all(5.0),
@@ -90,14 +90,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           child: Text(
             '${widget.itemTicket.id}',
             textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+            style: const TextStyle(
+                fontWeight: FontWeight.bold, color: Colors.black),
           ),
         ),
         Expanded(
             flex: 1,
             child: IconButton(
                 onPressed: () {},
-                icon: Icon(Icons.more_vert_rounded, color: Colors.black))),
+                icon:
+                    const Icon(Icons.more_vert_rounded, color: Colors.black))),
         Expanded(
           flex: 1,
           child: IconButton(
@@ -223,7 +225,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         Expanded(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            physics: BouncingScrollPhysics(),
+            physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
                 Container(
@@ -240,7 +242,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           padding: const EdgeInsets.all(20.0),
                           child: Text(
                             '${widget.itemTicket.title}',
-                            style: TextStyle(
+                            style: const TextStyle(
                                 fontWeight: FontWeight.bold, fontSize: 18.0),
                           ),
                         ),
@@ -259,7 +261,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 // ignore: prefer_const_literals_to_create_immutables
                                 children: [
                                   Padding(
-                                    padding: EdgeInsets.only(bottom: 5.0),
+                                    padding: const EdgeInsets.only(bottom: 5.0),
                                     child: Text('${widget.itemTicket.createby}',
                                         style: TextStyle(
                                           color: '#69BC86'.ConvertHextoColor(),
@@ -294,9 +296,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Container(
-                                        child: Text('Status'),
+                                        child: const Text('Status'),
                                         width: 60.0,
-                                        padding: EdgeInsets.only(bottom: 5.0),
+                                        padding:
+                                            const EdgeInsets.only(bottom: 5.0),
                                       ),
                                       ItemStatusDetail(
                                           selectedRadioStatus:
@@ -320,9 +323,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Container(
-                                        child: Text('Priority'),
+                                        child: const Text('Priority'),
                                         width: 60.0,
-                                        padding: EdgeInsets.only(bottom: 5.0),
+                                        padding:
+                                            const EdgeInsets.only(bottom: 5.0),
                                       ),
                                       ItemPriority(
                                           selectedRadioPriority:
@@ -347,15 +351,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Container(
-                                        child: Text('Chanel'),
+                                        child: const Text('Chanel'),
                                         width: 60.0,
-                                        padding: EdgeInsets.only(bottom: 5.0),
+                                        padding:
+                                            const EdgeInsets.only(bottom: 5.0),
                                       ),
                                       Container(
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 6.0, vertical: 3.0),
                                           color: '#03A9F4'.ConvertHextoColor(),
-                                          child: Text(
+                                          child: const Text(
                                             'Zalo',
                                             style:
                                                 TextStyle(color: Colors.white),
@@ -379,10 +384,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Padding(
+                                const Padding(
                                     padding: EdgeInsets.only(bottom: 5.0),
                                     child: Text('Assignee')),
-                                Text('Đinh Tiến Phong',
+                                const Text('Đinh Tiến Phong',
                                     style: TextStyle(color: Colors.grey))
                               ],
                             ),
@@ -392,7 +397,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           padding:
                               const EdgeInsets.only(right: 25.0, top: 15.0),
                           child: TextButton(
-                            child: Text(
+                            child: const Text(
                               'See more',
                               style:
                                   TextStyle(color: Colors.blue, fontSize: 13),
@@ -413,7 +418,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ]),
                 ),
                 Padding(
-                  padding: EdgeInsets.all(20.0),
+                  padding: const EdgeInsets.all(20.0),
                   child: InkWell(
                     onTap: () {
                       setState(() {
@@ -427,8 +432,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             color: ColorHex.borderMessage.ConvertHextoColor(),
                           ),
                           borderRadius:
-                              BorderRadius.all(Radius.circular(17.0))),
-                      padding: EdgeInsets.all(20.0),
+                              const BorderRadius.all(Radius.circular(17.0))),
+                      padding: const EdgeInsets.all(20.0),
                       child: Column(
                         children: [
                           Row(
@@ -465,7 +470,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             ],
                           ),
                           Padding(
-                            padding: EdgeInsets.all(8.0),
+                            padding: const EdgeInsets.all(8.0),
                             child: Text(
                               '${widget.itemTicket.getTicketsDetail![0].content}',
                               style: TextStyle(
@@ -487,10 +492,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         height: 3.0,
                         decoration: BoxDecoration(
                           border: Border.all(
-                              color: Color.fromARGB(255, 168, 168, 168)),
+                              color: const Color.fromARGB(255, 168, 168, 168)),
                         )),
                     Container(
-                      padding: EdgeInsets.only(left: 10.0),
+                      padding: const EdgeInsets.only(left: 10.0),
                       child: GestureDetector(
                         onTap: () {
                           setState(() {
@@ -501,7 +506,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           radius: 16.0,
                           backgroundColor:
                               ColorHex.borderMessage.ConvertHextoColor(),
-                          child: Text(
+                          child: const Text(
                             '5',
                             style:
                                 TextStyle(fontSize: 13.0, color: Colors.black),
@@ -514,7 +519,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Visibility(
                   visible: isVisible,
                   child: Container(
-                    padding: EdgeInsets.all(12.0),
+                    padding: const EdgeInsets.all(12.0),
                     child: Column(
                       children: [
                         SizedBox(
@@ -557,17 +562,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           width: 0.3,
                           color: ColorHex.borderMessage.ConvertHextoColor(),
                         ),
-                        borderRadius: BorderRadius.all(Radius.circular(17.0))),
-                    padding: EdgeInsets.all(15.0),
+                        borderRadius:
+                            const BorderRadius.all(Radius.circular(17.0))),
+                    padding: const EdgeInsets.all(15.0),
                     child: Column(
                       children: [
                         Row(
                           children: [
-                            CircleAvatar(
-                              backgroundImage:
-                                  AssetImage('assets/images/user_2.png'),
-                              backgroundColor: Colors.amber,
-                            ),
                             Container(
                               padding: const EdgeInsets.only(left: 8.0),
                               child: Column(
@@ -589,7 +590,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ],
                         ),
                         Padding(
-                          padding: EdgeInsets.all(8.0),
+                          padding: const EdgeInsets.all(8.0),
                           child: Text(
                             'Dịch vụ tốt , có những chi tiết nhỏ ko đáng kể , chất lượng dịch vụ doanh nghiệp 5 sao',
                             style: TextStyle(
@@ -613,7 +614,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _buildItemImageFile(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(left: 10.0),
+      padding: const EdgeInsets.only(left: 10.0),
       height: 120.0,
       child: GridView.builder(
         scrollDirection: Axis.horizontal,
@@ -725,7 +726,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   controller: edittingAnswer,
                   maxLines: 3,
                   minLines: 1,
-                  decoration: InputDecoration(
+                  decoration: const InputDecoration(
                     hintText: 'Write a reply...',
                     border: InputBorder.none,
                   ),
@@ -814,7 +815,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       flex: 1,
                                       child: ConstrainedBox(
                                         constraints:
-                                            BoxConstraints(maxWidth: 100),
+                                            const BoxConstraints(maxWidth: 100),
                                         child: Text(
                                           '${File(imageFileList![index].path).toString().split('/').last}',
                                           style: const TextStyle(fontSize: 9.0),
@@ -1002,7 +1003,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Widget _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
           iconEnabledColor: Colors.blue,
-          hint: Text(
+          hint: const Text(
             'Public Reply',
             style: TextStyle(
               fontSize: 14,
