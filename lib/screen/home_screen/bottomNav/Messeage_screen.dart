@@ -131,7 +131,7 @@ class _MessageScreenState extends State<MessageScreen> {
             leading: Stack(children: [
               CircleAvatar(
                 backgroundColor: index % 2 == 0 ? Colors.red : Colors.blue,
-                child: Text('A'),
+                child: Text('B'),
               )
             ]),
             title: Text('username'),
