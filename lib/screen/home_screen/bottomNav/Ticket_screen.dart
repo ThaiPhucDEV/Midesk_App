@@ -47,7 +47,7 @@ class _TicketScreenState extends State<TicketScreen> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => NewTicketScreen()),
+            MaterialPageRoute(builder: (context) => const NewTicketScreen()),
           );
         },
         child: const Icon(
@@ -78,19 +78,19 @@ class _TicketScreenState extends State<TicketScreen> {
     return BlocBuilder<TicketBloc, TicketState>(
       builder: (context, state) {
         if (state is TicketInitial) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         }
         if (state is TicketLoaded) {
           if (context.read<TicketBloc>().selected.isEmpty) {
-            return Text(' null ');
+            return const Text(' null ');
           }
           if (context.read<TicketBloc>().selected.isNotEmpty) {
-            return Text('n null');
+            return const Text('n null');
           } else {
-            return Text('data error list');
+            return const Text('data error list');
           }
         } else {
-          return Text('data');
+          return const Text('data');
         }
       },
     );
@@ -113,7 +113,7 @@ class _TicketScreenState extends State<TicketScreen> {
                       alignment: Alignment.centerRight,
                       child: GestureDetector(
                         onTap: () {},
-                        child: Icon(
+                        child: const Icon(
                           Icons.sort,
                           color: Colors.black87,
                         ),
@@ -176,7 +176,7 @@ class _TicketScreenState extends State<TicketScreen> {
                             ticket: data[indexx],
                           ),
                           endActionPane: ActionPane(
-                            motion: ScrollMotion(),
+                            motion: const ScrollMotion(),
                             dismissible: DismissiblePane(
                                 key: UniqueKey(),
                                 onDismissed: () async {
@@ -184,10 +184,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                       context: context,
                                       builder: (BuildContext context) {
                                         return AlertDialog(
-                                          title: Text('Delete Ticket'),
+                                          title: const Text('Delete Ticket'),
                                           content: SingleChildScrollView(
                                             child: ListBody(children: [
-                                              Text('You deleted this Ticket!'),
+                                              const Text('You deleted this Ticket!'),
                                             ]),
                                           ),
                                           actions: [
@@ -236,19 +236,19 @@ class _TicketScreenState extends State<TicketScreen> {
                               SlidableAction(
                                 spacing: 2,
                                 borderRadius:
-                                    BorderRadius.all(Radius.circular(20.0)),
+                                    const BorderRadius.all(Radius.circular(20.0)),
                                 key: UniqueKey(),
                                 // An action can be bigger than the others.
                                 flex: 1,
                                 onPressed: null,
-                                backgroundColor: Color(0xFF7BC043),
+                                backgroundColor: const Color(0xFF7BC043),
                                 foregroundColor: Colors.white,
                                 icon: Icons.draw_outlined,
                                 label: 'Update',
                               ),
                               SlidableAction(
                                 borderRadius:
-                                    BorderRadius.all(Radius.circular(20.0)),
+                                    const BorderRadius.all(Radius.circular(20.0)),
                                 key: UniqueKey(),
                                 flex: 1,
                                 onPressed: (context) async {
@@ -256,10 +256,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                       context: context,
                                       builder: (BuildContext context) {
                                         return AlertDialog(
-                                          title: Text('Delete Ticket?'),
+                                          title: const Text('Delete Ticket?'),
                                           content: SingleChildScrollView(
                                             child: ListBody(children: [
-                                              Text(
+                                              const Text(
                                                   'Do you want to delete this ticket?'),
                                             ]),
                                           ),
