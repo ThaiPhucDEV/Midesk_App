@@ -46,9 +46,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           flex: 2,
           child: GestureDetector(
             child: Container(
-              padding: EdgeInsets.only(left: 10.0),
+              padding: const EdgeInsets.only(left: 10.0),
               alignment: Alignment.centerLeft,
-              child: Icon(
+              child: const Icon(
                 Icons.keyboard_backspace_rounded,
                 color: Colors.black,
               ),
@@ -63,7 +63,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           child: Text(
             '${widget.itemTicket.id}',
             textAlign: TextAlign.center,
-            style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
+            style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.black),
           ),
         ),
         Expanded(
@@ -71,7 +71,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             child: IconButton(
                 alignment: Alignment.centerRight,
                 onPressed: () {},
-                icon: Icon(Icons.more_vert_rounded, color: Colors.black))),
+                icon: const Icon(Icons.more_vert_rounded, color: Colors.black))),
         Expanded(
           flex: 1,
           child: IconButton(
@@ -120,7 +120,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         buildAppbar(),
         Expanded(
           child: SingleChildScrollView(
-            physics: BouncingScrollPhysics(),
+            physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
                 const Divider(
@@ -132,15 +132,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     children: [
                       Text(
                         '${widget.itemTicket.title}',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      Text(
+                      const Text(
                         '-',
                         style: TextStyle(fontWeight: FontWeight.bold),
                       ),
                       Text(
                         '${widget.itemTicket.assign_agent}',
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                       )
                     ],
                   ),
@@ -175,7 +175,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           padding: const EdgeInsets.only(right: 5.0),
                           child: TextButton(
                               onPressed: () {},
-                              child: Text(
+                              child: const Text(
                                 'Edit',
                                 style: TextStyle(color: Colors.blue),
                               )),
@@ -187,13 +187,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.all(15.0),
+                    const Padding(
+                      padding: EdgeInsets.all(15.0),
                       child: Text('Propertices',
                           style: TextStyle(fontWeight: FontWeight.bold)),
                     ),
                     TextButton(
-                      child: Text(
+                      child: const Text(
                         'See more',
                         style: TextStyle(color: Colors.blue, fontSize: 13),
                       ),
@@ -225,7 +225,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         padding: const EdgeInsets.all(15.0),
                         child: Column(
                           children: [
-                            Text('Status'),
+                            const Text('Status'),
                             ItemStatusDetail(
                                 selectedRadioStatus: selectedRadioStatus)
                           ],
@@ -242,7 +242,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         padding: const EdgeInsets.all(15.0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [Text('Assignee'), Text('Name')],
+                          children: [const Text('Assignee'), const Text('Name')],
                         ),
                       )
                     ],
@@ -258,7 +258,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Priority'),
+                            const Text('Priority'),
                             ItemPriority(
                                 selectedRadioPriority: selectedRadioPriority),
                           ],
@@ -271,21 +271,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ),
                 Container(
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                       border: Border(
                           top: BorderSide(
                               color: Color.fromARGB(255, 168, 168, 168)))),
                 ),
                 Container(
-                  padding: EdgeInsets.only(left: 15.0, top: 10.0, bottom: 30.0),
+                  padding: const EdgeInsets.only(left: 15.0, top: 10.0, bottom: 30.0),
                   child: Row(
                     children: [
                       Stack(
                         children: [
-                          CircleAvatar(
+                          const CircleAvatar(
                             backgroundColor: Colors.pink,
                           ),
-                          Positioned(
+                          const Positioned(
                             left: 20.0,
                             top: 20.0,
                             child: CircleAvatar(
@@ -295,7 +295,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           )
                         ],
                       ),
-                      SizedBox(
+                      const SizedBox(
                         width: 5.0,
                       ),
                       Column(
@@ -315,10 +315,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         height: 3.0,
                         decoration: BoxDecoration(
                           border: Border.all(
-                              color: Color.fromARGB(255, 168, 168, 168)),
+                              color: const Color.fromARGB(255, 168, 168, 168)),
                         )),
                     Container(
-                      padding: EdgeInsets.only(left: 10.0),
+                      padding: const EdgeInsets.only(left: 10.0),
                       child: Positioned(
                           child: GestureDetector(
                         onTap: () {
@@ -326,13 +326,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             isVisible = !isVisible;
                           });
                         },
-                        child: CircleAvatar(
+                        child: const CircleAvatar(
                           radius: 16.0,
                           backgroundColor: Color.fromARGB(255, 175, 173, 173),
                           child: Text(
-                            '5',
+                            '2',
                             style:
-                                TextStyle(fontSize: 13.0, color: Colors.black),
+                                TextStyle(fontSize: 13.0, color: Colors.white),
                           ),
                         ),
                       )),
@@ -344,7 +344,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   child: Container(
                       decoration: BoxDecoration(
                     border:
-                        Border.all(color: Color.fromARGB(255, 168, 168, 168)),
+                        Border.all(color: const Color.fromARGB(255, 168, 168, 168)),
                   )),
                 ),
                 Visibility(
@@ -384,12 +384,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ? Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Divider(
+                          const Divider(
                             thickness: 1,
                           ),
                           Text(
                             '  Tệp đính kèm ${widget.itemTicket.list!.length + widget.itemTicket.files!.length}',
-                            style: TextStyle(fontSize: 13.0),
+                            style: const TextStyle(fontSize: 13.0),
                           ),
                           _buildItemImageFile(context),
                         ],
@@ -489,7 +489,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _buildItemImageFile(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(left: 10.0),
+      padding: const EdgeInsets.only(left: 10.0),
       height: 120.0,
       child: GridView.builder(
         scrollDirection: Axis.horizontal,
@@ -580,7 +580,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _buildBottom(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         border: Border(
           top: BorderSide(color: Style.Colors.textMain),
         ),

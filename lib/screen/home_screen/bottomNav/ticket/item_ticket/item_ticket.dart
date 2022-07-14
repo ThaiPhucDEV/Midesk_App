@@ -88,12 +88,22 @@ class _ItemTicketState extends State<ItemTicket> {
     // SizeExtension().init(context);
     // double? text = SizeExtension.textSize(10.0);
     return Container(
+      margin: const EdgeInsets.all(5.0),
+      decoration: BoxDecoration(
+        border: Border.all(width: 0.25),
+        borderRadius: const BorderRadius.all(
+            Radius.circular(5.0) //                 <--- border radius here
+            ),
+      ),
       padding: const EdgeInsets.symmetric(
           horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
       child: Row(children: [
         CircleAvatar(
             backgroundColor: Colors.blue,
-            child: Text(widget.ticket.title.toString().substring(0, 1))),
+            child: Text(
+              widget.ticket.title.toString().substring(0, 1),
+              style: const TextStyle(color: Colors.white),
+            )),
         Expanded(
           flex: 3,
           child: Padding(
@@ -140,7 +150,7 @@ class _ItemTicketState extends State<ItemTicket> {
                 child: Center(
                     child: Text(
                   '${widget.ticket.status}',
-                  style: TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Colors.white),
                 )),
               )
             ],
@@ -208,7 +218,7 @@ class _ItemTicketState extends State<ItemTicket> {
                 child: Center(
                     child: Text(
                   widget.ticket.status.toString(),
-                  style: TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Colors.white),
                 )),
               )
             ],
