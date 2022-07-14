@@ -52,7 +52,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
                     fillColor: colors,
                     filled: true,
                     border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(50)),
+                        borderRadius: BorderRadius.circular(45)),
                     suffixIcon: const Icon(
                       Icons.search,
                       color: Colors.black87,
