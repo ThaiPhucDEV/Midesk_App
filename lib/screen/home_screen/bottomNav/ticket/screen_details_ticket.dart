@@ -72,12 +72,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             child: Container(
               padding: EdgeInsets.only(left: 10.0),
               alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.all(5.0),
-                child: Icon(
-                  Icons.keyboard_backspace_rounded,
-                  color: Colors.black,
-                ),
+              child: Icon(
+                Icons.keyboard_backspace_rounded,
+                color: Colors.black,
               ),
             ),
             onTap: () {
@@ -563,11 +560,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       children: [
                         Row(
                           children: [
-                            CircleAvatar(
-                              backgroundImage:
-                                  AssetImage('assets/images/user_2.png'),
-                              backgroundColor: Colors.amber,
-                            ),
+                           
                             Container(
                               padding: const EdgeInsets.only(left: 8.0),
                               child: Column(
