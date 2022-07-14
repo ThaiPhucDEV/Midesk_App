@@ -167,7 +167,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         child: Container(
                             padding: EdgeInsets.only(left: 10.0),
                             alignment: Alignment.centerLeft,
-                            child: Icon(Icons.keyboard_backspace_rounded))),
+                            child: Padding(
+                              padding: const EdgeInsets.all(5.0),
+                              child: Icon(Icons.keyboard_backspace_rounded),
+                            ))),
                   ),
                   Expanded(
                     child: Align(

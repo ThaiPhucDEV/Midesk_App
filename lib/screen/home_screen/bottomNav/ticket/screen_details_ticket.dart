@@ -72,9 +72,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             child: Container(
               padding: EdgeInsets.only(left: 10.0),
               alignment: Alignment.centerLeft,
-              child: Icon(
-                Icons.keyboard_backspace_rounded,
-                color: Colors.black,
+              child: Padding(
+                padding: const EdgeInsets.all(5.0),
+                child: Icon(
+                  Icons.keyboard_backspace_rounded,
+                  color: Colors.black,
+                ),
               ),
             ),
             onTap: () {
