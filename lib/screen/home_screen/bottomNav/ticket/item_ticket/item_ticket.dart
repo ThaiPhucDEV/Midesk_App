@@ -162,24 +162,13 @@ class _ItemTicketState extends State<ItemTicket>
                     ),
                   ),
                 ]),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 8,
-                      child: Container(
-                        padding: EdgeInsets.all(5.0),
-                        child: Text(
-                          '${widget.ticket.title}',
-                          maxLines: 3,
-                          style: TextStyle(fontSize: 16.0),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Container(),
-                      flex: 2,
-                    )
-                  ],
+                Container(
+                  padding: EdgeInsets.all(5.0),
+                  child: Text(
+                    '${widget.ticket.title}',
+                    maxLines: 3,
+                    style: TextStyle(fontSize: 16.0),
+                  ),
                 ),
                 Container(
                   padding: EdgeInsets.only(left: 5.0, top: 5.0, bottom: 5.0),
@@ -288,24 +277,13 @@ class _ItemTicketState extends State<ItemTicket>
                     ),
                   ),
                 ]),
-                Row(
-                  children: [
-                    Expanded(
-                      flex: 8,
-                      child: Container(
-                        padding: EdgeInsets.all(5.0),
-                        child: Text(
-                          '${widget.ticket.title}',
-                          maxLines: 3,
-                          style: TextStyle(fontSize: 16.0),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Container(),
-                      flex: 2,
-                    )
-                  ],
+                Container(
+                  padding: EdgeInsets.all(5.0),
+                  child: Text(
+                    '${widget.ticket.title}',
+                    maxLines: 3,
+                    style: TextStyle(fontSize: 16.0),
+                  ),
                 ),
                 Container(
                   padding: EdgeInsets.only(left: 5.0, top: 5.0, bottom: 5.0),

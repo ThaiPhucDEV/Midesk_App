@@ -20,8 +20,13 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      if (widget.selectedRadioStatus == 'New') ...[
-        item(value: 'New', color: '#FFC122'.ConvertHextoColor())
+      if (widget.selectedRadioStatus == '-') ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+          child: Text(
+            '-',
+          ),
+        )
       ] else if (widget.selectedRadioStatus == 'New') ...[
         item(value: 'New', color: '#FFC122'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'Open') ...[
@@ -41,7 +46,7 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
         style: TextStyle(color: Colors.white),
       ),
       color: color,
-      padding: const EdgeInsets.all(3.0),
+      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
     );
   }
 }

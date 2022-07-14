@@ -47,6 +47,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     'Public Reply',
     'Internal Note',
   ];
+  String dropdownValue = 'Internal Note';
 
   bool isHiddenReply = false;
 
@@ -348,8 +349,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         padding: EdgeInsets.only(bottom: 5.0),
                                       ),
                                       Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 6.0, vertical: 3.0),
                                           color: '#03A9F4'.ConvertHextoColor(),
-                                          padding: EdgeInsets.all(3.0),
                                           child: Text(
                                             'Zalo',
                                             style:
@@ -384,7 +386,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ),
                         ),
                         Padding(
-                          padding: const EdgeInsets.only(right: 15.0),
+                          padding:
+                              const EdgeInsets.only(right: 25.0, top: 15.0),
                           child: TextButton(
                             child: Text(
                               'See more',
@@ -437,11 +440,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('${widget.itemTicket.createby}',
-                                        style: TextStyle(
-                                          color: '#69BC86'.ConvertHextoColor(),
-                                          fontSize: 16.0,
-                                        )),
+                                    Padding(
+                                      padding:
+                                          const EdgeInsets.only(bottom: 5.0),
+                                      child:
+                                          Text('${widget.itemTicket.createby}',
+                                              style: TextStyle(
+                                                color: '#69BC86'
+                                                    .ConvertHextoColor(),
+                                                fontSize: 16.0,
+                                              )),
+                                    ),
                                     Text(formatTime(DateTime.now()),
                                         style: TextStyle(
                                           fontSize: 13.0,
@@ -520,7 +529,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   assign_team: null,
                                   requester: null,
                                   groupid: null,
-                                  createby: 'Nguyễn Thanh Hà',
+                                  createby: widget.itemTicket.createby,
                                   channel:
                                       '<div>Cuộc gọi nhỡ từ <b>02877770888</b></div><div>Queue <b>Queues Test Fím 8 (20001)</b></div><div>Queue <b>Queues Test Fím 8 (20001)</b></div><div>Thời gian đợi: <b>00:00:01</b>',
                                   requester_type: null,
@@ -709,9 +718,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     setState(() {
                       edittingAnswer.text;
                     });
-                  },
-                  onTap: () {
-                    isHiddenReply = true;
                   },
                   controller: edittingAnswer,
                   maxLines: 3,
@@ -969,6 +975,27 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
+  dropdownCallback(String? selectedValue) {
+    setState(() {
+      dropdownValue = selectedValue!.toString();
+    });
+  }
+
+  // _offsetPopup() => DropdownButton(
+  //       items: items
+  //           .map((e) => DropdownMenuItem(
+  //                 child: Text(
+  //                   e,
+  //                   style: TextStyle(color: Colors.black),
+  //                 ),
+  //                 value: items,
+  //               ))
+  //           .toList(),
+  //       onChanged: (_) {
+  //         dropdownCallback;
+  //       },
+  //     );
+
   Widget _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
           iconEnabledColor: Colors.blue,
@@ -976,7 +1003,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             'Public Reply',
             style: TextStyle(
               fontSize: 14,
-              color: Theme.of(context).hintColor,
+              color: Colors.blue,
             ),
           ),
           items: items

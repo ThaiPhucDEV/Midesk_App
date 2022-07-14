@@ -1,5 +1,6 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:path/path.dart' as p;
@@ -262,7 +263,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               },
                               decoration: InputDecoration(
                                   hintText: 'Write a subject...',
-                                  hintStyle: TextStyle(color: Colors.grey)),
+                                  hintStyle: TextStyle(
+                                    color:
+                                        ColorHex.subtitle.ConvertHextoColor(),
+                                  )),
                               style: TextStyle(
                                   color: Colors.black, fontSize: 15.0)),
                         ),
@@ -276,7 +280,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             child: Row(
                               children: const [
                                 CircleAvatar(
-                                  minRadius: 12.0,
+                                  minRadius: 0.0,
                                   backgroundColor: Colors.blue,
                                   child: Icon(
                                     Icons.add,

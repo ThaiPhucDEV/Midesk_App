@@ -22,7 +22,7 @@ class _ItemPriorityState extends State<ItemPriority> {
   Widget build(BuildContext context) {
     return Column(children: [
       if (widget.selectedRadioPriority == '-') ...[
-        item(value: '-', color: null)
+        Text('-')
       ] else if (widget.selectedRadioPriority == 'Low') ...[
         item(value: 'Low', color: '#754CCE'.ConvertHextoColor())
       ] else if (widget.selectedRadioPriority == 'Normal') ...[
@@ -39,9 +39,10 @@ class _ItemPriorityState extends State<ItemPriority> {
     return Container(
       child: Text(
         value.toString(),
+        style: TextStyle(color: Colors.white),
       ),
       color: color,
-      padding: const EdgeInsets.all(3.0),
+      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
     );
   }
 }
