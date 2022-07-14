@@ -15,7 +15,7 @@ import 'bloc/ticket_bloc/ticket_bloc.dart';
 void main() {
   // BlocSupervisor.delegate = SimpleBlocDelegate();
   StartScreen().initLocator();
-  debugPaintSizeEnabled = false;
+  debugPaintSizeEnabled = true;
   final userRepository = UserRepository();
   BlocOverrides.runZoned(
       () => runApp(

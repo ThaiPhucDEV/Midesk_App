@@ -92,7 +92,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         )
       ] else if (selectedRadioStatus == 3) ...[
         Container(
-          child: Text('Wait'),
+          child: Text('Pending'),
           padding: const EdgeInsets.all(3.0),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10.0),

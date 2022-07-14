@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:midesk/libs/src/ua.dart';
 import 'detail_ticket.dart';
 
 part 'ticket.g.dart';
@@ -25,9 +26,9 @@ class Ticket {
   int? is_delete;
   DateTime? is_delete_date;
   DateTime? is_delete_creby;
+
   List<XFile>? list;
   List<File>? files;
-
   List<GetTicketDetail>? getTicketsDetail;
 
   Ticket(
@@ -59,7 +60,8 @@ class Ticket {
       id: 2224,
       files: [],
       ticket_id: 3,
-      title: 'Thông báo từ Vexere',
+      title:
+          'Giải pháp điện toán đám mây và các công nghệ mới hiện hành, các doanh nghiệp sẽ phải tốn thời gian công sức để lựa chọn các giải pháp phù hợp',
       priority: 211,
       status: 'Open',
       category: 212,
@@ -67,21 +69,22 @@ class Ticket {
       assign_team: 21,
       requester: 21,
       groupid: 21,
-      createby: '21',
+      createby: 'Nguyễn Thành Tâm',
       channel: 'channel',
-      requester_type: 'requester_type',
+      requester_type: 'assets/images/user_5.png',
       datecreate: 21,
       is_delete: 21,
       is_delete_date: null,
       is_delete_creby: null,
-      getTicketsDetail: null,
+      getTicketsDetail: [GetTicketDetail.fakeDataDetail[0]],
     ),
     Ticket(
       list: [],
       files: [],
       id: 1122,
       ticket_id: 3,
-      title: 'Tôi cần tư vấn ',
+      title:
+          'Công nghệ mang đến cho các doanh nghiệp nhiều cơ hội lớn để phát triển và cạnh tranh. Nó có thể thúc đẩy sự đổi mới và giúp cải tiến các sản phẩm và dịch vụ được cung cấp',
       priority: 21,
       status: 'Done',
       category: 21,
@@ -89,7 +92,7 @@ class Ticket {
       assign_team: 21,
       requester: 21,
       groupid: 21,
-      createby: '21',
+      createby: 'Lưu Chí Diễn',
       channel: 'channel',
       requester_type: 'requester_type',
       datecreate: 21,
@@ -111,7 +114,7 @@ class Ticket {
       assign_team: 21,
       requester: 21,
       groupid: 21,
-      createby: '21',
+      createby: 'Phùng Thanh Khang',
       channel: 'channel',
       requester_type: 'requester_type',
       datecreate: 21,
@@ -125,15 +128,16 @@ class Ticket {
       files: [],
       id: 2245,
       ticket_id: 3,
-      title: 'Thông báo từ Zalo ',
+      title:
+          'Đội ngũ Tư vấn và Giải pháp Công nghệ của chúng tôi sẽ làm việc cùng khách hàng để thiết kế, thực hiện và tối ưu hóa các chiến lược chuyển đổi và ',
       priority: 21,
-      status: 'Wait',
+      status: 'Pending',
       category: 21,
       assign_agent: 21,
       assign_team: 21,
       requester: 21,
       groupid: 21,
-      createby: '21',
+      createby: 'Lý Nhật Tài',
       channel: 'channel',
       requester_type: 'requester_type',
       datecreate: 21,
@@ -155,7 +159,7 @@ class Ticket {
       assign_team: 21,
       requester: 21,
       groupid: 21,
-      createby: '21',
+      createby: 'Trần Gia Hùng',
       channel: 'channel',
       requester_type: 'requester_type',
       datecreate: 21,
@@ -177,7 +181,7 @@ class Ticket {
       assign_team: 21,
       requester: 21,
       groupid: 21,
-      createby: '21',
+      createby: 'Đào Minh Quân',
       channel: 'channel',
       requester_type: 'requester_type',
       datecreate: 21,
@@ -199,7 +203,7 @@ class Ticket {
       assign_team: 21,
       requester: 21,
       groupid: 21,
-      createby: '21',
+      createby: 'Trần Thanh Tú',
       channel: 'channel',
       requester_type: 'requester_type',
       datecreate: 21,

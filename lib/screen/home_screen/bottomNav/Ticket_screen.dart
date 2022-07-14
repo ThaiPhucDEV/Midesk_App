@@ -12,7 +12,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart
 
 import 'package:midesk/accessories/size/scale_size.dart';
 
-import 'screen_details_ticket.dart';
+import 'ticket/screen_details_ticket.dart';
 
 class TicketScreen extends StatefulWidget {
   int? page;
@@ -47,12 +47,8 @@ class _TicketScreenState extends State<TicketScreen> {
         onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const NewTicketScreen()),
-          ).then((value) {
-            setState(() {
-              value;
-            });
-          });
+            MaterialPageRoute(builder: (context) => NewTicketScreen()),
+          );
         },
         child: const Icon(
           Icons.add,
@@ -60,29 +56,6 @@ class _TicketScreenState extends State<TicketScreen> {
         ),
       ),
       body: SafeArea(child: _buildBody(context)),
-    );
-  }
-
-  Widget builLoading() {
-    return Container(
-      padding: const EdgeInsets.only(left: 150.0),
-      child: Row(children: [
-        const Expanded(
-            flex: 2,
-            child: Text(
-              'Tất cả phiếu',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
-            )),
-        Expanded(
-            flex: 1,
-            child: GestureDetector(
-              onTap: () {},
-              child: const Icon(
-                Icons.sort,
-                color: Colors.black87,
-              ),
-            ))
-      ]),
     );
   }
 
@@ -105,19 +78,19 @@ class _TicketScreenState extends State<TicketScreen> {
     return BlocBuilder<TicketBloc, TicketState>(
       builder: (context, state) {
         if (state is TicketInitial) {
-          return const Center(child: CircularProgressIndicator());
+          return Center(child: CircularProgressIndicator());
         }
         if (state is TicketLoaded) {
           if (context.read<TicketBloc>().selected.isEmpty) {
-            return const Text(' null ');
+            return Text(' null ');
           }
           if (context.read<TicketBloc>().selected.isNotEmpty) {
-            return const Text('n null');
+            return Text('n null');
           } else {
-            return const Text('data error list');
+            return Text('data error list');
           }
         } else {
-          return const Text('data');
+          return Text('data');
         }
       },
     );
@@ -140,34 +113,34 @@ class _TicketScreenState extends State<TicketScreen> {
                       alignment: Alignment.centerRight,
                       child: GestureDetector(
                         onTap: () {},
-                        child: const Icon(
+                        child: Icon(
                           Icons.sort,
                           color: Colors.black87,
                         ),
                       ),
                     )),
               ),
-              _buildAppBar(context),
-              IconButton(
-                icon: const Icon(Icons.delete_forever),
-                onPressed: () {
-                  if (context.read<TicketBloc>().selected.isNotEmpty) {
-                    // setState(() {
-                    //   Map<String, dynamic> arr = {};
-                    //   data.forEach((Ticket) =>
-                    //       arr[Ticket.id.toString()] = [Ticket.title]);
+              //   _buildAppBar(context),
+              // IconButton(
+              //   icon: Icon(Icons.delete_forever),
+              //   onPressed: () {
+              //     if (context.read<TicketBloc>().selected.isNotEmpty) {
+              //       // setState(() {
+              //       //   Map<String, dynamic> arr = {};
+              //       //   data.forEach((Ticket) =>
+              //       //       arr[Ticket.id.toString()] = [Ticket.title]);
 
-                    //       arr.removeWhere((key, value) => key==context.read<TicketBloc>().selected.)
-                    //   data.remove(context.read<TicketBloc>().selected.length);
-                    // });
-                    print('context.read<TicketBloc>().selected ');
-                    print(context.read<TicketBloc>().selected);
-                    // context.read<TicketBloc>().add(TicketInitialEvent());
-                  } else {
-                    return null;
-                  }
-                },
-              )
+              //       //       arr.removeWhere((key, value) => key==context.read<TicketBloc>().selected.)
+              //       //   data.remove(context.read<TicketBloc>().selected.length);
+              //       // });
+              //       print('context.read<TicketBloc>().selected ');
+              //       print(context.read<TicketBloc>().selected);
+              //       // context.read<TicketBloc>().add(TicketInitialEvent());
+              //     } else {
+              //       return null;
+              //     }
+              //   },
+              // )
             ],
           ),
           const Divider(),
@@ -203,7 +176,7 @@ class _TicketScreenState extends State<TicketScreen> {
                             ticket: data[indexx],
                           ),
                           endActionPane: ActionPane(
-                            motion: const ScrollMotion(),
+                            motion: ScrollMotion(),
                             dismissible: DismissiblePane(
                                 key: UniqueKey(),
                                 onDismissed: () async {
@@ -211,10 +184,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                       context: context,
                                       builder: (BuildContext context) {
                                         return AlertDialog(
-                                          title: const Text('Delete Ticket'),
+                                          title: Text('Delete Ticket'),
                                           content: SingleChildScrollView(
                                             child: ListBody(children: [
-                                              const Text('You deleted this Ticket!'),
+                                              Text('You deleted this Ticket!'),
                                             ]),
                                           ),
                                           actions: [
@@ -237,21 +210,21 @@ class _TicketScreenState extends State<TicketScreen> {
                                                     color: Colors.black),
                                               ),
                                               onPressed: () {
-                                                Map<String, dynamic> arr = {};
-                                                data.forEach((Ticket) =>
-                                                    arr[Ticket.id.toString()] =
-                                                        [Ticket.title]);
+                                                // Map<String, dynamic> arr = {};
+                                                // data.forEach((Ticket) =>
+                                                //     arr[Ticket.id.toString()] =
+                                                //         [Ticket.title]);
 
-                                                arr.removeWhere((key, value) =>
-                                                    key ==
-                                                    context
-                                                        .read<TicketBloc>()
-                                                        .selected[indexx]
-                                                        .id
-                                                        .toString());
-                                                setState(() {
-                                                  // data.removeAt(indexx);
-                                                });
+                                                // arr.removeWhere((key, value) =>
+                                                //     key ==
+                                                //     context
+                                                //         .read<TicketBloc>()
+                                                //         .selected[indexx]
+                                                //         .id
+                                                //         .toString());
+                                                // setState(() {
+                                                data.removeAt(indexx);
+                                                // });
                                                 Navigator.pop(context);
                                               },
                                             ),
@@ -261,16 +234,21 @@ class _TicketScreenState extends State<TicketScreen> {
                                 }),
                             children: [
                               SlidableAction(
+                                spacing: 2,
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(20.0)),
                                 key: UniqueKey(),
                                 // An action can be bigger than the others.
                                 flex: 1,
                                 onPressed: null,
-                                backgroundColor: const Color(0xFF7BC043),
+                                backgroundColor: Color(0xFF7BC043),
                                 foregroundColor: Colors.white,
                                 icon: Icons.draw_outlined,
                                 label: 'Update',
                               ),
                               SlidableAction(
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(20.0)),
                                 key: UniqueKey(),
                                 flex: 1,
                                 onPressed: (context) async {
@@ -278,10 +256,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                       context: context,
                                       builder: (BuildContext context) {
                                         return AlertDialog(
-                                          title: const Text('Delete Ticket?'),
+                                          title: Text('Delete Ticket?'),
                                           content: SingleChildScrollView(
                                             child: ListBody(children: [
-                                              const Text(
+                                              Text(
                                                   'Do you want to delete this ticket?'),
                                             ]),
                                           ),

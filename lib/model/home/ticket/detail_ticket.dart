@@ -3,7 +3,6 @@ part 'detail_ticket.g.dart';
 
 @JsonSerializable()
 class GetTicketDetail {
-
   num id;
   String? title;
   String? content;
@@ -25,11 +24,25 @@ class GetTicketDetail {
       required this.private,
       required this.fileName});
   Map<String, dynamic> toJson() => _$GetTicketDetailToJson(this);
-
+  String? get contents => content;
   factory GetTicketDetail.fromJson(Map<String, dynamic> json) =>
       _$GetTicketDetailFromJson(json);
 
   @override
   String toString() =>
       'GetTicketDetail(id: $id, title: $title, content: $content)';
+
+  static List<GetTicketDetail> fakeDataDetail = [
+    GetTicketDetail(
+        id: 4,
+        title: 'title detail ticket',
+        content:
+            'Vui lòng hỗ trợ gói dịch vụ kết nối mạng , của doanh nghiệp Mitek , Vui lòng hỗ trợ tôi nhé!',
+        contentSystem: 'Lương Chí Minh',
+        ticket_Id: 23,
+        status: 'status',
+        type: 'type',
+        private: 4,
+        fileName: 'fileName')
+  ];
 }

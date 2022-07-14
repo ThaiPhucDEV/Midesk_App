@@ -1,7 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -529,9 +529,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   },
                 ),
                 RadioListTile(
-                  value: 'Wait',
+                  value: 'Pending',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Wait'),
+                  title: const Text('Pending'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },
@@ -916,16 +916,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 ),
                 Expanded(
                   flex: 5,
-                  child: ListView.builder(
-                      itemCount: 14,
-                      shrinkWrap: true,
-                      itemBuilder: (context, index) => Card(
-                            child: ListTile(
-                                title: Text('Nguyễn Thanh Nhàn'),
-                                onTap: () {},
-                                subtitle: Text('1 thành viên'),
-                                leading: Icon(Icons.people_alt_outlined)),
-                          )),
+                  child: buildListAssignee(context),
                 ),
                 Expanded(
                     flex: 1,
@@ -945,6 +936,19 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             ),
           );
         });
+  }
+
+  Widget buildListAssignee(BuildContext context) {
+    return ListView.builder(
+        itemCount: 14,
+        shrinkWrap: true,
+        itemBuilder: (context, index) => Card(
+              child: ListTile(
+                  title: Text('Nguyễn Thanh Nhàn'),
+                  onTap: () {},
+                  subtitle: Text('1 thành viên'),
+                  leading: Icon(Icons.people_alt_outlined)),
+            ));
   }
 
   Widget fileDetails(PlatformFile file) {

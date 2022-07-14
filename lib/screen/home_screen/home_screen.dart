@@ -7,7 +7,7 @@ import 'package:midesk/screen/home_screen/bottomNav/Search_screen.dart';
 
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
-import 'bottomNav/ticket/Ticket_screen.dart';
+import 'bottomNav/Ticket_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);

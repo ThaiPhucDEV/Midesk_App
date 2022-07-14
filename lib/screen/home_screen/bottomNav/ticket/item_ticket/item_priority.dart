@@ -21,19 +21,27 @@ class _ItemPriorityState extends State<ItemPriority> {
   Widget build(BuildContext context) {
     return Column(children: [
       if (widget.selectedRadioPriority == 0) ...[
-        Container(
-          padding: const EdgeInsets.all(3.0),
-          child: Text('-'),
-        )
+        item(value: 'Low', color: Colors.pinkAccent)
       ] else if (widget.selectedRadioPriority == 1) ...[
-        Text('Low')
+        item(value: 'Low', color: Colors.red)
       ] else if (widget.selectedRadioPriority == 2) ...[
-        Text('Normal')
+        item(value: 'Normal', color: Colors.red)
       ] else if (widget.selectedRadioPriority == 3) ...[
-        Text('Hight')
+        item(value: 'Hight', color: Colors.red)
       ] else if (widget.selectedRadioPriority == 4) ...[
-        Text('Urgent')
+        item(value: 'Urgent', color: Colors.red)
       ]
     ]);
+  }
+
+  Widget item({required String value, required Color color}) {
+    return Container(
+      child: Text(
+        value.toString(),
+        style: TextStyle(color: Colors.white),
+      ),
+      color: color,
+      padding: const EdgeInsets.all(3.0),
+    );
   }
 }

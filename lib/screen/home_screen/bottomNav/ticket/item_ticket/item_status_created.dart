@@ -23,46 +23,31 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
         Container(
           padding: const EdgeInsets.all(3.0),
           child: Text('New'),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.cyan,
-          ),
+          color: Colors.cyan,
         )
       ] else if (widget.selectedRadioStatus == 'New') ...[
         Container(
           child: Text('New'),
+          color: Colors.cyan,
           padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.cyan,
-          ),
         )
       ] else if (widget.selectedRadioStatus == 'Open') ...[
         Container(
           child: Text('Open'),
+          color: Colors.greenAccent,
           padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.greenAccent,
-          ),
         )
-      ] else if (widget.selectedRadioStatus == 'Wait') ...[
+      ] else if (widget.selectedRadioStatus == 'Pending') ...[
         Container(
-          child: Text('Wait'),
+          child: Text('Pending'),
+          color: Colors.blueAccent,
           padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.blueAccent,
-          ),
         )
       ] else if (widget.selectedRadioStatus == 'Done') ...[
         Container(
           child: Text('Done'),
+          color: Colors.pinkAccent,
           padding: const EdgeInsets.all(3.0),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10.0),
-            color: Colors.pinkAccent,
-          ),
         )
       ]
     ]);
