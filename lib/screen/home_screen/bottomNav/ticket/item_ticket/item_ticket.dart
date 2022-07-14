@@ -93,26 +93,20 @@ class _ItemTicketState extends State<ItemTicket>
     // double? text = SizeExtension.textSize(10.0);
 
     return Container(
-      margin: const EdgeInsets.all(5.0),
-      decoration: BoxDecoration(
-        border: Border.all(width: 0.25),
-        borderRadius: const BorderRadius.all(
-            Radius.circular(5.0) //                 <--- border radius here
-            ),
-      ),
-      padding: const EdgeInsets.symmetric(
-          horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
-      child: Row(children: [
-        CircleAvatar(
-            backgroundColor: Colors.blue,
-            child: Text(
-              widget.ticket.title.toString().substring(0, 1),
-              style: const TextStyle(color: Colors.white),
-            )),
-        Expanded(
-          flex: 3,
-          child: Padding(
-            padding: const EdgeInsets.only(left: kDefaultPaddingScale + 5.0),
+      padding: EdgeInsets.all(10.0),
+      child: Container(
+        decoration: BoxDecoration(
+            border: Border.all(width: 0.1),
+            borderRadius: BorderRadius.all(Radius.circular(15.0)),
+            // color: '#F2F2F2'.ConvertHextoColor(),
+            color: isCount == 0
+                ? '#E5E5E5'.ConvertHextoColor()
+                : '#FBFBFB'.ConvertHextoColor()),
+        padding: const EdgeInsets.symmetric(
+            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
+        child: Row(children: [
+          Expanded(
+            flex: 4,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -169,10 +163,7 @@ class _ItemTicketState extends State<ItemTicket>
                   ),
                 ]),
                 Container(
-                  padding: EdgeInsets.only(
-                    top: 10.0,
-                    bottom: 10.0,
-                  ),
+                  padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
                   child: Text(
                     '${widget.ticket.title}',
                     maxLines: 2,
@@ -213,29 +204,8 @@ class _ItemTicketState extends State<ItemTicket>
               ],
             ),
           ),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${formatTime(DateTime.now())}',
-                style: TextStyle(color: colors),
-              ),
-              Container(
-                height: 20.0,
-                width: 50.0,
-                color: Colors.red,
-                child: Center(
-                    child: Text(
-                  '${widget.ticket.status}',
-                  style: const TextStyle(color: Colors.white),
-                )),
-              )
-            ],
-          ),
-        )
-      ]),
+        ]),
+      ),
     );
   }
 
@@ -309,7 +279,7 @@ class _ItemTicketState extends State<ItemTicket>
                   ),
                 ]),
                 Container(
-                  padding: EdgeInsets.only(top: 10.0, bottom: 10.0),
+                  padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
                   child: Text(
                     '${widget.ticket.title}',
                     maxLines: 2,
