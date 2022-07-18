@@ -83,9 +83,12 @@ class _ItemTicketState extends State<ItemTicket>
               print('danh sách đang đc chọn');
               print(context.read<TicketBloc>().selected);
             },
-            child: value == false
-                ? _buildBody(context)
-                : _buildBodyDelete(context)));
+            child: Column(
+              children: [
+                Container(),
+                value == false ? _buildBody(context) : _buildBodyDelete(context)
+              ],
+            )));
   }
 
   _buildBody(BuildContext context) {
@@ -93,17 +96,16 @@ class _ItemTicketState extends State<ItemTicket>
     // double? text = SizeExtension.textSize(10.0);
 
     return Container(
-      padding: EdgeInsets.all(10.0),
+      padding: EdgeInsets.all(8.0),
       child: Container(
         decoration: BoxDecoration(
-            border: Border.all(width: 0.1),
+            //   border: Border.all(width: 0.1),
             borderRadius: BorderRadius.all(Radius.circular(15.0)),
             // color: '#F2F2F2'.ConvertHextoColor(),
             color: isCount == 0
-                ? '#E5E5E5'.ConvertHextoColor()
+                ? '#F2F2F2'.ConvertHextoColor()
                 : '#FBFBFB'.ConvertHextoColor()),
-        padding: const EdgeInsets.symmetric(
-            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
+        padding: EdgeInsets.fromLTRB(20.0, 15.0, 13.0, 25.0),
         child: Row(children: [
           Expanded(
             flex: 4,
@@ -126,19 +128,41 @@ class _ItemTicketState extends State<ItemTicket>
                     child: Container(
                       //   width: MediaQuery.of(context).size.width * 0.75,
                       padding: const EdgeInsets.only(
-                          top: 8.0, left: 8.0, bottom: 8.0),
+                          top: 8.0, left: 10.0, bottom: 8.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(bottom: 5.0),
-                            child: Text(
-                              '${widget.ticket.createby} ', // '#${widget.ticket.requester} ',
-                              maxLines: 1,
-                              style: TextStyle(
-                                  color: '#69BC86'.ConvertHextoColor(),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 18.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: Text(
+                                    '${widget.ticket.createby} ', // '#${widget.ticket.requester} ',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        color: '#69BC86'.ConvertHextoColor(),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18.0),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 3.0, horizontal: 5.0),
+                                    color: buildColor(context),
+                                    child: Center(
+                                        child: Text(
+                                      '${widget.ticket.status}',
+                                      style: TextStyle(
+                                          color: Colors.white, fontSize: 13.0),
+                                    )),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           SizedBox(
@@ -168,16 +192,16 @@ class _ItemTicketState extends State<ItemTicket>
                     '${widget.ticket.title}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 18.0),
+                    style:
+                        TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
                   ),
                 ),
                 Container(
-                  padding: EdgeInsets.only(left: 5.0, top: 5.0, bottom: 5.0),
+                  padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
                   // width: c_width,
                   child: Row(
                     children: [
                       Expanded(
-                        flex: 7,
                         child: Text(
                             widget.ticket.getTicketsDetail![0].content
                                 .toString(),
@@ -185,19 +209,6 @@ class _ItemTicketState extends State<ItemTicket>
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: colors, fontSize: 14.0)),
                       ),
-                      Expanded(
-                        flex: 2,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 3.0),
-                          color: buildColor(context),
-                          child: Center(
-                              child: Text(
-                            '${widget.ticket.status}',
-                            style:
-                                TextStyle(color: Colors.white, fontSize: 13.0),
-                          )),
-                        ),
-                      )
                     ],
                   ),
                 )
@@ -215,7 +226,7 @@ class _ItemTicketState extends State<ItemTicket>
     return Container(
       padding: EdgeInsets.all(15.0),
       child: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
             borderRadius: BorderRadius.all(Radius.circular(15.0)),
             // color: '#F2F2F2'.ConvertHextoColor(),
             color: Color.fromARGB(255, 210, 209, 209)),
@@ -223,7 +234,7 @@ class _ItemTicketState extends State<ItemTicket>
             horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
         child: Row(children: [
           Expanded(
-            flex: 4,
+            flex: 8,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -248,13 +259,35 @@ class _ItemTicketState extends State<ItemTicket>
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(bottom: 5.0),
-                            child: Text(
-                              '${widget.ticket.createby} ', // '#${widget.ticket.requester} ',
-                              maxLines: 1,
-                              style: TextStyle(
-                                  color: '#69BC86'.ConvertHextoColor(),
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 18.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  flex: 3,
+                                  child: Text(
+                                    '${widget.ticket.createby} ', // '#${widget.ticket.requester} ',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        color: '#69BC86'.ConvertHextoColor(),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18.0),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 3.0, horizontal: 5.0),
+                                    color: buildColor(context),
+                                    child: Center(
+                                        child: Text(
+                                      '${widget.ticket.status}',
+                                      style: TextStyle(
+                                          color: Colors.white, fontSize: 13.0),
+                                    )),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           SizedBox(
@@ -284,7 +317,8 @@ class _ItemTicketState extends State<ItemTicket>
                     '${widget.ticket.title}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 18.0),
+                    style:
+                        TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
                   ),
                 ),
                 Container(
@@ -293,7 +327,6 @@ class _ItemTicketState extends State<ItemTicket>
                   child: Row(
                     children: [
                       Expanded(
-                        flex: 7,
                         child: Text(
                             widget.ticket.getTicketsDetail![0].content
                                 .toString(),
@@ -301,19 +334,6 @@ class _ItemTicketState extends State<ItemTicket>
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(color: colors, fontSize: 14.0)),
                       ),
-                      Expanded(
-                        flex: 2,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 3.0),
-                          color: buildColor(context),
-                          child: Center(
-                              child: Text(
-                            '${widget.ticket.status}',
-                            style:
-                                TextStyle(color: Colors.white, fontSize: 13.0),
-                          )),
-                        ),
-                      )
                     ],
                   ),
                 )

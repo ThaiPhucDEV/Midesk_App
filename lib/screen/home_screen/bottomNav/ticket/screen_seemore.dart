@@ -231,14 +231,14 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       icon: Icon(Icons.keyboard_backspace_rounded),
                     ),
                   ),
-                  Expanded(
+                  const Expanded(
                     flex: 4,
                     child: Align(
                       alignment: Alignment.center,
                       child: Text(
-                        'Seemore',
+                        'See more',
                         style: TextStyle(
-                            fontSize: 24.0, fontWeight: FontWeight.bold),
+                            fontSize: 22.0, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -271,6 +271,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       txt: 'Subject',
                       txt2: TextFormField(
                         controller: txtControlerSubject,
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 18.0),
                         decoration: InputDecoration(
                             border: InputBorder.none, hintText: '-'),
                       ),

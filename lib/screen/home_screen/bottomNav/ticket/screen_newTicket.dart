@@ -46,6 +46,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
     if (selectedImages!.isNotEmpty) {
       imageFileList!.addAll(selectedImages);
+      print('123123123' + selectedImages.first.path);
     }
     print("Image List Length:" + imageFileList!.length.toString());
     setState(() {
@@ -155,22 +156,23 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         body: SafeArea(
           child: Column(children: [
             SizedBox(
-              height: MediaQuery.of(context).size.height * 0.06,
+              height: MediaQuery.of(context).size.height * 0.07,
               child: Row(
                 children: [
                   Expanded(
                     flex: 1,
-                    child: GestureDetector(
-                        onTap: () {
-                          Navigator.maybePop(context);
-                        },
-                        child: Container(
-                            padding: EdgeInsets.only(left: 10.0),
-                            alignment: Alignment.centerLeft,
-                            child: Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: Icon(Icons.keyboard_backspace_rounded),
-                            ))),
+                    child: Container(
+                        padding: EdgeInsets.only(left: 10.0),
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: EdgeInsets.all(5.0),
+                          child: IconButton(
+                            icon: Icon(Icons.keyboard_backspace_rounded),
+                            onPressed: () {
+                              Navigator.maybePop(context);
+                            },
+                          ),
+                        )),
                   ),
                   Expanded(
                     child: Align(
@@ -191,13 +193,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           child: buildIconSend()
                               ? SvgPicture.asset(
                                   'assets/icon/send_icon.svg',
-                                  height: 20.0,
-                                  width: 20.0,
+                                  height: 25.0,
+                                  width: 25.0,
                                 )
                               : SvgPicture.asset(
                                   'assets/icon/unsend_icon.svg',
-                                  height: 20.0,
-                                  width: 20.0,
+                                  height: 25.0,
+                                  width: 25.0,
                                 ),
                         ),
                         onTap: () {
@@ -218,10 +220,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                       assign_team: 321,
                                       requester: 11,
                                       groupid: 11,
-                                      createby:
-                                          formatTime(DateTime.now()).toString(),
+                                      createby: hashCode.toString(),
                                       channel: selectedRadioPriority.toString(),
-                                      requester_type: 'requester_type',
+                                      requester_type:
+                                          'assets/images/user_2.png',
                                       datecreate: 34,
                                       is_delete: 2,
                                       is_delete_date: null,
@@ -242,11 +244,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 ],
               ),
             ),
-            const Divider(
-              thickness: 1,
-            ),
+            Container(
+                decoration: BoxDecoration(
+              border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
+            )),
             Expanded(
               child: SingleChildScrollView(
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Padding(
                   padding: const EdgeInsets.only(left: 10.0, right: 10.0),
                   child: Form(
@@ -326,26 +331,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           ),
                         ),
                         InkWell(
-                          onTap: _showBottomSheetAssignee,
-                          child: Row(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text('Assignee'),
-                                    ),
-                                    Text('-')
-                                  ],
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                        InkWell(
                           onTap: _showBottomSheetPriority,
                           child: Row(
                             children: [
@@ -365,6 +350,26 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   ],
                                 ),
                               ),
+                            ],
+                          ),
+                        ),
+                        InkWell(
+                          onTap: _showBottomSheetAssignee,
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text('Assignee'),
+                                    ),
+                                    Text('-')
+                                  ],
+                                ),
+                              )
                             ],
                           ),
                         ),
@@ -397,7 +402,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             child: const Text(
-                              'Add more',
+                              'Properties',
                               style:
                                   TextStyle(color: Colors.blue, fontSize: 13),
                             ),

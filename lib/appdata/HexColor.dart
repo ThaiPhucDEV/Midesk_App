@@ -21,4 +21,5 @@ class ColorHex {
   static const String chanel_zalo = '#03A9F4';
   static const String status = '#FFC122';
   static const String Priority = '#FF3C3C';
+  static const String comment = '#100F0F';
 }
