@@ -103,7 +103,7 @@ class _ItemTicketState extends State<ItemTicket>
             borderRadius: BorderRadius.all(Radius.circular(15.0)),
             // color: '#F2F2F2'.ConvertHextoColor(),
             color: isCount == 0
-                ? '#F2F2F2'.ConvertHextoColor()
+                ? '#211211211	'.ConvertHextoColor()
                 : '#FBFBFB'.ConvertHextoColor()),
         padding: EdgeInsets.fromLTRB(20.0, 15.0, 13.0, 25.0),
         child: Row(children: [

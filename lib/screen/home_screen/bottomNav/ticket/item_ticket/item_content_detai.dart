@@ -5,6 +5,7 @@ import 'package:html/dom.dart' as dom;
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:html_unescape/html_unescape.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
@@ -20,11 +21,31 @@ class ItemContentDetail extends StatefulWidget {
 /// sanitize or query document here
 
 class _ItemContentDetailState extends State<ItemContentDetail> {
+  late List<XFile> _image = [];
+  List<XFile>? imageFileList = [];
+
+  final ImagePicker imagePicker = ImagePicker();
+
+  getImageFromGallery(BuildContext context) async {
+    final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
+    if (selectedImages!.isNotEmpty) {
+      imageFileList!.addAll(selectedImages);
+    }
+    print("Image List Length:" + imageFileList!.length.toString());
+    setState(() {
+      _image = imageFileList!;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
 
     if (Platform.isAndroid) WebView.platform = AndroidWebView();
+
+    // _image = widget.ticket.list!;
+    // // _files = widget.itemTicket.files!;
+    // imageFileList = widget.ticket.list!;
   }
 
   convertHtmlToString(dynamic value) {
@@ -33,8 +54,8 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
     return text;
   }
 
-  String link =
-      '/data/user/0/com.example.midesk/cache/image_picker1530875208341463598.jpg';
+  dynamic link;
+
   String link2 =
       '/data/user/0/com.example.midesk/cache/image_picker65738497834519593.jpg';
   var txt =
@@ -68,17 +89,20 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
     return ListView.builder(
       shrinkWrap: true,
       controller: _controller,
-      itemCount: 2,
+      itemCount: 1,
       itemBuilder: (context, index) => SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
+        child: Container(
+          //  padding: const EdgeInsets.only(top: 15.0),
           child: Column(
             children: [
-              _buildMessageAssignee(context),
-              SizedBox(
-                height: 10.0,
+              Padding(
+                padding: EdgeInsets.fromLTRB(10.0, 0.0, 10.0, 10.0),
+                child: _buildMessageAssignee(context),
               ),
-              _buildMessageContact(context)
+              Padding(
+                padding: EdgeInsets.fromLTRB(10.0, 20.0, 10.0, 10.0),
+                child: _buildMessageContact(context),
+              )
             ],
           ),
         ),
@@ -202,9 +226,17 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                             buildDetailHTML(context, txt),
                             Row(
                               children: [
-                                buildItemImage(context, link),
-                                buildItemImage(context, link2),
-                                buildItemImage(context, link2),
+                                buildItemImage(
+                                    context, link2, 'assets/images/a.png'),
+                                buildItemImage(
+                                    context, link2, 'assets/images/kh1.png'),
+                                // Image.file(
+                                //   File(_image[0].path.toString()),
+                                //   width:
+                                //       MediaQuery.of(context).size.width * 0.2,
+                                //   height:
+                                //       MediaQuery.of(context).size.height * 0.15,
+                                // ),
                               ],
                             )
                           ],
@@ -223,7 +255,6 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
     return Padding(
         padding: const EdgeInsets.only(bottom: 8.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Html(
               data: convertHtmlToString(value!),
@@ -234,18 +265,24 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
         );
   }
 
-  buildItemImage(BuildContext context, String url) {
+  buildItemImage(BuildContext context, dynamic url, dynamic image) {
     return Container(
+      padding: EdgeInsets.all(5.0),
       alignment: Alignment.centerLeft,
       child: Column(
         children: [
           SizedBox(
-            child: Image.file(
-              File(url),
-              width: MediaQuery.of(context).size.width * 0.2,
-              height: MediaQuery.of(context).size.height * 0.15,
-            ),
-          ),
+              child:
+                  //  Image.file(
+                  //     File(_image[0].path.toString()),
+                  //     width: MediaQuery.of(context).size.width * 0.2,
+                  //     height: MediaQuery.of(context).size.height * 0.15,
+                  //   ),
+                  Image.asset(
+            image,
+            width: MediaQuery.of(context).size.width * 0.2,
+            height: MediaQuery.of(context).size.height * 0.15,
+          )),
           Container(
             width: MediaQuery.of(context).size.height * 0.1,
             child: Text(

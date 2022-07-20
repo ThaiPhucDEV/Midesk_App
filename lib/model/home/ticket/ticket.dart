@@ -24,7 +24,7 @@ class Ticket {
   String? requester_type;
   int? datecreate;
   int? is_delete;
-  DateTime? is_delete_date;
+  String? is_delete_date;
   DateTime? is_delete_creby;
 
   List<XFile>? list;
@@ -74,7 +74,7 @@ class Ticket {
       requester_type: 'assets/images/user_3.png',
       datecreate: 21,
       is_delete: 21,
-      is_delete_date: null,
+      is_delete_date: 'Tạ Xuân Nam',
       is_delete_creby: null,
       getTicketsDetail: [GetTicketDetail.fakeDataDetail[0]],
     ),
@@ -97,7 +97,7 @@ class Ticket {
       requester_type: 'assets/images/user_5.png',
       datecreate: 21,
       is_delete: 21,
-      is_delete_date: null,
+      is_delete_date: 'Lê Văn Chí',
       is_delete_creby: null,
       getTicketsDetail: null,
     ),
@@ -119,7 +119,7 @@ class Ticket {
       requester_type: 'assets/images/user_2.png',
       datecreate: 21,
       is_delete: 21,
-      is_delete_date: null,
+      is_delete_date: 'Đào Văn Tính',
       is_delete_creby: null,
       getTicketsDetail: null,
     ),
@@ -142,7 +142,7 @@ class Ticket {
       requester_type: 'assets/images/user_3.png',
       datecreate: 21,
       is_delete: 21,
-      is_delete_date: null,
+      is_delete_date: 'Lưu Mạnh Hải',
       is_delete_creby: null,
       getTicketsDetail: null,
     ),
@@ -164,7 +164,7 @@ class Ticket {
       requester_type: 'assets/images/user_5.png',
       datecreate: 21,
       is_delete: 21,
-      is_delete_date: null,
+      is_delete_date: 'Lý Chính Hảo',
       is_delete_creby: null,
       getTicketsDetail: null,
     ),
@@ -186,7 +186,7 @@ class Ticket {
       requester_type: 'assets/images/user_4.png',
       datecreate: 21,
       is_delete: 21,
-      is_delete_date: null,
+      is_delete_date: 'Nguyễn Bá Hậu',
       is_delete_creby: null,
       getTicketsDetail: null,
     ),
@@ -208,7 +208,7 @@ class Ticket {
       requester_type: 'assets/images/user_2.png',
       datecreate: 21,
       is_delete: 21,
-      is_delete_date: null,
+      is_delete_date: 'Trần Mạnh Khánh',
       is_delete_creby: null,
       getTicketsDetail: null,
     )

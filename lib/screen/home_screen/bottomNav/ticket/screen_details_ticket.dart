@@ -50,6 +50,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   String dropdownValue = 'Internal Note';
 
   bool isHiddenReply = false;
+  bool isHiddenItem = false;
 
   String? selectedValue;
   @override
@@ -74,7 +75,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               padding: EdgeInsets.only(left: 10.0),
               alignment: Alignment.centerLeft,
               child: IconButton(
-                icon: Icon(Icons.keyboard_backspace_rounded),
+                icon: Icon(
+                  Icons.keyboard_backspace_rounded,
+                ),
                 onPressed: () {
                   Navigator.pop(contextt);
                 },
@@ -85,7 +88,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           Expanded(
             flex: 5,
             child: Text(
-              '${widget.itemTicket.id}',
+              '#${widget.itemTicket.id}',
               textAlign: TextAlign.center,
               style: const TextStyle(
                   fontWeight: FontWeight.bold, color: Colors.black),
@@ -95,8 +98,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               flex: 1,
               child: IconButton(
                   onPressed: () {},
-                  icon: const Icon(Icons.more_vert_rounded,
-                      color: Colors.black))),
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    color: '#D9D9D9'.ConvertHextoColor(),
+                  ))),
           Expanded(
             flex: 1,
             child: IconButton(
@@ -170,6 +175,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void initState() {
     super.initState();
+    //_image = widget.itemTicket.list!;
     _files = widget.itemTicket.files!;
     imageFileList = widget.itemTicket.list!;
     selectedRadioStatus = widget.itemTicket.status;
@@ -387,11 +393,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         padding: const EdgeInsets.all(20.0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Padding(
+                          children: [
+                            const Padding(
                                 padding: EdgeInsets.only(bottom: 5.0),
                                 child: Text('Assignee')),
-                            Text('Đinh Tiến Phong',
+                            Text('${widget.itemTicket.is_delete_date ?? '-'}',
                                 style: TextStyle(color: Colors.grey))
                           ],
                         ),
@@ -419,38 +425,45 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
               ]),
             ),
-            _buildItemChat(context,
-                date: null,
-                image: widget.itemTicket.requester_type,
-                name: widget.itemTicket.createby,
-                title: widget.itemTicket.getTicketsDetail![0].content),
-            Visibility(
-              visible: !isVisible,
-              child: Stack(children: [
-                Container(
-                    decoration: BoxDecoration(
-                  border: Border.all(
-                      color: const Color.fromARGB(255, 168, 168, 168)),
-                )),
-                Container(
-                  padding: const EdgeInsets.only(left: 10.0),
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        isVisible = !isVisible;
-                      });
-                    },
-                    child: CircleAvatar(
-                      radius: 16.0,
-                      backgroundColor: '#D9D9D9'.ConvertHextoColor(),
-                      child: const Text(
-                        '5',
-                        style: TextStyle(fontSize: 13.0, color: Colors.black),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 15.0),
+              child: _buildItemChat(context,
+                  date: null,
+                  image: widget.itemTicket.requester_type,
+                  name: widget.itemTicket.createby,
+                  title: widget.itemTicket.getTicketsDetail![0].content),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(
+                  horizontal: MediaQuery.of(context).size.width * 0.1),
+              child: Visibility(
+                visible: !isVisible,
+                child: Stack(children: [
+                  Container(
+                      decoration: BoxDecoration(
+                    border: Border.all(
+                        color: const Color.fromARGB(255, 168, 168, 168)),
+                  )),
+                  Container(
+                    padding: const EdgeInsets.only(left: 10.0),
+                    child: GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          isVisible = !isVisible;
+                        });
+                      },
+                      child: CircleAvatar(
+                        radius: 16.0,
+                        backgroundColor: '#D9D9D9'.ConvertHextoColor(),
+                        child: const Text(
+                          '5',
+                          style: TextStyle(fontSize: 13.0, color: Colors.black),
+                        ),
                       ),
                     ),
-                  ),
-                )
-              ], alignment: AlignmentDirectional.centerStart),
+                  )
+                ], alignment: AlignmentDirectional.centerStart),
+              ),
             ),
             Visibility(
               visible: isVisible,
@@ -483,19 +496,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               is_delete_creby: null,
                               getTicketsDetail: null),
                         ),
-                        thickness: 8,
+                        thickness: 1,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            _buildItemChat(context,
-                date: null,
-                image: 'assets/images/user_2.png',
-                name: 'Nguyễn Chí Vi',
-                title:
-                    'Only specify the bloc if you wish to provide a bloc that is otherwise not accessible via BlocProvider and the current BuildContext.')
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+              child: _buildItemChat(context,
+                  date: null,
+                  image: 'assets/images/user_2.png',
+                  name: 'Nguyễn Chí Vi',
+                  title:
+                      'Only specify the bloc if you wish to provide a bloc that '
+                      ' is otherwise not accessible via BlocProvider and the current BuildContext.'),
+            )
           ],
         ),
       ),
@@ -505,72 +522,69 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   _buildItemChat(BuildContext context,
       {required dynamic name,
       required dynamic title,
-      required dynamic? date,
+      required dynamic date,
       required dynamic image}) {
-    return Padding(
-      padding: const EdgeInsets.all(20.0),
-      child: InkWell(
-        onTap: () {
-          setState(() {
-            isVisible = !isVisible;
-          });
-        },
-        child: Container(
-          decoration: BoxDecoration(
-              border: Border.all(
-                width: 0.3,
-                color: ColorHex.borderMessage.ConvertHextoColor(),
-              ),
-              borderRadius: const BorderRadius.all(Radius.circular(17.0))),
-          padding: const EdgeInsets.all(20.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  CircleAvatar(
-                    backgroundImage: AssetImage(image),
+    return InkWell(
+      onTap: () {
+        setState(() {
+          isVisible = !isVisible;
+        });
+      },
+      child: Container(
+        decoration: BoxDecoration(
+            border: Border.all(
+              width: 0.3,
+              color: ColorHex.borderMessage.ConvertHextoColor(),
+            ),
+            borderRadius: const BorderRadius.all(Radius.circular(17.0))),
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  backgroundImage: AssetImage(image),
+                ),
+                Container(
+                  padding: const EdgeInsets.only(
+                    left: 13.0,
                   ),
-                  Container(
-                    padding: const EdgeInsets.only(
-                      left: 13.0,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: MediaQuery.of(context).size.width * 0.5,
-                          padding: const EdgeInsets.only(bottom: 5.0),
-                          child: Text(name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: '#69BC86'.ConvertHextoColor(),
-                                fontSize: 16.0,
-                              )),
-                        ),
-                        Text(formatTime(DateTime.now()),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: MediaQuery.of(context).size.width * 0.5,
+                        padding: const EdgeInsets.only(bottom: 5.0),
+                        child: Text(name,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 13.0,
-                              color: '#9E9E9E'.ConvertHextoColor(),
+                              color: '#69BC86'.ConvertHextoColor(),
+                              fontSize: 16.0,
                             )),
-                      ],
-                    ),
-                  )
-                ],
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10.0),
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    color: ColorHex.comment.ConvertHextoColor(),
-                    // overflow: TextOverflow.ellipsis
+                      ),
+                      Text(formatTime(DateTime.now()),
+                          style: TextStyle(
+                            fontSize: 13.0,
+                            color: '#9E9E9E'.ConvertHextoColor(),
+                          )),
+                    ],
                   ),
+                )
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 10.0),
+              child: Text(
+                title,
+                style: TextStyle(
+                  color: ColorHex.comment.ConvertHextoColor(),
+                  // overflow: TextOverflow.ellipsis
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -669,46 +683,55 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   Widget _buildBottom(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               border: Border(
-                top: BorderSide(color: Style.Colors.textMain),
+                top: BorderSide(
+                  color: ColorHex.colorBorderLine.ConvertHextoColor(),
+                ),
               ),
             ),
-            padding: const EdgeInsets.fromLTRB(15.0, 15.0, 15.0, 0),
+            padding: const EdgeInsets.symmetric(horizontal: 15.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _offsetPopup(),
-                TextFormField(
-                  onChanged: (text) {
-                    setState(() {
-                      edittingAnswer.text;
-                    });
-                  },
-                  controller: edittingAnswer,
-                  maxLines: 3,
-                  minLines: 1,
-                  decoration: const InputDecoration(
-                    hintText: 'Write a reply...',
-                    border: InputBorder.none,
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                  child: TextFormField(
+                    onTap: () {
+                      isHiddenItem = true;
+                    },
+                    onChanged: (text) {
+                      setState(() {
+                        edittingAnswer.text;
+                      });
+                    },
+                    controller: edittingAnswer,
+                    maxLines: 3,
+                    minLines: 1,
+                    decoration: const InputDecoration(
+                      hintText: 'Write a reply...',
+                      border: InputBorder.none,
+                    ),
                   ),
                 ),
               ],
             )),
         _image.isEmpty && _files.isEmpty
-            ? const Text('')
+            ? const SizedBox()
             : Padding(
-                padding: const EdgeInsets.only(left: 5.0, bottom: 3.0),
+                padding: const EdgeInsets.only(left: 15.0, bottom: 3.0),
                 child: Text(
                   'Tệp đính kèm ${imageFileList!.length + _files.length}',
                 ),
               ),
         _image.isEmpty
-            ? Visibility(visible: visibility, child: Container())
+            ? Visibility(visible: visibility, child: SizedBox())
             : SizedBox(
-                height: 120.0,
+                height: MediaQuery.of(context).size.height * 0.16,
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: imageFileList!.length,
@@ -815,8 +838,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         ),
         _files.isEmpty
             ? Visibility(visible: visibility, child: Container())
-            : SizedBox(
-                height: 100.0,
+            : Container(
+                padding: EdgeInsets.only(left: 15.0),
+                height: MediaQuery.of(context).size.height * 0.12,
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: _files.length,
@@ -893,53 +917,78 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   },
                 ),
               ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            IconButton(
-                onPressed: () {
-                  getImageFromGallery(context);
-                },
-                icon: SvgPicture.asset(
-                  'assets/icon/image-icon.svg',
-                  width: 20.0,
-                  height: 20.0,
-                )),
-            IconButton(
-                onPressed: () {
-                  getImageFromCamera(context);
-                },
-                icon: SvgPicture.asset(
-                  'assets/icon/camera-icon.svg',
-                  width: 20.0,
-                  height: 20.0,
-                )),
-            IconButton(
-                onPressed: () async {
-                  getFile(context);
-                },
-                icon: SvgPicture.asset(
-                  'assets/icon/file-icon.svg',
-                  width: 20.0,
-                  height: 20.0,
-                )),
-            IconButton(
-                onPressed: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (BuildContext context) =>
-                              const MacroScreen()));
-                },
-                icon: SvgPicture.asset(
-                  'assets/icon/thunder-icon.svg',
-                  width: 20.0,
-                  height: 20.0,
-                ))
-          ],
-        )
+        _buildItemsOption(context)
       ],
+    );
+  }
+
+  _buildItemsOption(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 8.0, bottom: 5.0),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                      onTap: () {
+                        getImageFromGallery(context);
+                      },
+                      child: SvgPicture.asset(
+                        'assets/icon/image-icon.svg',
+                        width: 20.0,
+                        height: 20.0,
+                      )),
+                ),
+                Expanded(
+                    child: GestureDetector(
+                        onTap: () {
+                          getImageFromCamera(context);
+                        },
+                        child: SvgPicture.asset(
+                          'assets/icon/camera-icon.svg',
+                          width: 20.0,
+                          height: 20.0,
+                        ))),
+                Expanded(
+                  child: GestureDetector(
+                      onTap: () async {
+                        getFile(context);
+                      },
+                      child: SvgPicture.asset(
+                        'assets/icon/file-icon.svg',
+                        width: 20.0,
+                        height: 20.0,
+                      )),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            flex: 7,
+            child: Container(
+              alignment: Alignment.centerRight,
+              padding: EdgeInsets.only(right: 25.0),
+              child: GestureDetector(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (BuildContext context) =>
+                                const MacroScreen()));
+                  },
+                  child: SvgPicture.asset(
+                    'assets/icon/thunder-icon.svg',
+                    width: 20.0,
+                    height: 20.0,
+                  )),
+            ),
+          )
+        ],
+      ),
     );
   }
 
@@ -949,7 +998,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
-  Widget _offsetPopup() => DropdownButtonHideUnderline(
+  _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
           iconEnabledColor: Colors.blue,
           hint: const Text(
