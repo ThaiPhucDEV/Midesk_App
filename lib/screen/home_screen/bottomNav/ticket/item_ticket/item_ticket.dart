@@ -96,7 +96,7 @@ class _ItemTicketState extends State<ItemTicket>
     // double? text = SizeExtension.textSize(10.0);
 
     return Container(
-      padding: EdgeInsets.all(8.0),
+      padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
       child: Container(
         decoration: BoxDecoration(
             //   border: Border.all(width: 0.1),
@@ -105,7 +105,7 @@ class _ItemTicketState extends State<ItemTicket>
             color: isCount == 0
                 ? '#211211211	'.ConvertHextoColor()
                 : '#FBFBFB'.ConvertHextoColor()),
-        padding: EdgeInsets.fromLTRB(20.0, 15.0, 13.0, 25.0),
+        padding: EdgeInsets.fromLTRB(20.0, 15.0, 20.0, 25.0),
         child: Row(children: [
           Expanded(
             flex: 4,
@@ -145,7 +145,7 @@ class _ItemTicketState extends State<ItemTicket>
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                         color: '#69BC86'.ConvertHextoColor(),
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w500,
                                         fontSize: 18.0),
                                   ),
                                 ),
@@ -192,8 +192,10 @@ class _ItemTicketState extends State<ItemTicket>
                     '${widget.ticket.title}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 Container(
@@ -223,18 +225,21 @@ class _ItemTicketState extends State<ItemTicket>
   _buildBodyDelete(BuildContext context) {
     // SizeExtension().init(context);
     // double? text = SizeExtension.textSize(10.0);
+
     return Container(
-      padding: EdgeInsets.all(15.0),
+      padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
+            //   border: Border.all(width: 0.1),
             borderRadius: BorderRadius.all(Radius.circular(15.0)),
             // color: '#F2F2F2'.ConvertHextoColor(),
-            color: Color.fromARGB(255, 210, 209, 209)),
-        padding: const EdgeInsets.symmetric(
-            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
+            color: isCount == 0
+                ? '#211211211	'.ConvertHextoColor()
+                : '#FBFBFB'.ConvertHextoColor()),
+        padding: EdgeInsets.fromLTRB(20.0, 15.0, 20.0, 25.0),
         child: Row(children: [
           Expanded(
-            flex: 8,
+            flex: 4,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -253,7 +258,7 @@ class _ItemTicketState extends State<ItemTicket>
                     child: Container(
                       //   width: MediaQuery.of(context).size.width * 0.75,
                       padding: const EdgeInsets.only(
-                          top: 8.0, left: 8.0, bottom: 8.0),
+                          top: 8.0, left: 10.0, bottom: 8.0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -270,7 +275,7 @@ class _ItemTicketState extends State<ItemTicket>
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                         color: '#69BC86'.ConvertHextoColor(),
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: FontWeight.w500,
                                         fontSize: 18.0),
                                   ),
                                 ),
@@ -317,12 +322,14 @@ class _ItemTicketState extends State<ItemTicket>
                     '${widget.ticket.title}',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        TextStyle(fontSize: 18.0, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 Container(
-                  padding: EdgeInsets.only(left: 5.0, top: 5.0, bottom: 5.0),
+                  padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
                   // width: c_width,
                   child: Row(
                     children: [

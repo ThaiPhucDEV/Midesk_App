@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 
 class Item_DropDown extends StatefulWidget {
-  Item_DropDown({Key? key, required this.value}) : super(key: key);
+  Item_DropDown({
+    Key? key,
+    required this.value,
+  }) : super(key: key);
   String value;
 
   @override
@@ -33,6 +36,8 @@ class _Item_DropDownState extends State<Item_DropDown> {
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(10.0, 0, 0, 0),
                     child: Text(value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w600),
                         textAlign: TextAlign.center),

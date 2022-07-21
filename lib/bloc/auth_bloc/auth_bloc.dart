@@ -8,7 +8,7 @@ class AuthenticationBloc
     extends Bloc<AuthenticationEvent, AuthenticationState> {
   final UserRepository userRepository;
 
-  AuthenticationBloc({ required this.userRepository})
+  AuthenticationBloc({required this.userRepository})
       : super(AuthenticationUninitialized()) {
     on<AppStarted>(appStarted);
     on<LoggedIn>(loggedIn);
@@ -21,7 +21,6 @@ class AuthenticationBloc
     } else {
       emit(AuthenticationUnauthenticated());
     }
-
   }
 
   void loggedOut(LoggedOut event, Emitter<AuthenticationState> emit) async {
@@ -40,4 +39,3 @@ class AuthenticationBloc
     }
   }
 }
- 

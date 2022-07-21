@@ -426,7 +426,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ]),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 15.0),
+              padding: EdgeInsets.only(left: 20.0, right: 20.0, top: 20.0),
               child: _buildItemChat(context,
                   date: null,
                   image: widget.itemTicket.requester_type,
@@ -488,7 +488,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               groupid: null,
                               createby: widget.itemTicket.createby,
                               channel:
-                                  '<div>Cuộc gọi nhỡ từ <b>02877770888</b></div><div>Queue <b>Queues Test Fím 8 (20001)</b></div><div>Queue <b>Queues Test Fím 8 (20001)</b></div><div>Thời gian đợi: <b>00:00:01</b></br></br><div class="detail-tags"><div class="-pub-tag-badge"><span class="tag-badge-main">SDK</span><a class="tag-badge-sub" href="/packages?q=sdk%3Aflutter" title="Packages compatible with Flutter SDK">Flutter</a></div><div class="-pub-tag-badge"><span class="tag-badge-main">Platform</span><a class="tag-badge-sub" href="/packages?q=platform%3Aandroid" title="Packages compatible with Android platform">Android</a><a class="tag-badge-sub" href="/packages?q=platform%3Aios" title="Packages compatible with iOS platform">iOS</a><a class="tag-badge-sub" href="/packages?q=platform%3Alinux" title="Packages compatible with Linux platform">Linux</a><a class="tag-badge-sub" href="/packages?q=platform%3Amacos" title="Packages compatible with macOS platform">macOS</a><a class="tag-badge-sub" href="/packages?q=platform%3Aweb" title="Packages compatible with Web platform">web</a><a class="tag-badge-sub" href="/packages?q=platform%3Awindows" title="Packages compatible with Windows platform">Windows</a></div></div>',
+                                  '''<div class="col-12 col-md-8 order-lg-2"><article class="story story--secondary "><figure class="story__thumb"><a href="/nghi-quyet-cua-bo-chinh-tri-ve-phuong-huong-phat-trien-thu-do-ha-noi.html" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội"><img class="img-fluid lazy loaded" src="https://static.kinhtedothi.vn/633x356/images/upload/2022/05/05/ha-noi-hom-nay.jpg" alt="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội" style=""></a></figure>
+				<header class="story__header"><h3 class="story__title"></h3><h3 class="story__title"><a class="" href="/nghi-quyet-cua-bo-chinh-tri-ve-phuong-huong-phat-trien-thu-do-ha-noi.html" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội">Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội</a></h3>
+					<div class="story__summary">Kinhtedothi - Ngày 5/5, Tổng Bí thư Nguyễn Phú Trọng đã ký ban hành Nghị quyết số 15-NQ/TW của Bộ Chính trị về phương hướng, nhiệm vụ phát triển Thủ đô Hà Nội đến năm 2030, tầm nhìn đến năm 2045.</div>
+					<div class="story__meta"><time>20:53 05/05/2022</time></div></header></article></div>''',
                               requester_type: 'assets/images/user_4.png',
                               datecreate: null,
                               is_delete: null,
@@ -504,7 +507,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 0.0),
               child: _buildItemChat(context,
                   date: null,
                   image: 'assets/images/user_2.png',
@@ -1027,7 +1030,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             });
           },
           buttonHeight: 30,
-          buttonWidth: 120,
           itemHeight: 30,
         ),
       );

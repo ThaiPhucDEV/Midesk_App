@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:intl/intl.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/network/api_provider/api_provider.dart';
@@ -100,32 +101,30 @@ class _TicketScreenState extends State<TicketScreen> {
 
   Widget buildItem(BuildContext context) {
     SizeExtension().init(context);
-    return Padding(
-      padding: const EdgeInsets.all(0.0),
+    return SizedBox(
       child: Column(
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.75,
-                child: Align(
+              //width: MediaQuery.of(context).size.width * 0.75,
+              Align(
+                  alignment: Alignment.centerRight,
+                  child: Item_DropDown(
+                    value: 'All Ticket',
+                  )),
+
+              Container(
+                  padding: const EdgeInsets.only(right: 10.0),
+                  child: Align(
                     alignment: Alignment.centerRight,
-                    child: Item_DropDown(value: 'Unassigned tickets(2)')),
-              ),
-              SizedBox(
-                width: MediaQuery.of(context).size.width * 0.25,
-                child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 10.0, 15.0, 0),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: IconButton(
-                          icon: SvgPicture.asset(
-                            "assets/icon/filter.svg",
-                            height: 22.0,
-                          ),
-                          onPressed: () {}),
-                    )),
-              ),
+                    child: IconButton(
+                        icon: SvgPicture.asset(
+                          "assets/icon/filter.svg",
+                          height: 22.0,
+                        ),
+                        onPressed: () {}),
+                  )),
             ],
           ),
           Container(
