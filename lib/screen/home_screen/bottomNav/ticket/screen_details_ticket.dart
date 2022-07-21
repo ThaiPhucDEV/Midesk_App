@@ -354,7 +354,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ),
                       ),
                       InkWell(
-                        onTap: _showBottomSheetAssignee,
+                        //   onTap: _showBottomSheetAssignee,
                         child: Row(
                           children: [
                             Padding(
@@ -435,7 +435,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
             Padding(
               padding: EdgeInsets.symmetric(
-                  horizontal: MediaQuery.of(context).size.width * 0.1),
+                  horizontal: MediaQuery.of(context).size.width * 0.1,
+                  vertical: 3.0),
               child: Visibility(
                 visible: !isVisible,
                 child: Stack(children: [
