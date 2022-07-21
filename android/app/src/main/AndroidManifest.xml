@@ -49,7 +49,7 @@
     <!-- Needed for full screen intent in notifications -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
    <application
-        android:label="midesk"
+        android:label="Midesk"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

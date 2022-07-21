@@ -70,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: Padding(
                       padding: EdgeInsets.only(bottom: 10.0),
                       child: Image.asset(
-                        'assets/images/chat.png',
+                        'assets/images/chatt.png',
                         width: SizeExtension.safeBlockVertical! * 7,
                         height: SizeExtension.safeBlockHorizontal! * 6,
                       ),

@@ -38,22 +38,6 @@ class _Item_DropDownState extends State<Item_DropDown> {
                         textAlign: TextAlign.center),
                   ));
             }).toList(),
-            // items: <DropdownMenuItem<String>>[
-            //   // List Item
-            //   DropdownMenuItem(
-            //     child: Text(
-            //       '${widget.value}',
-            //       style:
-            //           const TextStyle(fontWeight: FontWeight.bold, fontSize: 18.0),
-            //     ),
-            //     value: widget.value,
-            //   ),
-            //   const DropdownMenuItem(
-            //       child: Text('Phiếu theo tháng '),
-            //       value: 'Phiếu theo tháng'),
-            //   const DropdownMenuItem(
-            //       child: Text('Phiếu theo năm '), value: 'Phiếu theo năm'),
-            // ],
             onChanged: (value) {
               setState(() {
                 value = value;

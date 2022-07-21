@@ -25,7 +25,7 @@ Ticket _$TicketFromJson(Map<String, dynamic> json) => Ticket(
       is_delete: json['is_delete'] as int?,
       is_delete_date: json['is_delete_date'] == null
           ? null
-          : DateTime.parse(json['is_delete_date'] as String),
+          : json['is_delete_date'] as String?,
       is_delete_creby: json['is_delete_creby'] == null
           ? null
           : DateTime.parse(json['is_delete_creby'] as String),
@@ -50,7 +50,7 @@ Map<String, dynamic> _$TicketToJson(Ticket instance) => <String, dynamic>{
       'requester_type': instance.requester_type,
       'datecreate': instance.datecreate,
       'is_delete': instance.is_delete,
-      'is_delete_date': instance.is_delete_date?.toIso8601String(),
-      'is_delete_creby': instance.is_delete_creby?.toIso8601String(),
+      'is_delete_date': instance.is_delete_date?.toString(),
+      'is_delete_creby': instance.is_delete_creby?.toString(),
       'getTicketsDetail': instance.getTicketsDetail,
     };

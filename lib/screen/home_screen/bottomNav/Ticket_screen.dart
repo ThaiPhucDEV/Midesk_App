@@ -106,32 +106,56 @@ class _TicketScreenState extends State<TicketScreen> {
         children: [
           Row(
             children: [
-              Expanded(
-                  flex: 3,
-                  child: Item_DropDown(value: 'Unassigned tickets(2)')),
-              Expanded(
-                flex: 1,
+              SizedBox(
+                width: MediaQuery.of(context).size.width * 0.75,
+                child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Item_DropDown(value: 'Unassigned tickets(2)')),
+              ),
+              SizedBox(
+                width: MediaQuery.of(context).size.width * 0.25,
                 child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 0, 10.0, 0),
+                    padding: const EdgeInsets.fromLTRB(0, 10.0, 15.0, 0),
                     child: Align(
                       alignment: Alignment.centerRight,
-                      child: GestureDetector(
-                        onTap: () {},
-                        child: const Icon(
-                          Icons.sort,
-                          color: Colors.black87,
-                        ),
-                      ),
+                      child: IconButton(
+                          icon: SvgPicture.asset(
+                            "assets/icon/filter.svg",
+                            height: 22.0,
+                          ),
+                          onPressed: () {}),
                     )),
               ),
             ],
           ),
-          const Divider(),
+          Container(
+              decoration: BoxDecoration(
+            border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
+          )),
           data.isNotEmpty
               ? Expanded(
                   child: CustomScrollView(shrinkWrap: true, slivers: [
                     SliverStickyHeader.builder(
-                      builder: (context, state) => Container(),
+                      builder: (context, state) => Container(
+                        height: 50.0,
+                        color: (state.isPinned ? Colors.white : Colors.white)
+                            .withOpacity(1.0 - state.scrollPercentage),
+                        padding: EdgeInsets.symmetric(horizontal: 16.0),
+                        alignment: Alignment.centerLeft,
+                        child: RichText(
+                          text: TextSpan(children: <TextSpan>[
+                            TextSpan(
+                                text: 'Nhân viên phụ trách:',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15.0,
+                                    color: Colors.black)),
+                            TextSpan(
+                                text: ' TRẦN ĐĂNG KHOA',
+                                style: TextStyle(color: Colors.black))
+                          ]),
+                        ),
+                      ),
                       sliver: SliverList(
                         key: UniqueKey(),
                         delegate: SliverChildBuilderDelegate(
@@ -149,7 +173,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                             context: context,
                                             builder: (BuildContext context) {
                                               return AlertDialog(
-                                                title: const Text('Delete Ticket'),
+                                                title:
+                                                    const Text('Delete Ticket'),
                                                 content: SingleChildScrollView(
                                                   child: ListBody(children: [
                                                     const Text(
@@ -225,7 +250,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                             context: context,
                                             builder: (BuildContext context) {
                                               return AlertDialog(
-                                                title: const Text('Delete Ticket?'),
+                                                title: const Text(
+                                                    'Delete Ticket?'),
                                                 content: SingleChildScrollView(
                                                   child: ListBody(children: [
                                                     const Text(
