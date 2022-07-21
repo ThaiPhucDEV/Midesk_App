@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'dart:convert' show jsonDecode;
 // ignore: import_of_legacy_library_into_null_safe
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:midesk/util/preference_utils.dart';
 
 class UserRepository {
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
@@ -32,6 +33,7 @@ class UserRepository {
   }
 
   Future<String> login(String username, String password) async {
+    PreferenceUtils.init();
     Response response = await _dio.post(loginUrl, data: {
       "email": username,
       "password": password,

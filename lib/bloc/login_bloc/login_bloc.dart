@@ -7,6 +7,8 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/util/preference_utils.dart';
+
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final UserRepository userRepository;
@@ -21,13 +23,11 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   }
   void loginButton(LoginButtonPressed event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
-
     try {
       final token = await userRepository.login(
         event.username,
         event.password,
       );
-      print("token " + token);
       authenticationBloc.add(LoggedIn(token: token));
       emit(LoginInitial());
     } catch (error) {

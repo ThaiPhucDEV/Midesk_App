@@ -6,6 +6,7 @@ import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/camera_qrcode.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/image.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:flutter/cupertino.dart';
@@ -26,6 +27,7 @@ class _LoginFormState extends State<LoginForm> {
   final UserRepository userRepository;
   _LoginFormState(this.userRepository);
   bool _value = false;
+  bool _isChecked = false;
   bool showpassword = true;
   // ignore: non_constant_identifier_names
   final Urtext = TextEditingController();
@@ -36,6 +38,45 @@ class _LoginFormState extends State<LoginForm> {
   @override
   void initState() {
     super.initState();
+    _loadUserEmailPassword();
+  }
+
+  void _handleRemeberme(bool value) {
+    print("Handle Rember Me");
+    _isChecked = value;
+    SharedPreferences.getInstance().then(
+      (prefs) {
+        prefs.setBool("remember_me", value);
+        prefs.setString('email', Urtext.text);
+        prefs.setString('password', Passkeys.text);
+      },
+    );
+    setState(() {
+      _isChecked = value;
+    });
+  }
+
+  void _loadUserEmailPassword() async {
+    print("Load Email");
+    try {
+      SharedPreferences _prefs = await SharedPreferences.getInstance();
+      var _email = _prefs.getString("email") ?? "";
+      var _password = _prefs.getString("password") ?? "";
+      var _remeberMe = _prefs.getBool("remember_me") ?? false;
+
+      print(_remeberMe);
+      print(_email);
+      print(_password);
+      if (_remeberMe) {
+        setState(() {
+          _isChecked = true;
+        });
+        Urtext.text = _email;
+        Passkeys.text = _password;
+      }
+    } catch (e) {
+      print(e);
+    }
   }
 
   // ignore: non_constant_identifier_names
@@ -228,12 +269,10 @@ class _LoginFormState extends State<LoginForm> {
                         children: [
                           Checkbox(
                             checkColor: Colors.white,
-                            value: _value,
+                            value: _isChecked,
                             shape: const CircleBorder(),
                             onChanged: (bool? value) {
-                              setState(() {
-                                _value = value!;
-                              });
+                              _handleRemeberme(value!);
                             },
                           ),
                           const Text("Remember")
@@ -280,4 +319,5 @@ class _LoginFormState extends State<LoginForm> {
       );
     }));
   }
+
 }

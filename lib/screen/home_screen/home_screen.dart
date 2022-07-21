@@ -20,10 +20,10 @@ class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
   int bottomSelectedIndex = 0;
-  final Widget search = SearchScreen();
-  final Widget customer = CustomerScreen();
-  final Widget notifi = NotifiScreen();
-  final Widget setting = SettingScreen();
+  final Widget search = const SearchScreen();
+  final Widget customer = const CustomerScreen();
+  final Widget notifi = const NotifiScreen();
+  final Widget setting = const SettingScreen();
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
@@ -31,9 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
     print(SizeExtension.safeBlockHorizontal! * 10);
     print(SizeExtension.safeBlockHorizontal! * 10);
     print(SizeExtension.safeBlockHorizontal! * 10);
-    print(SizeExtension.safeBlockHorizontal! *
-        10); //khi pull source,xu ly pubspect
-
+    print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
       onWillPop: () async {
         return false;
@@ -68,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 BottomNavigationBarItem(
                     label: 'Messenger',
                     icon: Padding(
-                      padding: EdgeInsets.only(bottom: 10.0),
+                      padding: const EdgeInsets.only(bottom: 10.0),
                       child: Image.asset(
                         'assets/images/chatt.png',
                         width: SizeExtension.safeBlockVertical! * 7,
@@ -122,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Text _customeText(String txt) {
     return Text(
       txt,
-      style: TextStyle(fontWeight: FontWeight.bold),
+      style: const TextStyle(fontWeight: FontWeight.bold),
     );
   }
 
@@ -130,13 +128,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (selectedIndex == 0) {
       return TicketScreen();
     } else if (selectedIndex == 1) {
-      return ChatsScreen();
+      return const ChatsScreen();
     } else if (this.selectedIndex == 2) {
-      return CustomerScreen();
+      return const CustomerScreen();
     } else if (this.selectedIndex == 3) {
-      return NotifiScreen();
+      return const NotifiScreen();
     } else if (this.selectedIndex == 4) {
-      return SettingScreen();
+      return const SettingScreen();
     } else {
       return TicketScreen();
     }
