@@ -12,6 +12,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart
 
 import 'package:midesk/accessories/size/scale_size.dart';
 
+import '../../../util/preference_utils.dart';
 import 'ticket/screen_details_ticket.dart';
 
 class TicketScreen extends StatefulWidget {
@@ -29,7 +30,6 @@ class _TicketScreenState extends State<TicketScreen> {
   @override
   void initState() {
     super.initState();
-
     BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
   }
 
@@ -130,7 +130,7 @@ class _TicketScreenState extends State<TicketScreen> {
           ),
           Container(
               decoration: BoxDecoration(
-            border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
+            border: Border.all(color: const Color.fromARGB(255, 223, 223, 223)),
           )),
           data.isNotEmpty
               ? Expanded(
@@ -140,10 +140,11 @@ class _TicketScreenState extends State<TicketScreen> {
                         height: 50.0,
                         color: (state.isPinned ? Colors.white : Colors.white)
                             .withOpacity(1.0 - state.scrollPercentage),
-                        padding: EdgeInsets.symmetric(horizontal: 16.0),
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
                         alignment: Alignment.centerLeft,
                         child: RichText(
-                          text: TextSpan(children: <TextSpan>[
+                          // ignore: prefer_const_literals_to_create_immutables
+                          text: const TextSpan(children: <TextSpan>[
                             TextSpan(
                                 text: 'Nhân viên phụ trách:',
                                 style: TextStyle(
