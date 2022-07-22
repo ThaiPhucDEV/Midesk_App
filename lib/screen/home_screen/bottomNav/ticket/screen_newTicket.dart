@@ -282,8 +282,58 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           padding: EdgeInsets.all(5.0),
                           child: InkWell(
                             onTap: () {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('I am Snackbar')));
+                              // ScaffoldMessenger.of(context).showSnackBar(
+                              //     SnackBar(content: Text('I am Snackbar')));
+
+                              showGeneralDialog(
+                                  context: context,
+                                  barrierDismissible: true,
+                                  barrierLabel:
+                                      MaterialLocalizations.of(context)
+                                          .modalBarrierDismissLabel,
+                                  barrierColor: Colors.black45,
+                                  transitionDuration:
+                                      const Duration(milliseconds: 200),
+                                  pageBuilder: (BuildContext buildContext,
+                                      Animation animation,
+                                      Animation secondaryAnimation) {
+                                    return Center(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.all(
+                                              Radius.circular(15.0)),
+                                          color: '#F4F4F4'.ConvertHextoColor(),
+                                        ),
+                                        width:
+                                            MediaQuery.of(context).size.width -
+                                                40,
+                                        height:
+                                            MediaQuery.of(context).size.height *
+                                                0.6,
+                                        padding: EdgeInsets.all(20),
+                                        child: DefaultTextStyle(
+                                            style: TextStyle(),
+                                            child: Column(
+                                              children: [
+                                                Center(
+                                                  child: Text(
+                                                    'Requester',
+                                                    style: TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 18.0),
+                                                  ),
+                                                ),
+                                                Text(
+                                                  'Requester',
+                                                  style: TextStyle(
+                                                      color: Colors.black,
+                                                      fontSize: 18.0),
+                                                ),
+                                              ],
+                                            )),
+                                      ),
+                                    );
+                                  });
                             },
                             child: Row(
                               children: const [
@@ -387,7 +437,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                     Padding(
                                       padding:
                                           const EdgeInsets.only(bottom: 8.0),
-                                      child: Text('Ticket Type'),
+                                      child: Text('Category'),
                                     ),
                                     ItemStatusCreated(
                                         selectedRadioStatus:
@@ -398,46 +448,106 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             ],
                           ),
                         ),
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            child: const Text(
-                              'Properties',
-                              style:
-                                  TextStyle(color: Colors.blue, fontSize: 13),
-                            ),
-                            onPressed: () {
-                              Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                      builder: (context) => SeemoreScreen(
-                                              itemTicket: ItemTicket(
-                                            ticket: Ticket(
-                                                id: 2,
-                                                list: [],
-                                                ticket_id: 232,
-                                                title: edittingTitle.text,
-                                                priority: 23,
-                                                status: selectedRadioStatus
-                                                    .toString(),
-                                                category: 23,
-                                                assign_agent: 1,
-                                                assign_team: 2,
-                                                requester: 3,
-                                                groupid: 23,
-                                                createby: null,
-                                                channel: 'channel',
-                                                requester_type:
-                                                    'requester_type',
-                                                datecreate: null,
-                                                is_delete: null,
-                                                is_delete_date: null,
-                                                is_delete_creby: null,
-                                                getTicketsDetail: null),
-                                          ))));
-                            },
+                        InkWell(
+                          onTap: _showBottomSheetAssignee,
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text('Tag'),
+                                    ),
+                                    Text('-')
+                                  ],
+                                ),
+                              )
+                            ],
                           ),
-                        )
+                        ),
+                        InkWell(
+                          onTap: _showBottomSheetAssignee,
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text('Lable'),
+                                    ),
+                                    Text('-')
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                        InkWell(
+                          onTap: _showBottomSheetAssignee,
+                          child: Row(
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.only(bottom: 8.0),
+                                      child: Text('Trường động'),
+                                    ),
+                                    Text('-')
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                        // Align(
+                        //   alignment: Alignment.centerRight,
+                        //   child: TextButton(
+                        //     child: const Text(
+                        //       'Properties',
+                        //       style:
+                        //           TextStyle(color: Colors.blue, fontSize: 13),
+                        //     ),
+                        //     onPressed: () {
+                        //       Navigator.push(
+                        //           context,
+                        //           MaterialPageRoute(
+                        //               builder: (context) => SeemoreScreen(
+                        //                       itemTicket: ItemTicket(
+                        //                     ticket: Ticket(
+                        //                         id: 2,
+                        //                         list: [],
+                        //                         ticket_id: 232,
+                        //                         title: edittingTitle.text,
+                        //                         priority: 23,
+                        //                         status: selectedRadioStatus
+                        //                             .toString(),
+                        //                         category: 23,
+                        //                         assign_agent: 1,
+                        //                         assign_team: 2,
+                        //                         requester: 3,
+                        //                         groupid: 23,
+                        //                         createby: null,
+                        //                         channel: 'channel',
+                        //                         requester_type:
+                        //                             'requester_type',
+                        //                         datecreate: null,
+                        //                         is_delete: null,
+                        //                         is_delete_date: null,
+                        //                         is_delete_creby: null,
+                        //                         getTicketsDetail: null),
+                        //                   ))));
+                        //     },
+                        //   ),
+                        // )
                       ],
                     ),
                   ),
@@ -445,12 +555,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               ),
             ),
             _buildBottom(context),
-            // Expanded(
-            //   child: SizedBox(
-            //     height: MediaQuery.of(context).size.height * 0.17,
-            //    // child:
-            //   ),
-            // )
           ]),
         ),
       ),

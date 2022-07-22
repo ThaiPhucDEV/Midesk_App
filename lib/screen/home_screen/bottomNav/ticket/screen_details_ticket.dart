@@ -50,7 +50,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     'Internal Note',
   ];
   String dropdownValue = 'Internal Note';
-
+  dynamic index;
   bool isHiddenReply = false;
   bool isHiddenItem = false;
 
@@ -62,6 +62,115 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       child: Scaffold(
         key: key,
         body: SafeArea(child: _buildBody(context)),
+      ),
+    );
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    //_image = widget.itemTicket.list!;
+    _files = widget.itemTicket.files!;
+    imageFileList = widget.itemTicket.list!;
+    selectedRadioStatus = widget.itemTicket.status;
+    selectedRadioPriority = widget.itemTicket.channel;
+    index = widget.indexx;
+  }
+
+  _buildConTicket(String status, String id, String minutes, String title,
+      String action, String nameAssignee, String color) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5.0),
+      child: Container(
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.all(Radius.circular(10.0)),
+            color: '#E7E7E7'.ConvertHextoColor()),
+        child: Padding(
+          padding: const EdgeInsets.all(15.0),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(
+              children: [
+                Container(
+                  width: MediaQuery.of(context).size.width * 0.2,
+                  color: color.ConvertHextoColor(),
+                  child: DefaultTextStyle(
+                    style: TextStyle(),
+                    child: DefaultTextStyle(
+                      style: TextStyle(),
+                      child: Center(
+                        child: Text(
+                          status,
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: DefaultTextStyle(
+                    style: TextStyle(),
+                    child: Text(
+                      id,
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: Colors.black),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12.0),
+                  child: DefaultTextStyle(
+                    style: TextStyle(),
+                    child: Text(
+                      minutes,
+                      style: TextStyle(
+                          fontStyle: FontStyle.italic,
+                          color: ColorHex.subtitle.ConvertHextoColor()),
+                    ),
+                  ),
+                )
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10.0),
+              child: DefaultTextStyle(
+                style: TextStyle(),
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.w500,
+                      color: '#009C50'.ConvertHextoColor()),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 10.0),
+                  child: DefaultTextStyle(
+                    style: TextStyle(),
+                    child: Text(action,
+                        style: TextStyle(
+                            color: ColorHex.subtitle.ConvertHextoColor())),
+                  ),
+                ),
+                DefaultTextStyle(
+                  style: TextStyle(),
+                  child: Text(nameAssignee,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: '#242424'.ConvertHextoColor())),
+                )
+              ],
+            )
+          ]),
+        ),
       ),
     );
   }
@@ -96,6 +205,135 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   fontWeight: FontWeight.bold, color: Colors.black),
             ),
           ),
+          index != null && index! % 3 == 0
+              ? Expanded(
+                  child: Stack(
+                  children: [
+                    IconButton(
+                      icon: SvgPicture.asset('assets/icon/share-icon.svg'),
+                      onPressed: () {
+                        showGeneralDialog(
+                            context: context,
+                            barrierDismissible: true,
+                            barrierLabel: MaterialLocalizations.of(context)
+                                .modalBarrierDismissLabel,
+                            barrierColor: Colors.black45,
+                            transitionDuration:
+                                const Duration(milliseconds: 200),
+                            pageBuilder: (BuildContext buildContext,
+                                Animation animation,
+                                Animation secondaryAnimation) {
+                              return Center(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(15.0)),
+                                    color: '#F4F4F4'.ConvertHextoColor(),
+                                  ),
+                                  width: MediaQuery.of(context).size.width - 40,
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.6,
+                                  padding: EdgeInsets.all(20),
+                                  child: Expanded(
+                                    flex: 1,
+                                    child: DefaultTextStyle(
+                                      style: TextStyle(),
+                                      child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              'Phiếu quan hệ Cha - Con',
+                                              style: TextStyle(
+                                                color: Colors.black,
+                                                decoration: TextDecoration.none,
+                                                fontSize: 20.0,
+                                              ),
+                                            ),
+                                            const Padding(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              child: Text(
+                                                '4 phiếu con',
+                                                style: TextStyle(
+                                                  color: Colors.black,
+                                                  fontSize: 16.0,
+                                                  fontWeight: FontWeight.w500,
+                                                  decoration:
+                                                      TextDecoration.none,
+                                                ),
+                                              ),
+                                            ),
+                                            Expanded(
+                                              child: SingleChildScrollView(
+                                                child: Column(children: [
+                                                  GestureDetector(
+                                                    child: _buildConTicket(
+                                                        'Done',
+                                                        '#1445',
+                                                        '55 minutes ago',
+                                                        'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
+                                                        'Chỉ định xử lí:',
+                                                        'Mặc định/Nguyễn Hằng',
+                                                        '#808080'),
+                                                    onTap: () {
+                                                      Navigator.pop(context);
+                                                      ScaffoldMessenger.of(
+                                                              context)
+                                                          .showSnackBar(
+                                                              const SnackBar(
+                                                                  content: Text(
+                                                                      'Hello i am Snackbar')));
+                                                    },
+                                                  ),
+                                                  _buildConTicket(
+                                                      'Open',
+                                                      '#1992',
+                                                      '31 minutes ago',
+                                                      'Tư vấn chăm sóc khách hàng',
+                                                      'Chỉ định xử lí:',
+                                                      'Mặc định/Ngọc Thùy',
+                                                      '#C80000'),
+                                                  _buildConTicket(
+                                                      'Pending',
+                                                      '#1992',
+                                                      '44 minutes ago',
+                                                      'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
+                                                      'Chỉ định xử lí:',
+                                                      'Mặc định/Hiếu Hồ',
+                                                      '#15BDE9'),
+                                                  _buildConTicket(
+                                                      'Open',
+                                                      '#1992',
+                                                      '28 minutes ago',
+                                                      'Tư vấn chăm sóc khách hàng',
+                                                      'Chỉ định xử lí:',
+                                                      'Mặc định/Ngọc Thùy',
+                                                      '#C80000')
+                                                ]),
+                                              ),
+                                            )
+                                          ]),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            });
+                      },
+                    ),
+                    Positioned(
+                      left: 22.0,
+                      top: 5.0,
+                      child: CircleAvatar(
+                          backgroundColor: Colors.red,
+                          radius: 8.0,
+                          child: Center(
+                              child:
+                                  Text('4', style: TextStyle(fontSize: 10.0)))),
+                    ),
+                  ],
+                ))
+              : Container(),
           Expanded(
               flex: 1,
               child: IconButton(
@@ -116,7 +354,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   height: 25.0,
                   width: 25.0,
                 )),
-          )
+          ),
         ],
       ),
     );
@@ -172,16 +410,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       return dateString;
     }
     return 'n/a';
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    //_image = widget.itemTicket.list!;
-    _files = widget.itemTicket.files!;
-    imageFileList = widget.itemTicket.list!;
-    selectedRadioStatus = widget.itemTicket.status;
-    selectedRadioPriority = widget.itemTicket.channel;
   }
 
   getFile(BuildContext context) async {

@@ -59,6 +59,7 @@ class _ItemTicketState extends State<ItemTicket>
                     MaterialPageRoute(
                         builder: (context) => DetailTicketScreen(
                               itemTicket: widget.ticket,
+                              indexx: widget.indexx,
                             )));
                 setState(() {
                   isCount = isCount + 1;
