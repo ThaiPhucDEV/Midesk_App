@@ -163,6 +163,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                 key: UniqueKey(),
                                 child: ItemTicket(
                                   ticket: data[indexx],
+                                  indexx: indexx,
                                 ),
                                 endActionPane: ActionPane(
                                   motion: const ScrollMotion(),

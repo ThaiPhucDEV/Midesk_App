@@ -22,9 +22,11 @@ import 'screen_macro.dart';
 import 'screen_seemore.dart';
 
 class DetailTicketScreen extends StatefulWidget {
-  DetailTicketScreen({Key? key, required this.itemTicket}) : super(key: key);
+  DetailTicketScreen({Key? key, required this.itemTicket, this.indexx})
+      : super(key: key);
 
   Ticket itemTicket;
+  int? indexx;
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
 }
@@ -1031,6 +1033,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             });
           },
           buttonHeight: 30,
+          buttonWidth: MediaQuery.of(context).size.width * 0.3,
           itemHeight: 30,
         ),
       );

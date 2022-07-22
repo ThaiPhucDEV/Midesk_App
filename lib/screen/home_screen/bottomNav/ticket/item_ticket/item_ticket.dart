@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
@@ -14,12 +15,10 @@ import 'package:path/path.dart';
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
-  ItemTicket({
-    Key? key,
-    required this.ticket,
-  }) : super(key: key);
+  ItemTicket({Key? key, required this.ticket, this.indexx}) : super(key: key);
 
   final Ticket ticket;
+  int? indexx;
 
   @override
   State<ItemTicket> createState() => _ItemTicketState();
@@ -169,11 +168,20 @@ class _ItemTicketState extends State<ItemTicket>
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text('#${widget.ticket.id} ',
-                                    maxLines: 1,
-                                    style: TextStyle(
-                                        color: '#9E9E9E'.ConvertHextoColor(),
-                                        fontSize: 14.0)),
+                                Row(
+                                  children: [
+                                    Text('#${widget.ticket.id} ',
+                                        maxLines: 1,
+                                        style: TextStyle(
+                                            color:
+                                                '#9E9E9E'.ConvertHextoColor(),
+                                            fontSize: 14.0)),
+                                    widget.indexx != null &&
+                                            widget.indexx! % 3 == 0
+                                        ? _buildItemCon()
+                                        : _buildItemLink()
+                                  ],
+                                ),
                                 Text(
                                   '${formatTime(DateTime.now())}',
                                   style: TextStyle(color: colors),
@@ -218,6 +226,64 @@ class _ItemTicketState extends State<ItemTicket>
             ),
           ),
         ]),
+      ),
+    );
+  }
+
+  _buildItemLink() {
+    return Padding(
+      padding: EdgeInsets.only(left: 5.0),
+      child: Container(
+        decoration: BoxDecoration(
+            border: Border.all(width: 0.5),
+            color: '#D0D0D0'.ConvertHextoColor(),
+            borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
+          child: Row(children: [
+            SvgPicture.asset(
+              'assets/icon/share-icon.svg',
+              height: 10.0,
+              width: 10.0,
+            ),
+            const Padding(
+              padding: EdgeInsets.only(left: 2.0),
+              child: Text(
+                'LINK',
+                style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold),
+              ),
+            )
+          ]),
+        ),
+      ),
+    );
+  }
+
+  _buildItemCon() {
+    return Padding(
+      padding: EdgeInsets.only(left: 5.0),
+      child: Container(
+        decoration: BoxDecoration(
+            border: Border.all(width: 0.5),
+            color: '#D0D0D0'.ConvertHextoColor(),
+            borderRadius: const BorderRadius.all(Radius.circular(4.0))),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
+          child: Row(children: [
+            SvgPicture.asset(
+              'assets/icon/share-icon.svg',
+              height: 10.0,
+              width: 10.0,
+            ),
+            const Padding(
+              padding: EdgeInsets.only(left: 2.0),
+              child: Text(
+                'CON',
+                style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold),
+              ),
+            )
+          ]),
+        ),
       ),
     );
   }

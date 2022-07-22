@@ -600,7 +600,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             });
           },
           buttonHeight: 30,
-          buttonWidth: 120,
+          buttonWidth: MediaQuery.of(context).size.width * 0.3,
           itemHeight: 30,
         ),
       );

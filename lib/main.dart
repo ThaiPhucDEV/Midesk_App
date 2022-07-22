@@ -7,7 +7,6 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 
