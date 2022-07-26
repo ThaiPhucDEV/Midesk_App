@@ -2,26 +2,20 @@ import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_alert_dialog.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/accessories/style/themes.dart' as Style;
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_macro.dart';
 import 'dart:io';
 import 'package:open_file/open_file.dart';
 
 import 'item_ticket/item_priority.dart';
 import 'item_ticket/item_status_created.dart';
-import 'screen_seemore.dart';
 
 class NewTicketScreen extends StatefulWidget {
   const NewTicketScreen({Key? key}) : super(key: key);
@@ -160,6 +154,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     }
   }
 
+  String get routeName => '/back_screen';
+  String textAssignee = '-';
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -290,10 +286,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           child: InkWell(
                             onTap: () {
                               _buildActionRequest(
-                                  context: context,
-                                  data: dataFake,
-                                  title: 'Requester',
-                                  valuee: 'creatby');
+                                context: context,
+                                data: dataFake,
+                                title: 'Requester',
+                              );
                             },
                             child: Row(
                               children: [
@@ -305,7 +301,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                     color: Colors.white,
                                   ),
                                 ),
-                                Padding(
+                                Container(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.80,
                                   padding: EdgeInsets.all(8.0),
                                   child: req == 'Requester'
                                       ? Text('${req}',
@@ -389,7 +387,21 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                       padding: EdgeInsets.only(bottom: 8.0),
                                       child: Text('Assignee'),
                                     ),
-                                    Text('-')
+                                    textAssignee == '-'
+                                        ? Text('${textAssignee}',
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                                fontSize: 16.0,
+                                                fontWeight: FontWeight.w500))
+                                        : Text('${textAssignee}',
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                                color: '#69BC86'
+                                                    .ConvertHextoColor(),
+                                                fontSize: 16.0,
+                                                fontWeight: FontWeight.w500))
                                   ],
                                 ),
                               )
@@ -498,11 +510,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     );
   }
 
-  _buildActionRequest(
-      {required BuildContext context,
-      required String title,
-      required List<Ticket> data,
-      required String valuee}) {
+  _buildActionRequest({
+    required BuildContext context,
+    required String title,
+    required List<Ticket> data,
+  }) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -620,127 +632,116 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
-  // _buildActionRequest(
-  //     {required BuildContext context,
-  //     required String title,
-  //     required List<Ticket> data,
-  //     required String valuee}) {
-  //   return showGeneralDialog(
-  //       context: context,
-  //       barrierDismissible: true,
-  //       barrierLabel:
-  //           MaterialLocalizations.of(context).modalBarrierDismissLabel,
-  //       barrierColor: Colors.black45,
-  //       transitionDuration: const Duration(milliseconds: 200),
-  //       pageBuilder: (BuildContext buildContext, Animation animation,
-  //           Animation secondaryAnimation) {
-  //         return Center(
-  //           child: Container(
-  //             decoration: BoxDecoration(
-  //               borderRadius: BorderRadius.all(Radius.circular(15.0)),
-  //               color: '#F4F4F4'.ConvertHextoColor(),
-  //             ),
-  //             width: MediaQuery.of(context).size.width - 40,
-  //             height: MediaQuery.of(context).size.height * 0.7,
-  //             padding: EdgeInsets.all(20),
-  //             child: DefaultTextStyle(
-  //                 style: TextStyle(),
-  //                 child: Column(
-  //                   children: [
-  //                     Center(
-  //                       child: Text(
-  //                         title.toString(),
-  //                         style: TextStyle(
-  //                             color: Colors.black,
-  //                             fontSize: 18.0,
-  //                             fontWeight: FontWeight.bold),
-  //                       ),
-  //                     ),
-  //                     Card(
-  //                       elevation: 0,
-  //                       color: '#F4F4F4'.ConvertHextoColor(),
-  //                       child: Container(
-  //                         padding: EdgeInsets.all(10.0),
-  //                         child: TextFormField(
-  //                           controller: edittingSearch,
-  //                           decoration: InputDecoration(
-  //                               hintText: 'Search',
-  //                               suffixIcon: IconButton(
-  //                                 icon: Icon(Icons.search),
-  //                                 onPressed: () {},
-  //                               )),
-  //                         ),
-  //                       ),
-  //                     ),
-  //                     Expanded(
-  //                       child: ListView.builder(
-  //                         itemBuilder: (context, index) => Card(
-  //                           child: ListTile(
-  //                             onTap: () {
-  //                               // Navigator.popUntil(context,
-  //                               //     ModalRoute.withName("/NewTicketScreen"));
-  //                               Navigator.pop(context);
-  //                               setState(() {
-  //                                 req = data[index].values;
-  //                               });
-  //                             },
-  //                             title: Text(
-  //                               data[index].values.toString(),
-  //                               style: TextStyle(
-  //                                 color: '#69BC86'.ConvertHextoColor(),
-  //                                 fontSize: 16.0,
-  //                               ),
-  //                               maxLines: 2,
-  //                               overflow: TextOverflow.ellipsis,
-  //                             ),
-  //                             leading: CircleAvatar(
-  //                               backgroundColor: Colors.primaries[_random
-  //                                       .nextInt(Colors.primaries.length)]
-  //                                   [_random.nextInt(9) * 100],
-  //                             ),
-  //                             subtitle: Text(
-  //                               'employee@mitek.com',
-  //                               maxLines: 2,
-  //                               overflow: TextOverflow.ellipsis,
-  //                             ),
-  //                           ),
-  //                         ),
-  //                         itemCount: data.length,
-  //                         shrinkWrap: true,
-  //                       ),
-  //                     ),
-  //                     Row(
-  //                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-  //                       children: [
-  //                         TextButton(
-  //                             onPressed: () {},
-  //                             child: Row(
-  //                               children: [
-  //                                 CircleAvatar(
-  //                                   backgroundColor: Colors.blue,
-  //                                   radius: 10.0,
-  //                                   child: Icon(Icons.add, size: 14.0),
-  //                                 ),
-  //                                 Padding(
-  //                                   child: Text('Add new'),
-  //                                   padding: EdgeInsets.only(left: 5.0),
-  //                                 )
-  //                               ],
-  //                             )),
-  //                         TextButton(
-  //                             onPressed: () {},
-  //                             child: Text(
-  //                               'Take me',
-  //                               style: TextStyle(color: Colors.blue),
-  //                             ))
-  //                       ],
-  //                     )
-  //                   ],
-  //                 )),
-  //           ),
-  //         );
-  //       });
-  // }
+  List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
+  List _email = [
+    'mitek@mail.com',
+    'mitek@mail.com',
+    'mitek@mail.com',
+    'mitek@mail.com',
+    'mitek@mail.com'
+  ];
+  _buildActionAssigneeToGroup({
+    required BuildContext context,
+    required String title,
+  }) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                color: '#F4F4F4'.ConvertHextoColor(),
+              ),
+              width: MediaQuery.of(context).size.width - 40,
+              height: MediaQuery.of(context).size.height * 0.7,
+              padding: EdgeInsets.all(20),
+              child: DefaultTextStyle(
+                  style: TextStyle(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Center(
+                        child: Text(
+                          title.toString(),
+                          style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 18.0,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Card(
+                        elevation: 0,
+                        color: '#F4F4F4'.ConvertHextoColor(),
+                        child: Container(
+                          padding: EdgeInsets.all(10.0),
+                          child: TextFormField(
+                            controller: edittingSearch,
+                            decoration: InputDecoration(
+                                hintText: 'Search',
+                                suffixIcon: IconButton(
+                                  icon: Icon(Icons.search),
+                                  onPressed: () {},
+                                )),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.builder(
+                          itemBuilder: (context, index) => Card(
+                            child: ListTile(
+                              onTap: () {
+                                setState(() {
+                                  textAssignee =
+                                      dataAssignee[index].createby.toString() +
+                                          "/" +
+                                          name[index].toString();
+                                });
+                                Navigator.pop(context);
+                              },
+                              title: Text(
+                                name[index].toString(),
+                                style: TextStyle(
+                                  color: '#69BC86'.ConvertHextoColor(),
+                                  fontSize: 16.0,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              leading: CircleAvatar(
+                                backgroundColor: Colors.primaries[_random
+                                        .nextInt(Colors.primaries.length)]
+                                    [_random.nextInt(9) * 100],
+                              ),
+                              subtitle: Text(
+                                _email[index].toString(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          itemCount: name.length,
+                          shrinkWrap: true,
+                        ),
+                      ),
+                      TextButton(
+                          onPressed: () {},
+                          child: Text(
+                            'Take me',
+                            style: TextStyle(color: Colors.blue),
+                          ))
+                    ],
+                  )),
+            ),
+          );
+        });
+  }
 
   _buildActionAssignee(BuildContext context) {
     return showGeneralDialog(
@@ -796,11 +797,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           itemBuilder: (context, index) => Card(
                             child: ListTile(
                               onTap: () {
-                                _buildActionRequest(
-                                    context: context,
-                                    data: dataFake,
-                                    title: 'Assignee',
-                                    valuee: 'createby');
+                                _buildActionAssigneeToGroup(
+                                  context: context,
+                                  title:
+                                      dataAssignee[index].createby.toString(),
+                                );
+
                                 // Future.delayed(Duration.zero, () {
                                 //   Navigator.of(context).push(
                                 //       MaterialPageRoute(builder: (context) {

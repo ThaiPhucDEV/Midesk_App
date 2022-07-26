@@ -1,5 +1,3 @@
- 
-  
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
 
 import '../rest_api.dart';
@@ -17,5 +15,10 @@ class ApiProvider {
 
     return ListTicket.fromJson(response);
   }
- 
 }
+
+// var listContains = [{
+//   ticket: "api/v1",
+//   chitie
+// }];
+// url + list

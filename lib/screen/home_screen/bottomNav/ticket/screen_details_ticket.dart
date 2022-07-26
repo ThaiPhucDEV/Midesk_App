@@ -683,7 +683,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ]),
             ),
             Padding(
-              padding: EdgeInsets.only(left: 20.0, right: 20.0, top: 20.0),
+              padding: EdgeInsets.only(
+                  left: 20.0, right: 20.0, top: 20.0, bottom: 0.0),
               child: _buildItemChat(context,
                   date: null,
                   image: widget.itemTicket.requester_type,
@@ -692,8 +693,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
             Padding(
               padding: EdgeInsets.symmetric(
-                  horizontal: MediaQuery.of(context).size.width * 0.1,
-                  vertical: 3.0),
+                horizontal: MediaQuery.of(context).size.width * 0.1,
+              ),
               child: Visibility(
                 visible: !isVisible,
                 child: Stack(children: [
@@ -726,7 +727,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Visibility(
               visible: isVisible,
               child: Container(
-                padding: const EdgeInsets.all(12.0),
+                padding: const EdgeInsets.only(
+                  left: 12.0,
+                  right: 12.0,
+                  bottom: 12.0,
+                ),
                 child: Column(
                   children: [
                     SizedBox(

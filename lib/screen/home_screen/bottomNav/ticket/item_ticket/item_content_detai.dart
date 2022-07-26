@@ -98,7 +98,7 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
       itemCount: 1,
       itemBuilder: (context, index) => SingleChildScrollView(
         child: Container(
-          //  padding: const EdgeInsets.only(top: 15.0),
+          padding: const EdgeInsets.only(top: 12.0),
           child: Column(
             children: [
               Padding(
