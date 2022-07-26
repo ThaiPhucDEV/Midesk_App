@@ -93,7 +93,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Row(
               children: [
                 Container(
-                  width: MediaQuery.of(context).size.width * 0.2,
+                  width: MediaQuery.of(context).size.width * 0.12,
                   color: color.ConvertHextoColor(),
                   child: DefaultTextStyle(
                     style: TextStyle(),
@@ -102,12 +102,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       child: Center(
                         child: Text(
                           status,
-                          style: TextStyle(color: Colors.white),
+                          style: TextStyle(color: Colors.white, fontSize: 10.0),
                         ),
                       ),
                     ),
                   ),
-                  padding: EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
+                  padding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 8.0),
@@ -175,7 +175,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  _buildAppbar(BuildContext contextt) {
+  _buildAppbar(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.07,
       child: Row(
@@ -190,7 +190,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   Icons.keyboard_backspace_rounded,
                 ),
                 onPressed: () {
-                  Navigator.pop(contextt);
+                  Navigator.pop(context);
                 },
                 color: Colors.black,
               ),
@@ -251,8 +251,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               ),
                                             ),
                                             const Padding(
-                                              padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                              padding: EdgeInsets.only(
+                                                  bottom: 8.0, top: 5.0),
                                               child: Text(
                                                 '4 phiếu con',
                                                 style: TextStyle(
@@ -334,14 +334,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ],
                 ))
               : Container(),
-          Expanded(
-              flex: 1,
-              child: IconButton(
-                  onPressed: () {},
-                  icon: Icon(
-                    Icons.more_vert_rounded,
-                    color: '#D9D9D9'.ConvertHextoColor(),
-                  ))),
+          Expanded(flex: 1, child: _popupMenu(context)),
           Expanded(
             flex: 1,
             child: IconButton(
@@ -359,6 +352,40 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       ),
     );
   }
+
+  _popupMenu(BuildContext context) => PopupMenuButton<int>(
+        itemBuilder: (context) => const [
+          PopupMenuItem(
+            value: 1,
+            child: Text(
+              "Edit",
+              style:
+                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+            ),
+          ),
+          PopupMenuItem(
+            value: 2,
+            child: Text(
+              "Delete",
+              style:
+                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+            ),
+          ),
+          PopupMenuItem(
+            value: 2,
+            child: Text(
+              "Merge ticket",
+              style:
+                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+        icon: Icon(
+          Icons.more_vert_rounded,
+          color: '#D9D9D9'.ConvertHextoColor(),
+        ),
+        offset: Offset(40, 50.0),
+      );
 
   getImageFromGallery(BuildContext context) async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();

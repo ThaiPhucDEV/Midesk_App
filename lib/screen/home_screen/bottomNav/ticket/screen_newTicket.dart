@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_alert_dialog.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,6 +34,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController edittingTitle = TextEditingController();
   TextEditingController edittingName = TextEditingController();
   TextEditingController edittingAnswer = TextEditingController();
+  TextEditingController edittingSearch = TextEditingController();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
   Object? selectedRadioPriority;
@@ -41,13 +45,16 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   File? provider;
   final _key = GlobalKey<FormState>();
   var result;
-
+  final dataFake = Ticket.fakeData;
   var data = Ticket.fakeData;
   final List<String> items = [
     'Public Reply',
     'Internal Note',
   ];
+  var req = 'Requester';
   String? selectedValue;
+  var dataAssignee = Ticket.fakeDataAssignee;
+
   getImageFromGallery(BuildContext context) async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
     if (selectedImages!.isNotEmpty) {
@@ -102,7 +109,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   }
 
   bool visibility = true;
-
+  final _random = Random();
   @override
   void initState() {
     // TODO: implement initState
@@ -206,7 +213,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     onTap: () {
                       if (_key.currentState!.validate()) {
                         try {
-                          data.insert(
+                          dataFake.insert(
                               0,
                               Ticket(
                                   list: _image,
@@ -282,61 +289,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           padding: EdgeInsets.all(5.0),
                           child: InkWell(
                             onTap: () {
-                              // ScaffoldMessenger.of(context).showSnackBar(
-                              //     SnackBar(content: Text('I am Snackbar')));
-
-                              showGeneralDialog(
+                              _buildActionRequest(
                                   context: context,
-                                  barrierDismissible: true,
-                                  barrierLabel:
-                                      MaterialLocalizations.of(context)
-                                          .modalBarrierDismissLabel,
-                                  barrierColor: Colors.black45,
-                                  transitionDuration:
-                                      const Duration(milliseconds: 200),
-                                  pageBuilder: (BuildContext buildContext,
-                                      Animation animation,
-                                      Animation secondaryAnimation) {
-                                    return Center(
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.all(
-                                              Radius.circular(15.0)),
-                                          color: '#F4F4F4'.ConvertHextoColor(),
-                                        ),
-                                        width:
-                                            MediaQuery.of(context).size.width -
-                                                40,
-                                        height:
-                                            MediaQuery.of(context).size.height *
-                                                0.6,
-                                        padding: EdgeInsets.all(20),
-                                        child: DefaultTextStyle(
-                                            style: TextStyle(),
-                                            child: Column(
-                                              children: [
-                                                Center(
-                                                  child: Text(
-                                                    'Requester',
-                                                    style: TextStyle(
-                                                        color: Colors.black,
-                                                        fontSize: 18.0),
-                                                  ),
-                                                ),
-                                                Text(
-                                                  'Requester',
-                                                  style: TextStyle(
-                                                      color: Colors.black,
-                                                      fontSize: 18.0),
-                                                ),
-                                              ],
-                                            )),
-                                      ),
-                                    );
-                                  });
+                                  data: dataFake,
+                                  title: 'Requester',
+                                  valuee: 'creatby');
                             },
                             child: Row(
-                              children: const [
+                              children: [
                                 CircleAvatar(
                                   minRadius: 03.0,
                                   backgroundColor: Colors.blue,
@@ -347,10 +307,21 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 ),
                                 Padding(
                                   padding: EdgeInsets.all(8.0),
-                                  child: Text(
-                                    'Requester',
-                                    style: TextStyle(fontSize: 16.0),
-                                  ),
+                                  child: req == 'Requester'
+                                      ? Text('${req}',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              fontSize: 16.0,
+                                              fontWeight: FontWeight.w500))
+                                      : Text('${req}',
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                              color:
+                                                  '#69BC86'.ConvertHextoColor(),
+                                              fontSize: 16.0,
+                                              fontWeight: FontWeight.w500)),
                                 )
                               ],
                             ),
@@ -404,7 +375,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           ),
                         ),
                         InkWell(
-                          onTap: _showBottomSheetAssignee,
+                          onTap: () {
+                            _buildActionAssignee(context);
+                          },
                           child: Row(
                             children: [
                               Padding(
@@ -496,10 +469,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 padding: const EdgeInsets.all(5.0),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
+                                  children: const [
                                     Padding(
                                       padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text('Trường động'),
+                                      child: Text(
+                                        '(Trường động)',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w500),
+                                      ),
                                     ),
                                     Text('-')
                                   ],
@@ -508,46 +485,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             ],
                           ),
                         ),
-                        // Align(
-                        //   alignment: Alignment.centerRight,
-                        //   child: TextButton(
-                        //     child: const Text(
-                        //       'Properties',
-                        //       style:
-                        //           TextStyle(color: Colors.blue, fontSize: 13),
-                        //     ),
-                        //     onPressed: () {
-                        //       Navigator.push(
-                        //           context,
-                        //           MaterialPageRoute(
-                        //               builder: (context) => SeemoreScreen(
-                        //                       itemTicket: ItemTicket(
-                        //                     ticket: Ticket(
-                        //                         id: 2,
-                        //                         list: [],
-                        //                         ticket_id: 232,
-                        //                         title: edittingTitle.text,
-                        //                         priority: 23,
-                        //                         status: selectedRadioStatus
-                        //                             .toString(),
-                        //                         category: 23,
-                        //                         assign_agent: 1,
-                        //                         assign_team: 2,
-                        //                         requester: 3,
-                        //                         groupid: 23,
-                        //                         createby: null,
-                        //                         channel: 'channel',
-                        //                         requester_type:
-                        //                             'requester_type',
-                        //                         datecreate: null,
-                        //                         is_delete: null,
-                        //                         is_delete_date: null,
-                        //                         is_delete_creby: null,
-                        //                         getTicketsDetail: null),
-                        //                   ))));
-                        //     },
-                        //   ),
-                        // )
                       ],
                     ),
                   ),
@@ -559,6 +496,351 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         ),
       ),
     );
+  }
+
+  _buildActionRequest(
+      {required BuildContext context,
+      required String title,
+      required List<Ticket> data,
+      required String valuee}) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                color: '#F4F4F4'.ConvertHextoColor(),
+              ),
+              width: MediaQuery.of(context).size.width - 40,
+              height: MediaQuery.of(context).size.height * 0.7,
+              padding: EdgeInsets.all(20),
+              child: DefaultTextStyle(
+                  style: TextStyle(),
+                  child: Column(
+                    children: [
+                      Center(
+                        child: Text(
+                          title.toString(),
+                          style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 18.0,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Card(
+                        elevation: 0,
+                        color: '#F4F4F4'.ConvertHextoColor(),
+                        child: Container(
+                          padding: EdgeInsets.all(10.0),
+                          child: TextFormField(
+                            controller: edittingSearch,
+                            decoration: InputDecoration(
+                                hintText: 'Search',
+                                suffixIcon: IconButton(
+                                  icon: Icon(Icons.search),
+                                  onPressed: () {},
+                                )),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.builder(
+                          itemBuilder: (context, index) => Card(
+                            child: ListTile(
+                              onTap: () {
+                                // Navigator.popUntil(context,
+                                //     ModalRoute.withName("/NewTicketScreen"));
+                                Navigator.pop(context);
+                                setState(() {
+                                  req = data[index].values;
+                                });
+                              },
+                              title: Text(
+                                data[index].values.toString(),
+                                style: TextStyle(
+                                  color: '#69BC86'.ConvertHextoColor(),
+                                  fontSize: 16.0,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              leading: CircleAvatar(
+                                backgroundColor: Colors.primaries[_random
+                                        .nextInt(Colors.primaries.length)]
+                                    [_random.nextInt(9) * 100],
+                              ),
+                              subtitle: Text(
+                                'employee@mitek.com',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          itemCount: data.length,
+                          shrinkWrap: true,
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          TextButton(
+                              onPressed: () {},
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    backgroundColor: Colors.blue,
+                                    radius: 10.0,
+                                    child: Icon(Icons.add, size: 14.0),
+                                  ),
+                                  Padding(
+                                    child: Text('Add new'),
+                                    padding: EdgeInsets.only(left: 5.0),
+                                  )
+                                ],
+                              )),
+                          TextButton(
+                              onPressed: () {},
+                              child: Text(
+                                'Take me',
+                                style: TextStyle(color: Colors.blue),
+                              ))
+                        ],
+                      )
+                    ],
+                  )),
+            ),
+          );
+        });
+  }
+
+  // _buildActionRequest(
+  //     {required BuildContext context,
+  //     required String title,
+  //     required List<Ticket> data,
+  //     required String valuee}) {
+  //   return showGeneralDialog(
+  //       context: context,
+  //       barrierDismissible: true,
+  //       barrierLabel:
+  //           MaterialLocalizations.of(context).modalBarrierDismissLabel,
+  //       barrierColor: Colors.black45,
+  //       transitionDuration: const Duration(milliseconds: 200),
+  //       pageBuilder: (BuildContext buildContext, Animation animation,
+  //           Animation secondaryAnimation) {
+  //         return Center(
+  //           child: Container(
+  //             decoration: BoxDecoration(
+  //               borderRadius: BorderRadius.all(Radius.circular(15.0)),
+  //               color: '#F4F4F4'.ConvertHextoColor(),
+  //             ),
+  //             width: MediaQuery.of(context).size.width - 40,
+  //             height: MediaQuery.of(context).size.height * 0.7,
+  //             padding: EdgeInsets.all(20),
+  //             child: DefaultTextStyle(
+  //                 style: TextStyle(),
+  //                 child: Column(
+  //                   children: [
+  //                     Center(
+  //                       child: Text(
+  //                         title.toString(),
+  //                         style: TextStyle(
+  //                             color: Colors.black,
+  //                             fontSize: 18.0,
+  //                             fontWeight: FontWeight.bold),
+  //                       ),
+  //                     ),
+  //                     Card(
+  //                       elevation: 0,
+  //                       color: '#F4F4F4'.ConvertHextoColor(),
+  //                       child: Container(
+  //                         padding: EdgeInsets.all(10.0),
+  //                         child: TextFormField(
+  //                           controller: edittingSearch,
+  //                           decoration: InputDecoration(
+  //                               hintText: 'Search',
+  //                               suffixIcon: IconButton(
+  //                                 icon: Icon(Icons.search),
+  //                                 onPressed: () {},
+  //                               )),
+  //                         ),
+  //                       ),
+  //                     ),
+  //                     Expanded(
+  //                       child: ListView.builder(
+  //                         itemBuilder: (context, index) => Card(
+  //                           child: ListTile(
+  //                             onTap: () {
+  //                               // Navigator.popUntil(context,
+  //                               //     ModalRoute.withName("/NewTicketScreen"));
+  //                               Navigator.pop(context);
+  //                               setState(() {
+  //                                 req = data[index].values;
+  //                               });
+  //                             },
+  //                             title: Text(
+  //                               data[index].values.toString(),
+  //                               style: TextStyle(
+  //                                 color: '#69BC86'.ConvertHextoColor(),
+  //                                 fontSize: 16.0,
+  //                               ),
+  //                               maxLines: 2,
+  //                               overflow: TextOverflow.ellipsis,
+  //                             ),
+  //                             leading: CircleAvatar(
+  //                               backgroundColor: Colors.primaries[_random
+  //                                       .nextInt(Colors.primaries.length)]
+  //                                   [_random.nextInt(9) * 100],
+  //                             ),
+  //                             subtitle: Text(
+  //                               'employee@mitek.com',
+  //                               maxLines: 2,
+  //                               overflow: TextOverflow.ellipsis,
+  //                             ),
+  //                           ),
+  //                         ),
+  //                         itemCount: data.length,
+  //                         shrinkWrap: true,
+  //                       ),
+  //                     ),
+  //                     Row(
+  //                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  //                       children: [
+  //                         TextButton(
+  //                             onPressed: () {},
+  //                             child: Row(
+  //                               children: [
+  //                                 CircleAvatar(
+  //                                   backgroundColor: Colors.blue,
+  //                                   radius: 10.0,
+  //                                   child: Icon(Icons.add, size: 14.0),
+  //                                 ),
+  //                                 Padding(
+  //                                   child: Text('Add new'),
+  //                                   padding: EdgeInsets.only(left: 5.0),
+  //                                 )
+  //                               ],
+  //                             )),
+  //                         TextButton(
+  //                             onPressed: () {},
+  //                             child: Text(
+  //                               'Take me',
+  //                               style: TextStyle(color: Colors.blue),
+  //                             ))
+  //                       ],
+  //                     )
+  //                   ],
+  //                 )),
+  //           ),
+  //         );
+  //       });
+  // }
+
+  _buildActionAssignee(BuildContext context) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Color.fromARGB(96, 255, 255, 255),
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                color: '#F4F4F4'.ConvertHextoColor(),
+              ),
+              width: MediaQuery.of(context).size.width - 40,
+              height: MediaQuery.of(context).size.height * 0.7,
+              padding: EdgeInsets.all(20),
+              child: DefaultTextStyle(
+                  style: TextStyle(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Center(
+                        child: Text(
+                          'Assignee',
+                          style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 18.0,
+                              fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      Card(
+                        elevation: 0,
+                        color: '#F4F4F4'.ConvertHextoColor(),
+                        child: Container(
+                          padding: EdgeInsets.all(10.0),
+                          child: TextFormField(
+                            controller: edittingSearch,
+                            decoration: InputDecoration(
+                                hintText: 'Search',
+                                suffixIcon: IconButton(
+                                  icon: Icon(Icons.search),
+                                  onPressed: () {},
+                                )),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView.builder(
+                          itemBuilder: (context, index) => Card(
+                            child: ListTile(
+                              onTap: () {
+                                _buildActionRequest(
+                                    context: context,
+                                    data: dataFake,
+                                    title: 'Assignee',
+                                    valuee: 'createby');
+                                // Future.delayed(Duration.zero, () {
+                                //   Navigator.of(context).push(
+                                //       MaterialPageRoute(builder: (context) {
+                                //     return alert(context);
+                                //   }));
+                                // });
+                              },
+                              title: Text(
+                                dataAssignee[index].createby.toString(),
+                                style: TextStyle(
+                                  color: '#69BC86'.ConvertHextoColor(),
+                                  fontSize: 16.0,
+                                ),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              leading:
+                                  CircleAvatar(backgroundColor: Colors.amber),
+                              subtitle: Text(
+                                dataAssignee[index].title.toString(),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          itemCount: dataAssignee.length,
+                          shrinkWrap: true,
+                        ),
+                      ),
+                      TextButton(
+                          onPressed: () {},
+                          child: Text(
+                            'Take me',
+                            style: TextStyle(color: Colors.blue),
+                          ))
+                    ],
+                  )),
+            ),
+          );
+        });
   }
 
   _showBottomSheetStatus() {
