@@ -114,12 +114,21 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           Row(
             children: [
               Container(
+                width: MediaQuery.of(context).size.width * 0.12,
                 color: color.ConvertHextoColor(),
-                child: Text(
-                  status,
-                  style: TextStyle(color: Colors.white),
+                child: DefaultTextStyle(
+                  style: TextStyle(),
+                  child: DefaultTextStyle(
+                    style: TextStyle(),
+                    child: Center(
+                      child: Text(
+                        status,
+                        style: TextStyle(color: Colors.white, fontSize: 10.0),
+                      ),
+                    ),
+                  ),
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 3.0),
+                padding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 8.0),

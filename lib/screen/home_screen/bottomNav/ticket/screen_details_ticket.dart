@@ -180,29 +180,47 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       height: MediaQuery.of(context).size.height * 0.07,
       child: Row(
         children: [
-          Expanded(
-            flex: 2,
-            child: Container(
-              padding: EdgeInsets.only(left: 10.0),
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                icon: Icon(
-                  Icons.keyboard_backspace_rounded,
+          index != null && index! % 3 == 0
+              ? Expanded(
+                  flex: 3,
+                  child: Container(
+                    padding: EdgeInsets.only(left: 10.0),
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.keyboard_backspace_rounded,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      color: Colors.black,
+                    ),
+                  ),
+                )
+              : Expanded(
+                  flex: 2,
+                  child: Container(
+                    padding: EdgeInsets.only(left: 10.0),
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.keyboard_backspace_rounded,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      color: Colors.black,
+                    ),
+                  ),
                 ),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                color: Colors.black,
-              ),
-            ),
-          ),
           Expanded(
             flex: 5,
-            child: Text(
-              '#${widget.itemTicket.id}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: Colors.black),
+            child: Center(
+              child: Text(
+                '#${widget.itemTicket.id}',
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, color: Colors.black),
+              ),
             ),
           ),
           index != null && index! % 3 == 0
@@ -238,82 +256,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     flex: 1,
                                     child: DefaultTextStyle(
                                       style: TextStyle(),
-                                      child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            const Text(
-                                              'Phiếu quan hệ Cha - Con',
-                                              style: TextStyle(
-                                                color: Colors.black,
-                                                decoration: TextDecoration.none,
-                                                fontSize: 20.0,
-                                              ),
-                                            ),
-                                            const Padding(
-                                              padding: EdgeInsets.only(
-                                                  bottom: 8.0, top: 5.0),
-                                              child: Text(
-                                                '4 phiếu con',
-                                                style: TextStyle(
-                                                  color: Colors.black,
-                                                  fontSize: 16.0,
-                                                  fontWeight: FontWeight.w500,
-                                                  decoration:
-                                                      TextDecoration.none,
-                                                ),
-                                              ),
-                                            ),
-                                            Expanded(
-                                              child: SingleChildScrollView(
-                                                child: Column(children: [
-                                                  GestureDetector(
-                                                    child: _buildConTicket(
-                                                        'Done',
-                                                        '#1445',
-                                                        '55 minutes ago',
-                                                        'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
-                                                        'Chỉ định xử lí:',
-                                                        'Mặc định/Nguyễn Hằng',
-                                                        '#808080'),
-                                                    onTap: () {
-                                                      Navigator.pop(context);
-                                                      ScaffoldMessenger.of(
-                                                              context)
-                                                          .showSnackBar(
-                                                              const SnackBar(
-                                                                  content: Text(
-                                                                      'Hello i am Snackbar')));
-                                                    },
-                                                  ),
-                                                  _buildConTicket(
-                                                      'Open',
-                                                      '#1992',
-                                                      '31 minutes ago',
-                                                      'Tư vấn chăm sóc khách hàng',
-                                                      'Chỉ định xử lí:',
-                                                      'Mặc định/Ngọc Thùy',
-                                                      '#C80000'),
-                                                  _buildConTicket(
-                                                      'Pending',
-                                                      '#1992',
-                                                      '44 minutes ago',
-                                                      'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
-                                                      'Chỉ định xử lí:',
-                                                      'Mặc định/Hiếu Hồ',
-                                                      '#15BDE9'),
-                                                  _buildConTicket(
-                                                      'Open',
-                                                      '#1992',
-                                                      '28 minutes ago',
-                                                      'Tư vấn chăm sóc khách hàng',
-                                                      'Chỉ định xử lí:',
-                                                      'Mặc định/Ngọc Thùy',
-                                                      '#C80000')
-                                                ]),
-                                              ),
-                                            )
-                                          ]),
+                                      child: _buildItemChaCon(context),
                                     ),
                                   ),
                                 ),
@@ -323,10 +266,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ),
                     Positioned(
                       left: 22.0,
-                      top: 5.0,
+                      top: 6.0,
                       child: CircleAvatar(
                           backgroundColor: Colors.red,
-                          radius: 8.0,
+                          radius: 6.9,
                           child: Center(
                               child:
                                   Text('4', style: TextStyle(fontSize: 10.0)))),
@@ -353,6 +296,76 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
+  _buildItemChaCon(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const Text(
+        'Phiếu quan hệ Cha - Con',
+        style: TextStyle(
+          color: Colors.black,
+          decoration: TextDecoration.none,
+          fontSize: 20.0,
+        ),
+      ),
+      const Padding(
+        padding: EdgeInsets.only(bottom: 8.0, top: 5.0),
+        child: Text(
+          '4 phiếu con',
+          style: TextStyle(
+            color: Colors.black,
+            fontSize: 16.0,
+            fontWeight: FontWeight.w500,
+            decoration: TextDecoration.none,
+          ),
+        ),
+      ),
+      Expanded(
+        child: SingleChildScrollView(
+          child: Column(children: [
+            GestureDetector(
+              child: _buildConTicket(
+                  'Done',
+                  '#1445',
+                  '55 minutes ago',
+                  'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
+                  'Chỉ định xử lí:',
+                  'Mặc định/Nguyễn Hằng',
+                  '#808080'),
+              onTap: () {
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Hello i am Snackbar')));
+              },
+            ),
+            _buildConTicket(
+                'Open',
+                '#1992',
+                '31 minutes ago',
+                'Tư vấn chăm sóc khách hàng',
+                'Chỉ định xử lí:',
+                'Mặc định/Ngọc Thùy',
+                '#C80000'),
+            _buildConTicket(
+                'Pending',
+                '#1992',
+                '44 minutes ago',
+                'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
+                'Chỉ định xử lí:',
+                'Mặc định/Hiếu Hồ',
+                '#15BDE9'),
+            _buildConTicket(
+                'Open',
+                '#1992',
+                '28 minutes ago',
+                'Tư vấn chăm sóc khách hàng',
+                'Chỉ định xử lí:',
+                'Mặc định/Ngọc Thùy',
+                '#C80000')
+          ]),
+        ),
+      )
+    ]);
+  }
+
   _popupMenu(BuildContext context) => PopupMenuButton<int>(
         itemBuilder: (context) => const [
           PopupMenuItem(
@@ -375,6 +388,22 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             value: 2,
             child: Text(
               "Merge ticket",
+              style:
+                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+            ),
+          ),
+          PopupMenuItem(
+            value: 2,
+            child: Text(
+              "Link ticket",
+              style:
+                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+            ),
+          ),
+          PopupMenuItem(
+            value: 2,
+            child: Text(
+              "Parent-child relationship ticket",
               style:
                   TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
             ),
@@ -684,33 +713,35 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
             Padding(
               padding: EdgeInsets.only(
-                  left: 20.0, right: 20.0, top: 20.0, bottom: 0.0),
+                  left: 22.0, right: 22.0, top: 20.0, bottom: 0.0),
               child: _buildItemChat(context,
                   date: null,
                   image: widget.itemTicket.requester_type,
                   name: widget.itemTicket.createby,
                   title: widget.itemTicket.getTicketsDetail![0].content),
             ),
-            Padding(
+            Container(
               padding: EdgeInsets.symmetric(
+                vertical: 0.5,
                 horizontal: MediaQuery.of(context).size.width * 0.1,
               ),
               child: Visibility(
                 visible: !isVisible,
-                child: Stack(children: [
-                  Container(
-                      decoration: BoxDecoration(
-                    border: Border.all(
-                        color: const Color.fromARGB(255, 168, 168, 168)),
-                  )),
-                  Container(
-                    padding: const EdgeInsets.only(left: 10.0),
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          isVisible = !isVisible;
-                        });
-                      },
+                child: InkWell(
+                  onTap: () {
+                    setState(() {
+                      isVisible = !isVisible;
+                    });
+                  },
+                  child: Stack(children: [
+                    Container(
+                        decoration: BoxDecoration(
+                      border: Border.all(
+                          color: const Color.fromARGB(255, 168, 168, 168)),
+                    )),
+                    Container(
+                      padding: const EdgeInsets.only(
+                          left: 10.0, bottom: 5.0, top: 5.0),
                       child: CircleAvatar(
                         radius: 16.0,
                         backgroundColor: '#D9D9D9'.ConvertHextoColor(),
@@ -719,9 +750,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           style: TextStyle(fontSize: 13.0, color: Colors.black),
                         ),
                       ),
-                    ),
-                  )
-                ], alignment: AlignmentDirectional.centerStart),
+                    )
+                  ], alignment: AlignmentDirectional.centerStart),
+                ),
               ),
             ),
             Visibility(
@@ -752,7 +783,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               createby: widget.itemTicket.createby,
                               channel:
                                   '''<div class="col-12 col-md-8 order-lg-2"><article class="story story--secondary "><figure class="story__thumb"><a href="/nghi-quyet-cua-bo-chinh-tri-ve-phuong-huong-phat-trien-thu-do-ha-noi.html" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội"><img class="img-fluid lazy loaded" src="https://static.kinhtedothi.vn/633x356/images/upload/2022/05/05/ha-noi-hom-nay.jpg" alt="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội" style=""></a></figure>
-				<header class="story__header"><h3 class="story__title"></h3><h3 class="story__title"><a class="" href="/nghi-quyet-cua-bo-chinh-tri-ve-phuong-huong-phat-trien-thu-do-ha-noi.html" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội">Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội</a></h3>
+				<header class="story__header"><h3 class="story__title"></h3><h3 class="story__title"><a class="" href="https://kinhtedothi.vn/nghi-quyet-cua-bo-chinh-tri-ve-phuong-huong-phat-trien-thu-do-ha-noi.html" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội">Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội</a></h3>
 					<div class="story__summary">Kinhtedothi - Ngày 5/5, Tổng Bí thư Nguyễn Phú Trọng đã ký ban hành Nghị quyết số 15-NQ/TW của Bộ Chính trị về phương hướng, nhiệm vụ phát triển Thủ đô Hà Nội đến năm 2030, tầm nhìn đến năm 2045.</div>
 					<div class="story__meta"><time>20:53 05/05/2022</time></div></header></article></div>''',
                               requester_type: 'assets/images/user_4.png',
@@ -770,7 +801,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 0.0),
+              padding: EdgeInsets.only(left: 22.0, right: 22.0, bottom: 10.0),
               child: _buildItemChat(context,
                   date: null,
                   image: 'assets/images/user_2.png',

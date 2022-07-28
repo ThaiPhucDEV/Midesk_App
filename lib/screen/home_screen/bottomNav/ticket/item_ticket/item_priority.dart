@@ -22,15 +22,22 @@ class _ItemPriorityState extends State<ItemPriority> {
   Widget build(BuildContext context) {
     return Column(children: [
       if (widget.selectedRadioPriority == '-') ...[
-        Text('-')
+        Container(
+          padding: const EdgeInsets.all(3.0),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.9,
+            decoration: BoxDecoration(
+                border: Border.all(width: 0.5, color: Colors.grey[350]!)),
+          ),
+        )
       ] else if (widget.selectedRadioPriority == 'Low') ...[
-        item(value: 'Low', color: '#754CCE'.ConvertHextoColor())
+        item(value: 'Low', color: '#9715E7'.ConvertHextoColor())
       ] else if (widget.selectedRadioPriority == 'Normal') ...[
-        item(value: 'Normal', color: '#4CCE66'.ConvertHextoColor())
+        item(value: 'Normal', color: '#65CC14'.ConvertHextoColor())
       ] else if (widget.selectedRadioPriority == 'High') ...[
-        item(value: 'High', color: '#CE4C4C'.ConvertHextoColor())
+        item(value: 'High', color: '#C8342A'.ConvertHextoColor())
       ] else if (widget.selectedRadioPriority == 'Urgent') ...[
-        item(value: 'Urgent', color: '#FF0000'.ConvertHextoColor())
+        item(value: 'Urgent', color: '#F83636'.ConvertHextoColor())
       ]
     ]);
   }

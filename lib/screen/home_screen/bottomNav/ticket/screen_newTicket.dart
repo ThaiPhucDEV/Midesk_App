@@ -29,25 +29,32 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController edittingName = TextEditingController();
   TextEditingController edittingAnswer = TextEditingController();
   TextEditingController edittingSearch = TextEditingController();
+
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
   Object? selectedRadioPriority;
+
   late List<XFile> _image = [];
   late List<File> _files = [];
   final ImagePicker imagePicker = ImagePicker();
   List<XFile>? imageFileList = [];
   File? provider;
   final _key = GlobalKey<FormState>();
+
+  dynamic textAssignee = '-';
   var result;
-  final dataFake = Ticket.fakeData;
-  var data = Ticket.fakeData;
   final List<String> items = [
     'Public Reply',
     'Internal Note',
   ];
   var req = 'Requester';
   String? selectedValue;
+
   var dataAssignee = Ticket.fakeDataAssignee;
+  final dataFake = Ticket.fakeData;
+
+  bool visibility = true;
+  final _random = Random();
 
   getImageFromGallery(BuildContext context) async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
@@ -102,8 +109,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     return 'n/a';
   }
 
-  bool visibility = true;
-  final _random = Random();
   @override
   void initState() {
     // TODO: implement initState
@@ -136,16 +141,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     final path = rs.toString();
     final extension = p.extension(path);
     result = extension.contains('pdf');
-
     print('extension');
-
-    //print(extension);
     if (rs != null) {
       _files = rs.paths.map((path) => File(path!)).cast<File>().toList();
-      //_files!.addAll(rs);
       print('length file ${_files.length}');
-      // getFile(context);
-
       setState(() {
         _files;
       });
@@ -154,14 +153,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     }
   }
 
-  String get routeName => '/back_screen';
-  String textAssignee = '-';
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
-        //_buildBottom(context),
         body: SafeArea(
           child: Column(children: [
             SizedBox(
@@ -169,20 +165,15 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               child: Row(
                 children: [
                   Container(
-                      padding: EdgeInsets.only(left: 10.0),
                       alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: EdgeInsets.all(5.0),
-                        child: IconButton(
-                          icon: Icon(Icons.keyboard_backspace_rounded),
-                          onPressed: () {
-                            Navigator.maybePop(context);
-                          },
-                        ),
+                      child: IconButton(
+                        icon: Icon(Icons.keyboard_backspace_rounded),
+                        onPressed: () {
+                          Navigator.maybePop(context);
+                        },
                       )),
                   const Expanded(
                     child: Align(
-                      //  alignment: Alignment.center,
                       child: Text(
                         'New Ticket',
                         style: TextStyle(
@@ -237,9 +228,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         }
                         Navigator.pop(context);
                       } else {
-                        // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        //     content: Text(
-                        //         'Vui lòng kiểm tra lại trước khi tạo mới')));
                         return null;
                       }
                     },
@@ -294,7 +282,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             child: Row(
                               children: [
                                 CircleAvatar(
-                                  minRadius: 03.0,
+                                  minRadius: 3.0,
                                   backgroundColor: Colors.blue,
                                   child: Icon(
                                     Icons.add,
@@ -326,7 +314,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           ),
                         ),
                         InkWell(
-                          onTap: _showBottomSheetStatus,
+                          onTap: () {
+                            _buildAction(
+                                context,
+                                'Status',
+                                _buildItemStatusPriority(
+                                    context, _status, _colorStatus));
+                          },
                           child: Row(
                             children: [
                               Padding(
@@ -350,7 +344,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           ),
                         ),
                         InkWell(
-                          onTap: _showBottomSheetPriority,
+                          onTap: () {
+                            _buildAction(
+                                context,
+                                'Priority',
+                                _buildItemStatusPriority(
+                                    context, _priority, _colorPri));
+                          },
                           child: Row(
                             children: [
                               Padding(
@@ -388,12 +388,20 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                       child: Text('Assignee'),
                                     ),
                                     textAssignee == '-'
-                                        ? Text('${textAssignee}',
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                                fontSize: 16.0,
-                                                fontWeight: FontWeight.w500))
+                                        ? Container(
+                                            padding: const EdgeInsets.all(3.0),
+                                            child: Container(
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.9,
+                                              decoration: BoxDecoration(
+                                                  border: Border.all(
+                                                      width: 0.5,
+                                                      color:
+                                                          Colors.grey[350]!)),
+                                            ),
+                                          )
                                         : Text('${textAssignee}',
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
@@ -409,7 +417,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           ),
                         ),
                         InkWell(
-                          onTap: _showBottomSheetStatus,
+                          onTap: () {
+                            _buildActionCategory(context);
+                          },
                           child: Row(
                             children: [
                               Padding(
@@ -434,7 +444,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           ),
                         ),
                         InkWell(
-                          onTap: _showBottomSheetAssignee,
+                          onTap: () {
+                            _buildAction(
+                                context,
+                                'Tag',
+                                _buildItemStatusPriority(
+                                    context, _tag, _colorTag));
+                          },
                           child: Row(
                             children: [
                               Padding(
@@ -446,7 +462,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                       padding: EdgeInsets.only(bottom: 8.0),
                                       child: Text('Tag'),
                                     ),
-                                    Text('-')
+                                    Container(
+                                      padding: const EdgeInsets.all(3.0),
+                                      child: Container(
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.9,
+                                        decoration: BoxDecoration(
+                                            border: Border.all(
+                                                width: 0.5,
+                                                color: Colors.grey[350]!)),
+                                      ),
+                                    )
                                   ],
                                 ),
                               )
@@ -466,7 +493,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                       padding: EdgeInsets.only(bottom: 8.0),
                                       child: Text('Lable'),
                                     ),
-                                    Text('-')
+                                    Container(
+                                      padding: const EdgeInsets.all(3.0),
+                                      child: Container(
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.9,
+                                        decoration: BoxDecoration(
+                                            border: Border.all(
+                                                width: 0.5,
+                                                color: Colors.grey[350]!)),
+                                      ),
+                                    )
                                   ],
                                 ),
                               )
@@ -513,7 +551,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildActionRequest({
     required BuildContext context,
     required String title,
-    required List<Ticket> data,
+    required List<dynamic> data,
   }) {
     return showGeneralDialog(
         context: context,
@@ -743,13 +781,184 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
+  _buildActionCategory(BuildContext context) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+                width: MediaQuery.of(context).size.width - 40,
+                height: MediaQuery.of(context).size.height * 0.5,
+                child: DefaultTextStyle(
+                    style: TextStyle(color: Colors.black),
+                    child: Column(
+                      children: [
+                        Container(
+                          child: Text('Category',
+                              style: TextStyle(
+                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
+                          alignment: Alignment.center,
+                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Divider(
+                            color: Colors.black,
+                            thickness: 1.0,
+                          ),
+                        ),
+                        _buildItemCategory(
+                            context, _category, Icon(Icons.arrow_right))
+                      ],
+                    )),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: '#EFEFEF'.ConvertHextoColor(),
+                )),
+          );
+        });
+  }
+
+  _buildAction(BuildContext context, dynamic txt, Widget widgett) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+                width: MediaQuery.of(context).size.width - 40,
+                height: MediaQuery.of(context).size.height * 0.4,
+                child: DefaultTextStyle(
+                    style: TextStyle(color: Colors.black),
+                    child: Column(
+                      children: [
+                        Container(
+                          child: Text(txt,
+                              style: TextStyle(
+                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
+                          alignment: Alignment.center,
+                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Divider(
+                            color: Colors.black,
+                            thickness: 1.0,
+                          ),
+                        ),
+                        widgett
+                      ],
+                    )),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: '#EFEFEF'.ConvertHextoColor(),
+                )),
+          );
+        });
+  }
+
+  var _category = [
+    'Tư vấn bán hàng',
+    'Chăm sóc khách hàng',
+    'Giải quyết sự cố',
+    'Hỗ Trợ kỹ thuật',
+    'Thông báo và thu nhăc cước'
+  ];
+
+  _buildItemCategory(BuildContext context, dynamic title, Widget widget) {
+    return ListView.builder(
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(title[index].toString())));
+              Navigator.pop(context);
+            },
+            child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [Text(title[index].toString()), widget],
+              ),
+            ),
+          );
+        },
+        itemCount: title.length,
+        shrinkWrap: true);
+  }
+
+  ListView _buildItemStatusPriority(
+      BuildContext context, dynamic status, dynamic color) {
+    return ListView.builder(
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(status[index].toString())));
+              Navigator.pop(context);
+            },
+            child: Container(
+                color: Colors.white,
+                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                padding: EdgeInsets.all(10.0),
+                child: Row(
+                  children: [
+                    Text(status[index].toString()),
+                    Container(
+                      color: color[index],
+                      height: 20.0,
+                      width: 20.0,
+                    )
+                  ],
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                )),
+          );
+        },
+        itemCount: status.length,
+        shrinkWrap: true);
+  }
+
+  var _status = ["New", "Open", "Pending", "Done"];
+  var _colorStatus = [
+    '#B9B811'.ConvertHextoColor(),
+    '#C80000'.ConvertHextoColor(),
+    '#15BDE9'.ConvertHextoColor(),
+    Colors.grey,
+  ];
+  var _priority = ["Urgent", "High", "Normal", "Done"];
+  var _colorPri = [
+    '#F83636'.ConvertHextoColor(),
+    '#C8342A'.ConvertHextoColor(),
+    '#65CC14'.ConvertHextoColor(),
+    '#9715E7'.ConvertHextoColor(),
+  ];
+  var _tag = ['Midesk', 'MiCXM', 'MiPBX'];
+  var _colorTag = [
+    '#BCF2C5'.ConvertHextoColor(),
+    '#239574'.ConvertHextoColor(),
+    '#B85BEA'.ConvertHextoColor()
+  ];
+
   _buildActionAssignee(BuildContext context) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
         barrierLabel:
             MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Color.fromARGB(96, 255, 255, 255),
+        barrierColor: Colors.black45,
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
@@ -826,6 +1035,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
+                              trailing: Icon(Icons.arrow_right_sharp),
                             ),
                           ),
                           itemCount: dataAssignee.length,
