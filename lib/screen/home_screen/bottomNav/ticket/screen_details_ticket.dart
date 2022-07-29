@@ -230,38 +230,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     IconButton(
                       icon: SvgPicture.asset('assets/icon/share-icon.svg'),
                       onPressed: () {
-                        showGeneralDialog(
-                            context: context,
-                            barrierDismissible: true,
-                            barrierLabel: MaterialLocalizations.of(context)
-                                .modalBarrierDismissLabel,
-                            barrierColor: Colors.black45,
-                            transitionDuration:
-                                const Duration(milliseconds: 200),
-                            pageBuilder: (BuildContext buildContext,
-                                Animation animation,
-                                Animation secondaryAnimation) {
-                              return Center(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(15.0)),
-                                    color: '#F4F4F4'.ConvertHextoColor(),
-                                  ),
-                                  width: MediaQuery.of(context).size.width - 40,
-                                  height:
-                                      MediaQuery.of(context).size.height * 0.6,
-                                  padding: EdgeInsets.all(20),
-                                  child: Expanded(
-                                    flex: 1,
-                                    child: DefaultTextStyle(
-                                      style: TextStyle(),
-                                      child: _buildItemChaCon(context),
-                                    ),
-                                  ),
-                                ),
-                              );
-                            });
+                        _buildActionCon(context);
                       },
                     ),
                     Positioned(
@@ -296,74 +265,110 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  _buildItemChaCon(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text(
-        'Phiếu quan hệ Cha - Con',
-        style: TextStyle(
-          color: Colors.black,
-          decoration: TextDecoration.none,
-          fontSize: 20.0,
-        ),
-      ),
-      const Padding(
-        padding: EdgeInsets.only(bottom: 8.0, top: 5.0),
-        child: Text(
-          '4 phiếu con',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 16.0,
-            fontWeight: FontWeight.w500,
-            decoration: TextDecoration.none,
-          ),
-        ),
-      ),
-      Expanded(
-        child: SingleChildScrollView(
-          child: Column(children: [
-            GestureDetector(
-              child: _buildConTicket(
-                  'Done',
-                  '#1445',
-                  '55 minutes ago',
-                  'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
-                  'Chỉ định xử lí:',
-                  'Mặc định/Nguyễn Hằng',
-                  '#808080'),
-              onTap: () {
-                Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Hello i am Snackbar')));
-              },
+  _buildActionCon(BuildContext context) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                color: '#F4F4F4'.ConvertHextoColor(),
+              ),
+              width: MediaQuery.of(context).size.width - 40,
+              height: MediaQuery.of(context).size.height * 0.6,
+              padding: EdgeInsets.all(20),
+              child: DefaultTextStyle(
+                style: TextStyle(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildItemChaCon(context),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(children: [
+                          GestureDetector(
+                            child: _buildConTicket(
+                                'Done',
+                                '#1445',
+                                '55 minutes ago',
+                                'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
+                                'Chỉ định xử lí:',
+                                'Mặc định/Nguyễn Hằng',
+                                '#808080'),
+                            onTap: () {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text('Hello i am Snackbar')));
+                            },
+                          ),
+                          _buildConTicket(
+                              'Open',
+                              '#1992',
+                              '31 minutes ago',
+                              'Tư vấn chăm sóc khách hàng',
+                              'Chỉ định xử lí:',
+                              'Mặc định/Ngọc Thùy',
+                              '#C80000'),
+                          _buildConTicket(
+                              'Pending',
+                              '#1992',
+                              '44 minutes ago',
+                              'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
+                              'Chỉ định xử lí:',
+                              'Mặc định/Hiếu Hồ',
+                              '#15BDE9'),
+                          _buildConTicket(
+                              'Open',
+                              '#1992',
+                              '28 minutes ago',
+                              'Tư vấn chăm sóc khách hàng',
+                              'Chỉ định xử lí:',
+                              'Mặc định/Ngọc Thùy',
+                              '#C80000')
+                        ]),
+                      ),
+                    )
+                  ],
+                ),
+              ),
             ),
-            _buildConTicket(
-                'Open',
-                '#1992',
-                '31 minutes ago',
-                'Tư vấn chăm sóc khách hàng',
-                'Chỉ định xử lí:',
-                'Mặc định/Ngọc Thùy',
-                '#C80000'),
-            _buildConTicket(
-                'Pending',
-                '#1992',
-                '44 minutes ago',
-                'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
-                'Chỉ định xử lí:',
-                'Mặc định/Hiếu Hồ',
-                '#15BDE9'),
-            _buildConTicket(
-                'Open',
-                '#1992',
-                '28 minutes ago',
-                'Tư vấn chăm sóc khách hàng',
-                'Chỉ định xử lí:',
-                'Mặc định/Ngọc Thùy',
-                '#C80000')
-          ]),
-        ),
-      )
-    ]);
+          );
+        });
+  }
+
+  _buildItemChaCon(BuildContext context) {
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          Text(
+            'Phiếu quan hệ Cha - Con',
+            style: TextStyle(
+              color: Colors.black,
+              decoration: TextDecoration.none,
+              fontSize: 20.0,
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(bottom: 8.0, top: 5.0),
+            child: Text(
+              '4 phiếu con',
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 16.0,
+                fontWeight: FontWeight.w500,
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ),
+        ]);
   }
 
   _popupMenu(BuildContext context) => PopupMenuButton<int>(
@@ -1298,10 +1303,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
           iconEnabledColor: Colors.blue,
+          itemPadding: EdgeInsets.symmetric(horizontal: 10.0),
           hint: const Text(
             'Public Reply',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 12,
               color: Colors.blue,
             ),
           ),
@@ -1311,7 +1317,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     child: Text(
                       item,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 12,
                         color: Colors.blue,
                       ),
                     ),
@@ -1324,7 +1330,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             });
           },
           buttonHeight: 30,
-          buttonWidth: MediaQuery.of(context).size.width * 0.3,
+          //r  buttonWidth: MediaQuery.of(context).size.width * 0.3,
           itemHeight: 30,
         ),
       );

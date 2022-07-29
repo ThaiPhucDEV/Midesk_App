@@ -199,6 +199,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     ),
                     onTap: () {
                       if (_key.currentState!.validate()) {
+                        var lists = ['New', 'Open', 'Pending', 'Done'];
+                        var listp = ['Low', 'High', 'Urgent', 'Normal'];
+                        Random _ran = Random();
+                        var _dataStatus = lists[_ran.nextInt(lists.length)];
+                        var _dataPri = listp[_ran.nextInt(lists.length)];
                         try {
                           dataFake.insert(
                               0,
@@ -209,14 +214,16 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   ticket_id: null,
                                   title: edittingTitle.text,
                                   priority: 1,
-                                  status: selectedRadioStatus.toString(),
+                                  status: _dataStatus.toString(),
+                                  //status: selectedRadioStatus.toString(),
                                   category: 222,
                                   assign_agent: 123,
                                   assign_team: 321,
                                   requester: 11,
                                   groupid: 11,
                                   createby: hashCode.toString(),
-                                  channel: selectedRadioPriority.toString(),
+                                  channel: _dataPri.toString(),
+                                  //  channel: selectedRadioPriority.toString(),
                                   requester_type: 'assets/images/user_2.png',
                                   datecreate: 34,
                                   is_delete: 2,
@@ -1171,11 +1178,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
 
   _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
+          itemPadding: EdgeInsets.symmetric(horizontal: 10.0),
           iconEnabledColor: Colors.blue,
           hint: const Text(
             'Public Reply',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 12,
               color: Colors.blue,
             ),
           ),
@@ -1185,7 +1193,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     child: Text(
                       item,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 12,
                         color: Colors.blue,
                       ),
                     ),
@@ -1198,7 +1206,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             });
           },
           buttonHeight: 30,
-          buttonWidth: MediaQuery.of(context).size.width * 0.3,
           itemHeight: 30,
         ),
       );
