@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -56,6 +57,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   bool visibility = true;
   final _random = Random();
 
+  List persons = [];
+  List original = [];
   getImageFromGallery(BuildContext context) async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
     if (selectedImages!.isNotEmpty) {
@@ -115,7 +118,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     super.initState();
     selectedRadioStatus = '-';
     visibility = true;
-    //edittingName.text = 'Name';
     selectedRadioPriority = '-';
   }
 
@@ -125,6 +127,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       Navigator.pop(context);
     });
   }
+
+  TextEditingController txtQuery = new TextEditingController();
 
   setSelectedRadioPriority(Object val) {
     setState(() {
@@ -174,10 +178,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       )),
                   const Expanded(
                     child: Align(
+                      alignment: Alignment.center,
                       child: Text(
                         'New Ticket',
                         style: TextStyle(
-                            fontSize: 24.0, fontWeight: FontWeight.bold),
+                            fontSize: 22.0, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -276,48 +281,48 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               style: TextStyle(
                                   color: Colors.black, fontSize: 15.0)),
                         ),
-                        Padding(
-                          padding: EdgeInsets.all(5.0),
-                          child: InkWell(
-                            onTap: () {
-                              _buildActionRequest(
-                                context: context,
-                                data: dataFake,
-                                title: 'Requester',
-                              );
-                            },
-                            child: Row(
-                              children: [
-                                CircleAvatar(
-                                  minRadius: 3.0,
-                                  backgroundColor: Colors.blue,
-                                  child: Icon(
-                                    Icons.add,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                                Container(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.80,
-                                  padding: EdgeInsets.all(8.0),
-                                  child: req == 'Requester'
-                                      ? Text('${req}',
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                              fontSize: 16.0,
-                                              fontWeight: FontWeight.w500))
-                                      : Text('${req}',
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                              color:
-                                                  '#69BC86'.ConvertHextoColor(),
-                                              fontSize: 16.0,
-                                              fontWeight: FontWeight.w500)),
-                                )
-                              ],
-                            ),
+                        InkWell(
+                          onTap: () {
+                            _buildActionRequest(
+                              context: context,
+                              data: dataFake,
+                              title: 'Requester',
+                            );
+                          },
+                          child: Padding(
+                            padding: EdgeInsets.all(5.0),
+                            child: req == 'Requester'
+                                ? Row(
+                                    children: [
+                                      CircleAvatar(
+                                        minRadius: 3.0,
+                                        backgroundColor: Colors.blue,
+                                        child: Icon(
+                                          Icons.add,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      Container(
+                                          width: MediaQuery.of(context)
+                                                  .size
+                                                  .width *
+                                              0.80,
+                                          padding: EdgeInsets.all(8.0),
+                                          child: Text('${req}',
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                  fontSize: 16.0,
+                                                  fontWeight: FontWeight.w500)))
+                                    ],
+                                  )
+                                : Text('${req}',
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                        color: '#69BC86'.ConvertHextoColor(),
+                                        fontSize: 16.0,
+                                        fontWeight: FontWeight.w500)),
                           ),
                         ),
                         InkWell(
@@ -597,50 +602,59 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         child: Container(
                           padding: EdgeInsets.all(10.0),
                           child: TextFormField(
-                            controller: edittingSearch,
+                            //    onChanged: search,
+                            controller: txtQuery,
                             decoration: InputDecoration(
                                 hintText: 'Search',
+                                hintStyle: TextStyle(
+                                    color: '#CFCFCF'.ConvertHextoColor()),
                                 suffixIcon: IconButton(
                                   icon: Icon(Icons.search),
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    txtQuery.text = '';
+                                    //   search(txtQuery.text);
+                                  },
                                 )),
                           ),
                         ),
                       ),
                       Expanded(
                         child: ListView.builder(
-                          itemBuilder: (context, index) => Card(
-                            child: ListTile(
-                              onTap: () {
-                                // Navigator.popUntil(context,
-                                //     ModalRoute.withName("/NewTicketScreen"));
-                                Navigator.pop(context);
-                                setState(() {
-                                  req = data[index].values;
-                                });
-                              },
-                              title: Text(
-                                data[index].values.toString(),
-                                style: TextStyle(
-                                  color: '#69BC86'.ConvertHextoColor(),
-                                  fontSize: 16.0,
+                          itemBuilder: (context, index) {
+                            return Card(
+                              child: ListTile(
+                                onTap: () {
+                                  // Navigator.popUntil(context,
+                                  //     ModalRoute.withName("/NewTicketScreen"));
+                                  Navigator.pop(context);
+                                  setState(() {
+                                    req = data[index].values;
+                                  });
+                                },
+                                title: Text(
+                                  data[index].values.toString(),
+                                  // data[index],
+                                  style: TextStyle(
+                                    color: '#69BC86'.ConvertHextoColor(),
+                                    fontSize: 16.0,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                                leading: CircleAvatar(
+                                  backgroundColor: Colors.primaries[_random
+                                          .nextInt(Colors.primaries.length)]
+                                      [_random.nextInt(9) * 100],
+                                ),
+                                subtitle: Text(
+                                  'employee@mitek.com',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              leading: CircleAvatar(
-                                backgroundColor: Colors.primaries[_random
-                                        .nextInt(Colors.primaries.length)]
-                                    [_random.nextInt(9) * 100],
-                              ),
-                              subtitle: Text(
-                                'employee@mitek.com',
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ),
-                          itemCount: data.length,
+                            );
+                          },
+                          itemCount: dataFake.length,
                           shrinkWrap: true,
                         ),
                       ),
@@ -684,6 +698,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     'mitek@mail.com',
     'mitek@mail.com',
     'mitek@mail.com'
+  ];
+  var _category = [
+    'Tư vấn bán hàng',
+    'Chăm sóc khách hàng',
+    'Giải quyết sự cố',
+    'Hỗ Trợ kỹ thuật',
+    'Thông báo và thu nhăc cước'
   ];
   _buildActionAssigneeToGroup({
     required BuildContext context,
@@ -730,6 +751,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             controller: edittingSearch,
                             decoration: InputDecoration(
                                 hintText: 'Search',
+                                hintStyle: TextStyle(
+                                    color: '#CFCFCF'.ConvertHextoColor()),
                                 suffixIcon: IconButton(
                                   icon: Icon(Icons.search),
                                   onPressed: () {},
@@ -875,14 +898,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
-  var _category = [
-    'Tư vấn bán hàng',
-    'Chăm sóc khách hàng',
-    'Giải quyết sự cố',
-    'Hỗ Trợ kỹ thuật',
-    'Thông báo và thu nhăc cước'
-  ];
-
   _buildItemCategory(BuildContext context, dynamic title, Widget widget) {
     return ListView.builder(
         itemBuilder: (context, index) {
@@ -1001,6 +1016,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             controller: edittingSearch,
                             decoration: InputDecoration(
                                 hintText: 'Search',
+                                hintStyle: TextStyle(
+                                    color: '#CFCFCF'.ConvertHextoColor()),
                                 suffixIcon: IconButton(
                                   icon: Icon(Icons.search),
                                   onPressed: () {},

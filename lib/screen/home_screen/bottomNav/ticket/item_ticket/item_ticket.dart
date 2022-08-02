@@ -60,9 +60,10 @@ class _ItemTicketState extends State<ItemTicket>
                         builder: (context) => DetailTicketScreen(
                               itemTicket: widget.ticket,
                               indexx: widget.indexx,
-                            )));
-                setState(() {
-                  isCount = isCount + 1;
+                            ))).whenComplete(() {
+                  setState(() {
+                    isCount = isCount + 1;
+                  });
                 });
               }
 

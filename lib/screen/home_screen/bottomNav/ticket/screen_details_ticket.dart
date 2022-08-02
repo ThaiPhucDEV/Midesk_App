@@ -13,6 +13,7 @@ import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_edit_ticket.dart';
 import 'package:open_file/open_file.dart';
 
 import 'package:path/path.dart' as p;
@@ -53,6 +54,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   dynamic index;
   bool isHiddenReply = false;
   bool isHiddenItem = false;
+  var datas = Ticket.fakeData;
 
   String? selectedValue;
   @override
@@ -93,7 +95,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Row(
               children: [
                 Container(
-                  width: MediaQuery.of(context).size.width * 0.12,
+                  width: MediaQuery.of(context).size.width * 0.135,
                   color: color.ConvertHextoColor(),
                   child: DefaultTextStyle(
                     style: TextStyle(),
@@ -371,55 +373,68 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         ]);
   }
 
-  _popupMenu(BuildContext context) => PopupMenuButton<int>(
-        itemBuilder: (context) => const [
-          PopupMenuItem(
-            value: 1,
-            child: Text(
-              "Edit",
-              style:
-                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-            ),
+  _popupMenu(BuildContext context) {
+    return PopupMenuButton<int>(
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 1,
+          onTap: () {
+            Future(
+              () => Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => ScreenEditTicket(
+                          title: widget.itemTicket.title.toString(),
+                        )),
+              ),
+            );
+          },
+          child: Text(
+            "Edit",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
-          PopupMenuItem(
-            value: 2,
-            child: Text(
-              "Delete",
-              style:
-                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-            ),
-          ),
-          PopupMenuItem(
-            value: 2,
-            child: Text(
-              "Merge ticket",
-              style:
-                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-            ),
-          ),
-          PopupMenuItem(
-            value: 2,
-            child: Text(
-              "Link ticket",
-              style:
-                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-            ),
-          ),
-          PopupMenuItem(
-            value: 2,
-            child: Text(
-              "Parent-child relationship ticket",
-              style:
-                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-            ),
-          ),
-        ],
-        icon: Icon(
-          Icons.more_vert_rounded,
-          color: '#D9D9D9'.ConvertHextoColor(),
         ),
-        offset: Offset(40, 50.0),
-      );
+        PopupMenuItem(
+          onTap: () {
+            setState(() {
+              datas.removeAt(index);
+            });
+            Navigator.pop(context);
+          },
+          value: 2,
+          child: Text(
+            "Delete",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          ),
+        ),
+        PopupMenuItem(
+          value: 2,
+          child: Text(
+            "Merge ticket",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          ),
+        ),
+        PopupMenuItem(
+          value: 2,
+          child: Text(
+            "Link ticket",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          ),
+        ),
+        PopupMenuItem(
+          value: 2,
+          child: Text(
+            "Parent-child relationship ticket",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
+      icon: Icon(
+        Icons.more_vert_rounded,
+        color: '#D9D9D9'.ConvertHextoColor(),
+      ),
+      offset: Offset(40, 50.0),
+    );
+  }
 
   getImageFromGallery(BuildContext context) async {
     final List<XFile>? selectedImages = await imagePicker.pickMultiImage();

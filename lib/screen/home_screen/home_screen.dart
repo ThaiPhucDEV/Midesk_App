@@ -128,7 +128,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (selectedIndex == 0) {
       return TicketScreen();
     } else if (selectedIndex == 1) {
-      return const ChatsScreen();
+      return ChatsScreen();
     } else if (this.selectedIndex == 2) {
       return const CustomerScreen();
     } else if (this.selectedIndex == 3) {

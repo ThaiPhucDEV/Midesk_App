@@ -16,9 +16,3 @@ class ApiProvider {
     return ListTicket.fromJson(response);
   }
 }
-
-// var listContains = [{
-//   ticket: "api/v1",
-//   chitie
-// }];
-// url + list

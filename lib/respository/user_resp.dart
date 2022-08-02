@@ -13,8 +13,12 @@ class UserRepository {
   Future<bool> hasToken() async {
     var value = await storage.read(key: 'token');
     if (value != null) {
+      print('Tokenns');
+      print(value);
       return true;
     } else {
+      print('Tokenns');
+      print(value);
       return false;
     }
   }

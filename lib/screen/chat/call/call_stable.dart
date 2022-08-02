@@ -7,6 +7,7 @@ import 'package:midesk/screen/chat/call/about.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/call/dialpad.dart';
 import 'package:midesk/screen/chat/call/register.dart';
+
 typedef PageContentBuilder = Widget Function(
     [SIPUAHelper? helper, Object? arguments]);
 
@@ -17,12 +18,12 @@ class CallContent extends StatelessWidget {
   // }
   final SIPUAHelper _helper = SIPUAHelper();
   Map<String, PageContentBuilder> routes = {
-    '/': ([SIPUAHelper? helper, Object? arguments]) => DialPadWidget(helper),
-    '/register': ([SIPUAHelper? helper, Object? arguments]) =>
-        RegisterWidget(helper),
-    '/callscreen': ([SIPUAHelper? helper, Object? arguments]) =>
-        CallScreenWidget(helper, arguments as Call?),
-    '/about': ([SIPUAHelper? helper, Object? arguments]) => AboutWidget(),
+    // '/': ([SIPUAHelper? helper, Object? arguments]) => DialPadWidget(helper),
+    // '/register': ([SIPUAHelper? helper, Object? arguments]) =>
+    //     RegisterWidget(helper),
+    // '/callscreen': ([SIPUAHelper? helper, Object? arguments]) =>
+    //     CallScreenWidget(helper, arguments as Call?),
+    // '/about': ([SIPUAHelper? helper, Object? arguments]) => AboutWidget(),
   };
 
   Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
