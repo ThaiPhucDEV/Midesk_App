@@ -117,6 +117,7 @@ class _LoginFormState extends State<LoginForm> {
           password: Passkeys.text,
         ),
       );
+      userRepository.isLogin = true;
       // Navigator.push(
       //     context,
       //     MaterialPageRoute(
@@ -319,5 +320,4 @@ class _LoginFormState extends State<LoginForm> {
       );
     }));
   }
-
 }

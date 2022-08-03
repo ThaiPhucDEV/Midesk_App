@@ -22,11 +22,17 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
     return Column(children: [
       if (widget.selectedRadioStatus == '-') ...[
         Container(
-          padding: const EdgeInsets.all(3.0),
-          child: Text('-', style: TextStyle(color: Colors.black)),
+          padding: EdgeInsets.symmetric(
+            vertical: 15.0,
+          ),
+          child: Container(
+            width: MediaQuery.of(context).size.width * 0.9,
+            decoration: BoxDecoration(
+                border: Border.all(width: 0.5, color: Colors.grey[350]!)),
+          ),
         )
       ] else if (widget.selectedRadioStatus == 'New') ...[
-        item(value: 'New', color: '#FFC122'.ConvertHextoColor())
+        item(value: 'New', color: '#B9B811'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'Open') ...[
         item(value: 'Open', color: '#C80000'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'Pending') ...[

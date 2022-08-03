@@ -7,6 +7,7 @@ import 'package:midesk/screen/chat/call/about.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/call/dialpad.dart';
 import 'package:midesk/screen/chat/call/register.dart';
+
 typedef PageContentBuilder = Widget Function(
     [SIPUAHelper? helper, Object? arguments]);
 

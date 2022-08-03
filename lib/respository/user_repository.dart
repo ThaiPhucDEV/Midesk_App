@@ -9,15 +9,19 @@ import 'package:midesk/network/rest_api.dart';
 class UserRepository {
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
   var loginUrl = '$mainUrl/auth/login';
-
+  bool isLogin = false;
   final FlutterSecureStorage storage = FlutterSecureStorage();
   final Dio _dio = Dio();
 
   Future<bool> hasToken() async {
     var value = await storage.read(key: 'token');
     if (value != null) {
+      print('Tokenn accept');
+      print(value);
       return true;
     } else {
+      print('Tokenn failed');
+      print(value);
       return false;
     }
   }

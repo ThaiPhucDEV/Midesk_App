@@ -13,6 +13,7 @@ import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_edit_ticket.dart';
 import 'package:open_file/open_file.dart';
 
 import 'package:path/path.dart' as p;
@@ -22,9 +23,11 @@ import 'screen_macro.dart';
 import 'screen_seemore.dart';
 
 class DetailTicketScreen extends StatefulWidget {
-  DetailTicketScreen({Key? key, required this.itemTicket}) : super(key: key);
+  DetailTicketScreen({Key? key, required this.itemTicket, this.indexx})
+      : super(key: key);
 
   Ticket itemTicket;
+  int? indexx;
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
 }
@@ -48,9 +51,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     'Internal Note',
   ];
   String dropdownValue = 'Internal Note';
-
+  dynamic index;
   bool isHiddenReply = false;
   bool isHiddenItem = false;
+  var datas = Ticket.fakeData;
 
   String? selectedValue;
   @override
@@ -64,44 +68,188 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  _buildAppbar(BuildContext contextt) {
+  @override
+  void initState() {
+    super.initState();
+
+    //_image = widget.itemTicket.list!;
+    _files = widget.itemTicket.files!;
+    imageFileList = widget.itemTicket.list!;
+    selectedRadioStatus = widget.itemTicket.status;
+    selectedRadioPriority = widget.itemTicket.channel;
+    index = widget.indexx;
+  }
+
+  _buildConTicket(String status, String id, String minutes, String title,
+      String action, String nameAssignee, String color) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 5.0),
+      child: Container(
+        decoration: BoxDecoration(
+            borderRadius: BorderRadius.all(Radius.circular(10.0)),
+            color: '#E7E7E7'.ConvertHextoColor()),
+        child: Padding(
+          padding: const EdgeInsets.all(15.0),
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(
+              children: [
+                Container(
+                  width: MediaQuery.of(context).size.width * 0.135,
+                  color: color.ConvertHextoColor(),
+                  child: DefaultTextStyle(
+                    style: TextStyle(),
+                    child: DefaultTextStyle(
+                      style: TextStyle(),
+                      child: Center(
+                        child: Text(
+                          status,
+                          style: TextStyle(color: Colors.white, fontSize: 10.0),
+                        ),
+                      ),
+                    ),
+                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: DefaultTextStyle(
+                    style: TextStyle(),
+                    child: Text(
+                      id,
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: Colors.black),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 12.0),
+                  child: DefaultTextStyle(
+                    style: TextStyle(),
+                    child: Text(
+                      minutes,
+                      style: TextStyle(
+                          fontStyle: FontStyle.italic,
+                          fontSize: 12.0,
+                          color: ColorHex.subtitle.ConvertHextoColor()),
+                    ),
+                  ),
+                )
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10.0),
+              child: DefaultTextStyle(
+                style: TextStyle(),
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                      fontSize: 16.0,
+                      fontWeight: FontWeight.w500,
+                      color: '#009C50'.ConvertHextoColor()),
+                ),
+              ),
+            ),
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 10.0),
+                  child: DefaultTextStyle(
+                    style: TextStyle(),
+                    child: Text(action,
+                        style: TextStyle(
+                            color: ColorHex.subtitle.ConvertHextoColor())),
+                  ),
+                ),
+                DefaultTextStyle(
+                  style: TextStyle(),
+                  child: Text(nameAssignee,
+                      style: TextStyle(
+                          fontWeight: FontWeight.w500,
+                          color: '#242424'.ConvertHextoColor())),
+                )
+              ],
+            )
+          ]),
+        ),
+      ),
+    );
+  }
+
+  _buildAppbar(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.07,
       child: Row(
         children: [
-          Expanded(
-            flex: 2,
-            child: Container(
-              padding: EdgeInsets.only(left: 10.0),
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                icon: Icon(
-                  Icons.keyboard_backspace_rounded,
+          index != null && index! % 3 == 0
+              ? Expanded(
+                  flex: 3,
+                  child: Container(
+                    padding: EdgeInsets.only(left: 10.0),
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.keyboard_backspace_rounded,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      color: Colors.black,
+                    ),
+                  ),
+                )
+              : Expanded(
+                  flex: 2,
+                  child: Container(
+                    padding: EdgeInsets.only(left: 10.0),
+                    alignment: Alignment.centerLeft,
+                    child: IconButton(
+                      icon: Icon(
+                        Icons.keyboard_backspace_rounded,
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      color: Colors.black,
+                    ),
+                  ),
                 ),
-                onPressed: () {
-                  Navigator.pop(contextt);
-                },
-                color: Colors.black,
+          Expanded(
+            flex: 5,
+            child: Center(
+              child: Text(
+                '#${widget.itemTicket.id}',
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, color: Colors.black),
               ),
             ),
           ),
-          Expanded(
-            flex: 5,
-            child: Text(
-              '#${widget.itemTicket.id}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontWeight: FontWeight.bold, color: Colors.black),
-            ),
-          ),
-          Expanded(
-              flex: 1,
-              child: IconButton(
-                  onPressed: () {},
-                  icon: Icon(
-                    Icons.more_vert_rounded,
-                    color: '#D9D9D9'.ConvertHextoColor(),
-                  ))),
+          index != null && index! % 3 == 0
+              ? Expanded(
+                  child: Stack(
+                  children: [
+                    IconButton(
+                      icon: SvgPicture.asset('assets/icon/share-icon.svg'),
+                      onPressed: () {
+                        _buildActionCon(context);
+                      },
+                    ),
+                    Positioned(
+                      left: 22.0,
+                      top: 6.0,
+                      child: CircleAvatar(
+                          backgroundColor: Colors.red,
+                          radius: 6.9,
+                          child: Center(
+                              child:
+                                  Text('4', style: TextStyle(fontSize: 10.0)))),
+                    ),
+                  ],
+                ))
+              : Container(),
+          Expanded(flex: 1, child: _popupMenu(context)),
           Expanded(
             flex: 1,
             child: IconButton(
@@ -114,9 +262,178 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   height: 25.0,
                   width: 25.0,
                 )),
-          )
+          ),
         ],
       ),
+    );
+  }
+
+  _buildActionCon(BuildContext context) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                color: '#F4F4F4'.ConvertHextoColor(),
+              ),
+              width: MediaQuery.of(context).size.width - 40,
+              height: MediaQuery.of(context).size.height * 0.6,
+              padding: EdgeInsets.all(20),
+              child: DefaultTextStyle(
+                style: TextStyle(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildItemChaCon(context),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(children: [
+                          GestureDetector(
+                            child: _buildConTicket(
+                                'Done',
+                                '#1445',
+                                '55 minutes ago',
+                                'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
+                                'Chỉ định xử lí:',
+                                'Mặc định/Nguyễn Hằng',
+                                '#808080'),
+                            onTap: () {
+                              Navigator.pop(context);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                      content: Text('Hello i am Snackbar')));
+                            },
+                          ),
+                          _buildConTicket(
+                              'Open',
+                              '#1992',
+                              '31 minutes ago',
+                              'Tư vấn chăm sóc khách hàng',
+                              'Chỉ định xử lí:',
+                              'Mặc định/Ngọc Thùy',
+                              '#C80000'),
+                          _buildConTicket(
+                              'Pending',
+                              '#1992',
+                              '44 minutes ago',
+                              'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
+                              'Chỉ định xử lí:',
+                              'Mặc định/Hiếu Hồ',
+                              '#15BDE9'),
+                          _buildConTicket(
+                              'Open',
+                              '#1992',
+                              '28 minutes ago',
+                              'Tư vấn chăm sóc khách hàng',
+                              'Chỉ định xử lí:',
+                              'Mặc định/Ngọc Thùy',
+                              '#C80000')
+                        ]),
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            ),
+          );
+        });
+  }
+
+  _buildItemChaCon(BuildContext context) {
+    return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          Text(
+            'Phiếu quan hệ Cha - Con',
+            style: TextStyle(
+              color: Colors.black,
+              decoration: TextDecoration.none,
+              fontSize: 20.0,
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.only(bottom: 8.0, top: 5.0),
+            child: Text(
+              '4 phiếu con',
+              style: TextStyle(
+                color: Colors.black,
+                fontSize: 16.0,
+                fontWeight: FontWeight.w500,
+                decoration: TextDecoration.none,
+              ),
+            ),
+          ),
+        ]);
+  }
+
+  _popupMenu(BuildContext context) {
+    return PopupMenuButton<int>(
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 1,
+          onTap: () {
+            Future(
+              () => Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => ScreenEditTicket(
+                          title: widget.itemTicket.title.toString(),
+                        )),
+              ),
+            );
+          },
+          child: Text(
+            "Edit",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          ),
+        ),
+        PopupMenuItem(
+          onTap: () {
+            setState(() {
+              datas.removeAt(index);
+            });
+            Navigator.pop(context);
+          },
+          value: 2,
+          child: Text(
+            "Delete",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          ),
+        ),
+        PopupMenuItem(
+          value: 2,
+          child: Text(
+            "Merge ticket",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          ),
+        ),
+        PopupMenuItem(
+          value: 2,
+          child: Text(
+            "Link ticket",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          ),
+        ),
+        PopupMenuItem(
+          value: 2,
+          child: Text(
+            "Parent-child relationship ticket",
+            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          ),
+        ),
+      ],
+      icon: Icon(
+        Icons.more_vert_rounded,
+        color: '#D9D9D9'.ConvertHextoColor(),
+      ),
+      offset: Offset(40, 50.0),
     );
   }
 
@@ -170,16 +487,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       return dateString;
     }
     return 'n/a';
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    //_image = widget.itemTicket.list!;
-    _files = widget.itemTicket.files!;
-    imageFileList = widget.itemTicket.list!;
-    selectedRadioStatus = widget.itemTicket.status;
-    selectedRadioPriority = widget.itemTicket.channel;
   }
 
   getFile(BuildContext context) async {
@@ -354,7 +661,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ),
                       ),
                       InkWell(
-                        onTap: _showBottomSheetAssignee,
+                        //   onTap: _showBottomSheetAssignee,
                         child: Row(
                           children: [
                             Padding(
@@ -426,32 +733,36 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ]),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 15.0),
+              padding: EdgeInsets.only(
+                  left: 22.0, right: 22.0, top: 20.0, bottom: 0.0),
               child: _buildItemChat(context,
                   date: null,
                   image: widget.itemTicket.requester_type,
                   name: widget.itemTicket.createby,
                   title: widget.itemTicket.getTicketsDetail![0].content),
             ),
-            Padding(
+            Container(
               padding: EdgeInsets.symmetric(
-                  horizontal: MediaQuery.of(context).size.width * 0.1),
+                vertical: 0.5,
+                horizontal: MediaQuery.of(context).size.width * 0.1,
+              ),
               child: Visibility(
                 visible: !isVisible,
-                child: Stack(children: [
-                  Container(
-                      decoration: BoxDecoration(
-                    border: Border.all(
-                        color: const Color.fromARGB(255, 168, 168, 168)),
-                  )),
-                  Container(
-                    padding: const EdgeInsets.only(left: 10.0),
-                    child: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          isVisible = !isVisible;
-                        });
-                      },
+                child: InkWell(
+                  onTap: () {
+                    setState(() {
+                      isVisible = !isVisible;
+                    });
+                  },
+                  child: Stack(children: [
+                    Container(
+                        decoration: BoxDecoration(
+                      border: Border.all(
+                          color: const Color.fromARGB(255, 168, 168, 168)),
+                    )),
+                    Container(
+                      padding: const EdgeInsets.only(
+                          left: 10.0, bottom: 5.0, top: 5.0),
                       child: CircleAvatar(
                         radius: 16.0,
                         backgroundColor: '#D9D9D9'.ConvertHextoColor(),
@@ -460,15 +771,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           style: TextStyle(fontSize: 13.0, color: Colors.black),
                         ),
                       ),
-                    ),
-                  )
-                ], alignment: AlignmentDirectional.centerStart),
+                    )
+                  ], alignment: AlignmentDirectional.centerStart),
+                ),
               ),
             ),
             Visibility(
               visible: isVisible,
               child: Container(
-                padding: const EdgeInsets.all(12.0),
+                padding: const EdgeInsets.only(
+                  left: 12.0,
+                  right: 12.0,
+                  bottom: 12.0,
+                ),
                 child: Column(
                   children: [
                     SizedBox(
@@ -488,7 +803,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               groupid: null,
                               createby: widget.itemTicket.createby,
                               channel:
-                                  '<div>Cuộc gọi nhỡ từ <b>02877770888</b></div><div>Queue <b>Queues Test Fím 8 (20001)</b></div><div>Queue <b>Queues Test Fím 8 (20001)</b></div><div>Thời gian đợi: <b>00:00:01</b></br></br><div class="detail-tags"><div class="-pub-tag-badge"><span class="tag-badge-main">SDK</span><a class="tag-badge-sub" href="/packages?q=sdk%3Aflutter" title="Packages compatible with Flutter SDK">Flutter</a></div><div class="-pub-tag-badge"><span class="tag-badge-main">Platform</span><a class="tag-badge-sub" href="/packages?q=platform%3Aandroid" title="Packages compatible with Android platform">Android</a><a class="tag-badge-sub" href="/packages?q=platform%3Aios" title="Packages compatible with iOS platform">iOS</a><a class="tag-badge-sub" href="/packages?q=platform%3Alinux" title="Packages compatible with Linux platform">Linux</a><a class="tag-badge-sub" href="/packages?q=platform%3Amacos" title="Packages compatible with macOS platform">macOS</a><a class="tag-badge-sub" href="/packages?q=platform%3Aweb" title="Packages compatible with Web platform">web</a><a class="tag-badge-sub" href="/packages?q=platform%3Awindows" title="Packages compatible with Windows platform">Windows</a></div></div>',
+                                  '''<div class="col-12 col-md-8 order-lg-2"><article class="story story--secondary "><figure class="story__thumb"><a href="/nghi-quyet-cua-bo-chinh-tri-ve-phuong-huong-phat-trien-thu-do-ha-noi.html" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội"><img class="img-fluid lazy loaded" src="https://static.kinhtedothi.vn/633x356/images/upload/2022/05/05/ha-noi-hom-nay.jpg" alt="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội" style=""></a></figure>
+				<header class="story__header"><h3 class="story__title"></h3><h3 class="story__title"><a class="" href="https://kinhtedothi.vn/nghi-quyet-cua-bo-chinh-tri-ve-phuong-huong-phat-trien-thu-do-ha-noi.html" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội">Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội</a></h3>
+					<div class="story__summary">Kinhtedothi - Ngày 5/5, Tổng Bí thư Nguyễn Phú Trọng đã ký ban hành Nghị quyết số 15-NQ/TW của Bộ Chính trị về phương hướng, nhiệm vụ phát triển Thủ đô Hà Nội đến năm 2030, tầm nhìn đến năm 2045.</div>
+					<div class="story__meta"><time>20:53 05/05/2022</time></div></header></article></div>''',
                               requester_type: 'assets/images/user_4.png',
                               datecreate: null,
                               is_delete: null,
@@ -504,7 +822,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0, vertical: 10.0),
+              padding: EdgeInsets.only(left: 22.0, right: 22.0, bottom: 10.0),
               child: _buildItemChat(context,
                   date: null,
                   image: 'assets/images/user_2.png',
@@ -1001,10 +1319,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
           iconEnabledColor: Colors.blue,
+          itemPadding: EdgeInsets.symmetric(horizontal: 10.0),
           hint: const Text(
             'Public Reply',
             style: TextStyle(
-              fontSize: 14,
+              fontSize: 12,
               color: Colors.blue,
             ),
           ),
@@ -1014,7 +1333,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     child: Text(
                       item,
                       style: const TextStyle(
-                        fontSize: 14,
+                        fontSize: 12,
                         color: Colors.blue,
                       ),
                     ),
@@ -1027,7 +1346,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             });
           },
           buttonHeight: 30,
-          buttonWidth: 120,
+          //r  buttonWidth: MediaQuery.of(context).size.width * 0.3,
           itemHeight: 30,
         ),
       );

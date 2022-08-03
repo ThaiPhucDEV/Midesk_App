@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/appdata/app_data.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
@@ -13,10 +12,11 @@ import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/util/preference_utils.dart';
 
 import 'bloc/ticket_bloc/ticket_bloc.dart';
+import 'screen/assistant/login_screen.dart';
 
 void main() {
   // BlocSupervisor.delegate = SimpleBlocDelegate();
-  StartScreen().initLocator();
+
   debugPaintSizeEnabled = false;
   final userRepository = UserRepository();
   BlocOverrides.runZoned(
@@ -64,6 +64,10 @@ class MyApp extends StatelessWidget {
               return const HomeScreen();
             }
             if (state is AuthenticationUnauthenticated) {
+              if (userRepository.isLogin == true) {
+                return LoginScreen(userRepository: userRepository);
+              }
+
               return IntroPage(userRepository: userRepository);
             }
             if (state is AuthenticationLoading) {
