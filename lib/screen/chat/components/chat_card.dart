@@ -34,8 +34,8 @@ class ChatCard extends StatelessWidget {
                   right: 0,
                   bottom: 0,
                   child: Container(
-                      height: 18,
-                      width: 18,
+                      height: 20,
+                      width: 20,
                       child: Container(
                           height: 15,
                           width: 15,
@@ -43,7 +43,7 @@ class ChatCard extends StatelessWidget {
                             color: Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child: _icons(chats.channel ?? ""))),
+                          child: Padding(padding: const EdgeInsets.all(2.0),child: _icons(chats.channel ?? "")))),
                 )
               ],
             ),
@@ -90,18 +90,14 @@ class ChatCard extends StatelessWidget {
         size: 18.0,
       );
     } else if (channel == "zalo") {
-      return const ImageIcon(
-        AssetImage(iconZalo),
-        color: Color.fromARGB(255, 56, 164, 252),
-        size: 24,
-      );
+      return Image.asset(iconZalo);
     } else if (channel == "instagram") {
       return Image.asset(iconInstagram);
     } else {
-      return const ImageIcon(
-        AssetImage(iconChat),
-        color: Color.fromARGB(255, 4, 128, 8),
-        size: 24,
+      return const Icon(
+        Icons.forum,
+        color: Color.fromARGB(255, 9, 128, 39),
+        size: 18.0,
       );
     }
   }

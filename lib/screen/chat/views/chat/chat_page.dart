@@ -42,10 +42,10 @@ class _ChatPageScreen extends State<ChatPage> {
     _scrollController = ScrollController()..addListener(_loadMore);
   }
 
-  @override
-  void dispose() {
-    _scrollController.removeListener(_loadMore);
-  }
+  // @override
+  // void dispose() {
+  //   _scrollController.removeListener(_loadMore);
+  // }
 
   // ignore: unused_element
   void _firstLoad() async {
