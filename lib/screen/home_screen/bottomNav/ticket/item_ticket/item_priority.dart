@@ -23,7 +23,7 @@ class _ItemPriorityState extends State<ItemPriority> {
     return Column(children: [
       if (widget.selectedRadioPriority == '-') ...[
         Container(
-          padding: const EdgeInsets.all(3.0),
+          padding: EdgeInsets.symmetric(vertical: 15.0),
           child: Container(
             width: MediaQuery.of(context).size.width * 0.9,
             decoration: BoxDecoration(

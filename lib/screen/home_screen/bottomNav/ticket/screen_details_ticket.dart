@@ -130,6 +130,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       minutes,
                       style: TextStyle(
                           fontStyle: FontStyle.italic,
+                          fontSize: 12.0,
                           color: ColorHex.subtitle.ConvertHextoColor()),
                     ),
                   ),

@@ -207,7 +207,7 @@ class Ticket {
       assign_team: 21,
       requester: 21,
       groupid: 21,
-      createby: 'Phùng Thanh Khang Khang Khang KhangKhang',
+      createby: 'Phùng Thanh Khang',
       channel: 'Urgent',
       requester_type: 'assets/images/user_2.png',
       datecreate: 21,

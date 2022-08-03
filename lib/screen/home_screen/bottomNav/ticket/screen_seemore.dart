@@ -141,7 +141,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 padding: const EdgeInsets.only(left: 8.0),
                 child: Text(
                   minutes,
-                  style: TextStyle(fontStyle: FontStyle.italic),
+                  style: TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0),
                 ),
               )
             ],
