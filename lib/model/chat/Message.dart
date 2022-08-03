@@ -24,8 +24,6 @@ class Message {
   });
 
   factory Message.fromRawJson(Map<String, dynamic> jsonData) {
-    print("==================== Message.fromRawJson jsonData ==================== ");
-    print(jsonData);
     return Message(
         id: jsonData['id'],
         groupid: jsonData['groupid'],

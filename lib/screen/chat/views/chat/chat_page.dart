@@ -23,8 +23,7 @@ class ChatPage extends StatefulWidget {
 }
 
 class _ChatPageScreen extends State<ChatPage> {
-  final ScrollController _scrollController = ScrollController();
-  static late StreamController<Message> _streamController;
+  late ScrollController _scrollController;
 
   int page = 1;
   final int limit = 20;
@@ -39,43 +38,25 @@ class _ChatPageScreen extends State<ChatPage> {
   @override
   void initState() {
     super.initState();
-    //_firstLoad();
-    //_controller = ScrollController()..addListener(_loadMore);
+    _firstLoad();
+    _scrollController = ScrollController()..addListener(_loadMore);
   }
 
   @override
   void dispose() {
-    // stop streaming when app close
-    _streamController.close();
     _scrollController.removeListener(_loadMore);
   }
 
+  // ignore: unused_element
   void _firstLoad() async {
-    final stream = StreamController<Message>.broadcast();
-
     setState(() {
       _isFirstLoadRunning = true;
     });
     try {
-      Map<String, dynamic>? userMap =
-            jsonDecode(PreferenceUtils.getString("profile")!);
-        var user = User.fromJson(userMap!);
-        String token = user.access_token!;
-        final _apiDioHttpProvider = DioHttpProvider();
-        var url =
-            'https://api-dev2021.midesk.vn/api/v3/chat/chatdetail/233730453843933/5344788392249307_233730453843933?';
-        Map<String, dynamic>? params = {
-          "page": '$page',
-          "limit": '$limit',
-          "search": "",
-          "orderby": "id:DESC",
-          "field":
-              "table_users.id,social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status"
-        };
-        print(params);
-        var response =
-            await _apiDioHttpProvider.dioGetRequest(url, token, params: params);
-        //tream.sink.add(Message.fromRawJson(response['data']['data'][0]));
+      // var response = await _fetchingMessage(page, limit);
+      // setState(() {
+      //   chats = response!;
+      // });
     } catch (err) {
       print('Something went wrong');
       print(err);
@@ -92,9 +73,9 @@ class _ChatPageScreen extends State<ChatPage> {
         _isLoadMoreRunning == false &&
         _scrollController.position.extentAfter < 300) {
       setState(() {
-        _isLoadMoreRunning = true; // Display a progress indicator at the bottom
+        _isLoadMoreRunning = true;
       });
-      page += 1; // Increase _page by 1
+      page += 1;
       try {
         Map<String, dynamic>? userMap =
             jsonDecode(PreferenceUtils.getString("profile")!);
@@ -140,45 +121,68 @@ class _ChatPageScreen extends State<ChatPage> {
 
     return Scaffold(
       appBar: buildAppBar(context),
-      body: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).requestFocus(FocusNode());
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: StreamBuilder(
-                  stream: SocketService.getResponse,
-                  builder:
-                      (BuildContext context, AsyncSnapshot<Message> snapshot) {
-                    if (snapshot.connectionState == ConnectionState.none) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    if (snapshot.hasData && snapshot.data != null) {
-                      chats.add(snapshot.data!);
-                    }
-                    _scrollDown();
-                    return Material(
-                      color: const Color.fromARGB(66, 236, 236, 236),
-                      child: ListView.builder(
-                        controller: _scrollController,
-                        itemCount: chats.length,
-                        itemBuilder: (BuildContext context, int index) =>
-                            MessageView(chat: chats[index]),
+      body: _isFirstLoadRunning
+          ? const Center(
+              child: CircularProgressIndicator(),
+            )
+          : GestureDetector(
+              onTap: () {
+                FocusScope.of(context).requestFocus(FocusNode());
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: StreamBuilder(
+                        stream: SocketService.getResponse,
+                        builder: (BuildContext context,
+                            AsyncSnapshot<Message> snapshot) {
+                          if (snapshot.connectionState ==
+                              ConnectionState.none) {
+                            return const Center(
+                                child: CircularProgressIndicator());
+                          }
+                          if (snapshot.hasData && snapshot.data != null) {
+                            chats.add(snapshot.data!);
+                          }
+                          _scrollDown();
+                          return Material(
+                            color: const Color.fromARGB(66, 236, 236, 236),
+                            child: ListView.builder(
+                              controller: _scrollController,
+                              itemCount: chats.length,
+                              itemBuilder: (BuildContext context, int index) =>
+                                  MessageView(chat: chats[index]),
+                            ),
+                          );
+                        },
                       ),
-                    );
-                  },
+                    ),
+                    if (_isLoadMoreRunning == true)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 10, bottom: 40),
+                        child: Center(
+                          child: CircularProgressIndicator(),
+                        ),
+                      ),
+
+                    // When nothing else to load
+                    if (_hasNextPage == false)
+                      Container(
+                        padding: const EdgeInsets.only(top: 30, bottom: 40),
+                        color: Colors.amber,
+                        child: const Center(
+                          child: Text('You have fetched all of the content'),
+                        ),
+                      ),
+                    const SizedBox(height: 6),
+                    ChatTextInput(chats: widget.chats),
+                  ],
                 ),
               ),
-              const SizedBox(height: 6),
-              ChatTextInput(chats: widget.chats),
-            ],
-          ),
-        ),
-      ),
+            ),
     );
   }
 
@@ -219,23 +223,26 @@ class _ChatPageScreen extends State<ChatPage> {
   }
 }
 
-// Future<ResponseMessage> _fetchingMessage([int startIndex = 1]) async {
-//   Map<String, dynamic>? userMap =
-//       jsonDecode(PreferenceUtils.getString("profile")!);
-//   var user = User.fromJson(userMap!);
-//   String token = user.access_token!;
-//   final _apiDioHttpProvider = DioHttpProvider();
-//   var url =
-//       'https://api-dev2021.midesk.vn/api/v3/chat/chatdetail/233730453843933/5344788392249307_233730453843933?';
-//   Map<String, dynamic>? params = {
-//     "page": '$startIndex',
-//     "limit": 10,
-//     "search": "",
-//     "orderby": "id:DESC",
-//     "field":
-//         "table_users.id,social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message"
-//   };
-//   var response =
-//       await _apiDioHttpProvider.dioGetRequest(url, token, params: params);
-//   return ResponseMessage.fromRawJson(response['data']);
-// }
+Future<List<Message>>? _fetchingMessage(int? page, int? limit) async {
+  Map<String, dynamic>? userMap =
+      jsonDecode(PreferenceUtils.getString("profile")!);
+  var user = User.fromJson(userMap!);
+  String token = user.access_token!;
+  final _apiDioHttpProvider = DioHttpProvider();
+  var url =
+      'https://api-dev2021.midesk.vn/api/v3/chat/chatdetail/233730453843933/5344788392249307_233730453843933?';
+  Map<String, dynamic>? params = {
+    "page": '$page',
+    "limit": '$limit',
+    "search": "",
+    "orderby": "id:DESC",
+    "field":
+        "table_users.id,social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status"
+  };
+  var response =
+      await _apiDioHttpProvider.dioGetRequest(url, token, params: params);
+  print(response['data']['data']);
+  return (response['data']['data'] as List<dynamic>)
+      .map((e) => Message.fromRawJson(e))
+      .toList();
+}
