@@ -35,6 +35,8 @@ class AuthenticationBloc
   void loggedIn(LoggedIn event, Emitter<AuthenticationState> emit) async {
     if (event is LoggedIn) {
       emit(AuthenticationLoading());
+      print("START");
+      print(event.token);
       await userRepository.persistToken(event.token);
       emit(AuthenticationAuthenticated());
     }

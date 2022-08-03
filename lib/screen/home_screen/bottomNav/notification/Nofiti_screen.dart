@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/screen/home_screen/bottomNav/messager/item_messager/item_messager.dart';
+import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/model/chat/Chat.dart';
+import 'package:midesk/screen/chat/chats_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 
 class NotifiScreen extends StatefulWidget {
@@ -85,12 +87,13 @@ class _NotifiScreenState extends State<NotifiScreen> {
   }
 
   _buildItem(BuildContext contextt) {
+    final SIPUAHelper _helper = SIPUAHelper();
     return ListView.builder(
       itemBuilder: (context, index) => ItemNotifications(
           title: 'Notification 2',
           voidCallback: () {
             Navigator.push(
-                context, MaterialPageRoute(builder: (context) => ChatScreen()));
+                context, MaterialPageRoute(builder: (context) =>  ChatsScreen(_helper)));
           },
           name: 'B',
           description: 'Notification from Message'),

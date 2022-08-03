@@ -5,6 +5,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/util/preference_utils.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -26,6 +27,7 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
+    PreferenceUtils.init();
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(
           height: MediaQuery.of(context).size.height * 0.06,
@@ -238,6 +240,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   onPressed: () {
                     BlocProvider.of<AuthenticationBloc>(context)
                         .add(LoggedOut());
+                        PreferenceUtils.remove("profile");
                     //Navigator.pop(context);
                   },
                   child: const Text(

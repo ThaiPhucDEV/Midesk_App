@@ -4,6 +4,7 @@ import 'package:midesk/model/home/ticket/ticket.dart';
 part 'ticket_event.dart';
 part 'ticket_state.dart';
 
+//bussiness logic
 class TicketBloc extends Bloc<TicketEvent, TicketState> {
   TicketBloc() : super(TicketInitial()) {
     on<TicketInitialEvent>(onInitial);

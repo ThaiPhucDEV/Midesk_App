@@ -76,27 +76,27 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildAppBar(BuildContext context) {
-    return BlocBuilder<TicketBloc, TicketState>(
-      builder: (context, state) {
-        if (state is TicketInitial) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        if (state is TicketLoaded) {
-          if (context.read<TicketBloc>().selected.isEmpty) {
-            return const Text(' null ');
-          }
-          if (context.read<TicketBloc>().selected.isNotEmpty) {
-            return const Text('n null');
-          } else {
-            return const Text('data error list');
-          }
-        } else {
-          return const Text('data');
-        }
-      },
-    );
-  }
+  // _buildAppBar(BuildContext context) {
+  //   return BlocBuilder<TicketBloc, TicketState>(
+  //     builder: (context, state) {
+  //       if (state is TicketInitial) {
+  //         return const Center(child: CircularProgressIndicator());
+  //       }
+  //       if (state is TicketLoaded) {
+  //         if (context.read<TicketBloc>().selected.isEmpty) {
+  //           return const Text(' null ');
+  //         }
+  //         if (context.read<TicketBloc>().selected.isNotEmpty) {
+  //           return const Text('n null');
+  //         } else {
+  //           return const Text('data error list');
+  //         }
+  //       } else {
+  //         return const Text('data');
+  //       }
+  //     },
+  //   );
+  // }
 
   Widget buildItem(BuildContext context) {
     SizeExtension().init(context);
