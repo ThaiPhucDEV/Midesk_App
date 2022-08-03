@@ -161,22 +161,22 @@ class _ChatPageScreen extends State<ChatPage> {
                       ),
                     ),
                     if (_isLoadMoreRunning == true)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 10, bottom: 40),
-                        child: Center(
-                          child: CircularProgressIndicator(),
-                        ),
-                      ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 10, bottom: 40),
+                    child: Center(
+                      child: CircularProgressIndicator(),
+                    ),
+                  ),
 
-                    // When nothing else to load
-                    if (_hasNextPage == false)
-                      Container(
-                        padding: const EdgeInsets.only(top: 30, bottom: 40),
-                        color: Colors.amber,
-                        child: const Center(
-                          child: Text('You have fetched all of the content'),
-                        ),
-                      ),
+                // When nothing else to load
+                if (_hasNextPage == false)
+                  Container(
+                    padding: const EdgeInsets.only(top: 30, bottom: 40),
+                    color: Colors.amber,
+                    child: const Center(
+                      child: Text('You have fetched all of the content'),
+                    ),
+                  ),
                     const SizedBox(height: 6),
                     ChatTextInput(chats: widget.chats),
                   ],
