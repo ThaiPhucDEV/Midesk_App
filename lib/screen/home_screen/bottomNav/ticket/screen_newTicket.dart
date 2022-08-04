@@ -325,7 +325,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           onTap: () {
                             _buildActionRequest(
                               context: context,
-                              data: persons,
                               title: 'Requester',
                             );
                           },
@@ -611,7 +610,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildActionRequest({
     required BuildContext context,
     required String title,
-    required List<dynamic> data,
   }) {
     return showGeneralDialog(
         context: context,
@@ -654,8 +652,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               child: TextFormField(
                                 onChanged: (_) {
                                   setStates(() {
-                                    search(
-                                        txtQuery.text.toString().toLowerCase());
+                                    search(txtQuery.text.toString());
                                   });
                                 },
                                 controller: txtQuery,
@@ -665,9 +662,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                         color: '#CFCFCF'.ConvertHextoColor()),
                                     suffixIcon: IconButton(
                                       icon: Icon(Icons.search),
-                                      onPressed: () {
-                                        setStates(() {});
-                                      },
+                                      onPressed: () {},
                                     )),
                               ),
                             ),
@@ -680,12 +675,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                     onTap: () {
                                       Navigator.pop(context);
                                       setState(() {
-                                        req = data[index]['createby'];
+                                        req = persons[index]['createby'];
                                       });
                                     },
                                     title: Text(
-                                      data[index]['createby'] ??
-                                          data[index]['createby'].toString(),
+                                      persons[index]['createby'] ??
+                                          persons[index]['createby'].toString(),
                                       // data[index],
                                       style: TextStyle(
                                         color: '#69BC86'.ConvertHextoColor(),
@@ -695,7 +690,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     leading: CircleAvatar(
-                                      child: Text(data[index]['createby'][0]
+                                      child: Text(persons[index]['createby'][0]
                                           .toString()),
                                       backgroundColor: Colors.primaries[_random
                                               .nextInt(Colors.primaries.length)]
