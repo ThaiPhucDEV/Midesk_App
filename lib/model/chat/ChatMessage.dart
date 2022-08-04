@@ -1,61 +1,104 @@
-enum ChatMessageType { text, audio, image, video }
-enum MessageStatus { not_sent, not_view, viewed }
+import 'dart:convert';
 
-class ChatMessage {
-  final String text;
-  final ChatMessageType messageType;
-  final MessageStatus messageStatus;
-  final bool isSender;
+class DataMessage {
+  final int current_page;
+  final List<ChatMessage> data;
 
-  ChatMessage({
-    this.text = '',
-    required this.messageType,
-    required this.messageStatus,
-    required this.isSender,
+  const DataMessage({
+    required this.current_page,
+    required this.data,
   });
+
+  DataMessage copyWith({
+    int? current_page,
+    List<ChatMessage>? data,
+  }) {
+    return DataMessage(
+      current_page: current_page ?? this.current_page,
+      data: data ?? this.data,
+    );
+  }
+
+  factory DataMessage.init() {
+    return const DataMessage(current_page: 1, data: []);
+  }
+
+  set data(List<ChatMessage> newData) {
+    data.addAll(newData);
+  }
+
+  factory DataMessage.fromRawJson(Map<String, dynamic> jsonData) {
+    return DataMessage(
+      current_page: jsonData['current_page'],
+      data: (jsonData['data'] as List<dynamic>)
+         .map((e) => ChatMessage.fromRawJson(e))
+         .toList());
+  }
+  Map<String, dynamic> toJson() {
+    return {
+      "current_page": current_page,
+      "data": data,
+    };
+  }
 }
 
-List demeChatMessages = [
-  ChatMessage(
-    text: "Hi Sajol,",
-    messageType: ChatMessageType.text,
-    messageStatus: MessageStatus.viewed,
-    isSender: false,
-  ),
-  ChatMessage(
-    text: "Hello, How are you?",
-    messageType: ChatMessageType.text,
-    messageStatus: MessageStatus.viewed,
-    isSender: true,
-  ),
-  ChatMessage(
-    text: "",
-    messageType: ChatMessageType.audio,
-    messageStatus: MessageStatus.viewed,
-    isSender: false,
-  ),
-  ChatMessage(
-    text: "",
-    messageType: ChatMessageType.video,
-    messageStatus: MessageStatus.viewed,
-    isSender: true,
-  ),
-  ChatMessage(
-    text: "Error happend",
-    messageType: ChatMessageType.text,
-    messageStatus: MessageStatus.not_sent,
-    isSender: true,
-  ),
-  ChatMessage(
-    text: "This looks great man!!",
-    messageType: ChatMessageType.text,
-    messageStatus: MessageStatus.viewed,
-    isSender: false,
-  ),
-  ChatMessage(
-    text: "Glad you like it",
-    messageType: ChatMessageType.text,
-    messageStatus: MessageStatus.not_view,
-    isSender: true,
-  ),
-];
+class ChatMessage {
+  final int? id;
+  final int? groupid;
+  final String? name;
+  final String? message;
+  final String? datecreate;
+  final String? phone;
+  final String? tag;
+  final String? email;
+  final String? channel;
+  final String? id_channel;
+  final String? id_page;
+  final String? id_key;
+
+  ChatMessage({
+      this.id,
+      this.groupid,
+      this.name,
+      this.message,
+      this.datecreate,
+      this.phone,
+      this.tag,
+      this.email,
+      this.channel,
+      this.id_channel,
+      this.id_page, this.id_key});
+
+  factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
+    return ChatMessage(
+      id: jsonData['id'],
+      groupid: jsonData['groupid'],
+      name: jsonData['name'],
+      message: jsonData['message'],
+      datecreate: jsonData['datecreate'],
+      phone: jsonData['phone'],
+      tag: jsonData['tag'],
+      email: jsonData['email'],
+      channel: jsonData['channel'],
+      id_channel: jsonData['id_channel'],
+      id_page: jsonData['id_page'],
+      id_key: jsonData['id_key'],
+    );
+  }
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "groupid": groupid,
+      "name": name,
+      "message": message,
+      "datecreate": datecreate,
+      "phone": phone,
+      "tag": tag,
+      "email": email,
+      "channel": channel,
+      "id_channel": id_channel,
+      "id_page": id_page,
+      "id_key": id_key
+    };
+  }
+}

@@ -4,10 +4,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
+import 'package:midesk/bloc/chat_bloc/chat_bloc.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
+import 'package:midesk/util/preference_utils.dart';
 
 import 'bloc/ticket_bloc/ticket_bloc.dart';
 import 'screen/assistant/login_screen.dart';
@@ -37,10 +39,15 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    PreferenceUtils.init();
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketBloc>(
           create: (context) => TicketBloc(),
+          lazy: false,
+        ),
+         BlocProvider<ChatBloc>(
+          create: (context) => ChatBloc(),
           lazy: false,
         ),
       ],

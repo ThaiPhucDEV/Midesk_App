@@ -1,20 +1,22 @@
 import 'package:flutter/material.dart';
-
+import 'package:intl/intl.dart';
+import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/theme/image.dart';
 import '../../../constants.dart';
 import '../../../model/chat/Chat.dart';
 
 class ChatCard extends StatelessWidget {
   const ChatCard({
     Key? key,
-    required this.chat,
+    required this.chats,
     required this.press,
   }) : super(key: key);
 
-  final Chat chat;
+  final ChatMessage chats;
   final VoidCallback press;
-
   @override
   Widget build(BuildContext context) {
+    final f = DateFormat('hh:mm a');
     return InkWell(
       onTap: press,
       child: Padding(
@@ -24,26 +26,25 @@ class ChatCard extends StatelessWidget {
           children: [
             Stack(
               children: [
-                CircleAvatar(
+                const CircleAvatar(
                   radius: 24,
-                  backgroundImage: AssetImage(chat.image),
+                  backgroundImage: AssetImage(avatarDefault),
                 ),
-                if (chat.isActive)
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      height: 16,
-                      width: 16,
-                      decoration: BoxDecoration(
-                        color: kPrimaryColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                            color: Theme.of(context).scaffoldBackgroundColor,
-                            width: 3),
-                      ),
-                    ),
-                  )
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                      height: 20,
+                      width: 20,
+                      child: Container(
+                          height: 15,
+                          width: 15,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Padding(padding: const EdgeInsets.all(2.0),child: _icons(chats.channel ?? "")))),
+                )
               ],
             ),
             Expanded(
@@ -54,7 +55,7 @@ class ChatCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      chat.name,
+                      chats.name ?? "",
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.w500),
                     ),
@@ -62,7 +63,7 @@ class ChatCard extends StatelessWidget {
                     Opacity(
                       opacity: 0.64,
                       child: Text(
-                        chat.lastMessage,
+                        chats.message ?? "",
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -73,11 +74,31 @@ class ChatCard extends StatelessWidget {
             ),
             Opacity(
               opacity: 0.64,
-              child: Text(chat.time),
+              child: Text(f.format(DateTime.parse(chats.datecreate.toString()))),
             ),
           ],
         ),
       ),
     );
+  }
+
+  Widget _icons(String? channel) {
+    if (channel == "facebook") {
+      return const Icon(
+        Icons.facebook,
+        color: Color.fromARGB(255, 4, 73, 129),
+        size: 18.0,
+      );
+    } else if (channel == "zalo") {
+      return Image.asset(iconZalo);
+    } else if (channel == "instagram") {
+      return Image.asset(iconInstagram);
+    } else {
+      return const Icon(
+        Icons.forum,
+        color: Color.fromARGB(255, 9, 128, 39),
+        size: 18.0,
+      );
+    }
   }
 }

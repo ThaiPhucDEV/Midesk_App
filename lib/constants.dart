@@ -9,3 +9,7 @@ const kErrorColor = Color(0xFFF03738);
 
 const kDefaultPadding = 20.0;
 const kDefaultPaddingScale = 5.0;
+
+const appName = 'Midesk Chat';
+const serverUrl = 'https://socket-dev-2022.midesk.vn/';
+const apiUrl = 'https://api-dev2021.midesk.vn/api/v3/';

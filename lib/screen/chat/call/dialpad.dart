@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/theme/avatar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // import 'package:sip_ua/sip_ua.dart';
 
@@ -159,7 +160,8 @@ class _MyDialPadWidget extends State<DialPadWidget>
                     child: TextField(
                       keyboardType: TextInputType.text,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 24, color: Colors.black54),
+                      style:
+                          const TextStyle(fontSize: 24, color: Colors.black54),
                       decoration: const InputDecoration(
                         border: InputBorder.none,
                       ),
@@ -185,7 +187,7 @@ class _MyDialPadWidget extends State<DialPadWidget>
                     onPressed: () => _handleCall(context),
                   ),
                   ActionButton(
-                    icon: Icons.dialer_sip,
+                    icon: Icons.call,
                     fillColor: Colors.green,
                     onPressed: () => _handleCall(context, true),
                   ),
@@ -203,62 +205,24 @@ class _MyDialPadWidget extends State<DialPadWidget>
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          title: const Text("SIP UA Client"),
-          actions: <Widget>[
-            PopupMenuButton<String>(
-                onSelected: (String value) {
-                  switch (value) {
-                    case 'account':
-                      Navigator.pushNamed(context, '/register');
-                      break;
-                    case 'about':
-                      Navigator.pushNamed(context, '/about');
-                      break;
-                    default:
-                      break;
-                  }
-                },
-                icon: const Icon(Icons.menu),
-                itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-                      PopupMenuItem(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: const <Widget>[
-                            Padding(
-                              padding: EdgeInsets.fromLTRB(0, 0, 0, 0),
-                              child: Icon(
-                                Icons.account_circle,
-                                color: Colors.black38,
-                              ),
-                            ),
-                            SizedBox(
-                              child: Text('Account'),
-                              width: 64,
-                            )
-                          ],
-                        ),
-                        value: 'account',
-                      ),
-                      PopupMenuItem(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          // ignore: prefer_const_literals_to_create_immutables
-                          children: <Widget>[
-                            const Icon(
-                              Icons.info,
-                              color: Colors.black38,
-                            ),
-                            const SizedBox(
-                              child: Text('About'),
-                              width: 64,
-                            )
-                          ],
-                        ),
-                        value: 'about',
-                      )
-                    ]),
-          ],
-        ),
+        title: const Text("Dial"),
+        leadingWidth: 54,
+        leading: const Align(
+            alignment: Alignment.centerRight, child: Icon(Icons.arrow_back_sharp)),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 24.0),
+            child: Hero(
+              tag: 'hero-profile-picture',
+              child: Avatar.small(
+                url:
+                    "https://vcdn-giaitri.vnecdn.net/2022/04/28/Avatar-2-James-Cameron-5081-1651112580.jpg",
+                onTap: () {},
+              ),
+            ),
+          ),
+        ],
+      ),
         body: Align(
             alignment: const Alignment(0, 0),
             child: Column(
@@ -270,7 +234,8 @@ class _MyDialPadWidget extends State<DialPadWidget>
                     child: Center(
                         child: Text(
                       'Status: ${EnumHelper.getName(helper!.registerState.state)}',
-                      style: const TextStyle(fontSize: 14, color: Colors.black54),
+                      style:
+                          const TextStyle(fontSize: 14, color: Colors.black54),
                     )),
                   ),
                   Padding(
@@ -278,7 +243,8 @@ class _MyDialPadWidget extends State<DialPadWidget>
                     child: Center(
                         child: Text(
                       'Received Message: ${receivedMsg}',
-                      style: const TextStyle(fontSize: 14, color: Colors.black54),
+                      style:
+                          const TextStyle(fontSize: 14, color: Colors.black54),
                     )),
                   ),
                   Container(

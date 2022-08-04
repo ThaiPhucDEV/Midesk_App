@@ -1,9 +1,10 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
-import 'dart:convert' show jsonDecode;
+import 'dart:convert' show jsonDecode, jsonEncode;
 // ignore: import_of_legacy_library_into_null_safe
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:midesk/model/user/User.dart';
 import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/network/rest_api.dart';
 
 class UserRepository {
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
@@ -44,8 +45,9 @@ class UserRepository {
       "email": username,
       "password": password,
     });
-    Map<String, dynamic> jsonInput = jsonDecode(response.toString());
-    print("token nek" + jsonInput['data']['access_token'].toString());
+    Map jsonInput = jsonDecode(response.toString());
+    String user = jsonEncode(User.fromJson(jsonInput['data']));
+    PreferenceUtils.setString("profile", user);
     return jsonInput['data']['access_token'];
   }
 }

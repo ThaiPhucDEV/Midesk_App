@@ -1,54 +1,46 @@
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:midesk/model/user/User.dart';
+import 'package:midesk/util/preference_utils.dart';
 import 'app_exception.dart';
-import 'dio_http.dart';
 
 class DioHttpProvider {
-  Future<dynamic> dioGetRequest(String urlPath,
-      {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    print("dioGetRequest $urlPath");
-    String token =
-        'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjU0NDg3MzIxLCJleHAiOjE2NTQ1MDUzMjEsIm5iZiI6MTY1NDQ4NzMyMSwianRpIjoiRDRPNmdsdlhUcmdOdjRGYiIsInN1YiI6MTMsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.fimAp2eT62HJKaU6fwqb4gu3oCn9Zry6gAJmUcRHo58';
-    var responseJson;
-    Map<String, String> headers = {
-      'Content-type': 'application/json',
+  String baseUrl = 'https://api-dev2021.midesk.vn/';
+  String tokens = "";
+  late Dio? dio;
+
+  DioHttpProvider() {
+    dio = Dio(BaseOptions(headers: {
       'Accept': 'application/json',
-      'Authorization': 'Bearer $token'
-      // ,"Authorization": DataInstance().accessToken.isEmpty ? "" :'Bearer ' +  DataInstance().accessToken,
-    };
+    }, baseUrl: baseUrl, connectTimeout: 5000, receiveTimeout: 3000));
+  }
+
+  Future<dynamic> dioGetRequest(String url, String? token,
+      {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
+    var responseJson;
     try {
-      // dio.options.headers["Authorization"] = "Bearer $token";
-      var res = await dio.get(
-        urlPath,
-        options: Options(headers: headers),
-        queryParameters: params,
-        //detect
-      );
+      var res = await dio!.get(url,
+          queryParameters: params,
+          options: Options(
+            headers: {
+              "authorization": "Bearer $token",
+            },
+          ));
       responseJson = _returnResponse(res);
-    } on DioError catch (_) {
-      // print("No internet ${e.toString()}//\n${e.type}//\n${e.error}");
-      throw FetchDataException(message: 'No Internet connection');
+    } on DioError catch (e) {
+      throw FetchDataException(message: 'No Internet connection  $e');
     }
     return responseJson;
   }
 
-  Future<dynamic> dioPutRequest(String urlPath,
-      {body, Map<String, dynamic>? params}) async {
-    print("dioPutRequest $urlPath $body");
+  Future<dynamic> dioPutRequest({body, Map<String, dynamic>? params}) async {
+    print("dioPutRequest $baseUrl $body");
     // ignore: prefer_typing_uninitialized_variables
     var responseJson;
-
-    Map<String, String> headers = {
-      'Content-type': 'application/json',
-      'Accept': 'application/json',
-      // "Authorization": DataInstance().accessToken.isEmpty ? "" :'Bearer ' +  DataInstance().accessToken,
-    };
-
     try {
-      Response res = await dio.put(
-        urlPath,
+      Response res = await dio!.put(
+        baseUrl,
         data: body,
-        options: Options(headers: headers),
         queryParameters: params,
       );
       responseJson = _returnResponse(res);
@@ -60,23 +52,13 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioPostRequest(String urlPath,
-      {body, Map<String, dynamic>? params}) async {
-    print("dioPostRequest $urlPath -> ${JsonEncoder().convert(params)}");
+  Future<dynamic> dioPostRequest({body, Map<String, dynamic>? params}) async {
+    print("dioPostRequest $baseUrl -> ${JsonEncoder().convert(params)}");
     var responseJson;
-
-    Map<String, String> headers = {
-      // 'Content-type': 'application/json',
-      // 'Accept': 'application/json',
-      //   "Authorization": DataInstance().accessToken.isEmpty ? "" :'Bearer ' +  DataInstance().accessToken,
-    };
-
     try {
-      Response res = await dio.post(urlPath,
+      Response res = await dio!.post(baseUrl,
           data: body, //json , object
-          queryParameters: params, //
-          options:
-              Options(contentType: Headers.jsonContentType, headers: headers));
+          queryParameters: params); //);
 
       print("POST RESPONSE ${res.statusCode}");
 
@@ -91,21 +73,12 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioDeleteRequest(String urlPath,
-      {body, Map<String, dynamic>? params}) async {
+  Future<dynamic> dioDeleteRequest({body, Map<String, dynamic>? params}) async {
     var responseJson;
-
-    Map<String, String> headers = {
-      // 'Content-type': 'application/json',
-      // 'Accept': 'application/json',
-      //"Authorization": DataInstance().accessToken.isEmpty ? "" :'Bearer ' +  DataInstance().accessToken,
-    };
-
     try {
-      Response res = await dio.delete(
-        urlPath,
+      Response res = await dio!.delete(
+        baseUrl,
         data: body,
-        options: Options(headers: headers),
         queryParameters: params,
       );
       responseJson = _returnResponse(res);
@@ -117,7 +90,6 @@ class DioHttpProvider {
   }
 
   dynamic _returnResponse(Response response) {
-    print("_returnResponse $response");
     if (response == null) {
       //throw FetchDataException(message: "FETCH DATA TIME OUT");
     } else {
@@ -157,3 +129,4 @@ class DioHttpProvider {
     }
   }
 }
+

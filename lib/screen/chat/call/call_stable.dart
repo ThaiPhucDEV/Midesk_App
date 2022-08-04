@@ -13,17 +13,12 @@ typedef PageContentBuilder = Widget Function(
 
 // ignore: must_be_immutable
 class CallContent extends StatelessWidget {
-  // if (WebRTC.platformIsDesktop) {
-  //   debugDefaultTargetPlatformOverride = TargetPlatform.fuchsia;
-  // }
-  final SIPUAHelper _helper = SIPUAHelper();
+ final SIPUAHelper? _helper;
+  CallContent( this._helper,{Key? key}) : super(key: key);
   Map<String, PageContentBuilder> routes = {
-    // '/': ([SIPUAHelper? helper, Object? arguments]) => DialPadWidget(helper),
-    // '/register': ([SIPUAHelper? helper, Object? arguments]) =>
-    //     RegisterWidget(helper),
-    // '/callscreen': ([SIPUAHelper? helper, Object? arguments]) =>
-    //     CallScreenWidget(helper, arguments as Call?),
-    // '/about': ([SIPUAHelper? helper, Object? arguments]) => AboutWidget(),
+    '/': ([SIPUAHelper? helper, Object? arguments]) => DialPadWidget(helper),
+    '/callscreen': ([SIPUAHelper? helper, Object? arguments]) =>
+        CallScreenWidget(helper, arguments as Call?),
   };
 
   Route<dynamic>? _onGenerateRoute(RouteSettings settings) {
@@ -47,8 +42,7 @@ class CallContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      //debugShowCheckedModeBanner: false,
-      title: 'Flutter Demo',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.blue,
         fontFamily: 'Roboto',
