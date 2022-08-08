@@ -46,7 +46,7 @@ class MyApp extends StatelessWidget {
           create: (context) => TicketBloc(),
           lazy: false,
         ),
-         BlocProvider<ChatBloc>(
+        BlocProvider<ChatBloc>(
           create: (context) => ChatBloc(),
           lazy: false,
         ),

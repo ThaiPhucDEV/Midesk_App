@@ -222,7 +222,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               child: Text(
                 '#${widget.itemTicket.id}',
                 style: const TextStyle(
-                    fontWeight: FontWeight.bold, color: Colors.black),
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                  fontSize: 16.0,
+                ),
               ),
             ),
           ),
@@ -298,7 +301,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         child: Column(children: [
                           GestureDetector(
                             child: _buildConTicket(
-                                'Done',
+                                'Solved',
                                 '#1445',
                                 '55 minutes ago',
                                 'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
@@ -352,17 +355,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: const [
           Text(
-            'Phiếu quan hệ Cha - Con',
+            'Parent-child relationship ticket',
             style: TextStyle(
               color: Colors.black,
               decoration: TextDecoration.none,
+              fontWeight: FontWeight.bold,
               fontSize: 20.0,
             ),
           ),
           Padding(
             padding: EdgeInsets.only(bottom: 8.0, top: 5.0),
             child: Text(
-              '4 phiếu con',
+              '4 Child ticket',
               style: TextStyle(
                 color: Colors.black,
                 fontSize: 16.0,
@@ -396,10 +400,65 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         ),
         PopupMenuItem(
           onTap: () {
-            setState(() {
-              datas.removeAt(index);
-            });
-            Navigator.pop(context);
+            // Navigator.pop(context);
+            Future(() => showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return AlertDialog(
+                    title: const Text('Delete Ticket?'),
+                    content: SingleChildScrollView(
+                      child: ListBody(children: [
+                        const Text('Do you want to delete this Ticket?'),
+                      ]),
+                    ),
+                    actions: [
+                      ElevatedButton(
+                        style: ButtonStyle(
+                          backgroundColor:
+                              MaterialStateProperty.resolveWith((states) {
+                            // If the button is pressed, return green, otherwise blue
+                            if (states.contains(MaterialState.pressed)) {
+                              return Colors.green;
+                            }
+                            return Colors.grey[200];
+                          }),
+                        ),
+                        child: const Text(
+                          'Ok',
+                          style: TextStyle(color: Colors.black),
+                        ),
+                        onPressed: () {
+                          //     datas.remove();
+                          setState(() {});
+                          // });
+                          Navigator.pop(context);
+                        },
+                      ),
+                      ElevatedButton(
+                        style: ButtonStyle(
+                          backgroundColor:
+                              MaterialStateProperty.resolveWith((states) {
+                            // If the button is pressed, return green, otherwise blue
+                            if (states.contains(MaterialState.pressed)) {
+                              return Colors.green;
+                            }
+                            return Colors.grey[200];
+                          }),
+                        ),
+                        child: const Text(
+                          'Canel',
+                          style: TextStyle(color: Colors.black),
+                        ),
+                        onPressed: () {
+                          //     datas.remove();
+                          setState(() {});
+                          // });
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ],
+                  );
+                }));
           },
           value: 2,
           child: Text(
@@ -410,24 +469,30 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         PopupMenuItem(
           value: 2,
           child: Text(
-            "Merge ticket",
+            "Merge",
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
         ),
         PopupMenuItem(
           value: 2,
           child: Text(
-            "Link ticket",
+            "Link",
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
         ),
-        PopupMenuItem(
-          value: 2,
-          child: Text(
-            "Parent-child relationship ticket",
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-          ),
-        ),
+        widget.indexx != null && widget.indexx! % 3 == 0
+            ? PopupMenuItem(
+                value: 2,
+                child: Text(
+                  "Parent-child",
+                  style: TextStyle(
+                      color: Colors.black, fontWeight: FontWeight.w500),
+                ),
+              )
+            : PopupMenuItem(
+                child: Container(),
+                enabled: false,
+              ),
       ],
       icon: Icon(
         Icons.more_vert_rounded,
@@ -1032,6 +1097,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     minLines: 1,
                     decoration: const InputDecoration(
                       hintText: 'Write a reply...',
+                      hintStyle: TextStyle(
+                          fontSize: 14.0, fontStyle: FontStyle.italic),
                       border: InputBorder.none,
                     ),
                   ),
@@ -1561,9 +1628,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   },
                 ),
                 RadioListTile(
-                  value: 'Done',
+                  value: 'Solved',
                   groupValue: selectedRadioStatus,
-                  title: const Text('Done'),
+                  title: const Text('Solved'),
                   onChanged: (vall) {
                     setSelectedRadioTitle(vall!);
                   },

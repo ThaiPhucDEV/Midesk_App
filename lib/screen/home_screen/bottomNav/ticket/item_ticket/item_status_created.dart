@@ -38,7 +38,7 @@ class _ItemStatusCreatedState extends State<ItemStatusCreated> {
       ] else if (widget.selectedRadioStatus == 'Pending') ...[
         item(value: 'Pending', color: '#15BDE9'.ConvertHextoColor())
       ] else ...[
-        item(value: 'Done', color: Colors.grey)
+        item(value: 'Solved', color: Colors.grey)
       ]
     ]);
   }

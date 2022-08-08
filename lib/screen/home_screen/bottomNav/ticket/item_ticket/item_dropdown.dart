@@ -17,6 +17,8 @@ class _Item_DropDownState extends State<Item_DropDown> {
     return Container(
       padding: const EdgeInsets.only(top: 10.0),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           DropdownButton<String>(
@@ -24,7 +26,7 @@ class _Item_DropDownState extends State<Item_DropDown> {
             iconSize: 0.0,
             value: widget.value,
             items: <String>[
-              'Unassigned tickets(2)',
+              'Unassigned tickets',
               'All unsolved tickets(3)',
               'Pending tickets(2)',
               'Recently solved tickets',
@@ -33,14 +35,16 @@ class _Item_DropDownState extends State<Item_DropDown> {
             ].map((String value) {
               return DropdownMenuItem<String>(
                   value: value,
-                  child: Padding(
-                    padding: EdgeInsets.fromLTRB(10.0, 0, 0, 0),
-                    child: Text(value,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w600),
-                        textAlign: TextAlign.center),
+                  child: Container(
+                    alignment: Alignment.center,
+                    width: MediaQuery.of(context).size.width * 0.5,
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w600),
+                    ),
                   ));
             }).toList(),
             onChanged: (value) {

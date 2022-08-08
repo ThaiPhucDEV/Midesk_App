@@ -105,26 +105,33 @@ class _TicketScreenState extends State<TicketScreen> {
       child: Column(
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               //width: MediaQuery.of(context).size.width * 0.75,
-              Align(
-                  alignment: Alignment.centerRight,
+              Expanded(
+                child: SizedBox(),
+                flex: 1,
+              ),
+              Expanded(
+                  flex: 2,
                   child: Item_DropDown(
                     value: 'All Ticket',
                   )),
 
-              Container(
-                  padding: const EdgeInsets.only(right: 10.0),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: IconButton(
-                        icon: SvgPicture.asset(
-                          "assets/icon/filter.svg",
-                          height: 22.0,
-                        ),
-                        onPressed: () {}),
-                  )),
+              Expanded(
+                flex: 1,
+                child: Container(
+                    padding: const EdgeInsets.only(right: 10.0),
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                          icon: SvgPicture.asset(
+                            "assets/icon/filter.svg",
+                            height: 22.0,
+                          ),
+                          onPressed: () {}),
+                    )),
+              ),
             ],
           ),
           Container(

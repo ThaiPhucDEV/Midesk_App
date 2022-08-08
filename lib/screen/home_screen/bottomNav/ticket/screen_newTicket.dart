@@ -222,7 +222,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       child: Text(
                         'New Ticket',
                         style: TextStyle(
-                            fontSize: 22.0, fontWeight: FontWeight.bold),
+                            fontSize: 16.0, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -244,7 +244,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     ),
                     onTap: () {
                       if (_key.currentState!.validate()) {
-                        var lists = ['New', 'Open', 'Pending', 'Done'];
+                        var lists = ['New', 'Open', 'Pending', 'Solved'];
                         var listp = ['Low', 'High', 'Urgent', 'Normal'];
                         Random _ran = Random();
                         var _dataStatus = lists[_ran.nextInt(lists.length)];
@@ -315,6 +315,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               decoration: InputDecoration(
                                   hintText: 'Write a subject...',
                                   hintStyle: TextStyle(
+                                    fontSize: 14.0,
+                                    fontStyle: FontStyle.italic,
                                     color:
                                         ColorHex.subtitle.ConvertHextoColor(),
                                   )),
@@ -383,7 +385,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   children: [
                                     Padding(
                                       padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text('Status'),
+                                      child: _buildStyleTitle('Status'),
                                     ),
                                     ItemStatusCreated(
                                         selectedRadioStatus:
@@ -410,9 +412,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Padding(
-                                      padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text('Priority'),
-                                    ),
+                                        padding: EdgeInsets.only(bottom: 8.0),
+                                        child: _buildStyleTitle('Priority')),
                                     ItemPriority(
                                       selectedRadioPriority:
                                           selectedRadioPriority,
@@ -435,9 +436,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Padding(
-                                      padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text('Assignee'),
-                                    ),
+                                        padding: EdgeInsets.only(bottom: 8.0),
+                                        child: _buildStyleTitle('Assignee')),
                                     textAssignee == '-'
                                         ? Container(
                                             padding: EdgeInsets.symmetric(
@@ -487,10 +487,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Padding(
-                                      padding:
-                                          const EdgeInsets.only(bottom: 8.0),
-                                      child: Text('Category'),
-                                    ),
+                                        padding:
+                                            const EdgeInsets.only(bottom: 8.0),
+                                        child: _buildStyleTitle('Category')),
                                     ItemStatusCreated(
                                         selectedRadioStatus:
                                             selectedRadioStatus),
@@ -516,9 +515,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Padding(
-                                      padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text('Tag'),
-                                    ),
+                                        padding: EdgeInsets.only(bottom: 8.0),
+                                        child: _buildStyleTitle('Tag')),
                                     Container(
                                       padding:
                                           EdgeInsets.symmetric(vertical: 15.0),
@@ -539,7 +537,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           ),
                         ),
                         InkWell(
-                          onTap: _showBottomSheetAssignee,
+                          onTap: () {
+                            _buildActionLabel(context);
+                          },
                           child: Row(
                             children: [
                               Padding(
@@ -548,9 +548,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Padding(
-                                      padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text('Lable'),
-                                    ),
+                                        padding: EdgeInsets.only(bottom: 8.0),
+                                        child: _buildStyleTitle('Label')),
                                     Container(
                                       padding:
                                           EdgeInsets.symmetric(vertical: 15.0),
@@ -564,30 +563,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                 color: Colors.grey[350]!)),
                                       ),
                                     )
-                                  ],
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                        InkWell(
-                          onTap: _showBottomSheetAssignee,
-                          child: Row(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: const [
-                                    Padding(
-                                      padding: EdgeInsets.only(bottom: 8.0),
-                                      child: Text(
-                                        '(Trường động)',
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.w500),
-                                      ),
-                                    ),
-                                    Text('-')
                                   ],
                                 ),
                               )
@@ -606,6 +581,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       ),
     );
   }
+
+  _buildStyleTitle(String title) =>
+      Text(title, style: TextStyle(fontWeight: FontWeight.bold));
 
   _buildActionRequest({
     required BuildContext context,
@@ -863,7 +841,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
-  _buildActionCategory(BuildContext context) {
+  _buildActionLabel(BuildContext context) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -882,21 +860,208 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     child: Column(
                       children: [
                         Container(
+                          child: Text('Label',
+                              style: TextStyle(
+                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
+                          alignment: Alignment.center,
+                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                        ),
+                        Card(
+                          elevation: 0,
+                          color: '#EFEFEF'.ConvertHextoColor(),
+                          child: Container(
+                            padding: EdgeInsets.all(10.0),
+                            child: TextFormField(
+                              controller: edittingSearch,
+                              decoration: InputDecoration(
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      color: '#CFCFCF'.ConvertHextoColor()),
+                                  suffixIcon: IconButton(
+                                    icon: Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildItemLabel(
+                              context, _label, _label, Icon(Icons.arrow_right)),
+                        )
+                      ],
+                    )),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: '#EFEFEF'.ConvertHextoColor(),
+                )),
+          );
+        });
+  }
+
+  var _label = ['Bảo hành', 'Khiếu nại', 'Hỏi đáp sản phẩm', 'Tư vấn'];
+  var _labelChild = ['Hết thời gian bảo hành', 'Còn thời gian bảo hành'];
+
+  _buildActionCategory(BuildContext context) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+                width: MediaQuery.of(context).size.width - 40,
+                height: MediaQuery.of(context).size.height * 0.6,
+                child: DefaultTextStyle(
+                    style: TextStyle(color: Colors.black),
+                    child: Column(
+                      children: [
+                        Container(
                           child: Text('Category',
                               style: TextStyle(
                                   fontSize: 16.0, fontWeight: FontWeight.bold)),
                           alignment: Alignment.center,
                           padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Divider(
-                            color: Colors.black,
-                            thickness: 1.0,
+                        Card(
+                          elevation: 0,
+                          color: '#EFEFEF'.ConvertHextoColor(),
+                          child: Container(
+                            padding: EdgeInsets.all(10.0),
+                            child: TextFormField(
+                              controller: edittingSearch,
+                              decoration: InputDecoration(
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      color: '#CFCFCF'.ConvertHextoColor()),
+                                  suffixIcon: IconButton(
+                                    icon: Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
+                            ),
                           ),
                         ),
-                        _buildItemCategory(
-                            context, _category, Icon(Icons.arrow_right))
+                        Expanded(
+                          child: _buildItemCategory(context, _category,
+                              _category, Icon(Icons.arrow_right)),
+                        )
+                      ],
+                    )),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: '#EFEFEF'.ConvertHextoColor(),
+                )),
+          );
+        });
+  }
+
+  _buildActionCategoryChild(BuildContext context, String title) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+                width: MediaQuery.of(context).size.width - 40,
+                height: MediaQuery.of(context).size.height * 0.5,
+                child: DefaultTextStyle(
+                    style: TextStyle(color: Colors.black),
+                    child: Column(
+                      children: [
+                        Container(
+                          child: Text(title.toString(),
+                              style: TextStyle(
+                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
+                          alignment: Alignment.center,
+                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                        ),
+                        Card(
+                          elevation: 0,
+                          color: '#EFEFEF'.ConvertHextoColor(),
+                          child: Container(
+                            padding: EdgeInsets.all(10.0),
+                            child: TextFormField(
+                              controller: edittingSearch,
+                              decoration: InputDecoration(
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      color: '#CFCFCF'.ConvertHextoColor()),
+                                  suffixIcon: IconButton(
+                                    icon: Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildItemCategoryChild(context,
+                              _categorychild, _categorychild, Container()),
+                        )
+                      ],
+                    )),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: '#EFEFEF'.ConvertHextoColor(),
+                )),
+          );
+        });
+  }
+
+  _buildActionLabelChild(BuildContext context, String title) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+                width: MediaQuery.of(context).size.width - 40,
+                height: MediaQuery.of(context).size.height * 0.4,
+                child: DefaultTextStyle(
+                    style: TextStyle(color: Colors.black),
+                    child: Column(
+                      children: [
+                        Container(
+                          child: Text(title.toString(),
+                              style: TextStyle(
+                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
+                          alignment: Alignment.center,
+                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                        ),
+                        Card(
+                          elevation: 0,
+                          color: '#EFEFEF'.ConvertHextoColor(),
+                          child: Container(
+                            padding: EdgeInsets.all(10.0),
+                            child: TextFormField(
+                              controller: edittingSearch,
+                              decoration: InputDecoration(
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      color: '#CFCFCF'.ConvertHextoColor()),
+                                  suffixIcon: IconButton(
+                                    icon: Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: _buildItemLabelChild(
+                              context, _labelChild, _labelChild, Container()),
+                        )
                       ],
                     )),
                 decoration: BoxDecoration(
@@ -950,14 +1115,21 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
-  _buildItemCategory(BuildContext context, dynamic title, Widget widget) {
+  var _categorychild = [
+    'Giải đáp thắc mắc',
+    'Khảo sát chăm sóc khách hàng',
+    'Hỗ trợ xuất hóa đơn',
+    'Giải quyết khiếu nại'
+  ];
+  _buildItemCategory(BuildContext context, dynamic title, List<dynamic> length,
+      Widget widget) {
     return ListView.builder(
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(title[index].toString())));
               Navigator.pop(context);
+              _buildActionCategoryChild(context, _category[index].toString());
+              // Navigator.pop(context);
             },
             child: Container(
               color: Colors.white,
@@ -970,58 +1142,139 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             ),
           );
         },
-        itemCount: title.length,
+        itemCount: length.length,
         shrinkWrap: true);
   }
 
-  ListView _buildItemStatusPriority(
-      BuildContext context, dynamic status, dynamic color) {
+  _buildItemLabel(BuildContext context, dynamic title, List<dynamic> length,
+      Widget widget) {
     return ListView.builder(
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(status[index].toString())));
               Navigator.pop(context);
+              // Navigator.pop(context);
+              _buildActionLabelChild(context, _label[index].toString());
             },
             child: Container(
-                color: Colors.white,
-                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                padding: EdgeInsets.all(10.0),
-                child: Row(
-                  children: [
-                    Text(status[index].toString()),
-                    Container(
-                      color: color[index],
-                      height: 20.0,
-                      width: 20.0,
-                    )
-                  ],
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                )),
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [Text(title[index].toString()), widget],
+              ),
+            ),
           );
         },
-        itemCount: status.length,
+        itemCount: length.length,
         shrinkWrap: true);
   }
 
-  var _status = ["New", "Open", "Pending", "Done"];
+  _buildItemCategoryChild(BuildContext context, dynamic title,
+      List<dynamic> length, Widget widget) {
+    return ListView.builder(
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(_categorychild[index].toString())));
+              // Navigator.pop(context);
+            },
+            child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [Text(title[index].toString()), widget],
+              ),
+            ),
+          );
+        },
+        itemCount: length.length,
+        shrinkWrap: true);
+  }
+
+  _buildItemLabelChild(BuildContext context, dynamic title,
+      List<dynamic> length, Widget widget) {
+    return ListView.builder(
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(_categorychild[index].toString())));
+              // Navigator.pop(context);
+            },
+            child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [Text(title[index].toString()), widget],
+              ),
+            ),
+          );
+        },
+        itemCount: length.length,
+        shrinkWrap: true);
+  }
+
+  _buildItemStatusPriority(
+      BuildContext context, List<dynamic> status, dynamic color) {
+    return Expanded(
+      child: ListView.builder(
+          itemBuilder: (context, index) {
+            return GestureDetector(
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(status[index].toString())));
+
+                Navigator.pop(context);
+              },
+              child: Container(
+                  color: Colors.white,
+                  margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                  padding: EdgeInsets.all(10.0),
+                  child: Row(
+                    children: [
+                      Text(status[index].toString()),
+                      Container(
+                        color: color[index],
+                        height: 20.0,
+                        width: 20.0,
+                      )
+                    ],
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  )),
+            );
+          },
+          itemCount: status.length,
+          shrinkWrap: true),
+    );
+  }
+
+  var _status = ["New", "Open", "Pending", "Solved"];
   var _colorStatus = [
     '#B9B811'.ConvertHextoColor(),
     '#C80000'.ConvertHextoColor(),
     '#15BDE9'.ConvertHextoColor(),
     Colors.grey,
   ];
-  var _priority = ["Urgent", "High", "Normal", "Done"];
+  var _priority = ["Urgent", "High", "Normal", "Low"];
   var _colorPri = [
     '#F83636'.ConvertHextoColor(),
     '#C8342A'.ConvertHextoColor(),
     '#65CC14'.ConvertHextoColor(),
     '#9715E7'.ConvertHextoColor(),
   ];
-  var _tag = ['Midesk', 'MiCXM', 'MiPBX'];
+  var _tag = ['Midesk', 'MiCXM', 'MiPBX', 'MiPBX'];
   var _colorTag = [
     '#BCF2C5'.ConvertHextoColor(),
+    '#239574'.ConvertHextoColor(),
     '#239574'.ConvertHextoColor(),
     '#B85BEA'.ConvertHextoColor()
   ];
@@ -1082,6 +1335,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           itemBuilder: (context, index) => Card(
                             child: ListTile(
                               onTap: () {
+                                Navigator.pop(context);
                                 _buildActionAssigneeToGroup(
                                   context: context,
                                   title:
@@ -1126,59 +1380,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           ))
                     ],
                   )),
-            ),
-          );
-        });
-  }
-
-  _showBottomSheetStatus() {
-    return showModalBottomSheet(
-        context: context,
-        builder: (BuildContext context) {
-          return SizedBox(
-            height: MediaQuery.of(context).size.height * 0.35,
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 8.0),
-                  child: Text(
-                    'Status',
-                    style: TextStyle(fontSize: 22.0),
-                  ),
-                ),
-                RadioListTile(
-                  value: 'New',
-                  groupValue: selectedRadioStatus,
-                  title: const Text('New'),
-                  onChanged: (vall) {
-                    setSelectedRadioTitle(vall!);
-                  },
-                ),
-                RadioListTile(
-                  value: 'Open',
-                  groupValue: selectedRadioStatus,
-                  title: const Text('Open'),
-                  onChanged: (vall) {
-                    setSelectedRadioTitle(vall!);
-                  },
-                ),
-                RadioListTile(
-                  value: 'Pending',
-                  groupValue: selectedRadioStatus,
-                  title: const Text('Pending'),
-                  onChanged: (vall) {
-                    setSelectedRadioTitle(vall!);
-                  },
-                ),
-                RadioListTile(
-                  value: 'Done',
-                  groupValue: selectedRadioStatus,
-                  title: const Text('Done'),
-                  onChanged: (vall) {
-                    setSelectedRadioTitle(vall!);
-                  },
-                ),
-              ],
             ),
           );
         });
@@ -1314,7 +1515,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     maxLines: 3,
                     minLines: 1,
                     decoration: const InputDecoration(
-                      hintText: 'Write the answer',
+                      hintText: 'Write the answers...',
+                      hintStyle: TextStyle(
+                          fontSize: 14.0, fontStyle: FontStyle.italic),
                       border: InputBorder.none,
                     ),
                   ),
@@ -1590,55 +1793,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         ],
       ),
     );
-  }
-
-  _showBottomSheetAssignee() {
-    return showModalBottomSheet(
-        backgroundColor: Colors.grey[300],
-        context: context,
-        builder: (BuildContext context) {
-          return Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: SizedBox(
-                    width: MediaQuery.of(context).size.width - 80.0,
-                    child: TextFormField(
-                      decoration: InputDecoration(
-                          hintText: 'Search by the employee in charge',
-                          suffixIcon: const Icon(Icons.search),
-                          border: InputBorder.none,
-                          focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(25.0)),
-                          enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(25.0))),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 5,
-                  child: buildListAssignee(context),
-                ),
-                Expanded(
-                    flex: 1,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        TextButton(
-                            onPressed: () {}, child: const Text('Giải Quyết')),
-                        TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                            child: const Text('Hủy Bỏ'))
-                      ],
-                    ))
-              ],
-            ),
-          );
-        });
   }
 
   Widget buildListAssignee(BuildContext context) {

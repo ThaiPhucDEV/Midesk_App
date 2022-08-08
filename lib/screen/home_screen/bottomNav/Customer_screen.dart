@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_custome.dart';
+
+import 'customer/screen_information.dart';
+import 'customer/screen_new_contact.dart';
 
 class CustomerScreen extends StatefulWidget {
   const CustomerScreen({Key? key}) : super(key: key);
@@ -14,6 +19,14 @@ class _CustomerScreenState extends State<CustomerScreen> {
   Widget build(BuildContext context) {
     SizeExtension().init(context);
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => ScreenNewContact()));
+        },
+        backgroundColor: Colors.green,
+        child: Icon(Icons.add),
+      ),
       body: SafeArea(
         child: Container(
           margin: const EdgeInsets.only(top: 10.0),
@@ -22,7 +35,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
             const Padding(
               padding: EdgeInsets.only(left: 10.0, bottom: 10.0),
               child: Text(
-                'Customer',
+                'Contact',
                 style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
               ),
             ),
@@ -31,32 +44,36 @@ class _CustomerScreenState extends State<CustomerScreen> {
               padding: const EdgeInsets.only(left: 10.0, right: 10.0),
               child: TextFormField(
                 cursorColor: Colors.black,
-                textAlign: TextAlign.justify,
                 decoration: InputDecoration(
-                    hintText: 'Search',
-                    contentPadding: const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(50.0),
-                      borderSide: BorderSide(
-                        color: colors,
-                        width: 2.0,
-                      ),
+                  hintText: 'Search',
+                  hintStyle: TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
+                  contentPadding: const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(50.0),
+                    borderSide: BorderSide(
+                      color: '#F6F6F6'.ConvertHextoColor(),
+                      width: 2.0,
                     ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(50.0),
-                      borderSide: BorderSide(
-                        color: colors,
-                        width: 10.0,
-                      ),
+                  ),
+                  suffixIcon: InkWell(
+                    child: Icon(Icons.search),
+                    onTap: () {
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text('content')));
+                    },
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(50.0),
+                    borderSide: BorderSide(
+                      color: '#F6F6F6'.ConvertHextoColor(),
+                      width: 10.0,
                     ),
-                    fillColor: colors,
-                    filled: true,
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(45)),
-                    suffixIcon: const Icon(
-                      Icons.search,
-                      color: Colors.black87,
-                    )),
+                  ),
+                  fillColor: '#F6F6F6'.ConvertHextoColor(),
+                  filled: true,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(45)),
+                ),
               ),
             ),
             const Divider(
@@ -73,16 +90,28 @@ class _CustomerScreenState extends State<CustomerScreen> {
     );
   }
 
+  var data = Ticket.fakeData;
+
   _buildItem() {
     return ListView.builder(
-      itemBuilder: (context, index) => ItemCustomer(
-        title: 'DEC',
-        name: 'D',
-        description: 'Khách hàng Nguyễn Văn Sinh , AABBCCĐDEEFF ',
+      shrinkWrap: true,
+      itemBuilder: (context, index) => InkWell(
+        onTap: () {
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => ScreenInformation(
+                        name: data[index],
+                      )));
+        },
+        child: ItemCustomer(
+          name: data[index].createby.toString(),
+          nameCircel: data[index].createby![0].toString(),
+          email: 'midesk123@gmail.com',
+          date: DateTime.now().toString(),
+        ),
       ),
-      itemCount: 14,
+      itemCount: data.length,
     );
   }
-
-  Color colors = const Color.fromARGB(255, 223, 221, 221);
 }

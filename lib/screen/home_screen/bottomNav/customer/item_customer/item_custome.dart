@@ -1,20 +1,26 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/constants.dart';
 
 class ItemCustomer extends StatelessWidget {
+  String nameCircel;
+  String email;
   String name;
-  String description;
-  String title;
-  ItemCustomer({
-    Key? key,
-    required this.name,
-    required this.description,
-    required this.title,
-  }) : super(key: key);
+  String date;
+  ItemCustomer(
+      {Key? key,
+      required this.nameCircel,
+      required this.email,
+      required this.name,
+      required this.date})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    final _random = Random();
     return Container(
       padding: EdgeInsets.symmetric(
           horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
@@ -25,7 +31,10 @@ class ItemCustomer extends StatelessWidget {
               Expanded(
                 flex: 1,
                 child: CircleAvatar(
-                    backgroundColor: Colors.blue, child: Text(name)),
+                    backgroundColor: Colors
+                            .primaries[_random.nextInt(Colors.primaries.length)]
+                        [_random.nextInt(9) * 100],
+                    child: Text(nameCircel)),
               ),
               Expanded(
                 flex: 5,
@@ -35,15 +44,17 @@ class ItemCustomer extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        title,
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        name,
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: '#69BC86'.ConvertHextoColor()),
                         maxLines: 1,
                       ),
                       const SizedBox(
                         height: 5.0,
                       ),
                       Text(
-                        description,
+                        email,
                         style: TextStyle(color: Colors.grey),
                         maxLines: 1,
                       )
@@ -69,7 +80,7 @@ class ItemCustomer extends StatelessWidget {
 
   String formatTime(DateTime? time) {
     if (time != null) {
-      String dateString = DateFormat('d/M/y').format(time);
+      String dateString = DateFormat('dd/MM/yyyy').format(time);
       return dateString;
     }
     return 'n/a';

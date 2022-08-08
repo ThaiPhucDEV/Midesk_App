@@ -46,7 +46,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ItemRow(text: 'Category', widget: Text('Phản ánh dịch vụ')),
+          _ItemRow(
+              text: 'Category', widget: Text('Khiếu nại/Phản ánh dịch vụ')),
           _ItemRow(
               text: 'Tag',
               widget: Container(
@@ -60,7 +61,12 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 ),
                 padding: EdgeInsets.all(5.0),
               )),
-          _ItemRow(text: 'Label', widget: Text('Phản ánh dịch vụ')),
+          _ItemRow(
+              text: 'Label',
+              widget: Container(
+                  padding: EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                  color: '#3FFF3C'.ConvertHextoColor(),
+                  child: Text('Phản ánh dịch vụ'))),
           _ItemRow(
               text: 'Event',
               widget: Column(
@@ -226,7 +232,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               alignment: Alignment.center,
               child: Text(
                 'Properties',
-                style: TextStyle(fontSize: 22.0, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
               ),
             ),
           ),

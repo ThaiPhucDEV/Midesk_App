@@ -167,40 +167,6 @@ class _ItemTicketState extends State<ItemTicket>
                                                 fontSize: 18.0),
                                           ),
                                         ),
-                                        // Expanded(
-                                        //   child: Center(
-                                        //       child: widget.indexx != null &&
-                                        //               widget.indexx! % 3 == 0
-                                        //           ? CircleAvatar(
-                                        //               backgroundColor:
-                                        //                   Colors.amber,
-                                        //               child: Text(
-                                        //                 '5',
-                                        //                 style: TextStyle(
-                                        //                     fontSize: 12.0),
-                                        //               ),
-                                        //               radius: 13.0,
-                                        //             )
-                                        //           : SizedBox()),
-                                        // Container(
-                                        //   padding: EdgeInsets.symmetric(
-                                        //       vertical: 3.0, horizontal: 5.0),
-                                        //   color: buildColor(context),
-                                        //   child: Center(
-                                        //     child: CircleAvatar(
-                                        //       child: Text('5'),
-                                        //       radius: 12.0,
-                                        //     ),
-                                        //     //child: Text(
-
-                                        //     // '${widget.ticket.status}',
-                                        //     // style: TextStyle(
-                                        //     //     color: Colors.white,
-                                        //     //     fontSize: 13.0),
-                                        //     //)
-                                        //   ),
-                                        // ),
-                                        //   ),
                                       ],
                                     ),
                                   ),
@@ -225,7 +191,8 @@ class _ItemTicketState extends State<ItemTicket>
                                         ),
                                         Text(
                                           '${formatTime(DateTime.now())}',
-                                          style: TextStyle(color: colors),
+                                          style: TextStyle(
+                                              color: colors, fontSize: 12.0),
                                         ),
                                       ],
                                     ),
@@ -520,7 +487,7 @@ class _ItemTicketState extends State<ItemTicket>
     var value = widget.ticket.status.toString();
     if (value == 'Open') {
       color = '#C80000'.ConvertHextoColor();
-    } else if (value == 'Done') {
+    } else if (value == 'Solved') {
       color = Colors.grey;
     } else if (value == 'New') {
       color = '#B9B811'.ConvertHextoColor();
@@ -534,7 +501,7 @@ class _ItemTicketState extends State<ItemTicket>
 
   String formatTime(DateTime? time) {
     if (time != null) {
-      String dateString = DateFormat('dd/MM/yyyy').format(time);
+      String dateString = DateFormat('dd/MM/yyyy - hh:mm').format(time);
       return dateString;
     }
     return 'n/a';

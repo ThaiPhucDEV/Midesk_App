@@ -22,41 +22,29 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
   Widget build(BuildContext context) {
     return Scaffold(
         body: SafeArea(
-            child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildAppBar(context),
-        _buildLineAppbar(),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
-          child: TextFormField(
-            style: TextStyle(fontWeight: FontWeight.w500),
-            maxLines: 2,
-            controller: _controllerTitle,
-            decoration: InputDecoration(),
+            child: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildAppBar(context),
+          _buildLineAppbar(),
+          Padding(
+            padding:
+                const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
+            child: TextFormField(
+              style: TextStyle(fontWeight: FontWeight.w500),
+              maxLines: 10,
+              minLines: 1,
+              controller: _controllerTitle,
+              decoration: InputDecoration(),
+            ),
           ),
-        ),
-        Container(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _buildAction(
-                'Category',
-                Text('Tư vấn bán hàng',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.grey))),
-            _buildAction(
-                'Status',
-                Container(
-                  width: 50.0,
-                  padding: EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                  color: Colors.red,
-                  child: Center(
-                      child: Text(
-                    'Open',
-                    style: TextStyle(color: Colors.white),
-                  )),
-                )),
-            _buildAction(
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            _buildItemAction(
+                'Status', _buildColorBackground(Colors.red, 'Open')),
+            _buildItemAction(
+                'Priority', _buildColorBackground(Colors.red, 'High')),
+            _buildItemAction(
                 'Assignee',
                 Text(
                   'Trương Văn Minh',
@@ -65,62 +53,64 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                     overflow: TextOverflow.ellipsis,
                   ),
                 )),
-            _buildAction(
-                'Priority',
-                Container(
-                  width: 50.0,
-                  padding: EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                  color: Colors.red,
-                  child: Center(
-                      child: Text(
-                    'High',
-                    style: TextStyle(color: Colors.white),
-                  )),
-                )),
-            _buildAction(
+            _buildItemAction(
+                'Category',
+                Text('Tư vấn bán hàng',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.grey))),
+            _buildItemAction(
                 'Tag',
-                Container(
-                  decoration: BoxDecoration(
-                      color: '#BCF2C5'.ConvertHextoColor(),
-                      borderRadius: BorderRadius.all(Radius.circular(5.0))),
-                  child: Text('MiDesk'),
-                  padding: EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
-                )),
-            _buildAction(
+                _buildColorBackground(
+                    '#4122FF'.ConvertHextoColor(), 'Sản phẩm')),
+            _buildItemAction(
                 'Label',
-                Text('Bảo hành',
-                    style: TextStyle(
-                      color: Colors.grey,
-                      overflow: TextOverflow.ellipsis,
-                    ))),
-            _buildAction('Trường động', Text('-')),
-            // _buildAction('Assignee', '-'),
-            // _buildAction('Priority', '-'),
-            // _buildAction('Tag', '-'),
-
-            // _buildAction('Trường động', '-')
-          ]),
-        )
-      ],
+                _buildColorBackground(
+                    '#B8AB3A'.ConvertHextoColor(), 'Bảo hành')),
+          ])
+        ],
+      ),
     )));
   }
 
-  _buildAction(String title, dynamic value) {
+  _buildColorBackground(Color color, String title) {
+    return Container(
+      padding: EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+      color: color,
+      child: Center(
+          child: Text(
+        title,
+        style: TextStyle(color: Colors.white),
+      )),
+    );
+  }
+
+  _buildItemAction(String title, dynamic value) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
-      child: Row(
+      child: Column(
         children: [
-          SizedBox(
-            child: Text(
-              title,
-              overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              SizedBox(
+                child: Text(
+                  title,
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                width: MediaQuery.of(context).size.width * 0.3,
+              ),
+              Container(
+                child: value,
+                //  width: MediaQuery.of(context).size.width * 0.4
+              ),
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 8.0),
+            child: Divider(
+              thickness: 1,
             ),
-            width: MediaQuery.of(context).size.width * 0.3,
-          ),
-          Container(
-            child: value,
-            //  width: MediaQuery.of(context).size.width * 0.4
-          ),
+          )
         ],
       ),
     );
@@ -150,7 +140,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
             child: Align(
               child: Text(
                 'Edit Ticket',
-                style: TextStyle(fontSize: 22.0, fontWeight: FontWeight.bold),
+                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
               ),
             ),
           ),

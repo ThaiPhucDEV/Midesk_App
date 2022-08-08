@@ -33,8 +33,8 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
         item(value: 'Open', color: '#C80000'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'Pending') ...[
         item(value: 'Pending', color: '#15BDE9'.ConvertHextoColor())
-      ] else if (widget.selectedRadioStatus == 'Done') ...[
-        item(value: 'Done', color: Colors.grey)
+      ] else if (widget.selectedRadioStatus == 'Solved') ...[
+        item(value: 'Solved', color: Colors.grey)
       ]
     ]);
   }
