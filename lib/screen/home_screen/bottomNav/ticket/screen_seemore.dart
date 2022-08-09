@@ -34,7 +34,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [_buildAppBar(context), _buildLine(), _buildBody()],
+          children: [_buildAppBar(context), _buildBody()],
         ),
       )),
     );
@@ -210,45 +210,47 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   _buildAppBar(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    return SizedBox(
-      width: MediaQuery.of(context).size.width,
-      height: MediaQuery.of(context).size.height * 0.07,
-      child: Row(
-        children: [
-          Expanded(
-            flex: 1,
-            // width: MediaQuery.of(context).size.width * 0.1,
-            child: IconButton(
-              alignment: Alignment.centerLeft,
-              onPressed: () {
-                Navigator.maybePop(context);
-              },
-              icon: Icon(Icons.keyboard_backspace_rounded),
-            ),
-          ),
-          const Expanded(
-            flex: 7,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(
-                'Properties',
-                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+    return Column(
+      children: [
+        SizedBox(
+          width: MediaQuery.of(context).size.width,
+          height: MediaQuery.of(context).size.height * 0.07,
+          child: Row(
+            children: [
+              Expanded(
+                flex: 1,
+                // width: MediaQuery.of(context).size.width * 0.1,
+                child: IconButton(
+                  alignment: Alignment.centerLeft,
+                  onPressed: () {
+                    Navigator.maybePop(context);
+                  },
+                  icon: Icon(Icons.keyboard_backspace_rounded),
+                ),
               ),
-            ),
+              const Expanded(
+                flex: 7,
+                child: Align(
+                  alignment: Alignment.center,
+                  child: Text(
+                    'Properties',
+                    style:
+                        TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ),
+              const Expanded(flex: 1, child: SizedBox())
+            ],
           ),
-          const Expanded(flex: 1, child: SizedBox())
-        ],
-      ),
-    );
-  }
-
-  _buildLine() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10.0),
-      child: Container(
-          decoration: BoxDecoration(
-        border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
-      )),
+        ),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10.0),
+          child: Container(
+              decoration: BoxDecoration(
+            border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
+          )),
+        )
+      ],
     );
   }
 }

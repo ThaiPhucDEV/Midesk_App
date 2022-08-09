@@ -195,105 +195,104 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
     List<String> itemStatus = ['New', 'Open', 'Pending', 'Solved'];
     String? selectedValue;
     return Container(
-      padding: EdgeInsets.all(20.0),
       child: Column(children: [
         Row(
           children: [
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 20.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                      border: Border.all(color: Colors.black, width: 2.0)),
-                  child: DropdownButtonHideUnderline(
-                      child: DropdownButton2(
-                    hint: Padding(
-                      padding: EdgeInsets.only(left: 15.0),
-                      child: SizedBox(
-                        width: 130.0,
-                        child: Text(
-                          '5 ngày gần đây nhất nhất nhất',
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Theme.of(context).hintColor,
-                          ),
-                        ),
-                      ),
-                    ),
-                    items: items
-                        .map((itemm) => DropdownMenuItem<String>(
-                              value: itemm,
-                              child: SizedBox(
-                                width: 130.0,
-                                child: Text(
-                                  itemm,
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ),
-                            ))
-                        .toList(),
-                    value: selectedValue,
-                    onChanged: (value) {
-                      setState(() {
-                        selectedValue = value.toString();
-                      });
-                    },
-                    buttonHeight: 40,
-                    buttonWidth: 140,
-                    itemHeight: 40,
-                  )),
-                ),
-              ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(left: 20.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                      border: Border.all(color: Colors.black, width: 2.0)),
-                  child: DropdownButtonHideUnderline(
-                      child: DropdownButton2(
-                    hint: Padding(
-                      padding: EdgeInsets.only(left: 15.0),
+              child: Container(
+                margin: EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
+                decoration: BoxDecoration(
+                    border: Border.all(color: Colors.black, width: 1.0)),
+                child: DropdownButtonHideUnderline(
+                    child: DropdownButton2(
+                  hint: Padding(
+                    padding: EdgeInsets.only(left: 10.0),
+                    child: SizedBox(
+                      width: 120.0,
                       child: Text(
-                        'New',
+                        '5 ngày gần đây nhất nhất nhất',
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 13.0,
                           color: Theme.of(context).hintColor,
                         ),
                       ),
                     ),
-                    items: itemStatus
-                        .map((itemm) => DropdownMenuItem<String>(
-                              value: itemm,
+                  ),
+                  items: items
+                      .map((itemm) => DropdownMenuItem<String>(
+                            value: itemm,
+                            child: SizedBox(
+                              width: 130.0,
                               child: Text(
                                 itemm,
                                 style: const TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 13.0,
                                 ),
                               ),
-                            ))
-                        .toList(),
-                    value: selectedValue,
-                    onChanged: (value) {
-                      setState(() {
-                        selectedValue = value.toString();
-                      });
-                    },
-                    buttonHeight: 40,
-                    buttonWidth: 140,
-                    itemHeight: 40,
-                  )),
-                ),
+                            ),
+                          ))
+                      .toList(),
+                  value: selectedValue,
+                  onChanged: (value) {
+                    setState(() {
+                      selectedValue = value as String;
+                    });
+                  },
+                  buttonHeight: 30,
+                  itemHeight: 40,
+                )),
+              ),
+            ),
+            Expanded(
+              child: Container(
+                margin: EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
+                decoration: BoxDecoration(
+                    border: Border.all(color: Colors.black, width: 1.0)),
+                child: DropdownButtonHideUnderline(
+                    child: DropdownButton2(
+                  hint: SizedBox(
+                    width: 100.0,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 10.0),
+                      child: Text(
+                        'New',
+                        style: TextStyle(
+                          fontSize: 13.0,
+                          color: Theme.of(context).hintColor,
+                        ),
+                      ),
+                    ),
+                  ),
+                  items: itemStatus
+                      .map((itemm) => DropdownMenuItem<String>(
+                            value: itemm,
+                            child: Container(
+                              width: 100.0,
+                              child: Text(
+                                itemm,
+                                style: const TextStyle(
+                                  fontSize: 13.0,
+                                ),
+                              ),
+                            ),
+                          ))
+                      .toList(),
+                  value: selectedValue,
+                  onChanged: (value) {
+                    setState(() {
+                      selectedValue = value.toString();
+                    });
+                  },
+                  buttonHeight: 30,
+                  itemHeight: 40,
+                )),
               ),
             ),
           ],
         ),
         SizedBox(
-          height: 20.0,
+          height: 2.0,
         ),
         Expanded(
           child: ListView.builder(

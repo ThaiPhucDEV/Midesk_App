@@ -20,7 +20,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   _buildBody() {
     return Container(
-      padding: EdgeInsets.all(20.0),
+      padding: EdgeInsets.all(15.0),
       child: Column(children: [
         Container(
           padding: EdgeInsets.only(top: 20.0, bottom: 10.0),
@@ -42,7 +42,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             'Company:',
             Text(
                 'Ngân hàng thương mại cổ phần Ngoại thương Việt Nam (Vietcombank)')),
-        _buildItem('Chức vụ:', Text('Giám sát')),
+        _buildItem('Position:', Text('Giám sát')),
         _buildItem(
             'Phone:',
             Column(
@@ -93,14 +93,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
           Expanded(
             child: Text(
               '${number}',
+              style: TextStyle(fontSize: 13.0),
               overflow: TextOverflow.ellipsis,
             ),
-            flex: 2,
           ),
           Expanded(
-            flex: 2,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 5.0 * 2),
+              padding: EdgeInsets.symmetric(horizontal: 0 * 2),
               child: Text(
                 '${chanel}',
                 textAlign: TextAlign.right,
@@ -109,31 +108,25 @@ class _ScreenProfileState extends State<ScreenProfile> {
               ),
             ),
           ),
-          Expanded(
-            flex: 1,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 5.0 * 2),
-              child: InkWell(
-                child: Icon(
-                  Icons.call_outlined,
-                  size: 20.0,
-                ),
-                onTap: () {},
+          Padding(
+            padding: const EdgeInsets.only(left: 15.0, right: 8.0),
+            child: InkWell(
+              child: Icon(
+                Icons.call_outlined,
+                size: 20.0,
               ),
+              onTap: () {},
             ),
           ),
-          Expanded(
-            flex: 1,
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 5.0 * 2),
-              child: InkWell(
-                child: SvgPicture.asset(
-                  'assets/icon/chat-profile.svg',
-                  width: 20.0,
-                  height: 20.0,
-                ),
-                onTap: () {},
+          Padding(
+            padding: const EdgeInsets.only(right: 12.0),
+            child: InkWell(
+              child: SvgPicture.asset(
+                'assets/icon/chat-profile.svg',
+                width: 20.0,
+                height: 20.0,
               ),
+              onTap: () {},
             ),
           ),
         ],

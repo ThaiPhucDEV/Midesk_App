@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 
+import 'item_customer/screen_activity.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
 
@@ -16,25 +17,24 @@ class ScreenInformation extends StatefulWidget {
 class _ScreenInformationState extends State<ScreenInformation> {
   @override
   Widget build(BuildContext context) {
+    var _dbTab = ['Profile', 'Ticket', 'Activity'];
     var db = Ticket.fakeData.first;
     return DefaultTabController(
       length: 3,
       child: Scaffold(
         appBar: AppBar(
           bottom: TabBar(
+            indicator: BoxDecoration(
+              color: Colors.grey,
+            ),
             indicatorColor: Colors.redAccent,
-            labelColor: Colors.black,
-            tabs: [
-              Tab(
-                text: 'Profile',
-              ),
-              Tab(
-                text: 'Ticket',
-              ),
-              Tab(
-                text: 'Activity',
-              ),
-            ],
+            labelColor: Colors.white,
+            unselectedLabelColor: Colors.black,
+            tabs: _dbTab
+                .map((e) => Tab(
+                      text: e,
+                    ))
+                .toList(),
           ),
           backgroundColor: '#FFFFFF'.ConvertHextoColor(),
           automaticallyImplyLeading: false,
@@ -48,7 +48,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 ScreenTicketsContact(
                   ticket: db,
                 ),
-                Icon(Icons.directions_bike),
+                ScreenActivity()
               ],
             ),
           ),
@@ -100,10 +100,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 Expanded(
                     flex: 1,
                     child: IconButton(
-                      iconSize: 24.0,
-                      icon: Icon(
-                        Icons.draw_outlined,
-                        color: Colors.black,
+                      icon: Image.asset(
+                        'assets/images/pen-edit.png',
+                        width: 22.0,
+                        height: 22.0,
                       ),
                       onPressed: () {},
                     ))

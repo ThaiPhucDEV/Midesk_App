@@ -245,7 +245,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                       onPressed: null,
                                       backgroundColor: const Color(0xFF7BC043),
                                       foregroundColor: Colors.white,
-                                      icon: Icons.draw_outlined,
+                                      icon: Icons.mode_edit_outline_outlined,
                                       label: 'Update',
                                     ),
                                     SlidableAction(
