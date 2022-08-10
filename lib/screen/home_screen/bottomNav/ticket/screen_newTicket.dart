@@ -44,7 +44,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   File? provider;
   final _key = GlobalKey<FormState>();
 
-  dynamic textAssignee = '-';
+  String _dbStatus = '';
+  String _dbPriority = '';
+  String _dbCategory = '';
+  String _dbTag = '';
+  String _dbLabel = '';
+  String textAssignee = '-';
   var result;
   final List<String> items = [
     'Public Reply',
@@ -52,7 +57,50 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   ];
   var req = 'Requester';
   String? selectedValue;
-
+  List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
+  final List _email = [
+    'mitek@mail.com',
+    'mitek@mail.com',
+    'mitek@mail.com',
+    'mitek@mail.com',
+    'mitek@mail.com'
+  ];
+  final _category = [
+    'Tư vấn bán hàng',
+    'Chăm sóc khách hàng',
+    'Giải quyết sự cố',
+    'Hỗ Trợ kỹ thuật',
+    'Thông báo và thu nhăc cước'
+  ];
+  final _label = ['Bảo hành', 'Khiếu nại', 'Hỏi đáp sản phẩm', 'Tư vấn'];
+  final _labelChild = ['Hết thời gian bảo hành', 'Còn thời gian bảo hành'];
+  final _categorychild = [
+    'Giải đáp thắc mắc',
+    'Khảo sát chăm sóc khách hàng',
+    'Hỗ trợ xuất hóa đơn',
+    'Giải quyết khiếu nại'
+  ];
+  final _status = ["New", "Open", "Pending", "Solved"];
+  final _colorStatus = [
+    '#B9B811'.ConvertHextoColor(),
+    '#C80000'.ConvertHextoColor(),
+    '#15BDE9'.ConvertHextoColor(),
+    Colors.grey,
+  ];
+  final _priority = ["Urgent", "High", "Normal", "Low"];
+  final _colorPri = [
+    '#F83636'.ConvertHextoColor(),
+    '#C8342A'.ConvertHextoColor(),
+    '#65CC14'.ConvertHextoColor(),
+    '#9715E7'.ConvertHextoColor(),
+  ];
+  final _tag = ['Midesk', 'MiCXM', 'MiPBX', 'MiPBX'];
+  final _colorTag = [
+    '#BCF2C5'.ConvertHextoColor(),
+    '#239574'.ConvertHextoColor(),
+    '#239574'.ConvertHextoColor(),
+    '#B85BEA'.ConvertHextoColor()
+  ];
   var dataAssignee = Ticket.fakeDataAssignee;
   final dataFake = Ticket.fakeData;
 
@@ -115,9 +163,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController txtQuery = new TextEditingController();
 
   void loadData() {
-    // String jsonStr = await rootBundle.loadString('assets/persons.json');
-    // var json = jsonDecode(jsonStr);
-    //
     var db = [];
     var maps = {};
     dataFake.forEach((element) {
@@ -371,29 +416,72 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             _buildAction(
                                 context,
                                 'Status',
-                                _buildItemStatusPriority(
+                                _buildItemStatus(
                                     context, _status, _colorStatus));
                           },
-                          child: Row(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                      padding: EdgeInsets.only(bottom: 8.0),
-                                      child: _buildStyleTitle('Status'),
-                                    ),
-                                    ItemStatusCreated(
-                                        selectedRadioStatus:
-                                            selectedRadioStatus),
-                                  ],
-                                ),
-                              ),
-                            ],
+                          child: Padding(
+                            padding: const EdgeInsets.all(5.0),
+                            child: Row(
+                              children: [
+                                _dbStatus == ''
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding:
+                                                EdgeInsets.only(bottom: 8.0),
+                                            child: _buildStyleTitle('Status'),
+                                          ),
+                                          Padding(
+                                              padding: EdgeInsets.symmetric(
+                                                  vertical: 10.0),
+                                              child: _Line(context))
+                                          // ItemStatusCreated(
+                                          //     selectedRadioStatus:
+                                          //         selectedRadioStatus),
+                                        ],
+                                      )
+                                    : Container(
+                                        padding: EdgeInsets.only(bottom: 20.0),
+                                        width:
+                                            MediaQuery.of(context).size.width -
+                                                30,
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.3,
+                                              child: _buildStyleTitle('Status'),
+                                            ),
+                                            Container(
+                                              child: Container(
+                                                  color: buildColorStatus(
+                                                      context, _dbStatus),
+                                                  padding: EdgeInsets.symmetric(
+                                                    horizontal: 5.0,
+                                                    vertical: 3.0,
+                                                  ),
+                                                  child: Text(
+                                                      _dbStatus.toString(),
+                                                      textAlign:
+                                                          TextAlign.center,
+                                                      style: TextStyle(
+                                                          color:
+                                                              Colors.white))),
+                                            )
+                                            // ItemStatusCreated(
+                                            //     selectedRadioStatus:
+                                            //         selectedRadioStatus),
+                                          ],
+                                        ),
+                                      ),
+                              ],
+                            ),
                           ),
                         ),
                         InkWell(
@@ -401,25 +489,73 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             _buildAction(
                                 context,
                                 'Priority',
-                                _buildItemStatusPriority(
+                                _buildItemPriority(
                                     context, _priority, _colorPri));
                           },
                           child: Row(
                             children: [
                               Padding(
-                                padding: EdgeInsets.all(5.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                        padding: EdgeInsets.only(bottom: 8.0),
-                                        child: _buildStyleTitle('Priority')),
-                                    ItemPriority(
-                                      selectedRadioPriority:
-                                          selectedRadioPriority,
-                                    )
-                                  ],
-                                ),
+                                padding: const EdgeInsets.all(5.0),
+                                child: _dbPriority == ''
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                            padding:
+                                                EdgeInsets.only(bottom: 8.0),
+                                            child: _buildStyleTitle('Priority'),
+                                          ),
+                                          Padding(
+                                              padding: EdgeInsets.symmetric(
+                                                  vertical: 10.0),
+                                              child: _Line(context))
+                                          // ItemStatusCreated(
+                                          //     selectedRadioStatus:
+                                          //         selectedRadioStatus),
+                                        ],
+                                      )
+                                    : Container(
+                                        padding: EdgeInsets.only(bottom: 20.0),
+                                        width:
+                                            MediaQuery.of(context).size.width -
+                                                30,
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              child:
+                                                  _buildStyleTitle('Priority'),
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.3,
+                                            ),
+                                            Container(
+                                              child: SizedBox(
+                                                child: Container(
+                                                    color: buildColorPriority(
+                                                        context, _dbPriority),
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                            vertical: 3.0,
+                                                            horizontal: 5.0),
+                                                    child: Text(
+                                                        _dbPriority.toString(),
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: TextStyle(
+                                                            color:
+                                                                Colors.white))),
+                                              ),
+                                            )
+                                            // ItemStatusCreated(
+                                            //     selectedRadioStatus:
+                                            //         selectedRadioStatus),
+                                          ],
+                                        ),
+                                      ),
                               ),
                             ],
                           ),
@@ -432,43 +568,59 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             children: [
                               Padding(
                                 padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                        padding: EdgeInsets.only(bottom: 8.0),
-                                        child: _buildStyleTitle('Assignee')),
-                                    textAssignee == '-'
-                                        ? Container(
+                                child: textAssignee == '-'
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              child:
+                                                  _buildStyleTitle('Assignee')),
+                                          Container(
                                             padding: EdgeInsets.symmetric(
-                                                vertical: 15.0),
-                                            child: Container(
+                                                vertical: 10.0),
+                                            child: _Line(context),
+                                          )
+                                        ],
+                                      )
+                                    : Container(
+                                        padding: EdgeInsets.only(bottom: 20.0),
+                                        width:
+                                            MediaQuery.of(context).size.width -
+                                                30,
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              child:
+                                                  _buildStyleTitle('Assignee'),
                                               width: MediaQuery.of(context)
                                                       .size
                                                       .width *
-                                                  0.9,
-                                              decoration: BoxDecoration(
-                                                  border: Border.all(
-                                                      width: 0.5,
-                                                      color:
-                                                          Colors.grey[350]!)),
+                                                  0.3,
                                             ),
-                                          )
-                                        : Container(
-                                            padding: EdgeInsets.symmetric(
-                                                vertical: 15.0),
-                                            child: Text('${textAssignee}',
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                    color: '#69BC86'
-                                                        .ConvertHextoColor(),
-                                                    fontSize: 16.0,
-                                                    fontWeight:
-                                                        FontWeight.w500)),
-                                          )
-                                  ],
-                                ),
+                                            SizedBox(
+                                              child: Container(
+                                                padding: EdgeInsets.symmetric(
+                                                    vertical: 00.0),
+                                                child: Text('${textAssignee}',
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                        color: '#69BC86'
+                                                            .ConvertHextoColor(),
+                                                        fontSize: 16.0,
+                                                        fontWeight:
+                                                            FontWeight.w500)),
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ),
                               )
                             ],
                           ),
@@ -481,57 +633,132 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             children: [
                               Padding(
                                 padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 8.0),
-                                        child: _buildStyleTitle('Category')),
-                                    ItemStatusCreated(
-                                        selectedRadioStatus:
-                                            selectedRadioStatus),
-                                  ],
-                                ),
+                                child: _dbCategory == ''
+                                    ? Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.end,
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                              padding: const EdgeInsets.only(
+                                                  bottom: 8.0),
+                                              child:
+                                                  _buildStyleTitle('Category')),
+                                          Container(
+                                              padding: EdgeInsets.symmetric(
+                                                  vertical: 10.0),
+                                              child: _Line(context)),
+                                        ],
+                                      )
+                                    : Container(
+                                        padding: EdgeInsets.only(bottom: 20.0),
+                                        width:
+                                            MediaQuery.of(context).size.width -
+                                                30,
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              child:
+                                                  _buildStyleTitle('Category'),
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.3,
+                                            ),
+                                            SizedBox(
+                                              child: Container(
+                                                padding: EdgeInsets.symmetric(
+                                                    vertical: 0.0),
+                                                child: Text('${_dbCategory}',
+                                                    maxLines: 2,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                        color: '#69BC86'
+                                                            .ConvertHextoColor(),
+                                                        fontSize: 16.0,
+                                                        fontWeight:
+                                                            FontWeight.w500)),
+                                              ),
+                                            )
+                                          ],
+                                        ),
+                                      ),
                               ),
                             ],
                           ),
                         ),
                         InkWell(
                           onTap: () {
-                            _buildAction(
-                                context,
-                                'Tag',
-                                _buildItemStatusPriority(
-                                    context, _tag, _colorTag));
+                            _buildAction(context, 'Tag',
+                                _buildItemTag(context, _tag, _colorTag));
                           },
                           child: Row(
                             children: [
                               Padding(
                                 padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                        padding: EdgeInsets.only(bottom: 8.0),
-                                        child: _buildStyleTitle('Tag')),
-                                    Container(
-                                      padding:
-                                          EdgeInsets.symmetric(vertical: 15.0),
-                                      child: Container(
+                                child: _dbTag == ''
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              child: _buildStyleTitle('Tag')),
+                                          Container(
+                                              padding: EdgeInsets.symmetric(
+                                                  vertical: 15.0),
+                                              child: _Line(context))
+                                        ],
+                                      )
+                                    : Container(
+                                        padding: EdgeInsets.only(bottom: 20.0),
                                         width:
-                                            MediaQuery.of(context).size.width *
-                                                0.9,
-                                        decoration: BoxDecoration(
-                                            border: Border.all(
-                                                width: 0.5,
-                                                color: Colors.grey[350]!)),
+                                            MediaQuery.of(context).size.width -
+                                                30,
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.3,
+                                              child: _buildStyleTitle('Tag'),
+                                            ),
+                                            SizedBox(
+                                              child: Container(
+                                                  padding: EdgeInsets.symmetric(
+                                                      vertical: 00.0),
+                                                  child: Container(
+                                                    color: Colors.red,
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                            vertical: 3.0,
+                                                            horizontal: 5.0),
+                                                    child: Text('${_dbTag}',
+                                                        maxLines: 2,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        style: TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 16.0,
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500)),
+                                                  )),
+                                            )
+                                          ],
+                                        ),
                                       ),
-                                    )
-                                  ],
-                                ),
                               )
                             ],
                           ),
@@ -544,28 +771,63 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             children: [
                               Padding(
                                 padding: const EdgeInsets.all(5.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Padding(
-                                        padding: EdgeInsets.only(bottom: 8.0),
-                                        child: _buildStyleTitle('Label')),
-                                    Container(
-                                      padding:
-                                          EdgeInsets.symmetric(vertical: 15.0),
-                                      child: Container(
+                                child: _dbLabel == ''
+                                    ? Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Padding(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              child: _buildStyleTitle('Label')),
+                                          Container(
+                                            padding: EdgeInsets.symmetric(
+                                                vertical: 15.0),
+                                            child: _Line(context),
+                                          )
+                                        ],
+                                      )
+                                    : Container(
                                         width:
-                                            MediaQuery.of(context).size.width *
-                                                0.9,
-                                        decoration: BoxDecoration(
-                                            border: Border.all(
-                                                width: 0.5,
-                                                color: Colors.grey[350]!)),
+                                            MediaQuery.of(context).size.width -
+                                                30,
+                                        child: Row(
+                                          children: [
+                                            Container(
+                                              padding:
+                                                  EdgeInsets.only(bottom: 8.0),
+                                              child: _buildStyleTitle('Label'),
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.3,
+                                            ),
+                                            SizedBox(
+                                              child: Container(
+                                                  padding: EdgeInsets.symmetric(
+                                                      vertical: 00.0),
+                                                  child: Container(
+                                                    color: Colors.purple,
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                            horizontal: 5.0,
+                                                            vertical: 3.0),
+                                                    child: Text('${_dbLabel}',
+                                                        maxLines: 2,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 16.0,
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500)),
+                                                  )),
+                                            )
+                                          ],
+                                        ),
                                       ),
-                                    )
-                                  ],
-                                ),
-                              )
+                              ),
                             ],
                           ),
                         ),
@@ -579,6 +841,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           ]),
         ),
       ),
+    );
+  }
+
+  _Line(BuildContext context) {
+    return Container(
+      width: MediaQuery.of(context).size.width * 0.9,
+      decoration: BoxDecoration(
+          border: Border.all(width: 0.5, color: Colors.grey[350]!)),
     );
   }
 
@@ -721,21 +991,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
-  List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
-  List _email = [
-    'mitek@mail.com',
-    'mitek@mail.com',
-    'mitek@mail.com',
-    'mitek@mail.com',
-    'mitek@mail.com'
-  ];
-  var _category = [
-    'Tư vấn bán hàng',
-    'Chăm sóc khách hàng',
-    'Giải quyết sự cố',
-    'Hỗ Trợ kỹ thuật',
-    'Thông báo và thu nhăc cước'
-  ];
   _buildActionAssigneeToGroup({
     required BuildContext context,
     required String title,
@@ -897,9 +1152,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           );
         });
   }
-
-  var _label = ['Bảo hành', 'Khiếu nại', 'Hỏi đáp sản phẩm', 'Tư vấn'];
-  var _labelChild = ['Hết thời gian bảo hành', 'Còn thời gian bảo hành'];
 
   _buildActionCategory(BuildContext context) {
     return showGeneralDialog(
@@ -1072,7 +1324,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
-  _buildAction(BuildContext context, dynamic txt, Widget widgett) {
+  _buildAction(BuildContext context, dynamic txt, Widget widget) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1104,7 +1356,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             thickness: 1.0,
                           ),
                         ),
-                        widgett
+                        widget
                       ],
                     )),
                 decoration: BoxDecoration(
@@ -1115,20 +1367,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
-  var _categorychild = [
-    'Giải đáp thắc mắc',
-    'Khảo sát chăm sóc khách hàng',
-    'Hỗ trợ xuất hóa đơn',
-    'Giải quyết khiếu nại'
-  ];
-  _buildItemCategory(BuildContext context, dynamic title, List<dynamic> length,
-      Widget widget) {
+  _buildItemCategory(
+      BuildContext context, List title, List<dynamic> length, Widget widget) {
     return ListView.builder(
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
               Navigator.pop(context);
-              _buildActionCategoryChild(context, _category[index].toString());
+              _buildActionCategoryChild(context, title[index].toString());
               // Navigator.pop(context);
             },
             child: Container(
@@ -1171,15 +1417,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         shrinkWrap: true);
   }
 
-  _buildItemCategoryChild(BuildContext context, dynamic title,
+  _buildItemCategoryChild(BuildContext context, List<dynamic> title,
       List<dynamic> length, Widget widget) {
     return ListView.builder(
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
+              // ScaffoldMessenger.of(context).showSnackBar(
+              //     SnackBar(content: Text(_categorychild[index].toString())));
+              setState(() {
+                _dbCategory = _categorychild[index].toString();
+              });
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(_categorychild[index].toString())));
               // Navigator.pop(context);
             },
             child: Container(
@@ -1197,16 +1446,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         shrinkWrap: true);
   }
 
-  _buildItemLabelChild(BuildContext context, dynamic title,
-      List<dynamic> length, Widget widget) {
+  _buildItemLabelChild(
+      BuildContext context, List title, List<dynamic> length, Widget widget) {
     return ListView.builder(
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
+              //ScaffoldMessenger.of(context).showSnackBar(
+              //   SnackBar(content: Text(_categorychild[index].toString())));
+              setState(() {
+                _dbLabel = title[index].toString();
+              });
               Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(_categorychild[index].toString())));
-              // Navigator.pop(context);
             },
             child: Container(
               color: Colors.white,
@@ -1223,15 +1474,49 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         shrinkWrap: true);
   }
 
-  _buildItemStatusPriority(
-      BuildContext context, List<dynamic> status, dynamic color) {
+  buildColorStatus(BuildContext context, String value) {
+    Color color;
+    if (value == 'Open') {
+      color = '#C80000'.ConvertHextoColor();
+    } else if (value == 'Solved') {
+      color = Colors.grey;
+    } else if (value == 'New') {
+      color = '#B9B811'.ConvertHextoColor();
+    } else if (value == 'Pending') {
+      color = '#15BDE9'.ConvertHextoColor();
+    } else {
+      color = Colors.green;
+    }
+    return color;
+  }
+
+  buildColorPriority(BuildContext context, String value) {
+    Color color;
+    if (value == 'Urgent') {
+      color = '#C80000'.ConvertHextoColor();
+    } else if (value == 'High') {
+      color = Colors.grey;
+    } else if (value == 'Normal') {
+      color = '#B9B811'.ConvertHextoColor();
+    } else if (value == 'Low') {
+      color = '#15BDE9'.ConvertHextoColor();
+    } else {
+      color = Colors.green;
+    }
+    return color;
+  }
+
+  _buildItemStatus(BuildContext context, List<dynamic> status, dynamic color) {
     return Expanded(
       child: ListView.builder(
           itemBuilder: (context, index) {
             return GestureDetector(
               onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(status[index].toString())));
+                // ScaffoldMessenger.of(context).showSnackBar(
+                //     SnackBar(content: Text(status[index].toString())));
+                setState(() {
+                  _dbStatus = status[index].toString();
+                });
 
                 Navigator.pop(context);
               },
@@ -1257,27 +1542,78 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     );
   }
 
-  var _status = ["New", "Open", "Pending", "Solved"];
-  var _colorStatus = [
-    '#B9B811'.ConvertHextoColor(),
-    '#C80000'.ConvertHextoColor(),
-    '#15BDE9'.ConvertHextoColor(),
-    Colors.grey,
-  ];
-  var _priority = ["Urgent", "High", "Normal", "Low"];
-  var _colorPri = [
-    '#F83636'.ConvertHextoColor(),
-    '#C8342A'.ConvertHextoColor(),
-    '#65CC14'.ConvertHextoColor(),
-    '#9715E7'.ConvertHextoColor(),
-  ];
-  var _tag = ['Midesk', 'MiCXM', 'MiPBX', 'MiPBX'];
-  var _colorTag = [
-    '#BCF2C5'.ConvertHextoColor(),
-    '#239574'.ConvertHextoColor(),
-    '#239574'.ConvertHextoColor(),
-    '#B85BEA'.ConvertHextoColor()
-  ];
+  _buildItemTag(BuildContext context, List<dynamic> status, dynamic color) {
+    return Expanded(
+      child: ListView.builder(
+          itemBuilder: (context, index) {
+            return GestureDetector(
+              onTap: () {
+                // ScaffoldMessenger.of(context).showSnackBar(
+                //     SnackBar(content: Text(status[index].toString())));
+                setState(() {
+                  _dbTag = status[index].toString();
+                });
+
+                Navigator.pop(context);
+              },
+              child: Container(
+                  color: Colors.white,
+                  margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                  padding: EdgeInsets.all(10.0),
+                  child: Row(
+                    children: [
+                      Text(status[index].toString()),
+                      Container(
+                        color: color[index],
+                        height: 20.0,
+                        width: 20.0,
+                      )
+                    ],
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  )),
+            );
+          },
+          itemCount: status.length,
+          shrinkWrap: true),
+    );
+  }
+
+  _buildItemPriority(
+      BuildContext context, List<dynamic> status, dynamic color) {
+    return Expanded(
+      child: ListView.builder(
+          itemBuilder: (context, index) {
+            return GestureDetector(
+              onTap: () {
+                // ScaffoldMessenger.of(context).showSnackBar(
+                //     SnackBar(content: Text(status[index].toString())));
+                setState(() {
+                  _dbPriority = status[index].toString();
+                });
+
+                Navigator.pop(context);
+              },
+              child: Container(
+                  color: Colors.white,
+                  margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                  padding: EdgeInsets.all(10.0),
+                  child: Row(
+                    children: [
+                      Text(status[index].toString()),
+                      Container(
+                        color: color[index],
+                        height: 20.0,
+                        width: 20.0,
+                      )
+                    ],
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  )),
+            );
+          },
+          itemCount: status.length,
+          shrinkWrap: true),
+    );
+  }
 
   _buildActionAssignee(BuildContext context) {
     return showGeneralDialog(
@@ -1341,13 +1677,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   title:
                                       dataAssignee[index].createby.toString(),
                                 );
-
-                                // Future.delayed(Duration.zero, () {
-                                //   Navigator.of(context).push(
-                                //       MaterialPageRoute(builder: (context) {
-                                //     return alert(context);
-                                //   }));
-                                // });
                               },
                               title: Text(
                                 dataAssignee[index].createby.toString(),
@@ -1390,60 +1719,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       return true;
     }
     return false;
-  }
-
-  _showBottomSheetPriority() {
-    return showModalBottomSheet(
-        context: context,
-        builder: (BuildContext context) {
-          return SizedBox(
-            height: MediaQuery.of(context).size.height * 0.4,
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 8.0),
-                  child: Text('Priority', style: TextStyle(fontSize: 22.0)),
-                ),
-                Column(
-                  children: [
-                    RadioListTile(
-                      value: 'Low',
-                      groupValue: selectedRadioPriority,
-                      title: const Text('Low'),
-                      onChanged: (vall) {
-                        setSelectedRadioPriority(vall!);
-                      },
-                    ),
-                    RadioListTile(
-                      value: 'Normal',
-                      groupValue: selectedRadioPriority,
-                      title: const Text('Normal'),
-                      onChanged: (vall) {
-                        setSelectedRadioPriority(vall!);
-                      },
-                    ),
-                    RadioListTile(
-                      value: 'High',
-                      groupValue: selectedRadioPriority,
-                      title: const Text('High'),
-                      onChanged: (vall) {
-                        setSelectedRadioPriority(vall!);
-                      },
-                    ),
-                    RadioListTile(
-                      value: 'Urgent',
-                      groupValue: selectedRadioPriority,
-                      title: const Text('Urgent'),
-                      onChanged: (vall) {
-                        setSelectedRadioPriority(vall!);
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        });
   }
 
   _offsetPopup() => DropdownButtonHideUnderline(
@@ -1793,19 +2068,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         ],
       ),
     );
-  }
-
-  Widget buildListAssignee(BuildContext context) {
-    return ListView.builder(
-        itemCount: 14,
-        shrinkWrap: true,
-        itemBuilder: (context, index) => Card(
-              child: ListTile(
-                  title: Text('Nguyễn Thanh Nhàn'),
-                  onTap: () {},
-                  subtitle: Text('1 thành viên'),
-                  leading: Icon(Icons.people_alt_outlined)),
-            ));
   }
 
   Widget fileDetails(PlatformFile file) {

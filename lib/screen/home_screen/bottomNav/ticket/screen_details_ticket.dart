@@ -677,7 +677,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       InkWell(
-                        onTap: _showBottomSheetStatus,
+                        onTap: () {},
                         child: Row(
                           children: [
                             Padding(
@@ -1582,59 +1582,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             child: const Text('Hủy Bỏ'))
                       ],
                     ))
-              ],
-            ),
-          );
-        });
-  }
-
-  _showBottomSheetStatus() {
-    return showModalBottomSheet(
-        context: context,
-        builder: (BuildContext context) {
-          return SizedBox(
-            height: MediaQuery.of(context).size.height * 0.35,
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 8.0),
-                  child: Text(
-                    'Status',
-                    style: TextStyle(fontSize: 22.0),
-                  ),
-                ),
-                RadioListTile(
-                  value: 'New',
-                  groupValue: selectedRadioStatus,
-                  title: const Text('New'),
-                  onChanged: (vall) {
-                    setSelectedRadioTitle(vall!);
-                  },
-                ),
-                RadioListTile(
-                  value: 'Open',
-                  groupValue: selectedRadioStatus,
-                  title: const Text('Open'),
-                  onChanged: (vall) {
-                    setSelectedRadioTitle(vall!);
-                  },
-                ),
-                RadioListTile(
-                  value: 'Pending',
-                  groupValue: selectedRadioStatus,
-                  title: const Text('Pending'),
-                  onChanged: (vall) {
-                    setSelectedRadioTitle(vall!);
-                  },
-                ),
-                RadioListTile(
-                  value: 'Solved',
-                  groupValue: selectedRadioStatus,
-                  title: const Text('Solved'),
-                  onChanged: (vall) {
-                    setSelectedRadioTitle(vall!);
-                  },
-                ),
               ],
             ),
           );
