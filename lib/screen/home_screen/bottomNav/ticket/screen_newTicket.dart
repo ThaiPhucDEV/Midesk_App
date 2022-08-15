@@ -70,13 +70,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     'Chăm sóc khách hàng',
     'Giải quyết sự cố',
     'Hỗ Trợ kỹ thuật',
-    'Thông báo và thu nhăc cước'
+    'Thông báo và thu nhăc cước ',
   ];
-  final _label = ['Bảo hành', 'Khiếu nại', 'Hỏi đáp sản phẩm', 'Tư vấn'];
+  final _label = [
+    'Bảo hành',
+    'Khiếu nại',
+    'Hỏi đáp sản phẩm',
+    'Tư vấn',
+  ];
   final _labelChild = ['Hết thời gian bảo hành', 'Còn thời gian bảo hành'];
   final _categorychild = [
     'Giải đáp thắc mắc',
-    'Khảo sát chăm sóc khách hàng',
+    'Khảo sát chăm sóc khách hàng và yêu cầu nhân viên gọi hỗ trợ để đăng ký gói cước',
     'Hỗ trợ xuất hóa đơn',
     'Giải quyết khiếu nại'
   ];
@@ -351,6 +356,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           padding: EdgeInsets.all(5.0),
                           child: TextFormField(
                               controller: edittingTitle,
+                              maxLines: 10,
+                              minLines: 1,
                               validator: (value) {
                                 if (value!.isEmpty) {
                                   return 'Please, enter title';
@@ -358,13 +365,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 return null;
                               },
                               decoration: InputDecoration(
-                                  hintText: 'Write a subject...',
-                                  hintStyle: TextStyle(
-                                    fontSize: 14.0,
-                                    fontStyle: FontStyle.italic,
-                                    color:
-                                        ColorHex.subtitle.ConvertHextoColor(),
-                                  )),
+                                hintText: 'Write a subject...',
+                                hintStyle: TextStyle(
+                                  fontSize: 14.0,
+                                  fontStyle: FontStyle.italic,
+                                  color: ColorHex.subtitle.ConvertHextoColor(),
+                                ),
+                              ),
                               style: TextStyle(
                                   color: Colors.black, fontSize: 15.0)),
                         ),
@@ -670,19 +677,20 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                   0.3,
                                             ),
                                             SizedBox(
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.6,
                                               child: Container(
                                                 padding: EdgeInsets.symmetric(
                                                     vertical: 0.0),
                                                 child: Text('${_dbCategory}',
-                                                    maxLines: 2,
+                                                    maxLines: 10,
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     style: TextStyle(
-                                                        color: '#69BC86'
-                                                            .ConvertHextoColor(),
-                                                        fontSize: 16.0,
-                                                        fontWeight:
-                                                            FontWeight.w500)),
+                                                      fontSize: 16.0,
+                                                    )),
                                               ),
                                             )
                                           ],
@@ -1121,28 +1129,33 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           alignment: Alignment.center,
                           padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
                         ),
-                        Card(
-                          elevation: 0,
-                          color: '#EFEFEF'.ConvertHextoColor(),
-                          child: Container(
-                            padding: EdgeInsets.all(10.0),
-                            child: TextFormField(
-                              controller: edittingSearch,
-                              decoration: InputDecoration(
-                                  hintText: 'Search',
-                                  hintStyle: TextStyle(
-                                      color: '#CFCFCF'.ConvertHextoColor()),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Card(
+                            elevation: 0,
+                            color: '#EFEFEF'.ConvertHextoColor(),
+                            child: Container(
+                              padding: EdgeInsets.all(10.0),
+                              child: TextFormField(
+                                controller: edittingSearch,
+                                decoration: InputDecoration(
+                                    hintText: 'Search',
+                                    hintStyle: TextStyle(
+                                        color: '#CFCFCF'.ConvertHextoColor()),
+                                    suffixIcon: IconButton(
+                                      icon: Icon(Icons.search),
+                                      onPressed: () {},
+                                    )),
+                              ),
                             ),
                           ),
                         ),
                         Expanded(
+                            child: Padding(
+                          padding: EdgeInsets.only(bottom: 15.0),
                           child: _buildItemLabel(
                               context, _label, _label, Icon(Icons.arrow_right)),
-                        )
+                        ))
                       ],
                     )),
                 decoration: BoxDecoration(
@@ -1166,7 +1179,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           return Center(
             child: Container(
                 width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.6,
+                height: MediaQuery.of(context).size.height * 0.5,
                 child: DefaultTextStyle(
                     style: TextStyle(color: Colors.black),
                     child: Column(
@@ -1178,33 +1191,38 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           alignment: Alignment.center,
                           padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
                         ),
-                        Card(
-                          elevation: 0,
-                          color: '#EFEFEF'.ConvertHextoColor(),
-                          child: Container(
-                            padding: EdgeInsets.all(10.0),
-                            child: TextFormField(
-                              controller: edittingSearch,
-                              decoration: InputDecoration(
-                                  hintText: 'Search',
-                                  hintStyle: TextStyle(
-                                      color: '#CFCFCF'.ConvertHextoColor()),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Card(
+                            elevation: 0,
+                            color: '#F4F4F4'.ConvertHextoColor(),
+                            child: Container(
+                              padding: EdgeInsets.all(10.0),
+                              child: TextFormField(
+                                controller: edittingSearch,
+                                decoration: InputDecoration(
+                                    hintText: 'Search',
+                                    hintStyle: TextStyle(
+                                        color: '#CFCFCF'.ConvertHextoColor()),
+                                    suffixIcon: IconButton(
+                                      icon: Icon(Icons.search),
+                                      onPressed: () {},
+                                    )),
+                              ),
                             ),
                           ),
                         ),
                         Expanded(
+                            child: Padding(
+                          padding: EdgeInsets.only(bottom: 15.0),
                           child: _buildItemCategory(context, _category,
                               _category, Icon(Icons.arrow_right)),
-                        )
+                        ))
                       ],
                     )),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: '#EFEFEF'.ConvertHextoColor(),
+                  color: '#F4F4F4'.ConvertHextoColor(),
                 )),
           );
         });
@@ -1235,33 +1253,39 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           alignment: Alignment.center,
                           padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
                         ),
-                        Card(
-                          elevation: 0,
-                          color: '#EFEFEF'.ConvertHextoColor(),
-                          child: Container(
-                            padding: EdgeInsets.all(10.0),
-                            child: TextFormField(
-                              controller: edittingSearch,
-                              decoration: InputDecoration(
-                                  hintText: 'Search',
-                                  hintStyle: TextStyle(
-                                      color: '#CFCFCF'.ConvertHextoColor()),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Card(
+                            elevation: 0,
+                            color: '#F4F4F4'.ConvertHextoColor(),
+                            child: Container(
+                              padding: EdgeInsets.all(10.0),
+                              child: TextFormField(
+                                controller: edittingSearch,
+                                decoration: InputDecoration(
+                                    hintText: 'Search',
+                                    hintStyle: TextStyle(
+                                        color: '#CFCFCF'.ConvertHextoColor()),
+                                    suffixIcon: IconButton(
+                                      icon: Icon(Icons.search),
+                                      onPressed: () {},
+                                    )),
+                              ),
                             ),
                           ),
                         ),
                         Expanded(
-                          child: _buildItemCategoryChild(context,
-                              _categorychild, _categorychild, Container()),
+                          child: _buildItemCategoryChild(
+                            context,
+                            _categorychild,
+                            _categorychild,
+                          ),
                         )
                       ],
                     )),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: '#EFEFEF'.ConvertHextoColor(),
+                  color: '#F4F4F4'.ConvertHextoColor(),
                 )),
           );
         });
@@ -1292,21 +1316,24 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           alignment: Alignment.center,
                           padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
                         ),
-                        Card(
-                          elevation: 0,
-                          color: '#EFEFEF'.ConvertHextoColor(),
-                          child: Container(
-                            padding: EdgeInsets.all(10.0),
-                            child: TextFormField(
-                              controller: edittingSearch,
-                              decoration: InputDecoration(
-                                  hintText: 'Search',
-                                  hintStyle: TextStyle(
-                                      color: '#CFCFCF'.ConvertHextoColor()),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Card(
+                            elevation: 0,
+                            color: '#EFEFEF'.ConvertHextoColor(),
+                            child: Container(
+                              padding: EdgeInsets.all(10.0),
+                              child: TextFormField(
+                                controller: edittingSearch,
+                                decoration: InputDecoration(
+                                    hintText: 'Search',
+                                    hintStyle: TextStyle(
+                                        color: '#CFCFCF'.ConvertHextoColor()),
+                                    suffixIcon: IconButton(
+                                      icon: Icon(Icons.search),
+                                      onPressed: () {},
+                                    )),
+                              ),
                             ),
                           ),
                         ),
@@ -1337,7 +1364,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           return Center(
             child: Container(
                 width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.4,
+                height: MediaQuery.of(context).size.height * 0.5,
                 child: DefaultTextStyle(
                     style: TextStyle(color: Colors.black),
                     child: Column(
@@ -1351,9 +1378,23 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Divider(
-                            color: Colors.black,
-                            thickness: 1.0,
+                          child: Card(
+                            elevation: 0,
+                            color: '#F4F4F4'.ConvertHextoColor(),
+                            child: Container(
+                              padding: EdgeInsets.all(10.0),
+                              child: TextFormField(
+                                controller: edittingSearch,
+                                decoration: InputDecoration(
+                                    hintText: 'Search',
+                                    hintStyle: TextStyle(
+                                        color: '#CFCFCF'.ConvertHextoColor()),
+                                    suffixIcon: IconButton(
+                                      icon: Icon(Icons.search),
+                                      onPressed: () {},
+                                    )),
+                              ),
+                            ),
                           ),
                         ),
                         widget
@@ -1361,7 +1402,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     )),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: '#EFEFEF'.ConvertHextoColor(),
+                  color: '#F4F4F4'.ConvertHextoColor(),
                 )),
           );
         });
@@ -1417,8 +1458,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         shrinkWrap: true);
   }
 
-  _buildItemCategoryChild(BuildContext context, List<dynamic> title,
-      List<dynamic> length, Widget widget) {
+  _buildItemCategoryChild(
+      BuildContext context, List<dynamic> title, List<dynamic> length) {
     return ListView.builder(
         itemBuilder: (context, index) {
           return GestureDetector(
@@ -1431,13 +1472,24 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               Navigator.pop(context);
               // Navigator.pop(context);
             },
-            child: Container(
-              color: Colors.white,
-              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-              padding: EdgeInsets.all(10.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Text(title[index].toString()), widget],
+            child: SizedBox(
+              child: Container(
+                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                color: Colors.white,
+                padding: EdgeInsets.all(10.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Container(
+                      width: MediaQuery.of(context).size.width * 0.7,
+                      child: Text(
+                        title[index].toString(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    )
+                  ],
+                ),
               ),
             ),
           );
@@ -1493,13 +1545,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   buildColorPriority(BuildContext context, String value) {
     Color color;
     if (value == 'Urgent') {
-      color = '#C80000'.ConvertHextoColor();
+      color = '#F83636'.ConvertHextoColor();
     } else if (value == 'High') {
-      color = Colors.grey;
+      color = '#C8342A'.ConvertHextoColor();
     } else if (value == 'Normal') {
-      color = '#B9B811'.ConvertHextoColor();
+      color = '#65CC14'.ConvertHextoColor();
     } else if (value == 'Low') {
-      color = '#15BDE9'.ConvertHextoColor();
+      color = '#9715E7'.ConvertHextoColor();
     } else {
       color = Colors.green;
     }
@@ -1508,6 +1560,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
 
   _buildItemStatus(BuildContext context, List<dynamic> status, dynamic color) {
     return Expanded(
+        child: Padding(
+      padding: EdgeInsets.only(bottom: 15.0),
       child: ListView.builder(
           itemBuilder: (context, index) {
             return GestureDetector(
@@ -1539,11 +1593,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           },
           itemCount: status.length,
           shrinkWrap: true),
-    );
+    ));
   }
 
   _buildItemTag(BuildContext context, List<dynamic> status, dynamic color) {
     return Expanded(
+        child: Padding(
+      padding: EdgeInsets.only(bottom: 15.0),
       child: ListView.builder(
           itemBuilder: (context, index) {
             return GestureDetector(
@@ -1575,12 +1631,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           },
           itemCount: status.length,
           shrinkWrap: true),
-    );
+    ));
   }
 
   _buildItemPriority(
       BuildContext context, List<dynamic> status, dynamic color) {
     return Expanded(
+        child: Padding(
+      padding: EdgeInsets.only(bottom: 15.0),
       child: ListView.builder(
           itemBuilder: (context, index) {
             return GestureDetector(
@@ -1612,7 +1670,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           },
           itemCount: status.length,
           shrinkWrap: true),
-    );
+    ));
   }
 
   _buildActionAssignee(BuildContext context) {

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/model/home/ticket/ticket.dart';
 
 class ScreenEditTicket extends StatefulWidget {
-  ScreenEditTicket({Key? key, required this.title}) : super(key: key);
-  final String title;
+  ScreenEditTicket({Key? key, required this.ticket}) : super(key: key);
+  Ticket ticket;
   @override
   State<ScreenEditTicket> createState() => _ScreenEditTicketState();
 }
@@ -15,7 +16,40 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    _controllerTitle = TextEditingController(text: widget.title);
+    _controllerTitle = TextEditingController(text: widget.ticket.title);
+  }
+
+  buildColorStatus(BuildContext context) {
+    Color color;
+    var value = widget.ticket.status.toString();
+    if (value == 'Open') {
+      color = '#C80000'.ConvertHextoColor();
+    } else if (value == 'Solved') {
+      color = Colors.grey;
+    } else if (value == 'New') {
+      color = '#B9B811'.ConvertHextoColor();
+    } else if (value == 'Pending') {
+      color = '#15BDE9'.ConvertHextoColor();
+    } else {
+      color = Colors.green;
+    }
+    return color;
+  }
+
+  buildColorPriority(BuildContext context, String value) {
+    Color color;
+    if (value == 'Urgent') {
+      color = '#F83636'.ConvertHextoColor();
+    } else if (value == 'High') {
+      color = '#C8342A'.ConvertHextoColor();
+    } else if (value == 'Normal') {
+      color = '#65CC14'.ConvertHextoColor();
+    } else if (value == 'Low') {
+      color = '#9715E7'.ConvertHextoColor();
+    } else {
+      color = Colors.green;
+    }
+    return color;
   }
 
   @override
@@ -36,18 +70,26 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
               maxLines: 10,
               minLines: 1,
               controller: _controllerTitle,
-              decoration: InputDecoration(),
+              decoration: InputDecoration(
+                border: InputBorder.none,
+              ),
             ),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _buildItemAction(
-                'Status', _buildColorBackground(Colors.red, 'Open')),
+                'Status',
+                _buildColorBackground(
+                    buildColorStatus(context), '${widget.ticket.status}')),
             _buildItemAction(
-                'Priority', _buildColorBackground(Colors.red, 'High')),
+                'Priority',
+                _buildColorBackground(
+                    buildColorPriority(
+                        context, widget.ticket.channel.toString()),
+                    '${widget.ticket.channel}')),
             _buildItemAction(
                 'Assignee',
                 Text(
-                  'Trương Văn Minh',
+                  '${widget.ticket.createby}',
                   style: TextStyle(
                     color: Colors.grey,
                     overflow: TextOverflow.ellipsis,

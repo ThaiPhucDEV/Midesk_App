@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
@@ -11,6 +13,23 @@ class ScreenProfile extends StatefulWidget {
 }
 
 class _ScreenProfileState extends State<ScreenProfile> {
+  final _random = Random();
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    var dataImage;
+  }
+
+  var dataImage = [
+    'assets/images/user_2.png',
+    'assets/images/user_3.png',
+    'assets/images/user_4.png',
+    'assets/images/user_5.png',
+    'assets/images/user_2.png',
+    'assets/images/user_5.png',
+    'assets/images/user_4.png'
+  ];
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -18,14 +37,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  _buildBody() {
+  Container _buildBody() {
+    var element = dataImage[_random.nextInt(dataImage.length)];
     return Container(
       padding: EdgeInsets.all(15.0),
       child: Column(children: [
         Container(
           padding: EdgeInsets.only(top: 20.0, bottom: 10.0),
           child: Image.asset(
-            'assets/images/user_2.png',
+            element.toString(),
             width: 150.0,
             height: 150.0,
           ),
@@ -47,12 +67,18 @@ class _ScreenProfileState extends State<ScreenProfile> {
             'Phone:',
             Column(
               children: [
-                _buildItemPhone(number: '09095467482', chanel: 'Zalo'),
-                _buildItemPhone(number: '0919774984', chanel: 'Facebook'),
-                _buildItemPhone(number: '0375019471', chanel: 'Zalo'),
+                _buildItemPhone(
+                  number: '09095467482',
+                ),
+                _buildItemPhone(
+                  number: '0919774984',
+                ),
+                _buildItemPhone(
+                  number: '0375019471',
+                ),
               ],
             )),
-        _buildItem('Email', Text('mitek.group@gmail.com')),
+        _buildItem('Email:', Text('mitek.group@gmail.com')),
         _buildItem(
             'Facebook:',
             Text(
@@ -85,7 +111,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  _buildItemPhone({required String number, required String chanel}) {
+  _buildItemPhone({required String number}) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 3.0),
       child: Row(
@@ -98,37 +124,29 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ),
           ),
           Expanded(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 0 * 2),
-              child: Text(
-                '${chanel}',
-                textAlign: TextAlign.right,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: Colors.blue),
-              ),
+            child: Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 0.0, right: 8.0),
+                  child: InkWell(
+                    child: Icon(
+                      Icons.call_outlined,
+                      size: 20.0,
+                    ),
+                    onTap: () {},
+                  ),
+                ),
+                InkWell(
+                  child: SvgPicture.asset(
+                    'assets/icon/chat-profile.svg',
+                    width: 20.0,
+                    height: 20.0,
+                  ),
+                  onTap: () {},
+                ),
+              ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(left: 15.0, right: 8.0),
-            child: InkWell(
-              child: Icon(
-                Icons.call_outlined,
-                size: 20.0,
-              ),
-              onTap: () {},
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(right: 12.0),
-            child: InkWell(
-              child: SvgPicture.asset(
-                'assets/icon/chat-profile.svg',
-                width: 20.0,
-                height: 20.0,
-              ),
-              onTap: () {},
-            ),
-          ),
+          )
         ],
       ),
     );
@@ -143,7 +161,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             child: Text(title.toString(),
                 style: TextStyle(fontWeight: FontWeight.bold))),
         Expanded(
-            flex: 3,
+            flex: 2,
             child: Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(

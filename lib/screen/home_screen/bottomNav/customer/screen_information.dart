@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 
-import 'item_customer/screen_activity.dart';
+import 'screen_activity.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
 
@@ -18,7 +18,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   @override
   Widget build(BuildContext context) {
     var _dbTab = ['Profile', 'Ticket', 'Activity'];
-    var db = Ticket.fakeData.first;
+    var ticket = Ticket.fakeData.first;
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -46,7 +46,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
               children: [
                 ScreenProfile(ticket: widget.name),
                 ScreenTicketsContact(
-                  ticket: db,
+                  ticket: ticket,
                 ),
                 ScreenActivity()
               ],

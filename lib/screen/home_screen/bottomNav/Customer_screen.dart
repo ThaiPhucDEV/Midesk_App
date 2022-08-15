@@ -91,7 +91,15 @@ class _CustomerScreenState extends State<CustomerScreen> {
   }
 
   var data = Ticket.fakeData;
-
+  var dataImage = [
+    'assets/images/user_2.png',
+    'assets/images/user_3.png',
+    'assets/images/user_4.png',
+    'assets/images/user_5.png',
+    'assets/images/user_2.png',
+    'assets/images/user_5.png',
+    'assets/images/user_4.png'
+  ];
   _buildItem() {
     return ListView.builder(
       shrinkWrap: true,
@@ -106,7 +114,8 @@ class _CustomerScreenState extends State<CustomerScreen> {
         },
         child: ItemCustomer(
           name: data[index].createby.toString(),
-          nameCircel: data[index].createby![0].toString(),
+          // nameCircel: data[index].createby![0].toString(),
+          nameCircel: dataImage[index],
           email: 'midesk123@gmail.com',
           date: DateTime.now().toString(),
         ),

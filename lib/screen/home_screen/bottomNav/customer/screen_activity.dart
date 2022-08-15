@@ -10,39 +10,44 @@ class ScreenActivity extends StatefulWidget {
 }
 
 class _ScreenActivityState extends State<ScreenActivity> {
-  // List<Widget> icon = [
-  //   SvgPicture.asset('assets/icon/icon-chat.svg'),
-  //   SvgPicture.asset('assets/icon/icon-phone.svg'),
-  //   SvgPicture.asset('assets/icon/icon-phone-chat.svg'),
-  //   SvgPicture.asset('assets/icon/icon-chat.svg'),
-  //   SvgPicture.asset('assets/icon/icon-phone-chat.svg'),
-  // ];
   List<String> icons = [
     'assets/icon/icon-chat.svg',
     'assets/icon/icon-phone.svg',
     'assets/icon/icon-phone-mess.svg',
     'assets/icon/icon-chat.svg',
+    'assets/icon/icon-phone.svg',
     'assets/icon/icon-phone-mess.svg',
     'assets/icon/icon-chat.svg',
     'assets/icon/icon-phone.svg',
     'assets/icon/icon-phone-mess.svg',
     'assets/icon/icon-chat.svg',
-    'assets/icon/icon-phone-mess.svg'
+  ];
+  List<String> dataActivity = [
+    'Ngọc Thùy đã gửi tin nhắn SMS cho 0303992889',
+    'Outbound campaing : Giữ tháng 9',
+    'Nguyễn Lâm vừa gọi ra 03032212432. Trạng thái : no answer',
+    'Ngọc Thùy đã gửi tin nhắn SMS cho 0303992889',
+    'Outbound campaing : Giữ tháng 1',
+    'Trần Minh vừa gọi ra 03032212432. Trạng thái :  answer',
+    'Ngọc Thùy đã gửi tin nhắn SMS cho 0303992889',
+    'Outbound campaing : Giữ tháng 11',
+    'Văn Đức vừa gọi ra 03032212432. Trạng thái : answer',
+    'Ngọc Thùy đã gửi tin nhắn SMS cho 0303992889',
   ];
 
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
       itemBuilder: (context, index) {
-        return _buildItemActivity(context, icons, index);
+        return _buildItemActivity(context, icons, index, dataActivity);
       },
       itemCount: 10,
       shrinkWrap: true,
     );
   }
 
-  Widget _buildItemActivity(
-      BuildContext context, List<String> icon, int index) {
+  Widget _buildItemActivity(BuildContext context, List<String> icon, int index,
+      List<String> dataActi) {
     return Container(
       padding: EdgeInsets.only(left: 15.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -79,7 +84,7 @@ class _ScreenActivityState extends State<ScreenActivity> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5.0),
                 child: Text(
-                  'Nguyễn hằng Vừa gọi ra 030303030303 , Trạng thái : no answer',
+                  dataActivity[index].toString(),
                   maxLines: 15,
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),

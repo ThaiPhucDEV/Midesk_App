@@ -34,7 +34,7 @@ class ItemCustomer extends StatelessWidget {
                     backgroundColor: Colors
                             .primaries[_random.nextInt(Colors.primaries.length)]
                         [_random.nextInt(9) * 100],
-                    child: Text(nameCircel)),
+                    child: Image.asset(nameCircel)),
               ),
               Expanded(
                 flex: 5,

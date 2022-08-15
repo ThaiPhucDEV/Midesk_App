@@ -55,8 +55,10 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
             child: IconButton(
               icon: Icon(Icons.camera_alt_rounded),
               onPressed: () {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(SnackBar(content: Text('Upload image!')));
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text('Upload image!'),
+                  behavior: SnackBarBehavior.floating,
+                ));
               },
             ),
           ),

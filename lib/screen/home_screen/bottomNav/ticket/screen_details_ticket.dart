@@ -388,7 +388,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               () => Navigator.of(context).push(
                 MaterialPageRoute(
                     builder: (_) => ScreenEditTicket(
-                          title: widget.itemTicket.title.toString(),
+                          ticket: widget.itemTicket,
                         )),
               ),
             );

@@ -208,7 +208,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                   hint: Padding(
                     padding: EdgeInsets.only(left: 10.0),
                     child: SizedBox(
-                      width: 120.0,
+                      width: MediaQuery.of(context).size.width * 0.3,
                       child: Text(
                         '5 ngày gần đây nhất nhất nhất',
                         overflow: TextOverflow.ellipsis,
