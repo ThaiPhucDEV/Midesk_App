@@ -120,7 +120,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
           date: DateTime.now().toString(),
         ),
       ),
-      itemCount: data.length,
+      itemCount: dataImage.length,
     );
   }
 }

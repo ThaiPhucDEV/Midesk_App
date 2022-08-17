@@ -309,7 +309,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   ticket_id: null,
                                   title: edittingTitle.text,
                                   priority: 1,
-                                  status: _dataStatus.toString(),
+                                  status: _dbStatus.toString(),
                                   //status: selectedRadioStatus.toString(),
                                   category: 222,
                                   assign_agent: 123,
@@ -317,7 +317,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   requester: 11,
                                   groupid: 11,
                                   createby: hashCode.toString(),
-                                  channel: _dataPri.toString(),
+                                  channel: _dbPriority.toString(),
                                   //  channel: selectedRadioPriority.toString(),
                                   requester_type: 'assets/images/user_2.png',
                                   datecreate: 34,
@@ -436,8 +436,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Padding(
-                                            padding:
-                                                EdgeInsets.only(bottom: 8.0),
+                                            padding: EdgeInsets.only(
+                                                bottom: 8.0, top: 3.0),
                                             child: _buildStyleTitle('Status'),
                                           ),
                                           Padding(
@@ -455,10 +455,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             MediaQuery.of(context).size.width -
                                                 30,
                                         child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.center,
                                           children: [
                                             Container(
                                               padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                                  EdgeInsets.only(bottom: 0.0),
                                               width: MediaQuery.of(context)
                                                       .size
                                                       .width *
@@ -509,8 +511,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Padding(
-                                            padding:
-                                                EdgeInsets.only(bottom: 8.0),
+                                            padding: EdgeInsets.only(
+                                                bottom: 8.0, top: 3.0),
                                             child: _buildStyleTitle('Priority'),
                                           ),
                                           Padding(
@@ -531,7 +533,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                           children: [
                                             Container(
                                               padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                                  EdgeInsets.only(bottom: 0.0),
                                               child:
                                                   _buildStyleTitle('Priority'),
                                               width: MediaQuery.of(context)
@@ -581,8 +583,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Padding(
-                                              padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                              padding: EdgeInsets.only(
+                                                  bottom: 8.0, top: 3.0),
                                               child:
                                                   _buildStyleTitle('Assignee')),
                                           Container(
@@ -601,7 +603,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                           children: [
                                             Container(
                                               padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                                  EdgeInsets.only(bottom: 0.0),
                                               child:
                                                   _buildStyleTitle('Assignee'),
                                               width: MediaQuery.of(context)
@@ -650,7 +652,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                         children: [
                                           Padding(
                                               padding: const EdgeInsets.only(
-                                                  bottom: 8.0),
+                                                  bottom: 8.0, top: 3.0),
                                               child:
                                                   _buildStyleTitle('Category')),
                                           Container(
@@ -668,7 +670,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                           children: [
                                             Container(
                                               padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                                  EdgeInsets.only(bottom: 0.0),
                                               child:
                                                   _buildStyleTitle('Category'),
                                               width: MediaQuery.of(context)
@@ -715,8 +717,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Padding(
-                                              padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                              padding: EdgeInsets.only(
+                                                  bottom: 8.0, top: 3.0),
                                               child: _buildStyleTitle('Tag')),
                                           Container(
                                               padding: EdgeInsets.symmetric(
@@ -733,7 +735,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                           children: [
                                             Container(
                                               padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                                  EdgeInsets.only(bottom: 0.0),
                                               width: MediaQuery.of(context)
                                                       .size
                                                       .width *
@@ -785,8 +787,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Padding(
-                                              padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                              padding: EdgeInsets.only(
+                                                  bottom: 8.0, top: 3.0),
                                               child: _buildStyleTitle('Label')),
                                           Container(
                                             padding: EdgeInsets.symmetric(
@@ -803,7 +805,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                           children: [
                                             Container(
                                               padding:
-                                                  EdgeInsets.only(bottom: 8.0),
+                                                  EdgeInsets.only(bottom: 0.0),
                                               child: _buildStyleTitle('Label'),
                                               width: MediaQuery.of(context)
                                                       .size

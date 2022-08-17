@@ -51,13 +51,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           _ItemRow(
               text: 'Tag',
               widget: Container(
+                color: '#B85BEA'.ConvertHextoColor(),
                 child: Text(
                   'MiCXM',
                   style: TextStyle(color: Colors.white),
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(10.0)),
-                  color: '#B85BEA'.ConvertHextoColor(),
                 ),
                 padding: EdgeInsets.all(5.0),
               )),

@@ -443,7 +443,7 @@ class _ItemTicketState extends State<ItemTicket>
             const Padding(
               padding: EdgeInsets.only(left: 2.0),
               child: Text(
-                'LINK',
+                'CHA',
                 style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold),
               ),
             )

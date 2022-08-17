@@ -33,6 +33,7 @@ class DetailTicketScreen extends StatefulWidget {
 }
 
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
+  final ValueNotifier<bool> _counter = ValueNotifier<bool>(false);
   TextEditingController edittingAnswer = TextEditingController();
   late List<XFile> _image = [];
   late List<File> _files = [];
@@ -55,7 +56,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   bool isHiddenReply = false;
   bool isHiddenItem = false;
   var datas = Ticket.fakeData;
-
+  List<String> itemsRequester = [
+    'Người yêu cầu',
+  ];
+  List<String> itemsName = [
+    'Trương Thị Thu Thảo',
+    'La Thanh Hải',
+    'Nguyễn Thành Nam'
+  ];
   String? selectedValue;
   @override
   Widget build(BuildContext context) {
@@ -229,29 +237,28 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ),
             ),
           ),
-          index != null && index! % 3 == 0
-              ? Expanded(
-                  child: Stack(
-                  children: [
-                    IconButton(
-                      icon: SvgPicture.asset('assets/icon/share-icon.svg'),
-                      onPressed: () {
-                        _buildActionCon(context);
-                      },
-                    ),
-                    Positioned(
-                      left: 22.0,
-                      top: 6.0,
-                      child: CircleAvatar(
-                          backgroundColor: Colors.red,
-                          radius: 6.9,
-                          child: Center(
-                              child:
-                                  Text('4', style: TextStyle(fontSize: 10.0)))),
-                    ),
-                  ],
-                ))
-              : Container(),
+          Expanded(
+              child: Stack(
+            children: [
+              IconButton(
+                icon: SvgPicture.asset('assets/icon/share-icon.svg'),
+                onPressed: () {
+                  _buildActionCon(context);
+                },
+              ),
+              Positioned(
+                left: 22.0,
+                top: 6.0,
+                child: CircleAvatar(
+                    backgroundColor: Colors.red,
+                    radius: 6.9,
+                    child: Center(
+                        child: index != null && index! % 3 == 0
+                            ? Text('1', style: TextStyle(fontSize: 10.0))
+                            : Text('3', style: TextStyle(fontSize: 10.0)))),
+              ),
+            ],
+          )),
           Expanded(flex: 1, child: _popupMenu(context)),
           Expanded(
             flex: 1,
@@ -299,46 +306,50 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(children: [
-                          GestureDetector(
-                            child: _buildConTicket(
-                                'Solved',
-                                '#1445',
-                                '55 minutes ago',
-                                'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
-                                'Chỉ định xử lí:',
-                                'Mặc định/Nguyễn Hằng',
-                                '#808080'),
-                            onTap: () {
-                              Navigator.pop(context);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                      content: Text('Hello i am Snackbar')));
-                            },
-                          ),
-                          _buildConTicket(
-                              'Open',
-                              '#1992',
-                              '31 minutes ago',
-                              'Tư vấn chăm sóc khách hàng',
-                              'Chỉ định xử lí:',
-                              'Mặc định/Ngọc Thùy',
-                              '#C80000'),
-                          _buildConTicket(
-                              'Pending',
-                              '#1992',
-                              '44 minutes ago',
-                              'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
-                              'Chỉ định xử lí:',
-                              'Mặc định/Hiếu Hồ',
-                              '#15BDE9'),
-                          _buildConTicket(
-                              'Open',
-                              '#1992',
-                              '28 minutes ago',
-                              'Tư vấn chăm sóc khách hàng',
-                              'Chỉ định xử lí:',
-                              'Mặc định/Ngọc Thùy',
-                              '#C80000')
+                          index != null && index! % 3 == 0
+                              ? GestureDetector(
+                                  child: _buildConTicket(
+                                      'Solved',
+                                      '#1445',
+                                      '55 minutes ago',
+                                      'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
+                                      'Chỉ định xử lí:',
+                                      'Mặc định/Nguyễn Hằng',
+                                      '#808080'),
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content:
+                                                Text('Hello i am Snackbar')));
+                                  },
+                                )
+                              : Column(children: [
+                                  _buildConTicket(
+                                      'Open',
+                                      '#1992',
+                                      '31 minutes ago',
+                                      'Tư vấn chăm sóc khách hàng',
+                                      'Chỉ định xử lí:',
+                                      'Mặc định/Ngọc Thùy',
+                                      '#C80000'),
+                                  _buildConTicket(
+                                      'Pending',
+                                      '#1992',
+                                      '44 minutes ago',
+                                      'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
+                                      'Chỉ định xử lí:',
+                                      'Mặc định/Hiếu Hồ',
+                                      '#15BDE9'),
+                                  _buildConTicket(
+                                      'Open',
+                                      '#1992',
+                                      '28 minutes ago',
+                                      'Tư vấn chăm sóc khách hàng',
+                                      'Chỉ định xử lí:',
+                                      'Mặc định/Ngọc Thùy',
+                                      '#C80000')
+                                ]),
                         ]),
                       ),
                     )
@@ -350,32 +361,313 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         });
   }
 
-  _buildItemChaCon(BuildContext context) {
-    return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
-          Text(
-            'Parent-child relationship ticket',
-            style: TextStyle(
-              color: Colors.black,
-              decoration: TextDecoration.none,
-              fontWeight: FontWeight.bold,
-              fontSize: 20.0,
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.only(bottom: 8.0, top: 5.0),
-            child: Text(
-              '4 Child ticket',
-              style: TextStyle(
-                color: Colors.black,
-                fontSize: 16.0,
-                fontWeight: FontWeight.w500,
-                decoration: TextDecoration.none,
+  _buildActionMerge(BuildContext context) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                color: '#F4F4F4'.ConvertHextoColor(),
+              ),
+              width: MediaQuery.of(context).size.width - 40,
+              height: MediaQuery.of(context).size.height * 0.6,
+              padding: EdgeInsets.all(20),
+              child: DefaultTextStyle(
+                style: TextStyle(),
+                child: Material(
+                  child: Container(
+                    color: '#F4F4F4'.ConvertHextoColor(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: GestureDetector(
+                                child: Icon(
+                                  Icons.keyboard_backspace_rounded,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                  'Merge ticket #${widget.itemTicket.id}',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 16.0)),
+                              flex: 7,
+                            ),
+                            Expanded(
+                              child: GestureDetector(
+                                child: SvgPicture.asset(
+                                  'assets/icon/send_icon.svg',
+                                  height: 22.0,
+                                  width: 22.0,
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 10.0),
+                          child: Row(
+                            children: [
+                              Container(
+                                margin: EdgeInsets.symmetric(
+                                    vertical: 5.0, horizontal: 15.0),
+                                decoration: BoxDecoration(
+                                    border: Border.all(
+                                        color: Colors.black, width: 1.0)),
+                                child: DropdownButtonHideUnderline(
+                                    child: DropdownButton2(
+                                  hint: Padding(
+                                    padding: EdgeInsets.only(left: 10.0),
+                                    child: SizedBox(
+                                      width: MediaQuery.of(context).size.width *
+                                          0.2,
+                                      child: Text(
+                                        'Người yêu cầu',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13.0,
+                                          color: Theme.of(context).hintColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  items: itemsRequester
+                                      .map((itemm) => DropdownMenuItem<String>(
+                                            value: itemm,
+                                            child: SizedBox(
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.2,
+                                              child: Text(
+                                                itemm,
+                                                style: const TextStyle(
+                                                  fontSize: 13.0,
+                                                ),
+                                              ),
+                                            ),
+                                          ))
+                                      .toList(),
+                                  value: selectedValue,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      selectedValue = value as String;
+                                    });
+                                  },
+                                  buttonHeight: 20,
+                                  itemHeight: 25,
+                                )),
+                              ),
+                              Container(
+                                margin: EdgeInsets.symmetric(
+                                    vertical: 5.0, horizontal: 15.0),
+                                decoration: BoxDecoration(
+                                    border: Border.all(
+                                        color: Colors.black, width: 1.0)),
+                                child: DropdownButtonHideUnderline(
+                                    child: DropdownButton2(
+                                  hint: Padding(
+                                    padding: EdgeInsets.only(left: 10.0),
+                                    child: SizedBox(
+                                      width: MediaQuery.of(context).size.width *
+                                          0.3,
+                                      child: Text(
+                                        'Nguyễn Thị Thu Thảo',
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: 13.0,
+                                          color: Theme.of(context).hintColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  items: itemsName
+                                      .map((itemm) => DropdownMenuItem<String>(
+                                            value: itemm,
+                                            child: SizedBox(
+                                              width: MediaQuery.of(context)
+                                                      .size
+                                                      .width *
+                                                  0.3,
+                                              child: Text(
+                                                itemm,
+                                                style: const TextStyle(
+                                                  fontSize: 13.0,
+                                                ),
+                                              ),
+                                            ),
+                                          ))
+                                      .toList(),
+                                  value: selectedValue,
+                                  onChanged: (value) {
+                                    setState(() {
+                                      selectedValue = value as String;
+                                    });
+                                  },
+                                  buttonHeight: 20.0,
+                                  itemHeight: 25.0,
+                                )),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                          child: Divider(
+                            thickness: 1.0,
+                            color: Colors.black,
+                          ),
+                        ),
+                        Container(
+                          height: 30.0,
+                          child: Row(
+                            children: [
+                              Checkbox(value: true, onChanged: (_) {}),
+                              Text('Lấy tất cả nội dung của phiếu',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                  )),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          height: 30.0,
+                          child: Row(
+                            children: [
+                              Checkbox(value: true, onChanged: (_) {}),
+                              Text('Lấy tất cả sự kiện của phiếu',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.w500,
+                                  )),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          height: MediaQuery.of(context).size.height * 0.35,
+                          child: ListView.builder(
+                            itemBuilder: (context, index) {
+                              return itemMerge();
+                            },
+                            itemCount: 5,
+                            shrinkWrap: true,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
               ),
             ),
+          );
+        });
+  }
+
+  Widget itemMerge() {
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 5.0),
+      padding: EdgeInsets.all(10.0),
+      decoration: BoxDecoration(
+          border: Border.all(width: 0.5),
+          borderRadius: BorderRadius.all(Radius.circular(8.0))),
+      child: Container(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
+                    color: "#C1C000".ConvertHextoColor(),
+                    child: Text("New"),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: Text('#1941',
+                        style: TextStyle(
+                            fontSize: 12.0, fontWeight: FontWeight.w500)),
+                  ),
+                ],
+              ),
+              ValueListenableBuilder(
+                builder: (context, value, child) {
+                  return GestureDetector(
+                    onTap: () {
+                      _counter.value = !_counter.value;
+                    },
+                    child: _counter.value == false
+                        ? Icon(Icons.add_circle, color: Colors.grey)
+                        : Icon(Icons.check_circle, color: Colors.green),
+                  );
+                },
+                valueListenable: _counter,
+              )
+            ],
           ),
-        ]);
+          Padding(
+            padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+            child: Text("Tư vấn",
+                style: TextStyle(
+                    color: Colors.green, fontWeight: FontWeight.w500)),
+          ),
+          Text("Từ: Thảo - 23/06/2022 11:30pm",
+              style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
+        ]),
+      ),
+    );
+  }
+
+  _buildItemChaCon(BuildContext context) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(
+        'Parent-child relationship ticket',
+        style: TextStyle(
+          color: Colors.black,
+          decoration: TextDecoration.none,
+          fontWeight: FontWeight.bold,
+          fontSize: 20.0,
+        ),
+      ),
+      Divider(
+        color: Colors.black,
+      ),
+      Padding(
+        padding: EdgeInsets.only(bottom: 8.0, top: 5.0),
+        child: index != null && index! % 3 == 0
+            ? Text(
+                'Parent ticket',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 16.0,
+                  fontWeight: FontWeight.w500,
+                  decoration: TextDecoration.none,
+                ),
+              )
+            : Text(
+                '3 Child ticket',
+                style: TextStyle(
+                  color: Colors.black,
+                  fontSize: 16.0,
+                  fontWeight: FontWeight.w500,
+                  decoration: TextDecoration.none,
+                ),
+              ),
+      ),
+    ]);
   }
 
   _popupMenu(BuildContext context) {
@@ -467,6 +759,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           ),
         ),
         PopupMenuItem(
+          onTap: () {
+            Future(
+              () {
+                _buildActionMerge(context);
+              },
+            );
+          },
           value: 2,
           child: Text(
             "Merge",
@@ -699,7 +998,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ),
                       ),
                       InkWell(
-                        onTap: _showBottomSheetPriority,
                         child: Padding(
                           padding: const EdgeInsets.all(15.0),
                           child: Row(
@@ -760,7 +1058,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     InkWell(
-                      onTap: _showBottomSheetAssignee,
                       child: Padding(
                         padding: const EdgeInsets.all(20.0),
                         child: Column(
@@ -1417,118 +1714,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           itemHeight: 30,
         ),
       );
-
-  _showBottomSheetPriority() {
-    return showModalBottomSheet(
-        context: context,
-        builder: (BuildContext context) {
-          return SizedBox(
-            height: MediaQuery.of(context).size.height * 0.4,
-            child: Column(
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 8.0),
-                  child: Text('Priority', style: TextStyle(fontSize: 22.0)),
-                ),
-                Column(
-                  children: [
-                    RadioListTile(
-                      value: 1,
-                      groupValue: selectedRadioPriority,
-                      title: const Text('Low'),
-                      onChanged: (vall) {
-                        setSelectedRadioPriority(vall!);
-                      },
-                    ),
-                    RadioListTile(
-                      value: 2,
-                      groupValue: selectedRadioPriority,
-                      title: const Text('Normal'),
-                      onChanged: (vall) {
-                        setSelectedRadioPriority(vall!);
-                      },
-                    ),
-                    RadioListTile(
-                      value: 3,
-                      groupValue: selectedRadioPriority,
-                      title: const Text('High'),
-                      onChanged: (vall) {
-                        setSelectedRadioPriority(vall!);
-                      },
-                    ),
-                    RadioListTile(
-                      value: 4,
-                      groupValue: selectedRadioPriority,
-                      title: const Text('Urgent'),
-                      onChanged: (vall) {
-                        setSelectedRadioPriority(vall!);
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        });
-  }
-
-  _showBottomSheetAssignee() {
-    return showModalBottomSheet(
-        backgroundColor: Colors.grey[300],
-        context: context,
-        builder: (BuildContext context) {
-          return Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: SizedBox(
-                    width: MediaQuery.of(context).size.width - 80.0,
-                    child: TextFormField(
-                      decoration: InputDecoration(
-                          hintText: 'Search by the employee in charge',
-                          suffixIcon: const Icon(Icons.search),
-                          border: InputBorder.none,
-                          focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(25.0)),
-                          enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(25.0))),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 5,
-                  child: ListView.builder(
-                      itemCount: 14,
-                      shrinkWrap: true,
-                      itemBuilder: (context, index) => Card(
-                            child: ListTile(
-                                title: const Text('ABC'),
-                                onTap: () {},
-                                subtitle: const Text('DEF'),
-                                leading: const Icon(Icons.heart_broken)),
-                          )),
-                ),
-                Expanded(
-                    flex: 1,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        TextButton(
-                            onPressed: () {}, child: const Text('Giải Quyết')),
-                        TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                            child: const Text('Hủy Bỏ'))
-                      ],
-                    ))
-              ],
-            ),
-          );
-        });
-  }
 
   _showBottomSheetChallenger() {
     return showModalBottomSheet(
