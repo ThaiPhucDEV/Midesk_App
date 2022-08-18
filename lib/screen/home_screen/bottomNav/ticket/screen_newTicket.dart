@@ -44,7 +44,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   File? provider;
   final _key = GlobalKey<FormState>();
 
-  String _dbStatus = '';
+  String? _dbStatus = '';
   String _dbPriority = '';
   String _dbCategory = '';
   String _dbTag = '';
@@ -309,7 +309,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   ticket_id: null,
                                   title: edittingTitle.text,
                                   priority: 1,
-                                  status: _dbStatus.toString(),
+                                  status: _dbStatus.toString() == ''
+                                      ? '-'
+                                      : _dbStatus.toString(),
                                   //status: selectedRadioStatus.toString(),
                                   category: 222,
                                   assign_agent: 123,
@@ -317,7 +319,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   requester: 11,
                                   groupid: 11,
                                   createby: hashCode.toString(),
-                                  channel: _dbPriority.toString(),
+                                  channel: _dbPriority.toString() == ''
+                                      ? '-'
+                                      : _dbPriority.toString(),
                                   //  channel: selectedRadioPriority.toString(),
                                   requester_type: 'assets/images/user_2.png',
                                   datecreate: 34,
@@ -470,7 +474,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             Container(
                                               child: Container(
                                                   color: buildColorStatus(
-                                                      context, _dbStatus),
+                                                      context, _dbStatus!),
                                                   padding: EdgeInsets.symmetric(
                                                     horizontal: 5.0,
                                                     vertical: 3.0,

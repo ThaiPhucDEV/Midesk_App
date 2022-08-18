@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_edit_ticket.dart';
@@ -60,7 +61,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     'Người yêu cầu',
   ];
   List<String> itemsName = [
-    'Trương Thị Thu Thảo',
+    'Trương Thị Thu Thảo Thảo Thảo',
     'La Thanh Hải',
     'Nguyễn Thành Nam'
   ];
@@ -105,16 +106,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Container(
                   width: MediaQuery.of(context).size.width * 0.135,
                   color: color.ConvertHextoColor(),
-                  child: DefaultTextStyle(
-                    style: TextStyle(),
-                    child: DefaultTextStyle(
-                      style: TextStyle(),
-                      child: Center(
-                        child: Text(
-                          status,
-                          style: TextStyle(color: Colors.white, fontSize: 10.0),
-                        ),
-                      ),
+                  child: Center(
+                    child: Text(
+                      status,
+                      style: TextStyle(color: Colors.white, fontSize: 10.0),
                     ),
                   ),
                   padding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
@@ -288,6 +283,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
+          // return AlertDialog(
+          //   title: Center(
+          //     //
+          //     child: Text('data'),
+          //   ),
+          // );
           return Center(
             child: Container(
               decoration: BoxDecoration(
@@ -422,8 +423,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           child: Row(
                             children: [
                               Container(
-                                margin: EdgeInsets.symmetric(
-                                    vertical: 5.0, horizontal: 15.0),
+                                margin: EdgeInsets.symmetric(vertical: 5.0),
                                 decoration: BoxDecoration(
                                     border: Border.all(
                                         color: Colors.black, width: 1.0)),
@@ -431,16 +431,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     child: DropdownButton2(
                                   hint: Padding(
                                     padding: EdgeInsets.only(left: 10.0),
-                                    child: SizedBox(
-                                      width: MediaQuery.of(context).size.width *
-                                          0.2,
-                                      child: Text(
-                                        'Người yêu cầu',
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 13.0,
-                                          color: Theme.of(context).hintColor,
-                                        ),
+                                    child: Text(
+                                      'Người yêu cầu',
+                                      style: TextStyle(
+                                        fontSize: 12.0,
+                                        color: Theme.of(context).hintColor,
                                       ),
                                     ),
                                   ),
@@ -467,59 +462,61 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       selectedValue = value as String;
                                     });
                                   },
-                                  buttonHeight: 20,
-                                  itemHeight: 25,
+                                  buttonHeight: 25.0,
+                                  itemHeight: 35.0,
                                 )),
                               ),
-                              Container(
-                                margin: EdgeInsets.symmetric(
-                                    vertical: 5.0, horizontal: 15.0),
-                                decoration: BoxDecoration(
-                                    border: Border.all(
-                                        color: Colors.black, width: 1.0)),
-                                child: DropdownButtonHideUnderline(
-                                    child: DropdownButton2(
-                                  hint: Padding(
-                                    padding: EdgeInsets.only(left: 10.0),
-                                    child: SizedBox(
+                              Expanded(
+                                child: Container(
+                                  margin: EdgeInsets.only(
+                                      bottom: 5.0, top: 5.0, left: 10.0),
+                                  decoration: BoxDecoration(
+                                      border: Border.all(
+                                          color: Colors.black, width: 1.0)),
+                                  child: DropdownButtonHideUnderline(
+                                      child: DropdownButton2(
+                                    hint: Container(
                                       width: MediaQuery.of(context).size.width *
-                                          0.3,
+                                          0.35,
+                                      padding: EdgeInsets.only(left: 10.0),
                                       child: Text(
-                                        'Nguyễn Thị Thu Thảo',
+                                        'Nguyễn Thị Thu Thảo Thảo Thảo',
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          fontSize: 13.0,
+                                          fontSize: 12.0,
                                           color: Theme.of(context).hintColor,
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  items: itemsName
-                                      .map((itemm) => DropdownMenuItem<String>(
-                                            value: itemm,
-                                            child: SizedBox(
-                                              width: MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.3,
-                                              child: Text(
-                                                itemm,
-                                                style: const TextStyle(
-                                                  fontSize: 13.0,
-                                                ),
-                                              ),
-                                            ),
-                                          ))
-                                      .toList(),
-                                  value: selectedValue,
-                                  onChanged: (value) {
-                                    setState(() {
-                                      selectedValue = value as String;
-                                    });
-                                  },
-                                  buttonHeight: 20.0,
-                                  itemHeight: 25.0,
-                                )),
+                                    items: itemsName
+                                        .map(
+                                            (itemm) => DropdownMenuItem<String>(
+                                                  value: itemm,
+                                                  child: Container(
+                                                    width:
+                                                        MediaQuery.of(context)
+                                                                .size
+                                                                .width *
+                                                            0.3,
+                                                    child: Text(
+                                                      itemm,
+                                                      style: const TextStyle(
+                                                        fontSize: 13.0,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ))
+                                        .toList(),
+                                    value: selectedValue,
+                                    onChanged: (value) {
+                                      setState(() {
+                                        selectedValue = value as String;
+                                      });
+                                    },
+                                    buttonHeight: 25.0,
+                                    itemHeight: 45.0,
+                                  )),
+                                ),
                               ),
                             ],
                           ),
@@ -535,7 +532,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           height: 30.0,
                           child: Row(
                             children: [
-                              Checkbox(value: true, onChanged: (_) {}),
+                              Checkbox(
+                                side: BorderSide(color: Colors.grey),
+                                checkColor: Colors.grey,
+                                value: true,
+                                activeColor: Colors.white,
+                                onChanged: (_) {},
+                              ),
                               Text('Lấy tất cả nội dung của phiếu',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w500,
@@ -547,7 +550,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           height: 30.0,
                           child: Row(
                             children: [
-                              Checkbox(value: true, onChanged: (_) {}),
+                              Checkbox(
+                                side: BorderSide(color: Colors.grey),
+                                checkColor: Colors.grey,
+                                value: false,
+                                activeColor: Colors.white,
+                                onChanged: (_) {},
+                              ),
                               Text('Lấy tất cả sự kiện của phiếu',
                                   style: TextStyle(
                                     fontWeight: FontWeight.w500,
@@ -559,7 +568,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           height: MediaQuery.of(context).size.height * 0.35,
                           child: ListView.builder(
                             itemBuilder: (context, index) {
-                              return itemMerge();
+                              return ItemMerge();
                             },
                             itemCount: 5,
                             shrinkWrap: true,
@@ -573,62 +582,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
           );
         });
-  }
-
-  Widget itemMerge() {
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: 5.0),
-      padding: EdgeInsets.all(10.0),
-      decoration: BoxDecoration(
-          border: Border.all(width: 0.5),
-          borderRadius: BorderRadius.all(Radius.circular(8.0))),
-      child: Container(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
-                    color: "#C1C000".ConvertHextoColor(),
-                    child: Text("New"),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8.0),
-                    child: Text('#1941',
-                        style: TextStyle(
-                            fontSize: 12.0, fontWeight: FontWeight.w500)),
-                  ),
-                ],
-              ),
-              ValueListenableBuilder(
-                builder: (context, value, child) {
-                  return GestureDetector(
-                    onTap: () {
-                      _counter.value = !_counter.value;
-                    },
-                    child: _counter.value == false
-                        ? Icon(Icons.add_circle, color: Colors.grey)
-                        : Icon(Icons.check_circle, color: Colors.green),
-                  );
-                },
-                valueListenable: _counter,
-              )
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
-            child: Text("Tư vấn",
-                style: TextStyle(
-                    color: Colors.green, fontWeight: FontWeight.w500)),
-          ),
-          Text("Từ: Thảo - 23/06/2022 11:30pm",
-              style: TextStyle(fontSize: 12.0, fontStyle: FontStyle.italic))
-        ]),
-      ),
-    );
   }
 
   _buildItemChaCon(BuildContext context) {
@@ -779,7 +732,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
         ),
-        widget.indexx != null && widget.indexx! % 3 == 0
+        widget.indexx != null && widget.indexx! % 3 != 0
             ? PopupMenuItem(
                 value: 2,
                 child: Text(
@@ -1714,62 +1667,4 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           itemHeight: 30,
         ),
       );
-
-  _showBottomSheetChallenger() {
-    return showModalBottomSheet(
-        backgroundColor: Colors.grey[300],
-        context: context,
-        builder: (BuildContext context) {
-          return Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Column(
-              children: [
-                Expanded(
-                  flex: 1,
-                  child: SizedBox(
-                    width: MediaQuery.of(context).size.width - 80.0,
-                    child: TextFormField(
-                      decoration: InputDecoration(
-                          hintText: 'Search by the employee in charge',
-                          suffixIcon: const Icon(Icons.search),
-                          border: InputBorder.none,
-                          focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(25.0)),
-                          enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(25.0))),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 5,
-                  child: ListView.builder(
-                      itemCount: 14,
-                      shrinkWrap: true,
-                      itemBuilder: (context, index) => Card(
-                            child: ListTile(
-                                title: const Text('ABC'),
-                                onTap: () {},
-                                subtitle: const Text('DEF'),
-                                leading: const Icon(Icons.heart_broken)),
-                          )),
-                ),
-                Expanded(
-                    flex: 1,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        TextButton(
-                            onPressed: () {}, child: const Text('Giải Quyết')),
-                        TextButton(
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
-                            child: const Text('Hủy Bỏ'))
-                      ],
-                    ))
-              ],
-            ),
-          );
-        });
-  }
 }

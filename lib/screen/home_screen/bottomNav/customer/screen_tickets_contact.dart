@@ -223,7 +223,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                       .map((itemm) => DropdownMenuItem<String>(
                             value: itemm,
                             child: SizedBox(
-                              width: 130.0,
+                              width: MediaQuery.of(context).size.width * 0.3,
                               child: Text(
                                 itemm,
                                 style: const TextStyle(
@@ -252,7 +252,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                 child: DropdownButtonHideUnderline(
                     child: DropdownButton2(
                   hint: SizedBox(
-                    width: 100.0,
+                    width: MediaQuery.of(context).size.width * 0.2,
                     child: Padding(
                       padding: const EdgeInsets.only(left: 10.0),
                       child: Text(
@@ -268,7 +268,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                       .map((itemm) => DropdownMenuItem<String>(
                             value: itemm,
                             child: Container(
-                              width: 100.0,
+                              width: MediaQuery.of(context).size.width * 0.2,
                               child: Text(
                                 itemm,
                                 style: const TextStyle(

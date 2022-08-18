@@ -60,7 +60,7 @@ class _TicketScreenState extends State<TicketScreen> {
       ),
       body: SafeArea(child: _buildBody(context)),
     );
-  }
+  } //m xem de t biet nữa t gắn api vào có gặp rắc rối gì ko á, gawns api thi tuy vao cach xu ly du lieu th chu nay la ui thi dau bi gi
 
   _buildBody(BuildContext ctt) {
     return BlocBuilder<TicketBloc, TicketState>(

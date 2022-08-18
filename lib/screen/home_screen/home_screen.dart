@@ -23,6 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
   int bottomSelectedIndex = 0;
+
   final Widget search = const SearchScreen();
   final Widget customer = const CustomerScreen();
   final Widget notifi = const NotifiScreen();
@@ -30,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    
+
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
       onWillPop: () async {
