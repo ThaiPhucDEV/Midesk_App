@@ -27,7 +27,8 @@ class ChatsScreen extends StatefulWidget {
   _ChatsScreenState createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListener{
+class _ChatsScreenState extends State<ChatsScreen>
+    implements SipUaHelperListener {
   final int _selectedIndex = 1;
   bool extend = false;
   bool rmIcons = false;
@@ -56,9 +57,9 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
 
   void register() {
     final Map<String, String> _wsExtraHeaders = {
-    'Origin': ' https://sipproxy02-2020.mipbx.vn',
-    'Host': 'sipproxy02-2020.mipbx.vn:4533'
-  };
+      'Origin': ' https://sipproxy02-2020.mipbx.vn',
+      'Host': 'sipproxy02-2020.mipbx.vn:4533'
+    };
     UaSettings settings = UaSettings();
 
     settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
@@ -194,30 +195,30 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
         posts = state.chats;
       }
 
-      return ListView.builder(
-        controller: scrollController,
-        itemBuilder: (context, index) {
-          if (index < posts.length) {
-            return index >= posts.length
-                ? BottomLoader()
-                : ChatCard(
-                    chats: posts[index], press: () => {proceed(posts[index])});
-          } else {
-            Timer(const Duration(milliseconds: 30), () {
-              scrollController
-                  .jumpTo(scrollController.position.maxScrollExtent);
-            });
+      if (posts.isEmpty) {
+        return const Text("Nothing in data");
+      } else {
+        return ListView.builder(
+          controller: scrollController,
+          itemBuilder: (context, index) {
+            if (index < posts.length) {
+              return index >= posts.length
+                  ? BottomLoader()
+                  : ChatCard(
+                      chats: posts[index],
+                      press: () => {proceed(posts[index])});
+            } else {
+              Timer(const Duration(milliseconds: 30), () {
+                scrollController
+                    .jumpTo(scrollController.position.maxScrollExtent);
+              });
 
-            return _loadingIndicator();
-          }
-        },
-        // separatorBuilder: (context, index) {
-        //   return Divider(
-        //     color: Colors.grey[400],
-        //   );
-        // },
-        itemCount: posts.length + (isLoading ? 1 : 0),
-      );
+              return _loadingIndicator();
+            }
+          },
+          itemCount: posts.length + (isLoading ? 1 : 0),
+        );
+      }
     });
   }
 
@@ -234,43 +235,24 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
     final currentScroll = scrollController.offset;
     return currentScroll >= (maxScroll * 0.9);
   }
-  
+
   @override
   void callStateChanged(Call call, CallState state) {
     // TODO: implement callStateChanged
   }
-  
+
   @override
   void onNewMessage(SIPMessageRequest msg) {
     // TODO: implement onNewMessage
   }
-  
+
   @override
   void onNewNotify(Notify ntf) {
     // TODO: implement onNewNotify
   }
-  
+
   @override
   void transportStateChanged(TransportState state) {
     // TODO: implement transportStateChanged
   }
-}
-
-Widget _post(ChatMessage chat, BuildContext context) {
-  return Container(
-    width: MediaQuery.of(context).size.width,
-    margin: const EdgeInsets.all(10.0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: const [
-        Text(
-          "a",
-          style: TextStyle(
-              fontSize: 18.0, color: Colors.black, fontWeight: FontWeight.bold),
-        ),
-        SizedBox(height: 10.0),
-        Text("b")
-      ],
-    ),
-  );
 }

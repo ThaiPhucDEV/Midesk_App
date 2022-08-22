@@ -1,5 +1,3 @@
-//part of 'chat_cubit.dart';
-
 import 'package:midesk/model/chat/ChatMessage.dart';
 
 abstract class ChatState {}
