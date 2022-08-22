@@ -44,10 +44,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
       child: Column(children: [
         Container(
           padding: EdgeInsets.only(top: 20.0, bottom: 10.0),
-          child: Image.asset(
-            element.toString(),
-            width: 150.0,
-            height: 150.0,
+          child: ClipOval(
+            child: Image.asset(
+              element.toString(),
+              width: 100.0,
+              height: 100.0,
+            ),
           ),
         ),
         _buildItem(

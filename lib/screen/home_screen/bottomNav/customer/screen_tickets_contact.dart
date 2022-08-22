@@ -45,7 +45,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
     // double? text = SizeExtension.textSize(10.0);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
+      padding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 5.0),
       child: ClipPath(
         clipper: ShapeBorderClipper(
             shape: RoundedRectangleBorder(
@@ -65,7 +65,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                         topRight: Radius.circular(15.0),
                         bottomRight: Radius.circular(15.0)),
                     color: '#FBFBFB'.ConvertHextoColor()),
-                padding: EdgeInsets.fromLTRB(10.0, 7.0, 10.0, 12.0),
+                padding: EdgeInsets.fromLTRB(5.0, 3.5, 5.0, 6.0),
                 child: Row(children: [
                   Expanded(
                     flex: 4,
@@ -76,13 +76,15 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                           Expanded(
                             flex: 1,
                             child: CircleAvatar(
-                                radius: 18.0,
+                                radius: 15.0,
                                 backgroundColor: Colors.blue,
                                 child: Text(
-                                  widget.ticket.title
+                                  widget.ticket.createby
                                       .toString()
                                       .substring(0, 1),
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14.0),
                                 )),
                           ),
                           Expanded(
@@ -90,7 +92,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             child: Container(
                               //   width: MediaQuery.of(context).size.width * 0.75,
                               padding: const EdgeInsets.only(
-                                  top: 8.0, left: 10.0, bottom: 8.0),
+                                  top: 4.0, left: 5.0, bottom: 8.0),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -110,13 +112,14 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                                                 color: '#69BC86'
                                                     .ConvertHextoColor(),
                                                 fontWeight: FontWeight.w500,
-                                                fontSize: 18.0),
+                                                fontSize: 15.0),
                                           ),
                                         ),
                                       ],
                                     ),
                                   ),
-                                  SizedBox(
+                                  Container(
+                                    padding: EdgeInsets.only(right: 14.0),
                                     child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
@@ -128,7 +131,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                                                 style: TextStyle(
                                                     color: '#9E9E9E'
                                                         .ConvertHextoColor(),
-                                                    fontSize: 14.0)),
+                                                    fontSize: 12.0)),
                                           ],
                                         ),
                                         Text(
@@ -145,19 +148,21 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                           ),
                         ]),
                         Container(
-                          padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
+                          padding: EdgeInsets.only(
+                              right: 10.0, bottom: 5.0, left: 10.0),
                           child: Text(
                             '${widget.ticket.title}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 16.0,
+                              fontSize: 14.0,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                         Container(
-                          padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
+                          padding: EdgeInsets.only(
+                              right: 12.0, bottom: 5.0, left: 10.0),
                           // width: c_width,
                           child: Row(
                             children: [

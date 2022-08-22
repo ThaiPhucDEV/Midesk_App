@@ -15,6 +15,8 @@ class CustomerScreen extends StatefulWidget {
 }
 
 class _CustomerScreenState extends State<CustomerScreen> {
+  bool? isVisib = false;
+  ValueNotifier<bool> _visibilyty = ValueNotifier<bool>(false);
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
@@ -29,62 +31,93 @@ class _CustomerScreenState extends State<CustomerScreen> {
       ),
       body: SafeArea(
         child: Container(
-          margin: const EdgeInsets.only(top: 10.0),
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Padding(
-              padding: EdgeInsets.only(left: 10.0, bottom: 10.0),
-              child: Text(
-                'Contact',
-                style: TextStyle(fontSize: 24.0, fontWeight: FontWeight.bold),
-              ),
-            ),
-            Container(
-              height: SizeExtension.safeBlockHorizontal! * 10,
-              padding: const EdgeInsets.only(left: 10.0, right: 10.0),
-              child: TextFormField(
-                cursorColor: Colors.black,
-                decoration: InputDecoration(
-                  hintText: 'Search',
-                  hintStyle: TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
-                  contentPadding: const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(50.0),
-                    borderSide: BorderSide(
-                      color: '#F6F6F6'.ConvertHextoColor(),
-                      width: 2.0,
-                    ),
+          margin: const EdgeInsets.only(top: 0.0),
+          child: ValueListenableBuilder(
+            builder: (context, value, child) =>
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Padding(
+                padding: EdgeInsets.only(left: 10.0, bottom: 10.0),
+                child: SizedBox(
+                  height: 50.0,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Contact',
+                        style: TextStyle(
+                            fontSize: 24.0, fontWeight: FontWeight.bold),
+                      ),
+                      Visibility(
+                        visible: !_visibilyty.value,
+                        child: Padding(
+                          padding: EdgeInsets.only(right: 15.0),
+                          child: IconButton(
+                              padding: const EdgeInsets.all(8.0),
+                              onPressed: () {
+                                setState(() {
+                                  _visibilyty.value = true;
+                                });
+                              },
+                              icon: Icon(Icons.search)),
+                        ),
+                      )
+                    ],
                   ),
-                  suffixIcon: InkWell(
-                    child: Icon(Icons.search),
-                    onTap: () {
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(SnackBar(content: Text('content')));
-                    },
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(50.0),
-                    borderSide: BorderSide(
-                      color: '#F6F6F6'.ConvertHextoColor(),
-                      width: 10.0,
-                    ),
-                  ),
-                  fillColor: '#F6F6F6'.ConvertHextoColor(),
-                  filled: true,
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(45)),
                 ),
               ),
-            ),
-            const Divider(
-              thickness: 1,
-            ),
-            Expanded(
-              child: Container(
-                child: _buildItem(),
+              Visibility(
+                visible: _visibilyty.value,
+                child: Container(
+                  height: SizeExtension.safeBlockHorizontal! * 10,
+                  padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                  child: TextFormField(
+                    cursorColor: Colors.black,
+                    decoration: InputDecoration(
+                      hintText: 'Search',
+                      hintStyle:
+                          TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
+                      contentPadding:
+                          const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(50.0),
+                        borderSide: BorderSide(
+                          color: '#F6F6F6'.ConvertHextoColor(),
+                          width: 2.0,
+                        ),
+                      ),
+                      suffixIcon: InkWell(
+                        child: Icon(Icons.search),
+                        onTap: () {
+                          ScaffoldMessenger.of(context)
+                              .showSnackBar(SnackBar(content: Text('content')));
+                        },
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(50.0),
+                        borderSide: BorderSide(
+                          color: '#F6F6F6'.ConvertHextoColor(),
+                          width: 10.0,
+                        ),
+                      ),
+                      fillColor: '#F6F6F6'.ConvertHextoColor(),
+                      filled: true,
+                      border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(45)),
+                    ),
+                  ),
+                ),
               ),
-            )
-          ]),
+              const Divider(
+                thickness: 1,
+              ),
+              Expanded(
+                child: Container(
+                  child: _buildItem(),
+                ),
+              )
+            ]),
+            valueListenable: _visibilyty,
+          ),
         ),
       ),
     );

@@ -25,14 +25,14 @@ class _ScreenActivityState extends State<ScreenActivity> {
     'assets/icon/icon-chat.svg',
   ];
   List<String> dataActivity = [
-    ' đã gửi tin nhắn SMS cho 0303992889',
-    ' Outbound campaing : Giữ tháng 9',
+    ' đã gửi tin nhắn SMS cho thuê bao 0303992889',
+    ' Outbound campaing : Giữa tháng 9',
     ' vừa gọi ra 03032212432. Trạng thái : no answer',
     ' đã gửi tin nhắn SMS cho 0303992889',
-    ' Outbound campaing : Giữ tháng 1',
+    ' Outbound campaing : Giữa tháng 1',
     ' vừa gọi ra 03032212432. Trạng thái :  answer',
     ' đã gửi tin nhắn SMS cho 0303992889',
-    ' Outbound campaing : Giữ tháng 11',
+    ' Outbound campaing : Giữa tháng 11',
     ' vừa gọi ra 03032212432. Trạng thái : answer',
     ' đã gửi tin nhắn SMS cho 0303992889',
   ];
@@ -49,7 +49,7 @@ class _ScreenActivityState extends State<ScreenActivity> {
   }
 
   Widget _buildItemActivity(BuildContext context, List<String> icon, int index,
-      List<String> dataActi) {
+      List<String> dataActivity) {
     return Container(
       padding: EdgeInsets.only(left: 15.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -74,8 +74,8 @@ class _ScreenActivityState extends State<ScreenActivity> {
           ],
         ),
         Container(
-          padding: EdgeInsets.fromLTRB(10.0, 10.0, 0.0, 0.0),
-          width: MediaQuery.of(context).size.width * 0.8,
+          padding: EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0.0),
+          width: MediaQuery.of(context).size.width * 0.9,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -1253,7 +1253,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           return Center(
             child: Container(
                 width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.5,
+                height: MediaQuery.of(context).size.height * 0.42,
                 child: DefaultTextStyle(
                     style: TextStyle(color: Colors.black),
                     child: Column(
@@ -1560,6 +1560,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildItemCategoryChild(
       BuildContext context, List<dynamic> title, List<dynamic> length) {
     return ListView.builder(
+        padding: EdgeInsets.zero,
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {

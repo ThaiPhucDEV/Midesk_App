@@ -297,7 +297,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 color: '#F4F4F4'.ConvertHextoColor(),
               ),
               width: MediaQuery.of(context).size.width - 40,
-              height: MediaQuery.of(context).size.height * 0.6,
+              height: MediaQuery.of(context).size.height * 0.53,
               padding: const EdgeInsets.all(20),
               child: DefaultTextStyle(
                 style: const TextStyle(),
