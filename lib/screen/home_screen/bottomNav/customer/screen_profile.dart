@@ -47,8 +47,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
           child: ClipOval(
             child: Image.asset(
               element.toString(),
-              width: 100.0,
-              height: 100.0,
+              width: 105.0,
+              height: 105.0,
             ),
           ),
         ),
