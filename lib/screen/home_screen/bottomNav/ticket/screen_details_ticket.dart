@@ -303,7 +303,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildItemChaCon(context),
+                    _buildItemParentChild(context),
                     Expanded(
                       child: SingleChildScrollView(
                         child: Column(children: [
@@ -564,9 +564,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             ],
                           ),
                         ),
-                        Container(
-                          height: MediaQuery.of(context).size.height * 0.35,
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.37,
                           child: ListView.builder(
+                            padding: EdgeInsets.zero,
                             itemBuilder: (context, index) {
                               return ItemMerge();
                             },
@@ -584,7 +585,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         });
   }
 
-  _buildItemChaCon(BuildContext context) {
+  _buildItemParentChild(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
         'Parent-child relationship ticket',
@@ -592,11 +593,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           color: Colors.black,
           decoration: TextDecoration.none,
           fontWeight: FontWeight.bold,
-          fontSize: 20.0,
+          fontSize: 18.0,
         ),
       ),
       Divider(
         color: Colors.black,
+        thickness: 1.0,
       ),
       Padding(
         padding: EdgeInsets.only(bottom: 8.0, top: 5.0),

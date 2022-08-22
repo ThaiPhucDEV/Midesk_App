@@ -116,7 +116,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
 
   _buildColorBackground(Color color, String title) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+      padding: EdgeInsets.symmetric(vertical: 5.0, horizontal: 5.0),
       color: color,
       child: Center(
           child: Text(

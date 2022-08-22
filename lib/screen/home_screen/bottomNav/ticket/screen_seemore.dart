@@ -61,7 +61,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           _ItemRow(
               text: 'Label',
               widget: Container(
-                  padding: EdgeInsets.symmetric(vertical: 3.0, horizontal: 5.0),
+                  padding: EdgeInsets.all(5.0),
                   color: '#3FFF3C'.ConvertHextoColor(),
                   child: Text('Phản ánh dịch vụ'))),
           _ItemRow(
@@ -126,7 +126,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     child: Center(
                       child: Text(
                         status,
-                        style: TextStyle(color: Colors.white, fontSize: 10.0),
+                        style: TextStyle(color: Colors.white, fontSize: 12.0),
                       ),
                     ),
                   ),

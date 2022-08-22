@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/model/home/ticket/ticket.dart';
 
 class ScreenActivity extends StatefulWidget {
-  const ScreenActivity({Key? key}) : super(key: key);
+  ScreenActivity({Key? key, required this.ticket}) : super(key: key);
 
+  Ticket ticket;
   @override
   State<ScreenActivity> createState() => _ScreenActivityState();
 }
@@ -23,16 +25,16 @@ class _ScreenActivityState extends State<ScreenActivity> {
     'assets/icon/icon-chat.svg',
   ];
   List<String> dataActivity = [
-    'Ngọc Thùy đã gửi tin nhắn SMS cho 0303992889',
-    'Outbound campaing : Giữ tháng 9',
-    'Nguyễn Lâm vừa gọi ra 03032212432. Trạng thái : no answer',
-    'Ngọc Thùy đã gửi tin nhắn SMS cho 0303992889',
-    'Outbound campaing : Giữ tháng 1',
-    'Trần Minh vừa gọi ra 03032212432. Trạng thái :  answer',
-    'Ngọc Thùy đã gửi tin nhắn SMS cho 0303992889',
-    'Outbound campaing : Giữ tháng 11',
-    'Văn Đức vừa gọi ra 03032212432. Trạng thái : answer',
-    'Ngọc Thùy đã gửi tin nhắn SMS cho 0303992889',
+    ' đã gửi tin nhắn SMS cho 0303992889',
+    ' Outbound campaing : Giữ tháng 9',
+    ' vừa gọi ra 03032212432. Trạng thái : no answer',
+    ' đã gửi tin nhắn SMS cho 0303992889',
+    ' Outbound campaing : Giữ tháng 1',
+    ' vừa gọi ra 03032212432. Trạng thái :  answer',
+    ' đã gửi tin nhắn SMS cho 0303992889',
+    ' Outbound campaing : Giữ tháng 11',
+    ' vừa gọi ra 03032212432. Trạng thái : answer',
+    ' đã gửi tin nhắn SMS cho 0303992889',
   ];
 
   @override
@@ -84,7 +86,7 @@ class _ScreenActivityState extends State<ScreenActivity> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5.0),
                 child: Text(
-                  dataActivity[index].toString(),
+                  '${widget.ticket.createby}' + dataActivity[index].toString(),
                   maxLines: 15,
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),

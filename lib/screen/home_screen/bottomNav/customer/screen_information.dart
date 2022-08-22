@@ -48,7 +48,9 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 ScreenTicketsContact(
                   ticket: ticket,
                 ),
-                ScreenActivity()
+                ScreenActivity(
+                  ticket: widget.name,
+                )
               ],
             ),
           ),

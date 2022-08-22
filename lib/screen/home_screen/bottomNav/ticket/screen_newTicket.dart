@@ -424,7 +424,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         ),
                         InkWell(
                           onTap: () {
-                            _buildAction(
+                            _buildActionStatus(
                                 context,
                                 'Status',
                                 _buildItemStatus(
@@ -499,7 +499,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         ),
                         InkWell(
                           onTap: () {
-                            _buildAction(
+                            _buildActionPriority(
                                 context,
                                 'Priority',
                                 _buildItemPriority(
@@ -892,7 +892,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   ),
                   width: MediaQuery.of(context).size.width - 40,
                   height: MediaQuery.of(context).size.height * 0.7,
-                  padding: EdgeInsets.all(20),
+                  padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
                   child: DefaultTextStyle(
                       style: TextStyle(),
                       child: Column(
@@ -931,6 +931,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           ),
                           Expanded(
                             child: ListView.builder(
+                              padding: EdgeInsets.zero,
                               itemBuilder: (context, index) {
                                 return Card(
                                   child: ListTile(
@@ -1026,13 +1027,15 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               ),
               width: MediaQuery.of(context).size.width - 40,
               height: MediaQuery.of(context).size.height * 0.7,
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(15.0),
               child: DefaultTextStyle(
                   style: TextStyle(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Center(
+                      Container(
+                        alignment: Alignment.center,
+                        padding: EdgeInsets.only(top: 10.0),
                         child: Text(
                           title.toString(),
                           style: TextStyle(
@@ -1061,6 +1064,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       ),
                       Expanded(
                         child: ListView.builder(
+                          padding: EdgeInsets.zero,
                           itemBuilder: (context, index) => Card(
                             child: ListTile(
                               onTap: () {
@@ -1123,7 +1127,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           return Center(
             child: Container(
                 width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.5,
+                height: MediaQuery.of(context).size.height * 0.43,
                 child: DefaultTextStyle(
                     style: TextStyle(color: Colors.black),
                     child: Column(
@@ -1141,7 +1145,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             elevation: 0,
                             color: '#EFEFEF'.ConvertHextoColor(),
                             child: Container(
-                              padding: EdgeInsets.all(10.0),
+                              padding: EdgeInsets.symmetric(horizontal: 10.0),
                               child: TextFormField(
                                 controller: edittingSearch,
                                 decoration: InputDecoration(
@@ -1203,7 +1207,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             elevation: 0,
                             color: '#F4F4F4'.ConvertHextoColor(),
                             child: Container(
-                              padding: EdgeInsets.all(10.0),
+                              padding: EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
                               child: TextFormField(
                                 controller: edittingSearch,
                                 decoration: InputDecoration(
@@ -1220,9 +1224,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         ),
                         Expanded(
                             child: Padding(
-                          padding: EdgeInsets.only(bottom: 15.0),
-                          child: _buildItemCategory(context, _category,
-                              _category, Icon(Icons.arrow_right)),
+                          padding: EdgeInsets.only(bottom: 22.0),
+                          child: _buildItemCategory(context, _category),
                         ))
                       ],
                     )),
@@ -1310,7 +1313,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           return Center(
             child: Container(
                 width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.4,
+                height: MediaQuery.of(context).size.height * 0.3,
                 child: DefaultTextStyle(
                     style: TextStyle(color: Colors.black),
                     child: Column(
@@ -1370,7 +1373,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           return Center(
             child: Container(
                 width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.5,
+                height: MediaQuery.of(context).size.height * 0.4,
                 child: DefaultTextStyle(
                     style: TextStyle(color: Colors.black),
                     child: Column(
@@ -1380,7 +1383,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               style: TextStyle(
                                   fontSize: 16.0, fontWeight: FontWeight.bold)),
                           alignment: Alignment.center,
-                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                          padding: EdgeInsets.only(top: 30.0, bottom: 0.0),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -1388,7 +1391,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             elevation: 0,
                             color: '#F4F4F4'.ConvertHextoColor(),
                             child: Container(
-                              padding: EdgeInsets.all(10.0),
+                              padding: EdgeInsets.symmetric(horizontal: 10.0),
                               child: TextFormField(
                                 controller: edittingSearch,
                                 decoration: InputDecoration(
@@ -1414,9 +1417,92 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
+  _buildActionStatus(BuildContext context, dynamic txt, Widget widget) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+                width: MediaQuery.of(context).size.width - 40,
+                height: MediaQuery.of(context).size.height * 0.365,
+                child: DefaultTextStyle(
+                    style: TextStyle(color: Colors.black),
+                    child: Column(
+                      children: [
+                        Container(
+                          child: Text(txt,
+                              style: TextStyle(
+                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
+                          alignment: Alignment.center,
+                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Divider(color: Colors.black),
+                        ),
+                        widget
+                      ],
+                    )),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: '#F4F4F4'.ConvertHextoColor(),
+                )),
+          );
+        });
+  }
+
+  _buildActionPriority(BuildContext context, dynamic txt, Widget widget) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+                width: MediaQuery.of(context).size.width - 40,
+                height: MediaQuery.of(context).size.height * 0.365,
+                child: DefaultTextStyle(
+                    style: TextStyle(color: Colors.black),
+                    child: Column(
+                      children: [
+                        Container(
+                          child: Text(txt,
+                              style: TextStyle(
+                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
+                          alignment: Alignment.center,
+                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.0),
+                          child: Divider(color: Colors.black),
+                        ),
+                        widget
+                      ],
+                    )),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: '#F4F4F4'.ConvertHextoColor(),
+                )),
+          );
+        });
+  }
+
   _buildItemCategory(
-      BuildContext context, List title, List<dynamic> length, Widget widget) {
+    BuildContext context,
+    List title,
+  ) {
     return ListView.builder(
+        padding: EdgeInsets.zero,
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
@@ -1430,18 +1516,22 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               padding: EdgeInsets.all(10.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Text(title[index].toString()), widget],
+                children: [
+                  Text(title[index].toString()),
+                  Icon(Icons.arrow_right)
+                ],
               ),
             ),
           );
         },
-        itemCount: length.length,
+        itemCount: title.length,
         shrinkWrap: true);
   }
 
   _buildItemLabel(BuildContext context, dynamic title, List<dynamic> length,
       Widget widget) {
     return ListView.builder(
+        padding: EdgeInsets.zero,
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
@@ -1507,6 +1597,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildItemLabelChild(
       BuildContext context, List title, List<dynamic> length, Widget widget) {
     return ListView.builder(
+        padding: EdgeInsets.zero,
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
@@ -1569,6 +1660,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         child: Padding(
       padding: EdgeInsets.only(bottom: 15.0),
       child: ListView.builder(
+          padding: EdgeInsets.zero,
           itemBuilder: (context, index) {
             return GestureDetector(
               onTap: () {
@@ -1605,8 +1697,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildItemTag(BuildContext context, List<dynamic> status, dynamic color) {
     return Expanded(
         child: Padding(
-      padding: EdgeInsets.only(bottom: 15.0),
+      padding: EdgeInsets.only(bottom: 10.0),
       child: ListView.builder(
+          padding: EdgeInsets.zero,
           itemBuilder: (context, index) {
             return GestureDetector(
               onTap: () {
@@ -1646,6 +1739,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         child: Padding(
       padding: EdgeInsets.only(bottom: 15.0),
       child: ListView.builder(
+          padding: EdgeInsets.zero,
           itemBuilder: (context, index) {
             return GestureDetector(
               onTap: () {
@@ -1696,14 +1790,16 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 color: '#F4F4F4'.ConvertHextoColor(),
               ),
               width: MediaQuery.of(context).size.width - 40,
-              height: MediaQuery.of(context).size.height * 0.7,
-              padding: EdgeInsets.all(20),
+              height: MediaQuery.of(context).size.height * 0.6,
+              padding: EdgeInsets.all(15.0),
               child: DefaultTextStyle(
                   style: TextStyle(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      Center(
+                      Container(
+                        alignment: Alignment.center,
+                        padding: EdgeInsets.only(top: 10.0),
                         child: Text(
                           'Assignee',
                           style: TextStyle(
@@ -1716,7 +1812,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         elevation: 0,
                         color: '#F4F4F4'.ConvertHextoColor(),
                         child: Container(
-                          padding: EdgeInsets.all(10.0),
+                          padding: EdgeInsets.symmetric(horizontal: 10.0),
                           child: TextFormField(
                             controller: edittingSearch,
                             decoration: InputDecoration(
@@ -1732,6 +1828,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       ),
                       Expanded(
                         child: ListView.builder(
+                          padding: EdgeInsets.zero,
                           itemBuilder: (context, index) => Card(
                             child: ListTile(
                               onTap: () {
