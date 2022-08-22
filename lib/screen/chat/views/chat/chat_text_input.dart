@@ -76,8 +76,9 @@ class _InputMessage extends State<ChatTextInput> {
       'page_id': chats.id_page,
       'link_images': [
         {
-          'urlImage': null
-        }
+          'urlImage':
+              'https://dev2022.midesk.vn/upload/social/2/1656486677_z35282757982807f3d852b1e8153d634b8db7d462d0353jpg.jpg'
+        },
       ],
       'key_id': chats.id_key,
       'user_id': user.data_user?.agent_id,
@@ -93,13 +94,13 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
-  // static String convertFile(List<XFile> xFile){
-  //   var file;
-  //   xFile.forEach((element) {
-  //     file = element.path;
-  //   });
-  //   return file;
-  // }
+  static String convertFile(List<XFile> xFile) {
+    var file;
+    xFile.forEach((element) {
+      file = element.path;
+    });
+    return file;
+  }
 
   List<SendMenuItems> menuItems = [
     SendMenuItems(
@@ -396,8 +397,12 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   void getImagePicker(BuildContext context) async {
-    final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
-    if (selectedImages!.isNotEmpty) {
+    final List<XFile>? selectedImages = await imagePicker.pickMultiImage() ?? [];
+    if (selectedImages!.isEmpty) {
+      setState(() {
+      _image = [];
+    });
+    } else {
       imageFileList!.addAll(selectedImages);
     }
 

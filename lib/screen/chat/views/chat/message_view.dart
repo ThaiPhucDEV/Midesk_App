@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/constants.dart';
@@ -118,38 +119,30 @@ class ImageMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
 
-    // var parseImageToUri = '';
-    // var day = DateUntils.convertTimeStampToDay(message.datecreate!);
-    // var month = DateUntils.convertTimeStampToMonth(message.datecreate!);
-    // var year = DateUntils.convertTimeStampToYears(message.datecreate!);
-    // String? parseString = message.url!;
-    // String? converToString = parseString.substring(1, parseString.length - 1);
-    // String? convertString = converToString.substring(1, parseString.length - 1);
-    // var uriImage = uri_server_image +
-    //     message.groupid!.toString() +
-    //     '/' +
-    //     year +
-    //     '/' +
-    //     month +
-    //     '/' +
-    //     day +
-    //     '/' +
-    //     convertString;
-    // print(
-    //     "\n\n============================= URL ===========================================\n\n");
-    // print(uriImage);
-    return Container(
-      padding: const EdgeInsets.all(10),
-      constraints: BoxConstraints(
-        maxWidth: size.width * 0.5,
-        minWidth: size.width * 0.01,
-      ),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
-      child: Image.network(
-        'https://upload.wikimedia.org/wikipedia/vi/3/3f/Batman_V_Superman_Dawn_Of_Justice.jpg',
-        fit: BoxFit.fill,
-      ),
-    );
+    var parseImageToUri = '';
+    var day = DateUntils.convertTimeStampToDay(message.datecreate!);
+    var month = DateUntils.convertTimeStampToMonth(message.datecreate!);
+    var year = DateUntils.convertTimeStampToYears(message.datecreate!);
+    var parseString = message.url!;
+    String? convertString = parseString.substring(1, parseString.length - 1);
+    String result = convertString.replaceAll("\"", "");
+    print(
+        "\n\n============================= URL ===========================================\n\n");
+    print("Result: " + result);
+    String? uriImage = uri_server_image +
+        message.groupid!.toString() +
+        '/' +
+        year +
+        '/' +
+        month +
+        '/' +
+        day +
+        '/' +
+        result;
+    print(
+        "\n\n============================= URL ===========================================\n\n");
+    print("Result Image: " + uriImage);
+    return NetworkImageHandlerViewer(imageURL: uriImage);
   }
 }
 
@@ -178,6 +171,87 @@ class TextMessage extends StatelessWidget {
         style: const TextStyle(color: Colors.white),
         softWrap: true,
       ),
+    );
+  }
+}
+
+class NetworkImageHandlerViewer extends StatefulWidget {
+  final String imageURL;
+  bool errorFoundInImageLoad = false;
+  NetworkImageHandlerViewer({Key? key, required this.imageURL})
+      : super(key: key);
+
+  @override
+  _NetworkImageHandlerViewerState createState() =>
+      _NetworkImageHandlerViewerState();
+}
+
+class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
+  @override
+  Widget build(BuildContext context) {
+    var size = MediaQuery.of(context).size;
+
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(4.0),
+          constraints: BoxConstraints(
+            maxWidth: size.width * 0.5,
+            minWidth: size.width * 0.01,
+          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+          child: (widget.errorFoundInImageLoad)
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      "Unable To Fetch Image",
+                    ),
+                    IconButton(
+                      iconSize: 40,
+                      onPressed: () {
+                        setState(() {
+                          if (mounted) {
+                            print("reloading image again");
+                            setState(() {
+                              widget.errorFoundInImageLoad = false;
+                            });
+                          }
+                        });
+                      },
+                      icon: const Icon(Icons.refresh),
+                    ),
+                    const Text(
+                      "Tap Refresh Icon To Reload!!!",
+                    ),
+                  ],
+                )
+              : Image.network(
+                  widget.imageURL,
+                  fit: BoxFit.fill,
+                  loadingBuilder: (context, child, loadingProgress) =>
+                      (loadingProgress == null)
+                          ? child
+                          : const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                  errorBuilder: (context, error, stackTrace) {
+                    Future.delayed(
+                      const Duration(milliseconds: 0),
+                      () {
+                        if (mounted) {
+                          setState(() {
+                            widget.errorFoundInImageLoad = true;
+                          });
+                        }
+                      },
+                    );
+                    return const SizedBox.shrink();
+                  },
+                ),
+        ),
+        const SizedBox(height: 25),
+      ],
     );
   }
 }

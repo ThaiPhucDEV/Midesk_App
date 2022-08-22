@@ -7,7 +7,6 @@ import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/util/preference_utils.dart';
 
 class ChatRepository {
-
   Future<DataMessage> fetchingChat(int page) async {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
@@ -23,13 +22,13 @@ class ChatRepository {
       "field":
           "id,groupid,name,message,datecreate,phone,tag,email,channel,id_channel,id_page,key_id"
     };
-    var response =
-        await _apiDioHttpProvider.dioGetRequest(url, token, params: params);
-    print(
-        "============================== _fetchingChat ============================================");
-    print(url);
-    print(params);
-    return DataMessage.fromRawJson(response['data']);
+    try {
+      var response = await _apiDioHttpProvider.dioGetRequest(url,
+          token,
+          params: params);
+      return DataMessage.fromRawJson(response['data']);
+    } catch (e) {
+      throw Exception('error fetching posts');
+    }
   }
-  
 }
