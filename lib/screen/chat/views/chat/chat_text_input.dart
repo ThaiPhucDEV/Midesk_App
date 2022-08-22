@@ -1,11 +1,128 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:midesk/constants.dart';
+import 'package:midesk/model/chat/SendMenuItem.dart';
+import 'package:midesk/model/user/User.dart';
 import 'package:midesk/service/socket/socket_service.dart';
-
+import 'package:midesk/util/preference_utils.dart';
+import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../model/chat/ChatMessage.dart';
 
-class ChatTextInput extends StatelessWidget {
+class ChatTextInput extends StatefulWidget {
   ChatTextInput({Key? key, required this.chats}) : super(key: key);
   ChatMessage chats;
+
+  @override
+  _InputMessage createState() => _InputMessage();
+}
+
+class _InputMessage extends State<ChatTextInput> {
+  static late io.Socket _socket;
+  static late List<XFile> _image = [];
+  late List<File> _files = [];
+  List<XFile>? imageFileList = [];
+  final ImagePicker imagePicker = ImagePicker();
+  var uri = '';
+  @override
+  void initState() {
+    super.initState();
+    connectAndListen(widget.chats);
+  }
+
+  void connectAndListen(ChatMessage chats) {
+    Map<String, dynamic>? userMap =
+        jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap!);
+    String? fullname = user.data_user!.fullname!;
+    _socket = io.io(serverUrl, <String, dynamic>{
+      "transports": ['websocket']
+    });
+    _socket.connect();
+
+    _socket.on(
+        'connect',
+        (data) => {
+              _socket.emit('room', {
+                'room': "room" + '_' + chats.groupid.toString(),
+                'fullname': fullname,
+                'level': "amin",
+                'accountid': 1999,
+                'array_agent': "",
+                'array_team': "",
+                'exten': 888888
+              }),
+              print('connected')
+            });
+
+    _socket.on('disconnect', (data) => {print('disconnected')});
+  }
+
+  static void sendMessages(String message, ChatMessage chats) {
+    Map<String, dynamic>? userMap =
+        jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap!);
+    String? fullname = user.data_user!.fullname!;
+    // var file = convertFile(_image);
+    // print("================================= URL ===================================");
+    // print(file);
+    var params = {
+      'channel': 'facebook',
+      'group_id': chats.groupid,
+      'message': '$message',
+      'page_id': chats.id_page,
+      'link_images': [
+        {
+          'urlImage': null
+        }
+      ],
+      'key_id': chats.id_key,
+      'user_id': user.data_user?.agent_id,
+      'created_by': fullname
+    };
+    print("=============== sendMessage ===================");
+    print(params);
+    try {
+      _socket.emit('SEND_MESSAGE_SOCIAL', params);
+    } catch (e) {
+      print("========================== ERROR =============================");
+      print(e);
+    }
+  }
+
+  // static String convertFile(List<XFile> xFile){
+  //   var file;
+  //   xFile.forEach((element) {
+  //     file = element.path;
+  //   });
+  //   return file;
+  // }
+
+  List<SendMenuItems> menuItems = [
+    SendMenuItems(
+        text: "Photos & Videos",
+        icons: Icons.image,
+        color: Colors.amber,
+        value: 0),
+    SendMenuItems(
+        text: "Document",
+        icons: Icons.insert_drive_file,
+        color: Colors.blue,
+        value: 1),
+    SendMenuItems(
+        text: "Audio", icons: Icons.music_note, color: Colors.orange, value: 2),
+    SendMenuItems(
+        text: "Location",
+        icons: Icons.location_on,
+        color: Colors.green,
+        value: 3),
+    SendMenuItems(
+        text: "Contact", icons: Icons.person, color: Colors.purple, value: 4),
+  ];
+
   @override
   Widget build(BuildContext context) {
     var textController = TextEditingController();
@@ -14,47 +131,288 @@ class ChatTextInput extends StatelessWidget {
     sendMessage() {
       var message = textController.text;
       if (message.isEmpty) return;
-      SocketService.sendMessage(message, chats);
+      sendMessages(message, widget.chats);
       textController.text = '';
       focusCode.requestFocus();
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      height: 70,
-      color: Colors.white,
-      child: Row(
-        children: <Widget>[
-          IconButton(
-            icon: const Icon(Icons.photo),
-            iconSize: 25,
-            color: Theme.of(context).primaryColor,
-            onPressed: () {},
-          ),
-          Expanded(
-            child: TextField(
-              decoration: const InputDecoration.collapsed(
-                hintText: 'Send a message..',
+    return GestureDetector(
+        onTap: () {
+          FocusScope.of(context).unfocus();
+        },
+        child: Column(
+          children: [
+            _image.isEmpty && _files.isEmpty
+                ? const SizedBox()
+                : const Padding(
+                    padding: EdgeInsets.only(left: 5.0, bottom: 3.0),
+                    child: SizedBox()),
+            _image.isEmpty
+                ? const SizedBox()
+                : Container(
+                    padding: const EdgeInsets.all(8.0),
+                    color: Colors.white,
+                    child: SizedBox(
+                      height: 120.0,
+                      child: GridView.builder(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: imageFileList!.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 1,
+                        ),
+                        itemBuilder: (BuildContext contexts, int index) {
+                          return HeroMode(
+                            enabled: false,
+                            child: Hero(
+                              tag: 'photo',
+                              child: InkWell(
+                                onTap: () {
+                                  Navigator.push(context, MaterialPageRoute(
+                                    builder: (context) {
+                                      return Scaffold(
+                                        body: SafeArea(
+                                          child: SingleChildScrollView(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                IconButton(
+                                                    onPressed: () {
+                                                      Navigator.pop(context);
+                                                    },
+                                                    icon: const Icon(
+                                                      Icons
+                                                          .keyboard_backspace_rounded,
+                                                      color: Colors.black,
+                                                    )),
+                                                HeroMode(
+                                                  enabled: false,
+                                                  child: Hero(
+                                                      child: Column(
+                                                        children: [
+                                                          Image.file(
+                                                            File(imageFileList![
+                                                                    index]
+                                                                .path),
+                                                            fit: BoxFit.contain,
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      tag: 'photo'),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ));
+                                },
+                                child: Stack(
+                                  children: [
+                                    Center(
+                                      child: Column(
+                                        children: [
+                                          Expanded(
+                                            flex: 5,
+                                            child: Image.file(
+                                              File(imageFileList![index].path),
+                                              height: 80.0,
+                                              width: 80.0,
+                                            ),
+                                          ),
+                                          Expanded(
+                                            flex: 1,
+                                            child: ConstrainedBox(
+                                              constraints: const BoxConstraints(
+                                                  maxWidth: 100),
+                                              child: Text(
+                                                '${File(imageFileList![index].path).toString().split('/').last}',
+                                                style: const TextStyle(
+                                                    fontSize: 9.0),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Positioned(
+                                      width: 20.0,
+                                      right: 4.0,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          removeImages(contexts, index);
+                                        },
+                                        child: const Icon(
+                                          Icons.remove_circle,
+                                          color: Colors.red,
+                                        ),
+                                      ),
+                                    ),
+                                    // Card(
+                                    //   child: IconButton(
+                                    //     icon: const Icon(Icons.add),
+                                    //     onPressed: () {
+                                    //       print("object");
+                                    //     },
+                                    //   ),
+                                    // ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              height: 70,
+              color: Colors.white,
+              child: Row(
+                children: <Widget>[
+                  IconButton(
+                    icon: const Icon(Icons.add_circle),
+                    iconSize: 25,
+                    color: Theme.of(context).primaryColor,
+                    onPressed: () {
+                      showModal();
+                    },
+                  ),
+                  Expanded(
+                    child: TextField(
+                      decoration: const InputDecoration.collapsed(
+                        hintText: 'Send a message..',
+                      ),
+                      keyboardType: TextInputType.text,
+                      textInputAction: TextInputAction.send,
+                      autofocus: true,
+                      controller: textController,
+                      onSubmitted: (s) => sendMessage(),
+                      textCapitalization: TextCapitalization.sentences,
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.send),
+                    iconSize: 25,
+                    color: Theme.of(context).primaryColor,
+                    onPressed: () {
+                      sendMessage();
+                    },
+                  ),
+                ],
               ),
-              focusNode: focusCode,
-              keyboardType: TextInputType.text,
-              textInputAction: TextInputAction.send,
-              autofocus: true,
-              controller: textController,
-              onSubmitted: (s) => sendMessage(),
-              textCapitalization: TextCapitalization.sentences,
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.send),
-            iconSize: 25,
-            color: Theme.of(context).primaryColor,
-            onPressed: () {
-              sendMessage();
-            },
-          ),
-        ],
-      ),
-    );
+          ],
+        ));
+  }
+
+  void showModal() {
+    showModalBottomSheet(
+        context: this.context,
+        builder: (context) {
+          return Container(
+            height: MediaQuery.of(context).size.height / 2,
+            color: const Color(0xff737373),
+            child: Container(
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(20),
+                    topLeft: Radius.circular(20)),
+              ),
+              child: Column(
+                children: <Widget>[
+                  const SizedBox(
+                    height: 16,
+                  ),
+                  Center(
+                    child: Container(
+                      height: 4,
+                      width: 50,
+                      color: Colors.grey.shade200,
+                    ),
+                  ),
+                  const SizedBox(
+                    height: 10,
+                  ),
+                  ListView.builder(
+                    itemCount: menuItems.length,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      return Container(
+                        padding: const EdgeInsets.only(top: 10, bottom: 10),
+                        child: ListTile(
+                          leading: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(30),
+                                color: menuItems[index].color?.shade50,
+                              ),
+                              height: 50,
+                              width: 50,
+                              child: IconButton(
+                                icon: Icon(
+                                  menuItems[index].icons,
+                                  size: 20,
+                                  color: menuItems[index].color?.shade400,
+                                ),
+                                onPressed: () {
+                                  onTabMenu(menuItems[index].value, context);
+                                },
+                              )),
+                          title: Text(menuItems[index].text!),
+                        ),
+                      );
+                    },
+                  )
+                ],
+              ),
+            ),
+          );
+        });
+  }
+
+  void onTabMenu(int? value, BuildContext context) {
+    switch (value) {
+      case 0:
+        getImagePicker(context);
+        break;
+      case 1:
+        print(value);
+        break;
+      case 2:
+        print(value);
+        break;
+      case 3:
+        print(value);
+        break;
+      case 4:
+        print(value);
+        break;
+    }
+  }
+
+  void getImagePicker(BuildContext context) async {
+    final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
+    if (selectedImages!.isNotEmpty) {
+      imageFileList!.addAll(selectedImages);
+    }
+
+    setState(() {
+      _image = imageFileList!;
+    });
+    Navigator.pop(context);
+  }
+
+  removeImages(BuildContext context, int index) async {
+    if (_image.isNotEmpty) {
+      _image.removeAt(index);
+      setState(() {
+        _image;
+      });
+    }
   }
 }

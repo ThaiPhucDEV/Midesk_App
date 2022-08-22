@@ -95,7 +95,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
         decoration: BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(10.0)),
+            borderRadius: const BorderRadius.all(Radius.circular(10.0)),
             color: '#E7E7E7'.ConvertHextoColor()),
         child: Padding(
           padding: const EdgeInsets.all(15.0),
@@ -112,15 +112,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       style: TextStyle(color: Colors.white, fontSize: 10.0),
                     ),
                   ),
-                  padding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 4.0, vertical: 2.0),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 8.0),
                   child: DefaultTextStyle(
-                    style: TextStyle(),
+                    style: const TextStyle(),
                     child: Text(
                       id,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontWeight: FontWeight.bold, color: Colors.black),
                     ),
                   ),
@@ -128,7 +129,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Padding(
                   padding: const EdgeInsets.only(left: 12.0),
                   child: DefaultTextStyle(
-                    style: TextStyle(),
+                    style: const TextStyle(),
                     child: Text(
                       minutes,
                       style: TextStyle(
@@ -143,7 +144,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10.0),
               child: DefaultTextStyle(
-                style: TextStyle(),
+                style: const TextStyle(),
                 child: Text(
                   title,
                   maxLines: 1,
@@ -160,14 +161,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 10.0),
                   child: DefaultTextStyle(
-                    style: TextStyle(),
+                    style: const TextStyle(),
                     child: Text(action,
                         style: TextStyle(
                             color: ColorHex.subtitle.ConvertHextoColor())),
                   ),
                 ),
                 DefaultTextStyle(
-                  style: TextStyle(),
+                  style: const TextStyle(),
                   child: Text(nameAssignee,
                       style: TextStyle(
                           fontWeight: FontWeight.w500,
@@ -190,10 +191,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ? Expanded(
                   flex: 3,
                   child: Container(
-                    padding: EdgeInsets.only(left: 10.0),
+                    padding: const EdgeInsets.only(left: 10.0),
                     alignment: Alignment.centerLeft,
                     child: IconButton(
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.keyboard_backspace_rounded,
                       ),
                       onPressed: () {
@@ -206,10 +207,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               : Expanded(
                   flex: 2,
                   child: Container(
-                    padding: EdgeInsets.only(left: 10.0),
+                    padding: const EdgeInsets.only(left: 10.0),
                     alignment: Alignment.centerLeft,
                     child: IconButton(
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.keyboard_backspace_rounded,
                       ),
                       onPressed: () {
@@ -292,14 +293,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           return Center(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                 color: '#F4F4F4'.ConvertHextoColor(),
               ),
               width: MediaQuery.of(context).size.width - 40,
               height: MediaQuery.of(context).size.height * 0.6,
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: DefaultTextStyle(
-                style: TextStyle(),
+                style: const TextStyle(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -640,7 +641,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ),
             );
           },
-          child: Text(
+          child: const Text(
             "Edit",
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
@@ -708,7 +709,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 }));
           },
           value: 2,
-          child: Text(
+          child: const Text(
             "Delete",
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
@@ -727,7 +728,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
         ),
-        PopupMenuItem(
+        const PopupMenuItem(
           value: 2,
           child: Text(
             "Link",
@@ -752,7 +753,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         Icons.more_vert_rounded,
         color: '#D9D9D9'.ConvertHextoColor(),
       ),
-      offset: Offset(40, 50.0),
+      offset: const Offset(40, 50.0),
     );
   }
 
@@ -862,7 +863,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Container buildLine() {
     return Container(
         decoration: BoxDecoration(
-      border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
+      border: Border.all(color: const Color.fromARGB(255, 223, 223, 223)),
     ));
   }
 
@@ -1022,7 +1023,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 padding: EdgeInsets.only(bottom: 5.0),
                                 child: Text('Assignee')),
                             Text('${widget.itemTicket.is_delete_date ?? '-'}',
-                                style: TextStyle(color: Colors.grey))
+                                style: const TextStyle(color: Colors.grey))
                           ],
                         ),
                       ),
@@ -1050,7 +1051,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ]),
             ),
             Padding(
-              padding: EdgeInsets.only(
+              padding: const EdgeInsets.only(
                   left: 22.0, right: 22.0, top: 20.0, bottom: 0.0),
               child: _buildItemChat(context,
                   date: null,
@@ -1139,7 +1140,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ),
             ),
             Padding(
-              padding: EdgeInsets.only(left: 22.0, right: 22.0, bottom: 10.0),
+              padding:
+                  const EdgeInsets.only(left: 22.0, right: 22.0, bottom: 10.0),
               child: _buildItemChat(context,
                   date: null,
                   image: 'assets/images/user_2.png',
@@ -1366,7 +1368,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
               ),
         _image.isEmpty
-            ? Visibility(visible: visibility, child: SizedBox())
+            ? Visibility(visible: visibility, child: const SizedBox())
             : SizedBox(
                 height: MediaQuery.of(context).size.height * 0.16,
                 child: GridView.builder(
@@ -1476,7 +1478,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         _files.isEmpty
             ? Visibility(visible: visibility, child: Container())
             : Container(
-                padding: EdgeInsets.only(left: 15.0),
+                padding: const EdgeInsets.only(left: 15.0),
                 height: MediaQuery.of(context).size.height * 0.12,
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
@@ -1608,7 +1610,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             flex: 7,
             child: Container(
               alignment: Alignment.centerRight,
-              padding: EdgeInsets.only(right: 25.0),
+              padding: const EdgeInsets.only(right: 25.0),
               child: GestureDetector(
                   onTap: () {
                     Navigator.push(
@@ -1638,7 +1640,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
           iconEnabledColor: Colors.blue,
-          itemPadding: EdgeInsets.symmetric(horizontal: 10.0),
+          itemPadding: const EdgeInsets.symmetric(horizontal: 10.0),
           hint: const Text(
             'Public Reply',
             style: TextStyle(

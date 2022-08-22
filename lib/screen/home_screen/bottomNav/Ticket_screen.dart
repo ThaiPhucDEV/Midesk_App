@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/network/api_provider/api_provider.dart';
@@ -12,9 +11,6 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_tick
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
-
-import '../../../util/preference_utils.dart';
-import 'ticket/screen_details_ticket.dart';
 
 class TicketScreen extends StatefulWidget {
   int? page;
@@ -60,7 +56,7 @@ class _TicketScreenState extends State<TicketScreen> {
       ),
       body: SafeArea(child: _buildBody(context)),
     );
-  } //m xem de t biet nữa t gắn api vào có gặp rắc rối gì ko á, gawns api thi tuy vao cach xu ly du lieu th chu nay la ui thi dau bi gi
+  }
 
   _buildBody(BuildContext ctt) {
     return BlocBuilder<TicketBloc, TicketState>(
@@ -76,28 +72,6 @@ class _TicketScreenState extends State<TicketScreen> {
       },
     );
   }
-
-  // _buildAppBar(BuildContext context) {
-  //   return BlocBuilder<TicketBloc, TicketState>(
-  //     builder: (context, state) {
-  //       if (state is TicketInitial) {
-  //         return const Center(child: CircularProgressIndicator());
-  //       }
-  //       if (state is TicketLoaded) {
-  //         if (context.read<TicketBloc>().selected.isEmpty) {
-  //           return const Text(' null ');
-  //         }
-  //         if (context.read<TicketBloc>().selected.isNotEmpty) {
-  //           return const Text('n null');
-  //         } else {
-  //           return const Text('data error list');
-  //         }
-  //       } else {
-  //         return const Text('data');
-  //       }
-  //     },
-  //   );
-  // }
 
   Widget buildItem(BuildContext context) {
     SizeExtension().init(context);

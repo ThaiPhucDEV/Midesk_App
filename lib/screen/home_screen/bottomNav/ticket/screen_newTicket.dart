@@ -261,7 +261,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   Container(
                       alignment: Alignment.centerLeft,
                       child: IconButton(
-                        icon: Icon(Icons.keyboard_backspace_rounded),
+                        icon: const Icon(Icons.keyboard_backspace_rounded),
                         onPressed: () {
                           Navigator.maybePop(context);
                         },
@@ -343,7 +343,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             ),
             Container(
                 decoration: BoxDecoration(
-              border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
+              border:
+                  Border.all(color: const Color.fromARGB(255, 223, 223, 223)),
             )),
             Expanded(
               child: SingleChildScrollView(
@@ -357,7 +358,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
-                          padding: EdgeInsets.all(5.0),
+                          padding: const EdgeInsets.all(5.0),
                           child: TextFormField(
                               controller: edittingTitle,
                               maxLines: 10,
@@ -387,11 +388,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             );
                           },
                           child: Padding(
-                            padding: EdgeInsets.all(5.0),
+                            padding: const EdgeInsets.all(5.0),
                             child: req == 'Requester'
                                 ? Row(
                                     children: [
-                                      CircleAvatar(
+                                      const CircleAvatar(
                                         minRadius: 3.0,
                                         backgroundColor: Colors.blue,
                                         child: Icon(
@@ -404,11 +405,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                   .size
                                                   .width *
                                               0.80,
-                                          padding: EdgeInsets.all(8.0),
+                                          padding: const EdgeInsets.all(8.0),
                                           child: Text('${req}',
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
+                                              style: const TextStyle(
                                                   fontSize: 16.0,
                                                   fontWeight: FontWeight.w500)))
                                     ],
@@ -887,20 +888,20 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               return Center(
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                     color: '#F4F4F4'.ConvertHextoColor(),
                   ),
                   width: MediaQuery.of(context).size.width - 40,
                   height: MediaQuery.of(context).size.height * 0.7,
                   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
                   child: DefaultTextStyle(
-                      style: TextStyle(),
+                      style: const TextStyle(),
                       child: Column(
                         children: [
                           Center(
                             child: Text(
                               title.toString(),
-                              style: TextStyle(
+                              style: const TextStyle(
                                   color: Colors.black,
                                   fontSize: 18.0,
                                   fontWeight: FontWeight.bold),
@@ -910,7 +911,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             elevation: 0,
                             color: '#F4F4F4'.ConvertHextoColor(),
                             child: Container(
-                              padding: EdgeInsets.all(10.0),
+                              padding: const EdgeInsets.all(10.0),
                               child: TextFormField(
                                 onChanged: (_) {
                                   setStates(() {
@@ -959,7 +960,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                               .nextInt(Colors.primaries.length)]
                                           [_random.nextInt(9) * 100],
                                     ),
-                                    subtitle: Text(
+                                    subtitle: const Text(
                                       'employee@mitek.com',
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
@@ -978,12 +979,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   onPressed: () {},
                                   child: Row(
                                     children: [
-                                      CircleAvatar(
+                                      const CircleAvatar(
                                         backgroundColor: Colors.blue,
                                         radius: 10.0,
                                         child: Icon(Icons.add, size: 14.0),
                                       ),
-                                      Padding(
+                                      const Padding(
                                         child: Text('Add new'),
                                         padding: EdgeInsets.only(left: 5.0),
                                       )
@@ -991,7 +992,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   )),
                               TextButton(
                                   onPressed: () {},
-                                  child: Text(
+                                  child: const Text(
                                     'Take me',
                                     style: TextStyle(color: Colors.blue),
                                   ))
@@ -1022,14 +1023,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           return Center(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                 color: '#F4F4F4'.ConvertHextoColor(),
               ),
               width: MediaQuery.of(context).size.width - 40,
               height: MediaQuery.of(context).size.height * 0.7,
               padding: EdgeInsets.all(15.0),
               child: DefaultTextStyle(
-                  style: TextStyle(),
+                  style: const TextStyle(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -1038,7 +1039,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         padding: EdgeInsets.only(top: 10.0),
                         child: Text(
                           title.toString(),
-                          style: TextStyle(
+                          style: const TextStyle(
                               color: Colors.black,
                               fontSize: 18.0,
                               fontWeight: FontWeight.bold),
@@ -1048,7 +1049,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         elevation: 0,
                         color: '#F4F4F4'.ConvertHextoColor(),
                         child: Container(
-                          padding: EdgeInsets.all(10.0),
+                          padding: const EdgeInsets.all(10.0),
                           child: TextFormField(
                             controller: edittingSearch,
                             decoration: InputDecoration(
@@ -1056,7 +1057,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 hintStyle: TextStyle(
                                     color: '#CFCFCF'.ConvertHextoColor()),
                                 suffixIcon: IconButton(
-                                  icon: Icon(Icons.search),
+                                  icon: const Icon(Icons.search),
                                   onPressed: () {},
                                 )),
                           ),
@@ -1103,7 +1104,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       ),
                       TextButton(
                           onPressed: () {},
-                          child: Text(
+                          child: const Text(
                             'Take me',
                             style: TextStyle(color: Colors.blue),
                           ))
@@ -1129,7 +1130,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 width: MediaQuery.of(context).size.width - 40,
                 height: MediaQuery.of(context).size.height * 0.43,
                 child: DefaultTextStyle(
-                    style: TextStyle(color: Colors.black),
+                    style: const TextStyle(color: Colors.black),
                     child: Column(
                       children: [
                         Container(
@@ -1137,7 +1138,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               style: TextStyle(
                                   fontSize: 16.0, fontWeight: FontWeight.bold)),
                           alignment: Alignment.center,
-                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                          padding:
+                              const EdgeInsets.only(top: 30.0, bottom: 15.0),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -1169,7 +1171,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       ],
                     )),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                   color: '#EFEFEF'.ConvertHextoColor(),
                 )),
           );
@@ -1191,7 +1193,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 width: MediaQuery.of(context).size.width - 40,
                 height: MediaQuery.of(context).size.height * 0.5,
                 child: DefaultTextStyle(
-                    style: TextStyle(color: Colors.black),
+                    style: const TextStyle(color: Colors.black),
                     child: Column(
                       children: [
                         Container(
@@ -1199,7 +1201,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               style: TextStyle(
                                   fontSize: 16.0, fontWeight: FontWeight.bold)),
                           alignment: Alignment.center,
-                          padding: EdgeInsets.only(top: 30.0, bottom: 15.0),
+                          padding:
+                              const EdgeInsets.only(top: 30.0, bottom: 15.0),
                         ),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -1786,14 +1789,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           return Center(
             child: Container(
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                 color: '#F4F4F4'.ConvertHextoColor(),
               ),
               width: MediaQuery.of(context).size.width - 40,
               height: MediaQuery.of(context).size.height * 0.6,
               padding: EdgeInsets.all(15.0),
               child: DefaultTextStyle(
-                  style: TextStyle(),
+                  style: const TextStyle(),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
@@ -1820,7 +1823,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 hintStyle: TextStyle(
                                     color: '#CFCFCF'.ConvertHextoColor()),
                                 suffixIcon: IconButton(
-                                  icon: Icon(Icons.search),
+                                  icon: const Icon(Icons.search),
                                   onPressed: () {},
                                 )),
                           ),
@@ -1848,14 +1851,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              leading:
-                                  CircleAvatar(backgroundColor: Colors.amber),
+                              leading: const CircleAvatar(
+                                  backgroundColor: Colors.amber),
                               subtitle: Text(
                                 dataAssignee[index].title.toString(),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              trailing: Icon(Icons.arrow_right_sharp),
+                              trailing: const Icon(Icons.arrow_right_sharp),
                             ),
                           ),
                           itemCount: dataAssignee.length,
@@ -1864,7 +1867,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       ),
                       TextButton(
                           onPressed: () {},
-                          child: Text(
+                          child: const Text(
                             'Take me',
                             style: TextStyle(color: Colors.blue),
                           ))
@@ -1884,7 +1887,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
 
   _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
-          itemPadding: EdgeInsets.symmetric(horizontal: 10.0),
+          itemPadding: const EdgeInsets.symmetric(horizontal: 10.0),
           iconEnabledColor: Colors.blue,
           hint: const Text(
             'Public Reply',
@@ -1969,7 +1972,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 ),
               ),
         _image.isEmpty
-            ? SizedBox()
+            ? const SizedBox()
             : SizedBox(
                 height: 120.0,
                 child: GridView.builder(
@@ -2042,7 +2045,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                       flex: 1,
                                       child: ConstrainedBox(
                                         constraints:
-                                            BoxConstraints(maxWidth: 100),
+                                            const BoxConstraints(maxWidth: 100),
                                         child: Text(
                                           '${File(imageFileList![index].path).toString().split('/').last}',
                                           style: const TextStyle(fontSize: 9.0),
@@ -2210,7 +2213,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             flex: 7,
             child: Container(
               alignment: Alignment.centerRight,
-              padding: EdgeInsets.only(right: 25.0),
+              padding: const EdgeInsets.only(right: 25.0),
               child: GestureDetector(
                   onTap: () {
                     Navigator.push(

@@ -28,7 +28,8 @@ class DioHttpProvider {
           ));
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
-      throw FetchDataException(message: 'No Internet connection  $e');
+      print(e);
+      //throw FetchDataException(message: 'No Internet connection  $e');
     }
     return responseJson;
   }
@@ -122,11 +123,10 @@ class DioHttpProvider {
           print('ERROR 500');
           break;
         default:
-          print("status code null");
+          print("status cade null");
           throw FetchDataException(
               message: 'Eror occured while Communication with Server');
       }
     }
   }
 }
-
