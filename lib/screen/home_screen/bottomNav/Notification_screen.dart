@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/sip_ua.dart';
-import 'package:midesk/screen/chat/chats_screen.dart';
+import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 
 class NotificationScreen extends StatefulWidget {

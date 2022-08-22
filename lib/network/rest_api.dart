@@ -28,7 +28,8 @@ class DioHttpProvider {
           ));
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
-      throw FetchDataException(message: 'No Internet connection  $e');
+      print(e);
+      //throw FetchDataException(message: 'No Internet connection  $e');
     }
     return responseJson;
   }

@@ -1,36 +1,19 @@
-part of 'chat_bloc.dart';
+//part of 'chat_cubit.dart';
 
+import 'package:midesk/model/chat/ChatMessage.dart';
 
-enum ChatStatus { initial, success, failure }
+abstract class ChatState {}
 
-class ChatState extends Equatable {
-   const ChatState({
-    this.status = ChatStatus.initial,
-    this.chats = const DataMessage(current_page: 1, data: []),
-    this.hasReachedMax = false,
-  });
+class ChatInitial extends ChatState {}
+class ChatLoaded extends ChatState {
+  final List<ChatMessage> chats;
 
-  final ChatStatus status;
-  final DataMessage chats;
-  final bool hasReachedMax;
+  ChatLoaded(this.chats);
+}
 
-  ChatState copyWith({
-    ChatStatus? status,
-    DataMessage? chats,
-    bool? hasReachedMax,
-  }) {
-    return ChatState(
-      status: status ?? this.status,
-      chats: chats ?? this.chats,
-      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
-    );
-  }
+class ChatLoading extends ChatState {
+  final List<ChatMessage> oldChat;
+  final bool isFirstFetch;
 
-  @override
-  String toString() {
-    return '''ChatState { status: $status, hasReachedMax: $hasReachedMax, posts: ${chats} }''';
-  }
-
-  @override
-  List<Object> get props => [status, chats, hasReachedMax];
+  ChatLoading(this.oldChat, {this.isFirstFetch=false});
 }
