@@ -1,5 +1,13 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
+import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
+import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/util/preference_utils.dart';
 
 import '../network/rest_api.dart';
 
@@ -11,6 +19,30 @@ class TicketRepository {
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
   var loginUrl = '$mainUrl/auth/login';
 
+  Future<List<Tickets>> fetchTickets() async {
+    Map<String, dynamic>? userMap =
+        jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap!);
+    String token = user.access_token!;
+    print('tokenn');
+    print(token);
+    final _apiDioHttpProvider = DioHttpProvider();
+    var url = apiUrl + 'ticket?page=1&limit=50';
+    try {
+      var res = await _apiDioHttpProvider.dioGetRequest(url, token);
+      print('resulttttttt');
+      debugPrint(res.toString());
+      List<Tickets> body = (jsonDecode(res) as List<Tickets>)
+          .map((dynamic e) => Tickets.fromRawJson(e))
+          .toList();
+      print('boddy');
+      print(body);
+      return body;
+    } catch (e) {
+      print(e.toString());
+      throw Exception('error fetching posts');
+    }
+  }
   // Future<ListTicket> getAllTicket() async {
   //   var response = await _apiDioHttpProvider.dioGetRequest(url);
 

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
+import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/model/user/User.dart';
+import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Search_screen.dart';
@@ -130,11 +132,14 @@ class _HomeScreenState extends State<HomeScreen> {
   _buildBody() {
     final SIPUAHelper _helper = SIPUAHelper();
     if (selectedIndex == 0) {
-      return TicketScreen();
+      return BlocProvider(
+        create: (context) => TicketsCubit(null),
+        child: TicketScreen(),
+      );
     } else if (selectedIndex == 1) {
       //return ChatListScreens(_helper);
-      return BlocProvider(create: (context) => ChatCubit(),
-        child: ChatsScreen(_helper));
+      return BlocProvider(
+          create: (context) => ChatCubit(), child: ChatsScreen(_helper));
     } else if (this.selectedIndex == 2) {
       return const CustomerScreen();
     } else if (this.selectedIndex == 3) {

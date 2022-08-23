@@ -4,8 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
+import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/core/observe.dart';
+import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/util/preference_utils.dart';
@@ -39,11 +42,17 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     PreferenceUtils.init();
+    TicketRepository ticketRepository = TicketRepository();
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketBloc>(
           create: (context) => TicketBloc(),
           lazy: false,
+        ),
+        BlocProvider<TicketsCubit>(
+          create: (context) => TicketsCubit(null),
+          lazy: false,
+          child: TicketScreen(),
         ),
         //  BlocProvider<ChatBloc>(
         //   create: (context) => ChatBloc(),

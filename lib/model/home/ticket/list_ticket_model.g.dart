@@ -6,7 +6,7 @@ part of 'list_ticket_model.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-ListTicket _$ListTicketFromJson(Map<String, dynamic> json) => ListTicket(
+ListTickets _$ListTicketFromJson(Map<String, dynamic> json) => ListTickets(
       status: json['status'] as bool?,
       message: json['message'] as String?,
       data: (json['data'] as List<dynamic>?)
@@ -14,7 +14,7 @@ ListTicket _$ListTicketFromJson(Map<String, dynamic> json) => ListTicket(
           .toList(),
     );
 
-Map<String, dynamic> _$ListTicketToJson(ListTicket instance) =>
+Map<String, dynamic> _$ListTicketToJson(ListTickets instance) =>
     <String, dynamic>{
       'status': instance.status,
       'message': instance.message,

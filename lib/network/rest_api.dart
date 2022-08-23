@@ -26,7 +26,7 @@ class DioHttpProvider {
               "authorization": "Bearer $token",
             },
           ));
-      responseJson = _returnResponse(res);
+      responseJson = returnResponse(res);
     } on DioError catch (e) {
       print(e);
       //throw FetchDataException(message: 'No Internet connection  $e');
@@ -44,7 +44,7 @@ class DioHttpProvider {
         data: body,
         queryParameters: params,
       );
-      responseJson = _returnResponse(res);
+      responseJson = returnResponse(res);
     } on DioError catch (_) {
       print("No internet");
       //  throw FetchDataException(message: 'No Internet connection');
@@ -63,7 +63,7 @@ class DioHttpProvider {
 
       print("POST RESPONSE ${res.statusCode}");
 
-      responseJson = _returnResponse(res);
+      responseJson = returnResponse(res);
     } on DioError catch (e) {
       if (e.response!.statusCode == 403) {
         responseJson = e.response!.data;
@@ -82,7 +82,7 @@ class DioHttpProvider {
         data: body,
         queryParameters: params,
       );
-      responseJson = _returnResponse(res);
+      responseJson = returnResponse(res);
     } on DioError catch (_) {
       print("No internet");
       //   throw FetchDataException(message: 'No Internet connection');
@@ -90,7 +90,7 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  dynamic _returnResponse(Response response) {
+  dynamic returnResponse(Response response) {
     if (response == null) {
       //throw FetchDataException(message: "FETCH DATA TIME OUT");
     } else {

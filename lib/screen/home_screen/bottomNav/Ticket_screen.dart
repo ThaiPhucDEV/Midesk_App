@@ -4,8 +4,11 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/api_provider/api_provider.dart';
+import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart';
@@ -23,11 +26,12 @@ class TicketScreen extends StatefulWidget {
 class _TicketScreenState extends State<TicketScreen> {
   var api = ApiProvider();
   var data = Ticket.fakeData;
-
+  late Future<List<Tickets>> repositoryTicket;
   @override
   void initState() {
     super.initState();
     BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
+    repositoryTicket = TicketRepository().fetchTickets();
   }
 
 // ignore: prefer_typing_uninitialized_variables
@@ -58,8 +62,28 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
+  List<Tickets> _tickets = [];
   _buildBody(BuildContext ctt) {
-    return BlocBuilder<TicketBloc, TicketState>(
+    return BlocBuilder<TicketsCubit, TicketsState>(
+      // builder: (context, state) {
+      //   if (state is TicketsLoading) {
+      //     return Center(
+      //       child: CircularProgressIndicator(),
+      //     );
+      //   }
+      //   if (state is TicketsLoaded) {
+      //     //  List<Tickets> listtickets = (state as TicketsLoaded).tickets;
+      //     _tickets = state.tickets;
+      //     print('_tickets');
+      //     print(_tickets);
+      //     return buildItem(ctt);
+      //   }
+      //   if (state is TicketsLoadError) {
+      //     return const Text('data error');
+      //   } else {
+      //     return Center(child: Text('null'));
+      //   }
+      // },
       builder: (ctt, state) {
         if (state is TicketInitial) {
           return const Center(child: CircularProgressIndicator());
@@ -74,6 +98,7 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   Widget buildItem(BuildContext context) {
+    BlocProvider.of<TicketsCubit>(context).loadTickets();
     SizeExtension().init(context);
     return SizedBox(
       child: Column(
@@ -142,10 +167,36 @@ class _TicketScreenState extends State<TicketScreen> {
                         delegate: SliverChildBuilderDelegate(
                             (context, indexx) => Slidable(
                                 key: UniqueKey(),
-                                child: ItemTicket(
-                                  ticket: data[indexx],
-                                  indexx: indexx,
+                                child: FutureBuilder<List<Tickets>>(
+                                  future: repositoryTicket,
+                                  builder: (context, snapshot) {
+                                    if (snapshot.hasData) {
+                                      return ListView.builder(
+                                          itemBuilder: (context, index) {
+                                            return Container(
+                                              child: Text(
+                                                  '${snapshot.data!.first.title}'),
+                                            );
+                                          },
+                                          itemCount: snapshot.data!.length);
+                                    }
+                                    if (!snapshot.hasData) {
+                                      return Text('null data');
+                                    }
+                                    if (snapshot.data == null) {
+                                      return Text('data data null');
+                                    }
+                                    if (snapshot.hasError) {
+                                      return CircularProgressIndicator();
+                                    } else {
+                                      return Text('load fail');
+                                    }
+                                  },
                                 ),
+                                // ItemTicket(
+                                //   ticket: data[indexx],
+                                //   indexx: indexx,
+                                // ),
                                 endActionPane: ActionPane(
                                   motion: const ScrollMotion(),
                                   dismissible: DismissiblePane(

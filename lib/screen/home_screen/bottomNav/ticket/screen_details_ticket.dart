@@ -394,6 +394,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           children: [
                             Expanded(
                               child: GestureDetector(
+                                onTap: () {
+                                  Navigator.pop(context);
+                                },
                                 child: Icon(
                                   Icons.keyboard_backspace_rounded,
                                 ),

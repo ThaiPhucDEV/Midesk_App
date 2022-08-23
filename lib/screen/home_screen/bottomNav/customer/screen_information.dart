@@ -104,8 +104,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     child: IconButton(
                       icon: Image.asset(
                         'assets/images/pen-edit.png',
-                        width: 22.0,
-                        height: 22.0,
+                        width: 18.0,
+                        height: 18.0,
                       ),
                       onPressed: () {},
                     ))
