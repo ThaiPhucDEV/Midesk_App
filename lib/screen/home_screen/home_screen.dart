@@ -133,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final SIPUAHelper _helper = SIPUAHelper();
     if (selectedIndex == 0) {
       return BlocProvider(
-        create: (context) => TicketsCubit(null),
+        create: (context) => TicketsCubit(),
         child: TicketScreen(),
       );
     } else if (selectedIndex == 1) {

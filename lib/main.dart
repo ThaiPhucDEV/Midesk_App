@@ -14,6 +14,7 @@ import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/util/preference_utils.dart';
 
 import 'bloc/ticket_bloc/ticket_bloc.dart';
+import 'network/rest_api.dart';
 import 'screen/assistant/login_screen.dart';
 
 void main() {
@@ -35,6 +36,7 @@ void main() {
 
 class MyApp extends StatelessWidget {
   final UserRepository userRepository;
+  DioHttpProvider api = DioHttpProvider();
 
   MyApp({Key? key, required this.userRepository}) : super(key: key);
 
@@ -42,7 +44,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     PreferenceUtils.init();
-    TicketRepository ticketRepository = TicketRepository();
+    final ticketRepository = TicketRepository();
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketBloc>(
@@ -50,10 +52,9 @@ class MyApp extends StatelessWidget {
           lazy: false,
         ),
         BlocProvider<TicketsCubit>(
-          create: (context) => TicketsCubit(null),
-          lazy: false,
-          child: TicketScreen(),
-        ),
+            create: (context) => TicketsCubit(),
+            lazy: false,
+            child: TicketScreen()),
         //  BlocProvider<ChatBloc>(
         //   create: (context) => ChatBloc(),
         //   lazy: false,

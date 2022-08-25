@@ -12,14 +12,15 @@ import 'package:midesk/util/preference_utils.dart';
 import '../network/rest_api.dart';
 
 class TicketRepository {
+  TicketRepository();
   UserRepository userRepository = UserRepository();
-  final _apiDioHttpProvider = DioHttpProvider();
+  DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
   static String url = 'api/v3/ticket?page=1&limit=25&order_by=id:desc';
 
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
   var loginUrl = '$mainUrl/auth/login';
 
-  Future<List<Tickets>> fetchTickets() async {
+  Future<ListTicket> fetchTickets() async {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
@@ -27,22 +28,25 @@ class TicketRepository {
     print('tokenn');
     print(token);
     final _apiDioHttpProvider = DioHttpProvider();
-    var url = apiUrl + 'ticket?page=1&limit=50';
+    var url = apiUrl + 'ticket?page=1&order_by=id:DESC&limit=50';
+
+    //var url = apiUrl + 'ticket';
     try {
       var res = await _apiDioHttpProvider.dioGetRequest(url, token);
       print('resulttttttt');
       debugPrint(res.toString());
-      List<Tickets> body = (jsonDecode(res) as List<Tickets>)
-          .map((dynamic e) => Tickets.fromRawJson(e))
-          .toList();
       print('boddy');
-      print(body);
-      return body;
+      var data = ListTicket.fromRawJson(res['data']);
+      print(data.runtimeType);
+      print('value ab');
+      print(data.toString());
+      return data;
     } catch (e) {
       print(e.toString());
       throw Exception('error fetching posts');
     }
   }
+
   // Future<ListTicket> getAllTicket() async {
   //   var response = await _apiDioHttpProvider.dioGetRequest(url);
 

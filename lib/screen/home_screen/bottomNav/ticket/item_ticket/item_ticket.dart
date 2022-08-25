@@ -9,6 +9,7 @@ import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/detail_ticket.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
 import 'package:path/path.dart';
 
@@ -17,7 +18,7 @@ Color colors = const Color.fromARGB(255, 167, 167, 167);
 class ItemTicket extends StatefulWidget {
   ItemTicket({Key? key, required this.ticket, this.indexx}) : super(key: key);
 
-  final Ticket ticket;
+  final Tickets ticket;
   int? indexx;
 
   @override
@@ -34,7 +35,7 @@ class _ItemTicketState extends State<ItemTicket>
 
   @override
   Widget build(BuildContext context) {
-    widget.ticket.getTicketsDetail = GetTicketDetail.fakeDataDetail;
+    // widget.ticket.getTicketsDetail = GetTicketDetail.fakeDataDetail;
     // double c_width = MediaQuery.of(context).size.width * 0.5;
     return ValueListenableBuilder<bool>(
         valueListenable: isVisible,
@@ -44,7 +45,7 @@ class _ItemTicketState extends State<ItemTicket>
 
               // kiểm tra value == false vì sau khi onPress value trong hàm này chưa đổi
               if (value == false) {
-                context.read<TicketBloc>().selected.add(widget.ticket);
+                //     context.read<TicketBloc>().selected.add(widget.ticket);
 
                 // BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
               } else {
@@ -54,17 +55,17 @@ class _ItemTicketState extends State<ItemTicket>
             },
             onTap: () {
               if (context.read<TicketBloc>().selected.isEmpty) {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => DetailTicketScreen(
-                              itemTicket: widget.ticket,
-                              indexx: widget.indexx,
-                            ))).whenComplete(() {
-                  setState(() {
-                    isCount = isCount + 1;
-                  });
-                });
+                // Navigator.push(
+                //     context,
+                //     MaterialPageRoute(
+                //         builder: (context) => DetailTicketScreen(
+                //               itemTicket: widget.ticket,
+                //               indexx: widget.indexx,
+                //             ))).whenComplete(() {
+                //   setState(() {
+                //     isCount = isCount + 1;
+                //   });
+                // });
               }
 
               // nếu selected không chứa ticket và selected không rỗng
@@ -73,7 +74,7 @@ class _ItemTicketState extends State<ItemTicket>
                       .selected
                       .contains(widget.ticket) &&
                   context.read<TicketBloc>().selected.isNotEmpty) {
-                context.read<TicketBloc>().selected.add(widget.ticket);
+                // context.read<TicketBloc>().selected.add(widget.ticket);
                 isVisible.value = true;
               } else {
                 context.read<TicketBloc>().selected.remove(widget.ticket);
@@ -157,7 +158,7 @@ class _ItemTicketState extends State<ItemTicket>
                                         Expanded(
                                           flex: 3,
                                           child: Text(
-                                            '${widget.ticket.createby} ', // '#${widget.ticket.requester} ',
+                                            '${widget.ticket.title} ', // '#${widget.ticket.requester} ',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -221,8 +222,8 @@ class _ItemTicketState extends State<ItemTicket>
                             children: [
                               Expanded(
                                 child: Text(
-                                    widget.ticket.getTicketsDetail![0].content
-                                        .toString(),
+                                    // widget.ticket.getTicketsDetail![0].content
+                                    widget.ticket.title.toString(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -305,7 +306,7 @@ class _ItemTicketState extends State<ItemTicket>
                                         Expanded(
                                           flex: 3,
                                           child: Text(
-                                            '${widget.ticket.createby} ', // '#${widget.ticket.requester} ',
+                                            '${widget.ticket.status} ', // '#${widget.ticket.requester} ',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -401,9 +402,7 @@ class _ItemTicketState extends State<ItemTicket>
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
-                                    widget.ticket.getTicketsDetail![0].content
-                                        .toString(),
+                                child: Text(widget.ticket.channel.toString(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -485,13 +484,13 @@ class _ItemTicketState extends State<ItemTicket>
   buildColor(BuildContext context) {
     Color color;
     var value = widget.ticket.status.toString();
-    if (value == 'Open') {
+    if (value == 'open') {
       color = '#C80000'.ConvertHextoColor();
-    } else if (value == 'Solved') {
+    } else if (value == 'solved') {
       color = Colors.grey;
-    } else if (value == 'New') {
+    } else if (value == 'new') {
       color = '#B9B811'.ConvertHextoColor();
-    } else if (value == 'Pending') {
+    } else if (value == 'pending') {
       color = '#15BDE9'.ConvertHextoColor();
     } else {
       color = Colors.green;

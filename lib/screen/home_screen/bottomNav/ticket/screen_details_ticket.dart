@@ -1039,13 +1039,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           style: TextStyle(color: Colors.blue, fontSize: 13),
                         ),
                         onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => SeemoreScreen(
-                                    itemTicket:
-                                        ItemTicket(ticket: widget.itemTicket)),
-                              ));
+                          // Navigator.push(
+                          //     context,
+                          //     MaterialPageRoute(
+                          //       builder: (context) => SeemoreScreen(
+                          //           itemTicket:
+                          //               ItemTicket(ticket: widget.itemTicket)),
+                          //     ));
                         },
                       ),
                     )

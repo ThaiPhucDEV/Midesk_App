@@ -9,7 +9,7 @@ class ListTicket {
   List<Tickets>? data;
   ListTicket({
     this.message,
-    this.data,
+    required this.data,
   });
 
   ListTicket copyWith({
@@ -47,8 +47,8 @@ class Tickets {
   String? status;
   int? assignAgent;
   int? assignTeam;
-  String? tag;
-  String? label;
+  // String? tag;
+  // String? label;
   String? channel;
   int? datecreate;
   int? dateupdate;
@@ -61,8 +61,8 @@ class Tickets {
       this.status,
       this.assignAgent,
       this.assignTeam,
-      this.tag,
-      this.label,
+      // this.tag,
+      // this.label,
       this.channel,
       this.datecreate,
       this.dateupdate});
@@ -75,8 +75,8 @@ class Tickets {
     status = json['status'] as String?;
     assignAgent = json['assign_agent'] as int?;
     assignTeam = json['assign_team'] as int?;
-    tag = json['tag'] as String?;
-    label = json['label'] as String?;
+    // tag = json['tag'] as String?;
+    // label = json['label'] as String?;
     channel = json['channel'] as String?;
     datecreate = json['datecreate'] as int?;
     dateupdate = json['dateupdate'] as int?;
@@ -91,11 +91,14 @@ class Tickets {
     data['status'] = this.status;
     data['assign_agent'] = this.assignAgent;
     data['assign_team'] = this.assignTeam;
-    data['tag'] = this.tag;
-    data['label'] = this.label;
+    // data['tag'] = this.tag;
+    // data['label'] = this.label;
     data['channel'] = this.channel;
     data['datecreate'] = this.datecreate;
     data['dateupdate'] = this.dateupdate;
     return data;
   }
+
+  @override
+  toString() => 'title:: $title , status:: $status';
 }

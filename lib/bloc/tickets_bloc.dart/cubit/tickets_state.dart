@@ -18,7 +18,7 @@ class TicketsLoading extends TicketsState {
 }
 
 class TicketsLoaded extends TicketsState {
-  final List<Tickets> tickets;
+  final Future<ListTicket> tickets;
   TicketsLoaded({
     required this.tickets,
   });
