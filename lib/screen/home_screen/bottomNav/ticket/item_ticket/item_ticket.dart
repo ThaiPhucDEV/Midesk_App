@@ -16,9 +16,11 @@ import 'package:path/path.dart';
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
-  ItemTicket({Key? key, required this.ticket, this.indexx}) : super(key: key);
+  ItemTicket({Key? key, required this.ticket, this.indexx, this.tickets})
+      : super(key: key);
 
   final Tickets ticket;
+  final List<Ticket>? tickets;
   int? indexx;
 
   @override
@@ -37,6 +39,7 @@ class _ItemTicketState extends State<ItemTicket>
   Widget build(BuildContext context) {
     // widget.ticket.getTicketsDetail = GetTicketDetail.fakeDataDetail;
     // double c_width = MediaQuery.of(context).size.width * 0.5;
+    var db = Ticket.fakeData[0];
     return ValueListenableBuilder<bool>(
         valueListenable: isVisible,
         builder: (_, value, child) => InkWell(
@@ -55,17 +58,17 @@ class _ItemTicketState extends State<ItemTicket>
             },
             onTap: () {
               if (context.read<TicketBloc>().selected.isEmpty) {
-                // Navigator.push(
-                //     context,
-                //     MaterialPageRoute(
-                //         builder: (context) => DetailTicketScreen(
-                //               itemTicket: widget.ticket,
-                //               indexx: widget.indexx,
-                //             ))).whenComplete(() {
-                //   setState(() {
-                //     isCount = isCount + 1;
-                //   });
-                // });
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => DetailTicketScreen(
+                              itemTicket: db,
+                              indexx: widget.indexx,
+                            ))).whenComplete(() {
+                  setState(() {
+                    isCount = isCount + 1;
+                  });
+                });
               }
 
               // nếu selected không chứa ticket và selected không rỗng

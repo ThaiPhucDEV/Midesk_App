@@ -9,9 +9,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_type
 class SeemoreScreen extends StatefulWidget {
   SeemoreScreen({
     Key? key,
-    required this.itemTicket,
   }) : super(key: key);
-  ItemTicket itemTicket;
 
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();

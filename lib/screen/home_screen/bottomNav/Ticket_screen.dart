@@ -152,7 +152,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                             // // return Text(snapshot
                                             // //     .data!.data![index].title
                                             // //     .toString());
-                                            return ItemTicket(ticket: item);
+                                            return ItemTicket(
+                                              ticket: item,
+                                              indexx: index,
+                                            );
                                           },
                                           shrinkWrap: true,
                                           itemCount:
