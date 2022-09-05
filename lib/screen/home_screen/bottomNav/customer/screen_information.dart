@@ -32,6 +32,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
             unselectedLabelColor: Colors.black,
             tabs: _dbTab
                 .map((e) => Tab(
+                      height: 40.0,
                       text: e,
                     ))
                 .toList(),
@@ -104,8 +105,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     child: IconButton(
                       icon: Image.asset(
                         'assets/images/pen-edit.png',
-                        width: 18.0,
-                        height: 18.0,
+                        width: 14.0,
+                        height: 14.0,
                       ),
                       onPressed: () {},
                     ))

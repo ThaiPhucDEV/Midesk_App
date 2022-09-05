@@ -200,6 +200,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
     List<String> itemStatus = ['New', 'Open', 'Pending', 'Solved'];
     String? selectedValue;
     return Container(
+      padding: EdgeInsets.only(top: 10.0),
       child: Column(children: [
         Row(
           children: [
