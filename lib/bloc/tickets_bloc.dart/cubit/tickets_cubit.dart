@@ -12,15 +12,11 @@ class TicketsCubit extends Cubit<TicketsState> {
   TicketsCubit() : super(TicketsInitial());
 
   void loadTickets() async {
-    emit(TicketsLoading());
-
-    if (state is TicketsLoading) {
+    //emit(TicketsLoading());
+    await Future.delayed(Duration.zero, () {
       var rs = TicketRepository().fetchTickets();
       emit(TicketsLoaded(tickets: rs));
-      // Future.delayed(Duration(seconds: 3), () {
-
-      // });
-    }
+    });
 
     // final currentState = state;
     // if (currentState is TicketsLoaded) {

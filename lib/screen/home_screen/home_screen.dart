@@ -24,6 +24,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late TicketRepository res;
+  @override
+  void initState() {
+    super.initState();
+    res = TicketRepository();
+  }
+
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
   int bottomSelectedIndex = 0;
@@ -35,7 +42,6 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
       onWillPop: () async {
@@ -132,14 +138,14 @@ class _HomeScreenState extends State<HomeScreen> {
   _buildBody() {
     final SIPUAHelper _helper = SIPUAHelper();
     if (selectedIndex == 0) {
-      return BlocProvider(
-        create: (context) => TicketsCubit(),
-        child: TicketScreen(),
-      );
+      // return BlocProvider(
+      //   create: (context) => TicketsCubit(),
+      //   child:
+      return TicketScreen();
+      // );
     } else if (selectedIndex == 1) {
       //return ChatListScreens(_helper);
-      return BlocProvider(
-          create: (context) => ChatCubit(), child: ChatsScreen(_helper));
+      return ChatsScreen(_helper);
     } else if (this.selectedIndex == 2) {
       return const CustomerScreen();
     } else if (this.selectedIndex == 3) {
