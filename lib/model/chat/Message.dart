@@ -29,8 +29,9 @@ class ResponseDataMessage {
 
   factory ResponseDataMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return ResponseDataMessage(
-        current_page: jsonData['current_page'],
-        data: (jsonData['data'] as List<dynamic>)
+        current_page:
+            jsonData['current_page'] == null ? 0 : (jsonData['current_page']),
+        data: ((jsonData['data'] ?? []) as List<dynamic>)
             .map((e) => Message.fromRawJson(e))
             .toList());
   }
