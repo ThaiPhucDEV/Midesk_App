@@ -56,7 +56,7 @@ class MyApp extends StatelessWidget {
           lazy: false,
         ),
         BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(),
+            create: (context) => TicketsCubit(ticketRepository),
             lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(

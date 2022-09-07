@@ -9,12 +9,12 @@ import 'package:midesk/respository/ticket_repository.dart';
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
-  TicketsCubit() : super(TicketsInitial());
-
+  TicketsCubit(this.repository) : super(TicketsInitial());
+  final TicketRepository repository;
   Future<void> loadTickets() async {
     //emit(TicketsLoading());
     await Future.delayed(Duration.zero, () {
-      var rs = TicketRepository().fetchTickets();
+      var rs = repository.fetchTickets();
       emit(TicketsLoaded(tickets: rs));
     });
 
