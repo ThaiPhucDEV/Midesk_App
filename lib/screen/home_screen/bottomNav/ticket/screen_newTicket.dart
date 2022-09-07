@@ -473,21 +473,19 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                               child: _buildStyleTitle('Status'),
                                             ),
                                             Container(
-                                              child: Container(
-                                                  color: buildColorStatus(
-                                                      context, _dbStatus!),
-                                                  padding: EdgeInsets.symmetric(
-                                                    horizontal: 5.0,
-                                                    vertical: 3.0,
-                                                  ),
-                                                  child: Text(
-                                                      _dbStatus.toString(),
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: TextStyle(
-                                                          color:
-                                                              Colors.white))),
-                                            )
+                                                color: buildColorStatus(
+                                                    context, _dbStatus!),
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: 5.0,
+                                                  vertical: 3.0,
+                                                ),
+                                                child: Text(
+                                                    _dbStatus.toString(),
+                                                    textAlign:
+                                                        TextAlign.center,
+                                                    style: TextStyle(
+                                                        color:
+                                                            Colors.white)))
                                             // ItemStatusCreated(
                                             //     selectedRadioStatus:
                                             //         selectedRadioStatus),

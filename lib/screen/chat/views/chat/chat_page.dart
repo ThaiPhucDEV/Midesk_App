@@ -11,17 +11,26 @@ import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/model/chat/Message.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/util/dialog_untils.dart';
 import 'package:midesk/util/preference_utils.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'user_list_view.dart';
+import 'package:midesk/appdata/HexColor.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
-class ChatPage extends StatelessWidget {
+class ChatPage extends StatefulWidget {
   ChatPage({Key? key, required this.chats}) : super(key: key);
   ChatMessage chats;
 
+  @override
+  ChatPageChild createState() => ChatPageChild();
+}
+
+class ChatPageChild extends State<ChatPage> {
+  // ignore: unused_field
+  late String _selectedPriority = '';
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -49,11 +58,11 @@ class ChatPage extends StatelessWidget {
                 enableLoadingWhenNoData: false,
                 enableBallisticLoad: true,
                 child: ChatPageScreen(
-                  chats: chats,
+                  chats: widget.chats,
                 ),
               )),
               ChatTextInput(
-                chats: chats,
+                chats: widget.chats,
               ),
             ],
           ),
@@ -64,6 +73,12 @@ class ChatPage extends StatelessWidget {
 
   AppBar buildAppBar(BuildContext context) {
     final f = DateFormat('hh:mm a');
+    final _priority = ["Open", "Pending", "Solve"];
+    final _colorPri = [
+      '#F83636'.ConvertHextoColor(),
+      '#00B0FF'.ConvertHextoColor(),
+      '#BDBDBD'.ConvertHextoColor(),
+    ];
     return AppBar(
       automaticallyImplyLeading: false,
       title: Row(
@@ -77,7 +92,7 @@ class ChatPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                chats.name!,
+                widget.chats.name!,
                 style: const TextStyle(fontSize: 16),
               ),
             ],
@@ -127,6 +142,9 @@ class ChatPage extends StatelessWidget {
             } else if (menu == 2) {
               Navigator.of(context)
                   .push(MaterialPageRoute(builder: (context) => TicketPage()));
+            } else if (menu == 3) {
+              _buildActionPriority(context, 'Leave Conversation',
+                  _buildItemPriority(context, _priority, _colorPri));
             }
           },
           icon: const Icon(
@@ -139,7 +157,107 @@ class ChatPage extends StatelessWidget {
       ],
     );
   }
+
+  _buildActionPriority(BuildContext context, dynamic txt, Widget widget) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+                alignment: Alignment.center,
+                width: MediaQuery.of(context).size.width - 40,
+                height: MediaQuery.of(context).size.width -
+                    MediaQuery.of(context).size.width * 0.4,
+                child: DefaultTextStyle(
+                    style: const TextStyle(color: Colors.black),
+                    child: Column(
+                      children: [
+                        Align(
+                          alignment: Alignment.center,
+                          child: Container(
+                            child: Text(txt,
+                                style: const TextStyle(
+                                    fontSize: 20.0,
+                                    fontWeight: FontWeight.w600)),
+                            padding:
+                                const EdgeInsets.only(top: 30.0, bottom: 15.0),
+                          ),
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 20.0),
+                          //child: Divider(color: Colors.black),
+                        ),
+                        widget
+                      ],
+                    )),
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                  color: '#F4F4F4'.ConvertHextoColor(),
+                )),
+          );
+        });
+  }
+
+  _buildItemPriority(
+      BuildContext context, List<dynamic> status, dynamic color) {
+    return Expanded(
+        child: Padding(
+      padding: const EdgeInsets.only(bottom: 15.0),
+      child: ListView.builder(
+          padding: EdgeInsets.zero,
+          itemBuilder: (context, index) {
+            return GestureDetector(
+              onTap: () {
+                print(
+                    "============================================================================");
+                print(index);
+                setState(() {
+                  _selectedPriority = status[index].toString();
+                });
+                Navigator.pop(context);
+              },
+              child: Container(
+                  color: Colors.white,
+                  margin: const EdgeInsets.symmetric(
+                      horizontal: 20.0, vertical: 5.0),
+                  padding: const EdgeInsets.all(10.0),
+                  child: Row(
+                    children: [
+                      Text(
+                        status[index].toString(),
+                        style: const TextStyle(fontSize: 15.0),
+                      ),
+                      Container(
+                        color: color[index],
+                        height: 20.0,
+                        width: 20.0,
+                      )
+                    ],
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  )),
+            );
+          },
+          itemCount: status.length,
+          shrinkWrap: true),
+    ));
+  }
 }
+
+final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
+  onPrimary: Colors.black87,
+  primary: const Color.fromARGB(255, 11, 147, 115),
+  minimumSize: const Size(88, 36),
+  padding: const EdgeInsets.symmetric(horizontal: 16),
+  shape: const RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(2)),
+  ),
+);
 
 // ignore: must_be_immutable
 class ChatPageScreen extends StatefulWidget {

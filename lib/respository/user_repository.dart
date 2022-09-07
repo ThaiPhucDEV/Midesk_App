@@ -16,12 +16,8 @@ class UserRepository {
   Future<bool> hasToken() async {
     var value = await storage.read(key: 'token');
     if (value != null) {
-      print('Tokenn accept');
-      print(value);
       return true;
     } else {
-      print('Tokenn failed');
-      print(value);
       return false;
     }
   }
@@ -36,7 +32,7 @@ class UserRepository {
   }
 
   Future<void> getToken() async {
-    storage.read(key: 'token');
+    await storage.read(key: 'token');
   }
 
   Future<String> login(String username, String password) async {
@@ -49,5 +45,12 @@ class UserRepository {
     String user = jsonEncode(User.fromJson(jsonInput['data']));
     PreferenceUtils.setString("profile", user);
     return jsonInput['data']['access_token'];
+  }
+
+  Future<String> refreshToken(String? userId) async {
+    Response response = await _dio.post('$mainUrl/auth/refresh' + '/$userId');
+    Map jsonInput = jsonDecode(response.toString());
+    print(response.toString());
+    return jsonInput['data']['original']['access_token'];
   }
 }

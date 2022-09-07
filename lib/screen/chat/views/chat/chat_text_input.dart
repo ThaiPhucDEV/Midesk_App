@@ -1,10 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/SendMenuItem.dart';
+import 'package:midesk/model/home/ticket/Contact.dart';
 import 'package:midesk/model/user/User.dart';
+import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/util/preference_utils.dart';
 import 'package:path/path.dart';
@@ -61,14 +64,19 @@ class _InputMessage extends State<ChatTextInput> {
     _socket.on('disconnect', (data) => {print('disconnected')});
   }
 
-  static void sendMessages(String message, ChatMessage chats) {
+  static void sendMessages(String message, ChatMessage chats) async {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
+    // ignore: prefer_typing_uninitialized_variables
+    var _files;
     String? fullname = user.data_user!.fullname!;
-    // var file = convertFile(_image);
-    // print("================================= URL ===================================");
-    // print(file);
+    // ignore: unrelated_type_equality_checks
+    if (_image != _image.isEmpty) {
+      _files = await convertFile(_image);
+      print(_files);
+    } else {}
+
     var params = {
       'channel': 'facebook',
       'group_id': chats.groupid,
@@ -77,7 +85,7 @@ class _InputMessage extends State<ChatTextInput> {
       'link_images': [
         {
           'urlImage':
-              'https://dev2022.midesk.vn/upload/social/2/1656486677_z35282757982807f3d852b1e8153d634b8db7d462d0353jpg.jpg'
+              'https://api-dev2021.midesk.vn/storage/KCkSoOQMC1xBF9CfmrpvPV10Y9dbF10KkEQSmbur.jpg'
         },
       ],
       'key_id': chats.id_key,
@@ -94,12 +102,26 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
-  static String convertFile(List<XFile> xFile) {
+  static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
     var file;
+    var pathFile;
     xFile.forEach((element) {
-      file = element.path;
+      pathFile = element.path;
+      file = element.path.split('/').last;
     });
-    return file;
+    var url = apiUrl + 'upload';
+    FormData formData = FormData.fromMap({
+      "file": await MultipartFile.fromFile(
+        pathFile,
+        filename: file, //important
+      ),
+    });
+    final res = await DioHttpProvider().dioPostRequest(url, body: formData);
+    List<dynamic> data = res["data"];
+    if (res != null) {
+      return data;
+    }
+    return [];
   }
 
   List<SendMenuItems> menuItems = [
@@ -397,11 +419,12 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   void getImagePicker(BuildContext context) async {
-    final List<XFile>? selectedImages = await imagePicker.pickMultiImage() ?? [];
+    final List<XFile>? selectedImages =
+        await imagePicker.pickMultiImage() ?? [];
     if (selectedImages!.isEmpty) {
       setState(() {
-      _image = [];
-    });
+        _image = [];
+      });
     } else {
       imageFileList!.addAll(selectedImages);
     }

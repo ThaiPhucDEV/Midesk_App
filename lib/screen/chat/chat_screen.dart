@@ -1,10 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:intl/intl.dart';
+import 'package:jwt_decode/jwt_decode.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
+import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/libs/sip_ua.dart';
@@ -15,8 +19,11 @@ import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
 import 'package:midesk/screen/chat/views/widget/chat_list_item.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/theme/avatar.dart';
+import 'package:midesk/theme/image.dart';
+import 'package:midesk/util/preference_utils.dart';
 import '../../model/chat/Chat.dart';
 
 class ChatsScreen extends StatefulWidget {
@@ -31,13 +38,15 @@ class _ChatsScreenState extends State<ChatsScreen>
     implements SipUaHelperListener {
   final int _selectedIndex = 1;
   bool extend = false;
+  bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
   SIPUAHelper? get helper => widget._helper;
   late RegistrationState _registerState;
-
+  final _storage = const FlutterSecureStorage();
   final scrollController = ScrollController();
-
+  final NavigationService navigationService = locator<NavigationService>();
+  late Timer _timer;
   void setupScrollController(context) {
     scrollController.addListener(() {
       if (scrollController.position.atEdge) {
@@ -53,6 +62,19 @@ class _ChatsScreenState extends State<ChatsScreen>
     super.initState();
     helper!.addSipUaHelperListener(this);
     register();
+    checkTokenExpire();
+  }
+
+  void checkTokenExpire() async {
+    var token = await _storage.read(key: 'token');
+    // tokenExpired = isTokenExpired(
+    //     'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjYxMTM1NDY0LCJleHAiOjE2NjExNTM0NjQsIm5iZiI6MTY2MTEzNTQ2NCwianRpIjoiR0pvcElqMlJWZE9CT0ZpWiIsInN1YiI6MTMsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.TVTcowPk6CyCHIll1Ifcf5Svy2-VXFX5zvx5JC408tU');
+    tokenExpired = isTokenExpired(token);
+    if (!tokenExpired) {
+      BlocProvider.of<ChatCubit>(context).loadPosts();
+    } else {
+      showMyDialog();
+    }
   }
 
   void register() {
@@ -98,7 +120,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   Widget build(BuildContext context) {
     SizeExtension().init(context);
     setupScrollController(context);
-    BlocProvider.of<ChatCubit>(context).loadPosts();
     return Scaffold(
       appBar: AppBar(
         title: const Text("Messenger"),
@@ -254,5 +275,88 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void transportStateChanged(TransportState state) {
     // TODO: implement transportStateChanged
+  }
+
+  bool isTokenExpired(String? token) {
+    DateTime? expiryDate = Jwt.getExpiryDate(token!);
+    bool isExpired = expiryDate!.compareTo(DateTime.now()) < 0;
+    return isExpired;
+  }
+
+  void showMyDialog() {
+    showDialog(
+        barrierDismissible: false,
+        context: navigationService.navigatorKey.currentContext!,
+        builder: (_) {
+          _timer = Timer(const Duration(seconds: 5), () {
+            BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
+            PreferenceUtils.remove("profile");
+            Navigator.pop(navigationService.navigatorKey.currentContext!);
+          });
+          return Dialog(
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            elevation: 0,
+            backgroundColor: Colors.transparent,
+            child: _buildChild(navigationService.navigatorKey.currentContext!),
+          );
+        }).then((value) => {
+          if (_timer.isActive) {_timer.cancel()}
+        });
+  }
+
+  _buildChild(BuildContext context) {
+    return Container(
+      height: 150,
+      decoration: const BoxDecoration(
+          color: Colors.redAccent,
+          shape: BoxShape.rectangle,
+          borderRadius: BorderRadius.all(Radius.circular(12))),
+      child: Column(
+        children: <Widget>[
+          Container(
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Image.asset(
+                dialogImage,
+                height: 40,
+                width: 40,
+              ),
+            ),
+            width: double.infinity,
+            decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.rectangle,
+                borderRadius: BorderRadius.only(
+                    topLeft: Radius.circular(12),
+                    topRight: Radius.circular(12))),
+          ),
+          const SizedBox(
+            height: 20,
+          ),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 5.0),
+            child: Text(
+              'Login Expired',
+              style: TextStyle(
+                  fontSize: 20,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold),
+            ),
+          ),
+          Container(
+            alignment: Alignment.center,
+            child: const Padding(
+              padding: EdgeInsets.only(right: 16, left: 16),
+              child: Text(
+                'Log back into the app',
+                style: TextStyle(color: Colors.white, fontSize: 14),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

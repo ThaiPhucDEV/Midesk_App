@@ -34,6 +34,10 @@ class _LoginFormState extends State<LoginForm> {
   // ignore: non_constant_identifier_names
   final Passkeys = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  var _userError = "This account is Invalid";
+  var _passError = "Password must be more than 6 characters";
+  late bool? _isUserError = false;
+  late bool? _isPassError = false;
 
   @override
   void initState() {
@@ -110,19 +114,30 @@ class _LoginFormState extends State<LoginForm> {
   @override
   Widget build(BuildContext context) {
     var _isLoading = false;
+
     _onLoginButtonPressed() {
-      BlocProvider.of<LoginBloc>(context).add(
-        LoginButtonPressed(
-          username: Urtext.text,
-          password: Passkeys.text,
-        ),
-      );
-      userRepository.isLogin = true;
-      // Navigator.push(
-      //     context,
-      //     MaterialPageRoute(
-      //       builder: (context) => HomeScreen(),
-      //     ));
+      setState(() {
+        if (Urtext.text.length < 2 ||  Urtext.text.isEmpty) {
+          _isUserError = true;
+        } else {
+          _isUserError = false;
+        }
+
+        if (Passkeys.text.length < 2 || Passkeys.text.isEmpty) {
+          _isPassError = true;
+        } else {
+          _isPassError = false;
+        }
+        if (!_isUserError! && !_isPassError!) {
+          BlocProvider.of<LoginBloc>(context).add(
+            LoginButtonPressed(
+              username: Urtext.text,
+              password: Passkeys.text,
+            ),
+          );
+          userRepository.isLogin = true;
+        }
+      });
     }
 
     final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
@@ -182,14 +197,8 @@ class _LoginFormState extends State<LoginForm> {
                     padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
                     child: TextField(
                       controller: Urtext,
-                      // validator: (value) {
-                      //   if (value == null || value.isEmpty) {
-                      //     return 'Please enter some text';
-                      //   }
-                      //   return null;
-                      // },
-                      decoration: const InputDecoration(
-                        //contentPadding: EdgeInsets.symmetric(vertical: 25.0, horizontal: 0),
+                      decoration: InputDecoration(
+                        errorText: _isUserError! ? _userError : null,
                         labelText: 'Username',
                       ),
                     ),
@@ -202,13 +211,8 @@ class _LoginFormState extends State<LoginForm> {
                         TextField(
                           controller: Passkeys,
                           obscureText: showpassword,
-                          // validator: (value) {
-                          //   if (value == null || value.isEmpty) {
-                          //     return 'Please enter some text';
-                          //   }
-                          //   return null;
-                          // },
-                          decoration: const InputDecoration(
+                          decoration: InputDecoration(
+                            errorText: _isPassError! ? _passError : null,
                             labelText: 'Password',
                           ),
                         ),
@@ -218,8 +222,8 @@ class _LoginFormState extends State<LoginForm> {
                                 showpassword = !showpassword;
                               });
                             },
-                            child: const Text("Show",
-                                style: TextStyle(
+                            child: Text(showpassword ? "Show" : "Hide",
+                                style: const TextStyle(
                                     fontSize: 13, color: Colors.blue))),
                       ],
                     ),

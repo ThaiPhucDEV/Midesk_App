@@ -42,7 +42,7 @@ class _TicketPageState extends State<TicketPage> {
           body: SafeArea(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.all(20.0),
                 child: Column(
                   children: [
                     FastForm(
@@ -69,7 +69,7 @@ class _TicketPageState extends State<TicketPage> {
           body: SafeArea(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.all(12.0),
                 child: Column(
                   children: [
                     FastForm(
@@ -92,7 +92,7 @@ class _TicketPageState extends State<TicketPage> {
   List<Widget> _buildForm(BuildContext context) {
     return [
       FastFormSection(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
         header: const Padding(
           padding: EdgeInsets.all(12.0),
           child: Text(
@@ -102,6 +102,7 @@ class _TicketPageState extends State<TicketPage> {
         ),
         children: [
           FastAutocomplete<String>(
+            contentPadding: const EdgeInsets.all(18.0),
             name: 'autocomplete',
             labelText: 'Autocomplete',
             options: const ['Alaska', 'Alabama', 'Connecticut', 'Delaware'],
@@ -280,7 +281,8 @@ class _TicketPageState extends State<TicketPage> {
               decoration: const InputDecoration(
                   hintText: "Title",
                   focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(width: 1, color: Colors.redAccent))),
+                      borderSide:
+                          BorderSide(width: 1, color: Colors.redAccent))),
             ),
           ),
           Padding(
@@ -291,11 +293,12 @@ class _TicketPageState extends State<TicketPage> {
               decoration: const InputDecoration(
                   hintText: "Content",
                   focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(width: 1, color: Colors.redAccent))),
+                      borderSide:
+                          BorderSide(width: 1, color: Colors.redAccent))),
             ),
           ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(0.0, 12.0, 0.0, 12.0),
+            padding: EdgeInsets.fromLTRB(0.0, 20.0, 0.0, 20.0),
             child: FastDropdown<String>(
               name: 'dropdown',
               labelText: 'Assigned team *',
@@ -304,7 +307,7 @@ class _TicketPageState extends State<TicketPage> {
             ),
           ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(0.0, 12.0, 0.0, 12.0),
+            padding: EdgeInsets.fromLTRB(0.0, 20.0, 0.0, 20.0),
             child: FastDropdown<String>(
               name: 'dropdown',
               labelText: 'Assigned user',
@@ -313,7 +316,7 @@ class _TicketPageState extends State<TicketPage> {
             ),
           ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(0.0, 12.0, 0.0, 12.0),
+            padding: EdgeInsets.fromLTRB(0.0, 20.0, 0.0, 20.0),
             child: FastDropdown<String>(
               name: 'dropdown',
               labelText: 'Priority',
@@ -322,7 +325,7 @@ class _TicketPageState extends State<TicketPage> {
             ),
           ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(0.0, 12.0, 0.0, 12.0),
+            padding: EdgeInsets.fromLTRB(0.0, 20.0, 0.0, 20.0),
             child: FastDropdown<String>(
               name: 'dropdown',
               labelText: 'Category',
@@ -331,7 +334,7 @@ class _TicketPageState extends State<TicketPage> {
             ),
           ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(0.0, 12.0, 0.0, 12.0),
+            padding: EdgeInsets.fromLTRB(0.0, 20.0, 0.0, 20.0),
             child: FastDropdown<String>(
               name: 'dropdown',
               labelText: 'Status',
@@ -340,7 +343,7 @@ class _TicketPageState extends State<TicketPage> {
             ),
           ),
           const Padding(
-            padding: EdgeInsets.fromLTRB(0.0, 12.0, 0.0, 12.0),
+            padding: EdgeInsets.fromLTRB(0.0, 20.0, 0.0, 20.0),
             child: FastDropdown<String>(
               name: 'dropdown',
               labelText: 'Macro',
@@ -348,8 +351,29 @@ class _TicketPageState extends State<TicketPage> {
               initialValue: 'Finland',
             ),
           ),
+          SizedBox(
+              width: 200,
+              height: 45,
+              child: ElevatedButton(
+                  style: raisedButtonStyle,
+                  onPressed: () {},
+                  child: const Text("Create",
+                      style: TextStyle(
+                          fontSize: 16.0,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.white))))
         ],
       ),
     ];
   }
+
+  final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
+    onPrimary: Colors.black87,
+    primary: const Color.fromARGB(255, 11, 147, 115),
+    minimumSize: const Size(88, 36),
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(2)),
+    ),
+  );
 }

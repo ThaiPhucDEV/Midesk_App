@@ -1,9 +1,11 @@
 import 'dart:convert';
-
 import 'package:midesk/constants.dart';
+import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/rest_api.dart';
+import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:midesk/util/preference_utils.dart';
 
 class ChatRepository {
@@ -22,13 +24,15 @@ class ChatRepository {
       "field":
           "id,groupid,name,message,datecreate,phone,tag,email,channel,id_channel,id_page,key_id"
     };
-    try {
-      var response = await _apiDioHttpProvider.dioGetRequest(url,
-          token,
-          params: params);
-      return DataMessage.fromRawJson(response['data']);
-    } catch (e) {
-      throw Exception('error fetching posts');
-    }
+    final response =
+        await _apiDioHttpProvider.dioGetRequest(url, token, params: params);
+    return DataMessage?.fromRawJson(
+          response?['data'] == null ? [] : (response['data']));
   }
+
+  //  Future<dynamic> autoCreateTicket(int page) async {
+
+  //   return null;
+  //  }
+  
 }

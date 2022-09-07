@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_description.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_email.dart';
@@ -11,7 +10,6 @@ import '../user/user.dart';
 import '../widgets/display_image_widget.dart';
 import '../user/user_data.dart';
 
-// This class handles the Page to dispaly the user's info on the "Edit Profile" Screen
 class ProfilePage extends StatefulWidget {
   @override
   _ProfilePageState createState() => _ProfilePageState();
@@ -61,31 +59,31 @@ class _ProfilePageState extends State<ProfilePage> {
               navigateSecondPage(const EditImagePage());
             },
             child: Padding(
-              padding: const EdgeInsets.all(20.0),
+              padding: const EdgeInsets.all(10.0),
               child: DisplayImage(
                 imagePath: user.image,
                 onPressed: () {},
               ),
             )),
         Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.all(10.0),
             child: buildUserInfoDisplay(
                 user.name, 'Name', const EditNameFormPage())),
         Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.all(10.0),
             child: buildUserInfoDisplay(
                 user.phone, 'Phone', const EditPhoneFormPage())),
         Padding(
-          padding: const EdgeInsets.all(20.0),
+          padding: const EdgeInsets.all(10.0),
           child: buildUserInfoDisplay(
               user.email, 'Email', const EditEmailFormPage()),
         ),
         Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.all(10.0),
             child: buildUserInfoDisplay(
                 user.city, 'Province/City', const EditPhoneFormPage())),
         Padding(
-            padding: const EdgeInsets.all(20.0),
+            padding: const EdgeInsets.all(10.0),
             child: buildUserInfoDisplay(
                 user.district, 'District', const EditPhoneFormPage())),
         SizedBox(

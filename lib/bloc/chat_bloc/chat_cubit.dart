@@ -1,6 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/model/user/User.dart';
+import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/respository/chat_respository.dart';
+import 'package:midesk/util/preference_utils.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
@@ -8,7 +14,7 @@ class ChatCubit extends Cubit<ChatState> {
 
   int page = 1;
 
-  void loadPosts() {
+  void loadPosts() async {
     if (state is ChatLoading) return;
 
     final currentState = state;
@@ -20,15 +26,16 @@ class ChatCubit extends Cubit<ChatState> {
 
     emit(ChatLoading(oldChats, isFirstFetch: page == 1));
 
-    ChatRepository().fetchingChat(page).then((newPosts) {
-      page++;
+    try {
+      ChatRepository().fetchingChat(page).then((newPosts) {
+        page++;
 
-      final chats = (state as ChatLoading).oldChat;
-      chats.addAll(newPosts.data);
-      print(
-          "======================================================================================");
-      print(chats);
-      emit(ChatLoaded(chats));
-    });
+        final chats = (state as ChatLoading).oldChat;
+        chats.addAll(newPosts.data);
+        emit(ChatLoaded(chats));
+      });
+    } catch (e) {
+      print("Loading Failure + $e");
+    }
   }
 }

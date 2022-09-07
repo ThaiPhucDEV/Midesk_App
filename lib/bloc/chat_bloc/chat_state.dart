@@ -15,3 +15,8 @@ class ChatLoading extends ChatState {
 
   ChatLoading(this.oldChat, {this.isFirstFetch = false});
 }
+
+class ChatFailure extends ChatState {
+  @override
+  List<Object> get props => [];
+}
