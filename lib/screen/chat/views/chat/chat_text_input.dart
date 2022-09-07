@@ -131,19 +131,12 @@ class _InputMessage extends State<ChatTextInput> {
         color: Colors.amber,
         value: 0),
     SendMenuItems(
-        text: "Document",
+        text: "Emoji",
         icons: Icons.insert_drive_file,
         color: Colors.blue,
         value: 1),
     SendMenuItems(
-        text: "Audio", icons: Icons.music_note, color: Colors.orange, value: 2),
-    SendMenuItems(
-        text: "Location",
-        icons: Icons.location_on,
-        color: Colors.green,
-        value: 3),
-    SendMenuItems(
-        text: "Contact", icons: Icons.person, color: Colors.purple, value: 4),
+        text: "Fast Reply", icons: Icons.music_note, color: Colors.orange, value: 2),
   ];
 
   @override

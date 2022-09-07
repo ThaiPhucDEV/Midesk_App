@@ -503,5 +503,5 @@ Future<ResponseDataMessage>? _fetchingMessage(int? page, int? limit,
 
   var response =
       await _apiDioHttpProvider.dioGetRequest(url, token, params: params);
-  return ResponseDataMessage.fromRawJson(response['data']);
+  return ResponseDataMessage.fromRawJson(response['data']['chat_data']);
 }
