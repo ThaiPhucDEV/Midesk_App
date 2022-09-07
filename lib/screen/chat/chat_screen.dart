@@ -73,7 +73,9 @@ class _ChatsScreenState extends State<ChatsScreen>
     if (!tokenExpired) {
       BlocProvider.of<ChatCubit>(context).loadPosts();
     } else {
-      showMyDialog();
+      Future.delayed(Duration.zero, () {
+        showMyDialog();
+      });
     }
   }
 
@@ -106,6 +108,7 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   @override
   void dispose() {
+    _timer.cancel();
     super.dispose();
   }
 
