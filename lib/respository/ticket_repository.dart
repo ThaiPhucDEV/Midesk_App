@@ -29,7 +29,6 @@ class TicketRepository {
     print(token);
     final _apiDioHttpProvider = DioHttpProvider();
     var url = apiUrl + 'ticket?page=1&order_by=id:DESC&limit=50';
-
     //var url = apiUrl + 'ticket';
     try {
       var res = await _apiDioHttpProvider.dioGetRequest(url, token);

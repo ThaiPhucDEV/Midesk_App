@@ -1149,7 +1149,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               const EdgeInsets.only(top: 20.0, bottom: 0.0),
                         ),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                          padding:
+                              const EdgeInsets.fromLTRB(10.0, 0.0, 10.0, 0),
                           child: Card(
                             elevation: 0,
                             color: '#EFEFEF'.ConvertHextoColor(),
@@ -1232,10 +1233,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             ),
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8.0),
-                          child: Expanded(
-                              child: _buildItemCategory(context, _category)),
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 8.0),
+                            child: _buildItemCategory(context, _category),
+                          ),
                         )
                       ],
                     )),
@@ -1293,14 +1295,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             ),
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 0.0),
-                          child: Expanded(
-                            child: _buildItemCategoryChild(
-                              context,
-                              _categorychild,
-                              _categorychild,
-                            ),
+                        Expanded(
+                          child: _buildItemCategoryChild(
+                            context,
+                            _categorychild,
+                            _categorychild,
                           ),
                         ),
                       ],

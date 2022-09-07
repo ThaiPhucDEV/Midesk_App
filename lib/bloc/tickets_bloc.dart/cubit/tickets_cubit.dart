@@ -11,7 +11,7 @@ part 'tickets_state.dart';
 class TicketsCubit extends Cubit<TicketsState> {
   TicketsCubit() : super(TicketsInitial());
 
-  void loadTickets() async {
+  Future<void> loadTickets() async {
     //emit(TicketsLoading());
     await Future.delayed(Duration.zero, () {
       var rs = TicketRepository().fetchTickets();
