@@ -3,15 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_type.dart';
 
 class SeemoreScreen extends StatefulWidget {
   SeemoreScreen({
     Key? key,
-    required this.itemTicket,
   }) : super(key: key);
-  ItemTicket itemTicket;
 
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();
@@ -42,7 +41,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
 
   _buildBody() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15.0),
+      padding: EdgeInsets.symmetric(horizontal: kDefaultPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

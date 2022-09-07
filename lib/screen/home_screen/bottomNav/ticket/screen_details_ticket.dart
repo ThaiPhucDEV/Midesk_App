@@ -394,6 +394,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           children: [
                             Expanded(
                               child: GestureDetector(
+                                onTap: () {
+                                  Navigator.pop(context);
+                                },
                                 child: Icon(
                                   Icons.keyboard_backspace_rounded,
                                 ),
@@ -835,6 +838,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
   }
 
+  var db = Ticket.fakeData[0];
   setSelectedRadioTitle(Object val) {
     setState(() {
       selectedRadioStatus = val;
@@ -1039,9 +1043,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => SeemoreScreen(
-                                    itemTicket:
-                                        ItemTicket(ticket: widget.itemTicket)),
+                                builder: (context) => SeemoreScreen(),
                               ));
                         },
                       ),

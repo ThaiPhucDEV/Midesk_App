@@ -1,19 +1,20 @@
- 
 import 'package:json_annotation/json_annotation.dart';
 
 import 'ticket.dart';
+import 'ticket2/tickets.dart';
 
 part 'list_ticket_model.g.dart';
+
 @JsonSerializable()
-class ListTicket {
-  bool? status;
+class ListTickets {
   String? message;
-  List<Ticket>? data;
-  ListTicket({required this.status, required this.message, required this.data});
- 
+  List<Tickets>? data;
+  ListTickets({required this.message, required this.data});
 
   Map<String, dynamic> toJson() => _$ListTicketToJson(this);
 
-  factory ListTicket.fromJson(Map<String, dynamic> json) =>
+  factory ListTickets.fromJson(Map<String, dynamic> json) =>
       _$ListTicketFromJson(json);
+  @override
+  toString() => 'namee  $data';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:midesk/constants.dart';
 
 class ScreenNewContact extends StatefulWidget {
   const ScreenNewContact({Key? key}) : super(key: key);
@@ -9,72 +10,81 @@ class ScreenNewContact extends StatefulWidget {
 }
 
 class _ScreenNewContactState extends State<ScreenNewContact> {
+  var list = [
+    'Name',
+    'Company',
+    'Position',
+    'Phone',
+    'Email',
+    'Facebook',
+    'Zalo',
+    'Address',
+    'Relationship',
+    'Group',
+    'Tag',
+    'Owner',
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
+          child: Column(children: [
+        _buildAppBar(context),
+        Expanded(
           child: SingleChildScrollView(
-              child: Column(children: [_buildAppBar(context), _buildBody()]))),
+            child: _buildBody(),
+          ),
+        )
+      ])),
     );
   }
 
   _buildBody() {
     return Column(
-      children: [
-        _buildAvatar(context),
-        _buildItemRow(title: 'Name:', txt: '-'),
-        _buildItemRow(title: 'Company:', txt: '-'),
-        _buildItemRow(title: 'Position:', txt: '-'),
-        _buildItemRow(title: 'Phone:', txt: '-'),
-        _buildItemRow(title: 'Email:', txt: '-'),
-        _buildItemRow(title: 'Facebook:', txt: '-'),
-        _buildItemRow(title: 'Zalo:', txt: '-'),
-        _buildItemRow(title: 'Address:', txt: '-'),
-        _buildItemRow(title: 'Relationship:', txt: '-'),
-        _buildItemRow(title: 'Group:', txt: '-'),
-        _buildItemRow(title: 'Tag:', txt: '-'),
-        _buildItemRow(title: 'Owner:', txt: '-'),
-      ],
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [_buildAvatar(context), _buildItemRows()],
     );
   }
 
   _buildAvatar(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(top: 10.0),
-      width: 150.0,
-      height: 150.0,
-      child: Stack(children: [
-        ClipOval(child: Image.asset('assets/images/kh1.png')),
-        Positioned(
-          top: 100.0,
-          left: 100.0,
-          child: Container(
-            decoration: BoxDecoration(
-                color: Color.fromARGB(255, 223, 219, 219),
-                borderRadius: BorderRadius.all(Radius.circular(25.0))),
-            child: IconButton(
-              icon: Icon(Icons.camera_alt_rounded),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text('Upload image!'),
-                  behavior: SnackBarBehavior.floating,
-                ));
-              },
+    return Align(
+      child: Container(
+        margin: EdgeInsets.only(top: 10.0),
+        width: 150.0,
+        height: 150.0,
+        child: Stack(children: [
+          ClipOval(child: Image.asset('assets/images/kh1.png')),
+          Positioned(
+            top: 100.0,
+            left: 100.0,
+            child: Container(
+              decoration: BoxDecoration(
+                  color: Color.fromARGB(255, 223, 219, 219),
+                  borderRadius: BorderRadius.all(Radius.circular(25.0))),
+              child: IconButton(
+                icon: Icon(Icons.camera_alt_rounded),
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text('Upload image!'),
+                    behavior: SnackBarBehavior.floating,
+                  ));
+                },
+              ),
             ),
-          ),
-        )
-      ]),
+          )
+        ]),
+      ),
     );
   }
 
   _buildAppBar(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
+    var size = MediaQuery.of(context).size;
     return Column(
       children: [
         SizedBox(
-          width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height * 0.07,
+          width: size.width,
+          height: size.height * 0.07,
           child: Row(
             children: [
               Expanded(
@@ -124,22 +134,52 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
 
   _buildItemRow({required String title, required dynamic txt}) {
     return Padding(
-      padding: const EdgeInsets.only(left: 20.0, top: 20.0),
-      child: Row(
+      padding:
+          const EdgeInsets.only(left: 0.0, top: 0.0, right: 0.0, bottom: 0.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Container(
-              child: Text(
-                title.toString(),
-                style: TextStyle(fontWeight: FontWeight.w600),
-              ),
+          Container(
+            child: Text(
+              title.toString(),
+              style: TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
-          Expanded(
-            child: Text(txt.toString()),
-            flex: 2,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0),
+            child: SizedBox(
+              width: MediaQuery.of(context).size.width - 40,
+              child: txt,
+            ),
           )
         ],
+      ),
+    );
+  }
+
+  _buildItemRows() {
+    return Padding(
+      padding: const EdgeInsets.only(top: 15.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: list
+            .map((e) => Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20.0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 15.0),
+                        child: Text(e,
+                            style: TextStyle(fontWeight: FontWeight.w500)),
+                      ),
+                      Divider()
+                    ],
+                  ),
+                ))
+            .toList(),
       ),
     );
   }

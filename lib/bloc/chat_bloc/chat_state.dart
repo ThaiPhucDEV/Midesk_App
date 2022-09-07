@@ -6,7 +6,6 @@ class ChatInitial extends ChatState {}
 
 class ChatLoaded extends ChatState {
   final List<ChatMessage> chats;
-
   ChatLoaded(this.chats);
 }
 
