@@ -6,14 +6,14 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/respository/ticket_api.dart';
+import 'package:midesk/libs/ProviderAPI/ticket_api.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/util/preference_utils.dart';
 
 import '../network/rest_api.dart';
 
 class TicketRepository {
-  ticketAPI api = ticketAPI();
+  TicketAPI api = TicketAPI();
   UserRepository userRepository = UserRepository();
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
   static String url = 'api/v3/ticket?page=1&limit=25&order_by=id:desc';
