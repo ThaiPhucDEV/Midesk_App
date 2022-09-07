@@ -8,16 +8,18 @@ import 'package:midesk/core/observe.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:midesk/util/preference_utils.dart';
 
 import 'bloc/ticket_bloc/ticket_bloc.dart';
 import 'screen/assistant/login_screen.dart';
 
 void main() {
-  // BlocSupervisor.delegate = SimpleBlocDelegate();
-
   debugPaintSizeEnabled = false;
+  WidgetsFlutterBinding.ensureInitialized();
+  NavigationService().setupLocator();
   final userRepository = UserRepository();
+
   BlocOverrides.runZoned(
       () => runApp(
             BlocProvider<AuthenticationBloc>(
@@ -45,14 +47,12 @@ class MyApp extends StatelessWidget {
           create: (context) => TicketBloc(),
           lazy: false,
         ),
-        //  BlocProvider<ChatBloc>(
-        //   create: (context) => ChatBloc(),
-        //   lazy: false,
-        // ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         locale: const Locale('mn', 'MN'),
+        navigatorKey: locator<NavigationService>().navigatorKey,
+        //onGenerateRoute: generateRoute,
         theme: ThemeData(
           fontFamily: 'Rubik',
           primarySwatch: Colors.blueGrey,
