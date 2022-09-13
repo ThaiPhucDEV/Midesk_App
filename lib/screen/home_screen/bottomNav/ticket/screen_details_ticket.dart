@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
@@ -16,7 +14,6 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_prio
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_edit_ticket.dart';
 import 'package:open_file/open_file.dart';
-
 import 'package:path/path.dart' as p;
 import 'item_ticket/item_content_detai.dart';
 import 'item_ticket/item_ticket.dart';
@@ -80,7 +77,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void initState() {
     super.initState();
-
     //_image = widget.itemTicket.list!;
     _files = widget.itemTicket.files!;
     imageFileList = widget.itemTicket.list!;
@@ -284,12 +280,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          // return AlertDialog(
-          //   title: Center(
-          //     //
-          //     child: Text('data'),
-          //   ),
-          // );
           return Center(
             child: Container(
               decoration: BoxDecoration(
@@ -1320,7 +1310,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  Widget _buildBottom(BuildContext context) {
+  _buildBottom(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -14,6 +14,17 @@ class CustomerScreen extends StatefulWidget {
   State<CustomerScreen> createState() => _CustomerScreenState();
 }
 
+var data = Ticket.fakeData;
+var dataImage = [
+  'assets/images/user_2.png',
+  'assets/images/user_3.png',
+  'assets/images/user_4.png',
+  'assets/images/user_5.png',
+  'assets/images/user_2.png',
+  'assets/images/user_5.png',
+  'assets/images/user_4.png'
+];
+
 class _CustomerScreenState extends State<CustomerScreen> {
   bool? isVisib = false;
   ValueNotifier<bool> _visibilyty = ValueNotifier<bool>(false);
@@ -123,16 +134,6 @@ class _CustomerScreenState extends State<CustomerScreen> {
     );
   }
 
-  var data = Ticket.fakeData;
-  var dataImage = [
-    'assets/images/user_2.png',
-    'assets/images/user_3.png',
-    'assets/images/user_4.png',
-    'assets/images/user_5.png',
-    'assets/images/user_2.png',
-    'assets/images/user_5.png',
-    'assets/images/user_4.png'
-  ];
   _buildItem() {
     return ListView.builder(
       shrinkWrap: true,

@@ -26,7 +26,7 @@ void main() {
   WidgetsFlutterBinding.ensureInitialized();
   NavigationService().setupLocator();
   final userRepository = UserRepository();
-
+  final ticketRepository = TicketRepository();
   BlocOverrides.runZoned(
       () => runApp(
             BlocProvider<AuthenticationBloc>(
@@ -34,7 +34,10 @@ void main() {
                   return AuthenticationBloc(userRepository: userRepository)
                     ..add(AppStarted());
                 },
-                child: MyApp(userRepository: userRepository)),
+                child: MyApp(
+                  userRepository: userRepository,
+                  ticketRepository: ticketRepository,
+                )),
           ),
       blocObserver: MyBlocObserver());
 }
@@ -43,53 +46,79 @@ class MyApp extends StatelessWidget {
   final UserRepository userRepository;
   DioHttpProvider api = DioHttpProvider();
 
-  MyApp({Key? key, required this.userRepository}) : super(key: key);
+  final TicketRepository ticketRepository;
+  MyApp(
+      {Key? key, required this.userRepository, required this.ticketRepository})
+      : super(key: key);
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
-    final ticketRepository = TicketRepository();
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<TicketBloc>(
-          create: (context) => TicketBloc(),
-          lazy: false,
-        ),
-        BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(ticketRepository),
+    return RepositoryProvider.value(
+      value: ticketRepository,
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<TicketBloc>(
+            create: (context) => TicketBloc(),
             lazy: false,
-            child: TicketScreen()),
-        BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(), child: ChatsScreen(_helper))
-        //  BlocProvider<ChatBloc>(
-        //   create: (context) => ChatBloc(),
-        //   lazy: false,
-        // ),
-      ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        locale: const Locale('mn', 'MN'),
-        navigatorKey: locator<NavigationService>().navigatorKey,
-        //onGenerateRoute: generateRoute,
-        theme: ThemeData(
-          fontFamily: 'Rubik',
-          primarySwatch: Colors.blueGrey,
-        ),
-        home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
-          builder: (context, state) {
-            if (state is AuthenticationAuthenticated) {
-              return const HomeScreen();
-            }
-            if (state is AuthenticationUnauthenticated) {
-              if (userRepository.isLogin == true) {
-                return LoginScreen(userRepository: userRepository);
+          ),
+          BlocProvider<TicketsCubit>(
+              create: (context) => TicketsCubit(ticketRepository),
+              lazy: false,
+              child: TicketScreen()),
+          BlocProvider<ChatCubit>(
+              create: (context) => ChatCubit(), child: ChatsScreen(_helper))
+          //  BlocProvider<ChatBloc>(
+          //   create: (context) => ChatBloc(),
+          //   lazy: false,
+          // ),
+        ],
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: const Locale('mn', 'MN'),
+          navigatorKey: locator<NavigationService>().navigatorKey,
+          //onGenerateRoute: generateRoute,
+          theme: ThemeData(
+            fontFamily: 'Rubik',
+            primarySwatch: Colors.blueGrey,
+          ),
+          home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
+            builder: (context, state) {
+              if (state is AuthenticationAuthenticated) {
+                return const HomeScreen();
               }
+              if (state is AuthenticationUnauthenticated) {
+                if (userRepository.isLogin == true) {
+                  return LoginScreen(userRepository: userRepository);
+                }
 
-              return IntroPage(userRepository: userRepository);
-            }
-            if (state is AuthenticationLoading) {
+                return IntroPage(userRepository: userRepository);
+              }
+              if (state is AuthenticationLoading) {
+                return Scaffold(
+                  body: Container(
+                    color: Colors.white,
+                    width: MediaQuery.of(context).size.width,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: const <Widget>[
+                        SizedBox(
+                          height: 25.0,
+                          width: 25.0,
+                          child: CircularProgressIndicator(
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF6584f7)),
+                            strokeWidth: 4.0,
+                          ),
+                        )
+                      ],
+                    ),
+                  ),
+                );
+              }
               return Scaffold(
                 body: Container(
                   color: Colors.white,
@@ -111,29 +140,8 @@ class MyApp extends StatelessWidget {
                   ),
                 ),
               );
-            }
-            return Scaffold(
-              body: Container(
-                color: Colors.white,
-                width: MediaQuery.of(context).size.width,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const <Widget>[
-                    SizedBox(
-                      height: 25.0,
-                      width: 25.0,
-                      child: CircularProgressIndicator(
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
-                        strokeWidth: 4.0,
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            );
-          },
+            },
+          ),
         ),
       ),
     );

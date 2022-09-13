@@ -12,13 +12,13 @@ class SizeExtension {
   static double? safeBlockHorizontal;
   static double? safeBlockVertical;
   static double? scale;
+
   static int? scaleSize;
   void init(BuildContext context) {
     _mediaQueryData = MediaQuery.of(context);
     screenWidth = _mediaQueryData?.size.width;
     screenHeight = _mediaQueryData?.size.height;
     // width = height - height * 10;
-
     blockSizeHorizontal = screenWidth! / 100;
     blockSizeVertical = screenHeight! / 100;
     // height - height * 1;

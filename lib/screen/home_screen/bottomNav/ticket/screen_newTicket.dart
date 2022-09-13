@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:path/path.dart' as p;
@@ -26,6 +27,7 @@ class NewTicketScreen extends StatefulWidget {
 }
 
 class _NewTicketScreenState extends State<NewTicketScreen> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   List persons = [];
   List original = [];
   TextEditingController edittingTitle = TextEditingController();
@@ -43,7 +45,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   List<XFile>? imageFileList = [];
   File? provider;
   final _key = GlobalKey<FormState>();
-
   String? _dbStatus = '';
   String _dbPriority = '';
   String _dbCategory = '';
@@ -85,7 +86,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     'Hỗ trợ xuất hóa đơn',
     'Giải quyết khiếu nại'
   ];
-  final _status = ["New", "Open", "Pending", "Solved"];
+  final _status = [
+    "New",
+    "Open",
+    "Pending",
+    "Solved",
+  ];
   final _colorStatus = [
     '#B9B811'.ConvertHextoColor(),
     '#C80000'.ConvertHextoColor(),
@@ -252,6 +258,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
+        key: _scaffoldKey,
         body: SafeArea(
           child: Column(children: [
             SizedBox(
@@ -481,11 +488,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                 ),
                                                 child: Text(
                                                     _dbStatus.toString(),
-                                                    textAlign:
-                                                        TextAlign.center,
+                                                    textAlign: TextAlign.center,
                                                     style: TextStyle(
-                                                        color:
-                                                            Colors.white)))
+                                                        color: Colors.white)))
                                             // ItemStatusCreated(
                                             //     selectedRadioStatus:
                                             //         selectedRadioStatus),
@@ -707,7 +712,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         ),
                         InkWell(
                           onTap: () {
-                            _buildAction(context, 'Tag',
+                            _buildActionTag(context,
                                 _buildItemTag(context, _tag, _colorTag));
                           },
                           child: Row(
@@ -762,11 +767,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                         textAlign:
                                                             TextAlign.center,
                                                         style: TextStyle(
-                                                            color: Colors.white,
-                                                            fontSize: 16.0,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w500)),
+                                                          color: Colors.white,
+                                                          fontSize: 16.0,
+                                                        )),
                                                   )),
                                             )
                                           ],
@@ -830,11 +833,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                         overflow: TextOverflow
                                                             .ellipsis,
                                                         style: TextStyle(
-                                                            color: Colors.white,
-                                                            fontSize: 16.0,
-                                                            fontWeight:
-                                                                FontWeight
-                                                                    .w500)),
+                                                          color: Colors.white,
+                                                          fontSize: 16.0,
+                                                        )),
                                                   )),
                                             )
                                           ],
@@ -884,124 +885,133 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           return StatefulBuilder(
             builder: (context, setStates) {
               return Center(
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                    color: '#F4F4F4'.ConvertHextoColor(),
-                  ),
-                  width: MediaQuery.of(context).size.width - 40,
-                  height: MediaQuery.of(context).size.height * 0.7,
-                  padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                  child: DefaultTextStyle(
-                      style: const TextStyle(),
-                      child: Column(
-                        children: [
-                          Center(
-                            child: Text(
-                              title.toString(),
-                              style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 18.0,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          Card(
-                            elevation: 0,
-                            color: '#F4F4F4'.ConvertHextoColor(),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10.0),
-                              // padding: const EdgeInsets.all(10.0),
-                              child: TextFormField(
-                                onChanged: (_) {
-                                  setStates(() {
-                                    search(txtQuery.text.toString());
-                                  });
-                                },
-                                controller: txtQuery,
-                                decoration: InputDecoration(
-                                    hintText: 'Search',
-                                    hintStyle: TextStyle(
-                                        color: '#CFCFCF'.ConvertHextoColor()),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(Icons.search),
-                                      onPressed: () {},
-                                    )),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius:
+                          const BorderRadius.all(Radius.circular(15.0)),
+                      color: '#F4F4F4'.ConvertHextoColor(),
+                    ),
+                    padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                    child: DefaultTextStyle(
+                        style: const TextStyle(),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              child: Text(
+                                title.toString(),
+                                style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18.0,
+                                    fontWeight: FontWeight.bold),
                               ),
                             ),
-                          ),
-                          Expanded(
-                            child: ListView.builder(
-                              padding: EdgeInsets.zero,
-                              itemBuilder: (context, index) {
-                                return Card(
-                                  child: ListTile(
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      setState(() {
-                                        req = persons[index]['createby'];
-                                      });
-                                    },
-                                    title: Text(
-                                      persons[index]['createby'] ??
-                                          persons[index]['createby'].toString(),
-                                      // data[index],
-                                      style: TextStyle(
-                                        color: '#69BC86'.ConvertHextoColor(),
-                                        fontSize: 16.0,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    leading: CircleAvatar(
-                                      child: Text(persons[index]['createby'][0]
-                                          .toString()),
-                                      backgroundColor: Colors.primaries[_random
-                                              .nextInt(Colors.primaries.length)]
-                                          [_random.nextInt(9) * 100],
-                                    ),
-                                    subtitle: const Text(
-                                      'employee@mitek.com',
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                );
-                              },
-                              itemCount: persons.length,
-                              shrinkWrap: true,
+                            Card(
+                              elevation: 0,
+                              color: '#F4F4F4'.ConvertHextoColor(),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+                                // padding: const EdgeInsets.all(10.0),
+                                child: TextFormField(
+                                  onChanged: (_) {
+                                    setStates(() {
+                                      search(txtQuery.text.toString());
+                                    });
+                                  },
+                                  controller: txtQuery,
+                                  decoration: InputDecoration(
+                                      hintText: 'Search',
+                                      hintStyle: TextStyle(
+                                          color: '#CFCFCF'.ConvertHextoColor()),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
+                                ),
+                              ),
                             ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                TextButton(
-                                    onPressed: () {},
-                                    child: Row(
-                                      children: const [
-                                        CircleAvatar(
-                                          backgroundColor: Colors.blue,
-                                          radius: 10.0,
-                                          child: Icon(Icons.add, size: 14.0),
+                            Container(
+                              height: 400.0,
+                              child: ListView.builder(
+                                padding: EdgeInsets.zero,
+                                itemBuilder: (context, index) {
+                                  return Card(
+                                    child: ListTile(
+                                      onTap: () {
+                                        Navigator.pop(context);
+                                        setState(() {
+                                          req = persons[index]['createby'];
+                                        });
+                                      },
+                                      title: Text(
+                                        persons[index]['createby'] ??
+                                            persons[index]['createby']
+                                                .toString(),
+                                        // data[index],
+                                        style: TextStyle(
+                                          color: '#69BC86'.ConvertHextoColor(),
+                                          fontSize: 16.0,
                                         ),
-                                        Padding(
-                                          child: Text('Add new'),
-                                          padding: EdgeInsets.only(left: 5.0),
-                                        )
-                                      ],
-                                    )),
-                                TextButton(
-                                    onPressed: () {},
-                                    child: const Text(
-                                      'Take me',
-                                      style: TextStyle(color: Colors.blue),
-                                    ))
-                              ],
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      leading: CircleAvatar(
+                                        child: Text(persons[index]['createby']
+                                                [0]
+                                            .toString()),
+                                        backgroundColor: Colors.primaries[
+                                                _random.nextInt(
+                                                    Colors.primaries.length)]
+                                            [_random.nextInt(9) * 100],
+                                      ),
+                                      subtitle: const Text(
+                                        'employee@mitek.com',
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                itemCount: persons.length,
+                                shrinkWrap: true,
+                              ),
                             ),
-                          )
-                        ],
-                      )),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 8.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  TextButton(
+                                      onPressed: () {},
+                                      child: Row(
+                                        children: const [
+                                          CircleAvatar(
+                                            backgroundColor: Colors.blue,
+                                            radius: 10.0,
+                                            child: Icon(Icons.add, size: 14.0),
+                                          ),
+                                          Padding(
+                                            child: Text('Add new'),
+                                            padding: EdgeInsets.only(left: 5.0),
+                                          )
+                                        ],
+                                      )),
+                                  TextButton(
+                                      onPressed: () {},
+                                      child: const Text(
+                                        'Take me',
+                                        style: TextStyle(color: Colors.blue),
+                                      ))
+                                ],
+                              ),
+                            )
+                          ],
+                        )),
+                  ),
                 ),
               );
             },
@@ -1023,98 +1033,103 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                color: '#F4F4F4'.ConvertHextoColor(),
-              ),
-              width: MediaQuery.of(context).size.width - 40,
-              height: MediaQuery.of(context).size.height * 0.7,
-              //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-              padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                  color: '#F4F4F4'.ConvertHextoColor(),
+                ),
 
-              child: DefaultTextStyle(
-                  style: const TextStyle(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        alignment: Alignment.center,
-                        child: Text(
-                          title.toString(),
-                          style: const TextStyle(
-                              color: Colors.black,
-                              fontSize: 18.0,
-                              fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Card(
-                        elevation: 0,
-                        color: '#F4F4F4'.ConvertHextoColor(),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10.0),
+                //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
 
-                          //    padding: const EdgeInsets.all(10.0),
-                          child: TextFormField(
-                            controller: edittingSearch,
-                            decoration: InputDecoration(
-                                hintText: 'Search',
-                                hintStyle: TextStyle(
-                                    color: '#CFCFCF'.ConvertHextoColor()),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.search),
-                                  onPressed: () {},
-                                )),
+                child: DefaultTextStyle(
+                    style: const TextStyle(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          alignment: Alignment.center,
+                          child: Text(
+                            title.toString(),
+                            style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold),
                           ),
                         ),
-                      ),
-                      Expanded(
-                        child: ListView.builder(
-                          padding: EdgeInsets.zero,
-                          itemBuilder: (context, index) => Card(
-                            child: ListTile(
-                              onTap: () {
-                                setState(() {
-                                  textAssignee =
-                                      dataAssignee[index].createby.toString() +
-                                          "/" +
-                                          name[index].toString();
-                                });
-                                Navigator.pop(context);
-                              },
-                              title: Text(
-                                name[index].toString(),
-                                style: TextStyle(
-                                  color: '#69BC86'.ConvertHextoColor(),
-                                  fontSize: 16.0,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              leading: CircleAvatar(
-                                backgroundColor: Colors.primaries[_random
-                                        .nextInt(Colors.primaries.length)]
-                                    [_random.nextInt(9) * 100],
-                              ),
-                              subtitle: Text(
-                                _email[index].toString(),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                        Card(
+                          elevation: 0,
+                          color: '#F4F4F4'.ConvertHextoColor(),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+
+                            //    padding: const EdgeInsets.all(10.0),
+                            child: TextFormField(
+                              controller: edittingSearch,
+                              decoration: InputDecoration(
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      color: '#CFCFCF'.ConvertHextoColor()),
+                                  suffixIcon: IconButton(
+                                    icon: const Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
                             ),
                           ),
-                          itemCount: name.length,
-                          shrinkWrap: true,
                         ),
-                      ),
-                      TextButton(
-                          onPressed: () {},
-                          child: const Text(
-                            'Take me',
-                            style: TextStyle(color: Colors.blue),
-                          ))
-                    ],
-                  )),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.4,
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            itemBuilder: (context, index) => Card(
+                              child: ListTile(
+                                onTap: () {
+                                  setState(() {
+                                    textAssignee = dataAssignee[index]
+                                            .createby
+                                            .toString() +
+                                        "/" +
+                                        name[index].toString();
+                                  });
+                                  Navigator.pop(context);
+                                },
+                                title: Text(
+                                  name[index].toString(),
+                                  style: TextStyle(
+                                    color: '#69BC86'.ConvertHextoColor(),
+                                    fontSize: 16.0,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                leading: CircleAvatar(
+                                  backgroundColor: Colors.primaries[_random
+                                          .nextInt(Colors.primaries.length)]
+                                      [_random.nextInt(9) * 100],
+                                ),
+                                subtitle: Text(
+                                  _email[index].toString(),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            itemCount: name.length,
+                            shrinkWrap: true,
+                          ),
+                        ),
+                        TextButton(
+                            onPressed: () {},
+                            child: const Text(
+                              'Take me',
+                              style: TextStyle(color: Colors.blue),
+                            ))
+                      ],
+                    )),
+              ),
             ),
           );
         });
@@ -1131,55 +1146,57 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Container(
-                width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.41,
-                child: DefaultTextStyle(
-                    style: const TextStyle(color: Colors.black),
-                    child: Column(
-                      children: [
-                        Container(
-                          child: Text('Label',
-                              style: TextStyle(
-                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
-                          alignment: Alignment.center,
-                          padding:
-                              const EdgeInsets.only(top: 20.0, bottom: 0.0),
-                        ),
-                        Padding(
-                          padding:
-                              const EdgeInsets.fromLTRB(10.0, 0.0, 10.0, 0),
-                          child: Card(
-                            elevation: 0,
-                            color: '#EFEFEF'.ConvertHextoColor(),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10.0),
-                              child: TextFormField(
-                                controller: edittingSearch,
-                                decoration: InputDecoration(
-                                    hintText: 'Search',
-                                    hintStyle: TextStyle(
-                                        color: '#CFCFCF'.ConvertHextoColor()),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(Icons.search),
-                                      onPressed: () {},
-                                    )),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: const TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: Text('Label',
+                                style: TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding:
+                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20.0),
+                            child: Card(
+                              elevation: 0,
+                              color: '#EFEFEF'.ConvertHextoColor(),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+                                child: TextFormField(
+                                  controller: edittingSearch,
+                                  decoration: InputDecoration(
+                                      hintText: 'Search',
+                                      hintStyle: TextStyle(
+                                          color: '#CFCFCF'.ConvertHextoColor()),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Expanded(
-                            child: Padding(
-                          padding: EdgeInsets.only(bottom: 10.0),
-                          child: _buildItemLabel(
-                              context, _label, _label, Icon(Icons.arrow_right)),
-                        ))
-                      ],
-                    )),
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                  color: '#EFEFEF'.ConvertHextoColor(),
-                )),
+                          Container(
+                            height: MediaQuery.of(context).size.height * 0.286,
+                            padding: EdgeInsets.only(bottom: 15.0),
+                            child: _buildItemLabel(context, _label, _label,
+                                Icon(Icons.arrow_right)),
+                          )
+                        ],
+                      )),
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                    color: '#EFEFEF'.ConvertHextoColor(),
+                  )),
+            ),
           );
         });
   }
@@ -1195,54 +1212,60 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Container(
-                width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.48,
-                child: DefaultTextStyle(
-                    style: const TextStyle(color: Colors.black),
-                    child: Column(
-                      children: [
-                        Container(
-                          child: Text('Category',
-                              style: TextStyle(
-                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
-                          alignment: Alignment.center,
-                          padding:
-                              const EdgeInsets.only(top: 20.0, bottom: 0.0),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Card(
-                            elevation: 0,
-                            color: '#F4F4F4'.ConvertHextoColor(),
-                            child: Container(
-                              padding: EdgeInsets.fromLTRB(10.0, 0.0, 10.0, 0),
-                              child: TextFormField(
-                                controller: edittingSearch,
-                                decoration: InputDecoration(
-                                    hintText: 'Search',
-                                    hintStyle: TextStyle(
-                                        color: '#CFCFCF'.ConvertHextoColor()),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(Icons.search),
-                                      onPressed: () {},
-                                    )),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: const TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: Text('Category',
+                                style: TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding:
+                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20.0),
+                            child: Card(
+                              elevation: 0,
+                              color: '#F4F4F4'.ConvertHextoColor(),
+                              child: Container(
+                                padding:
+                                    EdgeInsets.fromLTRB(10.0, 0.0, 10.0, 0),
+                                child: TextFormField(
+                                  controller: edittingSearch,
+                                  decoration: InputDecoration(
+                                      hintText: 'Search',
+                                      hintStyle: TextStyle(
+                                          color: '#CFCFCF'.ConvertHextoColor()),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 8.0),
-                            child: _buildItemCategory(context, _category),
-                          ),
-                        )
-                      ],
-                    )),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.ConvertHextoColor(),
-                )),
+                          SizedBox(
+                            height: MediaQuery.of(context).size.height * 0.3,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 18.0),
+                              child: _buildItemCategory(context, _category),
+                            ),
+                          )
+                        ],
+                      )),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: '#F4F4F4'.ConvertHextoColor(),
+                  )),
+            ),
           );
         });
   }
@@ -1258,59 +1281,138 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Container(
-                width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.38,
-                child: DefaultTextStyle(
-                    style: TextStyle(color: Colors.black),
-                    child: Column(
-                      children: [
-                        Container(
-                          child: Text(title.toString(),
-                              style: TextStyle(
-                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Card(
-                            elevation: 0,
-                            color: '#F4F4F4'.ConvertHextoColor(),
-                            child: Container(
-                              padding: EdgeInsets.fromLTRB(10.0, 0.0, 10.0, 0),
-                              child: TextFormField(
-                                controller: edittingSearch,
-                                decoration: InputDecoration(
-                                    hintText: 'Search',
-                                    hintStyle: TextStyle(
-                                        color: '#CFCFCF'.ConvertHextoColor()),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(Icons.search),
-                                      onPressed: () {},
-                                    )),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: Text(title.toString(),
+                                style: TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20.0),
+                            child: Card(
+                              elevation: 0,
+                              color: '#F4F4F4'.ConvertHextoColor(),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+                                child: TextFormField(
+                                  controller: edittingSearch,
+                                  decoration: InputDecoration(
+                                      hintText: 'Search',
+                                      hintStyle: TextStyle(
+                                          color: '#CFCFCF'.ConvertHextoColor()),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Expanded(
-                          child: _buildItemCategoryChild(
-                            context,
-                            _categorychild,
-                            _categorychild,
+                          Padding(
+                            padding: EdgeInsets.only(bottom: 15.0),
+                            child: _buildItemCategoryChild(
+                              context,
+                              _categorychild,
+                              _categorychild,
+                            ),
                           ),
-                        ),
-                      ],
-                    )),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.ConvertHextoColor(),
-                )),
+                        ],
+                      )),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: '#F4F4F4'.ConvertHextoColor(),
+                  )),
+            ),
           );
         });
   }
 
-  _buildActionLabelChild(BuildContext context, String title) {
+  _buildActionLabelChild(BuildContext contextt, String title) {
+    return showGeneralDialog(
+        context: contextt,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: Text(title.toString(),
+                                style: TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20.0),
+                            child: Card(
+                              elevation: 0,
+                              color: '#EFEFEF'.ConvertHextoColor(),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+                                child: TextFormField(
+                                  controller: edittingSearch,
+                                  decoration: InputDecoration(
+                                      hintText: 'Search',
+                                      hintStyle: TextStyle(
+                                          color: '#CFCFCF'.ConvertHextoColor()),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Container(
+                            height: MediaQuery.of(context).size.height * 0.13,
+                            child: _buildItemLabelChild(
+                                context, _labelChild, _labelChild, Container()),
+                          ),
+                          Container(
+                            padding: EdgeInsets.only(right: 15.0),
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                                onPressed: () {},
+                                child: Text(
+                                  'Properties',
+                                  style: TextStyle(color: Colors.blue),
+                                )),
+                          )
+                        ],
+                      )),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: '#EFEFEF'.ConvertHextoColor(),
+                  )),
+            ),
+          );
+        });
+  }
+
+  _buildActionTag(BuildContext context, Widget widget) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1321,108 +1423,58 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Container(
-                width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.26,
-                child: DefaultTextStyle(
-                    style: TextStyle(color: Colors.black),
-                    child: Column(
-                      children: [
-                        Container(
-                          child: Text(title.toString(),
-                              style: TextStyle(
-                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Card(
-                            elevation: 0,
-                            color: '#EFEFEF'.ConvertHextoColor(),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10.0),
-                              child: TextFormField(
-                                controller: edittingSearch,
-                                decoration: InputDecoration(
-                                    hintText: 'Search',
-                                    hintStyle: TextStyle(
-                                        color: '#CFCFCF'.ConvertHextoColor()),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(Icons.search),
-                                      onPressed: () {},
-                                    )),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: Text('Tag',
+                                style: TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20.0),
+                            child: Card(
+                              elevation: 0,
+                              color: '#F4F4F4'.ConvertHextoColor(),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+                                child: TextFormField(
+                                  controller: edittingSearch,
+                                  decoration: InputDecoration(
+                                      hintText: 'Search',
+                                      hintStyle: TextStyle(
+                                          color: '#CFCFCF'.ConvertHextoColor()),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        Expanded(
-                          child: _buildItemLabelChild(
-                              context, _labelChild, _labelChild, Container()),
-                        )
-                      ],
-                    )),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: '#EFEFEF'.ConvertHextoColor(),
-                )),
-          );
-        });
-  }
-
-  _buildAction(BuildContext context, dynamic txt, Widget widget) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Container(
-                width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.39,
-                child: DefaultTextStyle(
-                    style: TextStyle(color: Colors.black),
-                    child: Column(
-                      children: [
-                        Container(
-                          child: Text(txt,
-                              style: TextStyle(
-                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Card(
-                            elevation: 0,
-                            color: '#F4F4F4'.ConvertHextoColor(),
-                            child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10.0),
-                              child: TextFormField(
-                                controller: edittingSearch,
-                                decoration: InputDecoration(
-                                    hintText: 'Search',
-                                    hintStyle: TextStyle(
-                                        color: '#CFCFCF'.ConvertHextoColor()),
-                                    suffixIcon: IconButton(
-                                      icon: Icon(Icons.search),
-                                      onPressed: () {},
-                                    )),
-                              ),
+                          SizedBox(
+                            // height: MediaQuery.of(context).size.height * 0.267,
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 15.0),
+                              child: widget,
                             ),
-                          ),
-                        ),
-                        widget
-                      ],
-                    )),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.ConvertHextoColor(),
-                )),
+                          )
+                        ],
+                      )),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: '#F4F4F4'.ConvertHextoColor(),
+                  )),
+            ),
           );
         });
   }
@@ -1439,31 +1491,38 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Container(
-                width: size.width - 40,
-                height: size.height * 0.360,
-                child: DefaultTextStyle(
-                    style: TextStyle(color: Colors.black),
-                    child: Column(
-                      children: [
-                        Container(
-                          child: Text(txt,
-                              style: TextStyle(
-                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.only(top: 20.0, bottom: 15.0),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Divider(color: Colors.black),
-                        ),
-                        widget
-                      ],
-                    )),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.ConvertHextoColor(),
-                )),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: Text(txt,
+                                style: TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.only(top: 20.0, bottom: 15.0),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20.0),
+                            child: Divider(color: Colors.black),
+                          ),
+                          Container(
+                            height: MediaQuery.of(context).size.height * 0.266,
+                            padding: const EdgeInsets.only(bottom: 15.0),
+                            child: widget,
+                          )
+                        ],
+                      )),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: '#F4F4F4'.ConvertHextoColor(),
+                  )),
+            ),
           );
         });
   }
@@ -1479,31 +1538,38 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Container(
-                width: MediaQuery.of(context).size.width - 40,
-                height: MediaQuery.of(context).size.height * 0.360,
-                child: DefaultTextStyle(
-                    style: TextStyle(color: Colors.black),
-                    child: Column(
-                      children: [
-                        Container(
-                          child: Text(txt,
-                              style: TextStyle(
-                                  fontSize: 16.0, fontWeight: FontWeight.bold)),
-                          alignment: Alignment.center,
-                          padding: EdgeInsets.only(top: 20.0, bottom: 15.0),
-                        ),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 20.0),
-                          child: Divider(color: Colors.black),
-                        ),
-                        widget
-                      ],
-                    )),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.ConvertHextoColor(),
-                )),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: Text(txt,
+                                style: TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.only(top: 20.0, bottom: 15.0),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20.0),
+                            child: Divider(color: Colors.black),
+                          ),
+                          Container(
+                            height: MediaQuery.of(context).size.height * 0.266,
+                            padding: const EdgeInsets.only(bottom: 15.0),
+                            child: widget,
+                          )
+                        ],
+                      )),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: '#F4F4F4'.ConvertHextoColor(),
+                  )),
+            ),
           );
         });
   }
@@ -1575,7 +1641,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               // ScaffoldMessenger.of(context).showSnackBar(
               //     SnackBar(content: Text(_categorychild[index].toString())));
               setState(() {
-                _dbCategory = _categorychild[index].toString();
+                _dbCategory = _category[index].toString() +
+                    ' / ' +
+                    _categorychild[index].toString();
               });
               Navigator.pop(context);
               // Navigator.pop(context);
@@ -1668,15 +1736,16 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   }
 
   _buildItemStatus(BuildContext context, List<dynamic> status, dynamic color) {
+    var size = MediaQuery.of(context).size;
     return Container(
-      padding: EdgeInsets.only(bottom: 15.0),
+      height: size.height * 0.25,
       child: ListView.builder(
           padding: EdgeInsets.zero,
           itemBuilder: (context, index) {
             return GestureDetector(
               onTap: () {
                 // ScaffoldMessenger.of(context).showSnackBar(
-                //     SnackBar(content: Text(status[index].toString())));
+                //     SnackBar(content: Text(status[index].toString()F)));
                 setState(() {
                   _dbStatus = status[index].toString();
                 });
@@ -1705,81 +1774,77 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   }
 
   _buildItemTag(BuildContext context, List<dynamic> status, dynamic color) {
-    return Expanded(
-        child: Padding(
-      padding: EdgeInsets.only(bottom: 10.0),
-      child: ListView.builder(
-          padding: EdgeInsets.zero,
-          itemBuilder: (context, index) {
-            return GestureDetector(
-              onTap: () {
-                // ScaffoldMessenger.of(context).showSnackBar(
-                //     SnackBar(content: Text(status[index].toString())));
-                setState(() {
-                  _dbTag = status[index].toString();
-                });
-                Navigator.pop(context);
-              },
-              child: Container(
-                  color: Colors.white,
-                  margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                  padding: EdgeInsets.all(10.0),
-                  child: Row(
-                    children: [
-                      Text(status[index].toString()),
-                      Container(
-                        color: color[index],
-                        height: 20.0,
-                        width: 20.0,
-                      )
-                    ],
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  )),
-            );
-          },
-          itemCount: status.length,
-          shrinkWrap: true),
-    ));
+    return Container(
+        child: ListView.builder(
+            padding: EdgeInsets.zero,
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () {
+                  // ScaffoldMessenger.of(context).showSnackBar(
+                  //     SnackBar(content: Text(status[index].toString())));
+                  setState(() {
+                    _dbTag = status[index].toString();
+                  });
+                  Navigator.pop(context);
+                },
+                child: Container(
+                    color: Colors.white,
+                    margin:
+                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                    padding: EdgeInsets.all(10.0),
+                    child: Row(
+                      children: [
+                        Text(status[index].toString()),
+                        Container(
+                          color: color[index],
+                          height: 20.0,
+                          width: 20.0,
+                        )
+                      ],
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    )),
+              );
+            },
+            itemCount: status.length,
+            shrinkWrap: true));
   }
 
   _buildItemPriority(
       BuildContext context, List<dynamic> status, dynamic color) {
-    return Expanded(
-        child: Padding(
-      padding: EdgeInsets.only(bottom: 15.0),
-      child: ListView.builder(
-          padding: EdgeInsets.zero,
-          itemBuilder: (context, index) {
-            return GestureDetector(
-              onTap: () {
-                // ScaffoldMessenger.of(context).showSnackBar(
-                //     SnackBar(content: Text(status[index].toString())));
-                setState(() {
-                  _dbPriority = status[index].toString();
-                });
+    return Container(
+        child: ListView.builder(
+            padding: EdgeInsets.zero,
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () {
+                  // ScaffoldMessenger.of(context).showSnackBar(
+                  //     SnackBar(content: Text(status[index].toString())));
+                  setState(() {
+                    _dbPriority = status[index].toString();
+                  });
 
-                Navigator.pop(context);
-              },
-              child: Container(
-                  color: Colors.white,
-                  margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                  padding: EdgeInsets.all(10.0),
-                  child: Row(
-                    children: [
-                      Text(status[index].toString()),
-                      Container(
-                        color: color[index],
-                        height: 20.0,
-                        width: 20.0,
-                      )
-                    ],
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  )),
-            );
-          },
-          itemCount: status.length,
-          shrinkWrap: true),
-    ));
+                  Navigator.pop(context);
+                },
+                child: Container(
+                    color: Colors.white,
+                    margin:
+                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                    padding: EdgeInsets.all(10.0),
+                    child: Row(
+                      children: [
+                        Text(status[index].toString()),
+                        Container(
+                          color: color[index],
+                          height: 20.0,
+                          width: 20.0,
+                        )
+                      ],
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    )),
+              );
+            },
+            itemCount: status.length,
+            shrinkWrap: true));
   }
 
   _buildActionAssignee(BuildContext context) {
@@ -1794,91 +1859,94 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                color: '#F4F4F4'.ConvertHextoColor(),
-              ),
-              width: size.width - 40,
-              height: size.height * 0.6,
-              padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
-              child: DefaultTextStyle(
-                  style: const TextStyle(),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Container(
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Assignee',
-                          style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 18.0,
-                              fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                      Card(
-                        elevation: 0,
-                        color: '#F4F4F4'.ConvertHextoColor(),
-                        child: Container(
-                          padding: EdgeInsets.symmetric(horizontal: 10.0),
-                          child: TextFormField(
-                            controller: edittingSearch,
-                            decoration: InputDecoration(
-                                hintText: 'Search',
-                                hintStyle: TextStyle(
-                                    color: '#CFCFCF'.ConvertHextoColor()),
-                                suffixIcon: IconButton(
-                                  icon: const Icon(Icons.search),
-                                  onPressed: () {},
-                                )),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                  color: '#F4F4F4'.ConvertHextoColor(),
+                ),
+                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                child: DefaultTextStyle(
+                    style: const TextStyle(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          alignment: Alignment.center,
+                          child: Text(
+                            'Assignee',
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold),
                           ),
                         ),
-                      ),
-                      Expanded(
-                        child: ListView.builder(
-                          padding: EdgeInsets.zero,
-                          itemBuilder: (context, index) => Card(
-                            child: ListTile(
-                              onTap: () {
-                                Navigator.pop(context);
-                                _buildActionAssigneeToGroup(
-                                  context: context,
-                                  title:
-                                      dataAssignee[index].createby.toString(),
-                                );
-                              },
-                              title: Text(
-                                dataAssignee[index].createby.toString(),
-                                style: TextStyle(
-                                  color: '#69BC86'.ConvertHextoColor(),
-                                  fontSize: 16.0,
-                                ),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              leading: const CircleAvatar(
-                                  backgroundColor: Colors.amber),
-                              subtitle: Text(
-                                dataAssignee[index].title.toString(),
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              trailing: const Icon(Icons.arrow_right_sharp),
+                        Card(
+                          elevation: 0,
+                          color: '#F4F4F4'.ConvertHextoColor(),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            child: TextFormField(
+                              controller: edittingSearch,
+                              decoration: InputDecoration(
+                                  hintText: 'Search',
+                                  hintStyle: TextStyle(
+                                      color: '#CFCFCF'.ConvertHextoColor()),
+                                  suffixIcon: IconButton(
+                                    icon: const Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
                             ),
                           ),
-                          itemCount: dataAssignee.length,
-                          shrinkWrap: true,
                         ),
-                      ),
-                      TextButton(
-                          onPressed: () {},
-                          child: const Text(
-                            'Take me',
-                            style: TextStyle(color: Colors.blue),
-                          ))
-                    ],
-                  )),
+                        SizedBox(
+                          height: size.height * 0.4,
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            itemBuilder: (context, index) => Card(
+                              child: ListTile(
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  _buildActionAssigneeToGroup(
+                                    context: context,
+                                    title:
+                                        dataAssignee[index].createby.toString(),
+                                  );
+                                },
+                                title: Text(
+                                  dataAssignee[index].createby.toString(),
+                                  style: TextStyle(
+                                    color: '#69BC86'.ConvertHextoColor(),
+                                    fontSize: 16.0,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                leading: const CircleAvatar(
+                                    backgroundColor: Colors.amber),
+                                subtitle: Text(
+                                  dataAssignee[index].title.toString(),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                trailing: const Icon(Icons.arrow_right_sharp),
+                              ),
+                            ),
+                            itemCount: dataAssignee.length,
+                            shrinkWrap: true,
+                          ),
+                        ),
+                        TextButton(
+                            onPressed: () {},
+                            child: const Text(
+                              'Take me',
+                              style: TextStyle(color: Colors.blue),
+                            ))
+                      ],
+                    )),
+              ),
             ),
           );
         });

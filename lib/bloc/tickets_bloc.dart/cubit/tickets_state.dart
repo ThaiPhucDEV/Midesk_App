@@ -23,14 +23,10 @@ class TicketsLoaded extends TicketsState {
     required this.tickets,
   });
   @override
-  List<Object> get props => [];
+  List<Object> get props => [tickets];
 }
 
 class TicketsLoadError extends TicketsState {
-  String? message;
-  TicketsLoadError({
-    this.message,
-  });
   @override
   List<Object> get props => [];
 }

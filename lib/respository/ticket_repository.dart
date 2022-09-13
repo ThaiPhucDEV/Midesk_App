@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/libs/ProviderAPI/ticket_api.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/util/preference_utils.dart';
 
@@ -14,7 +14,6 @@ import '../network/rest_api.dart';
 
 class TicketRepository {
   TicketAPI api = TicketAPI();
-  UserRepository userRepository = UserRepository();
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
   static String url = 'api/v3/ticket?page=1&limit=25&order_by=id:desc';
 
@@ -32,13 +31,11 @@ class TicketRepository {
     // var url = apiUrl + 'ticket?page=1&order_by=id:DESC&limit=50';
     //var url = apiUrl + 'ticket';
     try {
-      print('resulttttttt');
+      print('result');
       var result = await api.getRawFetchTicket();
-      // debugPrint(res.toString());
       print('boddy');
       var data = ListTicket.fromRawJson(result['data']);
       print(data.runtimeType);
-      print('value ab');
       print(data.toString());
       return data;
     } catch (e) {
