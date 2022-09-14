@@ -11,10 +11,9 @@ import '../../theme/image.dart';
 import '../assistant/login_form.dart';
 
 class SplashScreen extends StatefulWidget {
-final UserRepository userRepository;
-  SplashScreen({Key? key,  required this.userRepository})
-      : super(key: key);
-  
+  final UserRepository userRepository;
+  SplashScreen({Key? key, required this.userRepository}) : super(key: key);
+
   @override
   _SplashScreenState createState() => _SplashScreenState(userRepository);
 }
@@ -41,15 +40,13 @@ class _SplashScreenState extends State<SplashScreen> {
     if (status != null) {
       Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(
-              builder: (context) => HomeScreen(
-              )),
-              (route) => false);
+          MaterialPageRoute(builder: (context) => HomeScreen()),
+          (route) => false);
     } else {
-    Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => LoginScreen(userRepository: userRepository )),
-            (route) => false);
+      Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => LoginScreen()),
+          (route) => false);
     }
   }
 
@@ -59,7 +56,10 @@ class _SplashScreenState extends State<SplashScreen> {
       body: Container(
         color: Colors.green,
         child: Center(
-          child: Image.asset(logoscreen,width: MediaQuery.of(context).size.width/2,),
+          child: Image.asset(
+            logoscreen,
+            width: MediaQuery.of(context).size.width / 2,
+          ),
         ),
       ),
     );

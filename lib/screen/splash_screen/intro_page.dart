@@ -7,17 +7,20 @@ import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
 
 class IntroPage extends StatefulWidget {
-  final UserRepository userRepository;
-  IntroPage({Key? key, required this.userRepository}) : super(key: key);
+  // final UserRepository userRepository;
+  IntroPage({
+    Key? key, // required this.userRepository
+  }) : super(key: key);
 
   @override
   // ignore: no_logic_in_create_state
-  _IntroPageState createState() => _IntroPageState(userRepository);
+  _IntroPageState createState() => _IntroPageState();
 }
 
 class _IntroPageState extends State<IntroPage> {
-  final UserRepository userRepository;
-  _IntroPageState(this.userRepository);
+  //final UserRepository userRepository;
+  _IntroPageState(//this.userRepository
+      );
   bool? clicked = false;
   void afterIntroComplete() {
     setState(() {
@@ -137,9 +140,7 @@ class _IntroPageState extends State<IntroPage> {
   @override
   Widget build(BuildContext context) {
     if (clicked == true) {
-      return LoginScreen(
-        userRepository: userRepository,
-      );
+      return LoginScreen();
     } else {
       return IntroductionScreen(
         pages: pages,

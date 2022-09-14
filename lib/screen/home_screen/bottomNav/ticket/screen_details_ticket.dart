@@ -3,11 +3,13 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
@@ -26,11 +28,13 @@ class DetailTicketScreen extends StatefulWidget {
 
   Ticket itemTicket;
   int? indexx;
+
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
 }
 
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
+  late TicketDetailCubit _cubit;
   final ValueNotifier<bool> _counter = ValueNotifier<bool>(false);
   TextEditingController edittingAnswer = TextEditingController();
   late List<XFile> _image = [];
@@ -63,6 +67,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     'Nguyễn Thành Nam'
   ];
   String? selectedValue;
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -77,7 +82,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void initState() {
     super.initState();
+    _cubit = context.read<TicketDetailCubit>();
+
+    _cubit.fetchTicket(id: widget.itemTicket.id.toString());
     //_image = widget.itemTicket.list!;
+
     _files = widget.itemTicket.files!;
     imageFileList = widget.itemTicket.list!;
     selectedRadioStatus = widget.itemTicket.status;
@@ -728,19 +737,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
         ),
-        widget.indexx != null && widget.indexx! % 3 != 0
-            ? PopupMenuItem(
-                value: 2,
-                child: Text(
-                  "Parent-child",
-                  style: TextStyle(
-                      color: Colors.black, fontWeight: FontWeight.w500),
-                ),
-              )
-            : PopupMenuItem(
-                child: Container(),
-                enabled: false,
-              ),
+        if (widget.indexx != null && widget.indexx! % 3 != 0)
+          PopupMenuItem(
+            value: 2,
+            child: Text(
+              "Parent-child",
+              style:
+                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+            ),
+          )
       ],
       icon: Icon(
         Icons.more_vert_rounded,
@@ -844,14 +849,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
-    return Column(
-      children: [
-        _buildAppbar(context),
-        buildLine(),
-        _buildContent(context),
-        _buildBottom(context),
-      ],
-    );
+    return BlocConsumer<TicketDetailCubit, TicketDetailState>(
+        listener: (context, state) {
+      print(state.error);
+    }, builder: (context, state) {
+      if (state.status == TicketDetailStatus.failure) {
+        return CircularProgressIndicator();
+      }
+
+      return Column(
+        children: [
+          _buildAppbar(context),
+          buildLine(),
+          _buildContent(context),
+          _buildBottom(context),
+        ],
+      );
+    });
   }
 
   Container buildLine() {

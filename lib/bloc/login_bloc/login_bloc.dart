@@ -10,11 +10,11 @@ import 'package:midesk/util/preference_utils.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final UserRepository userRepository;
-  final AuthenticationBloc authenticationBloc;
+  //final AuthenticationBloc authenticationBloc;
 
   LoginBloc({
     required this.userRepository,
-    required this.authenticationBloc,
+    // required this.authenticationBloc,
   }) : super(LoginInitial()) {
     on<LoginButtonPressed>(loginButton);
   }
@@ -25,8 +25,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         event.username,
         event.password,
       );
-      authenticationBloc.add(LoggedIn(token: token));
-      emit(LoginInitial());
+      emit(LoginSuccess(token: token));
+      //authenticationBloc.add(LoggedIn(token: token));
+      // emit(LoginInitial());
     } catch (error) {
       print("LoginFailureToken " + error.toString());
       emit(LoginFailure(error: error.toString()));

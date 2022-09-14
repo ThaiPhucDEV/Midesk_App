@@ -1,5 +1,5 @@
-import 'package:meta/meta.dart';
 import 'package:equatable/equatable.dart';
+import 'package:meta/meta.dart';
 
 abstract class LoginState extends Equatable {
   const LoginState();
@@ -12,10 +12,17 @@ class LoginInitial extends LoginState {}
 
 class LoginLoading extends LoginState {}
 
+class LoginSuccess extends LoginState {
+  String token;
+  LoginSuccess({
+    required this.token,
+  });
+}
+
 class LoginFailure extends LoginState {
   final String error;
 
-    LoginFailure({ required this.error});
+  LoginFailure({required this.error});
 
   @override
   List<Object> get props => [error];

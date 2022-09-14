@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 
 class ScreenEditTicket extends StatefulWidget {
   ScreenEditTicket({Key? key, required this.ticket}) : super(key: key);
@@ -89,7 +90,8 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
             _buildItemAction(
                 'Assignee',
                 Text(
-                  '${widget.ticket.createby}',
+                  //     '${widget.ticket.createby}',
+                  'Hoàng Hưng',
                   style: TextStyle(
                     color: Colors.grey,
                     overflow: TextOverflow.ellipsis,

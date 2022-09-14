@@ -14,10 +14,10 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future<void> loadTickets() async {
     //emit(TicketsLoading());
 
-    await Future.delayed(Duration.zero, () {
-      var rs = repository.fetchTickets();
-      emit(TicketsLoaded(tickets: rs));
-    });
+    // await Future.delayed(Duration.zero, () {
+    var rs = repository.fetchTickets();
+    emit(TicketsLoaded(tickets: rs));
+    // });
 
     // final currentState = state;
     // if (currentState is TicketsLoaded) {

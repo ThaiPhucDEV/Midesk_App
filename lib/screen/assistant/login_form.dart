@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
+import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/login_bloc/login_bloc.dart';
 import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
@@ -14,18 +16,21 @@ import 'package:flutter/cupertino.dart';
 import '../home_screen/home_screen.dart';
 
 class LoginForm extends StatefulWidget {
-  final UserRepository userRepository;
-  LoginForm({Key? key, required this.userRepository})
-      : assert(userRepository != null),
-        super(key: key);
+  // final UserRepository userRepository;
+  LoginForm({
+    Key? key, //required this.userRepository
+  })
+  // : assert(userRepository != null),
+  : super(key: key);
 
   @override
-  State<LoginForm> createState() => _LoginFormState(userRepository);
+  State<LoginForm> createState() => _LoginFormState();
 }
 
 class _LoginFormState extends State<LoginForm> {
-  final UserRepository userRepository;
-  _LoginFormState(this.userRepository);
+  // final UserRepository userRepository;
+  _LoginFormState(//this.userRepository
+      );
   bool _value = false;
   bool _isChecked = false;
   bool showpassword = true;
@@ -117,7 +122,7 @@ class _LoginFormState extends State<LoginForm> {
 
     _onLoginButtonPressed() {
       setState(() {
-        if (Urtext.text.length < 2 ||  Urtext.text.isEmpty) {
+        if (Urtext.text.length < 2 || Urtext.text.isEmpty) {
           _isUserError = true;
         } else {
           _isUserError = false;
@@ -135,7 +140,7 @@ class _LoginFormState extends State<LoginForm> {
               password: Passkeys.text,
             ),
           );
-          userRepository.isLogin = true;
+          //   userRepository.isLogin = true;
         }
       });
     }
@@ -158,6 +163,10 @@ class _LoginFormState extends State<LoginForm> {
             backgroundColor: Colors.red,
           ),
         );
+      }
+      if (state is LoginSuccess) {
+        BlocProvider.of<AuthenticationBloc>(context)
+            .add(LoggedIn(token: state.token));
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
       return Scaffold(

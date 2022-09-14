@@ -6,10 +6,12 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/detail_ticket.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
+import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
 import 'package:path/path.dart';
 
@@ -36,7 +38,14 @@ class _ItemTicketState extends State<ItemTicket>
   int isCount = 0;
 
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: '5306');
+
     // widget.ticket.getTicketsDetail = GetTicketDetail.fakeDataDetail;
     // double c_width = MediaQuery.of(context).size.width * 0.5;
     var db = Ticket.fakeData[0];
@@ -59,11 +68,17 @@ class _ItemTicketState extends State<ItemTicket>
             onTap: () {
               if (context.read<TicketBloc>().selected.isEmpty) {
                 Navigator.push(
-                    context,
+                    _,
                     MaterialPageRoute(
-                        builder: (context) => DetailTicketScreen(
-                              itemTicket: db,
-                              indexx: widget.indexx,
+                        builder: (context) => BlocProvider(
+                              create: (context) => TicketDetailCubit(
+                                  context.read<TicketRepository>()),
+                              child: DetailTicketScreen(
+                                itemTicket: db,
+                                //  itemTicket:   ,
+                                //id
+                                indexx: widget.indexx,
+                              ),
                             ))).whenComplete(() {
                   setState(() {
                     isCount = isCount + 1;

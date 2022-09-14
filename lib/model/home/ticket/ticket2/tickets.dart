@@ -32,7 +32,10 @@ class ListTicket {
   }
 
   Map<String, dynamic> toJson() {
-    return {'message': message, 'data': data};
+    Map<String, dynamic> map = Map<String, dynamic>();
+    map['message'] = this.message;
+    map['data'] = this.data;
+    return map;
   }
 
   @override

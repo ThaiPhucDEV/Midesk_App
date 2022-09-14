@@ -4,6 +4,7 @@ import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
@@ -30,6 +31,7 @@ class _TicketScreenState extends State<TicketScreen> {
   @override
   void initState() {
     super.initState();
+
     BlocProvider.of<TicketsCubit>(context).loadTickets();
     repositoryTicket = TicketRepository().fetchTickets();
     // Bloc

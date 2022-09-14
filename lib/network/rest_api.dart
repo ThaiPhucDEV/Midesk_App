@@ -17,7 +17,7 @@ import 'app_exception.dart';
 class DioHttpProvider {
   String baseUrl = 'https://api-dev2021.midesk.vn/';
   Dio? dio;
-  late final token;
+  String token = '';
   final _storage = const FlutterSecureStorage();
   final NavigationService navigationService = locator<NavigationService>();
 
@@ -27,7 +27,7 @@ class DioHttpProvider {
     }, baseUrl: baseUrl, connectTimeout: 5000, receiveTimeout: 3000));
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
-      token = await _storage.read(key: 'token');
+      token = (await _storage.read(key: 'token')) ?? '';
       if (!options.path.contains('http')) {
         options.path = '$baseUrl' + options.path;
       }
@@ -170,7 +170,7 @@ class DioHttpProvider {
           key: 'token', value: jsonInput['data']['original']['access_token']);
       return true;
     } else {
-      token = null;
+      token = '';
       _storage.deleteAll();
       return false;
     }

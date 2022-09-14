@@ -5,6 +5,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
+import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/user_repository.dart';
@@ -41,6 +43,17 @@ class TicketRepository {
     } catch (e) {
       print(e.toString());
       throw Exception('error fetching posts');
+    }
+  }
+
+  Future<Data> fetchTicketDetail(String id) async {
+    try {
+      var rs = await api.getTicketDetail(id);
+      var data = TicketDetail.fromJson(rs).data;
+
+      return data!;
+    } on Exception catch (e) {
+      return Future.error(e);
     }
   }
 
