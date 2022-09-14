@@ -11,6 +11,7 @@ import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
@@ -23,11 +24,11 @@ import 'screen_macro.dart';
 import 'screen_seemore.dart';
 
 class DetailTicketScreen extends StatefulWidget {
-  DetailTicketScreen({Key? key, required this.itemTicket, this.indexx})
+  DetailTicketScreen({Key? key, this.indexx, required this.id})
       : super(key: key);
 
-  Ticket itemTicket;
   int? indexx;
+  String id;
 
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
@@ -83,14 +84,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   void initState() {
     super.initState();
     _cubit = context.read<TicketDetailCubit>();
+    _cubit.fetchTicket(id: widget.id.toString());
 
-    _cubit.fetchTicket(id: widget.itemTicket.id.toString());
     //_image = widget.itemTicket.list!;
-
-    _files = widget.itemTicket.files!;
-    imageFileList = widget.itemTicket.list!;
-    selectedRadioStatus = widget.itemTicket.status;
-    selectedRadioPriority = widget.itemTicket.channel;
+    // _files = widget.itemTicket.!;
+    // imageFileList = widget.itemTicket.list!;
+    // selectedRadioStatus = itemTicket.status;
+    // selectedRadioPriority = itemTicket.channel;
     index = widget.indexx;
   }
 
@@ -187,7 +187,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  _buildAppbar(BuildContext context) {
+  _buildAppbar(BuildContext context, Data states) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.07,
       child: Row(
@@ -229,7 +229,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             flex: 5,
             child: Center(
               child: Text(
-                '#${widget.itemTicket.id}',
+                '#${states.title}',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   color: Colors.black,
@@ -362,7 +362,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         });
   }
 
-  _buildActionMerge(BuildContext context) {
+  _buildActionMerge(
+    BuildContext context,
+  ) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -402,8 +404,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               ),
                             ),
                             Expanded(
-                              child: Text(
-                                  'Merge ticket #${widget.itemTicket.id}',
+                              child: Text('Merge ticket #123',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                       fontWeight: FontWeight.w500,
@@ -634,14 +635,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         PopupMenuItem(
           value: 1,
           onTap: () {
-            Future(
-              () => Navigator.of(context).push(
-                MaterialPageRoute(
-                    builder: (_) => ScreenEditTicket(
-                          ticket: widget.itemTicket,
-                        )),
-              ),
-            );
+            // Future(
+            //   () => Navigator.of(context).push(
+            //     MaterialPageRoute(
+            //         builder: (_) => ScreenEditTicket(
+            //               ticket: widget.itemTicket,
+            //             )),
+            //   ),
+            // );
           },
           child: const Text(
             "Edit",
@@ -853,15 +854,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         listener: (context, state) {
       print(state.error);
     }, builder: (context, state) {
+      final states = state.ticket;
       if (state.status == TicketDetailStatus.failure) {
         return CircularProgressIndicator();
       }
 
       return Column(
         children: [
-          _buildAppbar(context),
+          _buildAppbar(context, states),
           buildLine(),
-          _buildContent(context),
+          _buildContent(context, states),
           _buildBottom(context),
         ],
       );
@@ -875,7 +877,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     ));
   }
 
-  Expanded _buildContent(BuildContext context) {
+  Expanded _buildContent(BuildContext context, Data states) {
     return Expanded(
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -892,7 +894,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       width: MediaQuery.of(context).size.width,
                       padding: const EdgeInsets.all(20.0),
                       child: Text(
-                        '${widget.itemTicket.title}',
+                        '${states.title}',
                         style: const TextStyle(
                             fontWeight: FontWeight.bold, fontSize: 18.0),
                       ),
@@ -914,7 +916,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               Container(
                                 width: MediaQuery.of(context).size.width * 0.8,
                                 padding: const EdgeInsets.only(bottom: 5.0),
-                                child: Text('${widget.itemTicket.createby}',
+                                child: Text('${states.title}',
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -954,7 +956,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     padding: const EdgeInsets.only(bottom: 5.0),
                                   ),
                                   ItemStatusDetail(
-                                      selectedRadioStatus: selectedRadioStatus)
+                                      selectedRadioStatus:
+                                          states.status.toString())
                                 ],
                               ),
                             )
@@ -975,9 +978,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     width: 60.0,
                                     padding: const EdgeInsets.only(bottom: 5.0),
                                   ),
+                                  //Text(states.priority.toString()),
                                   ItemPriority(
                                       selectedRadioPriority:
-                                          selectedRadioPriority),
+                                          states.priority.toString()),
                                 ],
                               ),
                               // Container(
@@ -1030,8 +1034,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             const Padding(
                                 padding: EdgeInsets.only(bottom: 5.0),
                                 child: Text('Assignee')),
-                            Text('${widget.itemTicket.is_delete_date ?? '-'}',
-                                style: const TextStyle(color: Colors.grey))
+                            // Text('${widget.itemTicket.is_delete_date ?? '-'}',
+                            //     style: const TextStyle(color: Colors.grey))
                           ],
                         ),
                       ),
@@ -1056,15 +1060,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
               ]),
             ),
-            Padding(
-              padding: const EdgeInsets.only(
-                  left: 22.0, right: 22.0, top: 20.0, bottom: 0.0),
-              child: _buildItemChat(context,
-                  date: null,
-                  image: widget.itemTicket.requester_type,
-                  name: widget.itemTicket.createby,
-                  title: widget.itemTicket.getTicketsDetail![0].content),
-            ),
+            // Padding(
+            //   padding: const EdgeInsets.only(
+            //       left: 22.0, right: 22.0, top: 20.0, bottom: 0.0),
+            //   child: _buildItemChat(context,
+            //       date: null,
+            //       image: widget.itemTicket.requester_type,
+            //       name: widget.itemTicket.createby,
+            //       title: widget.itemTicket.getTicketsDetail![0].content),
+            // ),
             Container(
               padding: EdgeInsets.symmetric(
                 vertical: 0.5,
@@ -1125,7 +1129,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               assign_team: null,
                               requester: null,
                               groupid: null,
-                              createby: widget.itemTicket.createby,
+                              createby: null,
                               channel:
                                   '''<div class="col-12 col-md-8 order-lg-2"><article class="story story--secondary "><figure class="story__thumb"><a href="/nghi-quyet-cua-bo-chinh-tri-ve-phuong-huong-phat-trien-thu-do-ha-noi.html" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội"><img class="img-fluid lazy loaded" src="https://static.kinhtedothi.vn/633x356/images/upload/2022/05/05/ha-noi-hom-nay.jpg" alt="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội" style=""></a></figure>
 				<header class="story__header"><h3 class="story__title"></h3><h3 class="story__title"><a class="" href="https://kinhtedothi.vn/nghi-quyet-cua-bo-chinh-tri-ve-phuong-huong-phat-trien-thu-do-ha-noi.html" title="Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội">Nghị quyết của Bộ Chính trị về phương hướng phát triển Thủ đô Hà Nội</a></h3>

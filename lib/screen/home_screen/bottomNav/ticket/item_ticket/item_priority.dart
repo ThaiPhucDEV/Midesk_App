@@ -5,7 +5,7 @@ class ItemPriority extends StatefulWidget {
   ItemPriority({Key? key, required this.selectedRadioPriority})
       : super(key: key);
 
-  Object? selectedRadioPriority;
+  dynamic selectedRadioPriority;
   @override
   State<ItemPriority> createState() => _ItemPriorityState();
 }
@@ -33,7 +33,7 @@ class _ItemPriorityState extends State<ItemPriority> {
             // decoration: BoxDecoration(
             //     border: Border.all(width: 0.5, color: Colors.grey[350]!)),
             )
-      ] else if (widget.selectedRadioPriority == 'Low') ...[
+      ] else if (widget.selectedRadioPriority == '1') ...[
         item(value: 'Low', color: '#9715E7'.ConvertHextoColor())
       ] else if (widget.selectedRadioPriority == 'Normal') ...[
         item(value: 'Normal', color: '#65CC14'.ConvertHextoColor())

@@ -10,8 +10,10 @@ import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/detail_ticket.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
 import 'package:path/path.dart';
 
@@ -20,11 +22,9 @@ Color colors = const Color.fromARGB(255, 167, 167, 167);
 class ItemTicket extends StatefulWidget {
   ItemTicket({Key? key, required this.ticket, this.indexx, this.tickets})
       : super(key: key);
-
   final Tickets ticket;
   final List<Ticket>? tickets;
   int? indexx;
-
   @override
   State<ItemTicket> createState() => _ItemTicketState();
 }
@@ -67,19 +67,25 @@ class _ItemTicketState extends State<ItemTicket>
             },
             onTap: () {
               if (context.read<TicketBloc>().selected.isEmpty) {
-                Navigator.push(
-                    _,
-                    MaterialPageRoute(
-                        builder: (context) => BlocProvider(
-                              create: (context) => TicketDetailCubit(
-                                  context.read<TicketRepository>()),
-                              child: DetailTicketScreen(
-                                itemTicket: db,
-                                //  itemTicket:   ,
-                                //id
-                                indexx: widget.indexx,
-                              ),
-                            ))).whenComplete(() {
+                Navigator.push(_, MaterialPageRoute(builder: (context) {
+                  return RepositoryProvider(
+                    create: (context) => context.read<TicketRepository>(),
+                    child: DetailTicketScreen(
+                      id: widget.ticket.id.toString(),
+                      indexx: widget.indexx,
+                    ),
+                  );
+                  //     BlocProvider(
+                  //   create: (context) =>
+                  //       TicketDetailCubit(context.read<TicketRepository>()),
+                  //   child: DetailTicketScreen(
+                  //     itemTicket: db,
+                  //     //  itemTicket:   ,
+                  //     //id
+                  //     indexx: widget.indexx,
+                  //   ),
+                  // );
+                })).whenComplete(() {
                   setState(() {
                     isCount = isCount + 1;
                   });

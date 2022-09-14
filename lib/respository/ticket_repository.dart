@@ -49,9 +49,8 @@ class TicketRepository {
   Future<Data> fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
-      var data = TicketDetail.fromJson(rs).data;
-
-      return data!;
+      var data = TicketDetail.fromJson(rs).data!;
+      return data;
     } on Exception catch (e) {
       return Future.error(e);
     }

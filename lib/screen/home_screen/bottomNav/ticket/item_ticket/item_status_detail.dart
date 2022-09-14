@@ -4,7 +4,7 @@ import 'package:midesk/appdata/HexColor.dart';
 class ItemStatusDetail extends StatefulWidget {
   ItemStatusDetail({Key? key, required this.selectedRadioStatus})
       : super(key: key);
-  Object? selectedRadioStatus;
+  dynamic selectedRadioStatus;
   @override
   State<ItemStatusDetail> createState() => _ItemStatusDetailState();
 }
@@ -27,13 +27,13 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
             '-',
           ),
         )
-      ] else if (widget.selectedRadioStatus == 'New') ...[
+      ] else if (widget.selectedRadioStatus == 'new') ...[
         item(value: 'New', color: '#B9B811'.ConvertHextoColor())
-      ] else if (widget.selectedRadioStatus == 'Open') ...[
+      ] else if (widget.selectedRadioStatus == 'open') ...[
         item(value: 'Open', color: '#C80000'.ConvertHextoColor())
-      ] else if (widget.selectedRadioStatus == 'Pending') ...[
+      ] else if (widget.selectedRadioStatus == 'pending') ...[
         item(value: 'Pending', color: '#15BDE9'.ConvertHextoColor())
-      ] else if (widget.selectedRadioStatus == 'Solved') ...[
+      ] else if (widget.selectedRadioStatus == 'solved') ...[
         item(value: 'Solved', color: Colors.grey)
       ]
     ]);

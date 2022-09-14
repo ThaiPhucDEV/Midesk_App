@@ -28,6 +28,7 @@ class TicketAPI {
 
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
     // var user = User.fromJson(userMap!);
+    //    String token = user.access_token!;
     print('tokeen');
     //print(token);
     var url = apiUrl + 'ticket/${id}';
