@@ -18,7 +18,6 @@ class TicketRepository {
   TicketAPI api = TicketAPI();
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
   static String url = 'api/v3/ticket?page=1&limit=25&order_by=id:desc';
-
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
   var loginUrl = '$mainUrl/auth/login';
 
@@ -33,8 +32,8 @@ class TicketRepository {
     // var url = apiUrl + 'ticket?page=1&order_by=id:DESC&limit=50';
     //var url = apiUrl + 'ticket';
     try {
-      print('result');
       var result = await api.getRawFetchTicket();
+
       print('boddy');
       var data = ListTicket.fromRawJson(result['data']);
       print(data.runtimeType);
@@ -49,7 +48,7 @@ class TicketRepository {
   Future<Data> fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
-      var data = TicketDetail.fromJson(rs).data!;
+      var data = TicketDetail.fromJson(rs).data!; //.data!;
       return data;
     } on Exception catch (e) {
       return Future.error(e);

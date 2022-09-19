@@ -35,11 +35,11 @@ class _ItemPriorityState extends State<ItemPriority> {
             )
       ] else if (widget.selectedRadioPriority == '1') ...[
         item(value: 'Low', color: '#9715E7'.ConvertHextoColor())
-      ] else if (widget.selectedRadioPriority == 'Normal') ...[
+      ] else if (widget.selectedRadioPriority == '2') ...[
         item(value: 'Normal', color: '#65CC14'.ConvertHextoColor())
-      ] else if (widget.selectedRadioPriority == 'High') ...[
+      ] else if (widget.selectedRadioPriority == '3') ...[
         item(value: 'High', color: '#C8342A'.ConvertHextoColor())
-      ] else if (widget.selectedRadioPriority == 'Urgent') ...[
+      ] else if (widget.selectedRadioPriority == '4') ...[
         item(value: 'Urgent', color: '#F83636'.ConvertHextoColor())
       ]
     ]);

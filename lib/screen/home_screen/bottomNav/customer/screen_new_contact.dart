@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/constants.dart';
 
 class ScreenNewContact extends StatefulWidget {
@@ -82,7 +83,8 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     var size = MediaQuery.of(context).size;
     return Column(
       children: [
-        SizedBox(
+        Container(
+          color: '#69BC86'.ConvertHextoColor(),
           width: size.width,
           height: size.height * 0.07,
           child: Row(
@@ -121,13 +123,13 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
             ],
           ),
         ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.0),
-          child: Container(
-              decoration: BoxDecoration(
-            border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
-          )),
-        )
+        // Padding(
+        //   padding: EdgeInsets.symmetric(horizontal: 10.0),
+        //   child: Container(
+        //       decoration: BoxDecoration(
+        //     border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
+        //   )),
+        // )
       ],
     );
   }

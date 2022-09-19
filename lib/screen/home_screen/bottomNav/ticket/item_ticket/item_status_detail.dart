@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/appdata/size.dart';
 
 class ItemStatusDetail extends StatefulWidget {
   ItemStatusDetail({Key? key, required this.selectedRadioStatus})
@@ -43,7 +44,7 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
     return Container(
       child: Text(
         value.toString(),
-        style: TextStyle(color: Colors.white),
+        style: TextStyle(color: Colors.white, fontSize: textSmall),
       ),
       color: color,
       padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),

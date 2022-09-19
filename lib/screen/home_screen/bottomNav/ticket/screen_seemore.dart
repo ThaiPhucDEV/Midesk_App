@@ -5,7 +5,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_type.dart';
 
 class SeemoreScreen extends StatefulWidget {
   SeemoreScreen({
@@ -208,7 +207,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     var height = MediaQuery.of(context).size.height;
     return Column(
       children: [
-        SizedBox(
+        Container(
+          color: '#69BC86'.ConvertHextoColor(),
           width: MediaQuery.of(context).size.width,
           height: MediaQuery.of(context).size.height * 0.07,
           child: Row(
@@ -239,13 +239,13 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             ],
           ),
         ),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.0),
-          child: Container(
-              decoration: BoxDecoration(
-            border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
-          )),
-        )
+        // Padding(
+        //   padding: EdgeInsets.symmetric(horizontal: 10.0),
+        //   child: Container(
+        //       decoration: BoxDecoration(
+        //     border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
+        //   )),
+        // )
       ],
     );
   }

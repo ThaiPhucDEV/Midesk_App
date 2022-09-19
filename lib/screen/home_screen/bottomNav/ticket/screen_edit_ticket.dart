@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/appdata/size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 
+import '../../../../model/home/ticket/ticket2/ticket_model.dart';
+
 class ScreenEditTicket extends StatefulWidget {
   ScreenEditTicket({Key? key, required this.ticket}) : super(key: key);
-  Ticket ticket;
+  Data ticket;
   @override
   State<ScreenEditTicket> createState() => _ScreenEditTicketState();
 }
@@ -170,38 +173,43 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
   SizedBox _buildAppBar(BuildContext context) {
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.07,
-      child: Row(
-        children: [
-          Container(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                icon: Icon(Icons.keyboard_backspace_rounded),
-                onPressed: () {
-                  Navigator.maybePop(context);
-                },
-              )),
-          const Expanded(
-            child: Align(
-              child: Text(
-                'Edit Ticket',
-                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+      child: Container(
+        color: '#69BC86'.ConvertHextoColor(),
+        child: Row(
+          children: [
+            Container(
+                color: '#69BC86'.ConvertHextoColor(),
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  icon: Icon(Icons.keyboard_backspace_rounded),
+                  onPressed: () {
+                    Navigator.maybePop(context);
+                  },
+                )),
+            Expanded(
+              child: Align(
+                child: Text(
+                  'Edit Ticket',
+                  style: TextStyle(
+                      fontSize: textMedium, fontWeight: FontWeight.bold),
+                ),
               ),
             ),
-          ),
-          GestureDetector(
-            child: Container(
-                padding: const EdgeInsets.only(right: 10.0),
-                alignment: Alignment.centerRight,
-                child: SvgPicture.asset(
-                  'assets/icon/send_icon.svg',
-                  height: 25.0,
-                  width: 25.0,
-                )),
-            onTap: () {
-              Navigator.pop(context);
-            },
-          )
-        ],
+            GestureDetector(
+              child: Container(
+                  padding: const EdgeInsets.only(right: 10.0),
+                  alignment: Alignment.centerRight,
+                  child: SvgPicture.asset(
+                    'assets/icon/send_icon.svg',
+                    height: 25.0,
+                    width: 25.0,
+                  )),
+              onTap: () {
+                Navigator.pop(context);
+              },
+            )
+          ],
+        ),
       ),
     );
   }

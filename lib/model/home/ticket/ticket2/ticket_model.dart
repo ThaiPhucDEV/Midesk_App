@@ -31,8 +31,8 @@ class Data {
   int? assignAgent;
   int? assignTeam;
   dynamic category;
-  Null? tag;
-  Null? label;
+  // Null? tag;
+  int? label;
   Null? labelCreby;
   Null? eventId;
   String? channel;
@@ -57,7 +57,7 @@ class Data {
       this.assignAgent,
       this.assignTeam,
       this.category,
-      this.tag,
+      // this.tag,
       this.label,
       this.labelCreby,
       this.eventId,
@@ -82,7 +82,7 @@ class Data {
     assignAgent = json['assign_agent'];
     assignTeam = json['assign_team'];
     category = json['category'];
-    tag = json['tag'];
+    // tag = json['tag'];
     label = json['label'];
     labelCreby = json['label_creby'];
     eventId = json['event_id'];
@@ -102,9 +102,11 @@ class Data {
         : null;
     if (json['get_tickets_detail'] != null) {
       getTicketsDetail = <GetTicketsDetail>[];
-      json['get_tickets_detail'].forEach((v) {
-        getTicketsDetail!.add(new GetTicketsDetail.fromJson(v));
-      });
+      (json['get_tickets_detail'] as List).map((v) {
+        getTicketsDetail!.add(GetTicketsDetail.fromJson(v));
+        print('dataa');
+        print(getTicketsDetail.toString());
+      }).toList();
     }
   }
 
@@ -118,7 +120,7 @@ class Data {
     data['assign_agent'] = this.assignAgent;
     data['assign_team'] = this.assignTeam;
     data['category'] = this.category;
-    data['tag'] = this.tag;
+    // data['tag'] = this.tag;
     data['label'] = this.label;
     data['label_creby'] = this.labelCreby;
     data['event_id'] = this.eventId;
@@ -183,7 +185,7 @@ class GetTicketAssign {
 class GetTicketsDetail {
   int? ticketId;
   String? title;
-  Null? content;
+  String? content;
   int? groupid;
   String? type;
   String? createby;
@@ -207,16 +209,16 @@ class GetTicketsDetail {
       this.getTicketCreator});
 
   GetTicketsDetail.fromJson(Map<String, dynamic> json) {
-    ticketId = json['ticket_id'];
-    title = json['title'];
-    content = json['content'];
-    groupid = json['groupid'];
-    type = json['type'];
-    createby = json['createby'];
-    createbyLevel = json['createby_level'];
-    datecreate = json['datecreate'];
-    status = json['status'];
-    private = json['private'];
+    ticketId = json['ticket_id'] ?? '';
+    title = json['title'] ?? '';
+    content = json['content'] ?? '';
+    groupid = json['groupid'] ?? '';
+    type = json['type'] ?? '';
+    createby = json['createby'] ?? '';
+    createbyLevel = json['createby_level'] ?? '';
+    datecreate = json['datecreate'] ?? '';
+    status = json['status'] ?? '';
+    private = json['private'] ?? '';
     getTicketCreator = json['get_ticket_creator'] != null
         ? new GetTicketCreator.fromJson(json['get_ticket_creator'])
         : null;
@@ -238,6 +240,11 @@ class GetTicketsDetail {
       data['get_ticket_creator'] = this.getTicketCreator!.toJson();
     }
     return data;
+  }
+
+  @override
+  String toString() {
+    return 'List of GetTicketsDetail(ticketId: $ticketId, title: $title, content: $content, groupid: $groupid, type: $type, createby: $createby, createbyLevel: $createbyLevel, datecreate: $datecreate, status: $status, private: $private, getTicketCreator: $getTicketCreator)';
   }
 }
 

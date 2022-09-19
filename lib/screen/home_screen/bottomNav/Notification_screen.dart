@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';

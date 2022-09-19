@@ -21,8 +21,8 @@ class TicketAPI {
     print('tokenn');
     //print(token);
     var url = apiUrl + 'ticket?page=1&order_by=id:DESC&limit=50';
-    var res = await _apiDioHttpProvider.dioGetRequest(url, null // token
-        );
+    var res = await _apiDioHttpProvider.dioGetRequest(url, null); // token
+
     return res;
   }
 

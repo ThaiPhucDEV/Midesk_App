@@ -5,6 +5,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/appdata/size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
@@ -261,7 +262,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         key: _scaffoldKey,
         body: SafeArea(
           child: Column(children: [
-            SizedBox(
+            Container(
+              color: '#69BC86'.ConvertHextoColor(),
               height: MediaQuery.of(context).size.height * 0.07,
               child: Row(
                 children: [
@@ -273,13 +275,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           Navigator.maybePop(context);
                         },
                       )),
-                  const Expanded(
+                  Expanded(
                     child: Align(
                       alignment: Alignment.center,
                       child: Text(
                         'New Ticket',
                         style: TextStyle(
-                            fontSize: 16.0, fontWeight: FontWeight.bold),
+                            fontSize: textMedium, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
@@ -364,29 +366,26 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.all(5.0),
-                          child: TextFormField(
-                              controller: edittingTitle,
-                              maxLines: 10,
-                              minLines: 1,
-                              validator: (value) {
-                                if (value!.isEmpty) {
-                                  return 'Please, enter title';
-                                }
-                                return null;
-                              },
-                              decoration: InputDecoration(
-                                hintText: 'Write a subject...',
-                                hintStyle: TextStyle(
-                                  fontSize: 14.0,
-                                  fontStyle: FontStyle.italic,
-                                  color: ColorHex.subtitle.ConvertHextoColor(),
-                                ),
+                        TextFormField(
+                            controller: edittingTitle,
+                            maxLines: 10,
+                            minLines: 1,
+                            validator: (value) {
+                              if (value!.isEmpty) {
+                                return 'Please, enter title';
+                              }
+                              return null;
+                            },
+                            decoration: InputDecoration(
+                              hintText: 'Write a subject...',
+                              hintStyle: TextStyle(
+                                fontSize: texthintSubject,
+                                fontStyle: FontStyle.italic,
+                                color: ColorHex.subtitle.ConvertHextoColor(),
                               ),
-                              style: TextStyle(
-                                  color: Colors.black, fontSize: 15.0)),
-                        ),
+                            ),
+                            style:
+                                TextStyle(color: Colors.black, fontSize: 15.0)),
                         InkWell(
                           onTap: () {
                             _buildActionRequest(
@@ -416,8 +415,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                           child: Text('${req}',
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                  fontSize: 16.0,
+                                              style: TextStyle(
+                                                  fontSize: textRequester,
                                                   fontWeight: FontWeight.w500)))
                                     ],
                                   )
@@ -490,7 +489,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                     _dbStatus.toString(),
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
-                                                        color: Colors.white)))
+                                                        color: Colors.white,
+                                                        fontSize: textContent)))
                                             // ItemStatusCreated(
                                             //     selectedRadioStatus:
                                             //         selectedRadioStatus),
@@ -563,6 +563,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                         textAlign:
                                                             TextAlign.center,
                                                         style: TextStyle(
+                                                            fontSize:
+                                                                textContent,
                                                             color:
                                                                 Colors.white))),
                                               ),
@@ -630,7 +632,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                     style: TextStyle(
                                                         color: '#69BC86'
                                                             .ConvertHextoColor(),
-                                                        fontSize: 16.0,
+                                                        fontSize: textContent,
                                                         fontWeight:
                                                             FontWeight.w500)),
                                               ),
@@ -699,7 +701,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     style: TextStyle(
-                                                      fontSize: 16.0,
+                                                      fontSize: textContent,
                                                     )),
                                               ),
                                             )
@@ -768,7 +770,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                             TextAlign.center,
                                                         style: TextStyle(
                                                           color: Colors.white,
-                                                          fontSize: 16.0,
+                                                          fontSize: textContent,
                                                         )),
                                                   )),
                                             )
@@ -834,7 +836,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                             .ellipsis,
                                                         style: TextStyle(
                                                           color: Colors.white,
-                                                          fontSize: 16.0,
+                                                          fontSize: textContent,
                                                         )),
                                                   )),
                                             )
@@ -866,8 +868,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     );
   }
 
-  _buildStyleTitle(String title) =>
-      Text(title, style: TextStyle(fontWeight: FontWeight.bold));
+  _buildStyleTitle(String title) => Text(title,
+      style: TextStyle(
+        fontWeight: FontWeight.bold,
+      ));
 
   _buildActionRequest({
     required BuildContext context,
