@@ -204,7 +204,7 @@ class _ItemTicketState extends State<ItemTicket>
                                       children: [
                                         Row(
                                           children: [
-                                            Text('#${widget.ticket.id} ',
+                                            Text('${widget.ticket.ticketId} ',
                                                 maxLines: 1,
                                                 style: TextStyle(
                                                     color: '#9E9E9E'

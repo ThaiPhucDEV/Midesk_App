@@ -21,7 +21,7 @@ class TicketRepository {
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
   var loginUrl = '$mainUrl/auth/login';
 
-  Future<ListTicket> fetchTickets() async {
+  Future<ListTicket> fetchTickets({required int limit}) async {
     // Map<String, dynamic>? userMap =
     //     jsonDecode(PreferenceUtils.getString("profile")!);
     // var user = User.fromJson(userMap!);
@@ -32,7 +32,7 @@ class TicketRepository {
     // var url = apiUrl + 'ticket?page=1&order_by=id:DESC&limit=50';
     //var url = apiUrl + 'ticket';
     try {
-      var result = await api.getRawFetchTicket();
+      var result = await api.getRawFetchTicket(limit: limit);
 
       print('boddy');
       var data = ListTicket.fromRawJson(result['data']);
@@ -41,7 +41,7 @@ class TicketRepository {
       return data;
     } catch (e) {
       print(e.toString());
-      throw Exception('error fetching posts');
+      return ListTicket(data: null);
     }
   }
 
@@ -49,6 +49,7 @@ class TicketRepository {
     try {
       var rs = await api.getTicketDetail(id);
       var data = TicketDetail.fromJson(rs).data!; //.data!;
+      print(data.toString());
       return data;
     } on Exception catch (e) {
       return Future.error(e);

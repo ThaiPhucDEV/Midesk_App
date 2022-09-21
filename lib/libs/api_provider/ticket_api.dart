@@ -8,20 +8,22 @@ import '../../network/rest_api.dart';
 
 class TicketAPI {
   static String url = 'api/v3/ticket?page=1&limit=25&order_by=id:desc';
-  static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
-  var loginUrl = '$mainUrl/auth/login';
+  var loginUrl = '$ApiUrl/auth/login';
 
   Map<String, dynamic>? userMap =
       jsonDecode(PreferenceUtils.getString("profile")!);
 
   final _apiDioHttpProvider = DioHttpProvider();
-  Future<Map<dynamic, dynamic>> getRawFetchTicket() async {
+  Future<Map<dynamic, dynamic>> getRawFetchTicket(
+      {int page = 1, int limit = 10}) async {
     var user = User.fromJson(userMap!);
     // String token = user.access_token!;
     print('tokenn');
     //print(token);
-    var url = apiUrl + 'ticket?page=1&order_by=id:DESC&limit=50';
-    var res = await _apiDioHttpProvider.dioGetRequest(url, null); // token
+    var params = {'page': page, 'order_by': 'id:DESC', 'limit': limit};
+    var url = apiUrl + 'ticket';
+    var res =
+        await _apiDioHttpProvider.dioGetRequest(url, params: params); // token
 
     return res;
   }
@@ -32,7 +34,9 @@ class TicketAPI {
     print('tokeen');
     //print(token);
     var url = apiUrl + 'ticket/${id}';
-    var res = await _apiDioHttpProvider.dioGetRequest(url, null);
+    var res = await _apiDioHttpProvider.dioGetRequest(
+      url,
+    );
     return res;
   }
 }

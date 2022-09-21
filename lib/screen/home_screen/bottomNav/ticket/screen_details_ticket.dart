@@ -13,6 +13,8 @@ import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/appdata/size.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
@@ -249,7 +251,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               child: Stack(
             children: [
               IconButton(
-                icon: SvgPicture.asset('assets/icon/share-icon.svg'),
+                icon: SvgPicture.asset(
+                  'assets/icon/share-icon.svg',
+                  color: Colors.black,
+                  height: 15.0,
+                  width: 15.0,
+                ),
                 onPressed: () {
                   _buildActionCon(context);
                 },
@@ -278,9 +285,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   Navigator.pop(context);
                 },
                 icon: SvgPicture.asset(
+                  color: Colors.black,
                   'assets/icon/send_icon.svg',
-                  height: 25.0,
-                  width: 25.0,
+                  height: 17.0,
+                  width: 17.0,
                 )),
           ),
         ],
@@ -759,7 +767,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       ],
       icon: Icon(
         Icons.more_vert_rounded,
-        color: '#D9D9D9'.ConvertHextoColor(),
+        color: Colors.black,
       ),
       offset: const Offset(40, 50.0),
     );
@@ -1041,7 +1049,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           horizontal: 10.0, vertical: 3.0),
                                       color: '#03A9F4'.ConvertHextoColor(),
                                       child: Text(
-                                        'Zalo',
+                                        '${states.channel}',
                                         style: TextStyle(
                                             color: Colors.white,
                                             fontSize: textSmall),
@@ -1086,11 +1094,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               color: Colors.blue, fontSize: textSeemore),
                         ),
                         onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => SeemoreScreen(),
-                              ));
+                          Navigator.push(context,
+                              MaterialPageRoute(builder: (context) {
+                            return BlocProvider.value(
+                                value: BlocProvider.of<TicketsCubit>(context),
+                                child: SeemoreScreen(ticket: states));
+                          }));
                         },
                       ),
                     )
@@ -1098,53 +1107,67 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
               ]),
             ),
-            Padding(
-              padding: const EdgeInsets.only(
-                  left: 22.0, right: 22.0, top: 20.0, bottom: 0.0),
-              child: _buildItemChat(context,
-                  date: null,
-                  image: 'assets/images/user_4.png',
-                  name: states
-                          .getTicketsDetail!.first.getTicketCreator?.fullname
-                          .toString() ??
-                      "Null Name",
-                  title: states.getTicketsDetail!.first.content.toString()),
-            ),
-            Container(
-              padding: EdgeInsets.symmetric(
-                vertical: 0.5,
-                horizontal: MediaQuery.of(context).size.width * 0.1,
+            Visibility(
+              visible: !isVisible,
+              child: Padding(
+                padding: const EdgeInsets.only(
+                    left: 22.0, right: 22.0, top: 22.0, bottom: 0.0),
+                child: ItemComment(
+                    states: states,
+                    date: path,
+                    image: states.getTicketsDetail![0].getTicketCreator != null
+                        ? states
+                            .getTicketsDetail!.first.getTicketCreator!.picture
+                            .toString()
+                        : "",
+                    name: states
+                            .getTicketsDetail!.first.getTicketCreator?.fullname
+                            .toString() ??
+                        "Unknown",
+                    title: states.getTicketsDetail!.first.content.toString()),
               ),
-              child: Visibility(
-                visible: !isVisible,
-                child: InkWell(
-                  onTap: () {
-                    setState(() {
-                      isVisible = !isVisible;
-                    });
-                  },
-                  child: Stack(children: [
-                    Container(
-                        decoration: BoxDecoration(
-                      border: Border.all(
-                          color: const Color.fromARGB(255, 168, 168, 168)),
-                    )),
-                    Container(
-                      padding: const EdgeInsets.only(
-                          left: 10.0, bottom: 5.0, top: 5.0),
-                      child: CircleAvatar(
-                        radius: 16.0,
-                        backgroundColor: '#D9D9D9'.ConvertHextoColor(),
-                        child: Text(
-                          '${states.getTicketsDetail!.length - 2}',
-                          style: TextStyle(fontSize: 13.0, color: Colors.black),
-                        ),
+            ),
+            states.getTicketsDetail!.length > 2
+                ? Container(
+                    padding: EdgeInsets.symmetric(
+                      vertical: 0.5,
+                      horizontal: MediaQuery.of(context).size.width * 0.1,
+                    ),
+                    child: Visibility(
+                      visible: !isVisible,
+                      child: InkWell(
+                        onTap: () {
+                          setState(() {
+                            isVisible = !isVisible;
+                          });
+                        },
+                        child: Stack(children: [
+                          Container(
+                              decoration: BoxDecoration(
+                            border: Border.all(
+                                color:
+                                    const Color.fromARGB(255, 168, 168, 168)),
+                          )),
+                          Container(
+                            padding: const EdgeInsets.only(
+                                left: 10.0, bottom: 5.0, top: 5.0),
+                            child: CircleAvatar(
+                              radius: 16.0,
+                              backgroundColor: '#D9D9D9'.ConvertHextoColor(),
+                              child: Text(
+                                '${states.getTicketsDetail!.length - 2}',
+                                style: TextStyle(
+                                    fontSize: 13.0, color: Colors.black),
+                              ),
+                            ),
+                          )
+                        ], alignment: AlignmentDirectional.centerStart),
                       ),
-                    )
-                  ], alignment: AlignmentDirectional.centerStart),
-                ),
-              ),
-            ),
+                    ),
+                  )
+                : Container(
+                    height: 15.0,
+                  ),
             Visibility(
               visible: isVisible,
               child: Container(
@@ -1155,35 +1178,52 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
                 child: ListView.builder(
                   shrinkWrap: true,
-                  physics: ClampingScrollPhysics(),
+                  physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     return Container(
                       padding:
-                          EdgeInsets.only(top: 12.0, left: 10.0, right: 10.0),
+                          EdgeInsets.only(top: 10.0, left: 10.0, right: 10.0),
                       child: ItemComment(
-                          states: states,
-                          name: states.requesterInfo!.fullname,
-                          title: states.getTicketsDetail![index].content
-                              .toString(),
-                          date: null,
-                          image: 'assets/images/user_4.png'),
+                        states: states,
+                        name: states.getTicketsDetail![index].getTicketCreator
+                                ?.fullname
+                                .toString() ??
+                            "Unknown",
+                        title:
+                            states.getTicketsDetail![index].content.toString(),
+                        date: path,
+                        image: states
+                            .getTicketsDetail![index].getTicketCreator!.picture
+                            .toString(),
+                      ),
                     );
                   },
                   itemCount: states.getTicketsDetail!.length,
                 ),
               ),
             ),
-            Padding(
-              padding:
-                  const EdgeInsets.only(left: 22.0, right: 22.0, bottom: 10.0),
-              child: _buildItemChat(
-                context,
-                date: null,
-                image: 'assets/images/user_2.png',
-                name: states.getTicketsDetail!.last.getTicketCreator?.fullname
-                        .toString() ??
-                    "\"Null Name\"",
-                title: states.getTicketsDetail!.last.content.toString(),
+            Visibility(
+              visible: !isVisible,
+              child: Padding(
+                padding: const EdgeInsets.only(
+                    left: 22.0, right: 22.0, bottom: 10.0),
+                child: states.getTicketsDetail!.length == 1
+                    ? Container()
+                    : ItemComment(
+                        states: states,
+                        date: path,
+                        image:
+                            states.getTicketsDetail![0].getTicketCreator != null
+                                ? states.getTicketsDetail!.last
+                                    .getTicketCreator!.picture
+                                    .toString()
+                                : "",
+                        name: states.getTicketsDetail!.last.getTicketCreator
+                                ?.fullname
+                                .toString() ??
+                            "Unknown",
+                        title: states.getTicketsDetail!.last.content.toString(),
+                      ),
               ),
             )
           ],
@@ -1217,7 +1257,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Row(
               children: [
                 CircleAvatar(
-                  backgroundImage: AssetImage(image),
+                  child: Image.network(image),
                 ),
                 Container(
                   padding: const EdgeInsets.only(

@@ -501,7 +501,6 @@ Future<ResponseDataMessage>? _fetchingMessage(int? page, int? limit,
         "table_users.id,social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status,social_message.url"
   };
 
-  var response =
-      await _apiDioHttpProvider.dioGetRequest(url, token, params: params);
+  var response = await _apiDioHttpProvider.dioGetRequest(url, params: params);
   return ResponseDataMessage.fromRawJson(response['data']['chat_data']);
 }

@@ -53,9 +53,15 @@ class _ItemCommentState extends State<ItemComment> {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  backgroundImage: AssetImage(widget.image),
-                ),
+                widget.image == ""
+                    ? CircleAvatar(
+                        child: Image.asset('assets/images/userunknow.png'),
+                      )
+                    : CircleAvatar(
+                        radius: 20,
+                        backgroundImage: NetworkImage(
+                            widget.date.toString() + widget.image.toString()),
+                      ),
                 Container(
                   padding: const EdgeInsets.only(
                     left: 13.0,

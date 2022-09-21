@@ -39,7 +39,7 @@ class DioHttpProvider {
     }));
   }
 
-  Future<dynamic> dioGetRequest(String url, String? token,
+  Future<dynamic> dioGetRequest(String url,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
     var responseJson;
     try {

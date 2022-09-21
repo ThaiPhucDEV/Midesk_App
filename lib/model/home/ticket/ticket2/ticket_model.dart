@@ -31,9 +31,9 @@ class Data {
   int? assignAgent;
   int? assignTeam;
   dynamic category;
-  // Null? tag;
+  String? tag;
   int? label;
-  Null? labelCreby;
+  int? labelCreby;
   Null? eventId;
   String? channel;
   String? datecreate;
@@ -43,7 +43,7 @@ class Data {
   int? isDelete;
   Null? isDeleteDate;
   RequesterInfo? requesterInfo;
-
+  List<Tags>? tags;
   GetTicketAssign? getTicketAssign;
   List<GetTicketsDetail>? getTicketsDetail;
   List<Null>? getTicketsEvent;
@@ -57,7 +57,7 @@ class Data {
       this.assignAgent,
       this.assignTeam,
       this.category,
-      // this.tag,
+      this.tag,
       this.label,
       this.labelCreby,
       this.eventId,
@@ -67,6 +67,7 @@ class Data {
       this.requester,
       this.requesterType,
       this.isDelete,
+      this.tags,
       this.isDeleteDate,
       this.requesterInfo,
       this.getTicketAssign,
@@ -82,9 +83,9 @@ class Data {
     assignAgent = json['assign_agent'];
     assignTeam = json['assign_team'];
     category = json['category'];
-    // tag = json['tag'];
-    label = json['label'];
-    labelCreby = json['label_creby'];
+    tag = json['tag'];
+    label = json['label'] ?? 0;
+    labelCreby = json['label_creby'] ?? 0;
     eventId = json['event_id'];
     channel = json['channel'];
     datecreate = json['datecreate'];
@@ -93,6 +94,15 @@ class Data {
     requesterType = json['requester_type'];
     isDelete = json['is_delete'];
     isDeleteDate = json['is_delete_date'];
+    if (tags == null) {
+      tags = [];
+    } else if (json['tags'] != null) {
+      tags = <Tags>[];
+      (json['tags'] as List).map((v) {
+        tags!.add(Tags.fromJson(v));
+      }).toList();
+    }
+
     requesterInfo = json['requester_info'] != null
         ? new RequesterInfo.fromJson(json['requester_info'])
         : null;
@@ -100,6 +110,7 @@ class Data {
     getTicketAssign = json['get_ticket_assign'] != null
         ? new GetTicketAssign.fromJson(json['get_ticket_assign'])
         : null;
+
     if (json['get_tickets_detail'] != null) {
       getTicketsDetail = <GetTicketsDetail>[];
       (json['get_tickets_detail'] as List).map((v) {
@@ -120,7 +131,7 @@ class Data {
     data['assign_agent'] = this.assignAgent;
     data['assign_team'] = this.assignTeam;
     data['category'] = this.category;
-    // data['tag'] = this.tag;
+    data['tag'] = this.tag;
     data['label'] = this.label;
     data['label_creby'] = this.labelCreby;
     data['event_id'] = this.eventId;
@@ -134,7 +145,9 @@ class Data {
     if (this.requesterInfo != null) {
       data['requester_info'] = this.requesterInfo!.toJson();
     }
-
+    if (this.tags != null) {
+      data['tags'] = this.tags!.map((v) => v.toJson()).toList();
+    }
     if (this.getTicketAssign != null) {
       data['get_ticket_assign'] = this.getTicketAssign!.toJson();
     }
@@ -143,6 +156,30 @@ class Data {
           this.getTicketsDetail!.map((v) => v.toJson()).toList();
     }
 
+    return data;
+  }
+
+  @override
+  String toString() {
+    return 'Data(id: $id, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, category: $category, tag: $tag, label: $label, labelCreby: $labelCreby, eventId: $eventId, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, requester: $requester, requesterType: $requesterType, isDelete: $isDelete, isDeleteDate: $isDeleteDate, requesterInfo: $requesterInfo, tags: $tags, getTicketAssign: $getTicketAssign, getTicketsDetail: $getTicketsDetail, getTicketsEvent: $getTicketsEvent)';
+  }
+}
+
+class Tags {
+  int? id;
+  String? name;
+
+  Tags({this.id, this.name});
+
+  Tags.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    name = json['name'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['id'] = this.id;
+    data['name'] = this.name;
     return data;
   }
 }

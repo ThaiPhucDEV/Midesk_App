@@ -4,13 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 class SeemoreScreen extends StatefulWidget {
-  SeemoreScreen({
-    Key? key,
-  }) : super(key: key);
-
+  SeemoreScreen({Key? key, required this.ticket}) : super(key: key);
+  Data ticket;
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
@@ -44,8 +43,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ItemRow(
-              text: 'Category', widget: Text('Khiếu nại/Phản ánh dịch vụ')),
+          _ItemRow(text: 'Category', widget: Text('${widget.ticket.category}')),
           _ItemRow(
               text: 'Tag',
               widget: Container(

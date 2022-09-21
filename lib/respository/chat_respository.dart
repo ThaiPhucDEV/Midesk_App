@@ -25,14 +25,14 @@ class ChatRepository {
           "id,groupid,name,message,datecreate,phone,tag,email,channel,id_channel,id_page,key_id"
     };
     final response =
-        await _apiDioHttpProvider.dioGetRequest(url, token, params: params);
+        await _apiDioHttpProvider.dioGetRequest(url, params: params);
     return DataMessage?.fromRawJson(
-          response?['data'] == null ? [] : (response['data']));
+        response?['data'] == null ? [] : (response['data']));
   }
 
   //  Future<dynamic> autoCreateTicket(int page) async {
 
   //   return null;
   //  }
-  
+
 }

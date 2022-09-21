@@ -36,6 +36,8 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
         item(value: 'Pending', color: '#15BDE9'.ConvertHextoColor())
       ] else if (widget.selectedRadioStatus == 'solved') ...[
         item(value: 'Solved', color: Colors.grey)
+      ] else ...[
+        item(value: widget.selectedRadioStatus.toString(), color: Colors.amber)
       ]
     ]);
   }

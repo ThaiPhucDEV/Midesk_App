@@ -18,7 +18,6 @@ import 'dart:io';
 import 'package:open_file/open_file.dart';
 
 import 'item_ticket/item_priority.dart';
-import 'item_ticket/item_status_created.dart';
 
 class NewTicketScreen extends StatefulWidget {
   const NewTicketScreen({Key? key}) : super(key: key);
