@@ -43,7 +43,9 @@ class ChatCard extends StatelessWidget {
                             color: Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child: Padding(padding: const EdgeInsets.all(2.0),child: _icons(chats.channel ?? "")))),
+                          child: Padding(
+                              padding: const EdgeInsets.all(2.0),
+                              child: _icons(chats.channel ?? "")))),
                 )
               ],
             ),
@@ -72,10 +74,19 @@ class ChatCard extends StatelessWidget {
                 ),
               ),
             ),
-            Opacity(
-              opacity: 0.64,
-              child: Text(f.format(DateTime.parse(chats.datecreate.toString()))),
-            ),
+            Column(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
+              Align(
+                alignment: Alignment.centerRight,
+                child: Container(
+                  color: Colors.red,
+                  child: Opacity(
+                    opacity: 0.64,
+                    child: Text(
+                        f.format(DateTime.parse(chats.datecreate.toString()))),
+                  ),
+                ),
+              )
+            ]),
           ],
         ),
       ),

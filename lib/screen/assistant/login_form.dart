@@ -15,11 +15,12 @@ import '../home_screen/home_screen.dart';
 
 class LoginForm extends StatefulWidget {
   final UserRepository userRepository;
-  LoginForm({Key? key, required this.userRepository})
+  const LoginForm({Key? key, required this.userRepository})
       : assert(userRepository != null),
         super(key: key);
 
   @override
+  // ignore: no_logic_in_create_state
   State<LoginForm> createState() => _LoginFormState(userRepository);
 }
 
@@ -34,8 +35,8 @@ class _LoginFormState extends State<LoginForm> {
   // ignore: non_constant_identifier_names
   final Passkeys = TextEditingController();
   final _formKey = GlobalKey<FormState>();
-  var _userError = "This account is Invalid";
-  var _passError = "Password must be more than 6 characters";
+  final _userError = "Please enter your username!";
+  final _passError = "Please enter your password!";
   late bool? _isUserError = false;
   late bool? _isPassError = false;
 
@@ -67,10 +68,6 @@ class _LoginFormState extends State<LoginForm> {
       var _email = _prefs.getString("email") ?? "";
       var _password = _prefs.getString("password") ?? "";
       var _remeberMe = _prefs.getBool("remember_me") ?? false;
-
-      print(_remeberMe);
-      print(_email);
-      print(_password);
       if (_remeberMe) {
         setState(() {
           _isChecked = true;
@@ -117,7 +114,7 @@ class _LoginFormState extends State<LoginForm> {
 
     _onLoginButtonPressed() {
       setState(() {
-        if (Urtext.text.length < 2 ||  Urtext.text.isEmpty) {
+        if (Urtext.text.length < 2 || Urtext.text.isEmpty) {
           _isUserError = true;
         } else {
           _isUserError = false;

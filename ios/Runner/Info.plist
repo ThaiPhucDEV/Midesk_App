@@ -1,4 +1,4 @@
-a<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -37,7 +37,7 @@ a<?xml version="1.0" encoding="UTF-8"?>
 	<key>NSContactsUsageDescription</key>
 	<string>Allow access to contacts. Make calls to friends</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Mifone will not use, store or communicate your location. The authorization allows us to detect Wifi connection changes</string>
+	<string>Midesk will not use, store or communicate your location. The authorization allows us to detect Wifi connection changes</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Post videos to profile</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

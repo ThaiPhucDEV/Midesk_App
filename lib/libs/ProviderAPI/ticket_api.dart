@@ -11,15 +11,9 @@ class TicketAPI {
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
   var loginUrl = '$mainUrl/auth/login';
   Future<Map<dynamic, dynamic>> getRawFetchTicket() async {
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    String token = user.access_token!;
-    print('tokenn');
-    print(token);
     final _apiDioHttpProvider = DioHttpProvider();
-    var url = apiUrl + 'ticket?page=1&order_by=id:DESC&limit=50';
-    var res = await _apiDioHttpProvider.dioGetRequest(url, token);
+    var url = 'ticket?page=1&order_by=id:DESC&limit=50';
+    var res = await _apiDioHttpProvider.dioGetRequest(url);
     return res;
   }
 }

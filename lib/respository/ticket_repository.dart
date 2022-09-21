@@ -22,19 +22,9 @@ class TicketRepository {
   var loginUrl = '$mainUrl/auth/login';
 
   Future<ListTicket> fetchTickets() async {
-    // Map<String, dynamic>? userMap =
-    //     jsonDecode(PreferenceUtils.getString("profile")!);
-    // var user = User.fromJson(userMap!);
-    // String token = user.access_token!;
-    // print('tokenn');
-    // print(token);
-    // final _apiDioHttpProvider = DioHttpProvider();
-    // var url = apiUrl + 'ticket?page=1&order_by=id:DESC&limit=50';
-    //var url = apiUrl + 'ticket';
     try {
       print('resulttttttt');
       var result = await api.getRawFetchTicket();
-      // debugPrint(res.toString());
       print('boddy');
       var data = ListTicket.fromRawJson(result['data']);
       print(data.runtimeType);
