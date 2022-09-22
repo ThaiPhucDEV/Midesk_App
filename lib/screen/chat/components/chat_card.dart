@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
+import 'package:midesk/util/date_common.dart';
 import '../../../constants.dart';
 import '../../../model/chat/Chat.dart';
 
@@ -78,11 +79,10 @@ class ChatCard extends StatelessWidget {
               Align(
                 alignment: Alignment.centerRight,
                 child: Container(
-                  color: Colors.red,
+                  //color: Colors.red,
                   child: Opacity(
                     opacity: 0.64,
-                    child: Text(
-                        f.format(DateTime.parse(chats.datecreate.toString()))),
+                    child: Text(DateCommon.readTimestamp(chats.datecreate!)),
                   ),
                 ),
               )
