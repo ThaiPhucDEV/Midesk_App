@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
@@ -16,8 +18,11 @@ import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_newTicket.dart';
-
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/service/service_location.dart';
+import 'package:midesk/theme/image.dart';
+import 'package:midesk/util/preference_utils.dart';
 
 class TicketScreen extends StatefulWidget {
   TicketScreen({Key? key}) : super(key: key);

@@ -10,11 +10,11 @@ import 'package:midesk/util/preference_utils.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final UserRepository userRepository;
-  //final AuthenticationBloc authenticationBloc;
+  final AuthenticationBloc authenticationBloc;
 
   LoginBloc({
-    required this.userRepository,
-    // required this.authenticationBloc,
+    required this.userRepository, // required AuthenticationBloc authenticationBloc,
+    required this.authenticationBloc,
   }) : super(LoginInitial()) {
     on<LoginButtonPressed>(loginButton);
   }

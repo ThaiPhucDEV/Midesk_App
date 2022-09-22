@@ -6,12 +6,9 @@ import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_form.dart';
 
 class LoginScreen extends StatelessWidget {
-  // final UserRepository userRepository;
+  final UserRepository userRepository;
 
-  LoginScreen({
-    Key? key,
-    // required this.userRepository
-  }) : super(key: key);
+  LoginScreen({Key? key, required this.userRepository}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -20,14 +17,14 @@ class LoginScreen extends StatelessWidget {
       body: BlocProvider(
         create: (context) {
           return LoginBloc(
-            //      authenticationBloc: BlocProvider.of<AuthenticationBloc>(context),
-            userRepository: context.read<UserRepository>(),
+            authenticationBloc: BlocProvider.of<AuthenticationBloc>(context),
+            userRepository: userRepository,
           );
         },
         child: LoginForm(
-            // userRepository: userRepository,
-
-            ),
+          // ignore: null_check_always_fails
+          userRepository: userRepository,
+        ),
       ),
     );
   }

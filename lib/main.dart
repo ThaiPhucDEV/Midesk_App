@@ -16,6 +16,7 @@ import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/util/preference_utils.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/ticket_bloc/ticket_bloc.dart';
@@ -23,12 +24,13 @@ import 'network/rest_api.dart';
 import 'screen/assistant/login_screen.dart';
 import 'screen/chat/chat_screen.dart';
 
-void main() {
+Future main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   NavigationService().setupLocator();
-  //final userRepository = UserRepository();
-  // final ticketRepository = TicketRepository();
+  await dotenv.load(fileName: ".env");
+  final userRepository = UserRepository();
+
   BlocOverrides.runZoned(
       () => runApp(
             MultiRepositoryProvider(
@@ -64,6 +66,7 @@ class MyApp extends StatelessWidget {
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    final userRepository = UserRepository();
     final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
     return MultiBlocProvider(
@@ -130,7 +133,7 @@ class MyApp extends StatelessWidget {
 
               // return LoginScreen( );
 
-              return IntroPage();
+              return IntroPage(userRepository: userRepository);
 
             return Scaffold(
               body: Container(

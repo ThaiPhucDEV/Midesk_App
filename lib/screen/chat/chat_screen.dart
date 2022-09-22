@@ -62,23 +62,22 @@ class _ChatsScreenState extends State<ChatsScreen>
     super.initState();
     helper!.addSipUaHelperListener(this);
     register();
-    checkTokenExpire();
+    //checkTokenExpire();
   }
 
-  void checkTokenExpire() async {
-    // var token = await _storage.read(key: 'token');
-    // tokenExpired = isTokenExpired(token);
-    tokenExpired = isTokenExpired(
-        'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjYxMTM1NDY0LCJleHAiOjE2NjExNTM0NjQsIm5iZiI6MTY2MTEzNTQ2NCwianRpIjoiR0pvcElqMlJWZE9CT0ZpWiIsInN1YiI6MTMsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.TVTcowPk6CyCHIll1Ifcf5Svy2-VXFX5zvx5JC408tU');
-
-    if (!tokenExpired) {
-      BlocProvider.of<ChatCubit>(context).loadPosts();
-    } else {
-      Future.delayed(Duration.zero, () {
-        showMyDialog();
-      });
-    }
-  }
+  // void checkTokenExpire() async {
+  //   var token = await _storage.read(key: 'token');
+  //   // tokenExpired = isTokenExpired(
+  //   //     'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjYxMTM1NDY0LCJleHAiOjE2NjExNTM0NjQsIm5iZiI6MTY2MTEzNTQ2NCwianRpIjoiR0pvcElqMlJWZE9CT0ZpWiIsInN1YiI6MTMsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.TVTcowPk6CyCHIll1Ifcf5Svy2-VXFX5zvx5JC408tU');
+  //   tokenExpired = isTokenExpired(token);
+  //   if (!tokenExpired) {
+  //     BlocProvider.of<ChatCubit>(context).loadPosts();
+  //   } else {
+  //     Future.delayed(Duration.zero, () {
+  //       showMyDialog();
+  //     });
+  //   }
+  // }
 
   void register() {
     final Map<String, String> _wsExtraHeaders = {
@@ -86,18 +85,15 @@ class _ChatsScreenState extends State<ChatsScreen>
       'Host': 'sipproxy02-2020.mipbx.vn:4533'
     };
     UaSettings settings = UaSettings();
-
     settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
     settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
     settings.webSocketSettings.allowBadCertificate = true;
-
     settings.uri = "sip:1223@pbx57.mipbx.vn";
     settings.authorizationUser = "1223";
     settings.password = "5353bc6962959e2a10e449ca642a5ac";
     settings.displayName = "1223";
     settings.userAgent = 'Sip Client';
     settings.dtmfMode = DtmfMode.RFC2833;
-
     helper!.start(settings);
   }
 
@@ -109,7 +105,6 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   @override
   void dispose() {
-    _timer.cancel();
     super.dispose();
   }
 
@@ -123,6 +118,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
+    BlocProvider.of<ChatCubit>(context).loadPosts();
     setupScrollController(context);
     return Scaffold(
       appBar: AppBar(
@@ -196,7 +192,6 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   Widget _buildBody(BuildContext ctt) {
     proceed(ChatMessage chats) {
-      //SocketService.connectAndListen();
       Navigator.push(
         context,
         MaterialPageRoute(

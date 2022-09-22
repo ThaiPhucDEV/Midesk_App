@@ -45,7 +45,10 @@ class _SplashScreenState extends State<SplashScreen> {
     } else {
       Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (context) => LoginScreen()),
+          MaterialPageRoute(
+              builder: (context) => LoginScreen(
+                    userRepository: userRepository,
+                  )),
           (route) => false);
     }
   }

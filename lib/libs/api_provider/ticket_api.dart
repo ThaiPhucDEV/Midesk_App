@@ -21,9 +21,9 @@ class TicketAPI {
     print('tokenn');
     //print(token);
     var params = {'page': page, 'order_by': 'id:DESC', 'limit': limit};
-    var url = apiUrl + 'ticket';
-    var res =
-        await _apiDioHttpProvider.dioGetRequest(url, params: params); // token
+    //var url = apiUrl + 'ticket';
+    var res = await _apiDioHttpProvider.dioGetRequest('ticket',
+        params: params); // token
 
     return res;
   }
@@ -33,7 +33,7 @@ class TicketAPI {
     //    String token = user.access_token!;
     print('tokeen');
     //print(token);
-    var url = apiUrl + 'ticket/${id}';
+    var url = 'ticket/${id}';
     var res = await _apiDioHttpProvider.dioGetRequest(
       url,
     );

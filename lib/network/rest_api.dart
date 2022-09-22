@@ -13,38 +13,44 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/util/preference_utils.dart';
 import 'package:path/path.dart';
 import 'app_exception.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class DioHttpProvider {
-  String baseUrl = 'https://api-dev2021.midesk.vn/';
+  String url = dotenv.get('DEV_URL_V3');
+  String baseV2 = dotenv.get('DEV_URL_V2');
   Dio? dio;
-  String token = '';
   final _storage = const FlutterSecureStorage();
   final NavigationService navigationService = locator<NavigationService>();
 
   DioHttpProvider() {
+    var token;
     dio = Dio(BaseOptions(headers: {
       'Accept': 'application/json',
-    }, baseUrl: baseUrl, connectTimeout: 5000, receiveTimeout: 3000));
+    }, baseUrl: url, connectTimeout: 5000, receiveTimeout: 3000));
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
-      token = (await _storage.read(key: 'token')) ?? '';
-      if (!options.path.contains('http')) {
-        options.path = '$baseUrl' + options.path;
-      }
-      options.headers['Authorization'] = 'Bearer $token';
+      token = await _storage.read(key: 'token');
+      if (token != null && token != '')
+        options.headers['Authorization'] = 'Bearer $token';
       return handler.next(options);
     }, onError: (DioError error, handler) async {
       print("onError:: $error");
+      if ((error.response?.statusCode == 401)) {
+        if (await refreshToken()) {
+          return handler.resolve(await _retry(error.requestOptions));
+        }
+      }
       return handler.next(error);
     }));
   }
 
-  Future<dynamic> dioGetRequest(String url,
+  Future<dynamic> dioGetRequestWithV2(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
+    print("dioGetRequest $url");
     var responseJson;
     try {
       var res = await dio!.get(
-        url,
+        baseV2 + constantBase!,
         queryParameters: params,
       );
       if (res != null) {
@@ -56,12 +62,30 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioPostRequest(String? url,
-      {body, Map<String, dynamic>? params}) async {
-    print("dioPostRequest $url -> ${const JsonEncoder().convert(params)}");
+  Future<dynamic> dioGetRequest(String? constantBase,
+      {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
+    print("dioGetRequest $url");
     var responseJson;
     try {
-      Response res = await dio!.post(url!,
+      var res = await dio!.get(
+        url + constantBase!,
+        queryParameters: params,
+      );
+      if (res != null) {
+        responseJson = _returnResponse(res);
+      }
+    } on DioError catch (e) {
+      responseJson = e.response!.data;
+    }
+    return responseJson;
+  }
+
+  Future<dynamic> dioPostRequestWithV2(String? constantBase,
+      {body, Map<String, dynamic>? params}) async {
+    print("dioPostRequest $baseV2");
+    var responseJson;
+    try {
+      Response res = await dio!.post(baseV2 + constantBase!,
           data: body, //json , object
           queryParameters: params); //);
 
@@ -78,13 +102,35 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioPutRequest({body, Map<String, dynamic>? params}) async {
-    print("dioPutRequest $baseUrl $body");
+  Future<dynamic> dioPostRequest(String? constantBase,
+      {body, Map<String, dynamic>? params}) async {
+    print("dioPostRequest $url");
+    var responseJson;
+    try {
+      Response res = await dio!
+          .post(url + constantBase!, data: body, queryParameters: params);
+
+      print("POST RESPONSE ${res.statusCode}");
+
+      responseJson = _returnResponse(res);
+    } on DioError catch (e) {
+      if (e.response!.statusCode == 403) {
+        responseJson = e.response!.data;
+      } else {
+        // throw FetchDataException(message: 'No Internet connection');
+      }
+    }
+    return responseJson;
+  }
+
+  Future<dynamic> dioPutRequest(
+      {String? constantBase, body, Map<String, dynamic>? params}) async {
+    print("dioPutRequest $url $body");
     // ignore: prefer_typing_uninitialized_variables
     var responseJson;
     try {
       Response res = await dio!.put(
-        baseUrl,
+        url + constantBase!,
         data: body,
         queryParameters: params,
       );
@@ -97,10 +143,11 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioDeleteRequest({body, Map<String, dynamic>? params}) async {
+  Future<dynamic> dioDeleteRequest(String constantBase,
+      {body, Map<String, dynamic>? params}) async {
     var responseJson;
     Response res = await dio!.delete(
-      baseUrl,
+      url + constantBase,
       data: body,
       queryParameters: params,
     );
@@ -159,9 +206,12 @@ class DioHttpProvider {
         options: options);
   }
 
-  Future<bool> refreshToken(int? id) async {
-    Response response =
-        await dio!.post('$baseUrl' + 'api/v3/auth/refresh' + '$id', data: null);
+  Future<bool> refreshToken() async {
+    Map<String, dynamic>? userMap =
+        jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap!);
+    var id = user.data_user?.agent_id ?? '';
+    Response response = await dio!.post('auth/refresh/' + '$id', data: null);
     Map jsonInput = jsonDecode(response.toString());
 
     print(response.toString());
@@ -170,7 +220,6 @@ class DioHttpProvider {
           key: 'token', value: jsonInput['data']['original']['access_token']);
       return true;
     } else {
-      token = '';
       _storage.deleteAll();
       return false;
     }
@@ -201,31 +250,5 @@ class DioHttpProvider {
       }
     }
     return data;
-  }
-
-  void logout({required BuildContext build_Context}) async {
-    showDialog(
-        barrierDismissible: false,
-        context: build_Context,
-        builder: (_) {
-          return Dialog(
-            backgroundColor: Colors.white,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: const [
-                  CircularProgressIndicator(),
-                  SizedBox(
-                    height: 15,
-                  ),
-                  Text('Loading...')
-                ],
-              ),
-            ),
-          );
-        });
-    PreferenceUtils.remove("profile");
-    BlocProvider.of<AuthenticationBloc>(build_Context).add(LoggedOut());
   }
 }

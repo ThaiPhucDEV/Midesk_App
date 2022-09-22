@@ -6,7 +6,7 @@ import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/model/chat/Message.dart';
-import 'package:midesk/util/date_untils.dart';
+import 'package:midesk/util/date_common.dart';
 import 'package:midesk/util/preference_utils.dart';
 import 'dart:convert';
 import 'package:dio/dio.dart';
@@ -80,7 +80,7 @@ class MessageView extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  DateUntils.readTimestamp(chat.datecreate!),
+                  DateCommon.convertTimeStampToHumanDate(chat.datecreate!),
                   style: const TextStyle(fontSize: 10),
                 )
               ],
@@ -120,9 +120,9 @@ class ImageMessage extends StatelessWidget {
     var size = MediaQuery.of(context).size;
 
     var parseImageToUri = '';
-    var day = DateUntils.convertTimeStampToDay(message.datecreate!);
-    var month = DateUntils.convertTimeStampToMonth(message.datecreate!);
-    var year = DateUntils.convertTimeStampToYears(message.datecreate!);
+    var day = DateCommon.convertTimeStampToDay(message.datecreate!);
+    var month = DateCommon.convertTimeStampToMonth(message.datecreate!);
+    var year = DateCommon.convertTimeStampToYears(message.datecreate!);
     var parseString = message.url!;
     String? convertString = parseString.substring(1, parseString.length - 1);
     String result = convertString.replaceAll("\"", "");

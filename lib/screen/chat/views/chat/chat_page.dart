@@ -485,13 +485,9 @@ class _ListPage extends State<ChatPageScreen> {
 
 Future<ResponseDataMessage>? _fetchingMessage(int? page, int? limit,
     int? groupId, String? id_page, String? id_key) async {
-  Map<String, dynamic>? userMap =
-      jsonDecode(PreferenceUtils.getString("profile")!);
-  var user = User.fromJson(userMap!);
-  String token = user.access_token!;
   final _apiDioHttpProvider = DioHttpProvider();
   var mainString = apiUrl;
-  var url = mainString + 'chat/chatdetail/$groupId/$id_page/$id_key?';
+  var url = 'chat/chatdetail/$groupId/$id_page/$id_key?';
   Map<String, dynamic>? params = {
     "page": '$page',
     "limit": '$limit',

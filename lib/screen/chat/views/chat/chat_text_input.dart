@@ -30,6 +30,7 @@ class _InputMessage extends State<ChatTextInput> {
   List<XFile>? imageFileList = [];
   final ImagePicker imagePicker = ImagePicker();
   var uri = '';
+  bool emojiShowing = false;
   @override
   void initState() {
     super.initState();
@@ -309,6 +310,14 @@ class _InputMessage extends State<ChatTextInput> {
                       onSubmitted: (s) => sendMessage(),
                       textCapitalization: TextCapitalization.sentences,
                     ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.emoji_emotions),
+                    iconSize: 25,
+                    color: Theme.of(context).primaryColor,
+                    onPressed: () {
+                      sendMessage();
+                    },
                   ),
                   IconButton(
                     icon: const Icon(Icons.send),
