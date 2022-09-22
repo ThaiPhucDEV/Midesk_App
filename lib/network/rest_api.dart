@@ -107,9 +107,8 @@ class DioHttpProvider {
     print("dioPostRequest $url");
     var responseJson;
     try {
-      Response res = await dio!.post(url + constantBase!,
-          data: body,
-          queryParameters: params); 
+      Response res = await dio!
+          .post(url + constantBase!, data: body, queryParameters: params);
 
       print("POST RESPONSE ${res.statusCode}");
 
@@ -124,7 +123,8 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioPutRequest({String? constantBase, body, Map<String, dynamic>? params}) async {
+  Future<dynamic> dioPutRequest(
+      {String? constantBase, body, Map<String, dynamic>? params}) async {
     print("dioPutRequest $url $body");
     // ignore: prefer_typing_uninitialized_variables
     var responseJson;
@@ -143,7 +143,8 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioDeleteRequest(String constantBase ,{body, Map<String, dynamic>? params}) async {
+  Future<dynamic> dioDeleteRequest(String constantBase,
+      {body, Map<String, dynamic>? params}) async {
     var responseJson;
     Response res = await dio!.delete(
       url + constantBase,
@@ -210,8 +211,7 @@ class DioHttpProvider {
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
     var id = user.data_user?.agent_id ?? '';
-    Response response = await dio!
-        .post('auth/refresh/' + '$id', data: null);
+    Response response = await dio!.post('auth/refresh/' + '$id', data: null);
     Map jsonInput = jsonDecode(response.toString());
 
     print(response.toString());

@@ -4,9 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
+import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/libs/src/sip_ua_helper.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
@@ -31,28 +33,42 @@ Future main() async {
 
   BlocOverrides.runZoned(
       () => runApp(
-            BlocProvider<AuthenticationBloc>(
-                create: (context) {
-                  return AuthenticationBloc(userRepository: userRepository)
-                    ..add(AppStarted());
-                },
-                child: MyApp(userRepository: userRepository)),
+            MultiRepositoryProvider(
+              providers: [
+                RepositoryProvider(
+                  create: (context) {
+                    return UserRepository();
+                  },
+                ),
+                RepositoryProvider(
+                  create: (context) => TicketRepository(),
+                )
+              ],
+              child: BlocProvider<AuthenticationBloc>(
+                  create: (context) {
+                    return AuthenticationBloc(
+                        userRepository: context.read<UserRepository>())
+                      ..add(AppStarted());
+                  },
+                  child: MyApp()),
+            ),
           ),
       blocObserver: MyBlocObserver());
 }
 
 class MyApp extends StatelessWidget {
-  final UserRepository userRepository;
   DioHttpProvider api = DioHttpProvider();
 
-  MyApp({Key? key, required this.userRepository}) : super(key: key);
+  MyApp({
+    Key? key,
+  }) : super(key: key);
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
+    final userRepository = UserRepository();
     final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
-    final ticketRepository = TicketRepository();
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketBloc>(
@@ -60,8 +76,13 @@ class MyApp extends StatelessWidget {
           lazy: false,
         ),
         BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(ticketRepository),
-            lazy: false,
+            create: (context) => TicketsCubit(context.read<TicketRepository>()),
+            // lazy: false,
+            child: TicketScreen()),
+        BlocProvider<TicketDetailCubit>(
+            create: (context) =>
+                TicketDetailCubit(context.read<TicketRepository>()),
+            // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(), child: ChatsScreen(_helper))
@@ -83,13 +104,6 @@ class MyApp extends StatelessWidget {
           builder: (context, state) {
             if (state is AuthenticationAuthenticated) {
               return const HomeScreen();
-            }
-            if (state is AuthenticationUnauthenticated) {
-              if (userRepository.isLogin == true) {
-                return LoginScreen(userRepository: userRepository);
-              }
-
-              return IntroPage(userRepository: userRepository);
             }
             if (state is AuthenticationLoading) {
               return Scaffold(
@@ -114,6 +128,13 @@ class MyApp extends StatelessWidget {
                 ),
               );
             }
+            if (state is AuthenticationUnauthenticated)
+              //  if (userRepository.isLogin == true) {
+
+              // return LoginScreen( );
+
+              return IntroPage(userRepository: userRepository);
+
             return Scaffold(
               body: Container(
                 color: Colors.white,

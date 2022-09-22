@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/appdata/size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
+
+import '../../../../model/home/ticket/ticket2/ticket_model.dart';
+import 'item_ticket/item_tag.dart';
 
 class ScreenEditTicket extends StatefulWidget {
   ScreenEditTicket({Key? key, required this.ticket}) : super(key: key);
-  Ticket ticket;
+  Data ticket;
   @override
   State<ScreenEditTicket> createState() => _ScreenEditTicketState();
 }
@@ -17,39 +24,6 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
     // TODO: implement initState
     super.initState();
     _controllerTitle = TextEditingController(text: widget.ticket.title);
-  }
-
-  buildColorStatus(BuildContext context) {
-    Color color;
-    var value = widget.ticket.status.toString();
-    if (value == 'Open') {
-      color = '#C80000'.ConvertHextoColor();
-    } else if (value == 'Solved') {
-      color = Colors.grey;
-    } else if (value == 'New') {
-      color = '#B9B811'.ConvertHextoColor();
-    } else if (value == 'Pending') {
-      color = '#15BDE9'.ConvertHextoColor();
-    } else {
-      color = Colors.green;
-    }
-    return color;
-  }
-
-  buildColorPriority(BuildContext context, String value) {
-    Color color;
-    if (value == 'Urgent') {
-      color = '#F83636'.ConvertHextoColor();
-    } else if (value == 'High') {
-      color = '#C8342A'.ConvertHextoColor();
-    } else if (value == 'Normal') {
-      color = '#65CC14'.ConvertHextoColor();
-    } else if (value == 'Low') {
-      color = '#9715E7'.ConvertHextoColor();
-    } else {
-      color = Colors.green;
-    }
-    return color;
   }
 
   @override
@@ -77,19 +51,19 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _buildItemAction(
-                'Status',
-                _buildColorBackground(
-                    buildColorStatus(context), '${widget.ticket.status}')),
+              'Status',
+              ItemStatusDetail(
+                  selectedRadioStatus: widget.ticket.status.toString()),
+            ),
             _buildItemAction(
                 'Priority',
-                _buildColorBackground(
-                    buildColorPriority(
-                        context, widget.ticket.channel.toString()),
-                    '${widget.ticket.channel}')),
+                ItemPriority(
+                    selectedRadioPriority: widget.ticket.priority.toString())),
             _buildItemAction(
                 'Assignee',
                 Text(
-                  '${widget.ticket.createby}',
+                  //     '${widget.ticket.createby}',
+                  '${widget.ticket.getTicketAssign!.id}',
                   style: TextStyle(
                     color: Colors.grey,
                     overflow: TextOverflow.ellipsis,
@@ -100,33 +74,66 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                 Text('Tư vấn bán hàng',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.grey))),
-            _buildItemAction(
-                'Tag',
-                _buildColorBackground(
-                    '#4122FF'.ConvertHextoColor(), 'Sản phẩm')),
-            _buildItemAction(
-                'Label',
-                _buildColorBackground(
-                    '#B8AB3A'.ConvertHextoColor(), 'Bảo hành')),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      SizedBox(
+                        child: Text(
+                          'Tag',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        width: MediaQuery.of(context).size.width * 0.3,
+                      ),
+                      Expanded(
+                        child: Container(
+                            height: 22.0,
+                            width: 200.0,
+                            child: ListView.builder(
+                              scrollDirection: Axis.horizontal,
+                              physics: ClampingScrollPhysics(),
+                              itemBuilder: (context, index) => ItemTag(
+                                  itemtag:
+                                      '${widget.ticket.tags?[index].name}'),
+                              itemCount: widget.ticket.tags!.length,
+                              shrinkWrap: true,
+                            )
+                            //  width: MediaQuery.of(context).size.width * 0.4
+                            ),
+                      ),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: Divider(
+                      thickness: 1,
+                    ),
+                  )
+                ],
+              ),
+            ),
+            _buildItemAction('Label', Text(widget.ticket.label.toString())),
           ])
         ],
       ),
     )));
   }
 
-  _buildColorBackground(Color color, String title) {
+  _buildColorBackground(dynamic color, String title) {
     return Container(
       padding: EdgeInsets.symmetric(vertical: 5.0, horizontal: 5.0),
-      color: color,
       child: Center(
           child: Text(
         title,
-        style: TextStyle(color: Colors.white),
+        style: TextStyle(color: Colors.red),
       )),
     );
   }
 
-  _buildItemAction(String title, dynamic value) {
+  _buildItemAction(String title, Widget value) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
       child: Column(
@@ -168,38 +175,43 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
   SizedBox _buildAppBar(BuildContext context) {
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.07,
-      child: Row(
-        children: [
-          Container(
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                icon: Icon(Icons.keyboard_backspace_rounded),
-                onPressed: () {
-                  Navigator.maybePop(context);
-                },
-              )),
-          const Expanded(
-            child: Align(
-              child: Text(
-                'Edit Ticket',
-                style: TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+      child: Container(
+        color: '#69BC86'.ConvertHextoColor(),
+        child: Row(
+          children: [
+            Container(
+                color: '#69BC86'.ConvertHextoColor(),
+                alignment: Alignment.centerLeft,
+                child: IconButton(
+                  icon: Icon(Icons.keyboard_backspace_rounded),
+                  onPressed: () {
+                    Navigator.maybePop(context);
+                  },
+                )),
+            Expanded(
+              child: Align(
+                child: Text(
+                  'Edit Ticket',
+                  style: TextStyle(
+                      fontSize: textMedium, fontWeight: FontWeight.bold),
+                ),
               ),
             ),
-          ),
-          GestureDetector(
-            child: Container(
-                padding: const EdgeInsets.only(right: 10.0),
-                alignment: Alignment.centerRight,
-                child: SvgPicture.asset(
-                  'assets/icon/send_icon.svg',
-                  height: 25.0,
-                  width: 25.0,
-                )),
-            onTap: () {
-              Navigator.pop(context);
-            },
-          )
-        ],
+            GestureDetector(
+              child: Container(
+                  padding: const EdgeInsets.only(right: 10.0),
+                  alignment: Alignment.centerRight,
+                  child: SvgPicture.asset(
+                    'assets/icon/send_icon.svg',
+                    height: 25.0,
+                    width: 25.0,
+                  )),
+              onTap: () {
+                Navigator.pop(context);
+              },
+            )
+          ],
+        ),
       ),
     );
   }

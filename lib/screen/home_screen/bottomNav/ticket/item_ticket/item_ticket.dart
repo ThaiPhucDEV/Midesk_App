@@ -2,14 +2,20 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/appdata/size.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/detail_ticket.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
+import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
 import 'package:path/path.dart';
 
@@ -18,11 +24,9 @@ Color colors = const Color.fromARGB(255, 167, 167, 167);
 class ItemTicket extends StatefulWidget {
   ItemTicket({Key? key, required this.ticket, this.indexx, this.tickets})
       : super(key: key);
-
   final Tickets ticket;
   final List<Ticket>? tickets;
   int? indexx;
-
   @override
   State<ItemTicket> createState() => _ItemTicketState();
 }
@@ -36,7 +40,14 @@ class _ItemTicketState extends State<ItemTicket>
   int isCount = 0;
 
   @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    // BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: '5306');
+
     // widget.ticket.getTicketsDetail = GetTicketDetail.fakeDataDetail;
     // double c_width = MediaQuery.of(context).size.width * 0.5;
     var db = Ticket.fakeData[0];
@@ -58,13 +69,25 @@ class _ItemTicketState extends State<ItemTicket>
             },
             onTap: () {
               if (context.read<TicketBloc>().selected.isEmpty) {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => DetailTicketScreen(
-                              itemTicket: db,
-                              indexx: widget.indexx,
-                            ))).whenComplete(() {
+                Navigator.push(_, MaterialPageRoute(builder: (context) {
+                  return RepositoryProvider(
+                    create: (context) => context.read<TicketRepository>(),
+                    child: DetailTicketScreen(
+                      id: widget.ticket.id.toString(),
+                      indexx: widget.indexx,
+                    ),
+                  );
+                  //     BlocProvider(
+                  //   create: (context) =>
+                  //       TicketDetailCubit(context.read<TicketRepository>()),
+                  //   child: DetailTicketScreen(
+                  //     itemTicket: db,
+                  //     //  itemTicket:   ,
+                  //     //id
+                  //     indexx: widget.indexx,
+                  //   ),
+                  // );
+                })).whenComplete(() {
                   setState(() {
                     isCount = isCount + 1;
                   });
@@ -168,7 +191,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                 color: '#69BC86'
                                                     .ConvertHextoColor(),
                                                 fontWeight: FontWeight.w500,
-                                                fontSize: 18.0),
+                                                fontSize: textName),
                                           ),
                                         ),
                                       ],
@@ -181,12 +204,12 @@ class _ItemTicketState extends State<ItemTicket>
                                       children: [
                                         Row(
                                           children: [
-                                            Text('#${widget.ticket.id} ',
+                                            Text('${widget.ticket.ticketId} ',
                                                 maxLines: 1,
                                                 style: TextStyle(
                                                     color: '#9E9E9E'
                                                         .ConvertHextoColor(),
-                                                    fontSize: 14.0)),
+                                                    fontSize: textId)),
                                             widget.indexx != null &&
                                                     widget.indexx! % 3 == 0
                                                 ? _buildItemCon()
@@ -196,7 +219,8 @@ class _ItemTicketState extends State<ItemTicket>
                                         Text(
                                           '${formatTime(DateTime.now())}',
                                           style: TextStyle(
-                                              color: colors, fontSize: 12.0),
+                                              color: colors,
+                                              fontSize: textTime),
                                         ),
                                       ],
                                     ),
@@ -213,7 +237,7 @@ class _ItemTicketState extends State<ItemTicket>
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 16.0,
+                              fontSize: textTitle,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -230,7 +254,7 @@ class _ItemTicketState extends State<ItemTicket>
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                        color: colors, fontSize: 14.0)),
+                                        color: colors, fontSize: textChat)),
                               ),
                             ],
                           ),
@@ -309,50 +333,16 @@ class _ItemTicketState extends State<ItemTicket>
                                         Expanded(
                                           flex: 3,
                                           child: Text(
-                                            '${widget.ticket.status} ', // '#${widget.ticket.requester} ',
+                                            '${widget.ticket.title} ', // '#${widget.ticket.requester} ',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
                                                 color: '#69BC86'
                                                     .ConvertHextoColor(),
                                                 fontWeight: FontWeight.w500,
-                                                fontSize: 18.0),
+                                                fontSize: textName),
                                           ),
                                         ),
-                                        // Expanded(
-                                        //   child: Center(
-                                        //       child: widget.indexx != null &&
-                                        //               widget.indexx! % 3 == 0
-                                        //           ? CircleAvatar(
-                                        //               backgroundColor:
-                                        //                   Colors.amber,
-                                        //               child: Text(
-                                        //                 '5',
-                                        //                 style: TextStyle(
-                                        //                     fontSize: 12.0),
-                                        //               ),
-                                        //               radius: 13.0,
-                                        //             )
-                                        //           : SizedBox()),
-                                        // Container(
-                                        //   padding: EdgeInsets.symmetric(
-                                        //       vertical: 3.0, horizontal: 5.0),
-                                        //   color: buildColor(context),
-                                        //   child: Center(
-                                        //     child: CircleAvatar(
-                                        //       child: Text('5'),
-                                        //       radius: 12.0,
-                                        //     ),
-                                        //     //child: Text(
-
-                                        //     // '${widget.ticket.status}',
-                                        //     // style: TextStyle(
-                                        //     //     color: Colors.white,
-                                        //     //     fontSize: 13.0),
-                                        //     //)
-                                        //   ),
-                                        // ),
-                                        //   ),
                                       ],
                                     ),
                                   ),
@@ -368,7 +358,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                 style: TextStyle(
                                                     color: '#9E9E9E'
                                                         .ConvertHextoColor(),
-                                                    fontSize: 14.0)),
+                                                    fontSize: textId)),
                                             widget.indexx != null &&
                                                     widget.indexx! % 3 == 0
                                                 ? _buildItemCon()
@@ -377,7 +367,9 @@ class _ItemTicketState extends State<ItemTicket>
                                         ),
                                         Text(
                                           '${formatTime(DateTime.now())}',
-                                          style: TextStyle(color: colors),
+                                          style: TextStyle(
+                                              color: colors,
+                                              fontSize: textTime),
                                         ),
                                       ],
                                     ),
@@ -394,7 +386,7 @@ class _ItemTicketState extends State<ItemTicket>
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 16.0,
+                              fontSize: textTitle,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -405,11 +397,11 @@ class _ItemTicketState extends State<ItemTicket>
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(widget.ticket.channel.toString(),
+                                child: Text(widget.ticket.title.toString(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                        color: colors, fontSize: 14.0)),
+                                        color: colors, fontSize: textChat)),
                               ),
                             ],
                           ),

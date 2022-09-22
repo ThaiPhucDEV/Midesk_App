@@ -5,10 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:jwt_decode/jwt_decode.dart';
-import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
-import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:lottie/lottie.dart';
+import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/list_ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
@@ -34,67 +34,35 @@ class TicketScreen extends StatefulWidget {
 class _TicketScreenState extends State<TicketScreen> {
   var api = DioHttpProvider();
   var data = Ticket.fakeData;
-  late Future<ListTicket>? repositoryTicket;
-  bool tokenExpired = false;
-  final NavigationService navigationService = locator<NavigationService>();
-  final _storage = const FlutterSecureStorage();
-  late Timer _timer;
+  ScrollController controller = ScrollController();
   @override
   void initState() {
     super.initState();
+
     BlocProvider.of<TicketsCubit>(context).loadTickets();
-    repositoryTicket = TicketRepository().fetchTickets();
-    //checkTokenExpire();
+    // repositoryTicket = TicketRepository().fetchTickets(limit: null);
+    controller = ScrollController()..addListener(_scrollListener);
     // Bloc
   }
 
-  void checkTokenExpire() async {
-    var token = await _storage.read(key: 'token');
-    tokenExpired = isTokenExpired(token);
-    if (!tokenExpired) {
-      BlocProvider.of<TicketsCubit>(context).loadTickets();
-    } else {
-      Future.delayed(Duration.zero, () {
-        showMyDialog();
-      });
-    }
-  }
-
-  bool isTokenExpired(String? token) {
-    DateTime? expiryDate = Jwt.getExpiryDate(token!);
-    bool isExpired = expiryDate!.compareTo(DateTime.now()) < 0;
-    return isExpired;
-  }
-
-  void showMyDialog() {
-    showDialog(
-        barrierDismissible: false,
-        context: navigationService.navigatorKey.currentContext!,
-        builder: (_) {
-          _timer = Timer(const Duration(seconds: 5), () {
-            BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
-            PreferenceUtils.remove("profile");
-            Navigator.pop(navigationService.navigatorKey.currentContext!);
-          });
-          return Dialog(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            elevation: 0,
-            backgroundColor: Colors.transparent,
-            child: _buildChild(navigationService.navigatorKey.currentContext!),
-          );
-        }).then((value) => {
-          if (_timer.isActive) {_timer.cancel()}
-        });
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    controller.removeListener(_scrollListener);
   }
 
 // ignore: prefer_typing_uninitialized_variables
-  var size, width, height;
+  void _scrollListener() {
+    print(controller.position.extentAfter);
+    if (controller.position.extentAfter < 500) {
+      BlocProvider.of<TicketsCubit>(context).loadTickets();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     //repositoryTicket = TicketRepository().fetchTickets();
-
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.green,
@@ -111,82 +79,7 @@ class _TicketScreenState extends State<TicketScreen> {
           color: Colors.white,
         ),
       ),
-      body: SafeArea(child: _buildBody(context)),
-    );
-  }
-
-  _buildChild(BuildContext context) {
-    return Container(
-      height: 150,
-      decoration: const BoxDecoration(
-          color: Colors.redAccent,
-          shape: BoxShape.rectangle,
-          borderRadius: BorderRadius.all(Radius.circular(12))),
-      child: Column(
-        children: <Widget>[
-          Container(
-            child: Padding(
-              padding: const EdgeInsets.all(12.0),
-              child: Image.asset(
-                dialogImage,
-                height: 40,
-                width: 40,
-              ),
-            ),
-            width: double.infinity,
-            decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.rectangle,
-                borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(12),
-                    topRight: Radius.circular(12))),
-          ),
-          const SizedBox(
-            height: 20,
-          ),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 5.0),
-            child: Text(
-              'Login Expired',
-              style: TextStyle(
-                  fontSize: 20,
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold),
-            ),
-          ),
-          Container(
-            alignment: Alignment.center,
-            child: const Padding(
-              padding: EdgeInsets.only(right: 16, left: 16),
-              child: Text(
-                'Log back into the app',
-                style: TextStyle(color: Colors.white, fontSize: 14),
-                textAlign: TextAlign.center,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  _buildBody(BuildContext context) {
-    //BlocProvider.of<TicketsCubit>(context).loadTickets();
-    return BlocBuilder<TicketsCubit, TicketsState>(
-      builder: (context, state) {
-        if (state is TicketsLoaded) {
-          // final post = state.tickets;
-          // final listtickets = (state as TicketsLoaded).tickets;
-          return _buildTicketsLoaded();
-          // ListTicket listtickets = (state as TicketsLoaded).tickets;
-
-        }
-        if (state is TicketsLoadError) {
-          return _buildTicketsError();
-        } else {
-          return Text('null');
-        }
-      },
+      body: SafeArea(child: _buildBody()),
     );
   }
 
@@ -194,15 +87,12 @@ class _TicketScreenState extends State<TicketScreen> {
         child: Text('Error data'),
       );
 
-  _buildTicketsLoading() => Container(
-      // child: CircularProgressIndicator(color: Colors.black),
-      );
-
-  _buildTicketsLoaded() {
-    return SizedBox(
-      child: Column(
-        children: [
-          Row(
+  _buildBody() {
+    return Column(
+      children: [
+        Container(
+          color: '#69BC86'.ConvertHextoColor(),
+          child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               //width: MediaQuery.of(context).size.width * 0.75,
@@ -232,81 +122,103 @@ class _TicketScreenState extends State<TicketScreen> {
               ),
             ],
           ),
-          Container(
-              decoration: BoxDecoration(
-            border: Border.all(color: const Color.fromARGB(255, 223, 223, 223)),
-          )),
-          data.isNotEmpty
-              ? Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 12.0, horizontal: 18.0),
-                        child: RichText(
-                          // ignore: prefer_const_literals_to_create_immutables
-                          text: const TextSpan(children: <TextSpan>[
-                            TextSpan(
-                                text: 'Nhân viên phụ trách:',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 15.0,
-                                    color: Colors.black)),
-                            TextSpan(text: '   '),
-                            TextSpan(
-                                text: 'TRẦN VĂN HOÀNG',
-                                style: TextStyle(color: Colors.black))
-                          ]),
-                        ),
-                      ),
-                      Expanded(
-                        child: FutureBuilder<ListTicket>(
-                          builder: (context, snapshot) {
-                            if (snapshot.connectionState ==
-                                ConnectionState.done) {
-                              if (snapshot.hasData) {
-                                return ListView.builder(
-                                  itemBuilder: (context, index) {
-                                    var item = snapshot.data!.data![index];
-                                    // return Text(item.toString());
-                                    // // return Text(snapshot
-                                    // //     .data!.data![index].title
-                                    // //     .toString());
-                                    return ItemTicket(
-                                      ticket: item,
-                                      indexx: index,
-                                    );
-                                  },
-                                  shrinkWrap: true,
-                                  itemCount: snapshot.data!.data!.length,
-                                );
-                              } else if (snapshot.hasError) {
-                                return Text('snapshot.hasError');
+        ),
+        Container(
+            decoration: BoxDecoration(
+          border: Border.all(color: const Color.fromARGB(255, 223, 223, 223)),
+        )),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                    vertical: 12.0, horizontal: 18.0),
+                child: RichText(
+                  // ignore: prefer_const_literals_to_create_immutables
+                  text: const TextSpan(children: <TextSpan>[
+                    TextSpan(
+                        text: 'Nhân viên phụ trách:',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15.0,
+                            color: Colors.black)),
+                    TextSpan(text: '   '),
+                    TextSpan(
+                        text: 'TRẦN VĂN HOÀNG',
+                        style: TextStyle(color: Colors.black))
+                  ]),
+                ),
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  onRefresh: () async {
+                    BlocProvider.of<TicketsCubit>(context)
+                        .loadTickets(refesh: true);
+                  },
+                  child: BlocBuilder<TicketsCubit, TicketsState>(
+                    builder: (context, state) {
+                      if (state is TicketsLoading) {
+                        return Center(
+                          child: Lottie.asset(
+                              'assets/lottie/lottie_loading.json',
+                              height: 40.0),
+                        );
+                      }
+                      if (state is TicketsLoaded) {
+                        // final post = state.tickets;
+                        //  final listtickets = (state as TicketsLoaded).tickets;
+                        return ListView.builder(
+                          padding: const EdgeInsets.only(bottom: 20.0),
+                          controller: controller,
+                          itemBuilder: (context, index) {
+                            if (index == state.tickets.data!.length) {
+                              if (BlocProvider.of<TicketsCubit>(context)
+                                  .canLoadmore) {
+                                return Align(
+                                    alignment: Alignment.center,
+                                    child: CircularProgressIndicator(
+                                      color: Colors.redAccent,
+                                    ));
+                              } else {
+                                return Container(
+                                    padding: EdgeInsets.all(10.0),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      'No more ticket to load!',
+                                      style: TextStyle(
+                                        fontSize: 16.0,
+                                      ),
+                                    ));
                               }
                             }
-                            return Center(
-                                child: CircularProgressIndicator(
-                              color: Colors.redAccent,
-                            ));
+
+                            var item = state.tickets.data![index];
+                            return ItemTicket(
+                              ticket: item,
+                              indexx: index,
+                            );
                           },
-                          future: repositoryTicket,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : Center(
-                  child: Column(
-                    children: [
-                      SvgPicture.asset('assets/icon/nulldata.svg'),
-                      const Text('Empty!!! '),
-                      const Text('Please Create New Ticket')
-                    ],
+                          shrinkWrap: true,
+                          itemCount: state.tickets.data!.length + 1,
+                        );
+
+                        // ListTicket listtickets = (state as TicketsLoaded).tickets;
+
+                      }
+                      if (state is TicketsLoadError) {
+                        return _buildTicketsError();
+                      } else {
+                        return Text('null');
+                      }
+                    },
                   ),
                 ),
-        ],
-      ),
+              ),
+            ],
+          ),
+        )
+      ],
     );
   }
 }

@@ -47,7 +47,7 @@ class ChatMessage {
   final int? groupid;
   final String? name;
   final String? message;
-  final String? datecreate;
+  final int? datecreate;
   final String? phone;
   final String? tag;
   final String? email;

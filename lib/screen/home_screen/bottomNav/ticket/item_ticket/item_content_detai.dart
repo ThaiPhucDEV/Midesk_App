@@ -8,6 +8,7 @@ import 'package:html_unescape/html_unescape.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/appdata/size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_Webview.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -94,8 +95,6 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
   }
 
   ScrollController _controller = ScrollController();
-  //late WebViewController _controllerwebview;
-
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
@@ -150,12 +149,12 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                         Container(
                           width: MediaQuery.of(context).size.width * 0.5,
                           padding: const EdgeInsets.only(bottom: 5.0),
-                          child: Text('${widget.ticket.createby} ',
+                          child: Text('Trịnh Công Nam',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: ColorHex.name.ConvertHextoColor(),
-                                fontSize: 16.0,
+                                fontSize: textMedium,
                               )),
                         ),
                         Text(
@@ -211,7 +210,7 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             color: '#69BC86'.ConvertHextoColor(),
-                            fontSize: 16.0,
+                            fontSize: textMedium,
                           )),
                     ),
                     Text(
@@ -234,24 +233,7 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
                   widget.ticket.channel == null
                       ? Container()
                       : Column(
-                          children: [
-                            buildDetailHTML(context, txt),
-                            // Row(
-                            //   children: [
-                            //     buildItemImage(
-                            //         context, link2, 'assets/images/a.png'),
-                            //     buildItemImage(
-                            //         context, link2, 'assets/images/kh1.png'),
-                            //     // Image.file(
-                            //     //   File(_image[0].path.toString()),
-                            //     //   width:
-                            //     //       MediaQuery.of(context).size.width * 0.2,
-                            //     //   height:
-                            //     //       MediaQuery.of(context).size.height * 0.15,
-                            //     // ),
-                            //   ],
-                            // )
-                          ],
+                          children: [buildDetailHTML(context, txt)],
                         )
                 ],
               )),
@@ -283,37 +265,5 @@ class _ItemContentDetailState extends State<ItemContentDetail> {
         )
         //Text('Detail HTML'),
         );
-  }
-
-  buildItemImage(BuildContext context, dynamic url, dynamic image) {
-    return Container(
-      padding: EdgeInsets.all(5.0),
-      alignment: Alignment.centerLeft,
-      child: Column(
-        children: [
-          SizedBox(
-              child:
-                  //  Image.file(
-                  //     File(_image[0].path.toString()),
-                  //     width: MediaQuery.of(context).size.width * 0.2,
-                  //     height: MediaQuery.of(context).size.height * 0.15,
-                  //   ),
-                  Image.asset(
-            image,
-            width: MediaQuery.of(context).size.width * 0.2,
-            height: MediaQuery.of(context).size.height * 0.15,
-          )),
-          Container(
-            width: MediaQuery.of(context).size.height * 0.1,
-            child: Text(
-              '${url.substring(38)}',
-              style: TextStyle(fontSize: 8.0),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          )
-        ],
-      ),
-    );
   }
 }

@@ -37,7 +37,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     ))
                 .toList(),
           ),
-          backgroundColor: '#FFFFFF'.ConvertHextoColor(),
+          backgroundColor: '#69BC86'.ConvertHextoColor(),
           automaticallyImplyLeading: false,
           title: _buildAppBar(context),
         ),
@@ -63,7 +63,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
   _buildAppBar(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
-    return SizedBox(
+    return Container(
+      color: '#69BC86'.ConvertHextoColor(),
       width: width,
       height: height * 0.07,
       child: Padding(
@@ -79,7 +80,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   child: IconButton(
                     alignment: Alignment.centerLeft,
                     onPressed: () {
-                      Navigator.maybePop(context);
+                      Navigator.pop(context);
                     },
                     icon: Icon(
                       Icons.keyboard_backspace_rounded,

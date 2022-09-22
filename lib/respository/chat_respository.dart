@@ -22,7 +22,12 @@ class ChatRepository {
     final response =
         await _apiDioHttpProvider.dioGetRequest('chat', params: params);
     return DataMessage?.fromRawJson(
-          response?['data'] == null ? [] : (response['data']));
+        response?['data'] == null ? [] : (response['data']));
   }
-  
+
+  //  Future<dynamic> autoCreateTicket(int page) async {
+
+  //   return null;
+  //  }
+
 }
