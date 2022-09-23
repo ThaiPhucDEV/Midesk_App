@@ -29,10 +29,10 @@ class DataMessage {
 
   factory DataMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return DataMessage(
-      current_page: jsonData['current_page'],
-      data: (jsonData['data'] as List<dynamic>)
-         .map((e) => ChatMessage.fromRawJson(e))
-         .toList());
+        current_page: jsonData['current_page'],
+        data: (jsonData['data'] as List<dynamic>)
+            .map((e) => ChatMessage.fromRawJson(e))
+            .toList());
   }
   Map<String, dynamic> toJson() {
     return {
@@ -47,7 +47,7 @@ class ChatMessage {
   final int? groupid;
   final String? name;
   final String? message;
-  final String? datecreate;
+  final int? datecreate;
   final String? phone;
   final String? tag;
   final String? email;
@@ -56,8 +56,8 @@ class ChatMessage {
   final String? id_page;
   final String? id_key;
 
-  ChatMessage({
-      this.id,
+  ChatMessage(
+      {this.id,
       this.groupid,
       this.name,
       this.message,
@@ -67,7 +67,8 @@ class ChatMessage {
       this.email,
       this.channel,
       this.id_channel,
-      this.id_page, this.id_key});
+      this.id_page,
+      this.id_key});
 
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatMessage(

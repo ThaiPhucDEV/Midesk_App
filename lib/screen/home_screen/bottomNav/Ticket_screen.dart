@@ -10,7 +10,6 @@ import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
-import 'package:midesk/model/home/ticket/list_ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/rest_api.dart';

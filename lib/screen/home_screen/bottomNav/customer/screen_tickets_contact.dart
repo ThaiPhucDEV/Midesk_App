@@ -168,8 +168,9 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             children: [
                               Expanded(
                                 child: Text(
-                                    widget.ticket.getTicketsDetail![0].content
-                                        .toString(),
+                                    'Vui lòng hỗ trợ tư vấn gói dịch vụ của công ty...',
+                                    // widget.ticket.getTicketsDetail![0].content
+                                    //     .toString(),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(

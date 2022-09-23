@@ -29,9 +29,6 @@ Ticket _$TicketFromJson(Map<String, dynamic> json) => Ticket(
       is_delete_creby: json['is_delete_creby'] == null
           ? null
           : DateTime.parse(json['is_delete_creby'] as String),
-      getTicketsDetail: (json['getTicketsDetail'] as List<dynamic>?)
-          ?.map((e) => GetTicketDetail.fromJson(e as Map<String, dynamic>))
-          .toList(),
     );
 
 Map<String, dynamic> _$TicketToJson(Ticket instance) => <String, dynamic>{
@@ -52,5 +49,4 @@ Map<String, dynamic> _$TicketToJson(Ticket instance) => <String, dynamic>{
       'is_delete': instance.is_delete,
       'is_delete_date': instance.is_delete_date?.toString(),
       'is_delete_creby': instance.is_delete_creby?.toString(),
-      'getTicketsDetail': instance.getTicketsDetail,
     };

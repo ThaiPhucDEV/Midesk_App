@@ -16,7 +16,6 @@ class ItemComment extends StatefulWidget {
       required this.name,
       required this.title,
       required this.states,
-      required this.date,
       required this.image})
       : super(key: key);
   dynamic name, title, date, image;
@@ -59,8 +58,7 @@ class _ItemCommentState extends State<ItemComment> {
                       )
                     : CircleAvatar(
                         radius: 20,
-                        backgroundImage: NetworkImage(
-                            widget.date.toString() + widget.image.toString()),
+                        backgroundImage: NetworkImage(widget.image.toString()),
                       ),
                 Container(
                   padding: const EdgeInsets.only(

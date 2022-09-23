@@ -32,11 +32,10 @@ class TicketAPI {
     // var user = User.fromJson(userMap!);
     //    String token = user.access_token!;
     print('tokeen');
+    var params = {'id': id};
     //print(token);
-    var url = 'ticket/${id}';
-    var res = await _apiDioHttpProvider.dioGetRequest(
-      url,
-    );
+    var Url = 'ticket/$id';
+    var res = await _apiDioHttpProvider.dioGetRequestWithV2(Url);
     return res;
   }
 }

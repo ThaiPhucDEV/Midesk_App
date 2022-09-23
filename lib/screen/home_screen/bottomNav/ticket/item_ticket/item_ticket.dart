@@ -10,8 +10,6 @@ import 'package:midesk/appdata/size.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/model/home/ticket/detail_ticket.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
@@ -22,10 +20,8 @@ import 'package:path/path.dart';
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
-  ItemTicket({Key? key, required this.ticket, this.indexx, this.tickets})
-      : super(key: key);
+  ItemTicket({Key? key, required this.ticket, this.indexx}) : super(key: key);
   final Tickets ticket;
-  final List<Ticket>? tickets;
   int? indexx;
   @override
   State<ItemTicket> createState() => _ItemTicketState();
@@ -50,7 +46,7 @@ class _ItemTicketState extends State<ItemTicket>
 
     // widget.ticket.getTicketsDetail = GetTicketDetail.fakeDataDetail;
     // double c_width = MediaQuery.of(context).size.width * 0.5;
-    var db = Ticket.fakeData[0];
+
     return ValueListenableBuilder<bool>(
         valueListenable: isVisible,
         builder: (_, value, child) => InkWell(

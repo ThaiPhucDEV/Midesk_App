@@ -7,6 +7,8 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
+import 'item_ticket/item_tag.dart';
+
 class SeemoreScreen extends StatefulWidget {
   SeemoreScreen({Key? key, required this.ticket}) : super(key: key);
   Data ticket;
@@ -43,23 +45,38 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ItemRow(text: 'Category', widget: Text('${widget.ticket.category}')),
+          _ItemRow(
+              text: 'Category',
+              widget: Text('${widget.ticket.getTicketCategory?.name ?? "-"}')),
           _ItemRow(
               text: 'Tag',
               widget: Container(
-                color: '#B85BEA'.ConvertHextoColor(),
-                child: Text(
-                  'MiCXM',
-                  style: TextStyle(color: Colors.white),
-                ),
+                //color: '#B85BEA'.ConvertHextoColor(),
+                child: Container(
+                    height: 22.0,
+                    width: 350.0,
+                    child: ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      physics: ClampingScrollPhysics(),
+                      itemBuilder: (context, index) => ItemTag(
+                          itemtag: '${widget.ticket.tags?[index].name}'),
+                      itemCount: widget.ticket.tags?.length,
+                      shrinkWrap: true,
+                    )
+
+                    //  width: MediaQuery.of(context).size.width * 0.4
+                    ),
                 padding: EdgeInsets.all(5.0),
               )),
           _ItemRow(
               text: 'Label',
-              widget: Container(
-                  padding: EdgeInsets.all(5.0),
-                  color: '#3FFF3C'.ConvertHextoColor(),
-                  child: Text('Phản ánh dịch vụ'))),
+              widget: widget.ticket.getTicketLabel?.name != null
+                  ? Container(
+                      padding: EdgeInsets.all(5.0),
+                      color: '#3FFF3C'.ConvertHextoColor(),
+                      child:
+                          Text('${widget.ticket.getTicketLabel?.name ?? '-'}'))
+                  : Text('-')),
           _ItemRow(
               text: 'Event',
               widget: Column(

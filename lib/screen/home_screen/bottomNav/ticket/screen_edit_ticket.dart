@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/appdata/size.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
@@ -63,7 +62,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                 'Assignee',
                 Text(
                   //     '${widget.ticket.createby}',
-                  '${widget.ticket.getTicketAssign!.id}',
+                  widget.ticket.getTicketAssign?.fullname.toString() ?? '-',
                   style: TextStyle(
                     color: Colors.grey,
                     overflow: TextOverflow.ellipsis,
@@ -71,7 +70,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                 )),
             _buildItemAction(
                 'Category',
-                Text('Tư vấn bán hàng',
+                Text('${widget.ticket.getTicketCategory?.name ?? '-'}',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.grey))),
             Padding(
@@ -89,20 +88,23 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                         width: MediaQuery.of(context).size.width * 0.3,
                       ),
                       Expanded(
-                        child: Container(
-                            height: 22.0,
-                            width: 200.0,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              physics: ClampingScrollPhysics(),
-                              itemBuilder: (context, index) => ItemTag(
-                                  itemtag:
-                                      '${widget.ticket.tags?[index].name}'),
-                              itemCount: widget.ticket.tags!.length,
-                              shrinkWrap: true,
-                            )
-                            //  width: MediaQuery.of(context).size.width * 0.4
-                            ),
+                        child: widget.ticket.tags != []
+                            ? Container(
+                                height: 22.0,
+                                width: 200.0,
+                                child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  physics: ClampingScrollPhysics(),
+                                  itemBuilder: (context, index) => ItemTag(
+                                      itemtag:
+                                          '${widget.ticket.tags?[index].name}'),
+                                  itemCount: widget.ticket.tags?.length,
+                                  shrinkWrap: true,
+                                )
+
+                                //  width: MediaQuery.of(context).size.width * 0.4
+                                )
+                            : Text('-'),
                       ),
                     ],
                   ),
@@ -115,7 +117,8 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                 ],
               ),
             ),
-            _buildItemAction('Label', Text(widget.ticket.label.toString())),
+            _buildItemAction(
+                'Label', Text('${widget.ticket.getTicketLabel?.name ?? '-'}')),
           ])
         ],
       ),

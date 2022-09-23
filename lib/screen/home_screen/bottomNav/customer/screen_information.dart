@@ -23,22 +23,35 @@ class _ScreenInformationState extends State<ScreenInformation> {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          bottom: TabBar(
-            indicator: BoxDecoration(
-              color: Colors.grey,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 8.0),
+            child: IconButton(
+              alignment: Alignment.centerLeft,
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              icon: Icon(
+                Icons.keyboard_backspace_rounded,
+                color: Colors.black,
+              ),
             ),
-            indicatorColor: Colors.redAccent,
+          ),
+          bottom: TabBar(
+            // indicator: BoxDecoration(
+            //   color: Colors.grey,
+            // ),
+            indicatorColor: Colors.white,
             labelColor: Colors.white,
             unselectedLabelColor: Colors.black,
             tabs: _dbTab
                 .map((e) => Tab(
-                      height: 40.0,
+                      // height: 10.0,
                       text: e,
                     ))
                 .toList(),
           ),
           backgroundColor: '#69BC86'.ConvertHextoColor(),
-          automaticallyImplyLeading: false,
+          // automaticallyImplyLeading: false,
           title: _buildAppBar(context),
         ),
         body: Container(
@@ -75,21 +88,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  flex: 1,
-                  // width: MediaQuery.of(context).size.width * 0.1,
-                  child: IconButton(
-                    alignment: Alignment.centerLeft,
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    icon: Icon(
-                      Icons.keyboard_backspace_rounded,
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-                Expanded(
-                  flex: 8,
+                  flex: 7,
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
@@ -113,11 +112,11 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     ))
               ],
             ),
-            Container(
-              decoration: BoxDecoration(
-                  border: Border.all(
-                      width: 0.5, color: '#BDBDBD'.ConvertHextoColor())),
-            )
+            // Container(
+            //   decoration: BoxDecoration(
+            //       border: Border.all(
+            //           width: 0.5, color: '#BDBDBD'.ConvertHextoColor())),
+            // )
           ],
         ),
       ),

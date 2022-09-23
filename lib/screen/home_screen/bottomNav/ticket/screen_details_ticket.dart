@@ -15,7 +15,6 @@ import 'package:midesk/appdata/size.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
@@ -66,7 +65,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   dynamic index;
   bool isHiddenReply = false;
   bool isHiddenItem = false;
-  var datas = Ticket.fakeData;
+  // var datas = Ticket.fakeData;
   List<String> itemsRequester = [
     'Người yêu cầu',
   ];
@@ -851,7 +850,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
   }
 
-  var db = Ticket.fakeData[0];
+  //var db = Ticket.fakeData[0];
   setSelectedRadioTitle(Object val) {
     setState(() {
       selectedRadioStatus = val;
@@ -946,7 +945,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               Container(
                                 width: MediaQuery.of(context).size.width * 0.8,
                                 padding: const EdgeInsets.only(bottom: 5.0),
-                                child: Text('${states.requesterInfo!.fullname}',
+                                child: Text(
+                                    '${states.requesterInfo?.fullname ?? 'Null Name'}',
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -1078,7 +1078,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   'Assignee',
                                   style: TextStyle(fontSize: textSmall),
                                 )),
-                            Text('${states.requesterInfo!.fullname ?? '-'}',
+                            Text('${states.getTicketAssign?.fullname ?? '-'}',
                                 style: TextStyle(
                                     color: Colors.grey, fontSize: textSmall))
                           ],
@@ -1114,17 +1114,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     left: 22.0, right: 22.0, top: 22.0, bottom: 0.0),
                 child: ItemComment(
                     states: states,
-                    date: path,
-                    image: states.getTicketsDetail![0].getTicketCreator != null
-                        ? states
-                            .getTicketsDetail!.first.getTicketCreator!.picture
-                            .toString()
+                    image: states.getTicketsDetail?.first.getTicketCreator !=
+                            null
+                        ? states.getTicketsDetail?.first.getTicketCreator?.path
                         : "",
                     name: states
                             .getTicketsDetail!.first.getTicketCreator?.fullname
                             .toString() ??
                         "Unknown",
-                    title: states.getTicketsDetail!.first.content.toString()),
+                    title: states.getTicketsDetail?.first.content.toString()),
               ),
             ),
             states.getTicketsDetail!.length > 2
@@ -1191,10 +1189,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             "Unknown",
                         title:
                             states.getTicketsDetail![index].content.toString(),
-                        date: path,
-                        image: states
-                            .getTicketsDetail![index].getTicketCreator!.picture
-                            .toString(),
+                        image:
+                            states.getTicketsDetail![index].getTicketCreator !=
+                                    null
+                                ? states.getTicketsDetail![index]
+                                    .getTicketCreator?.path
+                                    .toString()
+                                : "",
                       ),
                     );
                   },
@@ -1211,18 +1212,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ? Container()
                     : ItemComment(
                         states: states,
-                        date: path,
-                        image:
-                            states.getTicketsDetail![0].getTicketCreator != null
-                                ? states.getTicketsDetail!.last
-                                    .getTicketCreator!.picture
-                                    .toString()
-                                : "",
-                        name: states.getTicketsDetail!.last.getTicketCreator
+                        image: states.getTicketsDetail?.last.getTicketCreator !=
+                                null
+                            ? states
+                                .getTicketsDetail?.last.getTicketCreator?.path
+                                .toString()
+                            : "",
+                        name: states.getTicketsDetail?.last.getTicketCreator
                                 ?.fullname
                                 .toString() ??
                             "Unknown",
-                        title: states.getTicketsDetail!.last.content.toString(),
+                        title: states.getTicketsDetail?.last.content.toString(),
                       ),
               ),
             )

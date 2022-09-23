@@ -311,32 +311,32 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           dataFake.insert(
                               0,
                               Ticket(
-                                  list: _image,
-                                  id: 1,
-                                  files: _files,
-                                  ticket_id: null,
-                                  title: edittingTitle.text,
-                                  priority: 1,
-                                  status: _dbStatus.toString() == ''
-                                      ? '-'
-                                      : _dbStatus.toString(),
-                                  //status: selectedRadioStatus.toString(),
-                                  category: 222,
-                                  assign_agent: 123,
-                                  assign_team: 321,
-                                  requester: 11,
-                                  groupid: 11,
-                                  createby: hashCode.toString(),
-                                  channel: _dbPriority.toString() == ''
-                                      ? '-'
-                                      : _dbPriority.toString(),
-                                  //  channel: selectedRadioPriority.toString(),
-                                  requester_type: 'assets/images/user_2.png',
-                                  datecreate: 34,
-                                  is_delete: 2,
-                                  is_delete_date: '-',
-                                  is_delete_creby: null,
-                                  getTicketsDetail: null));
+                                list: _image,
+                                id: 1,
+                                files: _files,
+                                ticket_id: null,
+                                title: edittingTitle.text,
+                                priority: 1,
+                                status: _dbStatus.toString() == ''
+                                    ? '-'
+                                    : _dbStatus.toString(),
+                                //status: selectedRadioStatus.toString(),
+                                category: 222,
+                                assign_agent: 123,
+                                assign_team: 321,
+                                requester: 11,
+                                groupid: 11,
+                                createby: hashCode.toString(),
+                                channel: _dbPriority.toString() == ''
+                                    ? '-'
+                                    : _dbPriority.toString(),
+                                //  channel: selectedRadioPriority.toString(),
+                                requester_type: 'assets/images/user_2.png',
+                                datecreate: 34,
+                                is_delete: 2,
+                                is_delete_date: '-',
+                                is_delete_creby: null,
+                              ));
                         } catch (Exeption) {
                           print('eerrorr + $Exeption');
                         }

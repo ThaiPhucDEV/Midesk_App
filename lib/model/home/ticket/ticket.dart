@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:image_picker/image_picker.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:midesk/libs/src/ua.dart';
-import 'detail_ticket.dart';
 
 part 'ticket.g.dart';
 
@@ -29,29 +28,28 @@ class Ticket {
 
   List<XFile>? list;
   List<File>? files;
-  List<GetTicketDetail>? getTicketsDetail;
 
-  Ticket(
-      {required this.id,
-      required this.list,
-      this.files,
-      required this.ticket_id,
-      required this.title,
-      required this.priority,
-      required this.status,
-      required this.category,
-      required this.assign_agent,
-      required this.assign_team,
-      required this.requester,
-      required this.groupid,
-      required this.createby,
-      required this.channel,
-      required this.requester_type,
-      required this.datecreate,
-      required this.is_delete,
-      required this.is_delete_date,
-      required this.is_delete_creby,
-      required this.getTicketsDetail});
+  Ticket({
+    required this.id,
+    required this.list,
+    this.files,
+    required this.ticket_id,
+    required this.title,
+    required this.priority,
+    required this.status,
+    required this.category,
+    required this.assign_agent,
+    required this.assign_team,
+    required this.requester,
+    required this.groupid,
+    required this.createby,
+    required this.channel,
+    required this.requester_type,
+    required this.datecreate,
+    required this.is_delete,
+    required this.is_delete_date,
+    required this.is_delete_creby,
+  });
   dynamic get values {
     return createby;
   }
@@ -78,7 +76,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Tạ Xuân Nam',
       is_delete_creby: null,
-      getTicketsDetail: [GetTicketDetail.fakeDataDetail[0]],
     ),
     Ticket(
       list: [],
@@ -100,7 +97,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Tạ Xuân Nam',
       is_delete_creby: null,
-      getTicketsDetail: [GetTicketDetail.fakeDataDetail[0]],
     ),
     Ticket(
       list: [],
@@ -122,7 +118,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Tạ Xuân Nam',
       is_delete_creby: null,
-      getTicketsDetail: [GetTicketDetail.fakeDataDetail[0]],
     ),
     Ticket(
       list: [],
@@ -144,7 +139,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Tạ Xuân Nam',
       is_delete_creby: null,
-      getTicketsDetail: [GetTicketDetail.fakeDataDetail[0]],
     ),
   ];
   static List<Ticket> fakeData = [
@@ -169,7 +163,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Tạ Xuân Nam',
       is_delete_creby: null,
-      getTicketsDetail: [GetTicketDetail.fakeDataDetail[0]],
     ),
     Ticket(
       list: [],
@@ -192,7 +185,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Lê Văn Chí',
       is_delete_creby: null,
-      getTicketsDetail: null,
     ),
     Ticket(
       list: [],
@@ -214,7 +206,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Đào Văn Tính',
       is_delete_creby: null,
-      getTicketsDetail: null,
     ),
     Ticket(
       list: [],
@@ -237,7 +228,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Lưu Mạnh Hải',
       is_delete_creby: null,
-      getTicketsDetail: null,
     ),
     Ticket(
       list: [],
@@ -259,7 +249,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Lý Chính Hảo',
       is_delete_creby: null,
-      getTicketsDetail: null,
     ),
     Ticket(
       list: [],
@@ -281,7 +270,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Nguyễn Bá Hậu',
       is_delete_creby: null,
-      getTicketsDetail: null,
     ),
     Ticket(
       list: [],
@@ -303,7 +291,6 @@ class Ticket {
       is_delete: 21,
       is_delete_date: 'Trần Mạnh Khánh',
       is_delete_creby: null,
-      getTicketsDetail: null,
     )
   ];
   factory Ticket.fromJson(Map<String, dynamic> json) => _$TicketFromJson(json);
