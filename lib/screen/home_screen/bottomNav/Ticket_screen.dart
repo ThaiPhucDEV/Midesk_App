@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:lottie/lottie.dart';
+// import 'package:lottie/lottie.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
@@ -159,10 +159,13 @@ class _TicketScreenState extends State<TicketScreen> {
                     builder: (context, state) {
                       if (state is TicketsLoading) {
                         return Center(
-                          child: Lottie.asset(
-                              'assets/lottie/lottie_loading.json',
-                              height: 40.0),
-                        );
+                            child: CircularProgressIndicator(
+                          color: Colors.grey,
+                        )
+                            // child: Lottie.asset(
+                            //     'assets/lottie/lottie_loading.json',
+                            //     height: 40.0),
+                            );
                       }
                       if (state is TicketsLoaded) {
                         // final post = state.tickets;

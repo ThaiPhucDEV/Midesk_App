@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/appdata/size.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
@@ -187,45 +188,57 @@ class _ItemTicketState extends State<ItemTicket>
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Expanded(
-                                          flex: 3,
                                           child: Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text(
-                                                '${widget.ticket.getTicketContact?.fullname ?? 'Unknow'} ', // '#${widget.ticket.requester} ',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                    color: '#69BC86'
-                                                        .ConvertHextoColor(),
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: textName),
-                                              ),
                                               Container(
-                                                  decoration: BoxDecoration(
-                                                      borderRadius: BorderRadius.all(
-                                                          Radius.circular(5.0)),
-                                                      gradient: LinearGradient(
-                                                          begin:
-                                                              Alignment.topLeft,
-                                                          end: Alignment
-                                                              .bottomRight,
-                                                          stops: [
-                                                            0.2,
-                                                            1
-                                                          ],
-                                                          colors: [
-                                                            Colors.green,
-                                                            Colors.blue
-                                                          ])),
-                                                  padding: EdgeInsets.symmetric(
-                                                      vertical: 3.0,
-                                                      horizontal: 8.0),
-                                                  child: Text(
-                                                      "${widget.ticket.channel ?? "unknow"}",
-                                                      style: TextStyle(
-                                                          color: Colors.white)))
+                                                width:
+                                                    SizeExtension.screenWidth! /
+                                                        2,
+                                                child: Text(
+                                                  widget.ticket.getTicketContact
+                                                          ?.fullname
+                                                          .toString() ??
+                                                      "unknow", // '#${widget.ticket.requester} ',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                      color: '#69BC86'
+                                                          .ConvertHextoColor(),
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      fontSize: textName),
+                                                ),
+                                              ),
+                                              Flexible(
+                                                child: Container(
+                                                    decoration: const BoxDecoration(
+                                                        borderRadius: BorderRadius.all(
+                                                            Radius.circular(
+                                                                5.0)),
+                                                        gradient: LinearGradient(
+                                                            begin: Alignment.topLeft,
+                                                            end: Alignment.bottomRight,
+                                                            stops: [
+                                                              0.2,
+                                                              1
+                                                            ],
+                                                            colors: [
+                                                              Colors.green,
+                                                              Colors.blue
+                                                            ])),
+                                                    padding: const EdgeInsets.symmetric(
+                                                        vertical: 3.0,
+                                                        horizontal: 8.0),
+                                                    child: Text(
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        "${widget.ticket.channel ?? "unknow"}",
+                                                        style: const TextStyle(
+                                                            color: Colors.white))),
+                                              )
                                             ],
                                           ),
                                         ),
