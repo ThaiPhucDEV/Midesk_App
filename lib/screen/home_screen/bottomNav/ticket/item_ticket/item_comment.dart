@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/src/foundation/key.dart';
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter_html/flutter_html.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/appdata/HexColor.dart';
 import 'package:midesk/appdata/size.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
 import '../../../../../model/home/ticket/ticket2/ticket_model.dart';
 import '../screen_Webview.dart';
@@ -90,7 +92,29 @@ class _ItemCommentState extends State<ItemComment> {
             ),
             Padding(
                 padding: const EdgeInsets.only(top: 10.0),
-                child: buildDetailHTML(context, widget.title)),
+                // child: buildDetailHTML(context, widget.title)),
+                child: Builder(
+                  builder: (context) {
+                    return HtmlWidget(
+                      widget.title,
+                      // onTapImage: (p0) {
+                      //   Navigator.push(
+                      //       context,
+                      //       MaterialPageRoute(
+                      //           builder: (context) => ImageMore(src: '$p0')));
+                      // },
+                      onTapUrl: (p0) {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) => ScreenWebView(
+                                      url: p0,
+                                    )));
+                        return true;
+                      },
+                    );
+                  },
+                )),
           ],
         ),
       ),

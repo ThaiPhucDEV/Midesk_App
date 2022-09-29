@@ -17,13 +17,11 @@ class TicketAPI {
   Future<Map<dynamic, dynamic>> getRawFetchTicket(
       {int page = 1, int limit = 10}) async {
     var user = User.fromJson(userMap!);
-    // String token = user.access_token!;
     print('tokenn');
-    //print(token);
     var params = {'page': page, 'order_by': 'id:DESC', 'limit': limit};
     //var url = apiUrl + 'ticket';
-    var res = await _apiDioHttpProvider.dioGetRequest('ticket',
-        params: params); // token
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
 
     return res;
   }

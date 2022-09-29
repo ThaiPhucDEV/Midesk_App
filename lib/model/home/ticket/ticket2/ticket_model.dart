@@ -110,9 +110,12 @@ class Data {
         getTicketsDetail!.add(GetTicketsDetail.fromJson(v));
       });
     }
-    getTicketCategory = json['get_ticket_category'] != null
-        ? Tags.fromJson(json['get_ticket_category'])
-        : null;
+    if (json['get_ticket_category'] != null) {
+      getTicketCategory = Tags.fromJson(json['get_ticket_category']);
+    } else {
+      getTicketCategory = null;
+    }
+
     getTicketAssign = json['get_ticket_assign'] != null
         ? GetTicketAssign.fromJson(json['get_ticket_assign'])
         : null;

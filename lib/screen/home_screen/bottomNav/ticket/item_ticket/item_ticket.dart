@@ -115,6 +115,16 @@ class _ItemTicketState extends State<ItemTicket>
             )));
   }
 
+  String splitString(String text) {
+    final splitted = text.split(' ');
+    var kq = splitted.last;
+    if (kq.contains("(")) {
+      return kq = "N";
+    }
+    var c = kq.substring(0, 1);
+    return c;
+  }
+
   _buildBody(BuildContext context) {
     // SizeExtension().init(context);
     // double? text = SizeExtension.textSize(10.0);
@@ -156,9 +166,8 @@ class _ItemTicketState extends State<ItemTicket>
                                 radius: 18.0,
                                 backgroundColor: Colors.blue,
                                 child: Text(
-                                  widget.ticket.title
-                                      .toString()
-                                      .substring(0, 1),
+                                  splitString(
+                                      '${widget.ticket.getTicketContact?.fullname ?? "Y A U"}'),
                                   style: TextStyle(fontWeight: FontWeight.bold),
                                 )),
                           ),
@@ -180,7 +189,7 @@ class _ItemTicketState extends State<ItemTicket>
                                         Expanded(
                                           flex: 3,
                                           child: Text(
-                                            '${widget.ticket.title} ', // '#${widget.ticket.requester} ',
+                                            '${widget.ticket.getTicketContact?.fullname ?? 'Unknow'} ', // '#${widget.ticket.requester} ',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -329,7 +338,7 @@ class _ItemTicketState extends State<ItemTicket>
                                         Expanded(
                                           flex: 3,
                                           child: Text(
-                                            '${widget.ticket.title} ', // '#${widget.ticket.requester} ',
+                                            '${widget.ticket.getTicketContact?.fullname ?? 'Unknow'} ', // '#${widget.ticket.requester} ',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(

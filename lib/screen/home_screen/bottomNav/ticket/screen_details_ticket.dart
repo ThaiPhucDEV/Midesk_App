@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -26,6 +27,7 @@ import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:shimmer/shimmer.dart';
 import 'item_ticket/item_content_detai.dart';
+import 'item_ticket/item_imagemore.dart';
 import 'item_ticket/item_ticket.dart';
 import 'screen_macro.dart';
 import 'screen_seemore.dart';
@@ -801,20 +803,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
   }
 
-  Future getImageFromCamera(BuildContext context) async {
-    try {
-      final XFile? image =
-          await ImagePicker().pickImage(source: ImageSource.camera);
-      if (imageFileList != null) {
-        imageFileList!.add(image!);
-        setState(() {
-          _image = imageFileList!;
-        });
-      }
-    } on PlatformException catch (e) {
-      print('object error');
-    }
-  }
+  // Future getImageFromCamera(BuildContext context) async {
+  //   try {
+  //     final XFile? image =
+  //         await ImagePicker().pickImage(source: ImageSource.camera);
+  //     if (imageFileList != null) {
+  //       imageFileList!.add(image!);
+  //       setState(() {
+  //         _image = imageFileList!;
+  //       });
+  //     }
+  //   } on PlatformException catch (e) {
+  //     print('object error');
+  //   }
+  // }
 
   String formatTime(DateTime? time) {
     if (time != null) {
@@ -906,7 +908,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     ));
   }
 
-  Expanded _buildContent(BuildContext context, Data states) {
+  _buildContent(BuildContext context, Data states) {
     return Expanded(
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -1288,40 +1290,32 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ],
             ),
             Padding(
-                padding: const EdgeInsets.only(top: 10.0),
-                child: buildDetailHTML(context, title)),
+              padding: const EdgeInsets.only(top: 10.0),
+              // child: buildDetailHTML(context, title)),
+              child: Builder(
+                builder: (context) => HtmlWidget(onTapImage: (p0) {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => ImageMore(
+                              src:
+                                  'https://static.kinhtedothi.vn/w960/images/upload/2022/07/28/gia-tieu-hom-nay-28-7.jpg')));
+                }, onTapUrl: (p0) {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => ScreenWebView(
+                                url: p0,
+                              )));
+                  return true;
+                }, title.toString() // factoryBuilder: () => MyWidgetFactory(),
+                    ),
+              ),
+            )
           ],
         ),
       ),
     );
-  }
-
-  convertHtmlToString(dynamic value) {
-    var unescape = HtmlUnescape();
-    var text = unescape.convert(value);
-    return text;
-  }
-
-  Widget buildDetailHTML(BuildContext context, String? value) {
-    return Padding(
-        padding: const EdgeInsets.only(bottom: 8.0),
-        child: Column(
-          children: [
-            Html(
-              data: convertHtmlToString(value!),
-              onLinkTap: (url, _, __, ___) {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (context) => ScreenWebView(
-                              url: url!,
-                            )));
-              },
-            ),
-          ],
-        )
-        //Text('Detail HTML'),
-        );
   }
 
   _buildItemImageFile(BuildContext context) {
@@ -1683,7 +1677,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Expanded(
                     child: GestureDetector(
                         onTap: () {
-                          getImageFromCamera(context);
+                          //  getImageFromCamera(context);
                         },
                         child: SvgPicture.asset(
                           'assets/icon/camera-icon.svg',

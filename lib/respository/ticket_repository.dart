@@ -19,9 +19,8 @@ class TicketRepository {
   Future<ListTicket> fetchTickets({required int limit}) async {
     try {
       var result = await api.getRawFetchTicket(limit: limit);
-      print('boddy');
+      print('bodyyfetchTickets');
       var data = ListTicket.fromRawJson(result['data']);
-      print(data.runtimeType);
       print(data.toString());
       return data;
     } catch (e) {
@@ -34,6 +33,7 @@ class TicketRepository {
     try {
       var rs = await api.getTicketDetail(id);
       var data = TicketDetail.fromJson(rs).data!; //.data!;
+      print('bodyyfetchTicketDetail');
       print(data.toString());
       return data;
     } on Exception catch (e) {

@@ -1394,16 +1394,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             child: _buildItemLabelChild(
                                 context, _labelChild, _labelChild, Container()),
                           ),
-                          Container(
-                            padding: EdgeInsets.only(right: 15.0),
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                                onPressed: () {},
-                                child: Text(
-                                  'Properties',
-                                  style: TextStyle(color: Colors.blue),
-                                )),
-                          )
                         ],
                       )),
                   decoration: BoxDecoration(
