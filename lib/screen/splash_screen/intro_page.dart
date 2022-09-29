@@ -129,7 +129,6 @@ class _IntroPageState extends State<IntroPage> {
             color: Colors.black54,
             fontSize: 16,
           ),
-          //descriptionPadding: EdgeInsets.only(left: 20, right: 20),
           imagePadding: EdgeInsets.all(20)),
     ),
   ];

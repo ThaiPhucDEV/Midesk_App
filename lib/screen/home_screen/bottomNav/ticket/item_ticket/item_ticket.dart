@@ -188,15 +188,45 @@ class _ItemTicketState extends State<ItemTicket>
                                       children: [
                                         Expanded(
                                           flex: 3,
-                                          child: Text(
-                                            '${widget.ticket.getTicketContact?.fullname ?? 'Unknow'} ', // '#${widget.ticket.requester} ',
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                                color: '#69BC86'
-                                                    .ConvertHextoColor(),
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: textName),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text(
+                                                '${widget.ticket.getTicketContact?.fullname ?? 'Unknow'} ', // '#${widget.ticket.requester} ',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                    color: '#69BC86'
+                                                        .ConvertHextoColor(),
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: textName),
+                                              ),
+                                              Container(
+                                                  decoration: BoxDecoration(
+                                                      borderRadius: BorderRadius.all(
+                                                          Radius.circular(5.0)),
+                                                      gradient: LinearGradient(
+                                                          begin:
+                                                              Alignment.topLeft,
+                                                          end: Alignment
+                                                              .bottomRight,
+                                                          stops: [
+                                                            0.2,
+                                                            1
+                                                          ],
+                                                          colors: [
+                                                            Colors.green,
+                                                            Colors.blue
+                                                          ])),
+                                                  padding: EdgeInsets.symmetric(
+                                                      vertical: 3.0,
+                                                      horizontal: 8.0),
+                                                  child: Text(
+                                                      "${widget.ticket.channel ?? "unknow"}",
+                                                      style: TextStyle(
+                                                          color: Colors.white)))
+                                            ],
                                           ),
                                         ),
                                       ],

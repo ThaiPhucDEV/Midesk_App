@@ -15,6 +15,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/util/dialog_untils.dart';
 import 'package:midesk/util/preference_utils.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
+import '../../../../accessories/size/scale_size.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'user_list_view.dart';
@@ -73,6 +74,7 @@ class ChatPageChild extends State<ChatPage> {
   }
 
   AppBar buildAppBar(BuildContext context) {
+    SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
     final _priority = ["Open", "Pending", "Solve"];
     final _colorPri = [
@@ -94,7 +96,8 @@ class ChatPageChild extends State<ChatPage> {
             children: [
               Text(
                 widget.chats.name!,
-                style: const TextStyle(fontSize: 16),
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: SizeExtension.textSize(11.0)),
               ),
             ],
           )
@@ -322,7 +325,6 @@ class _ListPage extends State<ChatPageScreen> {
               print('NEW_MESSAGE'),
               print(data),
               coverToListChat(data),
-              //_scrollDown(),
             });
 
     // ====== đây là các tin nhấn đang có
@@ -495,7 +497,7 @@ Future<ResponseDataMessage>? _fetchingMessage(int? page, int? limit,
     "search": "",
     "order_by": "datecreate:desc,id:asc",
     "fields":
-        "table_users.id,social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status,social_message.url"
+        "social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status,social_message.url"
   };
 
   var response = await _apiDioHttpProvider.dioGetRequest(url, params: params);
