@@ -321,7 +321,6 @@ class _ListPage extends State<ChatPageScreen> {
               print('NEW_MESSAGE'),
               print(data),
               coverToListChat(data),
-              //_scrollDown(),
             });
 
     // ====== đây là các tin nhấn đang có
@@ -494,7 +493,7 @@ Future<ResponseDataMessage>? _fetchingMessage(int? page, int? limit,
     "search": "",
     "order_by": "datecreate:desc,id:asc",
     "fields":
-        "table_users.id,social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status,social_message.url"
+        "social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status,social_message.url"
   };
 
   var response = await _apiDioHttpProvider.dioGetRequest(url, params: params);

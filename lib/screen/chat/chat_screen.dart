@@ -62,22 +62,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     super.initState();
     helper!.addSipUaHelperListener(this);
     register();
-    //checkTokenExpire();
   }
-
-  // void checkTokenExpire() async {
-  //   var token = await _storage.read(key: 'token');
-  //   // tokenExpired = isTokenExpired(
-  //   //     'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjYxMTM1NDY0LCJleHAiOjE2NjExNTM0NjQsIm5iZiI6MTY2MTEzNTQ2NCwianRpIjoiR0pvcElqMlJWZE9CT0ZpWiIsInN1YiI6MTMsInBydiI6IjIzYmQ1Yzg5NDlmNjAwYWRiMzllNzAxYzQwMDg3MmRiN2E1OTc2ZjcifQ.TVTcowPk6CyCHIll1Ifcf5Svy2-VXFX5zvx5JC408tU');
-  //   tokenExpired = isTokenExpired(token);
-  //   if (!tokenExpired) {
-  //     BlocProvider.of<ChatCubit>(context).loadPosts();
-  //   } else {
-  //     Future.delayed(Duration.zero, () {
-  //       showMyDialog();
-  //     });
-  //   }
-  // }
 
   void register() {
     final Map<String, String> _wsExtraHeaders = {

@@ -57,6 +57,7 @@ class MessageView extends StatelessWidget {
                   ? CrossAxisAlignment.end
                   : CrossAxisAlignment.start,
               children: [
+                //===========================================================
                 Text(
                   (chat.name ?? ''),
                   style: const TextStyle(
@@ -126,9 +127,6 @@ class ImageMessage extends StatelessWidget {
     var parseString = message.url!;
     String? convertString = parseString.substring(1, parseString.length - 1);
     String result = convertString.replaceAll("\"", "");
-    print(
-        "\n\n============================= URL ===========================================\n\n");
-    print("Result: " + result);
     String? uriImage = uri_server_image +
         message.groupid!.toString() +
         '/' +
@@ -139,9 +137,7 @@ class ImageMessage extends StatelessWidget {
         day +
         '/' +
         result;
-    print(
-        "\n\n============================= URL ===========================================\n\n");
-    print("Result Image: " + uriImage);
+        print("\n\n url image:: $uriImage \n\n");
     return NetworkImageHandlerViewer(imageURL: uriImage);
   }
 }

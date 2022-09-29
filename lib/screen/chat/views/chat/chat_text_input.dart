@@ -1,7 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/SendMenuItem.dart';
@@ -30,11 +33,39 @@ class _InputMessage extends State<ChatTextInput> {
   List<XFile>? imageFileList = [];
   final ImagePicker imagePicker = ImagePicker();
   var uri = '';
-  bool emojiShowing = false;
+  bool showEmoji = false;
+  var textController = TextEditingController();
+  FocusNode focusNode = FocusNode();
+
+  Icon _emojiIcon = const Icon(
+    // ignore: deprecated_member_use
+    FontAwesomeIcons.smileWink,
+    color: Colors.grey,
+    size: 20,
+  );
+
   @override
   void initState() {
     super.initState();
     connectAndListen(widget.chats);
+    @override
+    void initState() {
+      super.initState();
+      focusNode.addListener(
+        () {
+          if (focusNode.hasFocus) {
+            setState(() {
+              showEmoji = false;
+              _emojiIcon = const Icon(
+                FontAwesomeIcons.smileWink,
+                color: Colors.grey,
+                size: 20,
+              );
+            });
+          }
+        },
+      );
+    }
   }
 
   void connectAndListen(ChatMessage chats) {
@@ -73,10 +104,10 @@ class _InputMessage extends State<ChatTextInput> {
     var _files;
     String? fullname = user.data_user!.fullname!;
     // ignore: unrelated_type_equality_checks
-    if (_image != _image.isEmpty) {
-      _files = await convertFile(_image);
-      print(_files);
-    } else {}
+    // if (_image != _image.isEmpty) {
+    //   _files = await convertFile(_image);
+    //   print(_files);
+    // } else {}
 
     var params = {
       'channel': 'facebook',
@@ -132,206 +163,214 @@ class _InputMessage extends State<ChatTextInput> {
         color: Colors.amber,
         value: 0),
     SendMenuItems(
-        text: "Emoji",
-        icons: Icons.insert_drive_file,
+        text: "Recording",
+        icons: Icons.keyboard_voice,
         color: Colors.blue,
         value: 1),
     SendMenuItems(
-        text: "Fast Reply", icons: Icons.music_note, color: Colors.orange, value: 2),
+        text: "Fast Reply",
+        icons: Icons.music_note,
+        color: Colors.orange,
+        value: 2),
   ];
 
   @override
   Widget build(BuildContext context) {
-    var textController = TextEditingController();
-    var focusCode = FocusNode();
+    ;
 
     sendMessage() {
       var message = textController.text;
       if (message.isEmpty) return;
       sendMessages(message, widget.chats);
       textController.text = '';
-      focusCode.requestFocus();
+      focusNode.requestFocus();
     }
 
-    return GestureDetector(
-        onTap: () {
-          FocusScope.of(context).unfocus();
-        },
-        child: Column(
-          children: [
-            _image.isEmpty && _files.isEmpty
-                ? const SizedBox()
-                : const Padding(
-                    padding: EdgeInsets.only(left: 5.0, bottom: 3.0),
-                    child: SizedBox()),
-            _image.isEmpty
-                ? const SizedBox()
-                : Container(
-                    padding: const EdgeInsets.all(8.0),
-                    color: Colors.white,
-                    child: SizedBox(
-                      height: 120.0,
-                      child: GridView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: imageFileList!.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 1,
-                        ),
-                        itemBuilder: (BuildContext contexts, int index) {
-                          return HeroMode(
-                            enabled: false,
-                            child: Hero(
-                              tag: 'photo',
-                              child: InkWell(
-                                onTap: () {
-                                  Navigator.push(context, MaterialPageRoute(
-                                    builder: (context) {
-                                      return Scaffold(
-                                        body: SafeArea(
-                                          child: SingleChildScrollView(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                IconButton(
-                                                    onPressed: () {
-                                                      Navigator.pop(context);
-                                                    },
-                                                    icon: const Icon(
-                                                      Icons
-                                                          .keyboard_backspace_rounded,
-                                                      color: Colors.black,
-                                                    )),
-                                                HeroMode(
-                                                  enabled: false,
-                                                  child: Hero(
-                                                      child: Column(
-                                                        children: [
-                                                          Image.file(
-                                                            File(imageFileList![
-                                                                    index]
-                                                                .path),
-                                                            fit: BoxFit.contain,
-                                                          ),
-                                                        ],
-                                                      ),
-                                                      tag: 'photo'),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    },
-                                  ));
-                                },
-                                child: Stack(
-                                  children: [
-                                    Center(
-                                      child: Column(
-                                        children: [
-                                          Expanded(
-                                            flex: 5,
-                                            child: Image.file(
-                                              File(imageFileList![index].path),
-                                              height: 80.0,
-                                              width: 80.0,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            flex: 1,
-                                            child: ConstrainedBox(
-                                              constraints: const BoxConstraints(
-                                                  maxWidth: 100),
-                                              child: Text(
-                                                '${File(imageFileList![index].path).toString().split('/').last}',
-                                                style: const TextStyle(
-                                                    fontSize: 9.0),
+    return WillPopScope(
+      onWillPop: () {
+        if (showEmoji) {
+          setState(() {
+            showEmoji = false;
+          });
+        } else {
+          Navigator.pop(context);
+        }
+        return Future.value(false);
+      },
+      child: Column(
+        children: [
+          _image.isEmpty && _files.isEmpty
+              ? const SizedBox()
+              : const Padding(
+                  padding: EdgeInsets.only(left: 5.0, bottom: 3.0),
+                  child: SizedBox()),
+          _image.isEmpty
+              ? const SizedBox()
+              : Container(
+                  padding: const EdgeInsets.all(8.0),
+                  color: Colors.white,
+                  child: SizedBox(
+                    height: 120.0,
+                    child: GridView.builder(
+                      scrollDirection: Axis.horizontal,
+                      itemCount: imageFileList!.length,
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 1,
+                      ),
+                      itemBuilder: (BuildContext contexts, int index) {
+                        return HeroMode(
+                          enabled: false,
+                          child: Hero(
+                            tag: 'photo',
+                            child: InkWell(
+                              onTap: () {
+                                Navigator.push(context, MaterialPageRoute(
+                                  builder: (context) {
+                                    return Scaffold(
+                                      body: SafeArea(
+                                        child: SingleChildScrollView(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              IconButton(
+                                                  onPressed: () {
+                                                    Navigator.pop(context);
+                                                  },
+                                                  icon: const Icon(
+                                                    Icons
+                                                        .keyboard_backspace_rounded,
+                                                    color: Colors.black,
+                                                  )),
+                                              HeroMode(
+                                                enabled: false,
+                                                child: Hero(
+                                                    child: Column(
+                                                      children: [
+                                                        Image.file(
+                                                          File(imageFileList![
+                                                                  index]
+                                                              .path),
+                                                          fit: BoxFit.contain,
+                                                        ),
+                                                      ],
+                                                    ),
+                                                    tag: 'photo'),
                                               ),
-                                            ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
-                                    ),
-                                    Positioned(
-                                      width: 20.0,
-                                      right: 4.0,
-                                      child: GestureDetector(
-                                        onTap: () {
-                                          removeImages(contexts, index);
-                                        },
-                                        child: const Icon(
-                                          Icons.remove_circle,
-                                          color: Colors.red,
                                         ),
                                       ),
+                                    );
+                                  },
+                                ));
+                              },
+                              child: Stack(
+                                children: [
+                                  Center(
+                                    child: Column(
+                                      children: [
+                                        Expanded(
+                                          flex: 5,
+                                          child: Image.file(
+                                            File(imageFileList![index].path),
+                                            height: 80.0,
+                                            width: 80.0,
+                                          ),
+                                        ),
+                                        Expanded(
+                                          flex: 1,
+                                          child: ConstrainedBox(
+                                            constraints: const BoxConstraints(
+                                                maxWidth: 100),
+                                            child: Text(
+                                              '${File(imageFileList![index].path).toString().split('/').last}',
+                                              style: const TextStyle(
+                                                  fontSize: 9.0),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    // Card(
-                                    //   child: IconButton(
-                                    //     icon: const Icon(Icons.add),
-                                    //     onPressed: () {
-                                    //       print("object");
-                                    //     },
-                                    //   ),
-                                    // ),
-                                  ],
-                                ),
+                                  ),
+                                  Positioned(
+                                    width: 20.0,
+                                    right: 4.0,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        removeImages(contexts, index);
+                                      },
+                                      child: const Icon(
+                                        Icons.remove_circle,
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          );
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            height: 70,
+            color: Colors.white,
+            child: Row(
+              children: <Widget>[
+                Expanded(
+                  child: TextField(
+                    decoration: InputDecoration(
+                      hintText: 'Send a message..',
+                      prefixIcon: IconButton(
+                        icon: const Icon(Icons.add_circle),
+                        iconSize: 25,
+                        color: Theme.of(context).primaryColor,
+                        onPressed: () {
+                          showModal();
+                        },
+                      ),
+
+                      // ignore: prefer_const_constructors
+                      suffixIcon: IconButton(
+                        icon: _emojiIcon,
+                        onPressed: () {
+                          FocusScope.of(context).unfocus();
+                          focusNode.canRequestFocus = false;
+                          setState(() {
+                            showEmoji = !showEmoji;
+                            _emojiIcon = const Icon(FontAwesomeIcons.keyboard);
+                          });
                         },
                       ),
                     ),
+                    keyboardType: TextInputType.text,
+                    textInputAction: TextInputAction.send,
+                    autofocus: true,
+                    controller: textController,
+                    onSubmitted: (s) => sendMessage(),
+                    textCapitalization: TextCapitalization.sentences,
                   ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
-              height: 70,
-              color: Colors.white,
-              child: Row(
-                children: <Widget>[
-                  IconButton(
-                    icon: const Icon(Icons.add_circle),
-                    iconSize: 25,
-                    color: Theme.of(context).primaryColor,
-                    onPressed: () {
-                      showModal();
-                    },
-                  ),
-                  Expanded(
-                    child: TextField(
-                      decoration: const InputDecoration.collapsed(
-                        hintText: 'Send a message..',
-                      ),
-                      keyboardType: TextInputType.text,
-                      textInputAction: TextInputAction.send,
-                      autofocus: true,
-                      controller: textController,
-                      onSubmitted: (s) => sendMessage(),
-                      textCapitalization: TextCapitalization.sentences,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.emoji_emotions),
-                    iconSize: 25,
-                    color: Theme.of(context).primaryColor,
-                    onPressed: () {
-                      sendMessage();
-                    },
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.send),
-                    iconSize: 25,
-                    color: Theme.of(context).primaryColor,
-                    onPressed: () {
-                      sendMessage();
-                    },
-                  ),
-                ],
-              ),
+                ),
+                IconButton(
+                  icon: const Icon(Icons.send),
+                  iconSize: 25,
+                  color: Theme.of(context).primaryColor,
+                  onPressed: () {
+                    sendMessage();
+                  },
+                ),
+              ],
             ),
-          ],
-        ));
+          ),
+          showEmoji ? showEmojiPicker() : Container(),
+        ],
+      ),
+    );
   }
 
   void showModal() {
@@ -398,6 +437,35 @@ class _InputMessage extends State<ChatTextInput> {
             ),
           );
         });
+  }
+
+  Widget showEmojiPicker() {
+    return SizedBox(
+      height: 250,
+      child: EmojiPicker(
+        onEmojiSelected: (category, emoji) {
+          textController.text = textController.text + emoji.emoji;
+        },
+        onBackspacePressed: () {},
+        config: const Config(
+            columns: 7,
+            verticalSpacing: 0,
+            horizontalSpacing: 0,
+            initCategory: Category.SMILEYS,
+            bgColor: Color(0xFFF2F2F2),
+            indicatorColor: Colors.blue,
+            iconColor: Colors.grey,
+            iconColorSelected: Colors.blue,
+            progressIndicatorColor: Colors.blue,
+            showRecentsTab: true,
+            recentsLimit: 28,
+            noRecents: Text("No Recents",
+                style: TextStyle(fontSize: 20, color: Colors.black26)),
+            tabIndicatorAnimDuration: kTabScrollDuration,
+            categoryIcons: CategoryIcons(),
+            buttonMode: ButtonMode.MATERIAL),
+      ),
+    );
   }
 
   void onTabMenu(int? value, BuildContext context) {

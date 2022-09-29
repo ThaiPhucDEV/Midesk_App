@@ -19,15 +19,11 @@ class ChatRepository {
       "field":
           "id,groupid,name,message,datecreate,phone,tag,email,channel,id_channel,id_page,key_id"
     };
+    
     final response =
         await _apiDioHttpProvider.dioGetRequest('chat', params: params);
     return DataMessage?.fromRawJson(
         response?['data'] == null ? [] : (response['data']));
   }
-
-  //  Future<dynamic> autoCreateTicket(int page) async {
-
-  //   return null;
-  //  }
 
 }
