@@ -2,12 +2,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
-import 'item_ticket/item_tag.dart';
+import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
   SeemoreScreen({Key? key, required this.ticket}) : super(key: key);

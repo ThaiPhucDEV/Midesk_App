@@ -6,8 +6,8 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/appdata/HexColor.dart';
-import 'package:midesk/appdata/size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/constants.dart';
@@ -15,8 +15,10 @@ import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/parsetime.dart';
 import 'package:path/path.dart';
+
+import '../screen/screen_details_ticket.dart';
 
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
@@ -35,7 +37,7 @@ class _ItemTicketState extends State<ItemTicket>
   ValueNotifier<bool> isVisible = ValueNotifier(false);
   bool isvalueColor = false;
   int isCount = 0;
-
+  var formatTime = FormatTime();
   @override
   void initState() {
     super.initState();
@@ -44,7 +46,6 @@ class _ItemTicketState extends State<ItemTicket>
   @override
   Widget build(BuildContext context) {
     // BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: '5306');
-
     // widget.ticket.getTicketsDetail = GetTicketDetail.fakeDataDetail;
     // double c_width = MediaQuery.of(context).size.width * 0.5;
 
@@ -53,11 +54,9 @@ class _ItemTicketState extends State<ItemTicket>
         builder: (_, value, child) => InkWell(
             onLongPress: () {
               isVisible.value = !value;
-
               // kiểm tra value == false vì sau khi onPress value trong hàm này chưa đổi
               if (value == false) {
                 //     context.read<TicketBloc>().selected.add(widget.ticket);
-
                 // BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
               } else {
                 context.read<TicketBloc>().selected.remove(widget.ticket);
@@ -116,7 +115,7 @@ class _ItemTicketState extends State<ItemTicket>
             )));
   }
 
-  String splitString(String text) {
+  splitString(String text) {
     final splitted = text.split(' ');
     var kq = splitted.last;
     if (kq.contains("(")) {
@@ -129,7 +128,6 @@ class _ItemTicketState extends State<ItemTicket>
   _buildBody(BuildContext context) {
     // SizeExtension().init(context);
     // double? text = SizeExtension.textSize(10.0);
-
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
       child: ClipPath(
@@ -258,14 +256,14 @@ class _ItemTicketState extends State<ItemTicket>
                                                     color: '#9E9E9E'
                                                         .ConvertHextoColor(),
                                                     fontSize: textId)),
-                                            widget.indexx != null &&
-                                                    widget.indexx! % 3 == 0
-                                                ? _buildItemCon()
-                                                : _buildItemLink()
+                                            widget.ticket.type == null
+                                                ? SizedBox()
+                                                : _buildItem(widget.ticket.type
+                                                    .toString())
                                           ],
                                         ),
                                         Text(
-                                          '${formatTime(DateTime.now())}',
+                                          '${formatTime.convertTime(widget.ticket.datecreate!.toInt())}',
                                           style: TextStyle(
                                               color: colors,
                                               fontSize: textTime),
@@ -298,7 +296,7 @@ class _ItemTicketState extends State<ItemTicket>
                               Expanded(
                                 child: Text(
                                     // widget.ticket.getTicketsDetail![0].content
-                                    widget.ticket.title.toString(),
+                                    "${widget.ticket.getTicketsComment!.first.content ?? "Xem thêm..."}",
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -317,6 +315,14 @@ class _ItemTicketState extends State<ItemTicket>
         ),
       ),
     );
+  }
+
+  _buildItemChaCon(String type) {
+    if (type == "parent") {
+      return "CHA";
+    } else if (type == "child") {
+      return "CON";
+    }
   }
 
   _buildBodyDelete(BuildContext context) {
@@ -407,14 +413,14 @@ class _ItemTicketState extends State<ItemTicket>
                                                     color: '#9E9E9E'
                                                         .ConvertHextoColor(),
                                                     fontSize: textId)),
-                                            widget.indexx != null &&
-                                                    widget.indexx! % 3 == 0
-                                                ? _buildItemCon()
-                                                : _buildItemLink()
+                                            widget.ticket.type == null
+                                                ? SizedBox()
+                                                : _buildItem(widget.ticket.type
+                                                    .toString())
                                           ],
                                         ),
                                         Text(
-                                          '${formatTime(DateTime.now())}',
+                                          '${formatTime.convertTime(widget.ticket.datecreate!.toInt())}',
                                           style: TextStyle(
                                               color: colors,
                                               fontSize: textTime),
@@ -482,7 +488,7 @@ class _ItemTicketState extends State<ItemTicket>
               height: 10.0,
               width: 10.0,
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 2.0),
               child: Text(
                 'CHA',
@@ -495,7 +501,7 @@ class _ItemTicketState extends State<ItemTicket>
     );
   }
 
-  _buildItemCon() {
+  _buildItem(String type) {
     return Padding(
       padding: EdgeInsets.only(left: 5.0),
       child: Container(
@@ -511,10 +517,10 @@ class _ItemTicketState extends State<ItemTicket>
               height: 10.0,
               width: 10.0,
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 2.0),
               child: Text(
-                'CON',
+                _buildItemChaCon(type),
                 style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold),
               ),
             )
@@ -541,11 +547,5 @@ class _ItemTicketState extends State<ItemTicket>
     return color;
   }
 
-  String formatTime(DateTime? time) {
-    if (time != null) {
-      String dateString = DateFormat('dd/MM/yyyy - hh:mm').format(time);
-      return dateString;
-    }
-    return 'n/a';
-  }
+   
 }

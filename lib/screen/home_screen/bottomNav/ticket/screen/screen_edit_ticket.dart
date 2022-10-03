@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:midesk/appdata/HexColor.dart';
-import 'package:midesk/appdata/size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 
-import '../../../../model/home/ticket/ticket2/ticket_model.dart';
-import 'item_ticket/item_tag.dart';
+import '../item_ticket/item_tag.dart';
 
 class ScreenEditTicket extends StatefulWidget {
   ScreenEditTicket({Key? key, required this.ticket}) : super(key: key);

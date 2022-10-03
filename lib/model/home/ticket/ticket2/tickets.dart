@@ -45,6 +45,7 @@ class ListTicket {
 
 class Tickets {
   int? id;
+  String? type;
   String? ticketId;
   String? title;
   int? priority;
@@ -58,6 +59,7 @@ class Tickets {
   GetTicketContact? getTicketContact;
   Tickets(
       {this.id,
+      this.type,
       this.ticketId,
       this.title,
       this.priority,
@@ -71,12 +73,11 @@ class Tickets {
       this.getTicketContact});
 
   Tickets.fromRawJson(Map<String, dynamic> json) {
-    id = json['id'] as int?;
-    ticketId = json['ticket_id'] as String?;
-
+    id = json['id'];
+    ticketId = json['ticket_id'];
+    type = json['type'];
     title = json['title'] ?? "";
     priority = json['priority'] ?? "";
-
     status = json['status'];
     assignAgent = json['assign_agent'];
     assignTeam = json['assign_team'];
@@ -96,6 +97,7 @@ class Tickets {
     Map<String, dynamic> toJson() {
       final Map<String, dynamic> data = new Map<String, dynamic>();
       data['id'] = this.id;
+      data['type'] = this.type;
       data['ticket_id'] = this.ticketId;
       data['title'] = this.title;
       data['priority'] = this.priority;

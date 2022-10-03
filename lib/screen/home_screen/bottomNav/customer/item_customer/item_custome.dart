@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
 
 class ItemCustomer extends StatelessWidget {

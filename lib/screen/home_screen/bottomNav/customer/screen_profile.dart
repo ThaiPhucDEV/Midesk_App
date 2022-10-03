@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 
 class ScreenProfile extends StatefulWidget {

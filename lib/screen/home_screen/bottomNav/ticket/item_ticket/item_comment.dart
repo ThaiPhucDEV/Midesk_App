@@ -5,12 +5,12 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/appdata/HexColor.dart';
-import 'package:midesk/appdata/size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 
 import '../../../../../model/home/ticket/ticket2/ticket_model.dart';
-import '../screen_Webview.dart';
+import '../screen/screen_Webview.dart';
 
 class ItemComment extends StatefulWidget {
   ItemComment(

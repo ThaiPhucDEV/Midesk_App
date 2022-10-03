@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/appdata/HexColor.dart';
-import 'package:midesk/appdata/size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/accessories/size/size.dart';
 
 class ItemStatusDetail extends StatefulWidget {
   ItemStatusDetail({Key? key, required this.selectedRadioStatus})

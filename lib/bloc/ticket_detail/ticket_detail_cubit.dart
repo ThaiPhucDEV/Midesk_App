@@ -10,7 +10,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   final TicketRepository _ticketRepository;
   TicketDetailCubit(this._ticketRepository) : super(TicketDetailInitial());
 
-  fetchTicket({required String id}) async {
+  fetchTicket({required String id, bool refresh = false}) async {
+    if (refresh == true) {
+      emit(TicketDetailLoading());
+    }
     emit(TicketDetailLoading());
     await _ticketRepository.fetchTicketDetail(id).then((value) {
       if (value != null) {
@@ -20,7 +23,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       } else {
         emit(TicketDetailLoadError(mess: 'Error Data'));
       }
-
       // emit(state.copyWith(
       //     ticket: value,
       //     status: TicketDetailStatus

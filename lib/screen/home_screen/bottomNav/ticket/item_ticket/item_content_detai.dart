@@ -7,11 +7,12 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/appdata/HexColor.dart';
-import 'package:midesk/appdata/size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_Webview.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+
+import '../screen/screen_Webview.dart';
 
 class ItemContentDetail extends StatefulWidget {
   ItemContentDetail({Key? key, required this.ticket}) : super(key: key);

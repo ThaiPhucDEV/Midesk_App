@@ -4,8 +4,8 @@ import 'dart:math';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/appdata/HexColor.dart';
-import 'package:midesk/appdata/size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
@@ -13,11 +13,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_macro.dart';
 import 'dart:io';
 import 'package:open_file/open_file.dart';
 
-import 'item_ticket/item_priority.dart';
+import 'screen_macro.dart';
 
 class NewTicketScreen extends StatefulWidget {
   const NewTicketScreen({Key? key}) : super(key: key);
@@ -359,7 +358,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                  padding: const EdgeInsets.only(left: 5.0, right: 5.0),
                   child: Form(
                     key: _key,
                     child: Column(
@@ -2286,8 +2285,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (BuildContext context) =>
-                                const MacroScreen()));
+                            builder: (BuildContext context) => MacroScreen()));
                   },
                   child: SvgPicture.asset(
                     'assets/icon/thunder-icon.svg',
