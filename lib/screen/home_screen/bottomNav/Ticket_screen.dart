@@ -135,8 +135,19 @@ class _TicketScreenState extends State<TicketScreen> {
                     builder: (context, state) {
                       if (state is TicketsLoading) {
                         return Center(
-                            child: CircularProgressIndicator(
-                          color: Colors.grey,
+                            child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(
+                              color: Colors.grey,
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8.0),
+                              child: Text(
+                                'Loading...',
+                              ),
+                            )
+                          ],
                         )
                             // child: Lottie.asset(
                             //     'assets/lottie/lottie_loading.json',

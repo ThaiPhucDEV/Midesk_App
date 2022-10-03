@@ -81,10 +81,45 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: Scaffold(
-        key: key,
-        body: SafeArea(child: _buildBody(context)),
-      ),
+      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+          builder: (context, state) {
+        //  final states = TicketDetailLoaded().ticket;
+        if (state is TicketDetailLoadError) {
+          return Center(child: Text(state.mess));
+        }
+        if (state is TicketDetailLoading) {
+          return Scaffold(
+              //   color: Colors.white,
+              body: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(
+                  color: Colors.grey,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8.0),
+                  child: Text(
+                    'Loading...',
+                  ),
+                )
+              ],
+            ),
+          ));
+        }
+        if (state is TicketDetailLoaded) {
+          return Scaffold(
+            appBar: AppBar(
+              backgroundColor: '69BC86'.ConvertHextoColor(),
+              automaticallyImplyLeading: false,
+              title: _buildAppbar(context, state.ticket),
+            ),
+            key: key,
+            body: SafeArea(child: _buildBody(context)),
+          );
+        }
+        return Text('error load detail ticket');
+      }),
     );
   }
 
@@ -104,39 +139,39 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       child: Row(
         key: UniqueKey(),
         children: [
-          index != null && index! % 3 == 0
-              ? Expanded(
-                  flex: 3,
-                  child: Container(
-                    padding: const EdgeInsets.only(left: 10.0),
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.keyboard_backspace_rounded,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      color: Colors.black,
-                    ),
-                  ),
-                )
-              : Expanded(
-                  flex: 2,
-                  child: Container(
-                    padding: const EdgeInsets.only(left: 10.0),
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.keyboard_backspace_rounded,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      color: Colors.black,
-                    ),
-                  ),
+          Expanded(
+            flex: 3,
+            child: Container(
+              padding: const EdgeInsets.only(left: 10.0),
+              alignment: Alignment.centerLeft,
+              child: IconButton(
+                icon: const Icon(
+                  Icons.keyboard_backspace_rounded,
                 ),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                color: Colors.black,
+              ),
+            ),
+          )
+          // : Expanded(
+          //     flex: 2,
+          //     child: Container(
+          //       padding: const EdgeInsets.only(left: 10.0),
+          //       alignment: Alignment.centerLeft,
+          //       child: IconButton(
+          //         icon: const Icon(
+          //           Icons.keyboard_backspace_rounded,
+          //         ),
+          //         onPressed: () {
+          //           Navigator.pop(context);
+          //         },
+          //         color: Colors.black,
+          //       ),
+          //     ),
+          //   ),
+          ,
           Expanded(
             flex: 5,
             child: Center(
@@ -888,7 +923,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         if (state is TicketDetailLoaded) {
           return Column(
             children: [
-              _buildAppbar(context, state.ticket),
+              // _buildAppbar(context, state.ticket),
               _buildLine(),
               _buildContent(context, state.ticket),
               _buildBottom(context),

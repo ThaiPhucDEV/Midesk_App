@@ -33,13 +33,13 @@ class _ItemPriorityState extends State<ItemPriority> {
             // decoration: BoxDecoration(
             //     border: Border.all(width: 0.5, color: Colors.grey[350]!)),
             )
-      ] else if (widget.selectedRadioPriority == '1')
+      ] else if (widget.selectedRadioPriority == '4')
         item(value: 'Low', color: '#9715E7'.ConvertHextoColor())
-      else if (widget.selectedRadioPriority == '2')
-        item(value: 'Normal', color: '#65CC14'.ConvertHextoColor())
       else if (widget.selectedRadioPriority == '3')
+        item(value: 'Normal', color: '#65CC14'.ConvertHextoColor())
+      else if (widget.selectedRadioPriority == '2')
         item(value: 'High', color: '#C8342A'.ConvertHextoColor())
-      else if (widget.selectedRadioPriority == '4')
+      else if (widget.selectedRadioPriority == '1')
         item(value: 'Urgent', color: '#F83636'.ConvertHextoColor())
       else
         item(value: widget.selectedRadioPriority, color: Colors.green)
