@@ -1,22 +1,13 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
-import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/constants.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/parsetime.dart';
-import 'package:path/path.dart';
+import 'package:midesk/util/date_common.dart';
 
 import '../screen/screen_details_ticket.dart';
 
@@ -37,7 +28,6 @@ class _ItemTicketState extends State<ItemTicket>
   ValueNotifier<bool> isVisible = ValueNotifier(false);
   bool isvalueColor = false;
   int isCount = 0;
-  var formatTime = FormatTime();
   @override
   void initState() {
     super.initState();
@@ -263,7 +253,7 @@ class _ItemTicketState extends State<ItemTicket>
                                           ],
                                         ),
                                         Text(
-                                          '${formatTime.convertTime(widget.ticket.datecreate!.toInt())}',
+                                          '${DateCommon.convertTimeStampDateHours(widget.ticket.datecreate!.toInt())}',
                                           style: TextStyle(
                                               color: colors,
                                               fontSize: textTime),
@@ -420,7 +410,7 @@ class _ItemTicketState extends State<ItemTicket>
                                           ],
                                         ),
                                         Text(
-                                          '${formatTime.convertTime(widget.ticket.datecreate!.toInt())}',
+                                          '${DateCommon.convertTimeStampDateHours(widget.ticket.datecreate!.toInt())}',
                                           style: TextStyle(
                                               color: colors,
                                               fontSize: textTime),
@@ -546,6 +536,4 @@ class _ItemTicketState extends State<ItemTicket>
     }
     return color;
   }
-
-   
 }

@@ -2,29 +2,22 @@ import 'dart:io';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:html_unescape/html_unescape.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
-import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/parsetime.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
-import 'package:shimmer/shimmer.dart';
 import '../item_ticket/item_imagemore.dart';
 import 'screen_Webview.dart';
 import 'screen_edit_ticket.dart';
@@ -88,30 +81,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           return Center(child: Text(state.mess));
         }
         if (state is TicketDetailLoading) {
-          return Scaffold(
-              //   color: Colors.white,
-              body: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(
-                  color: Colors.grey,
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
-                  child: Text(
-                    'Loading...',
-                  ),
-                )
-              ],
-            ),
-          ));
+          return _buildloading();
         }
         if (state is TicketDetailLoaded) {
           return Scaffold(
             appBar: AppBar(
               backgroundColor: '69BC86'.ConvertHextoColor(),
-              automaticallyImplyLeading: false,
+              leading: IconButton(
+                icon:
+                    Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              //   automaticallyImplyLeading: false,
               title: _buildAppbar(context, state.ticket),
             ),
             key: key,
@@ -123,7 +104,27 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  ScrollController _controller = ScrollController();
+  Widget _buildloading() {
+    return Scaffold(
+        //   color: Colors.white,
+        body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: const [
+          CircularProgressIndicator(
+            color: Colors.grey,
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: 8.0),
+            child: Text(
+              'Loading...',
+            ),
+          )
+        ],
+      ),
+    ));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -140,38 +141,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         key: UniqueKey(),
         children: [
           Expanded(
-            flex: 3,
-            child: Container(
-              padding: const EdgeInsets.only(left: 10.0),
-              alignment: Alignment.centerLeft,
-              child: IconButton(
-                icon: const Icon(
-                  Icons.keyboard_backspace_rounded,
-                ),
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                color: Colors.black,
-              ),
-            ),
-          )
-          // : Expanded(
-          //     flex: 2,
-          //     child: Container(
-          //       padding: const EdgeInsets.only(left: 10.0),
-          //       alignment: Alignment.centerLeft,
-          //       child: IconButton(
-          //         icon: const Icon(
-          //           Icons.keyboard_backspace_rounded,
-          //         ),
-          //         onPressed: () {
-          //           Navigator.pop(context);
-          //         },
-          //         color: Colors.black,
-          //       ),
-          //     ),
-          //   ),
-          ,
+            child: SizedBox(),
+            flex: 1,
+          ),
           Expanded(
             flex: 5,
             child: Center(
@@ -185,34 +157,36 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
           ),
           Expanded(
+              flex: 1,
               child: Stack(
-            children: [
-              IconButton(
-                icon: SvgPicture.asset(
-                  'assets/icon/share-icon.svg',
-                  color: Colors.black,
-                  height: 15.0,
-                  width: 15.0,
-                ),
-                onPressed: () {
-                  _buildActionCon(context);
-                },
-              ),
-              Positioned(
-                left: 22.0,
-                top: 6.0,
-                child: CircleAvatar(
-                    backgroundColor: Colors.red,
-                    radius: 6.9,
-                    child: Center(
-                        child: index != null && index! % 3 == 0
-                            ? Text('1',
-                                style: TextStyle(fontSize: textMiniSmall))
-                            : Text('3',
-                                style: TextStyle(fontSize: textMiniSmall)))),
-              ),
-            ],
-          )),
+                children: [
+                  IconButton(
+                    icon: SvgPicture.asset(
+                      'assets/icon/share-icon.svg',
+                      color: Colors.black,
+                      height: 15.0,
+                      width: 15.0,
+                    ),
+                    onPressed: () {
+                      _buildActionCon(context);
+                    },
+                  ),
+                  Positioned(
+                    left: 20.0,
+                    top: 6.0,
+                    child: CircleAvatar(
+                        backgroundColor: Colors.red,
+                        radius: 6.9,
+                        child: Center(
+                            child: index != null && index! % 3 == 0
+                                ? Text('1',
+                                    style: TextStyle(fontSize: textMiniSmall))
+                                : Text('3',
+                                    style:
+                                        TextStyle(fontSize: textMiniSmall)))),
+                  ),
+                ],
+              )),
           Expanded(flex: 1, child: _popupMenu(context, states)),
           Expanded(
             flex: 1,
@@ -224,8 +198,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 icon: SvgPicture.asset(
                   color: Colors.black,
                   'assets/icon/send_icon.svg',
-                  height: 17.0,
-                  width: 17.0,
+                  height: 22.0,
+                  width: 22.0,
                 )),
           ),
         ],
@@ -846,14 +820,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   //   }
   // }
 
-  formatTime(DateTime? time) {
-    if (time != null) {
-      String dateString = DateFormat('dd/MM/yyyy').format(time);
-      return dateString;
-    }
-    return 'n/a';
-  }
-
   getFile(BuildContext context) async {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         allowMultiple: true,
@@ -1158,6 +1124,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             .getTicketsDetail!.first.getTicketCreator?.fullname
                             .toString() ??
                         "Unknown",
+                    file: states.getTicketsDetail!.first.attaments,
                     title: states.getTicketsDetail?.first.content.toString()),
               ),
             ),
@@ -1217,21 +1184,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     return Container(
                       padding:
                           EdgeInsets.only(top: 10.0, left: 10.0, right: 10.0),
-                      child: ItemComment(
-                        states: states,
-                        name: states.getTicketsDetail![index].getTicketCreator
-                                ?.fullname
-                                .toString() ??
-                            "Unknown",
-                        title:
-                            states.getTicketsDetail![index].content.toString(),
-                        image:
-                            states.getTicketsDetail![index].getTicketCreator !=
-                                    null
-                                ? states.getTicketsDetail![index]
-                                    .getTicketCreator?.path
-                                    .toString()
-                                : "",
+                      child: Column(
+                        children: [
+                          ItemComment(
+                              states: states,
+                              name: states.getTicketsDetail![index]
+                                      .getTicketCreator?.fullname
+                                      .toString() ??
+                                  "Unknown",
+                              title: states.getTicketsDetail![index].content
+                                  .toString(),
+                              image: states.getTicketsDetail![index]
+                                          .getTicketCreator !=
+                                      null
+                                  ? states.getTicketsDetail![index]
+                                      .getTicketCreator?.path
+                                      .toString()
+                                  : "",
+                              file: states.getTicketsDetail![index].attaments),
+                        ],
                       ),
                     );
                   },
@@ -1258,6 +1229,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 ?.fullname
                                 .toString() ??
                             "Unknown",
+                        file: states.getTicketsDetail!.last.attaments,
                         title: states.getTicketsDetail?.last.content.toString(),
                       ),
               ),

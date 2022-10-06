@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
-import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart'; 
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
+import 'package:midesk/util/funtion_common.dart';
 
 import '../item_ticket/item_tag.dart';
 
@@ -28,101 +28,123 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+        appBar: AppBar(
+          backgroundColor: '#69BC86'.ConvertHextoColor(),
+          title: _buildAppBar(context),
+          leading: IconButton(
+            icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
         body: SafeArea(
             child: SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildAppBar(context),
-          _buildLineAppbar(),
-          Padding(
-            padding:
-                const EdgeInsets.symmetric(vertical: 15.0, horizontal: 20.0),
-            child: TextFormField(
-              style: TextStyle(fontWeight: FontWeight.w500),
-              maxLines: 10,
-              minLines: 1,
-              controller: _controllerTitle,
-              decoration: InputDecoration(
-                border: InputBorder.none,
-              ),
-            ),
-          ),
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            _buildItemAction(
-              'Status',
-              ItemStatusDetail(
-                  selectedRadioStatus: widget.ticket.status.toString()),
-            ),
-            _buildItemAction(
-                'Priority',
-                ItemPriority(
-                    selectedRadioPriority: widget.ticket.priority.toString())),
-            _buildItemAction(
-                'Assignee',
-                Text(
-                  //     '${widget.ticket.createby}',
-                  widget.ticket.getTicketAssign?.fullname.toString() ?? '-',
-                  style: TextStyle(
-                    color: Colors.grey,
-                    overflow: TextOverflow.ellipsis,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildLineAppbar(),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                    vertical: 15.0, horizontal: 20.0),
+                child: TextFormField(
+                  style: TextStyle(fontWeight: FontWeight.w500),
+                  maxLines: 10,
+                  minLines: 1,
+                  controller: _controllerTitle,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
                   ),
-                )),
-            _buildItemAction(
-                'Category',
-                Text('${widget.ticket.getTicketCategory?.name ?? '-'}',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.grey))),
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
-              child: Column(
-                children: [
-                  Row(
+                ),
+              ),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                _buildItemAction(
+                  'Status',
+                  ItemStatusDetail(
+                      selectedRadioStatus: widget.ticket.status.toString()),
+                ),
+                _buildItemAction(
+                    'Priority',
+                    ItemPriority(
+                        selectedRadioPriority:
+                            widget.ticket.priority.toString())),
+                _buildItemAction(
+                    'Assignee',
+                    Text(
+                      //     '${widget.ticket.createby}',
+                      widget.ticket.getTicketAssign?.fullname.toString() ?? '-',
+                      style: TextStyle(
+                        color: Colors.grey,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    )),
+                _buildItemAction(
+                    'Category',
+                    Container(
+                      width: 230.0,
+                      child: Text(
+                          functionCommon.textCategory(
+                            widget.ticket.getTicketCategory?.childrenLevel1
+                                    ?.name ??
+                                "-",
+                            widget.ticket.getTicketCategory?.childrenLevel2
+                                    ?.name ??
+                                "-",
+                            widget.ticket.getTicketCategory?.childrenLevel3
+                                    ?.name ??
+                                "-",
+                          ),
+                          style: TextStyle(color: Colors.grey)),
+                    )),
+                Padding(
+                  padding:
+                      EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
+                  child: Column(
                     children: [
-                      SizedBox(
-                        child: Text(
-                          'Tag',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        width: MediaQuery.of(context).size.width * 0.3,
-                      ),
-                      Expanded(
-                        child: widget.ticket.tags != []
-                            ? Container(
-                                height: 22.0,
-                                width: 200.0,
-                                child: ListView.builder(
-                                  scrollDirection: Axis.horizontal,
-                                  physics: ClampingScrollPhysics(),
-                                  itemBuilder: (context, index) => ItemTag(
-                                      itemtag:
-                                          '${widget.ticket.tags?[index].name}'),
-                                  itemCount: widget.ticket.tags?.length,
-                                  shrinkWrap: true,
-                                )
+                      Row(
+                        children: [
+                          SizedBox(
+                            child: Text(
+                              'Tag',
+                              style: TextStyle(fontWeight: FontWeight.w600),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            width: MediaQuery.of(context).size.width * 0.3,
+                          ),
+                          Expanded(
+                            child: widget.ticket.tags != []
+                                ? Container(
+                                    height: 22.0,
+                                    width: 200.0,
+                                    child: ListView.builder(
+                                      scrollDirection: Axis.horizontal,
+                                      physics: ClampingScrollPhysics(),
+                                      itemBuilder: (context, index) => ItemTag(
+                                          itemtag:
+                                              '${widget.ticket.tags?[index].name}'),
+                                      itemCount: widget.ticket.tags?.length,
+                                      shrinkWrap: true,
+                                    )
 
-                                //  width: MediaQuery.of(context).size.width * 0.4
-                                )
-                            : Text('-'),
+                                    //  width: MediaQuery.of(context).size.width * 0.4
+                                    )
+                                : Text('-'),
+                          ),
+                        ],
                       ),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: Divider(
+                          thickness: 1,
+                        ),
+                      )
                     ],
                   ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8.0),
-                    child: Divider(
-                      thickness: 1,
-                    ),
-                  )
-                ],
-              ),
-            ),
-            _buildItemAction(
-                'Label', Text('${widget.ticket.getTicketLabel?.name ?? '-'}')),
-          ])
-        ],
-      ),
-    )));
+                ),
+                _buildItemAction('Label',
+                    Text('${widget.ticket.getTicketLabel?.name ?? '-'}')),
+              ])
+            ],
+          ),
+        )));
   }
 
   _buildColorBackground(dynamic color, String title) {
@@ -151,10 +173,8 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                 ),
                 width: MediaQuery.of(context).size.width * 0.3,
               ),
-              Container(
-                child: value,
-                //  width: MediaQuery.of(context).size.width * 0.4
-              ),
+              value,
+              //  width: MediaQuery.of(context).size.width * 0.4
             ],
           ),
           Padding(
@@ -182,36 +202,32 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
         color: '#69BC86'.ConvertHextoColor(),
         child: Row(
           children: [
-            Container(
-                color: '#69BC86'.ConvertHextoColor(),
-                alignment: Alignment.centerLeft,
-                child: IconButton(
-                  icon: Icon(Icons.keyboard_backspace_rounded),
-                  onPressed: () {
-                    Navigator.maybePop(context);
-                  },
-                )),
             Expanded(
+              flex: 5,
               child: Align(
                 child: Text(
                   'Edit Ticket',
                   style: TextStyle(
-                      fontSize: textMedium, fontWeight: FontWeight.bold),
+                      fontSize: textMedium,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black),
                 ),
               ),
             ),
-            GestureDetector(
-              child: Container(
-                  padding: const EdgeInsets.only(right: 10.0),
-                  alignment: Alignment.centerRight,
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: GestureDetector(
                   child: SvgPicture.asset(
                     'assets/icon/send_icon.svg',
-                    height: 25.0,
-                    width: 25.0,
-                  )),
-              onTap: () {
-                Navigator.pop(context);
-              },
+                    height: 22.0,
+                    width: 22.0,
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
             )
           ],
         ),

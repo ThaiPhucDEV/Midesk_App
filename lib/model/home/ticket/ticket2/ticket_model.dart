@@ -44,7 +44,7 @@ class Data {
   List<Tags>? tags;
   List<GetTicketsDetail>? getTicketsDetail;
   GetTicketAssign? getTicketAssign;
-  Tags? getTicketCategory;
+  GetTicketCategory? getTicketCategory;
   Tags? getTicketLabel;
   // List<Null>? getTicketsEvent;
 
@@ -110,11 +110,9 @@ class Data {
         getTicketsDetail!.add(GetTicketsDetail.fromJson(v));
       });
     }
-    if (json['get_ticket_category'] != null) {
-      getTicketCategory = Tags.fromJson(json['get_ticket_category']);
-    } else {
-      getTicketCategory = null;
-    }
+    getTicketCategory = json['get_ticket_category'] != null
+        ? GetTicketCategory.fromJson(json['get_ticket_category'])
+        : null;
 
     getTicketAssign = json['get_ticket_assign'] != null
         ? GetTicketAssign.fromJson(json['get_ticket_assign'])
@@ -196,6 +194,63 @@ class RequesterInfo {
   }
 }
 
+class GetTicketCategory {
+  ChildrenLevel? childrenLevel1;
+  ChildrenLevel? childrenLevel2;
+  ChildrenLevel? childrenLevel3;
+
+  GetTicketCategory(
+      {this.childrenLevel1, this.childrenLevel2, this.childrenLevel3});
+
+  GetTicketCategory.fromJson(Map<String, dynamic> json) {
+    childrenLevel1 = json['children_level_1'] != null
+        ? ChildrenLevel.fromJson(json['children_level_1'])
+        : null;
+    childrenLevel2 = json['children_level_2'] != null
+        ? ChildrenLevel.fromJson(json['children_level_2'])
+        : null;
+    childrenLevel3 = json['children_level_3'] != null
+        ? ChildrenLevel.fromJson(json['children_level_3'])
+        : null;
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    if (this.childrenLevel1 != null) {
+      data['children_level_1'] = this.childrenLevel1!.toJson();
+    }
+    if (this.childrenLevel2 != null) {
+      data['children_level_2'] = this.childrenLevel2!.toJson();
+    }
+    if (this.childrenLevel3 != null) {
+      data['children_level_3'] = this.childrenLevel3!.toJson();
+    }
+    return data;
+  }
+}
+
+class ChildrenLevel {
+  int? id;
+  String? name;
+  int? parent;
+
+  ChildrenLevel({this.id, this.name, this.parent});
+
+  ChildrenLevel.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    name = json['name'];
+    parent = json['parent'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['id'] = this.id;
+    data['name'] = this.name;
+    data['parent'] = this.parent;
+    return data;
+  }
+}
+
 class Tags {
   int? id;
   String? name;
@@ -264,6 +319,7 @@ class Attaments {
   String? fileExtension;
   String? fileName;
   String? fileOriginal;
+  String? link;
 
   Attaments(
       {this.fileSize, this.fileExtension, this.fileName, this.fileOriginal});
@@ -273,6 +329,7 @@ class Attaments {
     fileExtension = json['file_extension'];
     fileName = json['file_name'];
     fileOriginal = json['file_original'];
+    link = json['link'];
   }
 
   Map<String, dynamic> toJson() {
@@ -280,8 +337,14 @@ class Attaments {
     data['file_size'] = this.fileSize;
     data['file_extension'] = this.fileExtension;
     data['file_name'] = this.fileName;
+    data['link'] = this.link;
     data['file_original'] = this.fileOriginal;
     return data;
+  }
+
+  @override
+  String toString() {
+    return 'Attaments(fileSize: $fileSize, fileExtension: $fileExtension, fileName: $fileName, fileOriginal: $fileOriginal)';
   }
 }
 

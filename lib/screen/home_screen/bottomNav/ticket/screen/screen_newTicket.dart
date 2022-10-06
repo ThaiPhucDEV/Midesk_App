@@ -1,9 +1,7 @@
-import 'dart:convert';
 import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
@@ -12,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'dart:io';
 import 'package:open_file/open_file.dart';
 
@@ -33,6 +30,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController edittingName = TextEditingController();
   TextEditingController edittingAnswer = TextEditingController();
   TextEditingController edittingSearch = TextEditingController();
+  TextEditingController txtQuery = TextEditingController();
 
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
@@ -162,16 +160,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     }
   }
 
-  String formatTime(DateTime? time) {
-    if (time != null) {
-      String dateString = DateFormat('d/M/y').format(time);
-      return dateString;
-    }
-    return 'n/a';
-  }
-
-  TextEditingController txtQuery = new TextEditingController();
-
   void loadData() {
     var db = [];
     var maps = {};
@@ -257,97 +245,17 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: Scaffold(
+        appBar: AppBar(
+          title: _buildAppBar(context),
+          backgroundColor: '#69BC86'.ConvertHextoColor(),
+          leading: IconButton(
+            icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ),
         key: _scaffoldKey,
         body: SafeArea(
           child: Column(children: [
-            Container(
-              color: '#69BC86'.ConvertHextoColor(),
-              height: MediaQuery.of(context).size.height * 0.07,
-              child: Row(
-                children: [
-                  Container(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        icon: const Icon(Icons.keyboard_backspace_rounded),
-                        onPressed: () {
-                          Navigator.maybePop(context);
-                        },
-                      )),
-                  Expanded(
-                    child: Align(
-                      alignment: Alignment.center,
-                      child: Text(
-                        'New Ticket',
-                        style: TextStyle(
-                            fontSize: textMedium, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    child: Container(
-                      padding: const EdgeInsets.only(right: 20.0),
-                      alignment: Alignment.centerRight,
-                      child: buildIconSend()
-                          ? SvgPicture.asset(
-                              'assets/icon/send_icon.svg',
-                              height: 25.0,
-                              width: 25.0,
-                            )
-                          : SvgPicture.asset(
-                              'assets/icon/unsend_icon.svg',
-                              height: 25.0,
-                              width: 25.0,
-                            ),
-                    ),
-                    onTap: () {
-                      if (_key.currentState!.validate()) {
-                        var lists = ['New', 'Open', 'Pending', 'Solved'];
-                        var listp = ['Low', 'High', 'Urgent', 'Normal'];
-                        Random _ran = Random();
-                        var _dataStatus = lists[_ran.nextInt(lists.length)];
-                        var _dataPri = listp[_ran.nextInt(lists.length)];
-                        try {
-                          dataFake.insert(
-                              0,
-                              Ticket(
-                                list: _image,
-                                id: 1,
-                                files: _files,
-                                ticket_id: null,
-                                title: edittingTitle.text,
-                                priority: 1,
-                                status: _dbStatus.toString() == ''
-                                    ? '-'
-                                    : _dbStatus.toString(),
-                                //status: selectedRadioStatus.toString(),
-                                category: 222,
-                                assign_agent: 123,
-                                assign_team: 321,
-                                requester: 11,
-                                groupid: 11,
-                                createby: hashCode.toString(),
-                                channel: _dbPriority.toString() == ''
-                                    ? '-'
-                                    : _dbPriority.toString(),
-                                //  channel: selectedRadioPriority.toString(),
-                                requester_type: 'assets/images/user_2.png',
-                                datecreate: 34,
-                                is_delete: 2,
-                                is_delete_date: '-',
-                                is_delete_creby: null,
-                              ));
-                        } catch (Exeption) {
-                          print('eerrorr + $Exeption');
-                        }
-                        Navigator.pop(context);
-                      } else {
-                        return null;
-                      }
-                    },
-                  )
-                ],
-              ),
-            ),
             Container(
                 decoration: BoxDecoration(
               border:
@@ -365,6 +273,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         TextFormField(
+                            textAlign: TextAlign.justify,
                             controller: edittingTitle,
                             maxLines: 10,
                             minLines: 1,
@@ -855,6 +764,89 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           ]),
         ),
       ),
+    );
+  }
+
+  Row _buildAppBar(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 5,
+          child: Align(
+            child: Text(
+              'New Ticket',
+              style: TextStyle(
+                  fontSize: textMedium,
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold),
+            ),
+          ),
+        ),
+        Expanded(
+          child: GestureDetector(
+            child: Container(
+              //  padding: const EdgeInsets.only(right: 20.0),
+              alignment: Alignment.centerRight,
+              child: buildIconSend()
+                  ? SvgPicture.asset(
+                      'assets/icon/send_icon.svg',
+                      height: 20.0,
+                      width: 20.0,
+                    )
+                  : SvgPicture.asset(
+                      'assets/icon/unsend_icon.svg',
+                      height: 20.0,
+                      width: 20.0,
+                    ),
+            ),
+            onTap: () {
+              if (_key.currentState!.validate()) {
+                var lists = ['New', 'Open', 'Pending', 'Solved'];
+                var listp = ['Low', 'High', 'Urgent', 'Normal'];
+                Random _ran = Random();
+                var _dataStatus = lists[_ran.nextInt(lists.length)];
+                var _dataPri = listp[_ran.nextInt(lists.length)];
+                try {
+                  dataFake.insert(
+                      0,
+                      Ticket(
+                        list: _image,
+                        id: 1,
+                        files: _files,
+                        ticket_id: null,
+                        title: edittingTitle.text,
+                        priority: 1,
+                        status: _dbStatus.toString() == ''
+                            ? '-'
+                            : _dbStatus.toString(),
+                        //status: selectedRadioStatus.toString(),
+                        category: 222,
+                        assign_agent: 123,
+                        assign_team: 321,
+                        requester: 11,
+                        groupid: 11,
+                        createby: hashCode.toString(),
+                        channel: _dbPriority.toString() == ''
+                            ? '-'
+                            : _dbPriority.toString(),
+                        //  channel: selectedRadioPriority.toString(),
+                        requester_type: 'assets/images/user_2.png',
+                        datecreate: 34,
+                        is_delete: 2,
+                        is_delete_date: '-',
+                        is_delete_creby: null,
+                      ));
+                } catch (Exeption) {
+                  print('eerrorr + $Exeption');
+                }
+                Navigator.pop(context);
+              } else {
+                return null;
+              }
+            },
+          ),
+        )
+      ],
     );
   }
 
@@ -2010,13 +2002,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       });
                     },
                     controller: edittingAnswer,
-                    // validator: (value) {
-                    //   if (value!.isEmpty) {
-                    //     return null;
-                    //   } else {
-                    //     return null;
-                    //   }
-                    // },
                     maxLines: 3,
                     minLines: 1,
                     decoration: const InputDecoration(
@@ -2294,26 +2279,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   )),
             ),
           )
-        ],
-      ),
-    );
-  }
-
-  Widget fileDetails(PlatformFile file) {
-    final kb = file.size / 1024;
-    final mb = kb / 1024;
-    final size = (mb >= 1)
-        ? '${mb.toStringAsFixed(2)} MB'
-        : '${kb.toStringAsFixed(2)} KB';
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('File Name: ${file.name}'),
-          Text('File Size: $size'),
-          Text('File Extension: ${file.extension}'),
-          Text('File Path: ${file.path}'),
         ],
       ),
     );

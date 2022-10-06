@@ -1,27 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_slidable/flutter_slidable.dart';
-import 'package:flutter_sticky_header/flutter_sticky_header.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 // import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
-import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
-import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/rest_api.dart';
-import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/service/service_location.dart';
-import 'package:midesk/theme/image.dart';
-import 'package:midesk/util/preference_utils.dart';
-
 import 'ticket/screen/screen_newTicket.dart';
 
 class TicketScreen extends StatefulWidget {
@@ -91,17 +77,38 @@ class _TicketScreenState extends State<TicketScreen> {
         child: Text('Error data'),
       );
 
+  _buildAppBar() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceAround,
+      children: [
+        //width: MediaQuery.of(context).size.width * 0.75,
+        Expanded(
+          child: SizedBox(),
+        ),
+        Expanded(
+            flex: 3,
+            child: Item_DropDown(
+              value: 'All Ticket',
+            )),
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+                padding: const EdgeInsets.fromLTRB(8.0, 8.0, 0.0, 8.0),
+                icon: SvgPicture.asset(
+                  "assets/icon/filter.svg",
+                  height: 20.0,
+                ),
+                onPressed: () {}),
+          ),
+        ),
+      ],
+    );
+  }
+
   _buildBody() {
     return Column(
       children: [
-        // Container(
-        //   color: '#69BC86'.ConvertHextoColor(),
-        //   child: _buildAppBar(),
-        // ),
-        Container(
-            decoration: BoxDecoration(
-          border: Border.all(color: const Color.fromARGB(255, 223, 223, 223)),
-        )),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,66 +141,13 @@ class _TicketScreenState extends State<TicketScreen> {
                   child: BlocBuilder<TicketsCubit, TicketsState>(
                     builder: (context, state) {
                       if (state is TicketsLoading) {
-                        return Center(
-                            child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CircularProgressIndicator(
-                              color: Colors.grey,
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8.0),
-                              child: Text(
-                                'Loading...',
-                              ),
-                            )
-                          ],
-                        )
-                            // child: Lottie.asset(
-                            //     'assets/lottie/lottie_loading.json',
-                            //     height: 40.0),
-                            );
+                        return _buildLoading();
                       }
                       if (state is TicketsLoaded) {
                         // final post = state.tickets;
                         //  final listtickets = (state as TicketsLoaded).tickets;
-                        return ListView.builder(
-                          padding: const EdgeInsets.only(bottom: 20.0),
-                          controller: controller,
-                          itemBuilder: (context, index) {
-                            if (index == state.tickets.data!.length) {
-                              if (BlocProvider.of<TicketsCubit>(context)
-                                  .canLoadmore) {
-                                return Align(
-                                    alignment: Alignment.center,
-                                    child: CircularProgressIndicator(
-                                      color: Colors.redAccent,
-                                    ));
-                              } else {
-                                return Container(
-                                    padding: EdgeInsets.all(10.0),
-                                    alignment: Alignment.center,
-                                    child: Text(
-                                      'No more ticket to load!',
-                                      style: TextStyle(
-                                        fontSize: 16.0,
-                                      ),
-                                    ));
-                              }
-                            }
-
-                            var item = state.tickets.data![index];
-                            return ItemTicket(
-                              ticket: item,
-                              indexx: index,
-                            );
-                          },
-                          shrinkWrap: true,
-                          itemCount: state.tickets.data!.length + 1,
-                        );
-
                         // ListTicket listtickets = (state as TicketsLoaded).tickets;
-
+                        return _buildTicketsLoaded(state);
                       }
                       if (state is TicketsLoadError) {
                         return _buildTicketsError();
@@ -211,35 +165,60 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildAppBar() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: [
-        //width: MediaQuery.of(context).size.width * 0.75,
-        Expanded(
-          child: SizedBox(),
-          flex: 1,
+  Center _buildLoading() {
+    return Center(
+        child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: const [
+        CircularProgressIndicator(
+          color: Colors.grey,
         ),
-        Flexible(
-            flex: 3,
-            child: Item_DropDown(
-              value: 'All Ticket',
-            )),
-
-        Flexible(
-          child: Container(
-              //padding: const EdgeInsets.only(right: 10.0),
-              child: Align(
-            alignment: Alignment.centerRight,
-            child: IconButton(
-                icon: SvgPicture.asset(
-                  "assets/icon/filter.svg",
-                  height: 18.0,
-                ),
-                onPressed: () {}),
-          )),
-        ),
+        Padding(
+          padding: EdgeInsets.only(top: 8.0),
+          child: Text(
+            'Loading...',
+          ),
+        )
       ],
+    )
+        // child: Lottie.asset(
+        //     'assets/lottie/lottie_loading.json',
+        //     height: 40.0),
+        );
+  }
+
+  _buildTicketsLoaded(TicketsLoaded state) {
+    return ListView.builder(
+      padding: const EdgeInsets.only(bottom: 20.0),
+      controller: controller,
+      itemBuilder: (context, index) {
+        if (index == state.tickets.data!.length) {
+          if (BlocProvider.of<TicketsCubit>(context).canLoadmore) {
+            return const Align(
+                alignment: Alignment.center,
+                child: CircularProgressIndicator(
+                  color: Colors.redAccent,
+                ));
+          } else {
+            return Container(
+                padding: const EdgeInsets.all(10.0),
+                alignment: Alignment.center,
+                child: Text(
+                  'No more ticket to load!',
+                  style: TextStyle(
+                    fontSize: 16.0,
+                  ),
+                ));
+          }
+        }
+        var item = state.tickets.data![index];
+        return ItemTicket(
+          ticket: item,
+          indexx: index,
+        );
+      },
+      shrinkWrap: true,
+      itemCount: state.tickets.data!.length + 1,
     );
   }
 }

@@ -1,17 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/sip_ua.dart';
-import 'package:midesk/model/user/User.dart';
-import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Search_screen.dart';
-import 'package:midesk/util/preference_utils.dart';
-import 'dart:convert' show jsonDecode, jsonEncode;
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
@@ -24,21 +16,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late TicketRepository res;
   @override
   void initState() {
     super.initState();
-    res = TicketRepository();
   }
 
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
   int bottomSelectedIndex = 0;
-
-  final Widget search = const SearchScreen();
-  final Widget customer = const CustomerScreen();
-  final Widget notifi = const NotifiScreen();
-  final Widget setting = const SettingScreen();
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
@@ -128,23 +113,11 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Text _customeText(String txt) {
-    return Text(
-      txt,
-      style: const TextStyle(fontWeight: FontWeight.bold),
-    );
-  }
-
   _buildBody() {
     final SIPUAHelper _helper = SIPUAHelper();
     if (selectedIndex == 0) {
-      // return BlocProvider(
-      //   create: (context) => TicketsCubit(),
-      //   child:
       return TicketScreen();
-      // );
     } else if (selectedIndex == 1) {
-      //return ChatListScreens(_helper);
       return ChatsScreen(_helper);
     } else if (this.selectedIndex == 2) {
       return const CustomerScreen();
