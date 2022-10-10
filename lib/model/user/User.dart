@@ -3,24 +3,25 @@ class User {
   String? token_type;
   int? expires_in;
   DataUser? data_user;
-  // Permissions permissions;
+  Permissions? permissions;
   //final Roles? roles;
   //final List<String>? department;
 
-  User({
-    this.access_token,
-    this.token_type,
-    this.expires_in,
-    this.data_user,
-    // required this.permissions
-  });
+  User(
+      {this.access_token,
+      this.token_type,
+      this.expires_in,
+      this.data_user,
+      required this.permissions});
 
   factory User.fromJson(Map<String, dynamic> jsonData) {
     return User(
         access_token: jsonData['access_token'],
         token_type: jsonData['token_type'],
         expires_in: jsonData['expires_in'],
-        // permissions: Permissions.fromJson(jsonData['permissions']),
+        permissions: jsonData['permissions'] != null
+            ? Permissions.fromJson(jsonData['permissions'])
+            : null,
         data_user: DataUser.fromRawJson(jsonData['data_user']));
   }
   Map<String, dynamic> toJson() {
