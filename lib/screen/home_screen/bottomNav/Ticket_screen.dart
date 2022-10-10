@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 // import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
@@ -18,14 +19,15 @@ class TicketScreen extends StatefulWidget {
 }
 
 class _TicketScreenState extends State<TicketScreen> {
-  var api = DioHttpProvider();
-  var data = Ticket.fakeData;
   ScrollController controller = ScrollController();
+
+  late TicketsCubit _bloc;
   @override
   void initState() {
     super.initState();
 
-    BlocProvider.of<TicketsCubit>(context).loadTickets();
+    _bloc = BlocProvider.of<TicketsCubit>(context);
+    _bloc.loadTickets();
     // repositoryTicket = TicketRepository().fetchTickets(limit: null);
     controller = ScrollController()..addListener(_scrollListener);
     // Bloc
@@ -42,34 +44,50 @@ class _TicketScreenState extends State<TicketScreen> {
   void _scrollListener() {
     print(controller.position.extentAfter);
     if (controller.position.extentAfter < 500) {
-      BlocProvider.of<TicketsCubit>(context).loadTickets();
+      _bloc.loadTickets();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     //repositoryTicket = TicketRepository().fetchTickets();
-    return Scaffold(
-      appBar: AppBar(
-        title: _buildAppBar(),
-        backgroundColor: '#69BC86'.ConvertHextoColor(),
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.green,
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => NewTicketScreen()),
-          ).whenComplete(() {
-            setState(() {});
-          });
-        },
-        child: const Icon(
-          Icons.add,
-          color: Colors.white,
-        ),
-      ),
-      body: SafeArea(child: _buildBody()),
+    return BlocBuilder<TicketsCubit, TicketsState>(
+      builder: (context, state) {
+        return Scaffold(
+          appBar: AppBar(
+            centerTitle: true,
+            title: _buildAppBar(state),
+            backgroundColor: '#69BC86'.ConvertHextoColor(),
+            actions: [
+              IconButton(
+                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 0.0, 8.0),
+                  icon: SvgPicture.asset(
+                    "assets/icon/filter.svg",
+                    height: 20.0,
+                  ),
+                  onPressed: () {
+                    // ticketDropdownKey.currentContext.callTap();
+                  })
+            ],
+          ),
+          floatingActionButton: FloatingActionButton(
+            backgroundColor: Colors.green,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => NewTicketScreen()),
+              ).whenComplete(() {
+                setState(() {});
+              });
+            },
+            child: const Icon(
+              Icons.add,
+              color: Colors.white,
+            ),
+          ),
+          body: SafeArea(child: _buildBody()),
+        );
+      },
     );
   }
 
@@ -77,32 +95,9 @@ class _TicketScreenState extends State<TicketScreen> {
         child: Text('Error data'),
       );
 
-  _buildAppBar() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceAround,
-      children: [
-        //width: MediaQuery.of(context).size.width * 0.75,
-        Expanded(
-          child: SizedBox(),
-        ),
-        Expanded(
-            flex: 3,
-            child: Item_DropDown(
-              value: 'All Ticket',
-            )),
-        Flexible(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: IconButton(
-                padding: const EdgeInsets.fromLTRB(8.0, 8.0, 0.0, 8.0),
-                icon: SvgPicture.asset(
-                  "assets/icon/filter.svg",
-                  height: 20.0,
-                ),
-                onPressed: () {}),
-          ),
-        ),
-      ],
+  _buildAppBar(TicketsState state) {
+    return Item_DropDown(
+      value: state.filter,
     );
   }
 
@@ -118,7 +113,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     vertical: 12.0, horizontal: 18.0),
                 child: RichText(
                   // ignore: prefer_const_literals_to_create_immutables
-                  text: const TextSpan(children: <TextSpan>[
+                  text: TextSpan(children: <TextSpan>[
                     TextSpan(
                         text: 'Nhân viên phụ trách:',
                         style: TextStyle(
@@ -140,19 +135,19 @@ class _TicketScreenState extends State<TicketScreen> {
                   },
                   child: BlocBuilder<TicketsCubit, TicketsState>(
                     builder: (context, state) {
-                      if (state is TicketsLoading) {
+                      if (state.status == StateStatus.loading) {
                         return _buildLoading();
                       }
-                      if (state is TicketsLoaded) {
+                      if (state.status == StateStatus.success) {
                         // final post = state.tickets;
                         //  final listtickets = (state as TicketsLoaded).tickets;
                         // ListTicket listtickets = (state as TicketsLoaded).tickets;
                         return _buildTicketsLoaded(state);
                       }
-                      if (state is TicketsLoadError) {
+                      if (state.status == StateStatus.failure) {
                         return _buildTicketsError();
                       } else {
-                        return Text('null');
+                        return Text('initializing');
                       }
                     },
                   ),
@@ -187,12 +182,13 @@ class _TicketScreenState extends State<TicketScreen> {
         );
   }
 
-  _buildTicketsLoaded(TicketsLoaded state) {
+  _buildTicketsLoaded(TicketsState state) {
     return ListView.builder(
+      // physics: BouncingScrollPhysics(),
       padding: const EdgeInsets.only(bottom: 20.0),
       controller: controller,
       itemBuilder: (context, index) {
-        if (index == state.tickets.data!.length) {
+        if (index == state.tickets.data.length) {
           if (BlocProvider.of<TicketsCubit>(context).canLoadmore) {
             return const Align(
                 alignment: Alignment.center,
@@ -211,14 +207,14 @@ class _TicketScreenState extends State<TicketScreen> {
                 ));
           }
         }
-        var item = state.tickets.data![index];
+        var item = state.tickets.data[index];
         return ItemTicket(
           ticket: item,
           indexx: index,
         );
       },
       shrinkWrap: true,
-      itemCount: state.tickets.data!.length + 1,
+      itemCount: state.tickets.data.length + 1,
     );
   }
 }

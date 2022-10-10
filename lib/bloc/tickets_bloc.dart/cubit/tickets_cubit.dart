@@ -9,28 +9,39 @@ import 'package:midesk/respository/ticket_repository.dart';
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
-  TicketsCubit(this.repository) : super(TicketsLoading());
+  TicketsCubit(this.repository) : super(const TicketsState());
   final TicketRepository repository;
 
-  int limit = 10;
+  int limit = 20;
   bool canLoadmore = true;
+
+  changeTicketFilter(TicketsFilter filter) async {
+    emit(state.copyWith(
+        filter: filter,
+        status: StateStatus.success,
+        tickets: ListTicket.empty()));
+
+    await loadTickets(refresh: true);
+  }
+
   Future<void> loadTickets({bool refresh = false}) async {
     //emit(TicketsLoading());
     // await Future.delayed(Duration.zero, () {
     if (refresh == true) {
-      emit(TicketsLoading());
+      emit(state.copyWith(
+          status: StateStatus.loading, tickets: ListTicket.empty()));
       limit = 10;
       canLoadmore = true;
     }
     if (canLoadmore == false) {
       return;
     }
-    var rs = await repository.fetchTickets(limit: limit);
-    if (rs.data == null) {
+    var rs = await repository.fetchTickets(limit: limit, filter: state.filter);
+    if (rs.data.isEmpty) {
       canLoadmore = false;
       return;
     }
-    limit = rs.data!.length + 10;
-    emit(TicketsLoaded(tickets: rs));
+    limit = rs.data.length + 10;
+    emit(state.copyWith(tickets: rs, status: StateStatus.success));
   }
 }

@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
@@ -59,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                 ),
+                //     if (permissonss.monitorChat?.first == 'view')
                 BottomNavigationBarItem(
                     label: 'Messenger',
                     icon: Padding(

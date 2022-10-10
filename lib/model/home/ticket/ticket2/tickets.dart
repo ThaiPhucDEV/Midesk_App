@@ -5,10 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'tickets.dart';
 
 class ListTicket {
-  List<Tickets>? data;
+  final List<Tickets> data;
   ListTicket({
     required this.data,
   });
+
+  const ListTicket.empty({this.data = const []});
 
   ListTicket copyWith({
     String? message,
@@ -20,17 +22,11 @@ class ListTicket {
   }
 
 // factory
-  ListTicket.fromRawJson(Map<String, dynamic> map) {
-    //case1
-    map['data'] != null
-        ? data =
-            (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList()
-        : null;
-//case 2 : unlock factory (have return result)
-    // return ListTicket(
-    //     data: (map['data'] as List<dynamic>)
-    //         .map((e) => Tickets.fromRawJson(e))
-    //         .toList());
+  factory ListTicket.fromRawJson(Map<String, dynamic> map) {
+    return ListTicket(
+        data: map['data'] != null
+            ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList()
+            : []);
   }
 
   Map<String, dynamic> toJson() {

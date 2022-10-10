@@ -38,8 +38,8 @@ class Data {
   int? labelCreby;
   int? requester;
   String? requesterType;
-  String? datecreate;
-  String? dateupdate;
+  int? datecreate;
+  int? dateupdate;
   RequesterInfo? requesterInfo;
   List<Tags>? tags;
   List<GetTicketsDetail>? getTicketsDetail;

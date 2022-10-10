@@ -1,15 +1,28 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+
+// GlobalKey ticketDropdownKey = GlobalKey();
 
 class Item_DropDown extends StatefulWidget {
-  Item_DropDown({
+  const Item_DropDown({
     Key? key,
     required this.value,
   }) : super(key: key);
-  String value;
+  final TicketsFilter value;
 
   @override
   State<Item_DropDown> createState() => _Item_DropDownState();
 }
+
+// <String>[
+//               'Unassigned tickets',
+//               'All unsolved tickets(3)',
+//               'Pending tickets(2)',
+//               'Recently solved tickets',
+//               'All Ticket',
+//               'Your unsolved tickets'
+//             ]
 
 class _Item_DropDownState extends State<Item_DropDown> {
   @override
@@ -21,25 +34,19 @@ class _Item_DropDownState extends State<Item_DropDown> {
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          DropdownButton<String>(
+          DropdownButton<TicketsFilter>(
+            // key: ticketDropdownKey,
             underline: const SizedBox(),
             iconSize: 0.0,
             value: widget.value,
-            items: <String>[
-              'Unassigned tickets',
-              'All unsolved tickets(3)',
-              'Pending tickets(2)',
-              'Recently solved tickets',
-              'All Ticket',
-              'Your unsolved tickets'
-            ].map((String value) {
-              return DropdownMenuItem<String>(
-                  value: value,
+            items: TicketsFilter.values.map((TicketsFilter item) {
+              return DropdownMenuItem<TicketsFilter>(
+                  value: item,
                   child: Container(
                     alignment: Alignment.center,
                     width: MediaQuery.of(context).size.width * 0.5,
                     child: Text(
-                      value,
+                      item.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -48,9 +55,9 @@ class _Item_DropDownState extends State<Item_DropDown> {
                   ));
             }).toList(),
             onChanged: (value) {
-              setState(() {
-                value = value;
-              });
+              if (value != null) {
+                context.read<TicketsCubit>().changeTicketFilter(value);
+              }
             },
           ),
         ],
