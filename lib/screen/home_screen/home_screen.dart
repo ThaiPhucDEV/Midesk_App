@@ -62,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
               items: <BottomNavigationBarItem>[
                 // user.permissions?.dashboardCskh != ["view"]
                 // if (user.permissions?.dashboardCskh.contains('view')??'')
-                if (user.permissions!.dashboardCskh!.contains("view"))
+                if (user.permissions!.dashboardCskh!.contains("views"))
                   BottomNavigationBarItem(
                     label: 'Ticket',
                     icon: Padding(

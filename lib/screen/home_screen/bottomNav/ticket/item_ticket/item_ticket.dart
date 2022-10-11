@@ -11,6 +11,8 @@ import 'package:midesk/util/date_common.dart';
 
 import '../screen/screen_details_ticket.dart';
 
+import '../../../../../accessories/size/scale_size.dart';
+
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
@@ -116,12 +118,12 @@ class _ItemTicketState extends State<ItemTicket>
   }
 
   _buildBody(BuildContext context) {
-    // SizeExtension().init(context);
+    SizeExtension().init(context);
     // double? text = SizeExtension.textSize(10.0);
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
       child: ClipPath(
-        clipper: ShapeBorderClipper(
+        clipper: const ShapeBorderClipper(
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(10.0),
@@ -135,13 +137,13 @@ class _ItemTicketState extends State<ItemTicket>
               Container(
                 decoration: BoxDecoration(
                     border: Border.all(width: 0.2),
-                    borderRadius: BorderRadius.only(
+                    borderRadius: const BorderRadius.only(
                         topRight: Radius.circular(15.0),
                         bottomRight: Radius.circular(15.0)),
                     color: isCount == 0
                         ? '#211211211'.ConvertHextoColor()
                         : '#FBFBFB'.ConvertHextoColor()),
-                padding: EdgeInsets.fromLTRB(10.0, 7.0, 10.0, 12.0),
+                padding: const EdgeInsets.fromLTRB(10.0, 7.0, 10.0, 12.0),
                 child: Row(children: [
                   Expanded(
                     flex: 4,
@@ -157,7 +159,7 @@ class _ItemTicketState extends State<ItemTicket>
                                 child: Text(
                                   splitString(
                                       '${widget.ticket.getTicketContact?.fullname ?? "Y A U"}'),
-                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
                                 )),
                           ),
                           Expanded(
@@ -266,20 +268,21 @@ class _ItemTicketState extends State<ItemTicket>
                             ),
                           ),
                         ]),
+                        //////////
                         Container(
-                          padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
+                          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
                           child: Text(
                             '${widget.ticket.title}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: textTitle,
+                              fontSize: SizeExtension.textSize(12.0),
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                         Container(
-                          padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
+                          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
                           // width: c_width,
                           child: Row(
                             children: [
@@ -321,9 +324,9 @@ class _ItemTicketState extends State<ItemTicket>
     // double? text = SizeExtension.textSize(10.0);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
       child: ClipPath(
-        clipper: ShapeBorderClipper(
+        clipper: const ShapeBorderClipper(
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(10.0),
@@ -337,13 +340,13 @@ class _ItemTicketState extends State<ItemTicket>
               Container(
                 decoration: BoxDecoration(
                     border: Border.all(width: 0.2),
-                    borderRadius: BorderRadius.only(
+                    borderRadius: const BorderRadius.only(
                         topRight: Radius.circular(15.0),
                         bottomRight: Radius.circular(15.0)),
                     color: isCount == 0
                         ? '#211211211'.ConvertHextoColor()
                         : '#FBFBFB'.ConvertHextoColor()),
-                padding: EdgeInsets.fromLTRB(10.0, 7.0, 10.0, 12.0),
+                padding: const EdgeInsets.fromLTRB(10.0, 7.0, 10.0, 12.0),
                 child: Row(children: [
                   Expanded(
                     flex: 4,
@@ -425,7 +428,7 @@ class _ItemTicketState extends State<ItemTicket>
                           ),
                         ]),
                         Container(
-                          padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
+                          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
                           child: Text(
                             '${widget.ticket.title}',
                             maxLines: 2,
@@ -437,7 +440,7 @@ class _ItemTicketState extends State<ItemTicket>
                           ),
                         ),
                         Container(
-                          padding: EdgeInsets.only(top: 5.0, bottom: 5.0),
+                          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
                           // width: c_width,
                           child: Row(
                             children: [
@@ -465,7 +468,7 @@ class _ItemTicketState extends State<ItemTicket>
 
   _buildItemLink() {
     return Padding(
-      padding: EdgeInsets.only(left: 5.0),
+      padding: const EdgeInsets.only(left: 5.0),
       child: Container(
         decoration: BoxDecoration(
             border: Border.all(width: 0.5),
@@ -494,7 +497,7 @@ class _ItemTicketState extends State<ItemTicket>
 
   _buildItem(String type) {
     return Padding(
-      padding: EdgeInsets.only(left: 5.0),
+      padding: const EdgeInsets.only(left: 5.0),
       child: Container(
         decoration: BoxDecoration(
             border: Border.all(width: 0.5),
