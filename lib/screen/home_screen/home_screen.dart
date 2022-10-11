@@ -1,11 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/constants.dart';
 import 'package:midesk/libs/sip_ua.dart';
-import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
+import '../../model/user/User.dart';
+import '../../util/preference_utils.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
@@ -23,11 +24,20 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
   }
 
+  Map<String, dynamic>? userMap =
+      jsonDecode(PreferenceUtils.getString("profile")!);
+
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
   int bottomSelectedIndex = 0;
   @override
   Widget build(BuildContext context) {
+    var user = User.fromJson(userMap!);
+    print('dataUser');
+    print(user.toJson());
+    print('objectttt');
+    print(user.permissions?.dashboardCskh.toString());
+
     SizeExtension().init(context);
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
@@ -50,18 +60,20 @@ class _HomeScreenState extends State<HomeScreen> {
               selectedItemColor: Colors.blue,
               backgroundColor: Colors.white,
               items: <BottomNavigationBarItem>[
-                BottomNavigationBarItem(
-                  label: 'Ticket',
-                  icon: Padding(
-                    padding: const EdgeInsets.only(bottom: 10.0),
-                    child: Image.asset(
-                      'assets/images/ticket.png',
-                      width: SizeExtension.safeBlockVertical! * 7,
-                      height: SizeExtension.safeBlockHorizontal! * 6.5,
+                // user.permissions?.dashboardCskh != ["view"]
+                // if (user.permissions?.dashboardCskh.contains('view')??'')
+                if (user.permissions!.dashboardCskh!.contains("view"))
+                  BottomNavigationBarItem(
+                    label: 'Ticket',
+                    icon: Padding(
+                      padding: const EdgeInsets.only(bottom: 10.0),
+                      child: Image.asset(
+                        'assets/images/ticket.png',
+                        width: SizeExtension.safeBlockVertical! * 7,
+                        height: SizeExtension.safeBlockHorizontal! * 6.5,
+                      ),
                     ),
                   ),
-                ),
-                //     if (permissonss.monitorChat?.first == 'view')
                 BottomNavigationBarItem(
                     label: 'Messenger',
                     icon: Padding(

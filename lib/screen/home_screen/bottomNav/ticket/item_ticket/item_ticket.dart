@@ -284,14 +284,15 @@ class _ItemTicketState extends State<ItemTicket>
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text(
+                                child: Text(''
                                     // widget.ticket.getTicketsDetail![0].content
-                                    "${widget.ticket.getTicketsComment!.first.content ?? "Xem thêm..."}",
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        color: colors, fontSize: textChat)),
-                              ),
+                                    // "${widget.ticket.getTicketsComment!.first.content ?? "Xem thêm..."}",
+                                    // maxLines: 1,
+                                    // overflow: TextOverflow.ellipsis,
+                                    // style: TextStyle(
+                                    //     color: colors, fontSize: textChat)),
+                                    ),
+                              )
                             ],
                           ),
                         )

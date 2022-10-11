@@ -21,8 +21,32 @@ enum TicketsFilter {
 //               'Recently solved tickets',
 //               'All Ticket',
 //               'Your unsolved tickets'
+  String get status {
+    switch (this) {
+      case TicketsFilter.all:
+        return 'new';
 
-  String get name {
+      case TicketsFilter.unassign:
+        return 'open';
+
+      case TicketsFilter.unsovled:
+        return 'pending';
+
+      case TicketsFilter.pending:
+        return 'solved';
+
+      case TicketsFilter.recentlySovled:
+        return 'new';
+
+      case TicketsFilter.yourUnsovled:
+        return 'open';
+
+      default:
+        return 'solved';
+    }
+  }
+
+  dynamic get name {
     switch (this) {
       case TicketsFilter.all:
         return 'All Ticket';

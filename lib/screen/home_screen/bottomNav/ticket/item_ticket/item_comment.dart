@@ -22,9 +22,11 @@ class ItemComment extends StatefulWidget {
       required this.title,
       required this.states,
       this.file,
+      required this.private,
       required this.image})
       : super(key: key);
   dynamic name, title, date, image;
+  int private;
   List<Attaments>? file;
   Data states;
   @override
@@ -48,9 +50,12 @@ class _ItemCommentState extends State<ItemComment> {
       },
       child: Container(
         decoration: BoxDecoration(
+            color: widget.private == 0
+                ? ColorHex.colorCommentPublic.ConvertHextoColor()
+                : Colors.white,
             border: Border.all(
               width: 0.3,
-              color: ColorHex.borderMessage.ConvertHextoColor(),
+              color: ColorHex.borderComment.ConvertHextoColor(),
             ),
             borderRadius: const BorderRadius.all(Radius.circular(17.0))),
         padding: const EdgeInsets.all(20.0),

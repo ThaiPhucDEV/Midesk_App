@@ -196,7 +196,8 @@ class _ChatsScreenState extends State<ChatsScreen>
       if (state is ChatLoading) {
         posts = state.oldChat;
         isLoading = true;
-      } else if (state is ChatLoaded) {
+      }
+      if (state is ChatLoaded) {
         posts = state.chats;
       }
 

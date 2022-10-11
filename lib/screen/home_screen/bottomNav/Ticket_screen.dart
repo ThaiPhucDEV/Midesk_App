@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-// import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
-import 'package:midesk/constants.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
-import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
+import '../../../libs/item_loading.dart';
 import 'ticket/screen/screen_newTicket.dart';
 
 class TicketScreen extends StatefulWidget {
@@ -136,7 +133,9 @@ class _TicketScreenState extends State<TicketScreen> {
                   child: BlocBuilder<TicketsCubit, TicketsState>(
                     builder: (context, state) {
                       if (state.status == StateStatus.loading) {
-                        return _buildLoading();
+                        return ItemLoading(
+                          title: 'Vui lòng đợi...',
+                        );
                       }
                       if (state.status == StateStatus.success) {
                         // final post = state.tickets;
@@ -147,7 +146,8 @@ class _TicketScreenState extends State<TicketScreen> {
                       if (state.status == StateStatus.failure) {
                         return _buildTicketsError();
                       } else {
-                        return Text('initializing');
+                        // return Text('initializing');
+                        return ItemLoading(title: 'Đang tải dữ liệu...');
                       }
                     },
                   ),
@@ -158,28 +158,6 @@ class _TicketScreenState extends State<TicketScreen> {
         )
       ],
     );
-  }
-
-  Center _buildLoading() {
-    return Center(
-        child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: const [
-        CircularProgressIndicator(
-          color: Colors.grey,
-        ),
-        Padding(
-          padding: EdgeInsets.only(top: 8.0),
-          child: Text(
-            'Loading...',
-          ),
-        )
-      ],
-    )
-        // child: Lottie.asset(
-        //     'assets/lottie/lottie_loading.json',
-        //     height: 40.0),
-        );
   }
 
   _buildTicketsLoaded(TicketsState state) {

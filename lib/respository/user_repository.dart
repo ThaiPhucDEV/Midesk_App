@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'dart:convert' show jsonDecode, jsonEncode;
 // ignore: import_of_legacy_library_into_null_safe
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/util/preference_utils.dart';
 import 'package:midesk/network/rest_api.dart';

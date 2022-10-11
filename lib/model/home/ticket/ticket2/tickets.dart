@@ -85,6 +85,8 @@ class Tickets {
       (json['get_tickets_comment'] as List).map((v) {
         getTicketsComment!.add(GetTicketsComment.fromJson(v));
       }).toList();
+    } else {
+      return;
     }
     getTicketContact = json['get_ticket_contact'] != null
         ? GetTicketContact.fromJson(json['get_ticket_contact'])

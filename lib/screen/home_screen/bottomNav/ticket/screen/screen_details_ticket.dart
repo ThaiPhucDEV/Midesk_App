@@ -18,6 +18,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_prio
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
+import '../../../../../libs/item_loading.dart';
 import '../item_ticket/item_imagemore.dart';
 import 'screen_Webview.dart';
 import 'screen_edit_ticket.dart';
@@ -81,7 +82,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           return Center(child: Text(state.mess));
         }
         if (state is TicketDetailLoading) {
-          return _buildloading();
+          return Scaffold(
+            body: ItemLoading(
+              title: 'Vui lòng đợi...',
+            ),
+          );
         }
         if (state is TicketDetailLoaded) {
           return Scaffold(
@@ -117,7 +122,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           Padding(
             padding: EdgeInsets.only(top: 8.0),
             child: Text(
-              'Loading...',
+              'Vui lòng đợi...',
             ),
           )
         ],
@@ -1115,6 +1120,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 padding: const EdgeInsets.only(
                     left: 22.0, right: 22.0, top: 22.0, bottom: 0.0),
                 child: ItemComment(
+                    private: states.getTicketsDetail?.first.private ?? 0,
                     states: states,
                     image: states.getTicketsDetail?.first.getTicketCreator !=
                             null
@@ -1187,6 +1193,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       child: Column(
                         children: [
                           ItemComment(
+                              private: states.getTicketsDetail![index].private,
                               states: states,
                               name: states.getTicketsDetail![index]
                                       .getTicketCreator?.fullname
@@ -1218,6 +1225,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 child: states.getTicketsDetail!.length == 1
                     ? Container()
                     : ItemComment(
+                        private: states.getTicketsDetail?.last.private ?? 0,
                         states: states,
                         image: states.getTicketsDetail?.last.getTicketCreator !=
                                 null
@@ -1255,7 +1263,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         decoration: BoxDecoration(
             border: Border.all(
               width: 0.3,
-              color: ColorHex.borderMessage.ConvertHextoColor(),
+              color: ColorHex.borderComment.ConvertHextoColor(),
             ),
             borderRadius: const BorderRadius.all(Radius.circular(17.0))),
         padding: const EdgeInsets.all(20.0),

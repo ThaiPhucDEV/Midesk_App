@@ -18,5 +18,5 @@ const ApiUrl = 'https://api-dev2021.midesk.vn/api/v2/';
 const uri_server_image = 'https://cskh.midesk.vn/upload/facebook_image_2021/';
 const path = 'https://dev2022.midesk.vn/upload/images/userthumb/';
 
-//global values
-var permissonss = Permissions();
+// check route // check per
+//global values 

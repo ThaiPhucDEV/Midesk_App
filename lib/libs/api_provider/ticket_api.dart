@@ -16,16 +16,43 @@ class TicketAPI {
 
   final _apiDioHttpProvider = DioHttpProvider();
   Future<Map<dynamic, dynamic>> getRawFetchTicket(
-      {required int limit, required TicketsFilter filter}) async {
-    var user = User.fromJson(userMap!);
+      {required int limit, TicketsFilter? filter}) async {
+    var user = User.fromJson(userMap ?? {});
+
     print('tokenn');
-    // var params = {'page': page, 'order_by': 'id:DESC', 'limit': limit};
     var params = {'order_by': 'id:DESC', 'limit': limit};
-    //var url = apiUrl + 'ticket';
+    // var params = {'order_by': 'id:DESC', 'limit': limit};
+    //var url = apiUrl + 'ticket';\
+
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
 
-    return res;
+  Future filterTicketAPI(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+      'search': 'assign_agent<=>13,status<like>new',
+    };
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
   }
 
   Future<Map<String, dynamic>> getTicketDetail(String id) async {

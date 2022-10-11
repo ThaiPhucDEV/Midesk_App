@@ -271,20 +271,23 @@ class Tags {
 }
 
 class GetTicketsDetail {
-  int? id;
+  late int? id;
   String? content;
   String? type;
   List<Attaments>? attaments;
+  late int private;
   GetTicketsCreator? getTicketCreator;
 
   GetTicketsDetail(
       {this.id,
+      required this.private,
       this.content,
       this.type,
       this.attaments,
       this.getTicketCreator});
 
   GetTicketsDetail.fromJson(Map<String, dynamic> json) {
+    private = json['private'];
     id = json['id'];
     content = json['content'];
     type = json['type'];
@@ -302,6 +305,7 @@ class GetTicketsDetail {
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     data['id'] = this.id;
+    data['private'] = this.private;
     data['content'] = this.content;
     data['type'] = this.type;
     if (this.attaments != null) {
