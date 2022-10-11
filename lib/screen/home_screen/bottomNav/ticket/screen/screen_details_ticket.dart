@@ -2,33 +2,25 @@ import 'dart:io';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:html_unescape/html_unescape.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
-import 'package:midesk/appdata/HexColor.dart';
-import 'package:midesk/appdata/size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
-import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_Webview.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_edit_ticket.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
-import 'package:shimmer/shimmer.dart';
-import 'item_ticket/item_content_detai.dart';
-import 'item_ticket/item_imagemore.dart';
-import 'item_ticket/item_ticket.dart';
+import '../item_ticket/item_imagemore.dart';
+import 'screen_Webview.dart';
+import 'screen_edit_ticket.dart';
 import 'screen_macro.dart';
 import 'screen_seemore.dart';
 
@@ -82,25 +74,220 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: Scaffold(
-        key: key,
-        body: SafeArea(child: _buildBody(context)),
-      ),
+      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+          builder: (context, state) {
+        //  final states = TicketDetailLoaded().ticket;
+        if (state is TicketDetailLoadError) {
+          return Center(child: Text(state.mess));
+        }
+        if (state is TicketDetailLoading) {
+          return _buildloading();
+        }
+        if (state is TicketDetailLoaded) {
+          return Scaffold(
+            appBar: AppBar(
+              backgroundColor: '69BC86'.ConvertHextoColor(),
+              leading: IconButton(
+                icon:
+                    Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+              //   automaticallyImplyLeading: false,
+              title: _buildAppbar(context, state.ticket),
+            ),
+            key: key,
+            body: SafeArea(child: _buildBody(context)),
+          );
+        }
+        return Text('error load detail ticket');
+      }),
     );
   }
 
-  ScrollController _controller = ScrollController();
+  Widget _buildloading() {
+    return Scaffold(
+        //   color: Colors.white,
+        body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: const [
+          CircularProgressIndicator(
+            color: Colors.grey,
+          ),
+          Padding(
+            padding: EdgeInsets.only(top: 8.0),
+            child: Text(
+              'Loading...',
+            ),
+          )
+        ],
+      ),
+    ));
+  }
+
   @override
   void initState() {
     super.initState();
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString());
-    //_image = widget.itemTicket.list!;
-    // _files = widget.itemTicket.!;
-    // imageFileList = widget.itemTicket.list!;
-    // selectedRadioStatus = itemTicket.status;
-    // selectedRadioPriority = itemTicket.channel;
     index = widget.indexx;
+  }
+
+  _buildAppbar(BuildContext context, Data states) {
+    return Container(
+      color: '#69BC86'.ConvertHextoColor(),
+      height: MediaQuery.of(context).size.height * 0.07,
+      child: Row(
+        key: UniqueKey(),
+        children: [
+          Expanded(
+            child: SizedBox(),
+            flex: 1,
+          ),
+          Expanded(
+            flex: 5,
+            child: Center(
+              child: Text(
+                '#${states.id}',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                    fontSize: textIdHeader),
+              ),
+            ),
+          ),
+          Expanded(
+              flex: 1,
+              child: Stack(
+                children: [
+                  IconButton(
+                    icon: SvgPicture.asset(
+                      'assets/icon/share-icon.svg',
+                      color: Colors.black,
+                      height: 15.0,
+                      width: 15.0,
+                    ),
+                    onPressed: () {
+                      _buildActionCon(context);
+                    },
+                  ),
+                  Positioned(
+                    left: 20.0,
+                    top: 6.0,
+                    child: CircleAvatar(
+                        backgroundColor: Colors.red,
+                        radius: 6.9,
+                        child: Center(
+                            child: index != null && index! % 3 == 0
+                                ? Text('1',
+                                    style: TextStyle(fontSize: textMiniSmall))
+                                : Text('3',
+                                    style:
+                                        TextStyle(fontSize: textMiniSmall)))),
+                  ),
+                ],
+              )),
+          Expanded(flex: 1, child: _popupMenu(context, states)),
+          Expanded(
+            flex: 1,
+            child: IconButton(
+                alignment: Alignment.centerLeft,
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                icon: SvgPicture.asset(
+                  color: Colors.black,
+                  'assets/icon/send_icon.svg',
+                  height: 22.0,
+                  width: 22.0,
+                )),
+          ),
+        ],
+      ),
+    );
+  }
+
+  _buildActionCon(BuildContext context) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                color: '#F4F4F4'.ConvertHextoColor(),
+              ),
+              width: MediaQuery.of(context).size.width - 40,
+              height: MediaQuery.of(context).size.height * 0.53,
+              padding: const EdgeInsets.all(20),
+              child: DefaultTextStyle(
+                style: const TextStyle(),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildItemParentChild(context),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(children: [
+                          index != null && index! % 3 == 0
+                              ? GestureDetector(
+                                  child: _buildConTicket(
+                                      'Solved',
+                                      '#1445',
+                                      '55 minutes ago',
+                                      'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
+                                      'Chỉ định xử lí:',
+                                      'Mặc định/Nguyễn Hằng',
+                                      '#808080'),
+                                  onTap: () {
+                                    Navigator.pop(context);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content:
+                                                Text('Hello i am Snackbar')));
+                                  },
+                                )
+                              : Column(children: [
+                                  _buildConTicket(
+                                      'Open',
+                                      '#1992',
+                                      '31 minutes ago',
+                                      'Tư vấn chăm sóc khách hàng',
+                                      'Chỉ định xử lí:',
+                                      'Mặc định/Ngọc Thùy',
+                                      '#C80000'),
+                                  _buildConTicket(
+                                      'Pending',
+                                      '#1992',
+                                      '44 minutes ago',
+                                      'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
+                                      'Chỉ định xử lí:',
+                                      'Mặc định/Hiếu Hồ',
+                                      '#15BDE9'),
+                                  _buildConTicket(
+                                      'Open',
+                                      '#1992',
+                                      '28 minutes ago',
+                                      'Tư vấn chăm sóc khách hàng',
+                                      'Chỉ định xử lí:',
+                                      'Mặc định/Ngọc Thùy',
+                                      '#C80000')
+                                ]),
+                        ]),
+                      ),
+                    )
+                  ],
+                ),
+              ),
+            ),
+          );
+        });
   }
 
   _buildConTicket(String status, String id, String minutes, String title,
@@ -197,192 +384,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  _buildAppbar(BuildContext context, Data states) {
-    return Container(
-      color: '#69BC86'.ConvertHextoColor(),
-      height: MediaQuery.of(context).size.height * 0.07,
-      child: Row(
-        children: [
-          index != null && index! % 3 == 0
-              ? Expanded(
-                  flex: 3,
-                  child: Container(
-                    padding: const EdgeInsets.only(left: 10.0),
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.keyboard_backspace_rounded,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      color: Colors.black,
-                    ),
-                  ),
-                )
-              : Expanded(
-                  flex: 2,
-                  child: Container(
-                    padding: const EdgeInsets.only(left: 10.0),
-                    alignment: Alignment.centerLeft,
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.keyboard_backspace_rounded,
-                      ),
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      color: Colors.black,
-                    ),
-                  ),
-                ),
-          Expanded(
-            flex: 5,
-            child: Center(
-              child: Text(
-                '#${states.id}',
-                style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                    fontSize: textIdHeader),
-              ),
-            ),
-          ),
-          Expanded(
-              child: Stack(
-            children: [
-              IconButton(
-                icon: SvgPicture.asset(
-                  'assets/icon/share-icon.svg',
-                  color: Colors.black,
-                  height: 15.0,
-                  width: 15.0,
-                ),
-                onPressed: () {
-                  _buildActionCon(context);
-                },
-              ),
-              Positioned(
-                left: 22.0,
-                top: 6.0,
-                child: CircleAvatar(
-                    backgroundColor: Colors.red,
-                    radius: 6.9,
-                    child: Center(
-                        child: index != null && index! % 3 == 0
-                            ? Text('1',
-                                style: TextStyle(fontSize: textMiniSmall))
-                            : Text('3',
-                                style: TextStyle(fontSize: textMiniSmall)))),
-              ),
-            ],
-          )),
-          Expanded(flex: 1, child: _popupMenu(context, states)),
-          Expanded(
-            flex: 1,
-            child: IconButton(
-                alignment: Alignment.centerLeft,
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                icon: SvgPicture.asset(
-                  color: Colors.black,
-                  'assets/icon/send_icon.svg',
-                  height: 17.0,
-                  width: 17.0,
-                )),
-          ),
-        ],
-      ),
-    );
-  }
-
-  _buildActionCon(BuildContext context) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                color: '#F4F4F4'.ConvertHextoColor(),
-              ),
-              width: MediaQuery.of(context).size.width - 40,
-              height: MediaQuery.of(context).size.height * 0.53,
-              padding: const EdgeInsets.all(20),
-              child: DefaultTextStyle(
-                style: const TextStyle(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildItemParentChild(context),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        child: Column(children: [
-                          index != null && index! % 3 == 0
-                              ? GestureDetector(
-                                  child: _buildConTicket(
-                                      'Solved',
-                                      '#1445',
-                                      '55 minutes ago',
-                                      'Cuộc gọi nhỡ tờ số điện thoại 0987132111',
-                                      'Chỉ định xử lí:',
-                                      'Mặc định/Nguyễn Hằng',
-                                      '#808080'),
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                            content:
-                                                Text('Hello i am Snackbar')));
-                                  },
-                                )
-                              : Column(children: [
-                                  _buildConTicket(
-                                      'Open',
-                                      '#1992',
-                                      '31 minutes ago',
-                                      'Tư vấn chăm sóc khách hàng',
-                                      'Chỉ định xử lí:',
-                                      'Mặc định/Ngọc Thùy',
-                                      '#C80000'),
-                                  _buildConTicket(
-                                      'Pending',
-                                      '#1992',
-                                      '44 minutes ago',
-                                      'Chăm sóc khách hàng của doanh nghiệp và dịch vụ, vexere ,tân cảng và một số doanh nghiệp khác',
-                                      'Chỉ định xử lí:',
-                                      'Mặc định/Hiếu Hồ',
-                                      '#15BDE9'),
-                                  _buildConTicket(
-                                      'Open',
-                                      '#1992',
-                                      '28 minutes ago',
-                                      'Tư vấn chăm sóc khách hàng',
-                                      'Chỉ định xử lí:',
-                                      'Mặc định/Ngọc Thùy',
-                                      '#C80000')
-                                ]),
-                        ]),
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            ),
-          );
-        });
-  }
-
-  _buildActionMerge(
-    BuildContext context,
-  ) {
+  _buildActionMerge(BuildContext context) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -818,14 +820,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   //   }
   // }
 
-  String formatTime(DateTime? time) {
-    if (time != null) {
-      String dateString = DateFormat('dd/MM/yyyy').format(time);
-      return dateString;
-    }
-    return 'n/a';
-  }
-
   getFile(BuildContext context) async {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         allowMultiple: true,
@@ -868,37 +862,43 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
-    return BlocConsumer<TicketDetailCubit, TicketDetailState>(
-        listener: (context, state) {
-      // if (state is TicketDetailLoading) {
-      //   ScaffoldMessenger.of(context)
-      //       .showSnackBar(SnackBar(content: Text('abc')));
-      // }
-      // print(state.error);
-    }, builder: (context, state) {
-      //  final states = TicketDetailLoaded().ticket;
-      if (state is TicketDetailLoadError) {
-        return Center(child: Text(state.mess));
-      }
-      if (state is TicketDetailLoading) {
-        return Center(
-          child: CircularProgressIndicator(
-            color: Colors.grey,
-          ),
-        );
-      }
-      if (state is TicketDetailLoaded) {
-        return Column(
-          children: [
-            _buildAppbar(context, state.ticket),
-            _buildLine(),
-            _buildContent(context, state.ticket),
-            _buildBottom(context),
-          ],
-        );
-      }
-      return Text('aa');
-    });
+    return RefreshIndicator(
+      onRefresh: () async {
+        BlocProvider.of<TicketDetailCubit>(context)
+            .fetchTicket(id: widget.id.toString(), refresh: true);
+      },
+      child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
+          listener: (context, state) {
+        // if (state is TicketDetailLoading) {
+        //   ScaffoldMessenger.of(context)
+        //       .showSnackBar(SnackBar(content: Text('abc')));
+        // }
+        // print(state.error);
+      }, builder: (context, state) {
+        //  final states = TicketDetailLoaded().ticket;
+        if (state is TicketDetailLoadError) {
+          return Center(child: Text(state.mess));
+        }
+        if (state is TicketDetailLoading) {
+          return Center(
+            child: CircularProgressIndicator(
+              color: Colors.grey,
+            ),
+          );
+        }
+        if (state is TicketDetailLoaded) {
+          return Column(
+            children: [
+              // _buildAppbar(context, state.ticket),
+              _buildLine(),
+              _buildContent(context, state.ticket),
+              _buildBottom(context),
+            ],
+          );
+        }
+        return Text('error load detail ticket');
+      }),
+    );
   }
 
   _buildLine() {
@@ -927,7 +927,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       child: Text(
                         '${states.title}',
                         style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: textLarge),
+                            fontWeight: FontWeight.w500, fontSize: textLarge),
                       ),
                     ),
                   ],
@@ -1124,6 +1124,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             .getTicketsDetail!.first.getTicketCreator?.fullname
                             .toString() ??
                         "Unknown",
+                    file: states.getTicketsDetail!.first.attaments,
                     title: states.getTicketsDetail?.first.content.toString()),
               ),
             ),
@@ -1183,21 +1184,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     return Container(
                       padding:
                           EdgeInsets.only(top: 10.0, left: 10.0, right: 10.0),
-                      child: ItemComment(
-                        states: states,
-                        name: states.getTicketsDetail![index].getTicketCreator
-                                ?.fullname
-                                .toString() ??
-                            "Unknown",
-                        title:
-                            states.getTicketsDetail![index].content.toString(),
-                        image:
-                            states.getTicketsDetail![index].getTicketCreator !=
-                                    null
-                                ? states.getTicketsDetail![index]
-                                    .getTicketCreator?.path
-                                    .toString()
-                                : "",
+                      child: Column(
+                        children: [
+                          ItemComment(
+                              states: states,
+                              name: states.getTicketsDetail![index]
+                                      .getTicketCreator?.fullname
+                                      .toString() ??
+                                  "Unknown",
+                              title: states.getTicketsDetail![index].content
+                                  .toString(),
+                              image: states.getTicketsDetail![index]
+                                          .getTicketCreator !=
+                                      null
+                                  ? states.getTicketsDetail![index]
+                                      .getTicketCreator?.path
+                                      .toString()
+                                  : "",
+                              file: states.getTicketsDetail![index].attaments),
+                        ],
                       ),
                     );
                   },
@@ -1224,6 +1229,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 ?.fullname
                                 .toString() ??
                             "Unknown",
+                        file: states.getTicketsDetail!.last.attaments,
                         title: states.getTicketsDetail?.last.content.toString(),
                       ),
               ),

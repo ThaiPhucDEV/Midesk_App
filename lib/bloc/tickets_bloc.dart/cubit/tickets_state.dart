@@ -1,32 +1,93 @@
 part of 'tickets_cubit.dart';
 
-abstract class TicketsState extends Equatable {
-  const TicketsState();
-
-  @override
-  List<Object> get props => [];
+enum StateStatus {
+  init,
+  loading,
+  success,
+  failure,
 }
 
-class TicketsInitial extends TicketsState {
-  @override
-  List<Object> get props => [];
+enum TicketsFilter {
+  unassign,
+  unsovled,
+  pending,
+  recentlySovled,
+  all,
+  yourUnsovled;
+
+  String get name {
+    switch (this) {
+      case TicketsFilter.all:
+        return 'All Ticket';
+
+      case TicketsFilter.unassign:
+        return 'Unassigned tickets';
+
+      case TicketsFilter.unsovled:
+        return 'All unsolved tickets';
+
+      case TicketsFilter.pending:
+        return 'Pending tickets';
+
+      case TicketsFilter.recentlySovled:
+        return 'Recently solved Ticket';
+
+      case TicketsFilter.yourUnsovled:
+        return 'Your unsolved tickets';
+
+      default:
+        return '';
+    }
+  }
 }
 
-class TicketsLoading extends TicketsState {
-  @override
-  List<Object> get props => [];
-}
-
-class TicketsLoaded extends TicketsState {
+class TicketsState {
+  final StateStatus status;
+  final TicketsFilter filter;
+  final String message;
   final ListTicket tickets;
-  TicketsLoaded({
-    required this.tickets,
-  });
-  @override
-  List<Object> get props => [tickets];
+
+  const TicketsState(
+      {this.status = StateStatus.init,
+      this.filter = TicketsFilter.all,
+      this.message = '',
+      this.tickets = const ListTicket.empty()});
+
+  TicketsState copyWith({
+    StateStatus? status,
+    TicketsFilter? filter,
+    String? message,
+    ListTicket? tickets,
+  }) {
+    return TicketsState(
+      status: status ?? this.status,
+      filter: filter ?? this.filter,
+      message: message ?? this.message,
+      tickets: tickets ?? this.tickets,
+    );
+  }
 }
 
-class TicketsLoadError extends TicketsState {
-  @override
-  List<Object> get props => [];
-}
+// class TicketsInitial extends TicketsState {
+//   @override
+//   List<Object> get props => [];
+// }
+
+// class TicketsLoading extends TicketsState {
+//   @override
+//   List<Object> get props => [];
+// }
+
+// class TicketsLoaded extends TicketsState {
+//   final ListTicket tickets;
+//   TicketsLoaded({
+//     required this.tickets,
+//   });
+//   @override
+//   List<Object> get props => [tickets];
+// }
+
+// class TicketsLoadError extends TicketsState {
+//   @override
+//   List<Object> get props => [];
+// }

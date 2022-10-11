@@ -1,6 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
+import 'package:flutter/material.dart';  
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({Key? key}) : super(key: key);

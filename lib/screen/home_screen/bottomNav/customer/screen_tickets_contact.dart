@@ -1,7 +1,7 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 
 class ScreenTicketsContact extends StatefulWidget {

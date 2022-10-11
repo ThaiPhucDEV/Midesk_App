@@ -1,21 +1,15 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
-import 'package:midesk/appdata/HexColor.dart';
-import 'package:midesk/appdata/size.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
-import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/constants.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen_details_ticket.dart';
-import 'package:path/path.dart';
+import 'package:midesk/util/date_common.dart';
+
+import '../screen/screen_details_ticket.dart';
 
 import '../../../../../accessories/size/scale_size.dart';
 
@@ -36,7 +30,6 @@ class _ItemTicketState extends State<ItemTicket>
   ValueNotifier<bool> isVisible = ValueNotifier(false);
   bool isvalueColor = false;
   int isCount = 0;
-
   @override
   void initState() {
     super.initState();
@@ -45,7 +38,6 @@ class _ItemTicketState extends State<ItemTicket>
   @override
   Widget build(BuildContext context) {
     // BlocProvider.of<TicketDetailCubit>(context).fetchTicket(id: '5306');
-
     // widget.ticket.getTicketsDetail = GetTicketDetail.fakeDataDetail;
     // double c_width = MediaQuery.of(context).size.width * 0.5;
 
@@ -54,11 +46,9 @@ class _ItemTicketState extends State<ItemTicket>
         builder: (_, value, child) => InkWell(
             onLongPress: () {
               isVisible.value = !value;
-
               // kiểm tra value == false vì sau khi onPress value trong hàm này chưa đổi
               if (value == false) {
                 //     context.read<TicketBloc>().selected.add(widget.ticket);
-
                 // BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
               } else {
                 context.read<TicketBloc>().selected.remove(widget.ticket);
@@ -117,7 +107,7 @@ class _ItemTicketState extends State<ItemTicket>
             )));
   }
 
-  String splitString(String text) {
+  splitString(String text) {
     final splitted = text.split(' ');
     var kq = splitted.last;
     if (kq.contains("(")) {
@@ -130,7 +120,6 @@ class _ItemTicketState extends State<ItemTicket>
   _buildBody(BuildContext context) {
     SizeExtension().init(context);
     // double? text = SizeExtension.textSize(10.0);
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
       child: ClipPath(
@@ -189,45 +178,57 @@ class _ItemTicketState extends State<ItemTicket>
                                           MainAxisAlignment.spaceBetween,
                                       children: [
                                         Expanded(
-                                          flex: 3,
                                           child: Row(
                                             mainAxisAlignment:
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
-                                              Text(
-                                                '${widget.ticket.getTicketContact?.fullname ?? 'Unknow'} ', // '#${widget.ticket.requester} ',
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                    color: '#69BC86'
-                                                        .ConvertHextoColor(),
-                                                    fontWeight: FontWeight.w500,
-                                                    fontSize: textName),
-                                              ),
                                               Container(
-                                                  decoration: const BoxDecoration(
-                                                      borderRadius: BorderRadius.all(
-                                                          Radius.circular(5.0)),
-                                                      gradient: LinearGradient(
-                                                          begin:
-                                                              Alignment.topLeft,
-                                                          end: Alignment
-                                                              .bottomRight,
-                                                          stops: [
-                                                            0.2,
-                                                            1
-                                                          ],
-                                                          colors: [
-                                                            Colors.green,
-                                                            Colors.blue
-                                                          ])),
-                                                  padding: const EdgeInsets.symmetric(
-                                                      vertical: 3.0,
-                                                      horizontal: 8.0),
-                                                  child: Text(
-                                                      "${widget.ticket.channel ?? "unknow"}",
-                                                      style: const TextStyle(
-                                                          color: Colors.white)))
+                                                width:
+                                                    SizeExtension.screenWidth! /
+                                                        2,
+                                                child: Text(
+                                                  widget.ticket.getTicketContact
+                                                          ?.fullname
+                                                          .toString() ??
+                                                      "unknow", // '#${widget.ticket.requester} ',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                      color: '#69BC86'
+                                                          .ConvertHextoColor(),
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                      fontSize: textName),
+                                                ),
+                                              ),
+                                              Flexible(
+                                                child: Container(
+                                                    decoration: const BoxDecoration(
+                                                        borderRadius: BorderRadius.all(
+                                                            Radius.circular(
+                                                                5.0)),
+                                                        gradient: LinearGradient(
+                                                            begin: Alignment.topLeft,
+                                                            end: Alignment.bottomRight,
+                                                            stops: [
+                                                              0.2,
+                                                              1
+                                                            ],
+                                                            colors: [
+                                                              Colors.green,
+                                                              Colors.blue
+                                                            ])),
+                                                    padding: const EdgeInsets.symmetric(
+                                                        vertical: 3.0,
+                                                        horizontal: 8.0),
+                                                    child: Text(
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        "${widget.ticket.channel ?? "unknow"}",
+                                                        style: const TextStyle(
+                                                            color: Colors.white))),
+                                              )
                                             ],
                                           ),
                                         ),
@@ -247,14 +248,14 @@ class _ItemTicketState extends State<ItemTicket>
                                                     color: '#9E9E9E'
                                                         .ConvertHextoColor(),
                                                     fontSize: textId)),
-                                            widget.indexx != null &&
-                                                    widget.indexx! % 3 == 0
-                                                ? _buildItemCon()
-                                                : _buildItemLink()
+                                            widget.ticket.type == null
+                                                ? SizedBox()
+                                                : _buildItem(widget.ticket.type
+                                                    .toString())
                                           ],
                                         ),
                                         Text(
-                                          '${formatTime(DateTime.now())}',
+                                          '${DateCommon.convertTimeStampDateHours(widget.ticket.datecreate!.toInt())}',
                                           style: TextStyle(
                                               color: colors,
                                               fontSize: textTime),
@@ -288,7 +289,7 @@ class _ItemTicketState extends State<ItemTicket>
                               Expanded(
                                 child: Text(
                                     // widget.ticket.getTicketsDetail![0].content
-                                    widget.ticket.title.toString(),
+                                    "${widget.ticket.getTicketsComment!.first.content ?? "Xem thêm..."}",
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -307,6 +308,14 @@ class _ItemTicketState extends State<ItemTicket>
         ),
       ),
     );
+  }
+
+  _buildItemChaCon(String type) {
+    if (type == "parent") {
+      return "CHA";
+    } else if (type == "child") {
+      return "CON";
+    }
   }
 
   _buildBodyDelete(BuildContext context) {
@@ -397,14 +406,14 @@ class _ItemTicketState extends State<ItemTicket>
                                                     color: '#9E9E9E'
                                                         .ConvertHextoColor(),
                                                     fontSize: textId)),
-                                            widget.indexx != null &&
-                                                    widget.indexx! % 3 == 0
-                                                ? _buildItemCon()
-                                                : _buildItemLink()
+                                            widget.ticket.type == null
+                                                ? SizedBox()
+                                                : _buildItem(widget.ticket.type
+                                                    .toString())
                                           ],
                                         ),
                                         Text(
-                                          '${formatTime(DateTime.now())}',
+                                          '${DateCommon.convertTimeStampDateHours(widget.ticket.datecreate!.toInt())}',
                                           style: TextStyle(
                                               color: colors,
                                               fontSize: textTime),
@@ -472,7 +481,7 @@ class _ItemTicketState extends State<ItemTicket>
               height: 10.0,
               width: 10.0,
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 2.0),
               child: Text(
                 'CHA',
@@ -485,7 +494,7 @@ class _ItemTicketState extends State<ItemTicket>
     );
   }
 
-  _buildItemCon() {
+  _buildItem(String type) {
     return Padding(
       padding: const EdgeInsets.only(left: 5.0),
       child: Container(
@@ -501,10 +510,10 @@ class _ItemTicketState extends State<ItemTicket>
               height: 10.0,
               width: 10.0,
             ),
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(left: 2.0),
               child: Text(
-                'CON',
+                _buildItemChaCon(type),
                 style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold),
               ),
             )
@@ -529,13 +538,5 @@ class _ItemTicketState extends State<ItemTicket>
       color = Colors.green;
     }
     return color;
-  }
-
-  String formatTime(DateTime? time) {
-    if (time != null) {
-      String dateString = DateFormat('dd/MM/yyyy - hh:mm').format(time);
-      return dateString;
-    }
-    return 'n/a';
   }
 }

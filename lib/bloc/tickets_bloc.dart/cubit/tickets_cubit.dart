@@ -9,50 +9,37 @@ import 'package:midesk/respository/ticket_repository.dart';
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
-  TicketsCubit(this.repository) : super(TicketsLoading());
+  TicketsCubit(this.repository) : super(const TicketsState());
   final TicketRepository repository;
 
-  int limit = 10;
+  int limit = 20;
   bool canLoadmore = true;
-  Future<void> loadTickets({bool refesh = false}) async {
-    //emit(TicketsLoading());
-    // await Future.delayed(Duration.zero, () {
-    if (refesh == true) {
-      emit(TicketsLoading());
+
+  changeTicketFilter(TicketsFilter filter) async {
+    emit(state.copyWith(
+        filter: filter,
+        status: StateStatus.success,
+        tickets: const ListTicket.empty()));
+
+    await loadTickets(refresh: true);
+  }
+
+  Future<void> loadTickets({bool refresh = false}) async {
+    if (refresh == true) {
+      emit(state.copyWith(
+          status: StateStatus.loading, tickets: const ListTicket.empty()));
       limit = 10;
       canLoadmore = true;
     }
     if (canLoadmore == false) {
       return;
     }
-    var rs = await repository.fetchTickets(limit: limit);
-    if (rs.data == null) {
+    var rs = await repository.fetchTickets(limit: limit, filter: state.filter);
+    if (rs.data.isEmpty) {
       canLoadmore = false;
       return;
     }
-    limit = rs.data!.length + 10;
-    emit(TicketsLoaded(tickets: rs));
-
-    // });
-
-    // final currentState = state;
-    // if (currentState is TicketsLoaded) {
-    //   // await Timer(Duration(seconds: 2), () {
-    //   //   res!.fetchTickets().then((value) {
-    //   //     emit(TicketsLoaded(tickets: value));
-    //   //
-    //   // Future.delayed(Duration(seconds: 2), () {
-    //   // _tickets = currentState.tickets;
-    //   var rs = TicketRepository().fetchTickets();
-    //   emit(TicketsLoaded(tickets: rs));
-    //   // TicketRepository().fetchTickets().then
-    //   print('Taskk');
-    //  emit(TicketsLoaded(tickets: db));
-
-    // .then((value) => emit(TicketsLoaded(tickets: value)));
-    //}); //}
-    //  );
-    // }
-    // ;
+    limit = rs.data.length + 10;
+    emit(state.copyWith(tickets: rs, status: StateStatus.success));
   }
 }

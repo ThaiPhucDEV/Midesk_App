@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/User.dart';
@@ -19,7 +20,6 @@ import '../../../../accessories/size/scale_size.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'user_list_view.dart';
-import 'package:midesk/appdata/HexColor.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 class ChatPage extends StatefulWidget {

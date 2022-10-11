@@ -1,13 +1,10 @@
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
+import 'package:midesk/util/funtion_common.dart';
 
-import 'item_ticket/item_tag.dart';
+import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
   SeemoreScreen({Key? key, required this.ticket}) : super(key: key);
@@ -29,11 +26,19 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: '#69BC86'.ConvertHextoColor(),
+        leading: IconButton(
+          icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: _buildAppBar(context),
+      ),
       body: SafeArea(
           child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [_buildAppBar(context), _buildBody()],
+          children: [_buildBody()],
         ),
       )),
     );
@@ -47,7 +52,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         children: [
           _ItemRow(
               text: 'Category',
-              widget: Text('${widget.ticket.getTicketCategory?.name ?? "-"}')),
+              widget: Text(functionCommon.textCategory(
+                widget.ticket.getTicketCategory?.childrenLevel1?.name ?? "-",
+                widget.ticket.getTicketCategory?.childrenLevel2?.name ?? "-",
+                widget.ticket.getTicketCategory?.childrenLevel3?.name ?? "-",
+              ))),
           _ItemRow(
               text: 'Tag',
               widget: Container(
@@ -83,9 +92,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Tư vấn(Meeting)'),
-                  _text('2022-07-23 00:00 (2 days)'),
-                  _text('Địa điểm: 271/10 An Dương Vương P3, Q5'),
-                  _text('Ghi chú: Tư vẫn khách hàng')
+                  functionCommon().textSub('2022-07-23 00:00 (2 days)'),
+                  functionCommon()
+                      .textSub('Địa điểm: 271/10 An Dương Vương P3, Q5'),
+                  functionCommon().textSub('Ghi chú: Tư vẫn khách hàng')
                 ],
               )),
           _ItemRow(
@@ -191,13 +201,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     );
   }
 
-  _text(String data) {
-    return Text(
-      data,
-      style: TextStyle(color: ColorHex.subtitle.ConvertHextoColor()),
-    );
-  }
-
   _ItemRow({required String text, required Widget widget}) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 0.0, vertical: 15.0),
@@ -227,30 +230,21 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           width: MediaQuery.of(context).size.width,
           height: MediaQuery.of(context).size.height * 0.07,
           child: Row(
-            children: [
+            children: const [
               Expanded(
-                flex: 1,
-                // width: MediaQuery.of(context).size.width * 0.1,
-                child: IconButton(
-                  alignment: Alignment.centerLeft,
-                  onPressed: () {
-                    Navigator.maybePop(context);
-                  },
-                  icon: Icon(Icons.keyboard_backspace_rounded),
-                ),
-              ),
-              const Expanded(
-                flex: 7,
+                flex: 5,
                 child: Align(
                   alignment: Alignment.center,
                   child: Text(
                     'Properties',
-                    style:
-                        TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black),
                   ),
                 ),
               ),
-              const Expanded(flex: 1, child: SizedBox())
+              Expanded(flex: 1, child: SizedBox())
             ],
           ),
         ),

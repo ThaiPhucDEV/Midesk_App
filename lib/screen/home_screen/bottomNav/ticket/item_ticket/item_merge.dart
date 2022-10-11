@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/appdata/HexColor.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 
 class ItemMerge extends StatelessWidget {
   const ItemMerge({Key? key}) : super(key: key);

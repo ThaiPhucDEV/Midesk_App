@@ -47,6 +47,14 @@ class DateCommon {
     return time;
   }
 
+  static String formatTime(int time) {
+    if (time != null) {
+      var dateString = DateTime.fromMillisecondsSinceEpoch(time * 1000);
+      return DateFormat('dd/MM/yyyy').format(dateString);
+    }
+    return 'n/a';
+  }
+
   static String readTimestampToHumanDate(int timestamp) {
     var now = DateTime.now();
     var format = DateFormat('HH:mm a');
@@ -54,10 +62,13 @@ class DateCommon {
     var diff = now.difference(date);
     var time = '';
 
-    if (diff.inSeconds <= 0 || diff.inSeconds > 0 && diff.inMinutes == 0 || diff.inMinutes > 0 && diff.inHours == 0 || diff.inHours > 0 && diff.inDays == 0) {
+    if (diff.inSeconds <= 0 ||
+        diff.inSeconds > 0 && diff.inMinutes == 0 ||
+        diff.inMinutes > 0 && diff.inHours == 0 ||
+        diff.inHours > 0 && diff.inDays == 0) {
       time = format.format(date);
-    } else{
-       time = diff.inDays.toString();
+    } else {
+      time = diff.inDays.toString();
     }
 
     return time;
@@ -66,6 +77,11 @@ class DateCommon {
   static String convertTimeStampToHumanDate(int timeStamp) {
     var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
     return DateFormat('dd/MM/yyyy HH:mm').format(dateToTimeStamp);
+  }
+
+  static String convertTimeStampDateHours(int timeStamp) {
+    var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
+    return DateFormat('dd/MM/yyyy - HH:mm').format(dateToTimeStamp);
   }
 
   static String convertTimeStampToDay(int timeStamp) {
@@ -82,5 +98,4 @@ class DateCommon {
     var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
     return DateFormat('yyyy').format(dateToTimeStamp);
   }
-
 }

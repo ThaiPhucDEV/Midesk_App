@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/appdata/HexColor.dart';
-import 'package:midesk/appdata/size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/accessories/size/size.dart';
 
 class ItemTag extends StatefulWidget {
   ItemTag({Key? key, required this.itemtag}) : super(key: key);

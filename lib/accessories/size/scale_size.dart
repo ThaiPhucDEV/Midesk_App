@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/material.dart';
 
 class SizeExtension {
-  static MediaQueryData? _mediaQueryData;
+  static MediaQueryData? mediaQueryData;
   static double? screenWidth = 350;
   static double? screenHeight = 580;
   static double? blockSizeHorizontal;
@@ -12,20 +12,22 @@ class SizeExtension {
   static double? safeBlockHorizontal;
   static double? safeBlockVertical;
   static double? scale;
+  static double maxWidth = mediaQueryData!.size.width;
+  static double maxHeight = mediaQueryData!.size.height;
 
   static int? scaleSize;
   void init(BuildContext context) {
-    _mediaQueryData = MediaQuery.of(context);
-    screenWidth = _mediaQueryData?.size.width;
-    screenHeight = _mediaQueryData?.size.height;
+    mediaQueryData = MediaQuery.of(context);
+    screenWidth = mediaQueryData?.size.width;
+    screenHeight = mediaQueryData?.size.height;
     // width = height - height * 10;
     blockSizeHorizontal = screenWidth! / 100;
     blockSizeVertical = screenHeight! / 100;
     // height - height * 1;
     _safeAreaHorizontal =
-        _mediaQueryData!.padding.left + _mediaQueryData!.padding.right;
+        mediaQueryData!.padding.left + mediaQueryData!.padding.right;
     _safeAreaVertical =
-        _mediaQueryData!.padding.top + _mediaQueryData!.padding.bottom + 10;
+        mediaQueryData!.padding.top + mediaQueryData!.padding.bottom + 10;
 
     safeBlockHorizontal = (screenWidth! - _safeAreaHorizontal!) / 100;
     safeBlockVertical = (screenHeight! - _safeAreaVertical!) / 100;
