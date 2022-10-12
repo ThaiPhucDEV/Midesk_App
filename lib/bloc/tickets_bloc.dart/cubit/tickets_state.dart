@@ -8,12 +8,16 @@ enum StateStatus {
 }
 
 enum TicketsFilter {
-  unassign,
-  unsovled,
+  yourUnresolved,
+  unresolvedDepartment,
+  unassigned,
   pending,
-  recentlySovled,
-  all,
-  yourUnsovled;
+  processed,
+  expired,
+  follow,
+  created,
+  closed,
+  deleted;
 
   // 'Unassigned tickets',
 //               'All unsolved tickets(3)',
@@ -21,50 +25,34 @@ enum TicketsFilter {
 //               'Recently solved tickets',
 //               'All Ticket',
 //               'Your unsolved tickets'
-  String get status {
+
+  String get name {
     switch (this) {
-      case TicketsFilter.all:
-        return 'new';
+      case TicketsFilter.yourUnresolved:
+        return 'Your unresolved request';
 
-      case TicketsFilter.unassign:
-        return 'open';
+      case TicketsFilter.unresolvedDepartment:
+        return 'Unresolved request in department';
 
-      case TicketsFilter.unsovled:
-        return 'pending';
+      case TicketsFilter.unassigned:
+        return 'Unassigned request';
 
       case TicketsFilter.pending:
-        return 'solved';
+        return 'Pending request';
 
-      case TicketsFilter.recentlySovled:
-        return 'new';
+      case TicketsFilter.processed:
+        return 'Request processed';
 
-      case TicketsFilter.yourUnsovled:
-        return 'open';
-
-      default:
-        return 'solved';
-    }
-  }
-
-  dynamic get name {
-    switch (this) {
-      case TicketsFilter.all:
-        return 'All Ticket';
-
-      case TicketsFilter.unassign:
-        return 'Unassigned tickets';
-
-      case TicketsFilter.unsovled:
-        return 'All unsolved tickets';
-
-      case TicketsFilter.pending:
-        return 'Pending tickets';
-
-      case TicketsFilter.recentlySovled:
-        return 'Recently solved Ticket';
-
-      case TicketsFilter.yourUnsovled:
-        return 'Your unsolved tickets';
+      case TicketsFilter.expired:
+        return 'Expired ticket';
+      case TicketsFilter.follow:
+        return 'Your ticket follow';
+      case TicketsFilter.created:
+        return 'Request created by you';
+      case TicketsFilter.closed:
+        return 'Ticket closed';
+      case TicketsFilter.deleted:
+        return 'Ticket deleted';
 
       default:
         return '';
@@ -80,7 +68,7 @@ class TicketsState {
 
   const TicketsState(
       {this.status = StateStatus.init,
-      this.filter = TicketsFilter.all,
+      this.filter = TicketsFilter.unassigned,
       this.message = '',
       this.tickets = const ListTicket.empty()});
 

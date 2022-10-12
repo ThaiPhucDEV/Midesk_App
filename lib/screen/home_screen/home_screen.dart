@@ -62,18 +62,18 @@ class _HomeScreenState extends State<HomeScreen> {
               items: <BottomNavigationBarItem>[
                 // user.permissions?.dashboardCskh != ["view"]
                 // if (user.permissions?.dashboardCskh.contains('view')??'')
-                if (user.permissions!.dashboardCskh!.contains("views"))
-                  BottomNavigationBarItem(
-                    label: 'Ticket',
-                    icon: Padding(
-                      padding: const EdgeInsets.only(bottom: 10.0),
-                      child: Image.asset(
-                        'assets/images/ticket.png',
-                        width: SizeExtension.safeBlockVertical! * 7,
-                        height: SizeExtension.safeBlockHorizontal! * 6.5,
-                      ),
+                // if (user.permissions!.dashboardCskh!.contains("views"))
+                BottomNavigationBarItem(
+                  label: 'Ticket',
+                  icon: Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Image.asset(
+                      'assets/images/ticket.png',
+                      width: SizeExtension.safeBlockVertical! * 7,
+                      height: SizeExtension.safeBlockHorizontal! * 6.5,
                     ),
                   ),
+                ),
                 BottomNavigationBarItem(
                     label: 'Messenger',
                     icon: Padding(

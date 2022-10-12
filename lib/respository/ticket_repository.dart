@@ -21,44 +21,57 @@ class TicketRepository {
   Future<ListTicket> fetchTickets(
       {required int limit, TicketsFilter? filter}) async {
     try {
-      var result = await api.filterTicketAPI(filter!, limit);
-      var data = ListTicket(data: []);
-      //  = ListTicket.fromRawJson(result['data']);
+      // var result = await api.filterTicketAPI(filter!, limit);
+      ListTicket data;
       // return ListTicket(data: data.data);
       switch (filter) {
-        case TicketsFilter.all:
-          var result = await api.filterTicketAPI(filter, limit);
+        case TicketsFilter.yourUnresolved:
+          var result = await api.filterTicketAPI(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
-        case TicketsFilter.unassign:
+        case TicketsFilter.unresolvedDepartment:
           var result =
-              await api.getRawFetchTicket(filter: filter, limit: limit);
+              await api.getRawFetchTicket(filter: filter!, limit: limit);
+          data = ListTicket.fromRawJson(result['data']);
+          break;
+        case TicketsFilter.unassigned:
+          var result = await api.filterTicketAPI(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.pending:
-          var result = await api.filterTicketAPI(filter, limit);
+          var result = await api.filterTicketAPI(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
-        case TicketsFilter.recentlySovled:
-          var result = await api.filterTicketAPI(filter, limit);
+        case TicketsFilter.processed:
+          var result = await api.filterTicketAPI(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
-        case TicketsFilter.yourUnsovled:
-          var result = await api.filterTicketAPI(filter, limit);
+        case TicketsFilter.expired:
+          var result = await api.filterTicketAPI(filter!, limit);
+          data = ListTicket.fromRawJson(result['data']);
+          break;
+        case TicketsFilter.follow:
+          var result = await api.filterTicketAPI(filter!, limit);
+          data = ListTicket.fromRawJson(result['data']);
+          break;
+        case TicketsFilter.created:
+          var result = await api.filterTicketAPI(filter!, limit);
+          data = ListTicket.fromRawJson(result['data']);
+          break;
+        case TicketsFilter.closed:
+          var result = await api.filterTicketAPI(filter!, limit);
+          data = ListTicket.fromRawJson(result['data']);
+          break;
+        case TicketsFilter.deleted:
+          var result = await api.filterTicketAPI(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         default:
-          var result = await api.filterTicketAPI(filter, limit);
+          var result = await api.filterTicketAPI(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
       }
       return ListTicket(data: data.data);
-
-      /// var result = await api.getRawFetchTicket(limit: limit, filter: filter);
-      // print('bodyyfetchTickets');
-      // print(result.toString());
-      //return data.copyWith(data: data.data);
-
     } catch (e) {
       Exception(e.toString());
     }

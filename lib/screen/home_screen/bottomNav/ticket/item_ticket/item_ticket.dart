@@ -159,7 +159,8 @@ class _ItemTicketState extends State<ItemTicket>
                                 child: Text(
                                   splitString(
                                       '${widget.ticket.getTicketContact?.fullname ?? "Y A U"}'),
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.bold),
                                 )),
                           ),
                           Expanded(
@@ -281,23 +282,23 @@ class _ItemTicketState extends State<ItemTicket>
                             ),
                           ),
                         ),
-                        Container(
+                        Padding(
                           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
                           // width: c_width,
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(''
-                                    // widget.ticket.getTicketsDetail![0].content
-                                    // "${widget.ticket.getTicketsComment!.first.content ?? "Xem thêm..."}",
-                                    // maxLines: 1,
-                                    // overflow: TextOverflow.ellipsis,
-                                    // style: TextStyle(
-                                    //     color: colors, fontSize: textChat)),
-                                    ),
-                              )
-                            ],
-                          ),
+                          child: (widget.ticket.getTicketsComment.content ==
+                                      null ||
+                                  widget.ticket.getTicketsComment.content == "")
+                              ? Text(
+                                 'Xem thêm...',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      color: colors, fontSize: textChat))
+                              : Text( '${widget.ticket.getTicketsComment.content}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      color: colors, fontSize: textChat)),
                         )
                       ],
                     ),

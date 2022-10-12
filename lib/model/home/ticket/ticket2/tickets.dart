@@ -51,7 +51,7 @@ class Tickets {
   String? channel;
   int? datecreate;
   int? dateupdate;
-  List<GetTicketsComment>? getTicketsComment;
+  late GetTicketsComment getTicketsComment;
   GetTicketContact? getTicketContact;
   Tickets(
       {this.id,
@@ -65,7 +65,7 @@ class Tickets {
       this.channel,
       this.datecreate,
       this.dateupdate,
-      this.getTicketsComment,
+      required this.getTicketsComment,
       this.getTicketContact});
 
   Tickets.fromRawJson(Map<String, dynamic> json) {
@@ -80,14 +80,8 @@ class Tickets {
     channel = json['channel'];
     datecreate = json['datecreate'];
     dateupdate = json['dateupdate'];
-    if (json['get_tickets_comment'] != null) {
-      getTicketsComment = <GetTicketsComment>[];
-      (json['get_tickets_comment'] as List).map((v) {
-        getTicketsComment!.add(GetTicketsComment.fromJson(v));
-      }).toList();
-    } else {
-      return;
-    }
+
+    getTicketsComment = GetTicketsComment.fromJson(json['get_tickets_comment']);
     getTicketContact = json['get_ticket_contact'] != null
         ? GetTicketContact.fromJson(json['get_ticket_contact'])
         : null;
@@ -105,10 +99,7 @@ class Tickets {
       data['channel'] = this.channel;
       data['datecreate'] = this.datecreate;
       data['dateupdate'] = this.dateupdate;
-      if (this.getTicketsComment != null) {
-        data['get_tickets_comment'] =
-            this.getTicketsComment!.map((v) => v.toJson()).toList();
-      }
+
       if (this.getTicketContact != null) {
         data['get_ticket_contact'] = this.getTicketContact!.toJson();
       }
