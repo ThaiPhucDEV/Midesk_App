@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Customer_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import '../../model/user/User.dart';
 import '../../util/preference_utils.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
@@ -85,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     )),
                 BottomNavigationBarItem(
-                    label: 'Customer',
+                    label: 'Contact',
                     icon: Padding(
                       padding: const EdgeInsets.only(bottom: 10.0),
                       child: Image.asset(

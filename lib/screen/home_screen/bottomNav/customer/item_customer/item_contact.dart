@@ -5,12 +5,12 @@ import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
 
-class ItemCustomer extends StatelessWidget {
+class ItemContact extends StatelessWidget {
   String nameCircel;
   String email;
   String name;
   String date;
-  ItemCustomer(
+  ItemContact(
       {Key? key,
       required this.nameCircel,
       required this.email,
@@ -34,7 +34,7 @@ class ItemCustomer extends StatelessWidget {
                     backgroundColor: Colors
                             .primaries[_random.nextInt(Colors.primaries.length)]
                         [_random.nextInt(9) * 100],
-                    child: Image.asset(nameCircel)),
+                    child: Image.asset('assets/images/user_4.png')),
               ),
               Expanded(
                 flex: 5,

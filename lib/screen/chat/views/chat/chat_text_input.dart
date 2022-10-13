@@ -8,7 +8,6 @@ import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/SendMenuItem.dart';
-import 'package:midesk/model/home/ticket/Contact.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/socket/socket_service.dart';

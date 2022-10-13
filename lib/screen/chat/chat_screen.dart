@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:jwt_decode/jwt_decode.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
@@ -107,10 +108,15 @@ class _ChatsScreenState extends State<ChatsScreen>
     setupScrollController(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Messenger"),
+        backgroundColor: '#69BC86'.ConvertHextoColor(),
+        title: const Text(
+          "Messenger",
+          style: TextStyle(color: Colors.black),
+        ),
         leadingWidth: 54,
         leading: const Align(
-            alignment: Alignment.centerRight, child: Icon(Icons.search)),
+            alignment: Alignment.centerRight,
+            child: Icon(Icons.search, color: Colors.black)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 24.0),

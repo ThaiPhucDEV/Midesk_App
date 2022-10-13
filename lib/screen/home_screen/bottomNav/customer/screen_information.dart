@@ -3,13 +3,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 
+import '../../../../model/home/contact/contacts.dart';
 import 'screen_activity.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
 
 class ScreenInformation extends StatefulWidget {
   ScreenInformation({Key? key, required this.name}) : super(key: key);
-  Ticket name;
+  Data name;
   @override
   State<ScreenInformation> createState() => _ScreenInformationState();
 }
@@ -58,7 +59,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
           child: Center(
             child: TabBarView(
               children: [
-                ScreenProfile(ticket: widget.name),
+                ScreenProfile(customer: widget.name),
                 ScreenTicketsContact(
                   ticket: ticket,
                 ),
@@ -92,7 +93,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   child: Align(
                     alignment: Alignment.center,
                     child: Text(
-                      widget.name.createby.toString(),
+                      widget.name.fullname.toString(),
                       style: TextStyle(
                           fontSize: 16.0,
                           fontWeight: FontWeight.bold,

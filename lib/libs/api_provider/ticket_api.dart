@@ -9,11 +9,10 @@ import '../../network/rest_api.dart';
 
 class TicketAPI {
   // static String url = 'api/v3/ticket?page=1&limit=25&order_by=id:desc';
-  var loginUrl = '$ApiUrl/auth/login';
-
   Map<String, dynamic>? userMap =
       jsonDecode(PreferenceUtils.getString("profile")!);
-
+  // var user = User.fromJson(userMap ?? {});
+  // var id = user.data_user?.agent_id ?? '';
   final _apiDioHttpProvider = DioHttpProvider();
   Future<Map<dynamic, dynamic>> getRawFetchTicket(
       {required int limit, TicketsFilter? filter}) async {
@@ -36,13 +35,10 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
-      // 'order_by': 'id:DESC',
+      'order_by': 'id:desc',
       // 'search': 'assign_agent<=>0,assign_team<=>0',
     };
     var res = await _apiDioHttpProvider
@@ -59,9 +55,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
@@ -82,9 +75,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
@@ -105,9 +95,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
@@ -128,9 +115,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
@@ -151,9 +135,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
@@ -173,9 +154,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
@@ -196,9 +174,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
@@ -219,9 +194,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
@@ -241,9 +213,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,
@@ -266,9 +235,6 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
-    var user = User.fromJson(userMap ?? {});
-    var id = user.data_user?.agent_id ?? '';
-
     var params = {
       'page': 1,
       'limit': limit,

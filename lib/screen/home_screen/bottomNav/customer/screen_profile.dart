@@ -5,9 +5,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 
+import '../../../../model/home/contact/contacts.dart';
+
 class ScreenProfile extends StatefulWidget {
-  ScreenProfile({Key? key, required this.ticket}) : super(key: key);
-  Ticket ticket;
+  ScreenProfile({Key? key, required this.customer}) : super(key: key);
+  Data customer;
   @override
   State<ScreenProfile> createState() => _ScreenProfileState();
 }
@@ -55,15 +57,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
         _buildItem(
             'Name:',
             Text(
-              widget.ticket.createby.toString(),
+              widget.customer.fullname.toString(),
               style: TextStyle(
                   color: '#69BC86'.ConvertHextoColor(),
                   fontWeight: FontWeight.w500),
             )),
-        _buildItem(
-            'Company:',
-            Text(
-                'Ngân hàng thương mại cổ phần Ngoại thương Việt Nam (Vietcombank)')),
+        _buildItem('Company:', Text('${widget.customer.fullname} ')),
         _buildItem('Position:', Text('Giám sát')),
         _buildItem(
             'Phone:',
@@ -84,12 +83,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
         _buildItem(
             'Facebook:',
             Text(
-              widget.ticket.createby.toString(),
+              widget.customer.fullname.toString(),
             )),
         _buildItem(
             'Zalo:',
             Text(
-              widget.ticket.createby.toString(),
+              widget.customer.fullname.toString(),
             )),
         _buildItem('Address:',
             Text('271/10 An dương vương , Quận 5 , Tp.Hồ Chí Minh')),

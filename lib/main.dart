@@ -8,6 +8,7 @@ import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/libs/src/sip_ua_helper.dart';
+import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
@@ -17,6 +18,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/util/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
+import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc/ticket_bloc.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
@@ -64,6 +66,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final userRepository = UserRepository();
+    final customersRepo = CustomersRepo();
     final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
     return MultiBlocProvider(
@@ -82,7 +85,10 @@ class MyApp extends StatelessWidget {
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(), child: ChatsScreen(_helper))
+            create: (context) => ChatCubit(), child: ChatsScreen(_helper)),
+        BlocProvider<ContactsCubit>(
+          create: (context) => ContactsCubit(customersRepo),
+        ),
         //  BlocProvider<ChatBloc>(
         //   create: (context) => ChatBloc(),
         //   lazy: false,

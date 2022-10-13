@@ -3,10 +3,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 
+import '../../../../model/home/contact/contacts.dart';
+
 class ScreenActivity extends StatefulWidget {
   ScreenActivity({Key? key, required this.ticket}) : super(key: key);
 
-  Ticket ticket;
+  Data ticket;
   @override
   State<ScreenActivity> createState() => _ScreenActivityState();
 }
@@ -86,7 +88,7 @@ class _ScreenActivityState extends State<ScreenActivity> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 5.0),
                 child: Text(
-                  '${widget.ticket.createby}' + dataActivity[index].toString(),
+                  '${widget.ticket.fullname}' + dataActivity[index].toString(),
                   maxLines: 15,
                   style: TextStyle(fontWeight: FontWeight.w500),
                 ),

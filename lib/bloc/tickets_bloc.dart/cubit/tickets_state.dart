@@ -61,7 +61,7 @@ class TicketsState {
 
   const TicketsState(
       {this.status = StateStatus.init,
-      this.filter = TicketsFilter.unassigned,
+      this.filter = TicketsFilter.yourUnresolved,
       this.message = '',
       this.tickets = const ListTicket.empty()});
 
