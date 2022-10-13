@@ -138,7 +138,7 @@ class ImageMessage extends StatelessWidget {
         '/' +
         result;
         print("\n\n url image:: $uriImage \n\n");
-    return NetworkImageHandlerViewer(imageURL: uriImage);
+    return NetworkImageHandlerViewer(imageURL: 'https://image.thanhnien.vn/w1024/Uploaded/2022/tnabtw/2021_12_09/ta03-7305.jpg');
   }
 }
 

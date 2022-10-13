@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
@@ -7,10 +6,12 @@ import 'package:intl/intl.dart';
 import 'package:jwt_decode/jwt_decode.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/screen/chat/call/call_stable.dart';
@@ -60,6 +61,8 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void initState() {
     super.initState();
+    BlocProvider.of<ChatCubit>(context).loadPosts();
+    setupScrollController(context);
     helper!.addSipUaHelperListener(this);
     register();
   }
@@ -103,11 +106,11 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    BlocProvider.of<ChatCubit>(context).loadPosts();
-    setupScrollController(context);
+    
     return Scaffold(
       appBar: AppBar(
         title: const Text("Messenger"),
+        backgroundColor: '#69BC86'.ConvertHextoColor(),
         leadingWidth: 54,
         leading: const Align(
             alignment: Alignment.centerRight, child: Icon(Icons.search)),
@@ -118,7 +121,7 @@ class _ChatsScreenState extends State<ChatsScreen>
               tag: 'hero-profile-picture',
               child: Avatar.small(
                 url:
-                    "https://vcdn-giaitri.vnecdn.net/2022/04/28/Avatar-2-James-Cameron-5081-1651112580.jpg",
+                    "https://media.istockphoto.com/vectors/default-avatar-profile-icon-vector-vector-id1337144146?b=1&k=20&m=1337144146&s=170667a&w=0&h=ys-RUZbXzQ-FQdLstHeWshI4ViJuEhyEa4AzQNQ0rFI=",
                 onTap: () {},
               ),
             ),

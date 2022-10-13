@@ -16,6 +16,7 @@ const serverUrl = 'https://socket-dev-2022.midesk.vn/';
 const apiUrl = 'https://api-dev2021.midesk.vn/api/v3/';
 const ApiUrl = 'https://api-dev2021.midesk.vn/api/v2/';
 const uri_server_image = 'https://cskh.midesk.vn/upload/facebook_image_2021/';
+const uri_image = '';
 const path = 'https://dev2022.midesk.vn/upload/images/userthumb/';
 
 //global values

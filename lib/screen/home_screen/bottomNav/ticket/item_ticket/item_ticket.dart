@@ -289,7 +289,7 @@ class _ItemTicketState extends State<ItemTicket>
                               Expanded(
                                 child: Text(
                                     // widget.ticket.getTicketsDetail![0].content
-                                    "${widget.ticket.getTicketsComment!.first.content ?? "Xem thêm..."}",
+                                    "Xem thêm...",
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
