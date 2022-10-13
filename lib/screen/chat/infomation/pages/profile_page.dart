@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:midesk/model/chat/Message.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_description.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_email.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_image.dart';
@@ -11,6 +12,8 @@ import '../widgets/display_image_widget.dart';
 import '../user/user_data.dart';
 
 class ProfilePage extends StatefulWidget {
+  ProfilePage({Key? key, required this.chatContact}) : super(key: key);
+  final ChatContact chatContact;
   @override
   _ProfilePageState createState() => _ProfilePageState();
 }

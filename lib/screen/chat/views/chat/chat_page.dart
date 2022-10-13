@@ -31,6 +31,12 @@ class ChatPage extends StatefulWidget {
 }
 
 class ChatPageChild extends State<ChatPage> {
+  var data;
+  @override
+  void initState() {
+    super.initState();
+  }
+
   // ignore: unused_field
   late String _selectedPriority = '';
   @override
@@ -141,8 +147,8 @@ class ChatPageChild extends State<ChatPage> {
           ],
           onSelected: (int menu) {
             if (menu == 1) {
-              Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (context) => ProfilePage()));
+              // Navigator.of(context)
+              //     .push(MaterialPageRoute(builder: (context) => ProfilePage(chatContact: ,)));
             } else if (menu == 2) {
               Navigator.of(context)
                   .push(MaterialPageRoute(builder: (context) => TicketPage()));
@@ -387,10 +393,9 @@ class _ListPage extends State<ChatPageScreen> {
   }
 
   _firstLoad() async {
-    var response = await _fetchingMessage(page, limit, widget.chats.groupid,
-        widget.chats.id_page, widget.chats.id_key);
+    var response = await _fetchingMessage(page, limit, widget.chats.id);
     setState(() {
-      dataRes = response!.data;
+      dataRes = response!.data.responseDataMessage!.data;
     });
   }
 
@@ -408,10 +413,9 @@ class _ListPage extends State<ChatPageScreen> {
     print("onRefresh");
     await Future.delayed(const Duration(seconds: 2));
     page = 1;
-    var listContent = await _fetchingMessage(page, limit, widget.chats.groupid,
-        widget.chats.id_page, widget.chats.id_key);
+    var listContent = await _fetchingMessage(page, limit, widget.chats.id);
     dataRes.clear();
-    dataRes.addAll(listContent!.data);
+    dataRes.addAll(listContent!.data.responseDataMessage!.data);
 
     try {
       setState(() {
@@ -427,9 +431,8 @@ class _ListPage extends State<ChatPageScreen> {
   void _onLoading() async {
     print("onLoading");
     page++;
-    var listContent = await _fetchingMessage(page, limit, widget.chats.groupid,
-        widget.chats.id_page, widget.chats.id_key);
-    dataRes.addAll(listContent!.data);
+    var listContent = await _fetchingMessage(page, limit, widget.chats.id);
+    dataRes.addAll(listContent!.data.responseDataMessage!.data);
     await Future.delayed(const Duration(seconds: 2));
 
     try {
@@ -486,11 +489,11 @@ class _ListPage extends State<ChatPageScreen> {
   }
 }
 
-Future<ResponseDataMessage>? _fetchingMessage(int? page, int? limit,
-    int? groupId, String? id_page, String? id_key) async {
+Future<ResponseMessage>? _fetchingMessage(
+    int? page, int? limit, int? id) async {
   final _apiDioHttpProvider = DioHttpProvider();
   var mainString = apiUrl;
-  var url = 'chat/chatdetail/$groupId/$id_page/$id_key?';
+  var url = 'chat/chatdetail/$id?';
   Map<String, dynamic>? params = {
     "page": '$page',
     "limit": '$limit',
@@ -501,5 +504,8 @@ Future<ResponseDataMessage>? _fetchingMessage(int? page, int? limit,
   };
 
   var response = await _apiDioHttpProvider.dioGetRequest(url, params: params);
-  return ResponseDataMessage.fromRawJson(response['data']['chat_data']);
+  // print(
+  //     "-----------------------------------------------------------------------------------");
+  // print(response);
+  return ResponseMessage.fromJson(response);
 }

@@ -177,7 +177,7 @@ class _TicketScreenState extends State<TicketScreen> {
             return Container(
                 padding: const EdgeInsets.all(10.0),
                 alignment: Alignment.center,
-                child: Text(
+                child: const Text(
                   'No more ticket to load!',
                   style: TextStyle(
                     fontSize: 16.0,

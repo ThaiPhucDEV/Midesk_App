@@ -289,12 +289,13 @@ class _ItemTicketState extends State<ItemTicket>
                                       null ||
                                   widget.ticket.getTicketsComment.content == "")
                               ? Text(
-                                 '${widget.ticket.getTicketsComment.contentSystem}',
+                                  '${widget.ticket.getTicketsComment.contentSystem}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                       color: colors, fontSize: textChat))
-                              : Text( '${widget.ticket.getTicketsComment.content}',
+                              : Text(
+                                  '${widget.ticket.getTicketsComment.content}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
