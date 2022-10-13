@@ -19,20 +19,13 @@ enum TicketsFilter {
   closed,
   deleted;
 
-  // 'Unassigned tickets',
-//               'All unsolved tickets(3)',
-//               'Pending tickets(2)',
-//               'Recently solved tickets',
-//               'All Ticket',
-//               'Your unsolved tickets'
-
   String get name {
     switch (this) {
       case TicketsFilter.yourUnresolved:
-        return 'Your unresolved request';
+        return 'My unsolved tickets';
 
       case TicketsFilter.unresolvedDepartment:
-        return 'Unresolved request in department';
+        return 'Unsolved tickets in team';
 
       case TicketsFilter.unassigned:
         return 'Unassigned request';
@@ -41,18 +34,18 @@ enum TicketsFilter {
         return 'Pending request';
 
       case TicketsFilter.processed:
-        return 'Request processed';
+        return 'Solved tickets';
 
       case TicketsFilter.expired:
-        return 'Expired ticket';
+        return 'Overdue tickets';
       case TicketsFilter.follow:
-        return 'Your ticket follow';
+        return 'My followed tickets';
       case TicketsFilter.created:
-        return 'Request created by you';
+        return 'My created tickets';
       case TicketsFilter.closed:
-        return 'Ticket closed';
+        return 'Closed tickets';
       case TicketsFilter.deleted:
-        return 'Ticket deleted';
+        return 'Deleted tickets';
 
       default:
         return '';

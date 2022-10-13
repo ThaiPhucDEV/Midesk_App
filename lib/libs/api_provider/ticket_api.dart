@@ -32,6 +32,236 @@ class TicketAPI {
     return {};
   }
 
+  Future filterUnassignedTeam(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      // 'order_by': 'id:DESC',
+      // 'search': 'assign_agent<=>0,assign_team<=>0',
+    };
+    var res = await _apiDioHttpProvider
+        .dioGetRequestWithV2('ticket/ticketTeam/1034', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterUnassigned(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+      'search': 'assign_agent<=>0,assign_team<=>0',
+    };
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterPending(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+      'search': 'status<like>pending',
+    };
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterProcessed(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+      'search': 'assign_agent<=>1034,status<like>solved',
+    };
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterFollow(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+      'search': 'assign_agent<=>1034,createby<like>1034',
+    };
+    var res = await _apiDioHttpProvider
+        .dioGetRequestWithV2('ticket/ticketFollow/1034');
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterExpired(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+    };
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterCreated(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+      'search': 'assign_agent<=>1034,createby<like>1034',
+    };
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterClosed(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+      'search': 'assign_agent<=>1034,status<like>closed',
+    };
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterDeleted(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+    };
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterUnresolved(
+    TicketsFilter filter,
+    int limit,
+  ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
+
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:DESC',
+      'search': 'assign_agent<like>1034',
+      'search_or':
+          'status<like>pending,status<like>open,status<like>new,createby<=>1034'
+    };
+    var res =
+        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
   Future filterTicketAPI(
     TicketsFilter filter,
     int limit,
@@ -43,7 +273,7 @@ class TicketAPI {
       'page': 1,
       'limit': limit,
       'order_by': 'id:DESC',
-      'search': 'assign_agent<=>13,status<like>new',
+      'search': 'assign_agent<=>1034,status<like>new',
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);

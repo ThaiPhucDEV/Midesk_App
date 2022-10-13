@@ -153,7 +153,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             flex: 5,
             child: Center(
               child: Text(
-                '#${states.id}',
+                '${states.ticketId}',
                 style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.black,

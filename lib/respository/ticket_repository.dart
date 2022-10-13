@@ -26,44 +26,43 @@ class TicketRepository {
       // return ListTicket(data: data.data);
       switch (filter) {
         case TicketsFilter.yourUnresolved:
-          var result = await api.filterTicketAPI(filter!, limit);
+          var result = await api.filterUnresolved(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.unresolvedDepartment:
-          var result =
-              await api.getRawFetchTicket(filter: filter!, limit: limit);
+          var result = await api.filterUnassignedTeam(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.unassigned:
-          var result = await api.filterTicketAPI(filter!, limit);
+          var result = await api.filterUnassigned(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.pending:
-          var result = await api.filterTicketAPI(filter!, limit);
+          var result = await api.filterPending(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.processed:
-          var result = await api.filterTicketAPI(filter!, limit);
+          var result = await api.filterProcessed(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.expired:
-          var result = await api.filterTicketAPI(filter!, limit);
+          var result = await api.filterExpired(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.follow:
-          var result = await api.filterTicketAPI(filter!, limit);
+          var result = await api.filterFollow(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.created:
-          var result = await api.filterTicketAPI(filter!, limit);
+          var result = await api.filterCreated(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.closed:
-          var result = await api.filterTicketAPI(filter!, limit);
+          var result = await api.filterClosed(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
-        case TicketsFilter.deleted:
-          var result = await api.filterTicketAPI(filter!, limit);
+        case TicketsFilter.deleted: //
+          var result = await api.filterDeleted(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;
         default:
