@@ -3,13 +3,14 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 
-import '../../../../model/home/contact/contacts.dart';
+import '../../../../model/home/contacts/contacts.dart';
 
 class ScreenProfile extends StatefulWidget {
-  ScreenProfile({Key? key, required this.customer}) : super(key: key);
-  Data customer;
+  ScreenProfile({Key? key, required this.contact}) : super(key: key);
+  Contact contact;
   @override
   State<ScreenProfile> createState() => _ScreenProfileState();
 }
@@ -23,15 +24,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
     var dataImage;
   }
 
-  var dataImage = [
-    'assets/images/user_2.png',
-    'assets/images/user_3.png',
-    'assets/images/user_4.png',
-    'assets/images/user_5.png',
-    'assets/images/user_2.png',
-    'assets/images/user_5.png',
-    'assets/images/user_4.png'
-  ];
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -39,8 +31,39 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  Container _buildBody() {
-    var element = dataImage[_random.nextInt(dataImage.length)];
+  itemTags(String title, var color) {
+    return Container(
+        child: Text(
+          title.toString(),
+          textAlign: TextAlign.center,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: Colors.black),
+        ),
+        padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+        color: color);
+  }
+
+  _buildBody() {
+    var itemPhone = widget.contact.phone
+        .map((e) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+            child: _buildItemPhone(number: e)))
+        .toList();
+    var itemOwner = widget.contact.getAssginAgent
+        .map((e) => Padding(
+              padding:
+                  const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+              child: itemTags(e.agentName, '#DEDEDE'.ConvertHextoColor()),
+            ))
+        .toList();
+    var itemTag = widget.contact.getAllTag
+        .map<Widget>((e) => Padding(
+              padding:
+                  const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+              child: itemTags(e.name, e.color.ConvertHextoColor()),
+            ))
+        .toList();
+
     return Container(
       padding: EdgeInsets.all(15.0),
       child: Column(children: [
@@ -48,7 +71,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           padding: EdgeInsets.only(top: 20.0, bottom: 10.0),
           child: ClipOval(
             child: Image.asset(
-              element.toString(),
+              'assets/images/userunknow.png',
               width: 105.0,
               height: 105.0,
             ),
@@ -57,59 +80,71 @@ class _ScreenProfileState extends State<ScreenProfile> {
         _buildItem(
             'Name:',
             Text(
-              widget.customer.fullname.toString(),
+              widget.contact.fullname.toString(),
               style: TextStyle(
                   color: '#69BC86'.ConvertHextoColor(),
                   fontWeight: FontWeight.w500),
             )),
-        _buildItem('Company:', Text('${widget.customer.fullname} ')),
-        _buildItem('Position:', Text('Giám sát')),
+        _buildItem('Company:', Text('${widget.contact.fullname} ')),
+        _buildItem('Position:', Text('${widget.contact.position} ')),
         _buildItem(
             'Phone:',
             Column(
-              children: [
-                _buildItemPhone(
-                  number: '09095467482',
-                ),
-                _buildItemPhone(
-                  number: '0919774984',
-                ),
-                _buildItemPhone(
-                  number: '0375019471',
-                ),
-              ],
+              children: [...itemPhone],
             )),
-        _buildItem('Email:', Text('mitek.group@gmail.com')),
+        Row(children: [
+          Expanded(
+            child: Text(' '),
+          ),
+        ]),
+        _buildItem('Email:', Text('${widget.contact.email.toString()}')),
         _buildItem(
             'Facebook:',
             Text(
-              widget.customer.fullname.toString(),
+              widget.contact.facebookName.toString(),
             )),
         _buildItem(
             'Zalo:',
             Text(
-              widget.customer.fullname.toString(),
+              widget.contact.zaloName.toString(),
             )),
-        _buildItem('Address:',
-            Text('271/10 An dương vương , Quận 5 , Tp.Hồ Chí Minh')),
-        _buildItem('Relationship:', _buildItemAction('Lead', Colors.green)),
-        _buildItem('Group:', _buildItemAction('Direct Marketing', Colors.blue)),
-        _buildItem('Tag:', _buildItemAction('Midesk', Colors.greenAccent)),
-        _buildItem('Owner:', _buildItemAction('Hoàng Anh', Colors.redAccent)),
+        _buildItem('Address:', Text('${widget.contact.address}')),
+        _buildItem(
+            'Relationship:',
+            _buildItemAction('${widget.contact.relationTitle} ',
+                widget.contact.relationColor)),
+        // _buildItem(
+        //     'Group:',
+        //     _buildItemAction(
+        //         '${widget.contact.groupTitle} ', widget.contact.groupColor)),
+        if (widget.contact.getAllTag.isNotEmpty)
+          _buildItem(
+              'Tag:',
+              Wrap(
+                children: [...itemTag],
+              )),
+        _buildItem(
+            'Owner:',
+            Wrap(
+              children: [...itemOwner],
+            )
+            // _buildItemAction(
+            //     '${widget.contact.getAssginAgent.first.contactName} ',
+            //     widget.contact.groupColor)
+            ),
       ]),
     );
   }
 
-  _buildItemAction(String title, Color color) {
+  _buildItemAction(dynamic title, String color) {
     return Container(
-      child: Text(
-        title.toString(),
-        textAlign: TextAlign.center,
-        style: TextStyle(color: Colors.white),
-      ),
-      padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-      color: color,
-    );
+        child: Text(
+          title.toString(),
+          textAlign: TextAlign.center,
+          style: TextStyle(color: Colors.black),
+        ),
+        padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+        color: color.ConvertHextoColor());
   }
 
   _buildItemPhone({required String number}) {
@@ -134,7 +169,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       Icons.call_outlined,
                       size: 20.0,
                     ),
-                    onTap: () {},
+                    onTap: () {
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text('$number')));
+                    },
                   ),
                 ),
                 InkWell(

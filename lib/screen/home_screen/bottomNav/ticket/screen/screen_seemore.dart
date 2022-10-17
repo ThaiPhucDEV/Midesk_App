@@ -53,9 +53,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           _ItemRow(
               text: 'Category',
               widget: Text(functionCommon.textCategory(
-                widget.ticket.getTicketCategory?.childrenLevel1?.name ?? "-",
-                widget.ticket.getTicketCategory?.childrenLevel2?.name ?? "-",
-                widget.ticket.getTicketCategory?.childrenLevel3?.name ?? "-",
+                widget.ticket.getTicketCategory.childrenLevel1.name,
+                widget.ticket.getTicketCategory.childrenLevel2.name,
+                widget.ticket.getTicketCategory.childrenLevel3.name,
               ))),
           _ItemRow(
               text: 'Tag',
@@ -67,9 +67,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
                       physics: ClampingScrollPhysics(),
-                      itemBuilder: (context, index) => ItemTag(
-                          itemtag: '${widget.ticket.tags?[index].name}'),
-                      itemCount: widget.ticket.tags?.length,
+                      itemBuilder: (context, index) =>
+                          ItemTag(itemtag: '${widget.ticket.tags[index].name}'),
+                      itemCount: widget.ticket.tags.length,
                       shrinkWrap: true,
                     )
 
@@ -79,12 +79,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               )),
           _ItemRow(
               text: 'Label',
-              widget: widget.ticket.getTicketLabel?.name != null
+              widget: widget.ticket.getTicketLabel.name != null
                   ? Container(
                       padding: EdgeInsets.all(5.0),
                       color: '#3FFF3C'.ConvertHextoColor(),
-                      child:
-                          Text('${widget.ticket.getTicketLabel?.name ?? '-'}'))
+                      child: Text('${widget.ticket.getTicketLabel.name}'))
                   : Text('-')),
           _ItemRow(
               text: 'Event',

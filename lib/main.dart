@@ -66,7 +66,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final userRepository = UserRepository();
-    final customersRepo = CustomersRepo();
+    final customersRepo = ContactsRepo();
     final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
     return MultiBlocProvider(

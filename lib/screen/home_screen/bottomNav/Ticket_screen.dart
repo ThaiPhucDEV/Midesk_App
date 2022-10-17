@@ -110,7 +110,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     vertical: 12.0, horizontal: 18.0),
                 child: RichText(
                   // ignore: prefer_const_literals_to_create_immutables
-                  text: TextSpan(children: <TextSpan>[
+                  text: const TextSpan(children: <TextSpan>[
                     TextSpan(
                         text: 'Nhân viên phụ trách:',
                         style: TextStyle(

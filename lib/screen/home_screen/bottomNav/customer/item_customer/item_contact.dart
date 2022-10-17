@@ -4,15 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/util/date_common.dart';
 
 class ItemContact extends StatelessWidget {
-  String nameCircel;
+  String? nameCircel;
   String email;
   String name;
-  String date;
+  int date;
   ItemContact(
       {Key? key,
-      required this.nameCircel,
+      this.nameCircel,
       required this.email,
       required this.name,
       required this.date})
@@ -34,7 +35,7 @@ class ItemContact extends StatelessWidget {
                     backgroundColor: Colors
                             .primaries[_random.nextInt(Colors.primaries.length)]
                         [_random.nextInt(9) * 100],
-                    child: Image.asset('assets/images/user_4.png')),
+                    child: Image.asset('assets/images/userunknow.png')),
               ),
               Expanded(
                 flex: 5,
@@ -66,7 +67,7 @@ class ItemContact extends StatelessWidget {
                 flex: 2,
                 child: Column(
                   children: [
-                    Text('${formatTime(DateTime.now())}',
+                    Text(DateCommon.formatTime(date),
                         style: TextStyle(color: Colors.grey)),
                   ],
                 ),
@@ -76,13 +77,5 @@ class ItemContact extends StatelessWidget {
         ]),
       ),
     );
-  }
-
-  String formatTime(DateTime? time) {
-    if (time != null) {
-      String dateString = DateFormat('dd/MM/yyyy').format(time);
-      return dateString;
-    }
-    return 'n/a';
   }
 }

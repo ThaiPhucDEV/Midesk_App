@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -17,6 +18,7 @@ import 'package:midesk/util/dialog_untils.dart';
 import 'package:midesk/util/preference_utils.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import '../../../../accessories/size/scale_size.dart';
+import '../../../../bloc/chat_bloc/chat_cubit.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'user_list_view.dart';
@@ -25,15 +27,17 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 class ChatPage extends StatefulWidget {
   ChatPage({Key? key, required this.chats}) : super(key: key);
   ChatMessage chats;
-
   @override
   ChatPageChild createState() => ChatPageChild();
 }
 
 class ChatPageChild extends State<ChatPage> {
   var data;
+  late ChatCubit cubit;
   @override
   void initState() {
+    cubit = context.read<ChatCubit>();
+    cubit;
     super.initState();
   }
 

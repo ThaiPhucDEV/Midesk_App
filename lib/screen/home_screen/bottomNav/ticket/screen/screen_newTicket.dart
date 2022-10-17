@@ -286,7 +286,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             decoration: InputDecoration(
                               hintText: 'Write a subject...',
                               hintStyle: TextStyle(
-                                fontSize: texthintSubject,
+                                fontSize: textSmall,
                                 fontStyle: FontStyle.italic,
                                 color: ColorHex.subtitle.ConvertHextoColor(),
                               ),
@@ -323,7 +323,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                  fontSize: textRequester,
+                                                  fontSize: textMedium,
                                                   fontWeight: FontWeight.w500)))
                                     ],
                                   )
@@ -397,7 +397,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                     textAlign: TextAlign.center,
                                                     style: TextStyle(
                                                         color: Colors.white,
-                                                        fontSize: textContent)))
+                                                        fontSize: textSmall)))
                                             // ItemStatusCreated(
                                             //     selectedRadioStatus:
                                             //         selectedRadioStatus),
@@ -470,8 +470,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                         textAlign:
                                                             TextAlign.center,
                                                         style: TextStyle(
-                                                            fontSize:
-                                                                textContent,
+                                                            fontSize: textSmall,
                                                             color:
                                                                 Colors.white))),
                                               ),
@@ -539,7 +538,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                     style: TextStyle(
                                                         color: '#69BC86'
                                                             .ConvertHextoColor(),
-                                                        fontSize: textContent,
+                                                        fontSize: textSmall,
                                                         fontWeight:
                                                             FontWeight.w500)),
                                               ),
@@ -608,7 +607,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     style: TextStyle(
-                                                      fontSize: textContent,
+                                                      fontSize: textSmall,
                                                     )),
                                               ),
                                             )
@@ -677,7 +676,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                             TextAlign.center,
                                                         style: TextStyle(
                                                           color: Colors.white,
-                                                          fontSize: textContent,
+                                                          fontSize: textSmall,
                                                         )),
                                                   )),
                                             )
@@ -743,7 +742,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                             .ellipsis,
                                                         style: TextStyle(
                                                           color: Colors.white,
-                                                          fontSize: textContent,
+                                                          fontSize: textSmall,
                                                         )),
                                                   )),
                                             )

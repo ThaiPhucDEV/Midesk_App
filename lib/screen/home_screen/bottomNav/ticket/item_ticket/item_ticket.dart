@@ -65,16 +65,6 @@ class _ItemTicketState extends State<ItemTicket>
                       indexx: widget.indexx,
                     ),
                   );
-                  //     BlocProvider(
-                  //   create: (context) =>
-                  //       TicketDetailCubit(context.read<TicketRepository>()),
-                  //   child: DetailTicketScreen(
-                  //     itemTicket: db,
-                  //     //  itemTicket:   ,
-                  //     //id
-                  //     indexx: widget.indexx,
-                  //   ),
-                  // );
                 })).whenComplete(() {
                   setState(() {
                     isCount = isCount + 1;
@@ -121,73 +111,72 @@ class _ItemTicketState extends State<ItemTicket>
     SizeExtension().init(context);
     // double? text = SizeExtension.textSize(10.0);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
-      child: ClipPath(
-        clipper: const ShapeBorderClipper(
-            shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(10.0),
-                    bottomLeft: Radius.circular(10.0)))),
-        child: Container(
-          decoration: BoxDecoration(
-              border: Border(
-                  left: BorderSide(color: buildColor(context), width: 8.0))),
-          child: Column(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                    border: Border.all(width: 0.2),
-                    borderRadius: const BorderRadius.only(
-                        topRight: Radius.circular(15.0),
-                        bottomRight: Radius.circular(15.0)),
-                    color: isCount == 0
-                        ? '#211211211'.ConvertHextoColor()
-                        : '#FBFBFB'.ConvertHextoColor()),
-                padding: const EdgeInsets.fromLTRB(10.0, 7.0, 10.0, 12.0),
-                child: Row(children: [
-                  Expanded(
-                    flex: 4,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(children: [
-                          Expanded(
-                            flex: 1,
-                            child: CircleAvatar(
-                                radius: 18.0,
-                                backgroundColor: Colors.blue,
-                                child: Text(
-                                  splitString(
-                                      '${widget.ticket.getTicketContact?.fullname ?? "Y A U"}'),
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold),
-                                )),
-                          ),
-                          Expanded(
-                            flex: 8,
-                            child: Container(
-                              //   width: MediaQuery.of(context).size.width * 0.75,
-                              padding: const EdgeInsets.only(
-                                  top: 8.0, left: 10.0, bottom: 8.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 3.0),
+      // child: ClipPath(
+      // clipper: const ShapeBorderClipper(
+      //     shape: RoundedRectangleBorder(
+      //         borderRadius: BorderRadius.only(
+      //             topLeft: Radius.circular(10.0),
+      //             bottomLeft: Radius.circular(10.0)))),
+
+      child: Container(
+        // decoration: BoxDecoration(
+        //     border: Border(
+        //         left: BorderSide(color: buildColor(context), width: 8.0))),
+        child: Column(
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                  // border: Border.all(width: 0.2),
+                  borderRadius: const BorderRadius.only(
+                      topRight: Radius.circular(10.0),
+                      bottomRight: Radius.circular(10.0)),
+                  color: '#FBFBFB'.ConvertHextoColor()),
+              // padding: const EdgeInsets.fromLTRB(6.0, 7.0, 10.0, 12.0),
+              padding: const EdgeInsets.fromLTRB(10.0, 0.0, 10.0, 0.0),
+              child: Column(
+                // mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(
+                      flex: 1,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8.0),
+                        child: CircleAvatar(
+                            radius: 18.0,
+                            backgroundColor: Colors.blue,
+                            child: Text(
+                              splitString(
+                                  '${widget.ticket.getTicketContact?.fullname ?? "Y A U"}'),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.bold),
+                            )),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 8,
+                      child: Container(
+                        //   width: MediaQuery.of(context).size.width * 0.75,
+                        padding: const EdgeInsets.only(
+                            top: 8.0, left: 5.0, bottom: 8.0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 3.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(bottom: 5.0),
+                                  Expanded(
                                     child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Expanded(
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Container(
-                                                width:
-                                                    SizeExtension.screenWidth! /
-                                                        2,
-                                                child: Text(
+                                        Container(
+                                          width: SizeExtension.screenWidth! / 2,
+                                          child: isCount == 0
+                                              ? Text(
                                                   widget.ticket.getTicketContact
                                                           ?.fullname
                                                           .toString() ??
@@ -196,39 +185,39 @@ class _ItemTicketState extends State<ItemTicket>
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   style: TextStyle(
-                                                      color: '#69BC86'
-                                                          .ConvertHextoColor(),
                                                       fontWeight:
-                                                          FontWeight.w500,
-                                                      fontSize: textName),
+                                                          FontWeight.bold,
+                                                      fontSize: textSmall),
+                                                )
+                                              : Text(
+                                                  widget.ticket.getTicketContact
+                                                          ?.fullname
+                                                          .toString() ??
+                                                      "unknow", // '#${widget.ticket.requester} ',
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                      fontSize: textSmall),
                                                 ),
-                                              ),
-                                              Flexible(
-                                                child: Container(
-                                                    decoration: const BoxDecoration(
-                                                        borderRadius: BorderRadius.all(
-                                                            Radius.circular(
-                                                                5.0)),
-                                                        gradient: LinearGradient(
-                                                            begin: Alignment.topLeft,
-                                                            end: Alignment.bottomRight,
-                                                            stops: [
-                                                              0.2,
-                                                              1
-                                                            ],
-                                                            colors: [
-                                                              Colors.green,
-                                                              Colors.blue
-                                                            ])),
-                                                    padding: const EdgeInsets.symmetric(
-                                                        vertical: 3.0,
-                                                        horizontal: 8.0),
-                                                    child: Text(
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                        "${widget.ticket.channel ?? "unknow"}",
-                                                        style: const TextStyle(
-                                                            color: Colors.white))),
+                                        ),
+                                        SizedBox(
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceBetween,
+                                                children: [
+                                                  Text(
+                                                    '${DateCommon.readTimestamp(widget.ticket.datecreate!.toInt())}',
+                                                    style: TextStyle(
+                                                        color: colors,
+                                                        fontSize: textTime),
+                                                  ),
+                                                ],
                                               )
                                             ],
                                           ),
@@ -236,80 +225,92 @@ class _ItemTicketState extends State<ItemTicket>
                                       ],
                                     ),
                                   ),
-                                  SizedBox(
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Text('${widget.ticket.ticketId} ',
-                                                maxLines: 1,
-                                                style: TextStyle(
-                                                    color: '#9E9E9E'
-                                                        .ConvertHextoColor(),
-                                                    fontSize: textId)),
-                                            widget.ticket.type == null
-                                                ? SizedBox()
-                                                : _buildItem(widget.ticket.type
-                                                    .toString())
-                                          ],
-                                        ),
-                                        Text(
-                                          '${DateCommon.convertTimeStampDateHours(widget.ticket.datecreate!.toInt())}',
-                                          style: TextStyle(
-                                              color: colors,
-                                              fontSize: textTime),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
                                 ],
                               ),
                             ),
-                          ),
-                        ]),
-                        //////////
-                        Container(
-                          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-                          child: Text(
-                            '${widget.ticket.title}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: SizeExtension.textSize(12.0),
-                              fontWeight: FontWeight.w500,
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                               
+                                Expanded(
+                                    child: isCount == 0
+                                        ? Text(
+                                           [widget.ticket.ticketId].toString()+  widget.ticket.title.toString(),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: textSmall,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          )
+                                        : Text(
+                                           [widget.ticket.ticketId].toString()+  widget.ticket.title.toString(),
+                                            maxLines: 2,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: textSmall,
+                                            ),
+                                          )),
+                              ],
                             ),
-                          ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.only(top: 0.0, bottom: 3.0),
+                              // width: c_width,
+                              child: (widget.ticket.getTicketsComment.content ==
+                                          null ||
+                                      widget.ticket.getTicketsComment.content ==
+                                          "")
+                                  ? Text(
+                                      '${widget.ticket.getTicketsComment.contentSystem}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                          color: colors, fontSize: textSmall))
+                                  : Text(
+                                      '${widget.ticket.getTicketsComment.content}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                          color: colors, fontSize: textSmall)),
+                            ),
+                            Row(children: [
+                              widget.ticket.type == null
+                                  ? SizedBox()
+                                  : _buildItem(widget.ticket.type.toString()),
+                              SizedBox(
+                                width: 3.0,
+                              ),
+                              Container(
+                                  decoration: const BoxDecoration(
+                                      borderRadius: BorderRadius.all(
+                                          Radius.circular(3.0)),
+                                      gradient: LinearGradient(
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                          stops: [0.2, 1],
+                                          colors: [Colors.green, Colors.blue])),
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 0.7, horizontal: 6.0),
+                                  child: Text(
+                                      overflow: TextOverflow.ellipsis,
+                                      "${widget.ticket.channel ?? "unknow"}",
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 12.0))),
+                            ]),
+                          ],
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-                          // width: c_width,
-                          child: (widget.ticket.getTicketsComment.content ==
-                                      null ||
-                                  widget.ticket.getTicketsComment.content == "")
-                              ? Text(
-                                  '${widget.ticket.getTicketsComment.contentSystem}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      color: colors, fontSize: textChat))
-                              : Text(
-                                  '${widget.ticket.getTicketsComment.content}',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                      color: colors, fontSize: textChat)),
-                        )
-                      ],
+                      ),
                     ),
-                  ),
-                ]),
+                  ]),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
+      // ),
     );
   }
 
@@ -345,9 +346,11 @@ class _ItemTicketState extends State<ItemTicket>
                     borderRadius: const BorderRadius.only(
                         topRight: Radius.circular(15.0),
                         bottomRight: Radius.circular(15.0)),
-                    color: isCount == 0
-                        ? '#211211211'.ConvertHextoColor()
-                        : '#FBFBFB'.ConvertHextoColor()),
+                    color:
+                        // ?
+                        '#211211211'.ConvertHextoColor()
+                    // : '#FBFBFB'.ConvertHextoColor()
+                    ),
                 padding: const EdgeInsets.fromLTRB(10.0, 7.0, 10.0, 12.0),
                 child: Row(children: [
                   Expanded(
@@ -390,37 +393,37 @@ class _ItemTicketState extends State<ItemTicket>
                                                 color: '#69BC86'
                                                     .ConvertHextoColor(),
                                                 fontWeight: FontWeight.w500,
-                                                fontSize: textName),
+                                                fontSize: textLarge),
                                           ),
                                         ),
-                                      ],
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Text('#${widget.ticket.id} ',
-                                                maxLines: 1,
-                                                style: TextStyle(
-                                                    color: '#9E9E9E'
-                                                        .ConvertHextoColor(),
-                                                    fontSize: textId)),
-                                            widget.ticket.type == null
-                                                ? SizedBox()
-                                                : _buildItem(widget.ticket.type
-                                                    .toString())
-                                          ],
-                                        ),
-                                        Text(
-                                          '${DateCommon.convertTimeStampDateHours(widget.ticket.datecreate!.toInt())}',
-                                          style: TextStyle(
-                                              color: colors,
-                                              fontSize: textTime),
-                                        ),
+                                        Flexible(
+                                          child: Container(
+                                              decoration: const BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.all(
+                                                          Radius.circular(5.0)),
+                                                  gradient: LinearGradient(
+                                                      begin: Alignment.topLeft,
+                                                      end: Alignment.bottomRight,
+                                                      stops: [
+                                                        0.2,
+                                                        1
+                                                      ],
+                                                      colors: [
+                                                        Colors.green,
+                                                        Colors.blue
+                                                      ])),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 3.0,
+                                                      horizontal: 8.0),
+                                              child: Text(
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  "${widget.ticket.channel ?? "unknow"}",
+                                                  style: const TextStyle(
+                                                      color: Colors.white))),
+                                        )
                                       ],
                                     ),
                                   ),
@@ -431,30 +434,49 @@ class _ItemTicketState extends State<ItemTicket>
                         ]),
                         Container(
                           padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-                          child: Text(
-                            '${widget.ticket.title}',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: textTitle,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-                          // width: c_width,
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
+                              Text(
+                                '[${widget.ticket.ticketId}]',
+                                maxLines: 1,
+                                style: TextStyle(
+                                    color: '#9E9E9E'.ConvertHextoColor(),
+                                    fontSize: textSmall),
+                              ),
+                              Text(' '),
                               Expanded(
-                                child: Text(widget.ticket.title.toString(),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                        color: colors, fontSize: textChat)),
+                                child: Text(
+                                  '${widget.ticket.title}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: SizeExtension.textSize(12.0),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
+                          // width: c_width,
+                          child: (widget.ticket.getTicketsComment.content ==
+                                      null ||
+                                  widget.ticket.getTicketsComment.content == "")
+                              ? Text(
+                                  '${widget.ticket.getTicketsComment.contentSystem}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      color: colors, fontSize: textSmall))
+                              : Text(
+                                  '${widget.ticket.getTicketsComment.content}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      color: colors, fontSize: textSmall)),
                         )
                       ],
                     ),
@@ -498,7 +520,8 @@ class _ItemTicketState extends State<ItemTicket>
   }
 
   _buildItem(String type) {
-    return Padding(
+    return Container(
+      width: 45.0,
       padding: const EdgeInsets.only(left: 5.0),
       child: Container(
         decoration: BoxDecoration(

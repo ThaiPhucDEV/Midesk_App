@@ -80,7 +80,7 @@ class TicketRepository {
   Future<Data> fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
-      var data = TicketDetail.fromJson(rs).data!; //.data!;
+      var data = TicketDetail.fromJson(rs).data; //.data!;
       print('bodyyfetchTicketDetail');
       print(data.toString());
       return data;

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart'; 
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/util/funtion_common.dart';
@@ -70,7 +70,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                     'Assignee',
                     Text(
                       //     '${widget.ticket.createby}',
-                      widget.ticket.getTicketAssign?.fullname.toString() ?? '-',
+                      widget.ticket.getTicketAssign.fullname.toString(),
                       style: TextStyle(
                         color: Colors.grey,
                         overflow: TextOverflow.ellipsis,
@@ -82,15 +82,9 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                       width: 230.0,
                       child: Text(
                           functionCommon.textCategory(
-                            widget.ticket.getTicketCategory?.childrenLevel1
-                                    ?.name ??
-                                "-",
-                            widget.ticket.getTicketCategory?.childrenLevel2
-                                    ?.name ??
-                                "-",
-                            widget.ticket.getTicketCategory?.childrenLevel3
-                                    ?.name ??
-                                "-",
+                            widget.ticket.getTicketCategory.childrenLevel1.name,
+                            widget.ticket.getTicketCategory.childrenLevel2.name,
+                            widget.ticket.getTicketCategory.childrenLevel3.name,
                           ),
                           style: TextStyle(color: Colors.grey)),
                     )),
@@ -109,6 +103,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                             ),
                             width: MediaQuery.of(context).size.width * 0.3,
                           ),
+                          if (widget.ticket.tags == []) Text('data'),
                           Expanded(
                             child: widget.ticket.tags != []
                                 ? Container(
@@ -119,8 +114,8 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                       physics: ClampingScrollPhysics(),
                                       itemBuilder: (context, index) => ItemTag(
                                           itemtag:
-                                              '${widget.ticket.tags?[index].name}'),
-                                      itemCount: widget.ticket.tags?.length,
+                                              '${widget.ticket.tags[index].name}'),
+                                      itemCount: widget.ticket.tags.length,
                                       shrinkWrap: true,
                                     )
 
@@ -139,8 +134,8 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                     ],
                   ),
                 ),
-                _buildItemAction('Label',
-                    Text('${widget.ticket.getTicketLabel?.name ?? '-'}')),
+                _buildItemAction(
+                    'Label', Text('${widget.ticket.getTicketLabel.name}')),
               ])
             ],
           ),

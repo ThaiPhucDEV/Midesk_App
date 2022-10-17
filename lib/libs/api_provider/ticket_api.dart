@@ -38,7 +38,7 @@ class TicketAPI {
     var params = {
       'page': 1,
       'limit': limit,
-      'order_by': 'id:desc',
+      // 'order_by': 'id:desc',
       // 'search': 'assign_agent<=>0,assign_team<=>0',
     };
     var res = await _apiDioHttpProvider
@@ -154,11 +154,12 @@ class TicketAPI {
     TicketsFilter filter,
     int limit,
   ) async {
+    var user = User.fromJson(userMap ?? {});
+    var id = user.data_user?.agent_id ?? '';
     var params = {
       'page': 1,
       'limit': limit,
-      'order_by': 'id:DESC',
-      'search': 'assign_agent<=>1034,createby<like>1034',
+      'search': 'createby<like>13',
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
@@ -219,7 +220,7 @@ class TicketAPI {
       'order_by': 'id:DESC',
       'search': 'assign_agent<like>1034',
       'search_or':
-          'status<like>pending,status<like>open,status<like>new,createby<=>1034'
+          'status<like>pending,status<like>open,status<like>new,assign_agent<=>1034'
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
@@ -255,7 +256,6 @@ class TicketAPI {
     // var user = User.fromJson(userMap!);
     //    String token = user.access_token!;
     print('tokeen');
-    var params = {'id': id};
     //print(token);
     var Url = 'ticket/$id';
     var res = await _apiDioHttpProvider.dioGetRequestWithV2(Url);

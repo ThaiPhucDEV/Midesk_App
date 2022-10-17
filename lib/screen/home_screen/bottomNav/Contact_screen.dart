@@ -10,18 +10,18 @@ import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'customer/screen_information.dart';
 import 'customer/screen_new_contact.dart';
 
-class CustomerScreen extends StatefulWidget {
-  const CustomerScreen({Key? key}) : super(key: key);
+class ContactScreen extends StatefulWidget {
+  const ContactScreen({Key? key}) : super(key: key);
 
   @override
-  State<CustomerScreen> createState() => _CustomerScreenState();
+  State<ContactScreen> createState() => _ContactScreenState();
 }
 
-class _CustomerScreenState extends State<CustomerScreen> {
+class _ContactScreenState extends State<ContactScreen> {
   @override
   void initState() {
     _bloc = BlocProvider.of<ContactsCubit>(context);
-    _bloc.fetchCustomers();
+    _bloc.fetchContacts();
     super.initState();
   }
 
@@ -133,7 +133,7 @@ class _CustomerScreenState extends State<CustomerScreen> {
 
   Padding _buildAppBar() {
     return Padding(
-      padding: EdgeInsets.only(left: 10.0, bottom: 0.0),
+      padding: EdgeInsets.only(left: 0.0, bottom: 0.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -164,22 +164,34 @@ class _CustomerScreenState extends State<CustomerScreen> {
 
   _buildItem(ContactsState state) {
     return ListView.builder(
+      padding: EdgeInsets.zero,
       shrinkWrap: true,
       itemBuilder: (context, index) => InkWell(
         onTap: () {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => ScreenInformation(
-                        name: state.contacts.data![index],
-                      )));
+          Navigator.push(context, MaterialPageRoute(builder: (context) {
+            return BlocProvider.value(
+              value: BlocProvider.of<ContactsCubit>(context),
+              child: ScreenInformation(
+                contact: state.contact,
+                id: state.contacts.data![index].id,
+              ),
+            );
+          }));
         },
-        child: ItemContact(
+        child:
+            //  state.contacts.data![index].email == ""
+            // ? ItemContact(
+            //     name: state.contacts.data![index].fullname ?? "Null Name",
+            //     email: "Null Name",
+            //     date: DateTime.now().toString(),
+            //   )
+            // :
+            ItemContact(
           name: state.contacts.data![index].fullname ?? "Null Name",
-          // nameCircel: data[index].createby![0].toString(),
-          nameCircel: '',
-          email: 'midesk123@gmail.com',
-          date: DateTime.now().toString(),
+          email: state.contacts.data![index].email == ""
+              ? "No Email"
+              : state.contacts.data![index].email,
+          date: state.contacts.data![index].dateupdate,
         ),
       ),
       itemCount: state.contacts.data?.length,
