@@ -25,8 +25,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> loadTickets(
       {bool refresh = false, TicketsFilter? filter}) async {
-    //emit(TicketsLoading());
-    // await Future.delayed(Duration.zero, () {
     if (refresh == true) {
       emit(state.copyWith(
           status: StateStatus.loading, tickets: ListTicket.empty()));

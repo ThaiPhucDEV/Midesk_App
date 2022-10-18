@@ -6,7 +6,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
-import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);

@@ -10,7 +10,7 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'package:path/path.dart';
 import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';

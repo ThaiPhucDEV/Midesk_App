@@ -7,7 +7,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/util/date_common.dart';
+import 'package:midesk/utils/date_common.dart';
 
 import '../screen/screen_details_ticket.dart';
 

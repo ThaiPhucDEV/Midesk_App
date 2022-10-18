@@ -13,6 +13,7 @@ import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/call/dialpad.dart';
@@ -24,7 +25,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/theme/avatar.dart';
 import 'package:midesk/theme/image.dart';
-import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import '../../model/chat/Chat.dart';
 
 class ChatsScreen extends StatefulWidget {
@@ -106,18 +107,18 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-
+    final authorize = Authorize();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: '#69BC86'.ConvertHextoColor(),
         title: const Text(
           "Messenger",
-          style: TextStyle(color: Colors.black),
+          style: TextStyle(color: Colors.white),
         ),
         leadingWidth: 54,
         leading: const Align(
             alignment: Alignment.centerRight,
-            child: Icon(Icons.search, color: Colors.black)),
+            child: Icon(Icons.search, color: Colors.white)),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 24.0),
@@ -144,6 +145,7 @@ class _ChatsScreenState extends State<ChatsScreen>
         ]),
       )),
       floatingActionButton: SpeedDial(
+        visible: authorize.IsView('dashboard_cskh'), // Check isView not show floating
         icon: Icons.add,
         spacing: 3,
         overlayColor: Colors.white,
