@@ -26,8 +26,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> loadTickets(
       {bool refresh = false, TicketsFilter? filter}) async {
-    //emit(TicketsLoading());
-    // await Future.delayed(Duration.zero, () {
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading));
       canLoadmore = true;
@@ -55,11 +53,12 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(
           status: StateStatus.loading,
           contacts: TicketsContact.emprty(),
-          message: "hahahaha"));
-      Future.delayed(Duration(seconds: 1)).then((value) async {
-        var rs = await repository.fetchTicketContacts(id: id!);
+          message: ""));
+
+      var rs = await repository.fetchTicketContacts(id: id!);
+      if (rs != null) {
         emit(state.copyWith(contacts: rs, status: StateStatus.success));
-      });
+      }
     }
   }
 }

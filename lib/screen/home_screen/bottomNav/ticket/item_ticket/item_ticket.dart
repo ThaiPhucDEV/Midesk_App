@@ -8,7 +8,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/util/date_common.dart';
+import 'package:midesk/utils/date_common.dart';
 
 import '../../../../../accessories/size/scale_size.dart';
 import '../screen/screen_details_ticket.dart';

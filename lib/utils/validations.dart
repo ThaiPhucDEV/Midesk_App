@@ -1,8 +1,13 @@
-// ignore_for_file: prefer_typing_uninitialized_variables
+class Validations {
+  static bool isValidUser(String? username){
+    return username == null && RegExp(r"!#$%^&*()+$").hasMatch(username!);
+  }
 
-import 'package:flutter/cupertino.dart';
+  static bool isValidPassword(String? password){
+    return password != null && password.length < 6;
+  }
 
-String validateEmail(String value) {
+  static String validateEmail(String value) {
   String? _msg;
   // ignore: unnecessary_new
   RegExp regex = new RegExp(
@@ -14,4 +19,4 @@ String validateEmail(String value) {
   }
   return _msg!;
 }
- 
+}

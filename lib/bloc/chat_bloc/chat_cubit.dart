@@ -6,7 +6,7 @@ import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/respository/chat_respository.dart';
-import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {

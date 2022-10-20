@@ -57,150 +57,144 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
             //   return ItemLoading(title: 'vui long cho nhe');
             // }
             if (state.status == StateStatus.success) {
-              if (state.tickets.data.isEmpty) {
-                return Center(child: Text('Không có dữ liệu'));
-              } else {
-                return Container(
-                  padding: EdgeInsets.only(top: 10.0),
-                  child: Column(children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            margin: EdgeInsets.symmetric(
-                                vertical: 5.0, horizontal: 15.0),
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Colors.black, width: 1.0)),
-                            child: DropdownButtonHideUnderline(
-                                child: DropdownButton2(
-                              hint: Padding(
-                                padding: EdgeInsets.only(left: 10.0),
-                                child: SizedBox(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.3,
-                                  child: Text(
-                                    '5 ngày gần đây nhất nhất nhất',
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 13.0,
-                                      color: Theme.of(context).hintColor,
-                                    ),
+              return Container(
+                padding: EdgeInsets.only(top: 10.0),
+                child: Column(children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          margin: EdgeInsets.symmetric(
+                              vertical: 5.0, horizontal: 15.0),
+                          decoration: BoxDecoration(
+                              border:
+                                  Border.all(color: Colors.black, width: 1.0)),
+                          child: DropdownButtonHideUnderline(
+                              child: DropdownButton2(
+                            hint: Padding(
+                              padding: EdgeInsets.only(left: 10.0),
+                              child: SizedBox(
+                                width: MediaQuery.of(context).size.width * 0.3,
+                                child: Text(
+                                  '5 ngày gần đây nhất nhất nhất',
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 13.0,
+                                    color: Theme.of(context).hintColor,
                                   ),
                                 ),
                               ),
-                              items: items
-                                  .map((itemm) => DropdownMenuItem<String>(
-                                        value: itemm,
-                                        child: SizedBox(
-                                          width: MediaQuery.of(context)
-                                                  .size
-                                                  .width *
-                                              0.3,
-                                          child: Text(
-                                            itemm,
-                                            style: const TextStyle(
-                                              fontSize: 13.0,
-                                            ),
+                            ),
+                            items: items
+                                .map((itemm) => DropdownMenuItem<String>(
+                                      value: itemm,
+                                      child: SizedBox(
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.3,
+                                        child: Text(
+                                          itemm,
+                                          style: const TextStyle(
+                                            fontSize: 13.0,
                                           ),
                                         ),
-                                      ))
-                                  .toList(),
-                              value: selectedValue,
-                              onChanged: (value) {
-                                setState(() {
-                                  selectedValue = value as String;
-                                });
-                              },
-                              buttonHeight: 30,
-                              itemHeight: 40,
-                            )),
-                          ),
+                                      ),
+                                    ))
+                                .toList(),
+                            value: selectedValue,
+                            onChanged: (value) {
+                              setState(() {
+                                selectedValue = value as String;
+                              });
+                            },
+                            buttonHeight: 30,
+                            itemHeight: 40,
+                          )),
                         ),
-                        Expanded(
-                          child: Container(
-                            margin: EdgeInsets.symmetric(
-                                vertical: 5.0, horizontal: 15.0),
-                            decoration: BoxDecoration(
-                                border: Border.all(
-                                    color: Colors.black, width: 1.0)),
-                            child: DropdownButtonHideUnderline(
-                                child: DropdownButton2(
-                              hint: SizedBox(
-                                width: MediaQuery.of(context).size.width * 0.2,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(left: 10.0),
-                                  child: Text(
-                                    'New',
-                                    style: TextStyle(
-                                      fontSize: 13.0,
-                                      color: Theme.of(context).hintColor,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              items: itemStatus
-                                  .map((itemm) => DropdownMenuItem<String>(
-                                        value: itemm,
-                                        child: Container(
-                                          width: MediaQuery.of(context)
-                                                  .size
-                                                  .width *
-                                              0.2,
-                                          child: Text(
-                                            itemm,
-                                            style: const TextStyle(
-                                              fontSize: 13.0,
-                                            ),
-                                          ),
-                                        ),
-                                      ))
-                                  .toList(),
-                              value: selectedValue,
-                              onChanged: (value) {
-                                setState(() {
-                                  selectedValue = value.toString();
-                                });
-                              },
-                              buttonHeight: 30,
-                              itemHeight: 40,
-                            )),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(
-                      height: 2.0,
-                    ),
-                    Expanded(
-                      child: ListView.builder(
-                        itemBuilder: (context, index) {
-                          var item = state.contacts.data.data[index];
-                          // return ItemTicket(ticket: state.tickets.data[index]);
-                          return ItemTicket(
-                              indexx: index,
-                              fullnameAssign: ' Che Anh',
-                              contentSystem:
-                                  item.getTicketsDetail.first.contentSystem,
-                              channel: item.channel,
-                              status: item.status,
-                              fullnameContact: item.status,
-                              type: item.type,
-                              priority: item.priority,
-                              title: item.title,
-                              id: item.id,
-                              ticketId: item.ticketId,
-                              content: item.getTicketsDetail.first.content,
-                              datecreate: item.datecreate);
-                        },
-                        itemCount: state.contacts.data.data.length,
-                        shrinkWrap: true,
                       ),
-                    )
-                  ]),
-                );
-              }
+                      Expanded(
+                        child: Container(
+                          margin: EdgeInsets.symmetric(
+                              vertical: 5.0, horizontal: 15.0),
+                          decoration: BoxDecoration(
+                              border:
+                                  Border.all(color: Colors.black, width: 1.0)),
+                          child: DropdownButtonHideUnderline(
+                              child: DropdownButton2(
+                            hint: SizedBox(
+                              width: MediaQuery.of(context).size.width * 0.2,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 10.0),
+                                child: Text(
+                                  'New',
+                                  style: TextStyle(
+                                    fontSize: 13.0,
+                                    color: Theme.of(context).hintColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            items: itemStatus
+                                .map((itemm) => DropdownMenuItem<String>(
+                                      value: itemm,
+                                      child: Container(
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.2,
+                                        child: Text(
+                                          itemm,
+                                          style: const TextStyle(
+                                            fontSize: 13.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ))
+                                .toList(),
+                            value: selectedValue,
+                            onChanged: (value) {
+                              setState(() {
+                                selectedValue = value.toString();
+                              });
+                            },
+                            buttonHeight: 30,
+                            itemHeight: 40,
+                          )),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 2.0,
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      itemBuilder: (context, index) {
+                        var item = state.contacts.data.data[index];
+                        // return ItemTicket(ticket: state.tickets.data[index]);
+                        return ItemTicket(
+                            indexx: index,
+                            fullnameAssign: ' Che Anh',
+                            contentSystem:
+                                item.getTicketsDetail.first.contentSystem,
+                            channel: item.channel,
+                            status: item.status,
+                            fullnameContact: item.status,
+                            type: item.type,
+                            priority: item.priority,
+                            title: item.title,
+                            id: item.id,
+                            ticketId: item.ticketId,
+                            content: item.getTicketsDetail.first.content,
+                            datecreate: item.datecreate);
+                      },
+                      itemCount: state.contacts.data.data.length,
+                      shrinkWrap: true,
+                    ),
+                  )
+                ]),
+              );
             }
+
             return ItemLoading(title: 'Vui lòng chờ...');
           },
         ),

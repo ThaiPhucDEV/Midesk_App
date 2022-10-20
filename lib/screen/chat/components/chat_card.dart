@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
-import 'package:midesk/util/date_common.dart';
+import 'package:midesk/utils/date_common.dart';
 import '../../../constants.dart';
 import '../../../model/chat/Chat.dart';
 

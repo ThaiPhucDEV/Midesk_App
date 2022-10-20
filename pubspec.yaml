@@ -36,6 +36,7 @@ dependencies:
   formz: ^0.3.2
   flutter_bloc: ^8.0.1
   bloc: ^8.0.3
+  flutter_redux: ^0.10.0
   rxdart: ^0.27.3
   introduction_screen: ^3.0.2
   eva_icons_flutter: ^2.0.0
