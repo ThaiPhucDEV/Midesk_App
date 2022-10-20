@@ -79,13 +79,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
             if (state.status == StateStatus.success) {
               return Center(
                 child: TabBarView(
+                  physics: NeverScrollableScrollPhysics(),
                   // onPageChanged: (value) {
                   //   context.read<ContactsCubit>().fetchDetailContacts();
                   // },
                   children: [
                     ScreenProfile(contact: state.contact),
                     ScreenTicketsContact(
-                      ticket: ticket,
+                      contact: state.contact,
                     ),
                     ScreenActivity(
                       ticket: state.contact,

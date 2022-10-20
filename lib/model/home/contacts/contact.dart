@@ -1,4 +1,5 @@
 class Contact {
+  final int id;
   final String firstname;
   final String lastname;
   final String fullname;
@@ -20,6 +21,7 @@ class Contact {
 //ham rong
   const Contact.empty(
       {this.firstname = '',
+      this.id = 0,
       this.lastname = '',
       this.fullname = '',
       this.phone = const [],
@@ -40,6 +42,7 @@ class Contact {
   Contact({
     required this.zaloName,
     required this.firstname,
+    required this.id,
     required this.lastname,
     required this.fullname,
     required this.phone,
@@ -61,14 +64,15 @@ class Contact {
     return Contact(
         firstname: json['firstname'] ?? "",
         lastname: json['lastname'] ?? "",
+        id: json['id'] ?? 0,
         fullname: json['fullname'] ?? "",
         phone: json['phone'] ?? [],
         email: json['email'] ?? [],
-        address: json['address'] ?? "",
+        address: json['address'] ?? "-",
         birthday: json['birthday'] ?? "",
-        facebookName: json['facebook_name'] ?? "",
-        zaloName: json['zalo_name'] ?? "",
-        position: json['position'] ?? "",
+        facebookName: json['facebook_name'] ?? "-",
+        zaloName: json['zalo_name'] ?? "-",
+        position: json['position'] ?? "-",
         relationTitle: json['relation_title'] ?? "",
         relationColor: json['relation_color'] ?? "",
         groupTitle: json['group_title'] ?? "",
@@ -125,20 +129,20 @@ class Contact {
 }
 
 class GetAssginAgent {
-  final String agentName;
+  final String fullname;
   final String contactName;
 
-  GetAssginAgent({required this.agentName, required this.contactName});
+  GetAssginAgent({required this.fullname, required this.contactName});
 
   factory GetAssginAgent.fromJson(Map<String, dynamic> json) {
     return GetAssginAgent(
-        agentName: json['agent_name'] ?? "",
+        fullname: json['fullname'] ?? "",
         contactName: json['contact_name'] ?? "");
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['agent_name'] = this.agentName;
+    data['agent_name'] = this.fullname;
     data['contact_name'] = this.contactName;
     return data;
   }

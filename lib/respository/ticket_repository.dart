@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
+import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/model/user/User.dart';
@@ -77,7 +78,7 @@ class TicketRepository {
     return ListTicket.empty();
   }
 
-  Future<Data> fetchTicketDetail(String id) async {
+  Future fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
       var data = TicketDetail.fromJson(rs).data; //.data!;
@@ -87,5 +88,15 @@ class TicketRepository {
     } on Exception catch (e) {
       return Future.error(e);
     }
+  }
+
+  Future fetchTicketContacts({required int id}) async {
+    var rs = await api.getListTicketsContacts(id: id);
+    print('dâta rs');
+    print(rs.toString());
+    var data = TicketsContact.fromJson(rs);
+    print('data contacs');
+    print(data);
+    return data;
   }
 }

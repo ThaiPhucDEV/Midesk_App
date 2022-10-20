@@ -7,7 +7,7 @@ part of 'ticket.dart';
 // **************************************************************************
 
 Ticket _$TicketFromJson(Map<String, dynamic> json) => Ticket(
-      id: json['id'] as int?,
+      id: json['id'] as int,
       list: [],
       ticket_id: json['ticket_id'] as int?,
       title: json['title'] as String?,

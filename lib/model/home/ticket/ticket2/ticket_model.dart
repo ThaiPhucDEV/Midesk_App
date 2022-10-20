@@ -125,7 +125,7 @@ class Data {
                 .map((e) => GetTicketsDetail.fromJson(e))
                 .toList()
             : [],
-        tags: (json['tags'] != "")
+        tags: (json['tags']) != []
             ? (json['tags'] as List).map((e) => Tags.fromJson(e)).toList()
             : [],
         getTicketCategory: json['get_ticket_category'] != null
@@ -257,7 +257,7 @@ class ChildrenLevel {
   final int parent;
 
   ChildrenLevel({required this.id, required this.name, required this.parent});
-  const ChildrenLevel.emprty({this.id = -1, this.name = '', this.parent = -1});
+  const ChildrenLevel.emprty({this.id = -1, this.name = '-', this.parent = -1});
   factory ChildrenLevel.fromJson(Map<String, dynamic> json) {
     return ChildrenLevel(
         id: json['id'] ?? 0,

@@ -10,20 +10,24 @@ import 'package:midesk/util/preference_utils.dart';
 
 class ChatRepository {
   Future<DataMessage> fetchingChat(int page) async {
-    final _apiDioHttpProvider = DioHttpProvider();
-    Map<String, dynamic>? params = {
-      "page": '$page',
-      "limit": 10,
-      "search": "",
-      "orderby": "id:DESC",
-      "field":
-          "id,groupid,name,message,datecreate,phone,tag,email,channel,id_channel,id_page,key_id"
-    };
-    
-    final response =
-        await _apiDioHttpProvider.dioGetRequest('chat', params: params);
-    return DataMessage?.fromRawJson(
-        response?['data'] == null ? [] : (response['data']));
-  }
+    try {
+      final _apiDioHttpProvider = DioHttpProvider();
+      Map<String, dynamic>? params = {
+        "page": '$page',
+        "limit": 10,
+        "search": "",
+        "orderby": "id:DESC",
+        "field":
+            "id,groupid,name,message,datecreate,phone,tag,email,channel,id_channel,id_page,key_id"
+      };
 
+      final response =
+          await _apiDioHttpProvider.dioGetRequest('chat', params: params);
+
+      return DataMessage?.fromRawJson(
+          response?['data'] == null ? [] : (response['data']));
+    } on Exception catch (e) {
+      return Future.error(e.toString());
+    }
+  }
 }

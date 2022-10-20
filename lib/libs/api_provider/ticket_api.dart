@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/util/preference_utils.dart';
 
@@ -218,9 +219,9 @@ class TicketAPI {
       'page': 1,
       'limit': limit,
       'order_by': 'id:DESC',
-      'search': 'assign_agent<like>1034',
-      'search_or':
-          'status<like>pending,status<like>open,status<like>new,assign_agent<=>1034'
+      // 'search': 'assign_agent<like>1034',
+      // 'search_or':
+      //     'status<like>pending,status<like>open,status<like>new,assign_agent<=>1034'
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
@@ -240,7 +241,7 @@ class TicketAPI {
       'page': 1,
       'limit': limit,
       'order_by': 'id:DESC',
-      'search': 'assign_agent<=>1034,status<like>new',
+      'search': 'status<like>new',
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
@@ -253,12 +254,15 @@ class TicketAPI {
   }
 
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
-    // var user = User.fromJson(userMap!);
-    //    String token = user.access_token!;
-    print('tokeen');
-    //print(token);
     var Url = 'ticket/$id';
     var res = await _apiDioHttpProvider.dioGetRequestWithV2(Url);
+    return res;
+  }
+
+  Future getListTicketsContacts({required int id}) async {
+    var Url = 'contact/ticket/$id';
+    var params = {'page': 1, 'limit': 10};
+    var res = await _apiDioHttpProvider.dioGetRequest(Url, params: params);
     return res;
   }
 }

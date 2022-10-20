@@ -32,12 +32,6 @@ class _HomeScreenState extends State<HomeScreen> {
   int bottomSelectedIndex = 0;
   @override
   Widget build(BuildContext context) {
-    var user = User.fromJson(userMap!);
-    print('dataUser');
-    print(user.toJson());
-    print('objectttt');
-    print(user.permissions?.dashboardCskh.toString());
-
     SizeExtension().init(context);
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(

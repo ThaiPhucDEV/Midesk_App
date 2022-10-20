@@ -6,7 +6,7 @@ class ResponseMessage {
   ResponseMessage({required this.data});
 
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
-    return ResponseMessage(data:Data.fromRawJson(jsonData['data']));
+    return ResponseMessage(data: Data.fromRawJson(jsonData['data']));
   }
   Map<String, dynamic> toJson() {
     return {

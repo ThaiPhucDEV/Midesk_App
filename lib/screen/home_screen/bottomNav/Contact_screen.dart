@@ -173,7 +173,7 @@ class _ContactScreenState extends State<ContactScreen> {
               value: BlocProvider.of<ContactsCubit>(context),
               child: ScreenInformation(
                 contact: state.contact,
-                id: state.contacts.data![index].id,
+                id: state.contacts.data[index].id,
               ),
             );
           }));
@@ -187,14 +187,14 @@ class _ContactScreenState extends State<ContactScreen> {
             //   )
             // :
             ItemContact(
-          name: state.contacts.data![index].fullname ?? "Null Name",
-          email: state.contacts.data![index].email == ""
+          name: state.contacts.data[index].fullname ?? "Null Name",
+          email: state.contacts.data[index].email == ""
               ? "No Email"
-              : state.contacts.data![index].email,
-          date: state.contacts.data![index].dateupdate,
+              : state.contacts.data[index].email,
+          date: state.contacts.data[index].dateupdate,
         ),
       ),
-      itemCount: state.contacts.data?.length,
+      itemCount: state.contacts.data.length,
     );
   }
 }

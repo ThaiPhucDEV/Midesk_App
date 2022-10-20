@@ -52,34 +52,38 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         children: [
           _ItemRow(
               text: 'Category',
-              widget: Text(functionCommon.textCategory(
-                widget.ticket.getTicketCategory.childrenLevel1.name,
-                widget.ticket.getTicketCategory.childrenLevel2.name,
-                widget.ticket.getTicketCategory.childrenLevel3.name,
-              ))),
+              widget: (widget.ticket.getTicketCategory != null)
+                  ? Text(functionCommon.textCategory(
+                      widget.ticket.getTicketCategory.childrenLevel1.name,
+                      widget.ticket.getTicketCategory.childrenLevel2.name,
+                      widget.ticket.getTicketCategory.childrenLevel3.name,
+                    ))
+                  : SizedBox()),
           _ItemRow(
               text: 'Tag',
-              widget: Container(
-                //color: '#B85BEA'.ConvertHextoColor(),
-                child: Container(
-                    height: 22.0,
-                    width: 350.0,
-                    child: ListView.builder(
-                      scrollDirection: Axis.horizontal,
-                      physics: ClampingScrollPhysics(),
-                      itemBuilder: (context, index) =>
-                          ItemTag(itemtag: '${widget.ticket.tags[index].name}'),
-                      itemCount: widget.ticket.tags.length,
-                      shrinkWrap: true,
-                    )
+              widget: widget.ticket.tags.isNotEmpty
+                  ? Container(
+                      //color: '#B85BEA'.ConvertHextoColor(),
+                      child: Container(
+                          height: 22.0,
+                          width: 350.0,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            physics: ClampingScrollPhysics(),
+                            itemBuilder: (context, index) => ItemTag(
+                                itemtag: '${widget.ticket.tags[index].name}'),
+                            itemCount: widget.ticket.tags.length,
+                            shrinkWrap: true,
+                          )
 
-                    //  width: MediaQuery.of(context).size.width * 0.4
-                    ),
-                padding: EdgeInsets.all(5.0),
-              )),
+                          //  width: MediaQuery.of(context).size.width * 0.4
+                          ),
+                      padding: EdgeInsets.all(5.0),
+                    )
+                  : Text('-')),
           _ItemRow(
               text: 'Label',
-              widget: widget.ticket.getTicketLabel.name != null
+              widget: widget.ticket.getTicketLabel.name != ""
                   ? Container(
                       padding: EdgeInsets.all(5.0),
                       color: '#3FFF3C'.ConvertHextoColor(),

@@ -58,7 +58,9 @@ class DioHttpProvider {
         responseJson = _returnResponse(res);
       }
     } on DioError catch (e) {
-      responseJson = e.response!.data;
+      responseJson = e.response?.data;
+      print('result responseJson');
+      print(responseJson.toString());
     }
     return responseJson;
   }

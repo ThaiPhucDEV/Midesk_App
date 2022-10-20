@@ -27,7 +27,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      child: _buildBody(),
+      child: _buildBody(context),
     );
   }
 
@@ -43,17 +43,23 @@ class _ScreenProfileState extends State<ScreenProfile> {
         color: color);
   }
 
-  _buildBody() {
+  _buildBody(BuildContext context) {
+    //map data to widget
     var itemPhone = widget.contact.phone
         .map((e) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
             child: _buildItemPhone(number: e)))
         .toList();
+    var itemEmail = widget.contact.email
+        .map((e) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+            child: Text(e)))
+        .toList();
     var itemOwner = widget.contact.getAssginAgent
         .map((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemTags(e.agentName, '#DEDEDE'.ConvertHextoColor()),
+              child: itemTags(e.fullname, '#DEDEDE'.ConvertHextoColor()),
             ))
         .toList();
     var itemTag = widget.contact.getAllTag
@@ -64,6 +70,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ))
         .toList();
 
+    ///
     return Container(
       padding: EdgeInsets.all(15.0),
       child: Column(children: [
@@ -97,7 +104,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
             child: Text(' '),
           ),
         ]),
-        _buildItem('Email:', Text('${widget.contact.email.toString()}')),
+        _buildItem(
+            'Email:',
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [...itemEmail],
+            )),
         _buildItem(
             'Facebook:',
             Text(
@@ -109,34 +121,33 @@ class _ScreenProfileState extends State<ScreenProfile> {
               widget.contact.zaloName.toString(),
             )),
         _buildItem('Address:', Text('${widget.contact.address}')),
+        (widget.contact.relationTitle != "")
+            ? _buildItem(
+                'Relationship:',
+                itemTags('${widget.contact.relationTitle} ',
+                    widget.contact.relationColor.ConvertHextoColor()))
+            : _buildItem('Relationship:', Text('')),
+        (widget.contact.groupTitle != "")
+            ? _buildItem(
+                'Group:',
+                _buildItemAction('${widget.contact.groupTitle} ',
+                    widget.contact.groupColor.ConvertHextoColor()))
+            : _buildItem('Group:', Text('')),
         _buildItem(
-            'Relationship:',
-            _buildItemAction('${widget.contact.relationTitle} ',
-                widget.contact.relationColor)),
-        // _buildItem(
-        //     'Group:',
-        //     _buildItemAction(
-        //         '${widget.contact.groupTitle} ', widget.contact.groupColor)),
-        if (widget.contact.getAllTag.isNotEmpty)
-          _buildItem(
-              'Tag:',
-              Wrap(
-                children: [...itemTag],
-              )),
+            'Tag:',
+            Wrap(
+              children: [...itemTag],
+            )),
         _buildItem(
             'Owner:',
             Wrap(
               children: [...itemOwner],
-            )
-            // _buildItemAction(
-            //     '${widget.contact.getAssginAgent.first.contactName} ',
-            //     widget.contact.groupColor)
-            ),
+            )),
       ]),
     );
   }
 
-  _buildItemAction(dynamic title, String color) {
+  _buildItemAction(dynamic title, var color) {
     return Container(
         child: Text(
           title.toString(),
@@ -144,7 +155,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           style: TextStyle(color: Colors.black),
         ),
         padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-        color: color.ConvertHextoColor());
+        color: color);
   }
 
   _buildItemPhone({required String number}) {

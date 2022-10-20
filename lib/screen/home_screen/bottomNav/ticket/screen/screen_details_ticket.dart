@@ -892,13 +892,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           );
         }
         if (state is TicketDetailLoaded) {
-          return Column(
-            children: [
-              // _buildAppbar(context, state.ticket),
-              _buildLine(),
-              _buildContent(context, state.ticket),
-              _buildBottom(context),
-            ],
+          return Expanded(
+            child: Column(
+              children: [
+                // _buildAppbar(context, state.ticket),
+                // _buildLine(),
+                _buildContent(context, state.ticket),
+                _buildBottom(context),
+              ],
+            ),
           );
         }
         return Text('error load detail ticket');
@@ -1044,7 +1046,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 children: [
                                   Container(
                                     child: Text(
-                                      'Chanel',
+                                      'Channel',
                                       style: TextStyle(fontSize: textSmall),
                                     ),
                                     width: 60.0,
@@ -1219,8 +1221,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Visibility(
               visible: !isVisible,
               child: Padding(
-                padding: const EdgeInsets.only(
-                    left: 22.0, right: 22.0, bottom: 10.0),
+                padding:
+                    const EdgeInsets.only(left: 22.0, right: 22.0, bottom: 0.0),
                 child: states.getTicketsDetail.length == 1
                     ? Container()
                     : ItemComment(

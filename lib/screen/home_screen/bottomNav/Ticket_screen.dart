@@ -187,9 +187,20 @@ class _TicketScreenState extends State<TicketScreen> {
         }
         var item = state.tickets.data[index];
         return ItemTicket(
-          ticket: item,
-          indexx: index,
-        );
+            indexx: index,
+            ticket: item,
+            contentSystem: item.getTicketsComment.contentSystem,
+            channel: item.channel,
+            status: item.status,
+            fullnameAssign: item.getTicketsAssign.fullname,
+            fullnameContact: item.getTicketContact.fullname,
+            type: item.type,
+            priority: item.priority,
+            title: item.title,
+            id: item.id,
+            ticketId: item.ticketId,
+            content: item.getTicketsComment.content,
+            datecreate: item.getTicketsComment.datecreate);
       },
       shrinkWrap: true,
       itemCount: state.tickets.data.length + 1,
