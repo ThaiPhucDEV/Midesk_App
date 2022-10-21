@@ -6,7 +6,7 @@ import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import '../../model/user/User.dart';
-import '../../util/preference_utils.dart';
+import '../../utils/preference_utils.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
@@ -31,6 +31,10 @@ class _HomeScreenState extends State<HomeScreen> {
   int bottomSelectedIndex = 0;
   @override
   Widget build(BuildContext context) {
+    var user = User.fromJson(userMap!);
+    print('dataUser');
+    print(user.toJson());
+
     SizeExtension().init(context);
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(

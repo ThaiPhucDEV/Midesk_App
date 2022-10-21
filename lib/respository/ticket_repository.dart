@@ -11,7 +11,7 @@ import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
 import '../network/rest_api.dart';
 

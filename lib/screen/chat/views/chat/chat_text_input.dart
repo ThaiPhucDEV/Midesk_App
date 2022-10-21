@@ -11,7 +11,7 @@ import 'package:midesk/model/chat/SendMenuItem.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/service/socket/socket_service.dart';
-import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
@@ -101,7 +101,7 @@ class _InputMessage extends State<ChatTextInput> {
     String? fullname = user.data_user!.fullname!;
     // ignore: unrelated_type_equality_checks
     // if (_image != _image.isEmpty) {
-    //   _files = await convertFile(_image);
+    //   _files = convertFile(_image);
     //   print(_files);
     // } else {}
 

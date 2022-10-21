@@ -9,7 +9,7 @@ import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../model/user/User.dart';
-import '../../../util/preference_utils.dart';
+import '../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
 
@@ -63,11 +63,12 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(
           status: StateStatus.loading,
           contacts: TicketsContact.emprty(),
-          message: "hahahaha"));
-      Future.delayed(Duration(seconds: 1)).then((value) async {
-        var rs = await repository.fetchTicketContacts(id: id!);
+          message: ""));
+
+      var rs = await repository.fetchTicketContacts(id: id!);
+      if (rs != null) {
         emit(state.copyWith(contacts: rs, status: StateStatus.success));
-      });
+      }
     }
   }
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
-import 'package:midesk/util/funtion_common.dart';
+import 'package:midesk/utils/funtion_common.dart';
 
 import '../item_ticket/item_tag.dart';
 

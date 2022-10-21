@@ -5,7 +5,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
-import 'package:midesk/util/funtion_common.dart';
+import 'package:midesk/utils/funtion_common.dart';
 
 import '../item_ticket/item_tag.dart';
 

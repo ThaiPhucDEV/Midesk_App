@@ -6,8 +6,8 @@ import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/model/chat/Message.dart';
-import 'package:midesk/util/date_common.dart';
-import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/utils/date_common.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 

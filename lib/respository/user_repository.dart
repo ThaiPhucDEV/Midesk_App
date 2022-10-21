@@ -3,15 +3,16 @@ import 'dart:convert' show jsonDecode, jsonEncode;
 // ignore: import_of_legacy_library_into_null_safe
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'package:midesk/network/rest_api.dart';
 
 class UserRepository {
   static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
   var loginUrl = '$mainUrl/auth/login';
   bool isLogin = false;
-  final FlutterSecureStorage storage = FlutterSecureStorage();
+  final FlutterSecureStorage storage = const FlutterSecureStorage();
   final Dio _dio = Dio();
 
   Future<bool> hasToken() async {
@@ -45,12 +46,8 @@ class UserRepository {
     Map jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
     PreferenceUtils.setString("profile", user);
-    // var ab = PreferenceUtils.getString("profile");
-    // Map<String, dynamic> userMap =
-    //     jsonDecode(PreferenceUtils.getString('profile').toString());
-    // var s = User.fromJson(userMap);
-    // print('data cuar s');
-    // print(s.data_user?.agent_id.toString());
+    // final authorize = Authorize();
+    // authorize.init(jsonEncode(User.fromJson(jsonInput['data'])));
     return jsonInput['data']['access_token'];
   }
 }

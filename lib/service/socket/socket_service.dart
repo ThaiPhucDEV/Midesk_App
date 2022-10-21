@@ -5,7 +5,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/chat/Message.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/util/preference_utils.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 class SocketService {
