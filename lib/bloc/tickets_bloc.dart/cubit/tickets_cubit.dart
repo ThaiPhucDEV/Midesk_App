@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -7,12 +8,15 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
+import '../../../model/user/User.dart';
+import '../../../util/preference_utils.dart';
+
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
   TicketsCubit(this.repository) : super(const TicketsState());
   final TicketRepository repository;
-
+  // var a = PreferenceUtils.init();
   int limit = 10;
   bool canLoadmore = true;
 
@@ -26,8 +30,12 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> loadTickets(
       {bool refresh = false, TicketsFilter? filter}) async {
-    //emit(TicketsLoading());
-    // await Future.delayed(Duration.zero, () {
+    var userMap = jsonDecode(PreferenceUtils.getString('profile').toString());
+    var user = User.fromJson(userMap);
+    var id = user.data_user?.agent_id;
+    print('data cuar id');
+    print(id.toString());
+    /////----/////
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading));
       canLoadmore = true;
@@ -36,8 +44,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     if (canLoadmore == false) {
       return;
     }
-
     var rs = await repository.fetchTickets(
+      id: id!,
       limit: limit,
       filter: state.filter,
     );

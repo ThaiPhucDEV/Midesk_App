@@ -28,8 +28,6 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
   void initState() {
     cubit = context.read<TicketsCubit>();
     cubit.loadTicketsContact(id: widget.contact.id);
-    print('id cubit');
-    print('this is id ${widget.contact.id}');
     // TODO: implement initState
     super.initState();
   }

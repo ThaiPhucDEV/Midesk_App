@@ -18,7 +18,9 @@ class User {
         access_token: jsonData['access_token'],
         token_type: jsonData['token_type'],
         expires_in: jsonData['expires_in'],
-        data_user: DataUser.fromRawJson(jsonData['data_user']));
+        data_user: jsonData['data_user'] != null
+            ? DataUser.fromRawJson(jsonData['data_user'])
+            : DataUser.emprty());
   }
   Map<String, dynamic> toJson() {
     return {
@@ -28,35 +30,47 @@ class User {
       "data_user": data_user,
     };
   }
+
+  @override
+  String toString() {
+    return 'User(access_token: $access_token, token_type: $token_type, expires_in: $expires_in, data_user: $data_user)';
+  }
 }
 
 class DataUser {
-  final int? agent_id;
-  final String? email;
-  final String? firstname;
-  final String? lastname;
-  final String? fullname;
-  final String? level;
-  final String? extension;
-
+  final int agent_id;
+  final String email;
+  final String firstname;
+  final String lastname;
+  final String fullname;
+  final String level;
+  final String extension;
+  const DataUser.emprty(
+      {this.agent_id = 0,
+      this.email = "",
+      this.firstname = "",
+      this.lastname = "",
+      this.fullname = "",
+      this.level = "",
+      this.extension = ""});
   DataUser(
-      {this.agent_id,
-      this.email,
-      this.firstname,
-      this.lastname,
-      this.fullname,
-      this.level,
-      this.extension});
+      {required this.agent_id,
+      required this.email,
+      required this.firstname,
+      required this.lastname,
+      required this.fullname,
+      required this.level,
+      required this.extension});
 
   factory DataUser.fromRawJson(Map<String, dynamic> jsonData) {
     return DataUser(
-        agent_id: jsonData['agent_id'],
-        email: jsonData['email'],
-        firstname: jsonData['firstname'],
-        lastname: jsonData['lastname'],
-        fullname: jsonData['fullname'],
-        level: jsonData['level'],
-        extension: jsonData['extension']);
+        agent_id: jsonData['agent_id'] ?? 0,
+        email: jsonData['email'] ?? "",
+        firstname: jsonData['firstname'] ?? "",
+        lastname: jsonData['lastname'] ?? "",
+        fullname: jsonData['fullname'] ?? "",
+        level: jsonData['level'] ?? "",
+        extension: jsonData['extension'] ?? "");
   }
   Map<String, dynamic> toJson() {
     return {

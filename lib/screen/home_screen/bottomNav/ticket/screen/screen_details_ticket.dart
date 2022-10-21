@@ -892,15 +892,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           );
         }
         if (state is TicketDetailLoaded) {
-          return Expanded(
-            child: Column(
-              children: [
-                // _buildAppbar(context, state.ticket),
-                // _buildLine(),
-                _buildContent(context, state.ticket),
-                _buildBottom(context),
-              ],
-            ),
+          return Column(
+            children: [
+              // _buildAppbar(context, state.ticket),
+              // _buildLine(),
+              _buildContent(context, state.ticket),
+              _buildBottom(context),
+            ],
           );
         }
         return Text('error load detail ticket');

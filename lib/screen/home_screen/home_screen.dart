@@ -24,8 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
   }
 
-  Map<String, dynamic>? userMap =
-      jsonDecode(PreferenceUtils.getString("profile")!);
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();

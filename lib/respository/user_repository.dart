@@ -45,7 +45,12 @@ class UserRepository {
     Map jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
     PreferenceUtils.setString("profile", user);
-    print(jsonInput['data']);
+    // var ab = PreferenceUtils.getString("profile");
+    // Map<String, dynamic> userMap =
+    //     jsonDecode(PreferenceUtils.getString('profile').toString());
+    // var s = User.fromJson(userMap);
+    // print('data cuar s');
+    // print(s.data_user?.agent_id.toString());
     return jsonInput['data']['access_token'];
   }
 }

@@ -13,7 +13,7 @@ enum TicketsFilter {
   unassigned,
   pending,
   processed,
-  expired,
+  // expired,
   follow,
   created,
   closed,
@@ -36,8 +36,8 @@ enum TicketsFilter {
       case TicketsFilter.processed:
         return 'Solved tickets';
 
-      case TicketsFilter.expired:
-        return 'Overdue tickets';
+      // case TicketsFilter.expired:
+      //   return 'Overdue tickets';
       case TicketsFilter.follow:
         return 'My followed tickets';
       case TicketsFilter.created:

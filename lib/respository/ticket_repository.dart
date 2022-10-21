@@ -20,18 +20,18 @@ class TicketRepository {
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
 
   Future<ListTicket> fetchTickets(
-      {required int limit, TicketsFilter? filter}) async {
+      {required int limit, TicketsFilter? filter, required int id}) async {
     try {
       // var result = await api.filterTicketAPI(filter!, limit);
       ListTicket data;
       // return ListTicket(data: data.data);
       switch (filter) {
         case TicketsFilter.yourUnresolved:
-          var result = await api.filterUnresolved(filter!, limit);
+          var result = await api.filterUnresolved(filter!, limit, id);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.unresolvedDepartment:
-          var result = await api.filterUnassignedTeam(filter!, limit);
+          var result = await api.filterUnassignedTeam(filter!, limit, id);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.unassigned:
@@ -43,26 +43,26 @@ class TicketRepository {
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.processed:
-          var result = await api.filterProcessed(filter!, limit);
+          var result = await api.filterProcessed(filter!, limit, id);
           data = ListTicket.fromRawJson(result['data']);
           break;
-        case TicketsFilter.expired:
-          var result = await api.filterExpired(filter!, limit);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
+        // case TicketsFilter.expired:
+        //   var result = await api.filterExpired(filter!, limit);
+        //   data = ListTicket.fromRawJson(result['data']);
+        //   break;
         case TicketsFilter.follow:
-          var result = await api.filterFollow(filter!, limit);
+          var result = await api.filterFollow(filter!, limit, id);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.created:
-          var result = await api.filterCreated(filter!, limit);
+          var result = await api.filterCreated(filter!, limit, id);
           data = ListTicket.fromRawJson(result['data']);
           break;
         case TicketsFilter.closed:
-          var result = await api.filterClosed(filter!, limit);
+          var result = await api.filterClosed(filter!, limit, id);
           data = ListTicket.fromRawJson(result['data']);
           break;
-        case TicketsFilter.deleted: //
+        case TicketsFilter.deleted:
           var result = await api.filterDeleted(filter!, limit);
           data = ListTicket.fromRawJson(result['data']);
           break;

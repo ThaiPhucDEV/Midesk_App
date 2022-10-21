@@ -36,7 +36,7 @@ class MessageView extends StatelessWidget {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    int? agent_id = user.data_user?.agent_id!;
+    int? agent_id = user.data_user?.agent_id;
     var size = MediaQuery.of(context).size;
     // ignore: unrelated_type_equality_checks
     bool isSendByUser = _isSenderMe(chat.reply!);
@@ -137,8 +137,10 @@ class ImageMessage extends StatelessWidget {
         day +
         '/' +
         result;
-        print("\n\n url image:: $uriImage \n\n");
-    return NetworkImageHandlerViewer(imageURL: 'https://image.thanhnien.vn/w1024/Uploaded/2022/tnabtw/2021_12_09/ta03-7305.jpg');
+    print("\n\n url image:: $uriImage \n\n");
+    return NetworkImageHandlerViewer(
+        imageURL:
+            'https://image.thanhnien.vn/w1024/Uploaded/2022/tnabtw/2021_12_09/ta03-7305.jpg');
   }
 }
 

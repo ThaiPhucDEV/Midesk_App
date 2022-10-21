@@ -86,10 +86,12 @@ class Tickets {
         getTicketsAssign: (json['get_ticket_assign'] != null)
             ? GetTicketsAssign.fromJson(json['get_ticket_assign'])
             : GetTicketsAssign.emprty(),
-        getTicketsComment:
-            GetTicketsComment.fromJson(json['get_tickets_comment']),
-        getTicketContact:
-            GetTicketContact.fromJson(json['get_ticket_contact']));
+        getTicketsComment: (json['get_tickets_comment']) != null
+            ? GetTicketsComment.fromJson(json['get_tickets_comment'])
+            : GetTicketsComment.emprty(),
+        getTicketContact: (json['get_ticket_contact']) != null
+            ? GetTicketContact.fromJson(json['get_ticket_contact'])
+            : GetTicketContact.emprty());
   }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
@@ -140,19 +142,19 @@ class GetTicketsAssign {
 }
 
 class GetTicketsComment {
-  int id;
-  int ticketId;
-  String title;
-  String content;
-  String contentSystem;
-  String type;
-  String fileSize;
-  String fileExtension;
-  String fileName;
-  String fileOriginal;
-  String fileMultiple;
-  int datecreate;
-  String createby;
+  final int id;
+  final int ticketId;
+  final String title;
+  final String content;
+  final String contentSystem;
+  final String type;
+  final String fileSize;
+  final String fileExtension;
+  final String fileName;
+  final String fileOriginal;
+  final String fileMultiple;
+  final int datecreate;
+  final String createby;
 
   GetTicketsComment(
       {required this.id,
@@ -168,7 +170,20 @@ class GetTicketsComment {
       required this.fileMultiple,
       required this.datecreate,
       required this.createby});
-
+  const GetTicketsComment.emprty(
+      {this.id = -1,
+      this.ticketId = -1,
+      this.title = "",
+      this.content = "",
+      this.contentSystem = "",
+      this.type = "",
+      this.fileSize = "",
+      this.fileExtension = "",
+      this.fileName = "",
+      this.fileOriginal = "",
+      this.fileMultiple = "",
+      this.datecreate = -1,
+      this.createby = ""});
   factory GetTicketsComment.fromJson(Map<String, dynamic> json) {
     return GetTicketsComment(
         id: json['id'] ?? 0,
@@ -211,14 +226,14 @@ class GetTicketsComment {
 }
 
 class GetTicketContact {
-  int id;
-  String contactId;
-  int groupid;
-  String firstname;
-  String lastname;
-  String fullname;
-  String phone;
-  String email;
+  final int id;
+  final String contactId;
+  final int groupid;
+  final String firstname;
+  final String lastname;
+  final String fullname;
+  final String phone;
+  final String email;
 
   GetTicketContact(
       {required this.id,
@@ -229,7 +244,15 @@ class GetTicketContact {
       required this.fullname,
       required this.phone,
       required this.email});
-
+  const GetTicketContact.emprty(
+      {this.id = -1,
+      this.contactId = "",
+      this.groupid = 1,
+      this.firstname = "",
+      this.lastname = "",
+      this.fullname = "Unknow",
+      this.phone = "",
+      this.email = ""});
   factory GetTicketContact.fromJson(Map<String, dynamic> json) {
     return GetTicketContact(
         id: json['id'] ?? 0,

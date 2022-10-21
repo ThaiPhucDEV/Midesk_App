@@ -130,26 +130,34 @@ class _TicketScreenState extends State<TicketScreen> {
                     BlocProvider.of<TicketsCubit>(context)
                         .loadTickets(refresh: true);
                   },
-                  child: BlocBuilder<TicketsCubit, TicketsState>(
-                    builder: (context, state) {
+                  child: BlocListener<TicketsCubit, TicketsState>(
+                    listener: (context, state) {
                       if (state.status == StateStatus.loading) {
-                        return ItemLoading(
-                          title: 'Vui lòng đợi...',
-                        );
+                        context.read<TicketsCubit>().loadTickets();
                       }
-                      if (state.status == StateStatus.success) {
-                        // final post = state.tickets;
-                        //  final listtickets = (state as TicketsLoaded).tickets;
-                        // ListTicket listtickets = (state as TicketsLoaded).tickets;
-                        return _buildTicketsLoaded(state);
-                      }
-                      if (state.status == StateStatus.failure) {
-                        return _buildTicketsError();
-                      } else {
-                        // return Text('initializing');
-                        return ItemLoading(title: 'Đang tải dữ liệu...');
-                      }
+                      // TODO: implement listener
                     },
+                    child: BlocBuilder<TicketsCubit, TicketsState>(
+                      builder: (context, state) {
+                        if (state.status == StateStatus.loading) {
+                          return ItemLoading(
+                            title: 'Vui lòng đợi...',
+                          );
+                        }
+                        if (state.status == StateStatus.success) {
+                          // final post = state.tickets;
+                          //  final listtickets = (state as TicketsLoaded).tickets;
+                          // ListTicket listtickets = (state as TicketsLoaded).tickets;
+                          return _buildTicketsLoaded(state);
+                        }
+                        if (state.status == StateStatus.failure) {
+                          return _buildTicketsError();
+                        } else {
+                          // return Text('initializing');
+                          return ItemLoading(title: 'Đang tải dữ liệu...');
+                        }
+                      },
+                    ),
                   ),
                 ),
               ),

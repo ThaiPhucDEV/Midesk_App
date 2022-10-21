@@ -117,7 +117,7 @@ class _ItemTicketState extends State<ItemTicket>
     final splitted = text.split(' ');
     var kq = splitted.last;
     if (kq.contains("(")) {
-      return kq = "N";
+      return kq = "U";
     }
     var c = kq.substring(0, 1);
     return c;

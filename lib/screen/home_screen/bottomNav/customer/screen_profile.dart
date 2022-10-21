@@ -75,13 +75,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
       padding: EdgeInsets.all(15.0),
       child: Column(children: [
         Container(
-          padding: EdgeInsets.only(top: 20.0, bottom: 10.0),
-          child: ClipOval(
-            child: Image.asset(
-              'assets/images/userunknow.png',
-              width: 105.0,
-              height: 105.0,
-            ),
+          padding: EdgeInsets.only(top: 20.0, bottom: 20.0),
+          child: const CircleAvatar(
+            radius: 40.0,
+            backgroundImage: AssetImage('assets/images/userunknow.png'),
           ),
         ),
         _buildItem(

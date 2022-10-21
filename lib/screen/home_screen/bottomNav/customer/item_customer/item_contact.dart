@@ -21,10 +21,9 @@ class ItemContact extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final _random = Random();
     return Container(
       padding: EdgeInsets.symmetric(
-          horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
+          horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.55),
       child: Container(
         child: Column(children: [
           Row(
@@ -32,10 +31,12 @@ class ItemContact extends StatelessWidget {
               Expanded(
                 flex: 1,
                 child: CircleAvatar(
-                    backgroundColor: Colors
-                            .primaries[_random.nextInt(Colors.primaries.length)]
-                        [_random.nextInt(9) * 100],
-                    child: Image.asset('assets/images/userunknow.png')),
+                  child: ClipOval(
+                    child: Image.asset(
+                      'assets/images/userunknow.png',
+                    ),
+                  ),
+                ),
               ),
               Expanded(
                 flex: 5,
