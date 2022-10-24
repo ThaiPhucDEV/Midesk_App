@@ -45,9 +45,9 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
     // double? text = SizeExtension.textSize(10.0);
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 15.0, vertical: 5.0),
+      padding: const EdgeInsets.symmetric(horizontal: 15.0, vertical: 5.0),
       child: ClipPath(
-        clipper: ShapeBorderClipper(
+        clipper: const ShapeBorderClipper(
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.only(
                     topLeft: Radius.circular(10.0),
@@ -61,11 +61,11 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
               Container(
                 decoration: BoxDecoration(
                     border: Border.all(width: 0.2),
-                    borderRadius: BorderRadius.only(
+                    borderRadius: const BorderRadius.only(
                         topRight: Radius.circular(15.0),
                         bottomRight: Radius.circular(15.0)),
                     color: '#FBFBFB'.ConvertHextoColor()),
-                padding: EdgeInsets.fromLTRB(5.0, 3.5, 5.0, 6.0),
+                padding: const EdgeInsets.fromLTRB(5.0, 3.5, 5.0, 6.0),
                 child: Row(children: [
                   Expanded(
                     flex: 4,
@@ -82,7 +82,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                                   widget.ticket.createby
                                       .toString()
                                       .substring(0, 1),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14.0),
                                 )),
@@ -119,7 +119,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                                     ),
                                   ),
                                   Container(
-                                    padding: EdgeInsets.only(right: 14.0),
+                                    padding: const EdgeInsets.only(right: 14.0),
                                     child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
@@ -148,20 +148,20 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                           ),
                         ]),
                         Container(
-                          padding: EdgeInsets.only(
+                          padding: const EdgeInsets.only(
                               right: 10.0, bottom: 5.0, left: 10.0),
                           child: Text(
                             '${widget.ticket.title}',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
+                            style: const TextStyle(
                               fontSize: 14.0,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
                         ),
                         Container(
-                          padding: EdgeInsets.only(
+                          padding: const EdgeInsets.only(
                               right: 12.0, bottom: 5.0, left: 10.0),
                           // width: c_width,
                           child: Row(
@@ -201,19 +201,19 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
     List<String> itemStatus = ['New', 'Open', 'Pending', 'Solved'];
     String? selectedValue;
     return Container(
-      padding: EdgeInsets.only(top: 10.0),
+      padding: const EdgeInsets.only(top: 10.0),
       child: Column(children: [
         Row(
           children: [
             Expanded(
               child: Container(
-                margin: EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
+                margin: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
                 decoration: BoxDecoration(
                     border: Border.all(color: Colors.black, width: 1.0)),
                 child: DropdownButtonHideUnderline(
                     child: DropdownButton2(
                   hint: Padding(
-                    padding: EdgeInsets.only(left: 10.0),
+                    padding: const EdgeInsets.only(left: 10.0),
                     child: SizedBox(
                       width: MediaQuery.of(context).size.width * 0.3,
                       child: Text(
@@ -253,7 +253,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
             ),
             Expanded(
               child: Container(
-                margin: EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
+                margin: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
                 decoration: BoxDecoration(
                     border: Border.all(color: Colors.black, width: 1.0)),
                 child: DropdownButtonHideUnderline(
@@ -298,7 +298,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
             ),
           ],
         ),
-        SizedBox(
+        const SizedBox(
           height: 2.0,
         ),
         Expanded(
