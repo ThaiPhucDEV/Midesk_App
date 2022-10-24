@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
@@ -57,7 +58,9 @@ class DioHttpProvider {
         responseJson = _returnResponse(res);
       }
     } on DioError catch (e) {
-      responseJson = e.response!.data;
+      responseJson = e.response?.data;
+      print('result responseJson');
+      print(responseJson.toString());
     }
     return responseJson;
   }
@@ -75,7 +78,9 @@ class DioHttpProvider {
         responseJson = _returnResponse(res);
       }
     } on DioError catch (e) {
-      responseJson = e.response!.data;
+      print('try catch Api:::');
+      print(e.response?.data.toString());
+      responseJson = e.response?.data;
     }
     return responseJson;
   }

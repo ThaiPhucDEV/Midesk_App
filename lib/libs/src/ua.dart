@@ -48,8 +48,8 @@ class DynamicSettings {
   bool? register = false;
 }
 
-class Contact {
-  Contact(this.uri);
+class ContactChat {
+  ContactChat(this.uri);
 
   String? pub_gruu;
   String? temp_gruu;
@@ -129,7 +129,7 @@ class UA extends EventManager {
   late Set<Applicant> _applicants;
   Map<String?, RTCSession> _sessions = <String?, RTCSession>{};
   Transport? _transport;
-  Contact? _contact;
+  ContactChat? _contact;
   int? _status;
   int? _error;
   TransactionBag _transactions = TransactionBag();
@@ -139,7 +139,7 @@ class UA extends EventManager {
 
   int? get status => _status;
 
-  Contact? get contact => _contact;
+  ContactChat? get contact => _contact;
 
   Settings? get configuration => _configuration;
 
@@ -887,7 +887,7 @@ class UA extends EventManager {
           null,
           <dynamic, dynamic>{'transport': transport});
     }
-    _contact = Contact(_configuration!.contact_uri);
+    _contact = ContactChat(_configuration!.contact_uri);
     return;
   }
 

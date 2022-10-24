@@ -49,11 +49,12 @@ class _ChatsScreenState extends State<ChatsScreen>
   final scrollController = ScrollController();
   final NavigationService navigationService = locator<NavigationService>();
   late Timer _timer;
+  late ChatCubit _cubit;
   void setupScrollController(context) {
     scrollController.addListener(() {
       if (scrollController.position.atEdge) {
         if (scrollController.position.pixels != 0) {
-          BlocProvider.of<ChatCubit>(context).loadPosts();
+          _cubit.loadPosts();
         }
       }
     });
@@ -62,7 +63,9 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void initState() {
     super.initState();
-    BlocProvider.of<ChatCubit>(context).loadPosts();
+    _cubit = context.read<ChatCubit>();
+    _cubit.loadPosts();
+
     setupScrollController(context);
     helper!.addSipUaHelperListener(this);
     register();

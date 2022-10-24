@@ -42,9 +42,9 @@ PODS:
   - Flutter (1.0.0)
   - flutter_secure_storage (3.3.1):
     - Flutter
-  - flutter_webrtc (0.8.0):
+  - flutter_webrtc (0.9.4):
     - Flutter
-    - WebRTC-SDK (= 97.4692.05)
+    - WebRTC-SDK (= 104.5112.02)
   - FMDB (2.7.5):
     - FMDB/standard (= 2.7.5)
   - FMDB/standard (2.7.5)
@@ -71,7 +71,7 @@ PODS:
     - Flutter
   - wakelock (0.0.1):
     - Flutter
-  - WebRTC-SDK (97.4692.05)
+  - WebRTC-SDK (104.5112.02)
   - webview_flutter_wkwebview (0.0.1):
     - Flutter
 
@@ -148,7 +148,7 @@ SPEC CHECKSUMS:
   file_picker: 817ab1d8cd2da9d2da412a417162deee3500fc95
   Flutter: 405776dd0763d7e32a8f989d4e271ca1317d080c
   flutter_secure_storage: 7953c38a04c3fdbb00571bcd87d8e3b5ceb9daec
-  flutter_webrtc: 1062ea68c08f530ad3d97f743729dd390d8cbf7b
+  flutter_webrtc: aa130dfe1eca6625c2e2e51ce830abb495bdb06e
   FMDB: 2ce00b547f966261cd18927a3ddb07cb6f3db82a
   image_picker_ios: b786a5dcf033a8336a657191401bfdf12017dabb
   just_audio: baa7252489dbcf47a4c7cc9ca663e9661c99aafa
@@ -161,9 +161,9 @@ SPEC CHECKSUMS:
   url_launcher_ios: 839c58cdb4279282219f5e248c3321761ff3c4de
   video_player_avfoundation: e489aac24ef5cf7af82702979ed16f2a5ef84cff
   wakelock: d0fc7c864128eac40eba1617cb5264d9c940b46f
-  WebRTC-SDK: a6ee40bda0e3f7dba057907c3897374005c5715b
+  WebRTC-SDK: e0589abeb63db07a4ca1f45c82ba0f1a72e61622
   webview_flutter_wkwebview: b7e70ef1ddded7e69c796c7390ee74180182971f
 
-PODFILE CHECKSUM: 917db330260c955ad2264a1431697cc9d19c1886
+PODFILE CHECKSUM: 18653410966d7f4e13bf6d7b6159bd27d2d52ca8
 
 COCOAPODS: 1.11.3

@@ -24,8 +24,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
   }
 
-  Map<String, dynamic>? userMap =
-      jsonDecode(PreferenceUtils.getString("profile")!);
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
@@ -133,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } else if (selectedIndex == 1) {
       return ChatsScreen(_helper);
     } else if (this.selectedIndex == 2) {
-      return const CustomerScreen();
+      return const ContactScreen();
     } else if (this.selectedIndex == 3) {
       return const NotifiScreen();
     } else if (this.selectedIndex == 4) {

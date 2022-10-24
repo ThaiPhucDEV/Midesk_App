@@ -29,10 +29,6 @@ class _ItemPriorityState extends State<ItemPriority> {
             '-',
           ),
         ))
-      // width: MediaQuery.of(context).size.width * 0.9,
-      // decoration: BoxDecoration(
-      //     border: Border.all(width: 0.5, color: Colors.grey[350]!)),
-
       else if (widget.selectedRadioPriority == '4')
         item(value: 'Low', color: '#9715E7'.ConvertHextoColor())
       else if (widget.selectedRadioPriority == '3')

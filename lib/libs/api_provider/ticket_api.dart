@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
@@ -31,10 +32,7 @@ class TicketAPI {
     return {};
   }
 
-  Future filterUnassignedTeam(
-    TicketsFilter filter,
-    int limit,
-  ) async {
+  Future filterUnassignedTeam(TicketsFilter filter, int limit, int id) async {
     var params = {
       'page': 1,
       'limit': limit,
@@ -42,7 +40,7 @@ class TicketAPI {
       // 'search': 'assign_agent<=>0,assign_team<=>0',
     };
     var res = await _apiDioHttpProvider
-        .dioGetRequestWithV2('ticket/ticketTeam/1034', params: params);
+        .dioGetRequestWithV2('ticket/ticketTeam/$id', params: params);
     print('ketqua');
     print(res.toString());
     if (res != null) {
@@ -78,8 +76,25 @@ class TicketAPI {
     var params = {
       'page': 1,
       'limit': limit,
-      'order_by': 'id:DESC',
-      'search': 'status<like>pending',
+      'order_by': 'id:desc',
+    };
+    var res = await _apiDioHttpProvider.dioGetRequestWithV2('pending/ticket',
+        params: params);
+    print('ketqua');
+    print(res.toString());
+    if (res != null) {
+      return res;
+    }
+    return {};
+  }
+
+  Future filterProcessed(TicketsFilter filter, int limit, int id) async {
+    var params = {
+      'page': 1,
+      'limit': limit,
+      'order_by': 'id:desc,groupid:desc',
+      'field': 'tag',
+      'search_or': 'status<like>solved',
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
@@ -91,38 +106,15 @@ class TicketAPI {
     return {};
   }
 
-  Future filterProcessed(
-    TicketsFilter filter,
-    int limit,
-  ) async {
+  Future filterFollow(TicketsFilter filter, int limit, int id) async {
     var params = {
       'page': 1,
       'limit': limit,
-      'order_by': 'id:DESC',
-      'search': 'assign_agent<=>1034,status<like>solved',
-    };
-    var res =
-        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
-    print('ketqua');
-    print(res.toString());
-    if (res != null) {
-      return res;
-    }
-    return {};
-  }
-
-  Future filterFollow(
-    TicketsFilter filter,
-    int limit,
-  ) async {
-    var params = {
-      'page': 1,
-      'limit': limit,
-      'order_by': 'id:DESC',
-      'search': 'assign_agent<=>1034,createby<like>1034',
+      // 'order_by': 'id:DESC',
+      // 'search': 'assign_agent<=>$id,createby<like>$id',
     };
     var res = await _apiDioHttpProvider
-        .dioGetRequestWithV2('ticket/ticketFollow/1034');
+        .dioGetRequestWithV2('ticket/ticketFollow/$id');
     print('ketqua');
     print(res.toString());
     if (res != null) {
@@ -131,14 +123,31 @@ class TicketAPI {
     return {};
   }
 
-  Future filterExpired(
-    TicketsFilter filter,
-    int limit,
-  ) async {
+  // Future filterExpired(
+  //   TicketsFilter filter,
+  //   int limit,
+  // ) async {
+  //   var params = {
+  //     'page': 1,
+  //     'limit': limit,
+  //     'order_by': 'id:DESC',
+  //   };
+  //   var res =
+  //       await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+  //   print('ketqua');
+  //   print(res.toString());
+  //   if (res != null) {
+  //     return res;
+  //   }
+  //   return {};
+  // }
+
+  Future filterCreated(TicketsFilter filter, int limit, int id) async {
     var params = {
       'page': 1,
-      'limit': limit,
       'order_by': 'id:DESC',
+      'limit': limit,
+      'search': 'createby<like>$id',
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
@@ -150,35 +159,12 @@ class TicketAPI {
     return {};
   }
 
-  Future filterCreated(
-    TicketsFilter filter,
-    int limit,
-  ) async {
+  Future filterClosed(TicketsFilter filter, int limit, int id) async {
     var params = {
       'page': 1,
       'limit': limit,
       'order_by': 'id:DESC',
-      'search': 'assign_agent<=>1034,createby<like>1034',
-    };
-    var res =
-        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
-    print('ketqua');
-    print(res.toString());
-    if (res != null) {
-      return res;
-    }
-    return {};
-  }
-
-  Future filterClosed(
-    TicketsFilter filter,
-    int limit,
-  ) async {
-    var params = {
-      'page': 1,
-      'limit': limit,
-      'order_by': 'id:DESC',
-      'search': 'assign_agent<=>1034,status<like>closed',
+      'search': 'assign_agent<=>$id,status<like>closed',
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
@@ -197,10 +183,9 @@ class TicketAPI {
     var params = {
       'page': 1,
       'limit': limit,
-      'order_by': 'id:DESC',
     };
-    var res =
-        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    var res = await _apiDioHttpProvider.dioGetRequestWithV2('deleteList/ticket',
+        params: params);
     print('ketqua');
     print(res.toString());
     if (res != null) {
@@ -209,17 +194,14 @@ class TicketAPI {
     return {};
   }
 
-  Future filterUnresolved(
-    TicketsFilter filter,
-    int limit,
-  ) async {
+  Future filterUnresolved(TicketsFilter filter, int limit, int id) async {
     var params = {
       'page': 1,
       'limit': limit,
       'order_by': 'id:DESC',
-      'search': 'assign_agent<like>1034',
+      'search': 'assign_agent<like>$id',
       'search_or':
-          'status<like>pending,status<like>open,status<like>new,createby<=>1034'
+          'status<like>pending,status<like>open,status<like>new,assign_agent<=>$id'
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
@@ -239,7 +221,6 @@ class TicketAPI {
       'page': 1,
       'limit': limit,
       'order_by': 'id:DESC',
-      'search': 'assign_agent<=>1034,status<like>new',
     };
     var res =
         await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
@@ -252,13 +233,15 @@ class TicketAPI {
   }
 
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
-    // var user = User.fromJson(userMap!);
-    //    String token = user.access_token!;
-    print('tokeen');
-    var params = {'id': id};
-    //print(token);
     var Url = 'ticket/$id';
     var res = await _apiDioHttpProvider.dioGetRequestWithV2(Url);
+    return res;
+  }
+
+  Future getListTicketsContacts({required int id}) async {
+    var Url = 'contact/ticket/$id';
+    var params = {'page': 1, 'limit': 10};
+    var res = await _apiDioHttpProvider.dioGetRequest(Url, params: params);
     return res;
   }
 }

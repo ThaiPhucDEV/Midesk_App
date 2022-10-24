@@ -8,7 +8,7 @@ part 'ticket.g.dart';
 
 @JsonSerializable()
 class Ticket {
-  int? id;
+  final int id;
   int? ticket_id;
   String? title;
   int? priority;

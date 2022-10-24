@@ -1,0 +1,90 @@
+class Contacts {
+  final List<DataContacts> data;
+
+  Contacts({required this.data});
+  const Contacts.emprty({this.data = const []});
+
+  factory Contacts.fromJson(Map<dynamic, dynamic> json) {
+    return Contacts(
+        data: json['data'] != null
+            ? (json['data'] as List)
+                .map((e) => DataContacts.fromJson(e))
+                .toList()
+            : []);
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = Map<String, dynamic>();
+    if (this.data != null) {
+      data['data'] = this.data.map((v) => v.toJson()).toList();
+    }
+    return data;
+  }
+}
+
+class DataContacts {
+  late int id;
+  int? groupid;
+  String? contactId;
+  String? honor;
+  String? firstname;
+  String? lastname;
+  String? fullname;
+  String? avatar;
+  String? phone;
+  final String email;
+  String? address;
+  int? datecreate;
+  int dateupdate;
+
+  DataContacts(
+      {required this.id,
+      required this.groupid,
+      required this.contactId,
+      required this.honor,
+      required this.firstname,
+      required this.lastname,
+      required this.fullname,
+      required this.avatar,
+      required this.phone,
+      required this.email,
+      required this.address,
+      required this.datecreate,
+      required this.dateupdate});
+
+  factory DataContacts.fromJson(Map<String, dynamic> json) {
+    return DataContacts(
+        id: json['id'] ?? -1,
+        email: json['email'] ?? "",
+        groupid: json['groupid'] ?? -1,
+        contactId: json['contact_id'] ?? "",
+        honor: json['honor'] ?? "",
+        firstname: json['firstname'] ?? "",
+        lastname: json['lastname'] ?? "",
+        fullname: json['fullname'] ?? "",
+        avatar: json['avatar'] ?? "",
+        address: json['address'] ?? "",
+        phone: json['phone'] ?? "",
+        datecreate: json['datecreate'] ?? -1,
+        dateupdate: json['dateupdate'] ?? -1);
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = Map<String, dynamic>();
+    data['id'] = this.id;
+    data['groupid'] = this.groupid;
+    data['contact_id'] = this.contactId;
+    data['honor'] = this.honor;
+    data['firstname'] = this.firstname;
+    data['lastname'] = this.lastname;
+    data['fullname'] = this.fullname;
+    data['avatar'] = this.avatar;
+    data['phone'] = this.phone;
+    data['email'] = this.email;
+    data['address'] = this.address;
+    data['datecreate'] = this.datecreate;
+    data['dateupdate'] = this.dateupdate;
+
+    return data;
+  }
+}

@@ -52,7 +52,7 @@ class SocketService {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    String? fullname = user.data_user!.fullname!;
+    String? fullname = user.data_user!.fullname;
     var params = {
       'channel': 'facebook',
       'group_id': chats.groupid,
@@ -86,7 +86,7 @@ class SocketService {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    String? fullname = user.data_user!.fullname!;
+    String? fullname = user.data_user!.fullname;
     _socketResponse = StreamController<List<Message>>();
     _userResponse = StreamController<List<String>>();
     _socket = io.io(serverUrl, <String, dynamic>{

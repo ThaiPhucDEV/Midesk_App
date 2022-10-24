@@ -1,12 +1,14 @@
 import 'package:midesk/libs/api_provider/contacts_api.dart';
 import 'package:midesk/network/rest_api.dart';
 
-import '../model/home/contact/contacts.dart';
+import '../model/home/contacts/contact.dart';
+import '../model/home/contacts/contacts.dart';
 
-class CustomersRepo {
+class ContactsRepo {
   ContactAPI api = ContactAPI();
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
 
+// list contacts
   Future<Contacts> fetchContacts() async {
     try {
       var rs = await api.getRawFetchcontacts();
@@ -18,4 +20,20 @@ class CustomersRepo {
       return Future.error(e);
     }
   }
+
+  //detail contact fetchDetailContact
+  Future<Contact> fetchDetailContact(int id) async {
+    try {
+      var rs = await api.fetchDetailContact(id);
+      var data = Contact.fromJson(rs['data']); //.data!;
+      print('detail Contact from api');
+      print(data.toString());
+      return data;
+    } on Exception catch (e) {
+      return Future.error(e);
+    }
+  }
+  //tickets contact
+
+  //activity contact
 }

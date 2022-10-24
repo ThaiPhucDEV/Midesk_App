@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
+
+import '../../model/home/ticket/ticket2/tickets.dart';
 part 'ticket_event.dart';
 part 'ticket_state.dart';
 
@@ -12,7 +13,7 @@ class TicketBloc extends Bloc<TicketEvent, TicketState> {
     on<onRemoveTicktes>(onRemoveTickets);
   }
 
-  List<Ticket> selected = [];
+  List<Tickets?> selected = [];
 
   void onInitial(event, emit) {
     // emit(TicketInitial());

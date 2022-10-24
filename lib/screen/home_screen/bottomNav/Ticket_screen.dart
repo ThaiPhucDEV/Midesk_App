@@ -110,7 +110,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     vertical: 12.0, horizontal: 18.0),
                 child: RichText(
                   // ignore: prefer_const_literals_to_create_immutables
-                  text: TextSpan(children: <TextSpan>[
+                  text: const TextSpan(children: <TextSpan>[
                     TextSpan(
                         text: 'Nhân viên phụ trách:',
                         style: TextStyle(
@@ -130,26 +130,34 @@ class _TicketScreenState extends State<TicketScreen> {
                     BlocProvider.of<TicketsCubit>(context)
                         .loadTickets(refresh: true);
                   },
-                  child: BlocBuilder<TicketsCubit, TicketsState>(
-                    builder: (context, state) {
+                  child: BlocListener<TicketsCubit, TicketsState>(
+                    listener: (context, state) {
                       if (state.status == StateStatus.loading) {
-                        return ItemLoading(
-                          title: 'Vui lòng đợi...',
-                        );
+                        context.read<TicketsCubit>().loadTickets();
                       }
-                      if (state.status == StateStatus.success) {
-                        // final post = state.tickets;
-                        //  final listtickets = (state as TicketsLoaded).tickets;
-                        // ListTicket listtickets = (state as TicketsLoaded).tickets;
-                        return _buildTicketsLoaded(state);
-                      }
-                      if (state.status == StateStatus.failure) {
-                        return _buildTicketsError();
-                      } else {
-                        // return Text('initializing');
-                        return ItemLoading(title: 'Đang tải dữ liệu...');
-                      }
+                      // TODO: implement listener
                     },
+                    child: BlocBuilder<TicketsCubit, TicketsState>(
+                      builder: (context, state) {
+                        if (state.status == StateStatus.loading) {
+                          return ItemLoading(
+                            title: 'Vui lòng đợi...',
+                          );
+                        }
+                        if (state.status == StateStatus.success) {
+                          // final post = state.tickets;
+                          //  final listtickets = (state as TicketsLoaded).tickets;
+                          // ListTicket listtickets = (state as TicketsLoaded).tickets;
+                          return _buildTicketsLoaded(state);
+                        }
+                        if (state.status == StateStatus.failure) {
+                          return _buildTicketsError();
+                        } else {
+                          // return Text('initializing');
+                          return ItemLoading(title: 'Đang tải dữ liệu...');
+                        }
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -187,9 +195,20 @@ class _TicketScreenState extends State<TicketScreen> {
         }
         var item = state.tickets.data[index];
         return ItemTicket(
-          ticket: item,
-          indexx: index,
-        );
+            indexx: index,
+            ticket: item,
+            contentSystem: item.getTicketsComment!.contentSystem,
+            channel: item.channel,
+            status: item.status,
+            fullnameAssign: item.getTicketsAssign!.fullname,
+            fullnameContact: item.getTicketContact.fullname,
+            type: item.type,
+            priority: item.priority,
+            title: item.title,
+            id: item.id,
+            ticketId: item.ticketId,
+            content: item.getTicketsComment!.content,
+            datecreate: item.getTicketsComment!.datecreate);
       },
       shrinkWrap: true,
       itemCount: state.tickets.data.length + 1,

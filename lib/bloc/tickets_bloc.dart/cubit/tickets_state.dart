@@ -13,7 +13,7 @@ enum TicketsFilter {
   unassigned,
   pending,
   processed,
-  expired,
+  // expired,
   follow,
   created,
   closed,
@@ -36,8 +36,8 @@ enum TicketsFilter {
       case TicketsFilter.processed:
         return 'Solved tickets';
 
-      case TicketsFilter.expired:
-        return 'Overdue tickets';
+      // case TicketsFilter.expired:
+      //   return 'Overdue tickets';
       case TicketsFilter.follow:
         return 'My followed tickets';
       case TicketsFilter.created:
@@ -59,8 +59,10 @@ class TicketsState {
   final String message;
   final ListTicket tickets;
 
+  final TicketsContact contacts;
   const TicketsState(
       {this.status = StateStatus.init,
+      this.contacts = const TicketsContact.emprty(),
       this.filter = TicketsFilter.yourUnresolved,
       this.message = '',
       this.tickets = const ListTicket.empty()});
@@ -70,9 +72,11 @@ class TicketsState {
     TicketsFilter? filter,
     String? message,
     ListTicket? tickets,
+    TicketsContact? contacts,
   }) {
     return TicketsState(
       status: status ?? this.status,
+      contacts: contacts ?? this.contacts,
       filter: filter ?? this.filter,
       message: message ?? this.message,
       tickets: tickets ?? this.tickets,
