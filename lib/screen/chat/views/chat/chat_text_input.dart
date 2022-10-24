@@ -68,7 +68,7 @@ class _InputMessage extends State<ChatTextInput> {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    String? fullname = user.data_user!.fullname!;
+    String? fullname = user.data_user!.fullname;
     _socket = io.io(serverUrl, <String, dynamic>{
       "transports": ['websocket']
     });
@@ -98,7 +98,7 @@ class _InputMessage extends State<ChatTextInput> {
     var user = User.fromJson(userMap!);
     // ignore: prefer_typing_uninitialized_variables
     var _files;
-    String? fullname = user.data_user!.fullname!;
+    String? fullname = user.data_user!.fullname;
     // ignore: unrelated_type_equality_checks
     // if (_image != _image.isEmpty) {
     //   _files = convertFile(_image);
@@ -113,7 +113,7 @@ class _InputMessage extends State<ChatTextInput> {
       'link_images': [
         {
           'urlImage':
-              'https://api-dev2021.midesk.vn/storage/KCkSoOQMC1xBF9CfmrpvPV10Y9dbF10KkEQSmbur.jpg'
+              'https://media-cdn-v2.laodong.vn/Storage/NewsPortal/2021/2/23/882826/Jang-Mi-3.jpg'
         },
       ],
       'key_id': chats.id_key,
@@ -450,7 +450,7 @@ class _InputMessage extends State<ChatTextInput> {
             indicatorColor: Colors.blue,
             iconColor: Colors.grey,
             iconColorSelected: Colors.blue,
-            progressIndicatorColor: Colors.blue,
+            //progressIndicatorColor: Colors.blue,
             showRecentsTab: true,
             recentsLimit: 28,
             noRecents: Text("No Recents",
@@ -484,7 +484,7 @@ class _InputMessage extends State<ChatTextInput> {
 
   void getImagePicker(BuildContext context) async {
     final List<XFile>? selectedImages =
-        await imagePicker.pickMultiImage() ?? [];
+        await imagePicker.pickMultiImage();
     if (selectedImages!.isEmpty) {
       setState(() {
         _image = [];

@@ -197,18 +197,18 @@ class _TicketScreenState extends State<TicketScreen> {
         return ItemTicket(
             indexx: index,
             ticket: item,
-            contentSystem: item.getTicketsComment.contentSystem,
+            contentSystem: item.getTicketsComment!.contentSystem,
             channel: item.channel,
             status: item.status,
-            fullnameAssign: item.getTicketsAssign.fullname,
+            fullnameAssign: item.getTicketsAssign!.fullname,
             fullnameContact: item.getTicketContact.fullname,
             type: item.type,
             priority: item.priority,
             title: item.title,
             id: item.id,
             ticketId: item.ticketId,
-            content: item.getTicketsComment.content,
-            datecreate: item.getTicketsComment.datecreate);
+            content: item.getTicketsComment!.content,
+            datecreate: item.getTicketsComment!.datecreate);
       },
       shrinkWrap: true,
       itemCount: state.tickets.data.length + 1,

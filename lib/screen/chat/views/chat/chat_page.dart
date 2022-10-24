@@ -45,6 +45,8 @@ class ChatPageChild extends State<ChatPage> {
   late String _selectedPriority = '';
   @override
   Widget build(BuildContext context) {
+    print('\n\n =================================================== ChatPageChild');
+    print(cubit);
     return Scaffold(
       appBar: buildAppBar(context),
       body: GestureDetector(
@@ -305,7 +307,7 @@ class _ListPage extends State<ChatPageScreen> {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    String? fullname = user.data_user!.fullname!;
+    String? fullname = user.data_user!.fullname;
     _socket = io.io(serverUrl, <String, dynamic>{
       "transports": ['websocket']
     });

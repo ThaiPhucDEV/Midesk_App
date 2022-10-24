@@ -51,8 +51,8 @@ class Tickets {
   String channel;
   int datecreate;
   int dateupdate;
-  GetTicketsAssign getTicketsAssign;
-  GetTicketsComment getTicketsComment;
+  GetTicketsAssign? getTicketsAssign;
+  GetTicketsComment? getTicketsComment;
   GetTicketContact getTicketContact;
   Tickets(
       {required this.id,
