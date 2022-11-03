@@ -20,36 +20,35 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(children: [
-      if (widget.selectedRadioStatus == '-') ...[
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-          child: Text(
-            '-',
-          ),
-        )
-      ] else if (widget.selectedRadioStatus == 'new') ...[
-        item(value: 'New', color: '#B9B811'.ConvertHextoColor())
-      ] else if (widget.selectedRadioStatus == 'open') ...[
-        item(value: 'Open', color: '#C80000'.ConvertHextoColor())
-      ] else if (widget.selectedRadioStatus == 'pending') ...[
-        item(value: 'Pending', color: '#15BDE9'.ConvertHextoColor())
-      ] else if (widget.selectedRadioStatus == 'solved') ...[
-        item(value: 'Solved', color: Colors.grey)
-      ] else ...[
-        item(value: widget.selectedRadioStatus.toString(), color: Colors.amber)
-      ]
-    ]);
+    if (widget.selectedRadioStatus == '-') {
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+        child: Text(
+          '-',
+        ),
+      );
+    } else if (widget.selectedRadioStatus == 'New')
+      return item(value: 'New', color: '#B9B811'.ConvertHextoColor());
+    else if (widget.selectedRadioStatus == 'Open')
+      return item(value: 'Open', color: '#C80000'.ConvertHextoColor());
+    else if (widget.selectedRadioStatus == 'Pending')
+      return item(value: 'Pending', color: '#15BDE9'.ConvertHextoColor());
+    else if (widget.selectedRadioStatus == 'Solved')
+      return item(value: 'Solved', color: Colors.grey);
+    else
+      return item(
+          value: widget.selectedRadioStatus.toString(), color: Colors.blue);
   }
 
   Widget item({required String value, required Color color}) {
     return Container(
+      decoration: BoxDecoration(
+          color: color, borderRadius: BorderRadius.all(Radius.circular(15.0))),
       child: Text(
         value.toString(),
         style: TextStyle(color: Colors.white, fontSize: textSmall),
       ),
-      color: color,
-      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 3.0),
     );
   }
 }

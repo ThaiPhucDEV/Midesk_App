@@ -52,7 +52,7 @@ class ChatContact {
   final String fullname;
   final String gender;
   final String avatar;
-  final String phone;
+  final List<dynamic> phone;
   final String email;
   final String address;
   final String birthday;
@@ -89,7 +89,7 @@ class ChatContact {
         fullname: jsonData['fullname'] == null ? "" : (jsonData['fullname']),
         gender: jsonData['gender'] == null ? "" : (jsonData['gender']),
         avatar: jsonData['avatar'] == null ? "" : (jsonData['avatar']),
-        phone: jsonData['phone'] == null ? "" : (jsonData['phone']),
+        phone: jsonData['phone'] ?? [],
         email: jsonData['email'] == null ? "" : (jsonData['email']),
         address: jsonData['address'] == null ? "" : (jsonData['address']),
         birthday: jsonData['birthday'] == null ? "" : (jsonData['birthday']),

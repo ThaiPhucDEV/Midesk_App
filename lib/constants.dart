@@ -1,5 +1,8 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:midesk/model/user/User.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
 const kPrimaryColor = Color.fromARGB(255, 1, 238, 135);
 const kSecondaryColor = Color(0xFFFE9901);
@@ -16,8 +19,4 @@ const serverUrl = 'https://socket-dev-2022.midesk.vn/';
 const apiUrl = 'https://api-dev2021.midesk.vn/api/v3/';
 const ApiUrl = 'https://api-dev2021.midesk.vn/api/v2/';
 const uri_server_image = 'https://cskh.midesk.vn/upload/facebook_image_2021/';
-const uri_image = '';
 const path = 'https://dev2022.midesk.vn/upload/images/userthumb/';
-
-// check route // check per
-//global values 

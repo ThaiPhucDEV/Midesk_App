@@ -5,6 +5,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/action/actionStatus.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -24,6 +26,7 @@ class NewTicketScreen extends StatefulWidget {
 
 class _NewTicketScreenState extends State<NewTicketScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  // var actions = action();
   List persons = [];
   List original = [];
   TextEditingController edittingTitle = TextEditingController();
@@ -31,24 +34,24 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController edittingAnswer = TextEditingController();
   TextEditingController edittingSearch = TextEditingController();
   TextEditingController txtQuery = TextEditingController();
-
+  var action = actionChangeStatus();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
   Object? selectedRadioPriority;
-
+  var _dbStatus = ValueNotifier<String>('');
   late List<XFile> _image = [];
   late List<File> _files = [];
   final ImagePicker imagePicker = ImagePicker();
   List<XFile>? imageFileList = [];
   File? provider;
+  var result;
   final _key = GlobalKey<FormState>();
-  String? _dbStatus = '';
+  // String? _dbStatus = '';
   String _dbPriority = '';
   String _dbCategory = '';
   String _dbTag = '';
   String _dbLabel = '';
   String textAssignee = '-';
-  var result;
   final List<String> items = [
     'Public Reply',
     'Internal Note',
@@ -185,14 +188,14 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     }
     query = query.toLowerCase();
     print(query);
-    List result = [];
+    List results = [];
     persons.forEach((p) {
       var names = p["createby"].toString().toLowerCase();
       if (names.contains(query)) {
-        result.add(p);
+        results.add(p);
       }
     });
-    persons = result;
+    persons = results;
     setState(() {});
   }
 
@@ -336,77 +339,92 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                         fontWeight: FontWeight.w500)),
                           ),
                         ),
-                        InkWell(
-                          onTap: () {
-                            _buildActionStatus(
-                                context,
-                                'Status',
-                                _buildItemStatus(
-                                    context, _status, _colorStatus));
-                          },
-                          child: Padding(
-                            padding: const EdgeInsets.all(5.0),
-                            child: Row(
-                              children: [
-                                _dbStatus == ''
-                                    ? Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Padding(
-                                            padding: EdgeInsets.only(
-                                                bottom: 8.0, top: 3.0),
-                                            child: _buildStyleTitle('Status'),
-                                          ),
-                                          Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 10.0),
-                                              child: _Line(context))
-                                          // ItemStatusCreated(
-                                          //     selectedRadioStatus:
-                                          //         selectedRadioStatus),
-                                        ],
-                                      )
-                                    : Container(
-                                        padding: EdgeInsets.only(bottom: 20.0),
-                                        width:
-                                            MediaQuery.of(context).size.width -
+                        ValueListenableBuilder(
+                          valueListenable: _dbStatus,
+                          builder: (_, value, child) {
+                            return InkWell(
+                              onTap: () {
+                                action.buildActionStatus(
+                                    context,
+                                    'Status',
+                                    action.buildItemStatus(context, _status,
+                                        _colorStatus, _dbStatus));
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(5.0),
+                                child: Row(
+                                  children: [
+                                    value == ''
+                                        ? Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Padding(
+                                                padding: EdgeInsets.only(
+                                                    bottom: 8.0, top: 3.0),
+                                                child:
+                                                    _buildStyleTitle('Status'),
+                                              ),
+                                              Padding(
+                                                  padding: EdgeInsets.symmetric(
+                                                      vertical: 10.0),
+                                                  child: _Line(context))
+                                              // ItemStatusCreated(
+                                              //     selectedRadioStatus:
+                                              //         selectedRadioStatus),
+                                            ],
+                                          )
+                                        : Container(
+                                            padding:
+                                                EdgeInsets.only(bottom: 20.0),
+                                            width: MediaQuery.of(context)
+                                                    .size
+                                                    .width -
                                                 30,
-                                        child: Row(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.center,
-                                          children: [
-                                            Container(
-                                              padding:
-                                                  EdgeInsets.only(bottom: 0.0),
-                                              width: MediaQuery.of(context)
-                                                      .size
-                                                      .width *
-                                                  0.3,
-                                              child: _buildStyleTitle('Status'),
-                                            ),
-                                            Container(
-                                                color: buildColorStatus(
-                                                    context, _dbStatus!),
-                                                padding: EdgeInsets.symmetric(
-                                                  horizontal: 5.0,
-                                                  vertical: 3.0,
+                                            child: Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.center,
+                                              children: [
+                                                Container(
+                                                  padding: EdgeInsets.only(
+                                                      bottom: 0.0),
+                                                  width: MediaQuery.of(context)
+                                                          .size
+                                                          .width *
+                                                      0.3,
+                                                  child: _buildStyleTitle(
+                                                      'Status'),
                                                 ),
-                                                child: Text(
-                                                    _dbStatus.toString(),
-                                                    textAlign: TextAlign.center,
-                                                    style: TextStyle(
-                                                        color: Colors.white,
-                                                        fontSize: textSmall)))
-                                            // ItemStatusCreated(
-                                            //     selectedRadioStatus:
-                                            //         selectedRadioStatus),
-                                          ],
-                                        ),
-                                      ),
-                              ],
-                            ),
-                          ),
+                                                ItemStatusDetail(
+                                                    selectedRadioStatus:
+                                                        value.toString())
+                                                // Container(
+                                                //     color: buildColorStatus(
+                                                //         context, value),
+                                                //     padding: const EdgeInsets
+                                                //         .symmetric(
+                                                //       horizontal: 5.0,
+                                                //       vertical: 3.0,
+                                                //     ),
+                                                //     child: Text(
+                                                //         value.toString(),
+                                                //         textAlign:
+                                                //             TextAlign.center,
+                                                //         style: TextStyle(
+                                                //             color: Colors.white,
+                                                //             fontSize:
+                                                //                 textSmall)))
+                                                // ItemStatusCreated(
+                                                //     selectedRadioStatus:
+                                                //         selectedRadioStatus),
+                                              ],
+                                            ),
+                                          ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          },
                         ),
                         InkWell(
                           onTap: () {
@@ -1462,54 +1480,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
-  _buildActionStatus(BuildContext context, dynamic txt, Widget widget) {
-    var size = MediaQuery.of(context).size;
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                  child: DefaultTextStyle(
-                      style: TextStyle(color: Colors.black),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            child: Text(txt,
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
-                            alignment: Alignment.center,
-                            padding: EdgeInsets.only(top: 20.0, bottom: 15.0),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20.0),
-                            child: Divider(color: Colors.black),
-                          ),
-                          Container(
-                            height: MediaQuery.of(context).size.height * 0.266,
-                            padding: const EdgeInsets.only(bottom: 15.0),
-                            child: widget,
-                          )
-                        ],
-                      )),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: '#F4F4F4'.ConvertHextoColor(),
-                  )),
-            ),
-          );
-        });
-  }
-
   _buildActionPriority(BuildContext context, dynamic txt, Widget widget) {
     return showGeneralDialog(
         context: context,
@@ -1686,8 +1656,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         shrinkWrap: true);
   }
 
-  buildColorStatus(BuildContext context, String value) {
-    Color color;
+  buildColorStatus(BuildContext context, var value) {
+    dynamic color;
     if (value == 'Open') {
       color = '#C80000'.ConvertHextoColor();
     } else if (value == 'Solved') {
@@ -1716,44 +1686,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
       color = Colors.green;
     }
     return color;
-  }
-
-  _buildItemStatus(BuildContext context, List<dynamic> status, dynamic color) {
-    var size = MediaQuery.of(context).size;
-    return Container(
-      height: size.height * 0.25,
-      child: ListView.builder(
-          padding: EdgeInsets.zero,
-          itemBuilder: (context, index) {
-            return GestureDetector(
-              onTap: () {
-                // ScaffoldMessenger.of(context).showSnackBar(
-                //     SnackBar(content: Text(status[index].toString()F)));
-                setState(() {
-                  _dbStatus = status[index].toString();
-                });
-                Navigator.pop(context);
-              },
-              child: Container(
-                  color: Colors.white,
-                  margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                  padding: EdgeInsets.all(10.0),
-                  child: Row(
-                    children: [
-                      Text(status[index].toString()),
-                      Container(
-                        color: color[index],
-                        height: 20.0,
-                        width: 20.0,
-                      )
-                    ],
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  )),
-            );
-          },
-          itemCount: status.length,
-          shrinkWrap: true),
-    );
   }
 
   _buildItemTag(BuildContext context, List<dynamic> status, dynamic color) {

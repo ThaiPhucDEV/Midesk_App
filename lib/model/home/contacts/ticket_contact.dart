@@ -9,7 +9,7 @@ class TicketsContact {
     return TicketsContact(
         data: json['data'] != null
             ? Datas1.fromJson(json['data'])
-            : Datas1.emprty());
+            : const Datas1.emprty());
   }
 
   // Map<String, dynamic> toJson() {
@@ -46,6 +46,48 @@ class Datas1 {
   }
 }
 
+class GetTicketCreator {
+  final int id;
+  final String fullname;
+
+  GetTicketCreator({required this.id, required this.fullname});
+  const GetTicketCreator.emprty({
+    this.id = -1,
+    this.fullname = "Unknow",
+  });
+  factory GetTicketCreator.fromJson(Map<String, dynamic> json) {
+    return GetTicketCreator(
+      id: json['id'] ?? 0,
+      fullname: json['fullname'] ?? "",
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['id'] = this.id;
+    data['fullname'] = this.fullname;
+    return data;
+  }
+}
+
+class GetTicketAssignContact {
+  final int id;
+  final String fullname;
+  const GetTicketAssignContact.emprty({this.id = -1, this.fullname = ''});
+  GetTicketAssignContact({required this.id, required this.fullname});
+
+  factory GetTicketAssignContact.fromJson(Map<String, dynamic> json) {
+    return GetTicketAssignContact(id: json['id'], fullname: json['fullname']);
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = Map<String, dynamic>();
+    data['id'] = this.id;
+    data['fullname'] = this.fullname;
+    return data;
+  }
+}
+
 class Datas2 {
   final int id;
   final int ticketId;
@@ -59,9 +101,13 @@ class Datas2 {
   final int dateupdate;
   final int requester;
   final List<GetTicketsDetail> getTicketsDetail;
+  final GetTicketAssignContact getTicketAssigncontact;
+  final GetTicketCreator getTicketCreator;
 
   Datas2(
       {required this.id,
+      required this.getTicketAssigncontact,
+      required this.getTicketCreator,
       required this.getTicketsDetail,
       required this.ticketId,
       required this.title,
@@ -77,6 +123,8 @@ class Datas2 {
   const Datas2.emprty(
       {this.id = 0,
       this.getTicketsDetail = const [],
+      this.getTicketAssigncontact = const GetTicketAssignContact.emprty(),
+      this.getTicketCreator = const GetTicketCreator.emprty(),
       this.ticketId = 0,
       this.title = "",
       this.priority = -1,
@@ -101,6 +149,12 @@ class Datas2 {
         datecreate: json['datecreate'] ?? 0,
         dateupdate: json['dateupdate'] ?? 0,
         requester: json['requester'] ?? 0,
+        getTicketCreator: json['get_ticket_creator'] != null
+            ? GetTicketCreator.fromJson(json['get_ticket_creator'])
+            : GetTicketCreator.emprty(),
+        getTicketAssigncontact: json['get_ticket_assign'] != null
+            ? GetTicketAssignContact.fromJson(json['get_ticket_assign'])
+            : GetTicketAssignContact.emprty(),
         getTicketsDetail: json['get_tickets_detail'] != null
             ? (json['get_tickets_detail'] as List)
                 .map((e) => GetTicketsDetail.fromJson(e))
@@ -110,20 +164,26 @@ class Datas2 {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['ticket_id'] = this.ticketId;
-    data['title'] = this.title;
-    data['priority'] = this.priority;
-    data['status'] = this.status;
-    data['assign_agent'] = this.assignAgent;
-    data['channel'] = this.channel;
-    data['type'] = this.type;
-    data['datecreate'] = this.datecreate;
-    data['dateupdate'] = this.dateupdate;
-    data['requester'] = this.requester;
-    if (this.getTicketsDetail != null) {
+    data['id'] = id;
+    data['ticket_id'] = ticketId;
+    data['title'] = title;
+    data['priority'] = priority;
+    data['status'] = status;
+    data['assign_agent'] = assignAgent;
+    data['channel'] = channel;
+    data['type'] = type;
+    if (getTicketCreator != null) {
+      data['get_ticket_assign'] = getTicketCreator.toJson();
+    }
+    if (getTicketAssigncontact != null) {
+      data['get_ticket_assign'] = getTicketAssigncontact.toJson();
+    }
+    data['datecreate'] = datecreate;
+    data['dateupdate'] = dateupdate;
+    data['requester'] = requester;
+    if (getTicketsDetail != null) {
       data['get_tickets_detail'] =
-          this.getTicketsDetail.map((v) => v.toJson()).toList();
+          getTicketsDetail.map((v) => v.toJson()).toList();
     }
     return data;
   }

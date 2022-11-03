@@ -22,13 +22,12 @@ class _ItemPriorityState extends State<ItemPriority> {
   Widget build(BuildContext context) {
     return Column(children: [
       if (widget.selectedRadioPriority == '0')
-        Container(
-            child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
           child: Text(
             '-',
           ),
-        ))
+        )
       else if (widget.selectedRadioPriority == '4')
         item(value: 'Low', color: '#9715E7'.ConvertHextoColor())
       else if (widget.selectedRadioPriority == '3')
@@ -44,12 +43,15 @@ class _ItemPriorityState extends State<ItemPriority> {
 
   Widget item({required String value, required Color? color}) {
     return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(15.0)),
+        color: color,
+      ),
       child: Text(
         value.toString(),
         style: TextStyle(color: Colors.white),
       ),
-      color: color,
-      padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 3.0),
     );
   }
 }

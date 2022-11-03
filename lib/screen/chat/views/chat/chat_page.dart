@@ -45,7 +45,8 @@ class ChatPageChild extends State<ChatPage> {
   late String _selectedPriority = '';
   @override
   Widget build(BuildContext context) {
-    print('\n\n =================================================== ChatPageChild');
+    print(
+        '\n\n =================================================== ChatPageChild');
     print(cubit);
     return Scaffold(
       appBar: buildAppBar(context),
@@ -307,7 +308,7 @@ class _ListPage extends State<ChatPageScreen> {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    String? fullname = user.data_user!.fullname;
+    String? fullname = user.data_user.fullname;
     _socket = io.io(serverUrl, <String, dynamic>{
       "transports": ['websocket']
     });
@@ -498,7 +499,7 @@ class _ListPage extends State<ChatPageScreen> {
 Future<ResponseMessage>? _fetchingMessage(
     int? page, int? limit, int? id) async {
   final _apiDioHttpProvider = DioHttpProvider();
-  var mainString = apiUrl;
+
   var url = 'chat/chatdetail/$id?';
   Map<String, dynamic>? params = {
     "page": '$page',

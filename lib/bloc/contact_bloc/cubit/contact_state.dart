@@ -1,6 +1,6 @@
 part of 'contact_cubit.dart';
 
-enum StateStatus {
+enum StateStatusContact {
   init,
   loading,
   success,
@@ -8,19 +8,19 @@ enum StateStatus {
 }
 
 class ContactsState {
-  final StateStatus status;
+  final StateStatusContact status;
   final String message;
   final Contacts contacts;
   final Contact contact;
 
   const ContactsState(
-      {this.status = StateStatus.init,
+      {this.status = StateStatusContact.init,
       this.message = '',
       this.contact = const Contact.empty(),
       this.contacts = const Contacts.emprty()});
 
   ContactsState copyWith(
-      {StateStatus? status,
+      {StateStatusContact? status,
       String? message,
       Contacts? contacts,
       Contact? contact}) {

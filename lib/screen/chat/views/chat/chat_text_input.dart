@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:image_picker/image_picker.dart';
@@ -68,7 +69,7 @@ class _InputMessage extends State<ChatTextInput> {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    String? fullname = user.data_user!.fullname;
+    String? fullname = user.data_user.fullname;
     _socket = io.io(serverUrl, <String, dynamic>{
       "transports": ['websocket']
     });
@@ -98,7 +99,7 @@ class _InputMessage extends State<ChatTextInput> {
     var user = User.fromJson(userMap!);
     // ignore: prefer_typing_uninitialized_variables
     var _files;
-    String? fullname = user.data_user!.fullname;
+    String? fullname = user.data_user.fullname;
     // ignore: unrelated_type_equality_checks
     // if (_image != _image.isEmpty) {
     //   _files = convertFile(_image);
@@ -113,11 +114,12 @@ class _InputMessage extends State<ChatTextInput> {
       'link_images': [
         {
           'urlImage':
-              'https://media-cdn-v2.laodong.vn/Storage/NewsPortal/2021/2/23/882826/Jang-Mi-3.jpg'
+              // 'https://media-cdn-v2.laodong.vn/Storage/NewsPortal/2021/2/23/882826/Jang-Mi-3.jpg'
+              _image
         },
       ],
       'key_id': chats.id_key,
-      'user_id': user.data_user?.agent_id,
+      'user_id': user.data_user.agent_id,
       'created_by': fullname
     };
     print("=============== sendMessage ===================");
@@ -132,19 +134,21 @@ class _InputMessage extends State<ChatTextInput> {
 
   static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
     var file;
+
+    String url = dotenv.get('DEV_URL_V3');
     var pathFile;
     xFile.forEach((element) {
       pathFile = element.path;
       file = element.path.split('/').last;
     });
-    var url = apiUrl + 'upload';
+    var Url = url + 'upload';
     FormData formData = FormData.fromMap({
       "file": await MultipartFile.fromFile(
         pathFile,
         filename: file, //important
       ),
     });
-    final res = await DioHttpProvider().dioPostRequest(url, body: formData);
+    final res = await DioHttpProvider().dioPostRequest(Url, body: formData);
     List<dynamic> data = res["data"];
     if (res != null) {
       return data;
@@ -483,8 +487,7 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   void getImagePicker(BuildContext context) async {
-    final List<XFile>? selectedImages =
-        await imagePicker.pickMultiImage();
+    final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
     if (selectedImages!.isEmpty) {
       setState(() {
         _image = [];

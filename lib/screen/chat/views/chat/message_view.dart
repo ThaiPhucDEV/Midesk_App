@@ -36,7 +36,7 @@ class MessageView extends StatelessWidget {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    int? agent_id = user.data_user?.agent_id;
+    int? agent_id = user.data_user.agent_id;
     var size = MediaQuery.of(context).size;
     // ignore: unrelated_type_equality_checks
     bool isSendByUser = _isSenderMe(chat.reply!);

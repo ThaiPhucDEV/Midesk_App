@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
-import 'package:intl/intl.dart';
 import 'package:jwt_decode/jwt_decode.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
@@ -11,22 +10,17 @@ import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
-import 'package:midesk/constants.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/screen/chat/call/call_stable.dart';
-import 'package:midesk/screen/chat/call/dialpad.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
-import 'package:midesk/screen/chat/views/widget/chat_list_item.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/theme/avatar.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import '../../model/chat/Chat.dart';
 
 class ChatsScreen extends StatefulWidget {
   final SIPUAHelper? _helper;
@@ -148,7 +142,8 @@ class _ChatsScreenState extends State<ChatsScreen>
         ]),
       )),
       floatingActionButton: SpeedDial(
-        visible: authorize.IsView('dashboard_cskh'), // Check isView not show floating
+        visible: authorize.IsView(
+            'dashboard_cskh'), // Check isView not show floating
         icon: Icons.add,
         spacing: 3,
         overlayColor: Colors.white,

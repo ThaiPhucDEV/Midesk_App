@@ -23,6 +23,11 @@ import 'bloc/ticket_bloc/ticket_bloc.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
 
+//gobal values
+
+dynamic dataPermission;
+
+var permissionss;
 Future main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,29 +35,28 @@ Future main() async {
   await dotenv.load(fileName: ".env");
   final userRepository = UserRepository();
 
-  BlocOverrides.runZoned(
-      () => runApp(
-            MultiRepositoryProvider(
-              providers: [
-                RepositoryProvider(
-                  create: (context) {
-                    return UserRepository();
-                  },
-                ),
-                RepositoryProvider(
-                  create: (context) => TicketRepository(),
-                )
-              ],
-              child: BlocProvider<AuthenticationBloc>(
-                  create: (context) {
-                    return AuthenticationBloc(
-                        userRepository: context.read<UserRepository>())
-                      ..add(AppStarted());
-                  },
-                  child: MyApp()),
-            ),
-          ),
-      blocObserver: MyBlocObserver());
+  Bloc.observer = MyBlocObserver();
+  runApp(
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider(
+          create: (context) {
+            return UserRepository();
+          },
+        ),
+        RepositoryProvider(
+          create: (context) => TicketRepository(),
+        )
+      ],
+      child: BlocProvider<AuthenticationBloc>(
+          create: (context) {
+            return AuthenticationBloc(
+                userRepository: context.read<UserRepository>())
+              ..add(AppStarted());
+          },
+          child: MyApp()),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

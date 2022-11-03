@@ -1,34 +1,28 @@
-import 'dart:convert';
-
-import 'package:dio/dio.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
-import 'package:midesk/constants.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
-import 'package:midesk/model/user/User.dart';
-import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/utils/preference_utils.dart';
-
+import '../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../model/home/contacts/contacts.dart';
 import '../network/rest_api.dart';
 
 class TicketRepository {
   TicketAPI api = TicketAPI();
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
-
   Future<ListTicket> fetchTickets(
-      {required int limit, TicketsFilter? filter, required int id}) async {
+      {required int limit,
+      TicketsFilter? filter,
+      required int id,
+      FilterTimeTicketContact? filterTimeTicketContact}) async {
     try {
-      // var result = await api.filterTicketAPI(filter!, limit);
       ListTicket data;
-      // return ListTicket(data: data.data);
       switch (filter) {
         case TicketsFilter.yourUnresolved:
           var result = await api.filterUnresolved(filter!, limit, id);
           data = ListTicket.fromRawJson(result['data']);
+
           break;
         case TicketsFilter.unresolvedDepartment:
           var result = await api.filterUnassignedTeam(filter!, limit, id);
@@ -46,10 +40,6 @@ class TicketRepository {
           var result = await api.filterProcessed(filter!, limit, id);
           data = ListTicket.fromRawJson(result['data']);
           break;
-        // case TicketsFilter.expired:
-        //   var result = await api.filterExpired(filter!, limit);
-        //   data = ListTicket.fromRawJson(result['data']);
-        //   break;
         case TicketsFilter.follow:
           var result = await api.filterFollow(filter!, limit, id);
           data = ListTicket.fromRawJson(result['data']);
@@ -75,7 +65,16 @@ class TicketRepository {
     } catch (e) {
       Exception(e.toString());
     }
-    return ListTicket.empty();
+    return const ListTicket.empty();
+  }
+
+  Future updateTicket({required int id, required String data}) async {
+    try {
+      var rs = await api.updateTicketApi(status: data, id: id);
+      return rs;
+    } on Exception catch (e) {
+      print('error' + e.toString());
+    }
   }
 
   Future fetchTicketDetail(String id) async {
@@ -90,13 +89,22 @@ class TicketRepository {
     }
   }
 
-  Future fetchTicketContacts({required int id}) async {
-    var rs = await api.getListTicketsContacts(id: id);
-    print('dâta rs');
-    print(rs.toString());
-    var data = TicketsContact.fromJson(rs);
-    print('data contacs');
-    print(data);
-    return data;
+  Future<Datas1> fetchTicketContacts(
+      {int? id,
+      required int limit,
+      required FilterTimeTicketContact filter,
+      required FilterTicketStatus filterTicketStatus}) async {
+    try {
+      var response = await api.filterTicketsContactApi(
+          id: id ?? 0,
+          limit: limit,
+          filterTimeFilter: filter,
+          filterTicketStatus: filterTicketStatus);
+      var data = Datas1.fromJson(response['data']);
+      return data;
+    } catch (e) {
+      e.toString();
+    }
+    return const Datas1.emprty();
   }
 }

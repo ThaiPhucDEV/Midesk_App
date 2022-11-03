@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
+import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
@@ -73,10 +74,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
         ),
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
-            if (state.status == StateStatus.loading) {
+            if (state.status == StateStatusContact.loading) {
               return ItemLoading(title: 'Vui lòng chờ...');
             }
-            if (state.status == StateStatus.success) {
+            if (state.status == StateStatusContact.success) {
               return Center(
                 child: TabBarView(
                   physics: NeverScrollableScrollPhysics(),
@@ -87,6 +88,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     ScreenProfile(contact: state.contact),
                     ScreenTicketsContact(
                       contact: state.contact,
+                      filterTicketStatus: FilterTicketStatus.statusDefault,
+                      filterTimeTicketContact: FilterTimeTicketContact.home,
                     ),
                     ScreenActivity(
                       ticket: state.contact,
@@ -143,11 +146,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         ))
                   ],
                 ),
-                // Container(
-                //   decoration: BoxDecoration(
-                //       border: Border.all(
-                //           width: 0.5, color: '#BDBDBD'.ConvertHextoColor())),
-                // )
               ],
             ),
           ),
