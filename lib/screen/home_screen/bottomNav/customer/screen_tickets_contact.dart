@@ -56,13 +56,13 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
             // }
             if (state.status == StateStatus.success) {
               return Container(
-                padding: EdgeInsets.only(top: 10.0),
+                padding: const EdgeInsets.only(top: 10.0),
                 child: Column(children: [
                   Row(
                     children: [
                       Expanded(
                         child: Container(
-                          margin: EdgeInsets.symmetric(
+                          margin: const EdgeInsets.symmetric(
                               vertical: 5.0, horizontal: 15.0),
                           decoration: BoxDecoration(
                               border:
@@ -70,7 +70,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                           child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
                             hint: Padding(
-                              padding: EdgeInsets.only(left: 10.0),
+                              padding: const EdgeInsets.only(left: 10.0),
                               child: SizedBox(
                                 width: MediaQuery.of(context).size.width * 0.3,
                                 child: Text(
@@ -112,7 +112,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                       ),
                       Expanded(
                         child: Container(
-                          margin: EdgeInsets.symmetric(
+                          margin: const EdgeInsets.symmetric(
                               vertical: 5.0, horizontal: 15.0),
                           decoration: BoxDecoration(
                               border:
@@ -161,7 +161,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                       ),
                     ],
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 2.0,
                   ),
                   Expanded(

@@ -16,7 +16,9 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../model/chat/ChatMessage.dart';
+import 'package:http_parser/http_parser.dart';
 
+// ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
   ChatTextInput({Key? key, required this.chats}) : super(key: key);
   ChatMessage chats;
@@ -28,7 +30,7 @@ class ChatTextInput extends StatefulWidget {
 class _InputMessage extends State<ChatTextInput> {
   static late io.Socket _socket;
   static late List<XFile> _image = [];
-  late List<File> _files = [];
+  late final List<File> _files = [];
   List<XFile>? imageFileList = [];
   final ImagePicker imagePicker = ImagePicker();
   var uri = '';
@@ -96,14 +98,8 @@ class _InputMessage extends State<ChatTextInput> {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    // ignore: prefer_typing_uninitialized_variables
     var _files;
     String? fullname = user.data_user!.fullname;
-    // ignore: unrelated_type_equality_checks
-    // if (_image != _image.isEmpty) {
-    //   _files = convertFile(_image);
-    //   print(_files);
-    // } else {}
 
     var params = {
       'channel': 'facebook',
@@ -112,9 +108,9 @@ class _InputMessage extends State<ChatTextInput> {
       'page_id': chats.id_page,
       'link_images': [
         {
-          'urlImage':
-              'https://media-cdn-v2.laodong.vn/Storage/NewsPortal/2021/2/23/882826/Jang-Mi-3.jpg'
-        },
+          "urlImage":
+              "https://api-dev2021.midesk.vn/storage/I6qwB24dtxgp8pDY5CyjiBC6UzHafO7svO0FTSyB.jpg"
+        }
       ],
       'key_id': chats.id_key,
       'user_id': user.data_user?.agent_id,
@@ -128,28 +124,58 @@ class _InputMessage extends State<ChatTextInput> {
       print("========================== ERROR =============================");
       print(e);
     }
+
+    // _files = convertFile(_image);
+    // print('===================================       ====================       ===============================');
+    // print(_files);
+
+    // Future.delayed(const Duration(milliseconds: 1000), () {
+    //   var params = {
+    //     'channel': 'facebook',
+    //     'group_id': chats.groupid,
+    //     'message': '$message',
+    //     'page_id': chats.id_page,
+    //     //'link_images': image,
+    //     'key_id': chats.id_key,
+    //     'user_id': user.data_user?.agent_id,
+    //     'created_by': fullname
+    //   };
+    //   print("=============== sendMessage ===================");
+    //   print(params);
+    //   try {
+    //     _socket.emit('SEND_MESSAGE_SOCIAL', params);
+    //   } catch (e) {
+    //     print("========================== ERROR =============================");
+    //     print(e);
+    //   }
+    // });
   }
 
   static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
-    var file;
     var pathFile;
+    List<String> data = [];
     xFile.forEach((element) {
       pathFile = element.path;
-      file = element.path.split('/').last;
+      data.add(pathFile);
     });
-    var url = apiUrl + 'upload';
-    FormData formData = FormData.fromMap({
-      "file": await MultipartFile.fromFile(
-        pathFile,
-        filename: file, //important
-      ),
-    });
-    final res = await DioHttpProvider().dioPostRequest(url, body: formData);
-    List<dynamic> data = res["data"];
-    if (res != null) {
-      return data;
+    var dataRes = fileUpload(data);
+    return dataRes;
+  }
+
+  static Future<List<dynamic>> fileUpload(List<String> filepath) async {
+    List uploadList = [];
+    var formData = FormData();
+    for (var file in filepath) {
+      formData.files.addAll([
+        MapEntry("file[]", await MultipartFile.fromFile(file)),
+      ]);
     }
-    return [];
+    final res = await DioHttpProvider()
+        .dioPostRequestUploadServer('upload', body: formData);
+    print(
+        '===================================== **** OBJECT **** =====================================');
+    print(res['data']);
+    return res['data'] ?? [];
   }
 
   List<SendMenuItems> menuItems = [
@@ -320,6 +346,7 @@ class _InputMessage extends State<ChatTextInput> {
                   child: TextField(
                     decoration: InputDecoration(
                       hintText: 'Send a message..',
+                      border: InputBorder.none,
                       prefixIcon: IconButton(
                         icon: const Icon(Icons.add_circle),
                         iconSize: 25,
@@ -483,8 +510,7 @@ class _InputMessage extends State<ChatTextInput> {
   }
 
   void getImagePicker(BuildContext context) async {
-    final List<XFile>? selectedImages =
-        await imagePicker.pickMultiImage();
+    final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
     if (selectedImages!.isEmpty) {
       setState(() {
         _image = [];

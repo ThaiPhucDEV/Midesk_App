@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
@@ -10,6 +11,7 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:html/dom.dart' as dom;
 
 class MessageView extends StatelessWidget {
   final Message chat;
@@ -18,7 +20,6 @@ class MessageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    print(chat);
     if (chat.id == null) {
       return Center(
           child: Padding(
@@ -47,47 +48,52 @@ class MessageView extends StatelessWidget {
       },
       child: Padding(
         padding: const EdgeInsets.only(top: kDefaultPadding),
-        child: Align(
-          alignment:
-              isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-            child: Column(
-              crossAxisAlignment: isSendByUser
-                  ? CrossAxisAlignment.end
-                  : CrossAxisAlignment.start,
-              children: [
-                //===========================================================
-                Text(
-                  (chat.name ?? ''),
-                  style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!isSendByUser)
-                      const Padding(
-                        padding: EdgeInsets.only(right: 8),
-                        child: CircleAvatar(
-                          radius: 20,
-                          backgroundImage:
-                              AssetImage("assets/images/user_2.png"),
-                        ),
-                      ),
-                    buildContentMessage(chat, isSendByUser),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  DateCommon.convertTimeStampToHumanDate(chat.datecreate!),
-                  style: const TextStyle(fontSize: 10),
-                )
-              ],
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 15.0),
+            child: Text(
+              DateCommon.convertTimeStampToHumanDate(chat.datecreate!),
+              style: const TextStyle(fontSize: 10),
             ),
           ),
-        ),
+          Align(
+            alignment:
+                isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+              child: Column(
+                crossAxisAlignment: isSendByUser
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
+                children: [
+                  //===========================================================
+                  Text(
+                    (chat.name ?? ''),
+                    style: const TextStyle(
+                        fontSize: 13, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (!isSendByUser)
+                        const Padding(
+                          padding: EdgeInsets.only(right: 8),
+                          child: CircleAvatar(
+                            radius: 20,
+                            backgroundImage:
+                                AssetImage("assets/images/user_2.png"),
+                          ),
+                        ),
+                      buildContentMessage(chat, isSendByUser),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                ],
+              ),
+            ),
+          ),
+        ]),
       ),
     );
   }
@@ -118,26 +124,26 @@ class ImageMessage extends StatelessWidget {
   final Message message;
   @override
   Widget build(BuildContext context) {
-    var size = MediaQuery.of(context).size;
+    // var size = MediaQuery.of(context).size;
 
-    var parseImageToUri = '';
-    var day = DateCommon.convertTimeStampToDay(message.datecreate!);
-    var month = DateCommon.convertTimeStampToMonth(message.datecreate!);
-    var year = DateCommon.convertTimeStampToYears(message.datecreate!);
+    // var parseImageToUri = '';
+    // var day = DateCommon.convertTimeStampToDay(message.datecreate!);
+    // var month = DateCommon.convertTimeStampToMonth(message.datecreate!);
+    // var year = DateCommon.convertTimeStampToYears(message.datecreate!);
     var parseString = message.url!;
-    String? convertString = parseString.substring(1, parseString.length - 1);
-    String result = convertString.replaceAll("\"", "");
-    String? uriImage = uri_server_image +
-        message.groupid!.toString() +
-        '/' +
-        year +
-        '/' +
-        month +
-        '/' +
-        day +
-        '/' +
-        result;
-    print("\n\n url image:: $uriImage \n\n");
+    // String? convertString = parseString.substring(1, parseString.length - 1);
+    // String result = convertString.replaceAll("\"", "");
+    // String? uriImage = uri_server_image +
+    //     message.groupid!.toString() +
+    //     '/' +
+    //     year +
+    //     '/' +
+    //     month +
+    //     '/' +
+    //     day +
+    //     '/' +
+    //     result;
+    print("\n\n url image:: $parseString \n\n");
     return NetworkImageHandlerViewer(
         imageURL:
             'https://image.thanhnien.vn/w1024/Uploaded/2022/tnabtw/2021_12_09/ta03-7305.jpg');
@@ -161,15 +167,25 @@ class TextMessage extends StatelessWidget {
       ),
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: isSender
-              ? Colors.blue
-              : const Color.fromARGB(255, 192, 192, 192)),
-      child: Text(
-        message?.message ?? 'none',
-        style: const TextStyle(color: Colors.white),
-        softWrap: true,
-      ),
+          color: isSender ? Colors.blue : Color.fromARGB(255, 222, 222, 222)),
+      child: message!.message == null
+          ? (Text("Unknown"))
+          : _buildContentMessage(message!.message),
     );
+  }
+
+  _buildContentMessage(String? content) {
+    if (content!.startsWith('<b>')) {
+      return Html(
+        data: content,
+      );
+    } else {
+      return Text(
+        content ?? 'none',
+        style: const TextStyle(color: Colors.black),
+        softWrap: true,
+      );
+    }
   }
 }
 

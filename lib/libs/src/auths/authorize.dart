@@ -5,6 +5,8 @@ class Authorize {
   late Map<String, dynamic> _permission = <String, dynamic>{};
   void init(String value) {
     Map<String, dynamic>? json = jsonDecode(value);
+    print('-------------- object -------------- ');
+    print(json);
     _permission = json?['permissions'];
   }
 
@@ -26,6 +28,7 @@ class Authorize {
     "delete",
     "export"
   ];
+
   bool isPresent(String permissionName) {
     return permission.contains(permissionName);
   }

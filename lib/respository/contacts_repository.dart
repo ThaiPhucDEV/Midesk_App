@@ -9,7 +9,7 @@ class ContactsRepo {
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
 
 // list contacts
-  Future<Contacts> fetchContacts() async {
+   Future<Contacts> fetchContacts() async {
     try {
       var rs = await api.getRawFetchcontacts();
       var data = Contacts.fromJson(rs['data']); //.data!;

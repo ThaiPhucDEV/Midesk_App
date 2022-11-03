@@ -3,15 +3,14 @@ class User {
   String? token_type;
   int? expires_in;
   DataUser? data_user;
-  //final Roles? roles;
-  //final List<String>? department;
+  PermissionnUser? permission;
 
-  User({
-    this.access_token,
-    this.token_type,
-    this.expires_in,
-    this.data_user,
-  });
+  User(
+      {this.access_token,
+      this.token_type,
+      this.expires_in,
+      this.data_user,
+      this.permission});
 
   factory User.fromJson(Map<String, dynamic> jsonData) {
     return User(
@@ -20,7 +19,10 @@ class User {
         expires_in: jsonData['expires_in'],
         data_user: jsonData['data_user'] != null
             ? DataUser.fromRawJson(jsonData['data_user'])
-            : DataUser.emprty());
+            : DataUser.emprty(),
+        permission: jsonData['permissions'] != null
+            ? PermissionnUser.fromJson(jsonData['permissions'])
+            : PermissionnUser.emprty());
   }
   Map<String, dynamic> toJson() {
     return {
@@ -28,6 +30,7 @@ class User {
       "token_type": token_type,
       "expires_in": expires_in,
       "data_user": data_user,
+      "permissions": permission,
     };
   }
 
@@ -103,4 +106,42 @@ class Roles {
       "type": type,
     };
   }
+}
+
+class PermissionnUser {
+  List<dynamic> dashboard;
+  List<dynamic> monitorChat;
+
+  PermissionnUser.emprty(
+      {this.dashboard = const [], this.monitorChat = const []});
+
+  PermissionnUser({
+    required this.dashboard,
+    required this.monitorChat,
+  });
+
+  PermissionnUser copyWith({
+    List<dynamic>? dashboardCskh,
+    List<dynamic>? monitorChat,
+  }) {
+    return PermissionnUser(
+      dashboard: dashboardCskh ?? dashboard,
+      monitorChat: monitorChat ?? this.monitorChat,
+    );
+  }
+
+  factory PermissionnUser.fromJson(Map<String, dynamic> json) {
+    return PermissionnUser(
+        dashboard: json['dashboard'] ?? [],
+        monitorChat:
+            json['monitor_chat'] ?? []);
+  }
+
+  Map<String, dynamic> toJson() {
+    return {"monitor_chat": monitorChat, "dashboard": dashboard};
+  }
+
+  @override
+  String toString() =>
+      'Permissions(dashboardCskh: $dashboard, monitorChat: $monitorChat)';
 }

@@ -1,12 +1,5 @@
 part of 'chat_page_cubit.dart';
 
-enum StateStatus {
-  init,
-  loading,
-  success,
-  failure,
-}
-
 abstract class ChatPageState extends Equatable{
   const ChatPageState();
     @override
@@ -24,14 +17,14 @@ class ChatPageLoading extends ChatPageState {
 }
 
 class ChatPageLoaded extends ChatPageState {
-  final ResponseMessage responseMessage;
+  final Data responseMessage;
 
   const ChatPageLoaded(this.responseMessage);
   @override
   List<Object?> get props => [responseMessage];
 
   ChatPageLoaded copyWith({
-    ResponseMessage? responseMessage,
+    Data? responseMessage,
   }) {
     return ChatPageLoaded(
       responseMessage ?? this.responseMessage,

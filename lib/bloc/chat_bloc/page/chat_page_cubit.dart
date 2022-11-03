@@ -22,7 +22,7 @@ class ChatPageCubit extends Cubit<ChatPageState> {
     await _chatPageRepository.fetchingMessage(page, limit, id)!.then((value) {
       if (value != null) {
         Future.delayed(const Duration(milliseconds: 100), () {
-          emit(ChatPageLoaded(value));
+          emit(ChatPageLoaded(value.data));
         });
       } else {
         emit(ChatPageLoadError(mess: 'Error Data'));

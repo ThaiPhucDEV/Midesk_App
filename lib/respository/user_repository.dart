@@ -46,8 +46,10 @@ class UserRepository {
     Map jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
     PreferenceUtils.setString("profile", user);
-    // final authorize = Authorize();
-    // authorize.init(jsonEncode(User.fromJson(jsonInput['data'])));
+    print('-----------------------------------------------------');
+    print(user);
+    final authorize = Authorize();
+    authorize.init(user);
     return jsonInput['data']['access_token'];
   }
 }

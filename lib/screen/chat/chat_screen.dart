@@ -25,6 +25,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/theme/avatar.dart';
 import 'package:midesk/theme/image.dart';
+import 'package:midesk/utils/magic_search.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../model/chat/Chat.dart';
 
@@ -50,6 +51,13 @@ class _ChatsScreenState extends State<ChatsScreen>
   final NavigationService navigationService = locator<NavigationService>();
   late Timer _timer;
   late ChatCubit _cubit;
+
+  Widget appBarTitle = const Text(
+    "Messenger",
+    style: TextStyle(color: Colors.white),
+  );
+  Icon actionIcon = const Icon(Icons.search, color: Colors.white);
+
   void setupScrollController(context) {
     scrollController.addListener(() {
       if (scrollController.position.atEdge) {
@@ -110,30 +118,65 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    final authorize = Authorize();
+
+    //final authorize = Authorize();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: '#69BC86'.ConvertHextoColor(),
-        title: const Text(
-          "Messenger",
-          style: TextStyle(color: Colors.white),
-        ),
+        title: appBarTitle,
+        centerTitle: true,
         leadingWidth: 54,
         leading: const Align(
-            alignment: Alignment.centerRight,
-            child: Icon(Icons.search, color: Colors.white)),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 24.0),
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: EdgeInsets.only(left: 15.0),
             child: Hero(
               tag: 'hero-profile-picture',
               child: Avatar.small(
                 url:
-                    "https://media.istockphoto.com/vectors/default-avatar-profile-icon-vector-vector-id1337144146?b=1&k=20&m=1337144146&s=170667a&w=0&h=ys-RUZbXzQ-FQdLstHeWshI4ViJuEhyEa4AzQNQ0rFI=",
-                onTap: () {},
+                    "https://cdn3.iconfinder.com/data/icons/vector-icons-6/96/256-512.png",
+                //onTap: () {},
               ),
             ),
           ),
+        ),
+        actions: <Widget>[
+          IconButton(
+              icon: actionIcon,
+              onPressed: () {
+                showSearch(context: context, delegate: MagicSearch());
+                // setState(() {
+                //   if (actionIcon.icon == Icons.search) {
+                //     actionIcon = const Icon(Icons.close, color: Colors.white);
+                //     // appBarTitle = const TextField(
+                //     //   style: TextStyle(color: Colors.white),
+                //     //   decoration: InputDecoration(
+                //     //       prefix: Icon(Icons.search, color: Colors.white),
+                //     //       hintText: "Search..."),
+                //     // );
+                //     appBarTitle = TextFormField(
+                //         cursorColor: Colors.black,
+                //         decoration: InputDecoration(
+                //           hintText: 'Search',
+                //           hintStyle:
+                //               TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
+                //           // suffixIcon: InkWell(
+                //           //   child: Icon(
+                //           //     Icons.search,
+                //           //     color: Colors.black,
+                //           //   ),
+                //           //   onTap: () {
+                //           //     ScaffoldMessenger.of(context).showSnackBar(
+                //           //         SnackBar(content: Text('content')));
+                //           //   },
+                //           // ),
+                //         ));
+                //   } else {
+                //     actionIcon = const Icon(Icons.search, color: Colors.white);
+                //     appBarTitle = const Text("Messenger");
+                //   }
+                // });
+              })
         ],
       ),
       body: SafeArea(
@@ -148,7 +191,8 @@ class _ChatsScreenState extends State<ChatsScreen>
         ]),
       )),
       floatingActionButton: SpeedDial(
-        visible: authorize.IsView('dashboard_cskh'), // Check isView not show floating
+        // visible: authorize.IsView(
+        //     'dashboard_cskh'), // Check isView not show floating
         icon: Icons.add,
         spacing: 3,
         overlayColor: Colors.white,
@@ -192,7 +236,7 @@ class _ChatsScreenState extends State<ChatsScreen>
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => ChatPage(chats: chats),
+          builder: (context) => ChatPage(widget._helper, chats: chats),
         ),
       );
     }

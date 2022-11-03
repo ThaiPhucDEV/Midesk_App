@@ -205,24 +205,26 @@ class _MyDialPadWidget extends State<DialPadWidget>
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-        title: const Text("Dial"),
-        leadingWidth: 54,
-        leading: const Align(
-            alignment: Alignment.centerRight, child: Icon(Icons.arrow_back_sharp)),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 24.0),
-            child: Hero(
-              tag: 'hero-profile-picture',
-              child: Avatar.small(
-                url:
-                    "https://vcdn-giaitri.vnecdn.net/2022/04/28/Avatar-2-James-Cameron-5081-1651112580.jpg",
-                onTap: () {},
+          backgroundColor: Colors.green,
+          title: const Text("Dial"),
+          leadingWidth: 54,
+          leading: const Align(
+              alignment: Alignment.centerRight,
+              child: Icon(Icons.arrow_back_sharp)),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 24.0),
+              child: Hero(
+                tag: 'hero-profile-picture',
+                child: Avatar.small(
+                  url:
+                      "https://vcdn-giaitri.vnecdn.net/2022/04/28/Avatar-2-James-Cameron-5081-1651112580.jpg",
+                  onTap: () {},
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
         body: Align(
             alignment: const Alignment(0, 0),
             child: Column(

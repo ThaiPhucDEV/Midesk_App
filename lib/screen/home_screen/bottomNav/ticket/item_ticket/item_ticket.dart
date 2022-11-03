@@ -170,6 +170,7 @@ class _ItemTicketState extends State<ItemTicket>
                                       child: isCount == 0
                                           ? Text(
                                               [widget.ticketId].toString() +
+                                                  " " +
                                                   widget.title.toString(),
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
@@ -198,7 +199,8 @@ class _ItemTicketState extends State<ItemTicket>
                                 ],
                               ),
                               Container(
-                                  padding: EdgeInsets.symmetric(vertical: 3.0),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 3.0),
                                   width: SizeExtension.screenWidth! / 1.5,
                                   child: isCount == 0
                                       ? RichText(
@@ -226,7 +228,7 @@ class _ItemTicketState extends State<ItemTicket>
                                               TextSpan(
                                                   text:
                                                       ' ${widget.fullnameAssign}',
-                                                  style: TextStyle(
+                                                  style: const TextStyle(
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       fontSize: 12.0)),
@@ -287,7 +289,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                 style: TextStyle(
                                                     color: colors,
                                                     fontSize: textMini))),
-                                    Expanded(child: Text(''))
+                                    const Expanded(child: Text(''))
                                   ],
                                 ),
                               )
@@ -320,7 +322,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                 fontSize: 10.0))),
                                   ),
                                   Padding(
-                                    padding: EdgeInsets.only(right: 5.0),
+                                    padding: const EdgeInsets.only(right: 5.0),
                                     child: Container(
                                         decoration: BoxDecoration(
                                             border: Border.all(
@@ -334,7 +336,7 @@ class _ItemTicketState extends State<ItemTicket>
                                   ),
                                   Container(
                                       decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.all(
+                                          borderRadius: const BorderRadius.all(
                                               Radius.circular(8.0)),
                                           border: Border.all(
                                               color: Colors.black26,
@@ -349,7 +351,7 @@ class _ItemTicketState extends State<ItemTicket>
                                               fontSize: 10.0))),
                                 ]),
                                 widget.type == ""
-                                    ? SizedBox()
+                                    ? const SizedBox()
                                     : _buildItem(widget.type.toString()),
                               ],
                             ),
@@ -547,7 +549,7 @@ class _ItemTicketState extends State<ItemTicket>
               height: 10.0,
               width: 10.0,
             ),
-            Padding(
+            const Padding(
               padding: EdgeInsets.only(left: 2.0),
               child: Text(
                 'CHA',
@@ -578,10 +580,11 @@ class _ItemTicketState extends State<ItemTicket>
               width: 10.0,
             ),
             Padding(
-              padding: EdgeInsets.only(left: 2.0),
+              padding: const EdgeInsets.only(left: 2.0),
               child: Text(
                 _buildItemChaCon(type),
-                style: TextStyle(fontSize: 10.0, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                    fontSize: 10.0, fontWeight: FontWeight.bold),
               ),
             )
           ]),

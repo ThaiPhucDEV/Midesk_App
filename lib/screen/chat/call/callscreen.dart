@@ -66,7 +66,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
     _timer = Timer.periodic(Duration(seconds: 1), (Timer timer) {
       Duration duration = Duration(seconds: timer.tick);
       if (mounted) {
-        this.setState(() {
+        setState(() {
           _timeLabel = [duration.inMinutes, duration.inSeconds]
               .map((seg) => seg.remainder(60).toString().padLeft(2, '0'))
               .join(':');

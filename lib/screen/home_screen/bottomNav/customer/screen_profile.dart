@@ -16,12 +16,10 @@ class ScreenProfile extends StatefulWidget {
 }
 
 class _ScreenProfileState extends State<ScreenProfile> {
-  final _random = Random();
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    var dataImage;
   }
 
   @override
@@ -37,9 +35,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
           title.toString(),
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: Colors.black),
+          style: const TextStyle(color: Colors.black),
         ),
-        padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
         color: color);
   }
 
@@ -72,10 +70,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
     ///
     return Container(
-      padding: EdgeInsets.all(15.0),
+      padding: const EdgeInsets.all(15.0),
       child: Column(children: [
         Container(
-          padding: EdgeInsets.only(top: 20.0, bottom: 20.0),
+          padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
           child: const CircleAvatar(
             radius: 40.0,
             backgroundImage: AssetImage('assets/images/userunknow.png'),
@@ -96,8 +94,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Column(
               children: [...itemPhone],
             )),
-        Row(children: [
-          Expanded(
+        Row(children: const [
+           Expanded(
             child: Text(' '),
           ),
         ]),
@@ -123,13 +121,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 'Relationship:',
                 itemTags('${widget.contact.relationTitle} ',
                     widget.contact.relationColor.ConvertHextoColor()))
-            : _buildItem('Relationship:', Text('')),
+            : _buildItem('Relationship:', const Text('')),
         (widget.contact.groupTitle != "")
             ? _buildItem(
                 'Group:',
                 _buildItemAction('${widget.contact.groupTitle} ',
                     widget.contact.groupColor.ConvertHextoColor()))
-            : _buildItem('Group:', Text('')),
+            : _buildItem('Group:', const Text('')),
         _buildItem(
             'Tag:',
             Wrap(
@@ -149,21 +147,21 @@ class _ScreenProfileState extends State<ScreenProfile> {
         child: Text(
           title.toString(),
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.black),
+          style: const TextStyle(color: Colors.black),
         ),
-        padding: EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
         color: color);
   }
 
   _buildItemPhone({required String number}) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 3.0),
+      padding: const EdgeInsets.symmetric(vertical: 3.0),
       child: Row(
         children: [
           Expanded(
             child: Text(
               '${number}',
-              style: TextStyle(fontSize: 13.0),
+              style: const TextStyle(fontSize: 13.0),
               overflow: TextOverflow.ellipsis,
             ),
           ),
@@ -173,7 +171,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 Padding(
                   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
                   child: InkWell(
-                    child: Icon(
+                    child: const Icon(
                       Icons.call_outlined,
                       size: 20.0,
                     ),
@@ -201,18 +199,18 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   _buildItem(String title, Widget widget) {
     return Container(
-      padding: EdgeInsets.all(10.0),
+      padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
             flex: 1,
             child: Text(title.toString(),
-                style: TextStyle(fontWeight: FontWeight.bold))),
+                style: const TextStyle(fontWeight: FontWeight.bold))),
         Expanded(
             flex: 2,
             child: Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                    padding: EdgeInsets.only(left: 15.0), child: widget)))
+                    padding: const EdgeInsets.only(left: 15.0), child: widget)))
       ]),
     );
   }

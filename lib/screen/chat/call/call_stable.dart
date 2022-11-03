@@ -7,6 +7,7 @@ import 'package:midesk/screen/chat/call/about.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/call/dialpad.dart';
 import 'package:midesk/screen/chat/call/register.dart';
+import 'package:midesk/screen/chat/call/router.dart';
 
 typedef PageContentBuilder = Widget Function(
     [SIPUAHelper? helper, Object? arguments]);
@@ -17,7 +18,7 @@ class CallContent extends StatelessWidget {
   CallContent( this._helper,{Key? key}) : super(key: key);
   Map<String, PageContentBuilder> routes = {
     '/': ([SIPUAHelper? helper, Object? arguments]) => DialPadWidget(helper),
-    '/callscreen': ([SIPUAHelper? helper, Object? arguments]) =>
+    callScreen: ([SIPUAHelper? helper, Object? arguments]) =>
         CallScreenWidget(helper, arguments as Call?),
   };
 

@@ -72,7 +72,7 @@ class _TicketScreenState extends State<TicketScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => NewTicketScreen()),
+                MaterialPageRoute(builder: (context) => const NewTicketScreen()),
               ).whenComplete(() {
                 setState(() {});
               });
@@ -88,7 +88,7 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildTicketsError() => Center(
+  _buildTicketsError() => const Center(
         child: Text('Error data'),
       );
 
@@ -176,11 +176,17 @@ class _TicketScreenState extends State<TicketScreen> {
       itemBuilder: (context, index) {
         if (index == state.tickets.data.length) {
           if (BlocProvider.of<TicketsCubit>(context).canLoadmore) {
-            return const Align(
-                alignment: Alignment.center,
-                child: CircularProgressIndicator(
-                  color: Colors.redAccent,
-                ));
+            return Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Container(
+                height: 50.0,
+                child: const Align(
+                    alignment: Alignment.center,
+                    child: CircularProgressIndicator(
+                      color: Colors.redAccent,
+                    )),
+              ),
+            );
           } else {
             return Container(
                 padding: const EdgeInsets.all(10.0),

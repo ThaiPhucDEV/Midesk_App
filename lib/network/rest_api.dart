@@ -128,6 +128,27 @@ class DioHttpProvider {
     return responseJson;
   }
 
+  Future<dynamic> dioPostRequestUploadServer(String? constantBase,
+      {body}) async {
+    print("dioPostRequest $url");
+    var responseJson;
+    try {
+      Response res = await dio!.post(url + constantBase!,
+          data: body, options: Options(headers: {"Content-Type":"multipart/form-data"}));
+
+      print("POST RESPONSE ${res.statusCode}");
+
+      responseJson = _returnResponse(res);
+    } on DioError catch (e) {
+      if (e.response!.statusCode == 403) {
+        responseJson = e.response!.data;
+      } else {
+        // throw FetchDataException(message: 'No Internet connection');
+      }
+    }
+    return responseJson;
+  }
+
   Future<dynamic> dioPutRequest(
       {String? constantBase, body, Map<String, dynamic>? params}) async {
     print("dioPutRequest $url $body");
