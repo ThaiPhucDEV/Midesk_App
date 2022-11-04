@@ -100,11 +100,6 @@ class _InputMessage extends State<ChatTextInput> {
     // ignore: prefer_typing_uninitialized_variables
     var _files;
     String? fullname = user.data_user.fullname;
-    // ignore: unrelated_type_equality_checks
-    // if (_image != _image.isEmpty) {
-    //   _files = convertFile(_image);
-    //   print(_files);
-    // } else {}
 
     var params = {
       'channel': 'facebook',
@@ -114,8 +109,7 @@ class _InputMessage extends State<ChatTextInput> {
       'link_images': [
         {
           'urlImage':
-              // 'https://media-cdn-v2.laodong.vn/Storage/NewsPortal/2021/2/23/882826/Jang-Mi-3.jpg'
-              _image
+              'https://media-cdn-v2.laodong.vn/Storage/NewsPortal/2021/2/23/882826/Jang-Mi-3.jpg'
         },
       ],
       'key_id': chats.id_key,
