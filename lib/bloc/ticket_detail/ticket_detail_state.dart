@@ -20,8 +20,7 @@ class TicketDetailLoading extends TicketDetailState {
 
 class TicketDetailLoaded extends TicketDetailState {
   final Data ticket;
-
-  TicketDetailLoaded(this.ticket);
+  const TicketDetailLoaded({required this.ticket});
   @override
   List<Object?> get props => [ticket];
 
@@ -29,7 +28,7 @@ class TicketDetailLoaded extends TicketDetailState {
     Data? ticket,
   }) {
     return TicketDetailLoaded(
-      ticket ?? this.ticket,
+      ticket: ticket ?? this.ticket,
     );
   }
 }

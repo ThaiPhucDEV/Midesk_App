@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
@@ -18,7 +21,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     await _ticketRepository.fetchTicketDetail(id).then((value) {
       if (value != null) {
         Future.delayed(const Duration(milliseconds: 100), () {
-          emit(TicketDetailLoaded(value));
+          emit(TicketDetailLoaded(
+            ticket: value,
+          ));
         });
       } else {
         emit(TicketDetailLoadError(mess: 'Error Data'));
@@ -35,5 +40,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       // emit(state.copyWith(
       //     error: error.toString(), status: TicketDetailStatus.failure));
     });
+  }
+
+  updateTicketCubit({
+    required String data,
+    int id = 5709,
+  }) async {
+    // emit(TicketDetailLoaded(ticket: data2));
+    // emit((state as TicketDetailLoaded).ticket.copyWith(ticket: data2));
+
+    if (state is TicketDetailLoaded) {
+      await _ticketRepository.updateTicket(id: id, data: data);
+      emit(TicketDetailLoaded(
+          ticket: (state as TicketDetailLoaded).ticket.copyWith(status: data)));
+    }
   }
 }

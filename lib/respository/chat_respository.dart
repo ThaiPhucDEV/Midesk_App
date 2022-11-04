@@ -30,7 +30,7 @@ class ChatRepository {
   Future<ResponseMessage>? fetchingMessage(
       int? page, int? limit, int? id) async {
     final _apiDioHttpProvider = DioHttpProvider();
-    var mainString = apiUrl;
+
     var url = 'chat/chatdetail/$id?';
     Map<String, dynamic>? params = {
       "page": '$page',

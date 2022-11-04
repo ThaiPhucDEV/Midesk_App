@@ -21,7 +21,7 @@ class ListTicket {
     );
   }
 
-// factory
+// factorytic
   factory ListTicket.fromRawJson(Map<String, dynamic> map) {
     return ListTicket(
         data: map['data'] != null

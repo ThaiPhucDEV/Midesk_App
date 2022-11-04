@@ -42,6 +42,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   _buildBody(BuildContext context) {
+    var dataCompany = widget.contact.getCustomer
+        .map((e) => Text(e.fullname.toString()))
+        .toList();
     //map data to widget
     var itemPhone = widget.contact.phone
         .map((e) => Padding(
@@ -87,7 +90,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   color: '#69BC86'.ConvertHextoColor(),
                   fontWeight: FontWeight.w500),
             )),
-        _buildItem('Company:', Text('${widget.contact.fullname} ')),
+        dataCompany.isNotEmpty
+            ? _buildItem(
+                'Company:',
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [...dataCompany],
+                ))
+            : _buildItem('Company:', const Text('Unknow')),
         _buildItem('Position:', Text('${widget.contact.position} ')),
         _buildItem(
             'Phone:',
@@ -115,7 +125,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Text(
               widget.contact.zaloName.toString(),
             )),
-        _buildItem('Address:', Text('${widget.contact.address}')),
+        _buildItem('Address:', Text(widget.contact.address.toString())),
         (widget.contact.relationTitle != "")
             ? _buildItem(
                 'Relationship:',

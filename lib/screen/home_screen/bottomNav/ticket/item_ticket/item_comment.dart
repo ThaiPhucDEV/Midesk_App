@@ -1,13 +1,11 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
-import 'package:html_unescape/html_unescape.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
@@ -21,6 +19,7 @@ class ItemComment extends StatefulWidget {
       required this.name,
       required this.title,
       required this.states,
+      required this.date,
       this.file,
       required this.private,
       required this.image})
@@ -88,7 +87,7 @@ class _ItemCommentState extends State<ItemComment> {
                             fontSize: textMedium,
                           )),
                     ),
-                    Text(formatTime(DateTime.now()),
+                    Text(DateCommon.formatTime(widget.date),
                         style: TextStyle(
                           fontSize: 13.0,
                           color: '#9E9E9E'.ConvertHextoColor(),
@@ -207,40 +206,4 @@ Future<File?> downloadFile(String url, String name) async {
   } catch (e) {
     return null;
   }
-}
-
-String formatTime(DateTime? time) {
-  if (time != null) {
-    String dateString = DateFormat('dd/MM/yyyy').format(time);
-    return dateString;
-  }
-  return 'n/a';
-}
-
-convertHtmlToString(dynamic value) {
-  var unescape = HtmlUnescape();
-  var text = unescape.convert(value);
-  return text;
-}
-
-Widget buildDetailHTML(BuildContext context, String? value) {
-  return Padding(
-      padding: const EdgeInsets.only(bottom: 8.0),
-      child: Column(
-        children: [
-          Html(
-            data: convertHtmlToString(value!),
-            onLinkTap: (url, _, __, ___) {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => ScreenWebView(
-                            url: url!,
-                          )));
-            },
-          ),
-        ],
-      )
-      //Text('Detail HTML'),
-      );
 }

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:image_picker/image_picker.dart';
@@ -70,7 +71,7 @@ class _InputMessage extends State<ChatTextInput> {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    String? fullname = user.data_user!.fullname;
+    String? fullname = user.data_user.fullname;
     _socket = io.io(serverUrl, <String, dynamic>{
       "transports": ['websocket']
     });
@@ -99,7 +100,7 @@ class _InputMessage extends State<ChatTextInput> {
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
     var _files;
-    String? fullname = user.data_user!.fullname;
+    String? fullname = user.data_user.fullname;
 
     var params = {
       'channel': 'facebook',
@@ -113,7 +114,7 @@ class _InputMessage extends State<ChatTextInput> {
         }
       ],
       'key_id': chats.id_key,
-      'user_id': user.data_user?.agent_id,
+      'user_id': user.data_user.agent_id,
       'created_by': fullname
     };
     print("=============== sendMessage ===================");

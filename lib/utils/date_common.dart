@@ -48,7 +48,7 @@ class DateCommon {
     return time;
   }
 
-  static String formatTime(int time) {
+  static formatTime(int time) {
     if (time != null) {
       var dateString = DateTime.fromMillisecondsSinceEpoch(time * 1000);
       return DateFormat('dd/MM/yyyy').format(dateString);

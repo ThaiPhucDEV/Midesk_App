@@ -7,13 +7,91 @@ enum StateStatus {
   failure,
 }
 
+enum FilterTimeTicketContact {
+  home,
+  week,
+  month,
+  year;
+
+  String get nameTimeTicketContact {
+    switch (this) {
+      case FilterTimeTicketContact.home:
+        return 'Lọc theo thời gian';
+      case FilterTimeTicketContact.week:
+        return '1 tuần qua';
+      case FilterTimeTicketContact.month:
+        return '1 tháng qua';
+      case FilterTimeTicketContact.year:
+        return '1 năm qua';
+      default:
+        return 'Lỗi filter!';
+    }
+  }
+
+  String get time {
+    switch (this) {
+      case FilterTimeTicketContact.home:
+        return '';
+      case FilterTimeTicketContact.week:
+        return '1-week';
+      case FilterTimeTicketContact.month:
+        return '1-month';
+      case FilterTimeTicketContact.year:
+        return '1-year';
+      default:
+        return '';
+    }
+  }
+}
+
+enum FilterTicketStatus {
+  statusDefault,
+  statusNew,
+  statusOpen,
+  statusPending,
+  statusSolved;
+
+  String get nameStatusTicketContact {
+    switch (this) {
+      case FilterTicketStatus.statusDefault:
+        return 'Lọc theo trạng thái';
+      case FilterTicketStatus.statusNew:
+        return 'New';
+      case FilterTicketStatus.statusOpen:
+        return 'Open';
+      case FilterTicketStatus.statusPending:
+        return 'Pending';
+      case FilterTicketStatus.statusSolved:
+        return 'Solved';
+      default:
+        return 'nameStatusTicketContact';
+    }
+  }
+
+  String get status {
+    switch (this) {
+      case FilterTicketStatus.statusDefault:
+        return '';
+      case FilterTicketStatus.statusNew:
+        return 'new';
+      case FilterTicketStatus.statusOpen:
+        return 'open';
+      case FilterTicketStatus.statusPending:
+        return 'pending';
+      case FilterTicketStatus.statusSolved:
+        return 'solved';
+      default:
+        return '';
+    }
+  }
+}
+
 enum TicketsFilter {
   yourUnresolved,
   unresolvedDepartment,
   unassigned,
   pending,
   processed,
-  // expired,
   follow,
   created,
   closed,
@@ -35,9 +113,6 @@ enum TicketsFilter {
 
       case TicketsFilter.processed:
         return 'Solved tickets';
-
-      // case TicketsFilter.expired:
-      //   return 'Overdue tickets';
       case TicketsFilter.follow:
         return 'My followed tickets';
       case TicketsFilter.created:
@@ -54,56 +129,41 @@ enum TicketsFilter {
 }
 
 class TicketsState {
+  //--ticket--//
   final StateStatus status;
-  final TicketsFilter filter;
   final String message;
   final ListTicket tickets;
-
-  final TicketsContact contacts;
+//--- ticket contact---//
+  final FilterTimeTicketContact filterTimeTicketContact;
+  final TicketsFilter filter;
+  final Datas1 contacts;
+  final FilterTicketStatus filterTicketStatus;
   const TicketsState(
       {this.status = StateStatus.init,
-      this.contacts = const TicketsContact.emprty(),
+      this.filterTimeTicketContact = FilterTimeTicketContact.home,
+      this.contacts = const Datas1.emprty(),
       this.filter = TicketsFilter.yourUnresolved,
       this.message = '',
+      this.filterTicketStatus = FilterTicketStatus.statusDefault,
       this.tickets = const ListTicket.empty()});
 
-  TicketsState copyWith({
-    StateStatus? status,
-    TicketsFilter? filter,
-    String? message,
-    ListTicket? tickets,
-    TicketsContact? contacts,
-  }) {
+  TicketsState copyWith(
+      {StateStatus? status,
+      TicketsFilter? filter,
+      String? message,
+      FilterTimeTicketContact? filterTimeTicketContact,
+      ListTicket? tickets,
+      Datas1? contacts,
+      FilterTicketStatus? filterTicketStatus}) {
     return TicketsState(
+      filterTimeTicketContact:
+          filterTimeTicketContact ?? this.filterTimeTicketContact,
       status: status ?? this.status,
       contacts: contacts ?? this.contacts,
       filter: filter ?? this.filter,
+      filterTicketStatus: filterTicketStatus ?? this.filterTicketStatus,
       message: message ?? this.message,
       tickets: tickets ?? this.tickets,
     );
   }
 }
-
-// class TicketsInitial extends TicketsState {
-//   @override
-//   List<Object> get props => [];
-// }
-
-// class TicketsLoading extends TicketsState {
-//   @override
-//   List<Object> get props => [];
-// }
-
-// class TicketsLoaded extends TicketsState {
-//   final ListTicket tickets;
-//   TicketsLoaded({
-//     required this.tickets,
-//   });
-//   @override
-//   List<Object> get props => [tickets];
-// }
-
-// class TicketsLoadError extends TicketsState {
-//   @override
-//   List<Object> get props => [];
-// }

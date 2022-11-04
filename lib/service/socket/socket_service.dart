@@ -52,7 +52,7 @@ class SocketService {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    String? fullname = user.data_user!.fullname;
+    String? fullname = user.data_user.fullname;
     var params = {
       'channel': 'facebook',
       'group_id': chats.groupid,
@@ -69,7 +69,7 @@ class SocketService {
         }
       ],
       'key_id': chats.id_key,
-      'user_id': user.data_user?.agent_id,
+      'user_id': user.data_user.agent_id,
       'created_by': fullname
     };
     print("=============== sendMessage ===================");
@@ -86,7 +86,7 @@ class SocketService {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    String? fullname = user.data_user!.fullname;
+    String? fullname = user.data_user.fullname;
     _socketResponse = StreamController<List<Message>>();
     _userResponse = StreamController<List<String>>();
     _socket = io.io(serverUrl, <String, dynamic>{
@@ -153,7 +153,7 @@ class SocketService {
   }
 
   static Message? getDataMessages() {
-    if(setMessage == null) return null;
+    if (setMessage == null) return null;
     return setMessage!;
   }
 }

@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 class Contact {
   final int id;
   final String firstname;
@@ -66,8 +68,8 @@ class Contact {
         lastname: json['lastname'] ?? "",
         id: json['id'] ?? 0,
         fullname: json['fullname'] ?? "",
-        phone: json['phone'] ?? [],
-        email: json['email'] ?? [],
+        phone: json['phone'] ?? const [],
+        email: json['email'] ?? const [],
         address: json['address'] ?? "-",
         birthday: json['birthday'] ?? "",
         facebookName: json['facebook_name'] ?? "-",
@@ -149,12 +151,12 @@ class GetAssginAgent {
 }
 
 class GetCustomer {
-  String? fullname;
+  final String fullname;
 
-  GetCustomer({this.fullname});
+  GetCustomer({required this.fullname});
 
-  GetCustomer.fromJson(Map<String, dynamic> json) {
-    fullname = json['fullname'] ?? "";
+  factory GetCustomer.fromJson(Map<String, dynamic> json) {
+    return GetCustomer(fullname: json['fullname'] ?? "");
   }
 
   Map<String, dynamic> toJson() {

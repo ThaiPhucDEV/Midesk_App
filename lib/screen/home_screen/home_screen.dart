@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import '../../model/user/User.dart';
@@ -19,12 +20,13 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  var auth = Authorize();
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+  // var userMap2 = jsonDecode(PreferenceUtils.getString("dbinput")!);
   @override
   void initState() {
     super.initState();
   }
-
-  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
@@ -32,8 +34,9 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     var user = User.fromJson(userMap!);
+    auth.init(userMap);
     print('dataUser');
-    print(user.toJson());
+    print(user.toString());
 
     SizeExtension().init(context);
     print(SizeExtension.safeBlockHorizontal! * 10);
@@ -60,17 +63,29 @@ class _HomeScreenState extends State<HomeScreen> {
                 // user.permissions?.dashboardCskh != ["view"]
                 // if (user.permissions?.dashboardCskh.contains('view')??'')
                 // if (user.permissions!.dashboardCskh!.contains("views"))
-                BottomNavigationBarItem(
-                  label: 'Ticket',
-                  icon: Padding(
-                    padding: const EdgeInsets.only(bottom: 10.0),
-                    child: Image.asset(
-                      'assets/images/ticket.png',
-                      width: SizeExtension.safeBlockVertical! * 7,
-                      height: SizeExtension.safeBlockHorizontal! * 6.5,
-                    ),
-                  ),
-                ),
+                auth.IsView('dashboard')
+                    ? BottomNavigationBarItem(
+                        label: 'Ticket',
+                        icon: Padding(
+                          padding: const EdgeInsets.only(bottom: 10.0),
+                          child: Image.asset(
+                            'assets/images/ticket.png',
+                            width: SizeExtension.safeBlockVertical! * 7,
+                            height: SizeExtension.safeBlockHorizontal! * 6.5,
+                          ),
+                        ),
+                      )
+                    : BottomNavigationBarItem(
+                        label: 'Tickets',
+                        icon: Padding(
+                          padding: const EdgeInsets.only(bottom: 10.0),
+                          child: Image.asset(
+                            'assets/images/ticket.png',
+                            width: SizeExtension.safeBlockVertical! * 7,
+                            height: SizeExtension.safeBlockHorizontal! * 6.5,
+                          ),
+                        ),
+                      ),
                 BottomNavigationBarItem(
                     label: 'Messenger',
                     icon: Padding(

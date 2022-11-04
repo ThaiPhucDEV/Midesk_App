@@ -4,7 +4,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -16,11 +15,10 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comm
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
+import 'package:midesk/utils/date_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import '../../../../../libs/item_loading.dart';
-import '../item_ticket/item_imagemore.dart';
-import 'screen_Webview.dart';
 import 'screen_edit_ticket.dart';
 import 'screen_macro.dart';
 import 'screen_seemore.dart';
@@ -56,6 +54,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     'Public Reply',
     'Internal Note',
   ];
+  late TicketsCubit tickets;
   String dropdownValue = 'Internal Note';
   dynamic index;
   bool isHiddenReply = false;
@@ -874,9 +873,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       },
       child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
           listener: (context, state) {
-        // if (state is TicketDetailLoading) {
-        //   ScaffoldMessenger.of(context)
-        //       .showSnackBar(SnackBar(content: Text('abc')));
+        if (state is TicketDetailLoading) {
+          ItemLoading(
+            title: 'Vui lòng đợi...',
+          );
+        }
         // }
         // print(state.error);
       }, builder: (context, state) {
@@ -904,13 +905,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         return Text('error load detail ticket');
       }),
     );
-  }
-
-  _buildLine() {
-    return Container(
-        decoration: BoxDecoration(
-      border: Border.all(color: const Color.fromARGB(255, 223, 223, 223)),
-    ));
   }
 
   _buildContent(BuildContext context, Data states) {
@@ -960,7 +954,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       fontSize: textMedium,
                                     )),
                               ),
-                              Text(formatTime(DateTime.now()),
+                              Text(DateCommon.formatTime(states.datecreate),
                                   style: TextStyle(
                                     fontSize: textTime,
                                     color: '#9E9E9E'.ConvertHextoColor(),
@@ -973,96 +967,73 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(left: 8.0),
+                  padding: const EdgeInsets.symmetric(
+                      vertical: 15.0, horizontal: 20.0),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       InkWell(
                         onTap: () {},
-                        child: Row(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.all(15.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    child: Text(
-                                      'Status',
-                                      style: TextStyle(fontSize: textSmall),
-                                    ),
-                                    width: 60.0,
-                                    padding: const EdgeInsets.only(bottom: 5.0),
-                                  ),
-                                  ItemStatusDetail(
-                                      selectedRadioStatus:
-                                          states.status.toString())
-                                ],
+                            Container(
+                              padding: const EdgeInsets.only(bottom: 5.0),
+                              child: Text(
+                                'Status',
+                                style: TextStyle(fontSize: textSmall),
                               ),
-                            )
+                            ),
+                            ItemStatusDetail(
+                                selectedRadioStatus: states.status.toString())
                           ],
                         ),
                       ),
                       InkWell(
-                        child: Padding(
-                          padding: const EdgeInsets.all(15.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    child: Text(
-                                      'Priority',
-                                      style: TextStyle(fontSize: textSmall),
-                                    ),
-                                    width: 60.0,
-                                    padding: const EdgeInsets.only(bottom: 5.0),
-                                  ),
-                                  //Text(states.priority.toString()),
-                                  ItemPriority(
-                                      selectedRadioPriority:
-                                          states.priority.toString()),
-                                ],
+                        child: Column(
+                          children: [
+                            Container(
+                              alignment: Alignment.center,
+                              child: Text(
+                                'Priority',
+                                style: TextStyle(fontSize: textSmall),
                               ),
-                              // Container(
-                              //   child: Text('Thấp'),
-                              // )
-                            ],
-                          ),
+                              width: 60.0,
+                              padding: const EdgeInsets.only(bottom: 5.0),
+                            ),
+                            //Text(states.priority.toString()),
+                            ItemPriority(
+                                selectedRadioPriority:
+                                    states.priority.toString()),
+                          ],
                         ),
                       ),
                       InkWell(
                         //   onTap: _showBottomSheetAssignee,
-                        child: Row(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.all(15.0),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    child: Text(
-                                      'Channel',
-                                      style: TextStyle(fontSize: textSmall),
-                                    ),
-                                    width: 60.0,
-                                    padding: const EdgeInsets.only(bottom: 5.0),
-                                  ),
-                                  Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 10.0, vertical: 3.0),
-                                      color: '#03A9F4'.ConvertHextoColor(),
-                                      child: Text(
-                                        '${states.channel}',
-                                        style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: textSmall),
-                                      ))
-                                ],
+                            Container(
+                              child: Text(
+                                'Channel',
+                                style: TextStyle(fontSize: textSmall),
                               ),
-                            )
+                              width: 60.0,
+                              padding: const EdgeInsets.only(bottom: 5.0),
+                            ),
+                            Container(
+                                decoration: BoxDecoration(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(15.0)),
+                                  color: '#03A9F4'.ConvertHextoColor(),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10.0, vertical: 3.0),
+                                child: Text(
+                                  '${states.channel}',
+                                  style: TextStyle(
+                                      color: Colors.white, fontSize: textSmall),
+                                ))
                           ],
                         ),
                       ),
@@ -1119,16 +1090,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 padding: const EdgeInsets.only(
                     left: 22.0, right: 22.0, top: 22.0, bottom: 0.0),
                 child: ItemComment(
+                    date: states.getTicketsDetail.first.dateCreate,
                     private: states.getTicketsDetail.first.private,
                     states: states,
                     image: states.getTicketsDetail.first.getTicketCreator !=
                             null
-                        ? states.getTicketsDetail.first.getTicketCreator?.path
+                        ? states.getTicketsDetail.first.getTicketCreator.path
                         : "",
                     name: states
-                            .getTicketsDetail.first.getTicketCreator?.fullname
-                            .toString() ??
-                        "Unknown",
+                        .getTicketsDetail.first.getTicketCreator.fullname
+                        .toString(),
                     file: states.getTicketsDetail.first.attaments,
                     title: states.getTicketsDetail.first.content.toString()),
               ),
@@ -1184,27 +1155,27 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
                 child: ListView.builder(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     return Container(
-                      padding:
-                          EdgeInsets.only(top: 10.0, left: 10.0, right: 10.0),
+                      padding: const EdgeInsets.only(
+                          top: 10.0, left: 10.0, right: 10.0),
                       child: Column(
                         children: [
                           ItemComment(
+                              date: states.getTicketsDetail[index].dateCreate,
                               private: states.getTicketsDetail[index].private,
                               states: states,
                               name: states.getTicketsDetail[index]
-                                      .getTicketCreator?.fullname
-                                      .toString() ??
-                                  "Unknown",
+                                  .getTicketCreator.fullname
+                                  .toString(),
                               title: states.getTicketsDetail[index].content
                                   .toString(),
                               image: states.getTicketsDetail[index]
                                           .getTicketCreator !=
                                       null
                                   ? states.getTicketsDetail[index]
-                                      .getTicketCreator?.path
+                                      .getTicketCreator.path
                                       .toString()
                                   : "",
                               file: states.getTicketsDetail[index].attaments),
@@ -1224,18 +1195,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 child: states.getTicketsDetail.length == 1
                     ? Container()
                     : ItemComment(
+                        date: states.getTicketsDetail.last.dateCreate,
                         private: states.getTicketsDetail.last.private,
                         states: states,
                         image: states.getTicketsDetail.last.getTicketCreator !=
                                 null
-                            ? states
-                                .getTicketsDetail.last.getTicketCreator?.path
+                            ? states.getTicketsDetail.last.getTicketCreator.path
                                 .toString()
                             : "",
-                        name: states.getTicketsDetail.last.getTicketCreator
-                                ?.fullname
-                                .toString() ??
-                            "Unknown",
+                        name: states
+                            .getTicketsDetail.last.getTicketCreator.fullname
+                            .toString(),
                         file: states.getTicketsDetail.last.attaments,
                         title: states.getTicketsDetail.last.content.toString(),
                       ),
@@ -1243,181 +1213,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             )
           ],
         ),
-      ),
-    );
-  }
-
-  _buildItemChat(BuildContext context,
-      {required dynamic name,
-      required dynamic title,
-      required dynamic date,
-      required dynamic image}) {
-    return InkWell(
-      onTap: () {
-        setState(() {
-          isVisible = !isVisible;
-        });
-      },
-      child: Container(
-        decoration: BoxDecoration(
-            border: Border.all(
-              width: 0.3,
-              color: ColorHex.borderComment.ConvertHextoColor(),
-            ),
-            borderRadius: const BorderRadius.all(Radius.circular(17.0))),
-        padding: const EdgeInsets.all(20.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  child: Image.network(image),
-                ),
-                Container(
-                  padding: const EdgeInsets.only(
-                    left: 13.0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: MediaQuery.of(context).size.width * 0.5,
-                        padding: const EdgeInsets.only(bottom: 5.0),
-                        child: Text(name.toString(),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: '#69BC86'.ConvertHextoColor(),
-                              fontSize: textMedium,
-                            )),
-                      ),
-                      Text(formatTime(DateTime.now()),
-                          style: TextStyle(
-                            fontSize: 13.0,
-                            color: '#9E9E9E'.ConvertHextoColor(),
-                          )),
-                    ],
-                  ),
-                )
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 10.0),
-              // child: buildDetailHTML(context, title)),
-              child: Builder(
-                builder: (context) => HtmlWidget(onTapImage: (p0) {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => ImageMore(
-                              src:
-                                  'https://static.kinhtedothi.vn/w960/images/upload/2022/07/28/gia-tieu-hom-nay-28-7.jpg')));
-                }, onTapUrl: (p0) {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => ScreenWebView(
-                                url: p0,
-                              )));
-                  return true;
-                }, title.toString() // factoryBuilder: () => MyWidgetFactory(),
-                    ),
-              ),
-            )
-          ],
-        ),
-      ),
-    );
-  }
-
-  _buildItemImageFile(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.only(left: 10.0),
-      height: 120.0,
-      child: GridView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: imageFileList!.length,
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 1,
-        ),
-        itemBuilder: (BuildContext contexts, int index) {
-          return HeroMode(
-            enabled: false,
-            child: Hero(
-              tag: 'photo',
-              child: InkWell(
-                onTap: () {
-                  Navigator.push(context, MaterialPageRoute(
-                    builder: (context) {
-                      return Scaffold(
-                        body: SafeArea(
-                          child: SingleChildScrollView(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      Navigator.pop(context);
-                                    },
-                                    icon: const Icon(
-                                      Icons.keyboard_backspace_rounded,
-                                      color: Colors.black,
-                                    )),
-                                HeroMode(
-                                  enabled: false,
-                                  child: Hero(
-                                      child: Column(
-                                        children: [
-                                          Image.file(
-                                            File(imageFileList![index].path),
-                                            fit: BoxFit.contain,
-                                          ),
-                                        ],
-                                      ),
-                                      tag: 'photo'),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ));
-                },
-                child: Stack(
-                  children: [
-                    Center(
-                      child: Column(
-                        children: [
-                          Expanded(
-                            flex: 4,
-                            child: Image.file(
-                              File(imageFileList![index].path),
-                            ),
-                          ),
-                          Expanded(
-                            flex: 1,
-                            child: ConstrainedBox(
-                              constraints: BoxConstraints(
-                                  maxHeight:
-                                      MediaQuery.of(context).size.height * 0.09,
-                                  maxWidth: 100),
-                              child: Text(
-                                '${File(imageFileList![index].path).toString().split('/').last}',
-                                style: const TextStyle(fontSize: 8.0),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
       ),
     );
   }

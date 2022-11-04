@@ -1,4 +1,3 @@
-import '../../model/home/contacts/contact.dart';
 import '../../network/rest_api.dart';
 
 class ContactAPI {

@@ -1,11 +1,18 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import '../../../libs/item_loading.dart';
+import '../../../main.dart';
 import 'ticket/screen/screen_newTicket.dart';
 
 class TicketScreen extends StatefulWidget {
@@ -17,17 +24,20 @@ class TicketScreen extends StatefulWidget {
 
 class _TicketScreenState extends State<TicketScreen> {
   ScrollController controller = ScrollController();
-
+  final authorize = Authorize();
   late TicketsCubit _bloc;
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
   @override
   void initState() {
+    var data = User.fromJson(userMap);
+    // var nameUser = data.data_user.fullname;
+    var id = data.data_user.agent_id;
     super.initState();
-
+    authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
-    _bloc.loadTickets();
-    // repositoryTicket = TicketRepository().fetchTickets(limit: null);
+    _bloc.loadTickets(id: id);
     controller = ScrollController()..addListener(_scrollListener);
-    // Bloc
   }
 
   @override
@@ -39,15 +49,18 @@ class _TicketScreenState extends State<TicketScreen> {
 
 // ignore: prefer_typing_uninitialized_variables
   void _scrollListener() {
+    var data = User.fromJson(userMap);
+    var id = data.data_user.agent_id;
     print(controller.position.extentAfter);
     if (controller.position.extentAfter < 500) {
-      _bloc.loadTickets();
+      _bloc.loadTickets(id: id);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     //repositoryTicket = TicketRepository().fetchTickets();
+
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         return Scaffold(
@@ -82,7 +95,7 @@ class _TicketScreenState extends State<TicketScreen> {
               color: Colors.white,
             ),
           ),
-          body: SafeArea(child: _buildBody()),
+          body: SafeArea(child: _buildBody(state)),
         );
       },
     );
@@ -98,7 +111,12 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildBody() {
+  _buildBody(TicketsState state) {
+    var data = User.fromJson(userMap);
+    var nameUser = data.data_user.fullname;
+    var id = data.data_user.agent_id;
+    // var userPermissions = jsonDecode(PreferenceUtils.getString('permissions')!);
+    // var data2 = PermissionnUser.fromJson(userPermissions);
     return Column(
       children: [
         Expanded(
@@ -110,17 +128,23 @@ class _TicketScreenState extends State<TicketScreen> {
                     vertical: 12.0, horizontal: 18.0),
                 child: RichText(
                   // ignore: prefer_const_literals_to_create_immutables
-                  text: const TextSpan(children: <TextSpan>[
-                    TextSpan(
-                        text: 'Nhân viên phụ trách:',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15.0,
-                            color: Colors.black)),
+                  text: TextSpan(children: <TextSpan>[
+                    authorize.IsView('dashboard')
+                        ? TextSpan(
+                            text: 'Nhân viên phụ trách:',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15.0,
+                                color: Colors.black))
+                        : TextSpan(
+                            text: 'Lỗi SharedPreferences:',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15.0,
+                                color: Colors.black)),
                     TextSpan(text: '   '),
                     TextSpan(
-                        text: 'TRẦN VĂN HOÀNG',
-                        style: TextStyle(color: Colors.black))
+                        text: nameUser, style: TextStyle(color: Colors.black))
                   ]),
                 ),
               ),
@@ -128,36 +152,28 @@ class _TicketScreenState extends State<TicketScreen> {
                 child: RefreshIndicator(
                   onRefresh: () async {
                     BlocProvider.of<TicketsCubit>(context)
-                        .loadTickets(refresh: true);
+                        .loadTickets(refresh: true, id: id);
                   },
-                  child: BlocListener<TicketsCubit, TicketsState>(
-                    listener: (context, state) {
+                  child: BlocBuilder<TicketsCubit, TicketsState>(
+                    builder: (context, state) {
                       if (state.status == StateStatus.loading) {
-                        context.read<TicketsCubit>().loadTickets();
+                        return ItemLoading(
+                          title: 'Vui lòng đợi...',
+                        );
                       }
-                      // TODO: implement listener
+                      if (state.status == StateStatus.success) {
+                        // final post = state.tickets;
+                        //  final listtickets = (state as TicketsLoaded).tickets;
+                        // ListTicket listtickets = (state as TicketsLoaded).tickets;
+                        return _buildTicketsLoaded(state);
+                      }
+                      if (state.status == StateStatus.failure) {
+                        return _buildTicketsError();
+                      } else {
+                        // return Text('initializing');
+                        return ItemLoading(title: 'Đang tải dữ liệu...');
+                      }
                     },
-                    child: BlocBuilder<TicketsCubit, TicketsState>(
-                      builder: (context, state) {
-                        if (state.status == StateStatus.loading) {
-                          return ItemLoading(
-                            title: 'Vui lòng đợi...',
-                          );
-                        }
-                        if (state.status == StateStatus.success) {
-                          // final post = state.tickets;
-                          //  final listtickets = (state as TicketsLoaded).tickets;
-                          // ListTicket listtickets = (state as TicketsLoaded).tickets;
-                          return _buildTicketsLoaded(state);
-                        }
-                        if (state.status == StateStatus.failure) {
-                          return _buildTicketsError();
-                        } else {
-                          // return Text('initializing');
-                          return ItemLoading(title: 'Đang tải dữ liệu...');
-                        }
-                      },
-                    ),
                   ),
                 ),
               ),

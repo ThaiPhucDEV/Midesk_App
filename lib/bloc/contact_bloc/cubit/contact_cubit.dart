@@ -14,18 +14,19 @@ class ContactsCubit extends Cubit<ContactsState> {
   // list contacts
   Future fetchContacts() async {
     emit(state.copyWith(
-        status: StateStatus.loading, contacts: Contacts.emprty()));
+        status: StateStatusContact.loading, contacts: Contacts.emprty()));
     var rs = await contactsRepo.fetchContacts();
     if (rs.data != null) {
-      emit(state.copyWith(status: StateStatus.success, contacts: rs));
+      emit(state.copyWith(status: StateStatusContact.success, contacts: rs));
     }
   }
 
   Future fetchDetailContacts({int id = 315770}) async {
     try {
-      emit(state.copyWith(status: StateStatus.loading));
+      emit(state.copyWith(status: StateStatusContact.loading));
       await contactsRepo.fetchDetailContact(id).then((value) {
-        emit(state.copyWith(status: StateStatus.success, contact: value));
+        emit(
+            state.copyWith(status: StateStatusContact.success, contact: value));
       });
     } on Exception catch (e) {
       Future.error(e.toString());

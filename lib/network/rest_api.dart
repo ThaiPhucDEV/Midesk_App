@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/libs/src/sanity_check.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
@@ -43,6 +44,32 @@ class DioHttpProvider {
       }
       return handler.next(error);
     }));
+  }
+
+  Future<dynamic> dioPutRequest(
+    String? constantBase, {
+    body,
+    Map<String, dynamic>? params,
+  }) async {
+    // var responseJson;
+    var responseJson;
+    try {
+      Response res = await dio!.put(
+        baseV2 + constantBase!,
+        data: body,
+        options: Options(headers: {
+          HttpHeaders.contentTypeHeader: "application/json",
+        }),
+        queryParameters: params,
+      );
+      if (res != null) {
+        responseJson = _returnResponse(res);
+      }
+    } catch (_) {
+      print("No internet");
+      rethrow;
+    }
+    return responseJson;
   }
 
   Future<dynamic> dioGetRequestWithV2(String? constantBase,
@@ -149,26 +176,6 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioPutRequest(
-      {String? constantBase, body, Map<String, dynamic>? params}) async {
-    print("dioPutRequest $url $body");
-    // ignore: prefer_typing_uninitialized_variables
-    var responseJson;
-    try {
-      Response res = await dio!.put(
-        url + constantBase!,
-        data: body,
-        queryParameters: params,
-      );
-      responseJson = _returnResponse(res);
-    } on DioError catch (_) {
-      print("No internet");
-      //  throw FetchDataException(message: 'No Internet connection');
-    }
-
-    return responseJson;
-  }
-
   Future<dynamic> dioDeleteRequest(String constantBase,
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
@@ -236,7 +243,7 @@ class DioHttpProvider {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    var id = user.data_user?.agent_id ?? '';
+    var id = user.data_user.agent_id;
     Response response = await dio!.post('auth/refresh/' + '$id', data: null);
     Map jsonInput = jsonDecode(response.toString());
 

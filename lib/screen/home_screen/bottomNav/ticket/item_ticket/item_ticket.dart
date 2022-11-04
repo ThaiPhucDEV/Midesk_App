@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:html/parser.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/date_common.dart';
 
-import '../../../../../accessories/size/scale_size.dart';
 import '../screen/screen_details_ticket.dart';
 
 Color colors = const Color.fromARGB(255, 167, 167, 167);
@@ -37,6 +38,7 @@ class ItemTicket extends StatefulWidget {
   final String fullnameContact, title, content, contentSystem, type;
   final String status, channel, fullnameAssign;
   final int datecreate, priority, id;
+
   var ticketId;
   int indexx;
   @override
@@ -50,9 +52,21 @@ class _ItemTicketState extends State<ItemTicket>
   ValueNotifier<bool> isVisible = ValueNotifier(false);
   bool isvalueColor = false;
   int isCount = 0;
+  late TicketsCubit cubits;
   @override
   void initState() {
     super.initState();
+    cubits = context.read<TicketsCubit>();
+    cubits.loadTickets;
+  }
+
+  String _parseHtmlString(String htmlString) {
+    var document = parse(htmlString);
+
+    String parsedString =
+        parse(document.body?.text ?? "null").documentElement?.text ?? "null2";
+
+    return parsedString;
   }
 
   @override
@@ -84,6 +98,7 @@ class _ItemTicketState extends State<ItemTicket>
                 })).whenComplete(() {
                   setState(() {
                     isCount = isCount + 1;
+                    context.read<TicketsCubit>().loadTickets;
                   });
                 });
               }
@@ -260,7 +275,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                       fontSize: 11.0)),
                                               TextSpan(
                                                   text:
-                                                      '${widget.fullnameContact}',
+                                                      '${widget.fullnameAssign}',
                                                   style: const TextStyle(
                                                       color: Colors.grey,
                                                       fontWeight:
@@ -277,7 +292,9 @@ class _ItemTicketState extends State<ItemTicket>
                                         flex: 6,
                                         child: (widget.content == null ||
                                                 widget.content == "")
-                                            ? Text('${widget.contentSystem}',
+                                            ? Text(
+                                                _parseHtmlString(
+                                                    widget.contentSystem),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(
@@ -378,161 +395,6 @@ class _ItemTicketState extends State<ItemTicket>
     }
   }
 
-  // _buildBodyDelete(BuildContext context) {
-  //   // SizeExtension().init(context);
-  //   // double? text = SizeExtension.textSize(10.0);
-
-  //   return Padding(
-  //     padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
-  //     child: ClipPath(
-  //       clipper: const ShapeBorderClipper(
-  //           shape: RoundedRectangleBorder(
-  //               borderRadius: BorderRadius.only(
-  //                   topLeft: Radius.circular(10.0),
-  //                   bottomLeft: Radius.circular(10.0)))),
-  //       child: Container(
-  //         decoration: BoxDecoration(
-  //             border:
-  //                 Border(left: BorderSide(color: buildColor(), width: 8.0))),
-  //         child: Column(
-  //           children: [
-  //             Container(
-  //               decoration: BoxDecoration(
-  //                   border: Border.all(width: 0.2),
-  //                   borderRadius: const BorderRadius.only(
-  //                       topRight: Radius.circular(15.0),
-  //                       bottomRight: Radius.circular(15.0)),
-  //                   color:
-  //                       // ?
-  //                       '#211211211'.ConvertHextoColor()
-  //                   // : '#FBFBFB'.ConvertHextoColor()
-  //                   ),
-  //               padding: const EdgeInsets.fromLTRB(10.0, 7.0, 10.0, 12.0),
-  //               child: Row(children: [
-  //                 Expanded(
-  //                   flex: 4,
-  //                   child: Column(
-  //                     crossAxisAlignment: CrossAxisAlignment.start,
-  //                     children: [
-  //                       Row(children: [
-  //                         Expanded(
-  //                           flex: 1,
-  //                           child: CircleAvatar(
-  //                               backgroundColor: Colors.grey[100],
-  //                               child: const Icon(
-  //                                 Icons.check,
-  //                                 color: Colors.green,
-  //                               )),
-  //                         ),
-  //                         Expanded(
-  //                           flex: 8,
-  //                           child: Container(
-  //                             //   width: MediaQuery.of(context).size.width * 0.75,
-  //                             padding: const EdgeInsets.only(
-  //                                 top: 8.0, left: 10.0, bottom: 8.0),
-  //                             child: Column(
-  //                               crossAxisAlignment: CrossAxisAlignment.start,
-  //                               children: [
-  //                                 Padding(
-  //                                   padding: const EdgeInsets.only(bottom: 5.0),
-  //                                   child: Row(
-  //                                     mainAxisAlignment:
-  //                                         MainAxisAlignment.spaceBetween,
-  //                                     children: [
-  //                                       Expanded(
-  //                                         flex: 3,
-  //                                         child: Text(
-  //                                           '${widget.ticket.getTicketContact.fullname ?? 'Unknow'} ', // '#${widget.ticket.requester} ',
-  //                                           maxLines: 1,
-  //                                           overflow: TextOverflow.ellipsis,
-  //                                           style: TextStyle(
-  //                                               color: '#69BC86'
-  //                                                   .ConvertHextoColor(),
-  //                                               fontWeight: FontWeight.w500,
-  //                                               fontSize: textLarge),
-  //                                         ),
-  //                                       ),
-  //                                       Flexible(
-  //                                         child: Container(
-  //                                             decoration: const BoxDecoration(
-  //                                                 color: Colors.red),
-  //                                             padding:
-  //                                                 const EdgeInsets.symmetric(
-  //                                                     vertical: 3.0,
-  //                                                     horizontal: 8.0),
-  //                                             child: Text(
-  //                                                 overflow:
-  //                                                     TextOverflow.ellipsis,
-  //                                                 "${widget.ticket.channel}",
-  //                                                 style: const TextStyle(
-  //                                                     color: Colors.white))),
-  //                                       )
-  //                                     ],
-  //                                   ),
-  //                                 ),
-  //                               ],
-  //                             ),
-  //                           ),
-  //                         ),
-  //                       ]),
-  //                       Container(
-  //                         padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-  //                         child: Row(
-  //                           mainAxisSize: MainAxisSize.min,
-  //                           children: [
-  //                             Text(
-  //                               '[${widget.ticket.ticketId}]',
-  //                               maxLines: 1,
-  //                               style: TextStyle(
-  //                                   color: '#9E9E9E'.ConvertHextoColor(),
-  //                                   fontSize: textSmall),
-  //                             ),
-  //                             Text(' '),
-  //                             Expanded(
-  //                               child: Text(
-  //                                 '${widget.ticket.title}',
-  //                                 maxLines: 2,
-  //                                 overflow: TextOverflow.ellipsis,
-  //                                 style: TextStyle(
-  //                                   fontSize: SizeExtension.textSize(12.0),
-  //                                   fontWeight: FontWeight.bold,
-  //                                 ),
-  //                               ),
-  //                             ),
-  //                           ],
-  //                         ),
-  //                       ),
-  //                       Padding(
-  //                         padding: const EdgeInsets.only(top: 5.0, bottom: 5.0),
-  //                         // width: c_width,
-  //                         child: (widget.ticket.getTicketsComment.content ==
-  //                                     null ||
-  //                                 widget.ticket.getTicketsComment.content == "")
-  //                             ? Text(
-  //                                 '${widget.ticket.getTicketsComment.contentSystem}',
-  //                                 maxLines: 1,
-  //                                 overflow: TextOverflow.ellipsis,
-  //                                 style: TextStyle(
-  //                                     color: colors, fontSize: textSmall))
-  //                             : Text(
-  //                                 '${widget.ticket.getTicketsComment.content}',
-  //                                 maxLines: 1,
-  //                                 overflow: TextOverflow.ellipsis,
-  //                                 style: TextStyle(
-  //                                     color: colors, fontSize: textSmall)),
-  //                       )
-  //                     ],
-  //                   ),
-  //                 ),
-  //               ]),
-  //             ),
-  //           ],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
-
   _buildItemLink() {
     return Padding(
       padding: const EdgeInsets.only(left: 5.0),
@@ -625,13 +487,13 @@ class _ItemTicketState extends State<ItemTicket>
   Color buildColor() {
     Color color;
     var value = widget.status.toString();
-    if (value == 'open') {
+    if (value == 'Open') {
       color = '#C80000'.ConvertHextoColor();
-    } else if (value == 'solved') {
+    } else if (value == 'Solved') {
       color = Colors.grey;
-    } else if (value == 'new') {
+    } else if (value == 'New') {
       color = '#B9B811'.ConvertHextoColor();
-    } else if (value == 'pending') {
+    } else if (value == 'Pending') {
       color = '#15BDE9'.ConvertHextoColor();
     } else {
       color = Colors.green;

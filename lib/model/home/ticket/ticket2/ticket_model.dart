@@ -1,16 +1,13 @@
 import 'package:midesk/model/chat/Message.dart';
 
 class TicketDetail {
-  final bool status;
   final String message;
   final Data data;
 
-  TicketDetail(
-      {required this.status, required this.message, required this.data});
+  TicketDetail({required this.message, required this.data});
 
   factory TicketDetail.fromJson(Map<String, dynamic> json) {
     return TicketDetail(
-        status: json['status'],
         message: json['message'],
         data:
             json['data'] != null ? Data.fromJson(json['data']) : Data.emprty());
@@ -18,7 +15,6 @@ class TicketDetail {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
-    data['status'] = this.status;
     data['message'] = this.message;
     if (this.data != null) {
       data['data'] = this.data.toJson();
@@ -137,57 +133,100 @@ class Data {
         getTicketLabel: json['get_ticket_label'] != null
             ? Tags.fromJson(json['get_ticket_label'])
             : Tags.emprty());
-    // if (json['get_tickets_event'] != null) {
-    //   getTicketsEvent = <Null>[];
-    //   json['get_tickets_event'].forEach((v) {
-    //     getTicketsEvent!.add(  Null.fromJson(v));
-    //   });
-    // }
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
-    data['id'] = this.id;
-    data['ticket_id'] = this.ticketId;
-    data['title'] = this.title;
-    data['event_id'] = this.eventId;
-    data['priority'] = this.priority;
-    data['status'] = this.status;
-    data['assign_agent'] = this.assignAgent;
-    data['assign_team'] = this.assignTeam;
-    data['category'] = this.category;
-
-    data['label'] = this.label;
-    data['channel'] = this.channel;
-    data['label_creby'] = this.labelCreby;
-    data['requester'] = this.requester;
-    data['requester_type'] = this.requesterType;
-    data['datecreate'] = this.datecreate;
-    data['dateupdate'] = this.dateupdate;
-    if (this.requesterInfo != null) {
-      data['requester_info'] = this.requesterInfo.toJson();
+    final data = Map<String, dynamic>();
+    data['id'] = id;
+    data['ticket_id'] = ticketId;
+    data['title'] = title;
+    data['event_id'] = eventId;
+    data['priority'] = priority;
+    data['status'] = status;
+    data['assign_agent'] = assignAgent;
+    data['assign_team'] = assignTeam;
+    data['category'] = category;
+    data['label'] = label;
+    data['channel'] = channel;
+    data['label_creby'] = labelCreby;
+    data['requester'] = requester;
+    data['requester_type'] = requesterType;
+    data['datecreate'] = datecreate;
+    data['dateupdate'] = dateupdate;
+    if (requesterInfo != null) {
+      data['requester_info'] = requesterInfo.toJson();
     }
-    if (this.tags != null) {
-      data['tags'] = this.tags.map((v) => v.toJson()).toList();
+    if (tags.isNotEmpty) {
+      data['tags'] = tags.map((v) => v.toJson()).toList();
     }
-    if (this.getTicketsDetail != null) {
+    if (getTicketsDetail.isNotEmpty) {
       data['get_tickets_detail'] =
-          this.getTicketsDetail.map((v) => v.toJson()).toList();
+          getTicketsDetail.map((v) => v.toJson()).toList();
     }
-    if (this.getTicketAssign != null) {
-      data['get_ticket_assign'] = this.getTicketAssign.toJson();
+    if (getTicketAssign != null) {
+      data['get_ticket_assign'] = getTicketAssign.toJson();
     }
-    if (this.getTicketCategory != null) {
-      data['get_ticket_category'] = this.getTicketCategory.toJson();
+    if (getTicketCategory != null) {
+      data['get_ticket_category'] = getTicketCategory.toJson();
     }
-    if (this.getTicketLabel != null) {
-      data['get_ticket_label'] = this.getTicketLabel.toJson();
+    if (getTicketLabel != null) {
+      data['get_ticket_label'] = getTicketLabel.toJson();
     }
     // if (this.getTicketsEvent != null) {
     //   data['get_tickets_event'] =
     //       this.getTicketsEvent!.map((v) => v.toJson()).toList();
     // }
     return data;
+  }
+
+  Data copyWith({
+    int? id,
+    String? ticketId,
+    String? title,
+    int? eventId,
+    int? priority,
+    String? status,
+    int? assignAgent,
+    int? assignTeam,
+    int? category,
+    int? label,
+    String? channel,
+    int? labelCreby,
+    int? requester,
+    String? requesterType,
+    int? datecreate,
+    int? dateupdate,
+    RequesterInfo? requesterInfo,
+    List<Tags>? tags,
+    List<GetTicketsDetail>? getTicketsDetail,
+    GetTicketAssign? getTicketAssign,
+    GetTicketCategory? getTicketCategory,
+    Tags? getTicketLabel,
+  }) {
+    return Data(
+      id: id ?? this.id,
+      ticketId: ticketId ?? this.ticketId,
+      title: title ?? this.title,
+      eventId: eventId ?? this.eventId,
+      priority: priority ?? this.priority,
+      status: status ?? this.status,
+      assignAgent: assignAgent ?? this.assignAgent,
+      assignTeam: assignTeam ?? this.assignTeam,
+      category: category ?? this.category,
+      label: label ?? this.label,
+      channel: channel ?? this.channel,
+      labelCreby: labelCreby ?? this.labelCreby,
+      requester: requester ?? this.requester,
+      requesterType: requesterType ?? this.requesterType,
+      datecreate: datecreate ?? this.datecreate,
+      dateupdate: dateupdate ?? this.dateupdate,
+      requesterInfo: requesterInfo ?? this.requesterInfo,
+      tags: tags ?? this.tags,
+      getTicketsDetail: getTicketsDetail ?? this.getTicketsDetail,
+      getTicketAssign: getTicketAssign ?? this.getTicketAssign,
+      getTicketCategory: getTicketCategory ?? this.getTicketCategory,
+      getTicketLabel: getTicketLabel ?? this.getTicketLabel,
+    );
   }
 }
 
@@ -293,35 +332,38 @@ class Tags {
 }
 
 class GetTicketsDetail {
-  late int? id;
-  String? content;
-  String? type;
-  List<Attaments>? attaments;
-  late int private;
-  GetTicketsCreator? getTicketCreator;
+  late int id;
+  String content;
+  String type;
+  int dateCreate;
+  List<Attaments> attaments;
+  int private;
+  GetTicketsCreator getTicketCreator;
 
   GetTicketsDetail(
-      {this.id,
+      {required this.id,
+      required this.dateCreate,
       required this.private,
-      this.content,
-      this.type,
-      this.attaments,
-      this.getTicketCreator});
+      required this.content,
+      required this.type,
+      required this.attaments,
+      required this.getTicketCreator});
 
-  GetTicketsDetail.fromJson(Map<String, dynamic> json) {
-    private = json['private'];
-    id = json['id'];
-    content = json['content'];
-    type = json['type'];
-    if (json['attaments'] != null || json['attaments'] != []) {
-      attaments = <Attaments>[];
-      json['attaments'].forEach((v) {
-        attaments!.add(Attaments.fromJson(v));
-      });
-    }
-    getTicketCreator = json['get_tickets_creator'] != ""
-        ? GetTicketsCreator.fromJson(json['get_tickets_creator'])
-        : null;
+  factory GetTicketsDetail.fromJson(Map<String, dynamic> json) {
+    return GetTicketsDetail(
+        private: json['private'] ?? -1,
+        id: json['id'] ?? 0,
+        content: json['content'] ?? "",
+        type: json['type'] ?? "",
+        dateCreate: json['datecreate'] ?? -1,
+        attaments: json['attaments'] != null
+            ? (json['attaments'] as List)
+                .map((e) => Attaments.fromJson(e))
+                .toList()
+            : [],
+        getTicketCreator: json['get_tickets_creator'] != ""
+            ? GetTicketsCreator.fromJson(json['get_tickets_creator'])
+            : GetTicketsCreator.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -331,10 +373,10 @@ class GetTicketsDetail {
     data['content'] = this.content;
     data['type'] = this.type;
     if (this.attaments != null) {
-      data['attaments'] = this.attaments!.map((v) => v.toJson()).toList();
+      data['attaments'] = this.attaments.map((v) => v.toJson()).toList();
     }
     if (this.getTicketCreator != null) {
-      data['get_tickets_creator'] = this.getTicketCreator!.toJson();
+      data['get_tickets_creator'] = this.getTicketCreator.toJson();
     }
     return data;
   }
@@ -342,20 +384,30 @@ class GetTicketsDetail {
 
 class Attaments {
   dynamic fileSize;
-  String? fileExtension;
-  String? fileName;
-  String? fileOriginal;
-  String? link;
+  final String fileExtension;
+  final String fileName;
+  final String fileOriginal;
+  final String link;
 
   Attaments(
-      {this.fileSize, this.fileExtension, this.fileName, this.fileOriginal});
-
-  Attaments.fromJson(Map<String, dynamic> json) {
-    fileSize = json['file_size'];
-    fileExtension = json['file_extension'];
-    fileName = json['file_name'];
-    fileOriginal = json['file_original'];
-    link = json['link'];
+      {required this.fileSize,
+      required this.fileExtension,
+      required this.fileName,
+      required this.fileOriginal,
+      required this.link});
+  Attaments.emprty(
+      {this.fileSize = '',
+      this.fileExtension = '',
+      this.fileName = '',
+      this.fileOriginal = '',
+      this.link = ''});
+  factory Attaments.fromJson(Map<String, dynamic> json) {
+    return Attaments(
+        fileSize: json['file_size'],
+        fileExtension: json['file_extension'],
+        fileName: json['file_name'],
+        fileOriginal: json['file_original'],
+        link: json['link']);
   }
 
   Map<String, dynamic> toJson() {
@@ -375,18 +427,24 @@ class Attaments {
 }
 
 class GetTicketsCreator {
-  int? id;
-  String? fullname;
-  String? path;
-  String? level;
+  final int id;
+  final String fullname;
+  final String path;
+  final String level;
 
-  GetTicketsCreator({this.id, this.fullname, this.path, this.level});
-
-  GetTicketsCreator.fromJson(Map<String, dynamic> json) {
-    id = json['id'];
-    fullname = json['fullname'];
-    path = json['path'];
-    level = json['level'];
+  GetTicketsCreator(
+      {required this.id,
+      required this.fullname,
+      required this.path,
+      required this.level});
+  const GetTicketsCreator.empty(
+      {this.id = 0, this.fullname = '', this.path = '', this.level = ''});
+  factory GetTicketsCreator.fromJson(Map<String, dynamic> json) {
+    return GetTicketsCreator(
+        id: json['id'],
+        fullname: json['fullname'],
+        path: json['path'],
+        level: json['level']);
   }
 
   Map<String, dynamic> toJson() {
