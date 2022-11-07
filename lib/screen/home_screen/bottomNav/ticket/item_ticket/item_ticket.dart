@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -12,6 +14,8 @@ import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/date_common.dart';
 
+import '../../../../../model/user/User.dart';
+import '../../../../../utils/preference_utils.dart';
 import '../screen/screen_details_ticket.dart';
 
 Color colors = const Color.fromARGB(255, 167, 167, 167);
@@ -53,6 +57,8 @@ class _ItemTicketState extends State<ItemTicket>
   bool isvalueColor = false;
   int isCount = 0;
   late TicketsCubit cubits;
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
   @override
   void initState() {
     super.initState();
@@ -71,6 +77,9 @@ class _ItemTicketState extends State<ItemTicket>
 
   @override
   Widget build(BuildContext context) {
+    var data = User.fromJson(userMap);
+    var nameUser = data.data_user.fullname;
+    var id = data.data_user.agent_id;
     return ValueListenableBuilder<bool>(
         valueListenable: isVisible,
         builder: (_, value, child) => InkWell(
@@ -95,10 +104,14 @@ class _ItemTicketState extends State<ItemTicket>
                       indexx: widget.indexx,
                     ),
                   );
-                })).whenComplete(() {
+                }))
+                    // setState(() {
+                    //   isCount = isCount + 1;
+                    // });
+                    .then((value) {
                   setState(() {
                     isCount = isCount + 1;
-                    context.read<TicketsCubit>().loadTickets;
+                    context.read<TicketsCubit>().loadTicketBack(id: id);
                   });
                 });
               }
@@ -298,7 +311,9 @@ class _ItemTicketState extends State<ItemTicket>
                                                 style: TextStyle(
                                                     color: colors,
                                                     fontSize: textMini))
-                                            : Text('${widget.content}',
+                                            : Text(
+                                                _parseHtmlString(
+                                                    widget.content),
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(

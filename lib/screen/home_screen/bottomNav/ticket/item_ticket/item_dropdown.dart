@@ -1,16 +1,25 @@
+import 'dart:convert';
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
 
+import '../../../../../model/user/User.dart';
+import '../../../../../utils/preference_utils.dart';
+
 // GlobalKey ticketDropdownKey = GlobalKey();
 
 class Item_DropDown extends StatelessWidget {
-  const Item_DropDown({Key? key, required this.value}) : super(key: key);
+  Item_DropDown({Key? key, required this.value}) : super(key: key);
   final TicketsFilter value;
+
+  var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
   @override
   Widget build(BuildContext context) {
+    var user = User.fromJson(userMap);
+    var id = user.data_user.agent_id;
     return Container(
       padding: const EdgeInsets.only(top: 10.0),
       child: DropdownButtonHideUnderline(
@@ -44,7 +53,7 @@ class Item_DropDown extends StatelessWidget {
           }).toList(),
           onChanged: (value) {
             if (value != null) {
-              context.read<TicketsCubit>().changeTicketFilter(value);
+              context.read<TicketsCubit>().changeTicketFilter(value, id);
             }
           },
         ),

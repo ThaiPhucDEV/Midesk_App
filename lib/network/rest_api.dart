@@ -29,6 +29,7 @@ class DioHttpProvider {
     dio = Dio(BaseOptions(headers: {
       'Accept': 'application/json',
     }, baseUrl: url, connectTimeout: 5000, receiveTimeout: 3000));
+
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
       token = await _storage.read(key: 'token');
@@ -41,6 +42,9 @@ class DioHttpProvider {
         if (await refreshToken()) {
           return handler.resolve(await _retry(error.requestOptions));
         }
+      }
+      if (error.type == DioErrorType.receiveTimeout) {
+        print(" Timeout Exception receiveTimeout");
       }
       return handler.next(error);
     }));
@@ -85,6 +89,9 @@ class DioHttpProvider {
         responseJson = _returnResponse(res);
       }
     } on DioError catch (e) {
+      if (e.type == DioErrorType.receiveTimeout) {
+        print('ahahahaha timeout');
+      }
       responseJson = e.response?.data;
       print('result responseJson');
       print(responseJson.toString());

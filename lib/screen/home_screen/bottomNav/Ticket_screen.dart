@@ -65,6 +65,7 @@ class _TicketScreenState extends State<TicketScreen> {
       builder: (context, state) {
         return Scaffold(
           appBar: AppBar(
+            elevation: 0,
             centerTitle: true,
             title: _buildAppBar(state),
             backgroundColor: '#69BC86'.ConvertHextoColor(),
@@ -102,7 +103,7 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   _buildTicketsError() => Center(
-        child: Text('Error data'),
+        child: Text('Vui lòng check lại Internet'),
       );
 
   _buildAppBar(TicketsState state) {
@@ -130,13 +131,13 @@ class _TicketScreenState extends State<TicketScreen> {
                   // ignore: prefer_const_literals_to_create_immutables
                   text: TextSpan(children: <TextSpan>[
                     authorize.IsView('dashboard')
-                        ? TextSpan(
+                        ? const TextSpan(
                             text: 'Nhân viên phụ trách:',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15.0,
                                 color: Colors.black))
-                        : TextSpan(
+                        : const TextSpan(
                             text: 'Lỗi SharedPreferences:',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,

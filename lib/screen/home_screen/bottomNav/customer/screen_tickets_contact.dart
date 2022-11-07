@@ -161,8 +161,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                     return ItemTicket(
                         indexx: index,
                         fullnameAssign: item.getTicketAssigncontact.fullname,
-                        contentSystem:
-                            item.getTicketsDetail.first.contentSystem,
+                        contentSystem: item.getTicketsDetail.last.contentSystem,
                         channel: item.channel,
                         status: item.status,
                         fullnameContact: item.getTicketCreator.fullname,
@@ -171,7 +170,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                         title: item.title,
                         id: item.id,
                         ticketId: item.ticketId,
-                        content: item.getTicketsDetail.first.content,
+                        content: item.getTicketsDetail.last.content,
                         datecreate: item.datecreate);
                   },
                   itemCount: state.contacts.data.length,

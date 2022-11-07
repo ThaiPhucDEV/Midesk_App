@@ -50,6 +50,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // emit((state as TicketDetailLoaded).ticket.copyWith(ticket: data2));
 
     if (state is TicketDetailLoaded) {
+      // emit
       await _ticketRepository.updateTicket(id: id, data: data);
       emit(TicketDetailLoaded(
           ticket: (state as TicketDetailLoaded).ticket.copyWith(status: data)));

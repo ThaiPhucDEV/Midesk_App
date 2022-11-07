@@ -34,6 +34,7 @@ class _ContactScreenState extends State<ContactScreen> {
       appBar: AppBar(
         elevation: 0,
         title: _buildAppBar(),
+        centerTitle: true,
         backgroundColor: '#69BC86'.ConvertHextoColor(),
       ),
       floatingActionButton: FloatingActionButton(
@@ -46,6 +47,7 @@ class _ContactScreenState extends State<ContactScreen> {
       body: SafeArea(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
+            padding: EdgeInsets.only(bottom: 5.0),
             color: '#69BC86'.ConvertHextoColor(),
             child: Column(
               children: [
@@ -53,7 +55,8 @@ class _ContactScreenState extends State<ContactScreen> {
                   padding: EdgeInsets.only(bottom: 8.0),
                   child: Container(
                     height: SizeExtension.safeBlockHorizontal! * 10,
-                    padding: const EdgeInsets.only(left: 10.0, right: 10.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20.0, vertical: 2.0),
                     child: TextFormField(
                       cursorColor: Colors.black,
                       decoration: InputDecoration(
@@ -124,7 +127,7 @@ class _ContactScreenState extends State<ContactScreen> {
 
   _buildItem(ContactsState state) {
     return ListView.builder(
-      padding: EdgeInsets.zero,
+      padding: EdgeInsets.only(top: 10.0),
       shrinkWrap: true,
       itemBuilder: (context, index) => InkWell(
         onTap: () {

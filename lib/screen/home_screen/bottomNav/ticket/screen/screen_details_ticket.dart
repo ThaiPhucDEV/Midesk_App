@@ -90,6 +90,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         if (state is TicketDetailLoaded) {
           return Scaffold(
             appBar: AppBar(
+              elevation: 0,
               backgroundColor: '69BC86'.ConvertHextoColor(),
               leading: IconButton(
                 icon:
@@ -1218,245 +1219,252 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   _buildBottom(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(
-                  color: ColorHex.colorBorderLine.ConvertHextoColor(),
+    return Container(
+      color: '#F4F4F4'.ConvertHextoColor(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: ColorHex.colorBorderLine.ConvertHextoColor(),
+                  ),
                 ),
               ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 15.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _offsetPopup(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                  child: TextFormField(
-                    onTap: () {
-                      isHiddenItem = true;
-                    },
-                    onChanged: (text) {
-                      setState(() {
-                        edittingAnswer.text;
-                      });
-                    },
-                    controller: edittingAnswer,
-                    maxLines: 3,
-                    minLines: 1,
-                    decoration: InputDecoration(
-                      hintText: 'Write a reply...',
-                      hintStyle: TextStyle(
-                          fontSize: textSmall, fontStyle: FontStyle.italic),
-                      border: InputBorder.none,
+              padding: const EdgeInsets.symmetric(horizontal: 15.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _offsetPopup(),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                    child: TextFormField(
+                      onTap: () {
+                        isHiddenItem = true;
+                      },
+                      onChanged: (text) {
+                        setState(() {
+                          edittingAnswer.text;
+                        });
+                      },
+                      controller: edittingAnswer,
+                      maxLines: 3,
+                      minLines: 1,
+                      decoration: InputDecoration(
+                        hintText: 'Write a reply...',
+                        hintStyle: TextStyle(
+                            fontSize: textSmall, fontStyle: FontStyle.italic),
+                        border: InputBorder.none,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            )),
-        _image.isEmpty && _files.isEmpty
-            ? const SizedBox()
-            : Padding(
-                padding: const EdgeInsets.only(left: 15.0, bottom: 3.0),
-                child: Text(
-                  'Tệp đính kèm ${imageFileList!.length + _files.length}',
-                ),
-              ),
-        _image.isEmpty
-            ? Visibility(visible: visibility, child: const SizedBox())
-            : SizedBox(
-                height: MediaQuery.of(context).size.height * 0.16,
-                child: GridView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: imageFileList!.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 1,
+                ],
+              )),
+          _image.isEmpty && _files.isEmpty
+              ? const SizedBox()
+              : Padding(
+                  padding: const EdgeInsets.only(left: 15.0, bottom: 3.0),
+                  child: Text(
+                    'Tệp đính kèm ${imageFileList!.length + _files.length}',
                   ),
-                  itemBuilder: (BuildContext contexts, int index) {
-                    return HeroMode(
-                      enabled: false,
-                      child: Hero(
-                        tag: 'photo',
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.push(context, MaterialPageRoute(
-                              builder: (context) {
-                                return Scaffold(
-                                  body: SafeArea(
-                                    child: SingleChildScrollView(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          IconButton(
-                                              onPressed: () {
-                                                Navigator.pop(context);
-                                              },
-                                              icon: const Icon(
-                                                Icons
-                                                    .keyboard_backspace_rounded,
-                                                color: Colors.black,
-                                              )),
-                                          HeroMode(
-                                            enabled: false,
-                                            child: Hero(
-                                                child: Column(
-                                                  children: [
-                                                    Image.file(
-                                                      File(imageFileList![index]
-                                                          .path),
-                                                      fit: BoxFit.contain,
-                                                    ),
-                                                  ],
-                                                ),
-                                                tag: 'photo'),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ));
-                          },
-                          child: Stack(
-                            children: [
-                              Center(
-                                child: Column(
-                                  children: [
-                                    Expanded(
-                                      flex: 5,
-                                      child: Image.file(
-                                        File(imageFileList![index].path),
-                                        height: 80.0,
-                                        width: 80.0,
-                                      ),
-                                    ),
-                                    Expanded(
-                                      flex: 1,
-                                      child: ConstrainedBox(
-                                        constraints:
-                                            const BoxConstraints(maxWidth: 100),
-                                        child: Text(
-                                          '${File(imageFileList![index].path).toString().split('/').last}',
-                                          style: const TextStyle(fontSize: 9.0),
+                ),
+          _image.isEmpty
+              ? Visibility(visible: visibility, child: const SizedBox())
+              : SizedBox(
+                  height: MediaQuery.of(context).size.height * 0.16,
+                  child: GridView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: imageFileList!.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 1,
+                    ),
+                    itemBuilder: (BuildContext contexts, int index) {
+                      return HeroMode(
+                        enabled: false,
+                        child: Hero(
+                          tag: 'photo',
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.push(context, MaterialPageRoute(
+                                builder: (context) {
+                                  return Scaffold(
+                                    body: SafeArea(
+                                      child: SingleChildScrollView(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            IconButton(
+                                                onPressed: () {
+                                                  Navigator.pop(context);
+                                                },
+                                                icon: const Icon(
+                                                  Icons
+                                                      .keyboard_backspace_rounded,
+                                                  color: Colors.black,
+                                                )),
+                                            HeroMode(
+                                              enabled: false,
+                                              child: Hero(
+                                                  child: Column(
+                                                    children: [
+                                                      Image.file(
+                                                        File(imageFileList![
+                                                                index]
+                                                            .path),
+                                                        fit: BoxFit.contain,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  tag: 'photo'),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ),
-                                  ],
-                                ),
-                              ),
-                              Positioned(
-                                width: 20.0,
-                                right: 4.0,
-                                child: GestureDetector(
-                                  onTap: () {
-                                    removeImages(contexts, index);
-                                  },
-                                  child: const Icon(
-                                    Icons.remove_circle,
-                                    color: Colors.red,
+                                  );
+                                },
+                              ));
+                            },
+                            child: Stack(
+                              children: [
+                                Center(
+                                  child: Column(
+                                    children: [
+                                      Expanded(
+                                        flex: 5,
+                                        child: Image.file(
+                                          File(imageFileList![index].path),
+                                          height: 80.0,
+                                          width: 80.0,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        flex: 1,
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                              maxWidth: 100),
+                                          child: Text(
+                                            '${File(imageFileList![index].path).toString().split('/').last}',
+                                            style:
+                                                const TextStyle(fontSize: 9.0),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              )
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-        const SizedBox(
-          height: 5.0,
-        ),
-        _files.isEmpty
-            ? Visibility(visible: visibility, child: Container())
-            : Container(
-                padding: const EdgeInsets.only(left: 15.0),
-                height: MediaQuery.of(context).size.height * 0.12,
-                child: GridView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: _files.length,
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 1,
-                  ),
-                  itemBuilder: (BuildContext contexts, int index) {
-                    provider = File(_files[index].path);
-
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 5.0),
-                      child: Stack(
-                        children: [
-                          Center(
-                            child: Column(
-                              children: [
-                                GestureDetector(
+                                Positioned(
+                                  width: 20.0,
+                                  right: 4.0,
+                                  child: GestureDetector(
                                     onTap: () {
-                                      OpenFile.open(_files[index].path);
+                                      removeImages(contexts, index);
                                     },
-                                    child: Column(
-                                      children: [
-                                        // Image.file(provider!),
-                                        result
-                                            ? SvgPicture.asset(
-                                                'assets/icon/pdf-icon.svg',
-                                                height: 30.0,
-                                                width: 30.0,
-                                              )
-                                            : SvgPicture.asset(
-                                                'assets/icon/docx-icon.svg',
-                                                height: 30.0,
-                                                width: 30.0,
-                                              ),
-
-                                        Padding(
-                                          padding:
-                                              const EdgeInsets.only(left: 5.0),
-                                          child: ConstrainedBox(
-                                            constraints: BoxConstraints(
-                                                maxHeight:
-                                                    MediaQuery.of(context)
-                                                            .size
-                                                            .height *
-                                                        0.08,
-                                                maxWidth: 100),
-                                            child: Text(
-                                                '${File(_files[index].toString().split('/').last)}',
-                                                style: const TextStyle(
-                                                    fontSize: 9.0)),
-                                          ),
-                                        )
-                                      ],
-                                    )),
+                                    child: const Icon(
+                                      Icons.remove_circle,
+                                      color: Colors.red,
+                                    ),
+                                  ),
+                                )
                               ],
                             ),
                           ),
-                          Positioned(
-                            width: 20.0,
-                            right: 4.0,
-                            child: GestureDetector(
-                              onTap: () {
-                                removeFile(contexts, index);
-                              },
-                              child: const Icon(
-                                Icons.remove_circle,
-                                color: Colors.red,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+          const SizedBox(
+            height: 5.0,
+          ),
+          _files.isEmpty
+              ? Visibility(visible: visibility, child: Container())
+              : Container(
+                  padding: const EdgeInsets.only(left: 15.0),
+                  height: MediaQuery.of(context).size.height * 0.12,
+                  child: GridView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: _files.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 1,
+                    ),
+                    itemBuilder: (BuildContext contexts, int index) {
+                      provider = File(_files[index].path);
+
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 5.0),
+                        child: Stack(
+                          children: [
+                            Center(
+                              child: Column(
+                                children: [
+                                  GestureDetector(
+                                      onTap: () {
+                                        OpenFile.open(_files[index].path);
+                                      },
+                                      child: Column(
+                                        children: [
+                                          // Image.file(provider!),
+                                          result
+                                              ? SvgPicture.asset(
+                                                  'assets/icon/pdf-icon.svg',
+                                                  height: 30.0,
+                                                  width: 30.0,
+                                                )
+                                              : SvgPicture.asset(
+                                                  'assets/icon/docx-icon.svg',
+                                                  height: 30.0,
+                                                  width: 30.0,
+                                                ),
+
+                                          Padding(
+                                            padding: const EdgeInsets.only(
+                                                left: 5.0),
+                                            child: ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                  maxHeight:
+                                                      MediaQuery.of(context)
+                                                              .size
+                                                              .height *
+                                                          0.08,
+                                                  maxWidth: 100),
+                                              child: Text(
+                                                  '${File(_files[index].toString().split('/').last)}',
+                                                  style: const TextStyle(
+                                                      fontSize: 9.0)),
+                                            ),
+                                          )
+                                        ],
+                                      )),
+                                ],
                               ),
                             ),
-                          )
-                        ],
-                      ),
-                    );
-                  },
+                            Positioned(
+                              width: 20.0,
+                              right: 4.0,
+                              child: GestureDetector(
+                                onTap: () {
+                                  removeFile(contexts, index);
+                                },
+                                child: const Icon(
+                                  Icons.remove_circle,
+                                  color: Colors.red,
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-        _buildItemsOption(context)
-      ],
+          _buildItemsOption(context)
+        ],
+      ),
     );
   }
 

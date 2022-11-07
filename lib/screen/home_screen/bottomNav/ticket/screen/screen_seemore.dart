@@ -27,6 +27,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        elevation: 0,
         backgroundColor: '#69BC86'.ConvertHextoColor(),
         leading: IconButton(
           icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),

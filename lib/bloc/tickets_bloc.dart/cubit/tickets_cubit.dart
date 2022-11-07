@@ -24,29 +24,35 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
-  changeTicketFilter(TicketsFilter filters) async {
+/*-----tickets------*/
+  changeTicketFilter(TicketsFilter filters, int? id) async {
     emit(state.copyWith(
       filter: filters,
       status: StateStatus.success,
     ));
-    await loadTickets(
-      refresh: true, // filter: filters
-    );
+    await loadTickets(refresh: true, filter: filters, id: id);
   }
 
-  Future<void> loadTickets({
-    bool refresh = false,
-    int id = 0,
-    // TicketsFilter? filter
-  }) async {
+  Future loadTicketBack({int? id}) async {
+    var rs = await repository.fetchTickets(
+      id: id ?? 0,
+      limit: limit,
+      filter: state.filter,
+    );
+    emit(state.copyWith(status: StateStatus.success, tickets: rs));
+  }
+
+  Future<void> loadTickets(
+      {bool refresh = false, TicketsFilter? filter, int? id}) async {
     // var user = User.fromJson(userMap);
     // var id = user.data_user.agent_id;
-
-/*-----tickets------*/
-
+    // emit(state.copyWith(status: StateStatus.loading));
     // emit(state.copyWith(status: StateStatus.loading));refresh == true;
+
     if (refresh == true) {
-      emit(state.copyWith(status: StateStatus.loading));
+      emit(state.copyWith(
+        status: StateStatus.loading,
+      ));
       canLoadmore = true;
       limit = 10;
     }
@@ -54,7 +60,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       return;
     }
     var rs = await repository.fetchTickets(
-      id: id,
+      id: id ?? 0,
       limit: limit,
       filter: state.filter,
     );
@@ -109,37 +115,4 @@ class TicketsCubit extends Cubit<TicketsState> {
         filterTicketStatus: filterTicketStatus));
     // print('data from servec' + repository.filerPhysic().toString());
   }
-
-  //--filter status--//
-
-  // Future changeFilterStatus2(
-  //     {required FilterTicketStatus filterTimeTicketStatus,
-  //     required int id,
-  //     required FilterTimeTicketContact filterTimeTicketContact}) async {
-  //   emit(state.copyWith(
-  //       filterTicketStatus: filterTimeTicketStatus,
-  //       status: StateStatus.success));
-  //   await loadTicketsContactFilterStatus(
-  //       id: id,
-  //       filterTicketStatus: filterTimeTicketStatus,
-  //       filterTimeTicketContact: filterTimeTicketContact);
-  // }
-
-  // Future loadTicketsContactFilterStatus(
-  //     {int? id,
-  //     FilterTicketStatus? filterTicketStatus,
-  //     FilterTimeTicketContact? filterTimeTicketContact}) async {
-  //   emit(
-  //       state.copyWith(status: StateStatus.loading, message: "loading status"));
-  //   var rs = await repository.filerPhysic(
-  //       filterTicketStatus: state.filterTicketStatus,
-  //       id: id!,
-  //       filter: state.filterTimeTicketContact);
-
-  //   emit(state.copyWith(
-  //       contacts: rs,
-  //       status: StateStatus.success,
-  //       filterTimeTicketContact: state.filterTimeTicketContact,
-  //       filterTicketStatus: state.filterTicketStatus));
-  // }
 }

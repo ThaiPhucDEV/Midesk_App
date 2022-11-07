@@ -188,13 +188,14 @@ class TicketAPI {
     var params = {
       'page': 1,
       'limit': limit,
-      'order_by': 'id:DESC',
+      'filed': 'tag,createby',
+      'order_by': 'id:desc,groupid:desc',
       'search': 'assign_agent<like>$id',
       'search_or':
-          'status<like>pending,status<like>open,status<like>new,assign_agent<=>$id'
+          'status<like>pending,status<like>open,status<like>new,createby<=>$id'
     };
-    var res =
-        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    var res = await _apiDioHttpProvider.dioGetRequestWithV2('getall/ticket',
+        params: params);
     print('ketqua');
     print(res.toString());
     if (res != null) {

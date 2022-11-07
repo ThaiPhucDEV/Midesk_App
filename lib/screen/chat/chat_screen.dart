@@ -107,6 +107,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     final authorize = Authorize();
     return Scaffold(
       appBar: AppBar(
+        elevation: 0,
         backgroundColor: '#69BC86'.ConvertHextoColor(),
         title: const Text(
           "Messenger",

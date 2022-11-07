@@ -11,6 +11,7 @@ import '../network/rest_api.dart';
 class TicketRepository {
   TicketAPI api = TicketAPI();
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
+
   Future<ListTicket> fetchTickets(
       {required int limit,
       TicketsFilter? filter,
@@ -21,6 +22,7 @@ class TicketRepository {
       switch (filter) {
         case TicketsFilter.yourUnresolved:
           var result = await api.filterUnresolved(filter!, limit, id);
+
           data = ListTicket.fromRawJson(result['data']);
 
           break;
