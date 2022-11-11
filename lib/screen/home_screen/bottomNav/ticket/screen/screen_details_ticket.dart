@@ -9,7 +9,7 @@ import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
@@ -882,7 +882,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         // }
         // print(state.error);
       }, builder: (context, state) {
-        //  final states = TicketDetailLoaded().ticket;
+        // final states = TicketDetailLoaded().ticket;
         if (state is TicketDetailLoadError) {
           return Center(child: Text(state.mess));
         }
@@ -902,6 +902,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               _buildBottom(context),
             ],
           );
+        }
+        if (state is TicketDetailLoadError) {
+          return Text('data');
         }
         return Text('error load detail ticket');
       }),

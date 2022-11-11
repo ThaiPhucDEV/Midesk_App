@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/respository/contacts_repository.dart';

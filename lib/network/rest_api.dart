@@ -1,19 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
-import 'package:midesk/bloc/auth_bloc/auth_event.dart';
-import 'package:midesk/libs/src/sanity_check.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:path/path.dart';
 import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -90,7 +81,7 @@ class DioHttpProvider {
       }
     } on DioError catch (e) {
       if (e.type == DioErrorType.receiveTimeout) {
-        print('ahahahaha timeout');
+        print('timeout timeout');
       }
       responseJson = e.response?.data;
       print('result responseJson');
@@ -114,7 +105,7 @@ class DioHttpProvider {
     } on DioError catch (e) {
       print('try catch Api:::');
       print(e.response?.data.toString());
-      responseJson = e.response?.data;
+      responseJson = e.response!.data;
     }
     return responseJson;
   }
@@ -135,7 +126,7 @@ class DioHttpProvider {
       if (e.response!.statusCode == 403) {
         responseJson = e.response!.data;
       } else {
-        // throw FetchDataException(message: 'No Internet connection');
+        throw FetchDataException(message: 'No Internet connection');
       }
     }
     return responseJson;

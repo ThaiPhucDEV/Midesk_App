@@ -165,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
       } else if (this.selectedIndex == 2) {
         return const ContactScreen();
       } else if (this.selectedIndex == 3) {
-        return const NotifiScreen();
+        return NotifiScreen();
       } else if (this.selectedIndex == 4) {
         return const SettingScreen();
       } else {

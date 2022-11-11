@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 class DateCommon {
   static String readTimestamp(int timestamp) {
     var now = DateTime.now();
-    var format = DateFormat('MMMd');
+    var format = DateFormat('MMM-d');
     // var format = DateFormat('HH:mm a');
     var date = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
     var diff = date.difference(now);
@@ -27,7 +27,7 @@ class DateCommon {
 
   static String readTimestampToDate(int timestamp) {
     var now = DateTime.now();
-    var format = DateFormat('dd/mm/yyyy HH:mm a');
+    var format = DateFormat('dd/MM/yyyy HH:mm ');
     var date = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
     var diff = date.difference(now);
     var time = '';

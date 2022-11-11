@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
@@ -90,8 +90,8 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                                 filterTimeTicket: value);
                           }
                         },
-                        buttonHeight: 25,
-                        itemHeight: 25,
+                        buttonHeight: 35,
+                        itemHeight: 30,
                       )),
                     ),
                   ),
@@ -143,8 +143,8 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                                     state.filterTimeTicketContact);
                           }
                         },
-                        buttonHeight: 25,
-                        itemHeight: 25,
+                        buttonHeight: 35,
+                        itemHeight: 30,
                       )),
                     ),
                   ),

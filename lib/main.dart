@@ -4,11 +4,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
+import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/libs/src/sip_ua_helper.dart';
 import 'package:midesk/respository/contacts_repository.dart';
+import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
@@ -20,22 +22,63 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc/ticket_bloc.dart';
+import 'firebase_option.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
-//gobal values
-
-dynamic dataPermission;
-
-var permissionss;
 Future main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   NavigationService().setupLocator();
   await dotenv.load(fileName: ".env");
-  final userRepository = UserRepository();
-
   Bloc.observer = MyBlocObserver();
+
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+  NotificationSettings settings = await messaging.requestPermission(
+    alert: true,
+    announcement: true,
+    badge: true,
+    carPlay: true,
+    criticalAlert: true,
+    provisional: true,
+    sound: true,
+  );
+  await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+    alert: true,
+    badge: true,
+    sound: true,
+  );
+
+  await FirebaseMessaging.instance.requestPermission(
+    alert: true,
+    announcement: false,
+    badge: true,
+    carPlay: false,
+    criticalAlert: false,
+    provisional: false,
+    sound: true,
+  );
+  // var a = await FirebaseMessaging.instance.getToken().then((token) {
+  //   print("token is $token");
+  // });
+  // print('token ::::' + a.toString());
+
+  print('User granted permission: ${settings.authorizationStatus}');
+  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    print('Got a message whilst in the foreground**********:!');
+    print('Message data: ${message.data}');
+
+    if (message.notification != null) {
+      print(
+          'Message also contained a notification^^^^^^^ ${message.notification}');
+    }
+  });
+
   runApp(
     MultiRepositoryProvider(
       providers: [
@@ -46,6 +89,9 @@ Future main() async {
         ),
         RepositoryProvider(
           create: (context) => TicketRepository(),
+        ),
+        RepositoryProvider(
+          create: (context) => NotificationRepo(),
         )
       ],
       child: BlocProvider<AuthenticationBloc>(
@@ -59,18 +105,35 @@ Future main() async {
   );
 }
 
-class MyApp extends StatelessWidget {
-  DioHttpProvider api = DioHttpProvider();
-
+class MyApp extends StatefulWidget {
   MyApp({
     Key? key,
   }) : super(key: key);
 
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  DioHttpProvider api = DioHttpProvider();
+
   // This widget is the root of your application.
+  @override
+  void initState() {
+    super.initState();
+    FirebaseMessaging _firebaseMessaging =
+        FirebaseMessaging.instance; // Change here
+    _firebaseMessaging.getToken().then((token) {
+      print("token is $token");
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final userRepository = UserRepository();
+    final ticketRepo = TicketRepository();
     final customersRepo = ContactsRepo();
+    final notifiRepo = NotificationRepo();
     final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
     return MultiBlocProvider(
@@ -80,7 +143,7 @@ class MyApp extends StatelessWidget {
           lazy: false,
         ),
         BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(context.read<TicketRepository>()),
+            create: (context) => TicketsCubit(ticketRepo),
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<TicketDetailCubit>(
@@ -93,10 +156,9 @@ class MyApp extends StatelessWidget {
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
         ),
-        //  BlocProvider<ChatBloc>(
-        //   create: (context) => ChatBloc(),
-        //   lazy: false,
-        // ),
+        BlocProvider<NotificationCubit>(
+          create: (context) => NotificationCubit(notifiRepo),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

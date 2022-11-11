@@ -1,11 +1,4 @@
-import 'dart:convert';
-
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
-import 'package:midesk/constants.dart';
-import 'package:midesk/model/home/contacts/ticket_contact.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
-import 'package:midesk/model/user/User.dart';
-import 'package:midesk/utils/preference_utils.dart';
+import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
 import '../../network/rest_api.dart';
 

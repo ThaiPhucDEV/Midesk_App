@@ -1,16 +1,12 @@
-import 'package:flutter/cupertino.dart';
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
-import '../bloc/contact_bloc/cubit/contact_cubit.dart';
-import '../model/home/contacts/contacts.dart';
 import '../network/rest_api.dart';
 
 class TicketRepository {
   TicketAPI api = TicketAPI();
-  DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
 
   Future<ListTicket> fetchTickets(
       {required int limit,

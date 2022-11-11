@@ -25,9 +25,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             ticket: value,
           ));
         });
-      } else {
-        emit(TicketDetailLoadError(mess: 'Error Data'));
       }
+      // else {
+      //   emit(TicketDetailLoadError(mess: 'Error Data'));
+      // }
       // emit(state.copyWith(
       //     ticket: value,
       //     status: TicketDetailStatus
