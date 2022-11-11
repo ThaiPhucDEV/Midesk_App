@@ -12,11 +12,11 @@ class ItemLoading extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(
+          const CircularProgressIndicator(
             color: Colors.grey,
           ),
           Padding(
-            padding: EdgeInsets.only(top: 8.0),
+            padding: const EdgeInsets.symmetric(vertical: 15.0),
             child: Text(title),
           )
         ],

@@ -1,4 +1,7 @@
 {
     "explorer.compactFolders": false,
-    "notebook.compactView": true
+    "notebook.compactView": true,
+    "cSpell.words": [
+        "showpassword"
+    ]
 }

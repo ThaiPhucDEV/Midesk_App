@@ -28,12 +28,14 @@ import '../../../../libs/src/sip_ua_helper.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
+import '../../../../respository/chat_respository.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'user_list_view.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import '../../../../model/chat/QuickChat.dart';
 
 class ChatPage extends StatefulWidget {
   final SIPUAHelper? _helper;
@@ -50,16 +52,26 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   SIPUAHelper? get helper => widget._helper;
   late final ChatPageCubit _cubit;
   String? receivedMsg;
+
+  List<DataQuick> dataQuickChat = [];
+
   @override
   void initState() {
     _cubit = context.read<ChatPageCubit>();
     _cubit.fetchData(id: widget.chats.id!);
     _bindEventListeners();
+    _loadQuick();
     super.initState();
   }
 
   void _bindEventListeners() {
     helper!.addSipUaHelperListener(this);
+  }
+
+  void _loadQuick() async {
+    await ChatRepository().fetchQuickChat(1, 20)!.then((value) => setState(() {
+          dataQuickChat = value.data!;
+        }));
   }
 
   // ignore: unused_field
@@ -345,7 +357,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   void callStateChanged(Call call, CallState callState) {
     if (callState.state == CallStateEnum.CALL_INITIATION) {
       //Navigator.pushNamed(context, '/call_stable', arguments: call);
-       Navigator.push(
+      Navigator.push(
         context,
         MaterialPageRoute(
           builder: (context) => CallScreenWidget(helper, call),
@@ -629,8 +641,6 @@ class _ListPage extends State<ChatPageScreen> {
     });
   }
 
-
-
   // ignore: unused_element
   _scrollDown() {
     try {
@@ -736,5 +746,9 @@ Future<ResponseMessage>? _fetchingMessage(
   };
 
   var response = await _apiDioHttpProvider.dioGetRequest(url, params: params);
-  return ResponseMessage.fromJson(response);
+  if (response == null) {
+    return response;
+  } else {
+    return ResponseMessage.fromJson(response);
+  }
 }

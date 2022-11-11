@@ -27,23 +27,24 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
           '-',
         ),
       );
-    } else if (widget.selectedRadioStatus == 'New')
+    } else if (widget.selectedRadioStatus == 'New') {
       return item(value: 'New', color: '#B9B811'.ConvertHextoColor());
-    else if (widget.selectedRadioStatus == 'Open')
+    } else if (widget.selectedRadioStatus == 'Open') {
       return item(value: 'Open', color: '#C80000'.ConvertHextoColor());
-    else if (widget.selectedRadioStatus == 'Pending')
+    } else if (widget.selectedRadioStatus == 'Pending') {
       return item(value: 'Pending', color: '#15BDE9'.ConvertHextoColor());
-    else if (widget.selectedRadioStatus == 'Solved')
+    } else if (widget.selectedRadioStatus == 'Solved') {
       return item(value: 'Solved', color: Colors.grey);
-    else
+    } else {
       return item(
           value: widget.selectedRadioStatus.toString(), color: Colors.blue);
+    }
   }
 
   Widget item({required String value, required Color color}) {
     return Container(
       decoration: BoxDecoration(
-          color: color, borderRadius: BorderRadius.all(Radius.circular(15.0))),
+          color: color, borderRadius: const BorderRadius.all(Radius.circular(15.0))),
       child: Text(
         value.toString(),
         style: TextStyle(color: Colors.white, fontSize: textSmall),

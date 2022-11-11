@@ -28,7 +28,7 @@ class DioHttpProvider {
     var token;
     dio = Dio(BaseOptions(headers: {
       'Accept': 'application/json',
-    }, baseUrl: url, connectTimeout: 5000, receiveTimeout: 3000));
+    }, baseUrl: url));
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
       token = await _storage.read(key: 'token');

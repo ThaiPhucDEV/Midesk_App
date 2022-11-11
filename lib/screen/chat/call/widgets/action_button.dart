@@ -7,6 +7,7 @@ class ActionButton extends StatefulWidget {
   final bool checked;
   final bool number;
   final Color? fillColor;
+  final int? sizeIcons;
   final Function()? onPressed;
   final Function()? onLongPress;
 
@@ -15,6 +16,7 @@ class ActionButton extends StatefulWidget {
       this.title,
       this.subTitle = '',
       this.icon,
+      this.sizeIcons,
       this.onPressed,
       this.onLongPress,
       this.checked = false,
@@ -39,8 +41,10 @@ class _ActionButtonState extends State<ActionButton> {
             onTap: widget.onPressed,
             child: RawMaterialButton(
               onPressed: widget.onPressed,
-              splashColor: widget.fillColor ?? (widget.checked ? Colors.white : Colors.blue),
-              fillColor: widget.fillColor ?? (widget.checked ? Colors.blue : Colors.white),
+              splashColor: widget.fillColor ??
+                  (widget.checked ? Colors.white : Colors.blue),
+              fillColor: widget.fillColor ??
+                  (widget.checked ? Colors.blue : Colors.white),
               elevation: 10.0,
               shape: const CircleBorder(),
               child: Padding(
@@ -60,20 +64,24 @@ class _ActionButtonState extends State<ActionButton> {
                                   color: widget.fillColor ?? Colors.grey[500],
                                 ))
                           ])
-                    : Icon(
-                        widget.icon,
-                        size: 30.0,
-                        color: widget.fillColor != null
-                            ? Colors.white
-                            : (widget.checked ? Colors.white : Colors.blue),
+                    : Container(
+                        child: Icon(
+                          widget.icon,
+                          size: 30.0,
+                          color: widget.fillColor != null
+                              ? Colors.white
+                              : (widget.checked ? Colors.white : Colors.blue),
+                        ),
                       ),
               ),
             )),
         widget.number
             ? Container(
-                margin: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 2.0))
+                margin:
+                    const EdgeInsets.symmetric(vertical: 4.0, horizontal: 2.0))
             : Container(
-                margin: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 2.0),
+                margin:
+                    const EdgeInsets.symmetric(vertical: 10.0, horizontal: 2.0),
                 child: (widget.number || widget.title == null)
                     ? null
                     : Text(

@@ -35,8 +35,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     var user = User.fromJson(userMap!);
     auth.init(userMap);
-    print('dataUser');
-    print(user.toString());
 
     SizeExtension().init(context);
     print(SizeExtension.safeBlockHorizontal! * 10);

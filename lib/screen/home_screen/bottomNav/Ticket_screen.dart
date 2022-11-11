@@ -59,8 +59,6 @@ class _TicketScreenState extends State<TicketScreen> {
 
   @override
   Widget build(BuildContext context) {
-    //repositoryTicket = TicketRepository().fetchTickets();
-
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         return Scaffold(
@@ -115,8 +113,6 @@ class _TicketScreenState extends State<TicketScreen> {
     var data = User.fromJson(userMap);
     var nameUser = data.data_user.fullname;
     var id = data.data_user.agent_id;
-    // var userPermissions = jsonDecode(PreferenceUtils.getString('permissions')!);
-    // var data2 = PermissionnUser.fromJson(userPermissions);
     return Column(
       children: [
         Expanded(
@@ -130,21 +126,21 @@ class _TicketScreenState extends State<TicketScreen> {
                   // ignore: prefer_const_literals_to_create_immutables
                   text: TextSpan(children: <TextSpan>[
                     authorize.IsView('dashboard')
-                        ? TextSpan(
+                        ? const TextSpan(
                             text: 'Nhân viên phụ trách:',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15.0,
                                 color: Colors.black))
-                        : TextSpan(
-                            text: 'Lỗi SharedPreferences:',
+                        : const TextSpan(
+                            text: 'Error',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15.0,
                                 color: Colors.black)),
-                    TextSpan(text: '   '),
+                    const TextSpan(text: '   '),
                     TextSpan(
-                        text: nameUser, style: TextStyle(color: Colors.black))
+                        text: nameUser, style: const TextStyle(color: Colors.black))
                   ]),
                 ),
               ),

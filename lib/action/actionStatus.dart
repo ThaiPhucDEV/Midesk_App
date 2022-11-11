@@ -23,8 +23,8 @@ class actionChangeStatus {
                   child: Container(
                       color: Colors.white,
                       margin:
-                          EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                      padding: EdgeInsets.all(10.0),
+                          const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                      padding: const EdgeInsets.all(10.0),
                       child: Row(
                         children: [
                           Text(status[index].toString()),
@@ -62,19 +62,19 @@ class actionChangeStatus {
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
                   child: DefaultTextStyle(
-                      style: TextStyle(color: Colors.black),
+                      style: const TextStyle(color: Colors.black),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
                             child: Text(txt,
-                                style: TextStyle(
+                                style: const TextStyle(
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.bold)),
                             alignment: Alignment.center,
-                            padding: EdgeInsets.only(top: 20.0, bottom: 15.0),
+                            padding: const EdgeInsets.only(top: 20.0, bottom: 15.0),
                           ),
-                          Padding(
+                          const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 20.0),
                             child: Divider(color: Colors.black),
                           ),
@@ -86,7 +86,7 @@ class actionChangeStatus {
                         ],
                       )),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                     color: '#F4F4F4'.ConvertHextoColor(),
                   )),
             ),

@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/User.dart';
@@ -72,6 +73,7 @@ class MessageView extends StatelessWidget {
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.bold),
                   ),
+
                   const SizedBox(height: 10),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -269,3 +271,5 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
     );
   }
 }
+
+

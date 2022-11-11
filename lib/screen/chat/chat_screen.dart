@@ -46,6 +46,8 @@ class _ChatsScreenState extends State<ChatsScreen>
   late Timer _timer;
   late ChatCubit _cubit;
 
+  String? receivedState;
+
   Widget appBarTitle = const Text(
     "Messenger",
     style: TextStyle(color: Colors.white),
@@ -104,9 +106,27 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   @override
   void registrationStateChanged(RegistrationState state) {
+    print(
+        '-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*--*-*-*-*-*-*-*-*-*---*-*-*-*-*-**-*-*-*--*-*-*-*-*-*-*');
+    print(state.state.runtimeType);
+    if (state.state.toString().contains('RegistrationState.REGISTERED')) {
+      // ignore: unnecessary_this
+      setState(() {
+        receivedState = 'Registered';
+      });
+    } else {
+      setState(() {
+        receivedState = state.state.toString();
+      });
+    }
     setState(() {
       _registerState = state;
     });
+  }
+
+  String? stated(String? states) {
+    if (states == 'Registered') return 'Registered';
+    return 'ABC';
   }
 
   @override
@@ -120,16 +140,19 @@ class _ChatsScreenState extends State<ChatsScreen>
         title: appBarTitle,
         centerTitle: true,
         leadingWidth: 54,
-        leading: const Align(
+        leading: Align(
           alignment: Alignment.centerRight,
           child: Padding(
-            padding: EdgeInsets.only(left: 15.0),
+            padding: const EdgeInsets.only(left: 15.0),
             child: Hero(
               tag: 'hero-profile-picture',
               child: Avatar.small(
                 url:
                     "https://cdn3.iconfinder.com/data/icons/vector-icons-6/96/256-512.png",
-                //onTap: () {},
+                state: stated(EnumHelper.getName(helper!.registerState.state)),
+                onTap: () {
+                  _refreshRegister();
+                },
               ),
             ),
           ),
@@ -225,6 +248,24 @@ class _ChatsScreenState extends State<ChatsScreen>
     );
   }
 
+  void _refreshRegister() {
+    final Map<String, String> _wsExtraHeaders = {
+      'Origin': ' https://sipproxy02-2020.mipbx.vn',
+      'Host': 'sipproxy02-2020.mipbx.vn:4533'
+    };
+    UaSettings settings = UaSettings();
+    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
+    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
+    settings.webSocketSettings.allowBadCertificate = true;
+    settings.uri = "sip:1223@pbx57.mipbx.vn";
+    settings.authorizationUser = "1223";
+    settings.password = "5353bc6962959e2a10e449ca642a5ac";
+    settings.displayName = "1223";
+    settings.userAgent = 'Sip Client';
+    settings.dtmfMode = DtmfMode.RFC2833;
+    helper!.start(settings);
+  }
+
   Widget _buildBody(BuildContext ctt) {
     proceed(ChatMessage chats) {
       Navigator.push(
@@ -310,12 +351,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void transportStateChanged(TransportState state) {
     // TODO: implement transportStateChanged
-  }
-
-  bool isTokenExpired(String? token) {
-    DateTime? expiryDate = Jwt.getExpiryDate(token!);
-    bool isExpired = expiryDate!.compareTo(DateTime.now()) < 0;
-    return isExpired;
   }
 
   void showMyDialog() {

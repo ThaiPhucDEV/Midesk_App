@@ -34,13 +34,14 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
     _controllerTitle = TextEditingController(text: widget.ticket.title);
   }
 
-  var _dbStatus = ValueNotifier<String>('');
+  final _dbStatus = ValueNotifier<String>('');
   final _status = [
     "New",
     "Open",
     "Pending",
     "Solved",
   ];
+
   final _colorStatus = [
     '#B9B811'.ConvertHextoColor(),
     '#C80000'.ConvertHextoColor(),
@@ -51,7 +52,6 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
   Widget build(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
       builder: (context, state) {
-        
         if (state is TicketDetailLoaded) {
           return ValueListenableBuilder(
             valueListenable: _dbStatus,
@@ -61,7 +61,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                     backgroundColor: '#69BC86'.ConvertHextoColor(),
                     title: _buildAppBar(context, value, state),
                     leading: IconButton(
-                      icon: Icon(Icons.keyboard_backspace_rounded,
+                      icon: const Icon(Icons.keyboard_backspace_rounded,
                           color: Colors.black),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -74,10 +74,10 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                         padding: const EdgeInsets.symmetric(
                             vertical: 15.0, horizontal: 20.0),
                         child: TextFormField(
-                          style: TextStyle(fontWeight: FontWeight.w500),
+                          style: const TextStyle(fontWeight: FontWeight.w500),
                           minLines: 1,
                           controller: _controllerTitle,
-                          decoration: InputDecoration(
+                          decoration: const InputDecoration(
                             border: InputBorder.none,
                           ),
                         ),
@@ -87,11 +87,6 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                         child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // _buildItemAction(
-                              //   'Status',
-                              //   ItemStatusDetail(
-                              //       selectedRadioStatus: widget.ticket.status.toString()),
-                              // ),
                               InkWell(
                                 onTap: () {
                                   action.buildActionStatus(
@@ -134,7 +129,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                               ],
                                             )
                                           : Container(
-                                              padding: EdgeInsets.only(
+                                              padding: const EdgeInsets.only(
                                                   bottom: 8.0,
                                                   top: 3.0,
                                                   left: 13.0),
@@ -147,14 +142,15 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                                     CrossAxisAlignment.center,
                                                 children: [
                                                   Container(
-                                                    padding: EdgeInsets.only(
-                                                        bottom: 0.0),
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            bottom: 0.0),
                                                     width:
                                                         MediaQuery.of(context)
                                                                 .size
                                                                 .width *
                                                             0.3,
-                                                    child: Text(
+                                                    child: const Text(
                                                       'Status',
                                                       style: TextStyle(
                                                           fontWeight:
@@ -201,7 +197,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                     //     '${widget.ticket.createby}',
                                     widget.ticket.getTicketAssign.fullname
                                         .toString(),
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                       color: Colors.grey,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -219,17 +215,18 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                           widget.ticket.getTicketCategory
                                               .childrenLevel3.name,
                                         ),
-                                        style: TextStyle(color: Colors.grey)),
+                                        style: const TextStyle(
+                                            color: Colors.grey)),
                                   )),
                               Padding(
-                                padding: EdgeInsets.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                     vertical: 12.0, horizontal: 20.0),
                                 child: Column(
                                   children: [
                                     Row(
                                       children: [
                                         SizedBox(
-                                          child: Text(
+                                          child: const Text(
                                             'Tag',
                                             style: TextStyle(
                                                 fontWeight: FontWeight.w600),
@@ -241,7 +238,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                               0.3,
                                         ),
                                         if (widget.ticket.tags == [])
-                                          Text('data'),
+                                          const Text('data'),
                                         Expanded(
                                           child: widget.ticket.tags != []
                                               ? Container(
@@ -251,7 +248,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                                     scrollDirection:
                                                         Axis.horizontal,
                                                     physics:
-                                                        ClampingScrollPhysics(),
+                                                        const ClampingScrollPhysics(),
                                                     itemBuilder: (context,
                                                             index) =>
                                                         ItemTag(
@@ -264,12 +261,12 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
 
                                                   //  width: MediaQuery.of(context).size.width * 0.4
                                                   )
-                                              : Text('-'),
+                                              : const Text('-'),
                                         ),
                                       ],
                                     ),
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 8.0),
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 8.0),
                                       child: Divider(
                                         thickness: 1,
                                       ),
@@ -286,25 +283,25 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
             },
           );
         }
-        return Text('data error');
+        return const Text('data error');
       },
     );
   }
 
   _buildColorBackground(dynamic color, String title) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 5.0, horizontal: 5.0),
+      padding: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 5.0),
       child: Center(
           child: Text(
         title,
-        style: TextStyle(color: Colors.red),
+        style: const TextStyle(color: Colors.red),
       )),
     );
   }
 
   _buildItemAction(String title, Widget value) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
+      padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
       child: Column(
         children: [
           Row(
@@ -312,7 +309,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
               SizedBox(
                 child: Text(
                   title,
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                   overflow: TextOverflow.ellipsis,
                 ),
                 width: MediaQuery.of(context).size.width * 0.3,
@@ -321,8 +318,8 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
               //  width: MediaQuery.of(context).size.width * 0.4
             ],
           ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8.0),
+          const Padding(
+            padding: EdgeInsets.only(top: 8.0),
             child: Divider(
               thickness: 1,
             ),
@@ -335,7 +332,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
   Container _buildLineAppbar() {
     return Container(
         decoration: BoxDecoration(
-      border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
+      border: Border.all(color: const Color.fromARGB(255, 223, 223, 223)),
     ));
   }
 
