@@ -30,54 +30,54 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 
 Future main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  //await Firebase.initializeApp();
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   NavigationService().setupLocator();
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
 
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
+  //FirebaseMessaging messaging = FirebaseMessaging.instance;
 
-  NotificationSettings settings = await messaging.requestPermission(
-    alert: true,
-    announcement: true,
-    badge: true,
-    carPlay: true,
-    criticalAlert: true,
-    provisional: true,
-    sound: true,
-  );
-  await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
+  // NotificationSettings settings = await messaging.requestPermission(
+  //   alert: true,
+  //   announcement: true,
+  //   badge: true,
+  //   carPlay: true,
+  //   criticalAlert: true,
+  //   provisional: true,
+  //   sound: true,
+  // );
+  // await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
+  //   alert: true,
+  //   badge: true,
+  //   sound: true,
+  // );
 
-  await FirebaseMessaging.instance.requestPermission(
-    alert: true,
-    announcement: false,
-    badge: true,
-    carPlay: false,
-    criticalAlert: false,
-    provisional: false,
-    sound: true,
-  );
-  // var a = await FirebaseMessaging.instance.getToken().then((token) {
-  //   print("token is $token");
+  // await FirebaseMessaging.instance.requestPermission(
+  //   alert: true,
+  //   announcement: false,
+  //   badge: true,
+  //   carPlay: false,
+  //   criticalAlert: false,
+  //   provisional: false,
+  //   sound: true,
+  // );
+  // // var a = await FirebaseMessaging.instance.getToken().then((token) {
+  // //   print("token is $token");
+  // // });
+  // // print('token ::::' + a.toString());
+
+  // print('User granted permission: ${settings.authorizationStatus}');
+  // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+  //   print('Got a message whilst in the foreground**********:!');
+  //   print('Message data: ${message.data}');
+
+  //   if (message.notification != null) {
+  //     print(
+  //         'Message also contained a notification^^^^^^^ ${message.notification}');
+  //   }
   // });
-  // print('token ::::' + a.toString());
-
-  print('User granted permission: ${settings.authorizationStatus}');
-  FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-    print('Got a message whilst in the foreground**********:!');
-    print('Message data: ${message.data}');
-
-    if (message.notification != null) {
-      print(
-          'Message also contained a notification^^^^^^^ ${message.notification}');
-    }
-  });
 
   runApp(
     MultiRepositoryProvider(
@@ -121,11 +121,11 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    FirebaseMessaging _firebaseMessaging =
-        FirebaseMessaging.instance; // Change here
-    _firebaseMessaging.getToken().then((token) {
-      print("token is $token");
-    });
+    // FirebaseMessaging _firebaseMessaging =
+    //     FirebaseMessaging.instance; // Change here
+    // _firebaseMessaging.getToken().then((token) {
+    //   print("token is $token");
+    // });
   }
 
   @override
@@ -197,12 +197,9 @@ class _MyAppState extends State<MyApp> {
                 ),
               );
             }
-            if (state is AuthenticationUnauthenticated)
-              //  if (userRepository.isLogin == true) {
-
-              // return LoginScreen( );
-
+            if (state is AuthenticationUnauthenticated) {
               return IntroPage(userRepository: userRepository);
+            }
 
             return Scaffold(
               body: Container(
