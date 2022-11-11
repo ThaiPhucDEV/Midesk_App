@@ -51,6 +51,8 @@ class UserRepository {
     //print('data input-------------++');
     //print(jsonInput.toString());
     PreferenceUtils.setString("profile", user);
+    print('------USER-------');
+    print(user.toString());
 
     // var getData = data.permissionUser['dashboard'];
     // dataPermission = getData;

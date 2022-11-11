@@ -1,15 +1,16 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/respository/contacts_repository.dart';
-
+import '../../../../libs/src/auths/authorize.dart';
 import '../../../../model/home/contacts/contact.dart';
+import '../../../../utils/preference_utils.dart';
 import 'screen_activity.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
@@ -26,6 +27,8 @@ class ScreenInformation extends StatefulWidget {
 
 class _ScreenInformationState extends State<ScreenInformation> {
   late ContactsCubit _cubit;
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+  var auth = Authorize();
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
@@ -35,12 +38,15 @@ class _ScreenInformationState extends State<ScreenInformation> {
 
   @override
   Widget build(BuildContext context) {
-    var _dbTab = ['Profile', 'Ticket', 'Activity'];
+    var _dbTab1 = ['Profile', 'Ticket', 'Activity'];
+    var _dbTab2 = ['Profile', 'Ticket'];
     var ticket = Ticket.fakeData.first;
+    auth.init(userMap);
     return DefaultTabController(
-      length: 3,
+      length: (auth.IsView('social')) ? 3 : 2,
       child: Scaffold(
         appBar: AppBar(
+          elevation: 0,
           leading: Padding(
             padding: const EdgeInsets.only(left: 8.0),
             child: IconButton(
@@ -54,20 +60,35 @@ class _ScreenInformationState extends State<ScreenInformation> {
               ),
             ),
           ),
-          bottom: TabBar(
-            // indicator: BoxDecoration(
-            //   color: Colors.grey,
-            // ),
-            indicatorColor: Colors.white,
-            labelColor: Colors.white,
-            unselectedLabelColor: Colors.black,
-            tabs: _dbTab
-                .map((e) => Tab(
-                      // height: 10.0,
-                      text: e,
-                    ))
-                .toList(),
-          ),
+          bottom: (auth.IsView('social'))
+              ? TabBar(
+                  // indicator: BoxDecoration(
+                  //   color: Colors.grey,
+                  // ),
+                  indicatorColor: Colors.white,
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.black,
+                  tabs: _dbTab1
+                      .map((e) => Tab(
+                            // height: 10.0,
+                            text: e,
+                          ))
+                      .toList(),
+                )
+              : TabBar(
+                  // indicator: BoxDecoration(
+                  //   color: Colors.grey,
+                  // ),
+                  indicatorColor: Colors.white,
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.black,
+                  tabs: _dbTab2
+                      .map((e) => Tab(
+                            // height: 10.0,
+                            text: e,
+                          ))
+                      .toList(),
+                ),
           backgroundColor: '#69BC86'.ConvertHextoColor(),
           // automaticallyImplyLeading: false,
           title: _buildAppBar(context),
@@ -91,9 +112,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       filterTicketStatus: FilterTicketStatus.statusDefault,
                       filterTimeTicketContact: FilterTimeTicketContact.home,
                     ),
-                    ScreenActivity(
-                      ticket: state.contact,
-                    )
+                    if ((auth.IsView('social')))
+                      ScreenActivity(
+                        ticket: state.contact,
+                      )
                   ],
                 ),
               );

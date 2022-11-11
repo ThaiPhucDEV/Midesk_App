@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
@@ -31,6 +31,8 @@ class _TicketScreenState extends State<TicketScreen> {
   @override
   void initState() {
     var data = User.fromJson(userMap);
+    print('data of Shared');
+    print(data.toString());
     // var nameUser = data.data_user.fullname;
     var id = data.data_user.agent_id;
     super.initState();
@@ -63,6 +65,7 @@ class _TicketScreenState extends State<TicketScreen> {
       builder: (context, state) {
         return Scaffold(
           appBar: AppBar(
+            elevation: 0,
             centerTitle: true,
             title: _buildAppBar(state),
             backgroundColor: '#69BC86'.ConvertHextoColor(),
@@ -104,9 +107,7 @@ class _TicketScreenState extends State<TicketScreen> {
       );
 
   _buildAppBar(TicketsState state) {
-    return Item_DropDown(
-      value: state.filter,
-    );
+    return Item_DropDown(value: state.filter);
   }
 
   _buildBody(TicketsState state) {
@@ -159,7 +160,7 @@ class _TicketScreenState extends State<TicketScreen> {
                       }
                       if (state.status == StateStatus.success) {
                         // final post = state.tickets;
-                        //  final listtickets = (state as TicketsLoaded).tickets;
+                        // final listtickets = (state as TicketsLoaded).tickets;
                         // ListTicket listtickets = (state as TicketsLoaded).tickets;
                         return _buildTicketsLoaded(state);
                       }
@@ -188,16 +189,13 @@ class _TicketScreenState extends State<TicketScreen> {
       itemBuilder: (context, index) {
         if (index == state.tickets.data.length) {
           if (BlocProvider.of<TicketsCubit>(context).canLoadmore) {
-            return Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Container(
-                height: 50.0,
-                child: const Align(
-                    alignment: Alignment.center,
-                    child: CircularProgressIndicator(
-                      color: Colors.redAccent,
-                    )),
-              ),
+            return const Padding(
+              padding: EdgeInsets.only(top: 8.0),
+              child: Align(
+                  alignment: Alignment.center,
+                  child: CircularProgressIndicator(
+                    color: Colors.redAccent,
+                  )),
             );
           } else {
             return Container(

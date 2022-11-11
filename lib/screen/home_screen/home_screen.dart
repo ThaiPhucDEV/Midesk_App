@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
@@ -56,44 +57,34 @@ class _HomeScreenState extends State<HomeScreen> {
               unselectedItemColor: Colors.black,
               type: BottomNavigationBarType.fixed,
               selectedItemColor: Colors.blue,
-              backgroundColor: Colors.white,
+              backgroundColor: '#F4F4F4'.ConvertHextoColor(),
               items: <BottomNavigationBarItem>[
                 // user.permissions?.dashboardCskh != ["view"]
                 // if (user.permissions?.dashboardCskh.contains('view')??'')
                 // if (user.permissions!.dashboardCskh!.contains("views"))
-                auth.IsView('dashboard')
-                    ? BottomNavigationBarItem(
-                        label: 'Ticket',
-                        icon: Padding(
-                          padding: const EdgeInsets.only(bottom: 10.0),
-                          child: Image.asset(
-                            'assets/images/ticket.png',
-                            width: SizeExtension.safeBlockVertical! * 7,
-                            height: SizeExtension.safeBlockHorizontal! * 6.5,
-                          ),
-                        ),
-                      )
-                    : BottomNavigationBarItem(
-                        label: 'Tickets',
-                        icon: Padding(
-                          padding: const EdgeInsets.only(bottom: 10.0),
-                          child: Image.asset(
-                            'assets/images/ticket.png',
-                            width: SizeExtension.safeBlockVertical! * 7,
-                            height: SizeExtension.safeBlockHorizontal! * 6.5,
-                          ),
-                        ),
-                      ),
+
                 BottomNavigationBarItem(
-                    label: 'Messenger',
-                    icon: Padding(
-                      padding: const EdgeInsets.only(bottom: 10.0),
-                      child: Image.asset(
-                        'assets/images/chatt.png',
-                        width: SizeExtension.safeBlockVertical! * 7,
-                        height: SizeExtension.safeBlockHorizontal! * 6,
-                      ),
-                    )),
+                  label: 'Ticket',
+                  icon: Padding(
+                    padding: const EdgeInsets.only(bottom: 10.0),
+                    child: Image.asset(
+                      'assets/images/ticket.png',
+                      width: SizeExtension.safeBlockVertical! * 7,
+                      height: SizeExtension.safeBlockHorizontal! * 6.5,
+                    ),
+                  ),
+                ),
+                if (auth.IsView('social'))
+                  BottomNavigationBarItem(
+                      label: 'Messenger',
+                      icon: Padding(
+                        padding: const EdgeInsets.only(bottom: 10.0),
+                        child: Image.asset(
+                          'assets/images/chatt.png',
+                          width: SizeExtension.safeBlockVertical! * 7,
+                          height: SizeExtension.safeBlockHorizontal! * 6,
+                        ),
+                      )),
                 BottomNavigationBarItem(
                     label: 'Contact',
                     icon: Padding(
@@ -104,16 +95,17 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: SizeExtension.safeBlockHorizontal! * 6.5,
                       ),
                     )),
-                BottomNavigationBarItem(
-                    label: 'Notification',
-                    icon: Padding(
-                      padding: const EdgeInsets.only(bottom: 10.0),
-                      child: Image.asset(
-                        'assets/images/bell_ring.png',
-                        width: SizeExtension.safeBlockVertical! * 7,
-                        height: SizeExtension.safeBlockHorizontal! * 6,
-                      ),
-                    )),
+                if (auth.IsView('social'))
+                  BottomNavigationBarItem(
+                      label: 'Notification',
+                      icon: Padding(
+                        padding: const EdgeInsets.only(bottom: 10.0),
+                        child: Image.asset(
+                          'assets/images/bell_ring.png',
+                          width: SizeExtension.safeBlockVertical! * 7,
+                          height: SizeExtension.safeBlockHorizontal! * 6,
+                        ),
+                      )),
                 BottomNavigationBarItem(
                     label: 'Settings',
                     icon: Padding(
@@ -139,19 +131,44 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   _buildBody() {
-    final SIPUAHelper _helper = SIPUAHelper();
-    if (selectedIndex == 0) {
-      return TicketScreen();
-    } else if (selectedIndex == 1) {
-      return ChatsScreen(_helper);
-    } else if (this.selectedIndex == 2) {
-      return const ContactScreen();
-    } else if (this.selectedIndex == 3) {
-      return const NotifiScreen();
-    } else if (this.selectedIndex == 4) {
-      return const SettingScreen();
+    bool isCheckMess = (auth.IsView('social'));
+    if (isCheckMess == false) {
+      int index = selectedIndex + 1;
+      final SIPUAHelper _helper = SIPUAHelper();
+      if (selectedIndex == 0) {
+        return TicketScreen();
+      }
+      // if (selectedIndex == 1) {
+      //   return ChatsScreen(_helper);
+      // }
+      else if (this.selectedIndex == 1) {
+        return const ContactScreen();
+      }
+      //  else if (this.selectedIndex == 2) {
+      //   return const NotifiScreen();
+      // }
+      else if (this.selectedIndex == 2) {
+        return const SettingScreen();
+      } else {
+        return TicketScreen();
+      }
     } else {
-      return TicketScreen();
+      int index = selectedIndex + 1;
+      final SIPUAHelper _helper = SIPUAHelper();
+      if (selectedIndex == 0) {
+        return TicketScreen();
+      }
+      if (selectedIndex == 1) {
+        return ChatsScreen(_helper);
+      } else if (this.selectedIndex == 2) {
+        return const ContactScreen();
+      } else if (this.selectedIndex == 3) {
+        return NotifiScreen();
+      } else if (this.selectedIndex == 4) {
+        return const SettingScreen();
+      } else {
+        return TicketScreen();
+      }
     }
   }
 }

@@ -46,8 +46,7 @@ class actionChangeStatus {
     );
   }
 
-  buildActionStatus(BuildContext context, dynamic txt, Widget widget) {
-    var size = MediaQuery.of(context).size;
+  buildActionStatus(BuildContext context, String txt, Widget widget) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,

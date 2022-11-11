@@ -6,10 +6,10 @@ class Authorize {
   }
 
 //---begin-permissions---///
-  isDashBoardViews(List<dynamic> values) {
-    if (values.contains("view")) return true;
-    return false;
-  }
+  // isDashBoardViews(List<dynamic> values) {
+  //   if (values.contains("view")) return true;
+  //   return false;
+  // }
 
 //---end---///
   bool IsView(String key) {

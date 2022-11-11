@@ -1,11 +1,4 @@
-import 'dart:convert';
-
-import 'package:midesk/bloc/tickets_bloc.dart/cubit/tickets_cubit.dart';
-import 'package:midesk/constants.dart';
-import 'package:midesk/model/home/contacts/ticket_contact.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
-import 'package:midesk/model/user/User.dart';
-import 'package:midesk/utils/preference_utils.dart';
+import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
 import '../../network/rest_api.dart';
 
@@ -188,13 +181,14 @@ class TicketAPI {
     var params = {
       'page': 1,
       'limit': limit,
-      'order_by': 'id:DESC',
+      'filed': 'tag,createby',
+      'order_by': 'id:desc,groupid:desc',
       'search': 'assign_agent<like>$id',
       'search_or':
-          'status<like>pending,status<like>open,status<like>new,assign_agent<=>$id'
+          'status<like>pending,status<like>open,status<like>new,createby<=>$id'
     };
-    var res =
-        await _apiDioHttpProvider.dioGetRequestWithV2('ticket', params: params);
+    var res = await _apiDioHttpProvider.dioGetRequestWithV2('getall/ticket',
+        params: params);
     print('ketqua');
     print(res.toString());
     if (res != null) {

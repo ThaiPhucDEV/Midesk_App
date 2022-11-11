@@ -1,11 +1,56 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
+class Roles {
+  final String nameRoles;
+  final List<dynamic> types;
+  Roles({
+    required this.nameRoles,
+    required this.types,
+  });
+  const Roles.emprty({this.nameRoles = 'null', this.types = const []});
+
+  Roles copyWith({
+    String? nameRoles,
+    List<dynamic>? types,
+  }) {
+    return Roles(
+      nameRoles: nameRoles ?? this.nameRoles,
+      types: types ?? this.types,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': nameRoles,
+      'type': types,
+    };
+  }
+
+  factory Roles.fromJson(Map<String, dynamic> map) {
+    return Roles(
+      nameRoles: map['name'] ?? '',
+      types: List<dynamic>.from(map['type'] ?? []),
+    );
+  }
+
+  @override
+  String toString() => 'Roles(nameRoles: $nameRoles, types: $types)';
+}
+
 class User {
   final String access_token;
   final String token_type;
   final int expires_in;
   final DataUser data_user;
+  final Roles roles;
   final dynamic permissionUser;
+  final List<dynamic> departments;
 
   User({
+    required this.departments,
+    required this.roles,
     required this.access_token,
     required this.token_type,
     required this.expires_in,
@@ -15,13 +60,17 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> jsonData) {
     return User(
-      access_token: jsonData['access_token'].toString(),
+      access_token: jsonData['access_token'],
       token_type: jsonData['token_type'],
       expires_in: jsonData['expires_in'],
       data_user: jsonData['data_user'] != null
           ? DataUser.fromRawJson(jsonData['data_user'])
           : const DataUser.emprty(),
       permissionUser: jsonData['permissions'] ?? [],
+      roles: jsonData['roles'] != null
+          ? Roles.fromJson(jsonData['roles'])
+          : Roles.emprty(),
+      departments: jsonData['department'] ?? [],
     );
   }
   Map<String, dynamic> toJson() {
@@ -31,13 +80,14 @@ class User {
       "expires_in": expires_in,
       "permissions": permissionUser,
       "data_user": data_user,
-      "permissions": permissionUser,
+      "roles": roles,
+      "department": departments
     };
   }
 
   @override
   String toString() {
-    return 'User(access_token: $access_token, token_type: $token_type, expires_in: $expires_in, data_user: $data_user,permission:$permissionUser)';
+    return 'User(access_token: $access_token, token_type: $token_type, expires_in: $expires_in, data_user: $data_user, roles: $roles, permissionUser: $permissionUser, departments: $departments )';
   }
 }
 
@@ -46,11 +96,13 @@ class DataUser {
   final String email;
   final String firstname;
   final String lastname;
+  final String avatar;
   final String fullname;
   final String level;
   final String extension;
   const DataUser.emprty(
       {this.agent_id = 0,
+      this.avatar = " ",
       this.email = "",
       this.firstname = "",
       this.lastname = "",
@@ -59,6 +111,7 @@ class DataUser {
       this.extension = ""});
   DataUser(
       {required this.agent_id,
+      required this.avatar,
       required this.email,
       required this.firstname,
       required this.lastname,
@@ -69,6 +122,7 @@ class DataUser {
   factory DataUser.fromRawJson(Map<String, dynamic> jsonData) {
     return DataUser(
         agent_id: jsonData['agent_id'] ?? 0,
+        avatar: jsonData['avatar'] ?? "",
         email: jsonData['email'] ?? "",
         firstname: jsonData['firstname'] ?? "",
         lastname: jsonData['lastname'] ?? "",
@@ -82,6 +136,7 @@ class DataUser {
       "email": email,
       "firstname": firstname,
       "lastname": lastname,
+      "avatar": avatar,
       "fullname": fullname,
       "level": level,
       "extension": extension
@@ -90,7 +145,7 @@ class DataUser {
 
   @override
   String toString() {
-    return 'DataUser(agent_id: $agent_id, email: $email, firstname: $firstname, lastname: $lastname, fullname: $fullname, level: $level, extension: $extension)';
+    return 'DataUser(agent_id: $agent_id, email: $email, firstname: $firstname, lastname: $lastname, fullname: $fullname, level: $level, extension: $extension,avata:$avatar)';
   }
 }
 

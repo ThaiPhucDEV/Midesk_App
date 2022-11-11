@@ -52,20 +52,25 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   _buildAvatar(BuildContext context) {
     return Align(
       child: Container(
+        width: 100.0,
+        height: 100.0,
         margin: EdgeInsets.only(top: 10.0),
-        width: 150.0,
-        height: 150.0,
         child: Stack(children: [
-          ClipOval(child: Image.asset('assets/images/kh1.png')),
+          ClipOval(
+            child: Image.asset('assets/images/kh1.png'),
+            // maxRadius: 70.0,
+          ),
           Positioned(
-            top: 100.0,
-            left: 100.0,
+            top: 65.0,
+            left: 60.0,
             child: Container(
+              width: 35.0,
+              height: 35.0,
               decoration: BoxDecoration(
                   color: Color.fromARGB(255, 223, 219, 219),
-                  borderRadius: BorderRadius.all(Radius.circular(25.0))),
+                  borderRadius: BorderRadius.all(Radius.circular(15.0))),
               child: IconButton(
-                icon: Icon(Icons.camera_alt_rounded),
+                icon: Icon(Icons.camera_alt_rounded, size: 20),
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                     content: Text('Upload image!'),
