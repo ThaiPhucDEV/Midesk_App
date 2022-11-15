@@ -107,6 +107,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
         }
         if (state.state == StateNotifiCation.loaded) {
           return ListView.builder(
+            padding: EdgeInsets.only(top: 8.0),
             itemBuilder: (context, index) {
               return ItemNotifications(
                   date: state.notifications.data[index].createdAt,

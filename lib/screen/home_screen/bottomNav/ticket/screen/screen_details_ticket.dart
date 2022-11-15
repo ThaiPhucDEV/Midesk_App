@@ -74,60 +74,77 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+      child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
+          bloc: BlocProvider.of<TicketDetailCubit>(context),
+          listener: (context, state) {
+            if (state.ticketstatus == TicketDetailStatus.success) {}
+          },
           builder: (context, state) {
-        //  final states = TicketDetailLoaded().ticket;
-        if (state is TicketDetailLoadError) {
-          return Center(child: Text(state.mess));
-        }
-        if (state is TicketDetailLoading) {
-          return Scaffold(
-            body: ItemLoading(
-              title: 'Vui lòng đợi...',
-            ),
-          );
-        }
-        if (state is TicketDetailLoaded) {
-          return Scaffold(
-            appBar: AppBar(
-              elevation: 0,
-              backgroundColor: '69BC86'.ConvertHextoColor(),
-              leading: IconButton(
-                icon:
-                    Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              //   automaticallyImplyLeading: false,
-              title: _buildAppbar(context, state.ticket),
-            ),
-            key: key,
-            body: SafeArea(child: _buildBody(context)),
-          );
-        }
-        return Text('error load detail ticket');
-      }),
-    );
-  }
+            //  final states = TicketDetailLoaded().ticket;
+            if (state.ticketstatus == TicketDetailStatus.failure) {
+              return Center(child: Text(state.mess));
+            }
+            if (state.ticketstatus == TicketDetailStatus.loading) {
+              return Scaffold(
+                appBar: AppBar(
+                  elevation: 0,
+                  backgroundColor: '69BC86'.ConvertHextoColor(),
+                  leading: IconButton(
+                    icon: Icon(Icons.keyboard_backspace_rounded,
+                        color: Colors.black),
+                    onPressed: () {},
+                  ),
+                  //   automaticallyImplyLeading: false,
+                  title: const Text(
+                    'Đang tải...',
+                    style: TextStyle(fontSize: 14.0, color: Colors.black),
+                  ),
+                  centerTitle: true,
+                ),
+                body: ItemLoading(
+                  title: 'Vui lòng đợi...',
+                ),
+              );
+            }
+            if (state.ticketstatus == TicketDetailStatus.success) {
+              return Scaffold(
+                appBar: AppBar(
+                  elevation: 0,
+                  backgroundColor: '69BC86'.ConvertHextoColor(),
+                  leading: IconButton(
+                    icon: Icon(Icons.keyboard_backspace_rounded,
+                        color: Colors.black),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  //   automaticallyImplyLeading: false,
+                  title: _buildAppbar(context, state.ticket),
+                ),
+                key: key,
+                body: SafeArea(
+                    child: RefreshIndicator(
+                  onRefresh: () async {
+                    BlocProvider.of<TicketDetailCubit>(context)
+                        .fetchTicket(id: widget.id.toString(), refresh: true);
+                  },
+                  child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+                      builder: (context, state) {
+                    if (state.ticketstatus == TicketDetailStatus.success) {
+                      return Column(
+                        children: [
+                          _buildContent(context, state.ticket),
+                          _buildBottom(context),
+                        ],
+                      );
+                    }
 
-  Widget _buildloading() {
-    return Scaffold(
-        //   color: Colors.white,
-        body: Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: const [
-          CircularProgressIndicator(
-            color: Colors.grey,
-          ),
-          Padding(
-            padding: EdgeInsets.only(top: 8.0),
-            child: Text(
-              'Vui lòng đợi...',
-            ),
-          )
-        ],
-      ),
-    ));
+                    return Text('error load detail ticket');
+                  }),
+                )),
+              );
+            }
+            return Text('error load detail ticket');
+          }),
+    );
   }
 
   @override
@@ -663,9 +680,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Future(
               () => Navigator.of(context).push(
                 MaterialPageRoute(
-                    builder: (_) => ScreenEditTicket(
-                          ticket: states,
-                        )),
+                    builder: (_) => ScreenEditTicket(ticket: states)),
               ),
             );
           },
@@ -866,46 +881,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
-  Widget _buildBody(BuildContext context) {
+  Widget _buildBody(BuildContext context, TicketDetailState state) {
     return RefreshIndicator(
       onRefresh: () async {
         BlocProvider.of<TicketDetailCubit>(context)
             .fetchTicket(id: widget.id.toString(), refresh: true);
       },
-      child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
-          listener: (context, state) {
-        if (state is TicketDetailLoading) {
-          ItemLoading(
-            title: 'Vui lòng đợi...',
-          );
-        }
-        // }
-        // print(state.error);
-      }, builder: (context, state) {
-        // final states = TicketDetailLoaded().ticket;
-        if (state is TicketDetailLoadError) {
-          return Center(child: Text(state.mess));
-        }
-        if (state is TicketDetailLoading) {
-          return Center(
-            child: CircularProgressIndicator(
-              color: Colors.grey,
-            ),
-          );
-        }
-        if (state is TicketDetailLoaded) {
+      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+          builder: (context, state) {
+        if (state.ticketstatus == TicketDetailStatus.success) {
           return Column(
             children: [
-              // _buildAppbar(context, state.ticket),
-              // _buildLine(),
               _buildContent(context, state.ticket),
               _buildBottom(context),
             ],
           );
         }
-        if (state is TicketDetailLoadError) {
-          return Text('data');
-        }
+
         return Text('error load detail ticket');
       }),
     );

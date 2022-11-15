@@ -76,7 +76,7 @@ class Tickets {
         ticketId: json['ticket_id'] ?? "",
         type: json['type'] ?? "",
         title: json['title'] ?? "",
-        priority: json['priority'] ?? -1,
+        priority: json['priority'] ?? 0,
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
         assignTeam: json['assign_team'] ?? 0,

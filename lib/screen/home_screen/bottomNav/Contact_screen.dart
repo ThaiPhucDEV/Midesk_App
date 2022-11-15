@@ -105,8 +105,9 @@ class _ContactScreenState extends State<ContactScreen> {
               builder: (context, state) {
                 if (state.status == StateStatusContact.loading)
                   ItemLoading(title: 'Vui lòng đợi...');
-                if (state.status == StateStatusContact.success)
+                if (state.status == StateStatusContact.success) {
                   return _buildItem(state);
+                }
                 return ItemLoading(title: 'Đang tải dữ liệu...');
               },
             ),

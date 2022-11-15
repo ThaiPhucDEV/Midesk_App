@@ -37,7 +37,7 @@ class ItemNotifications extends StatelessWidget {
       onTap: voidCallback,
       child: Container(
         padding: const EdgeInsets.symmetric(
-            horizontal: kDefaultPadding / 2, vertical: kDefaultPadding / 4),
+            horizontal: kDefaultPadding / 2 + 5, vertical: kDefaultPadding / 4),
         child: Row(
           children: [
             Padding(

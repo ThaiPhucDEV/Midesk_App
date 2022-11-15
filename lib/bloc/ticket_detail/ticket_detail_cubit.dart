@@ -11,50 +11,42 @@ part 'ticket_detail_state.dart';
 
 class TicketDetailCubit extends Cubit<TicketDetailState> {
   final TicketRepository _ticketRepository;
-  TicketDetailCubit(this._ticketRepository) : super(TicketDetailInitial());
+  TicketDetailCubit(this._ticketRepository) : super(TicketDetailState());
 
   fetchTicket({required String id, bool refresh = false}) async {
     if (refresh == true) {
-      emit(TicketDetailLoading());
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     }
-    emit(TicketDetailLoading());
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     await _ticketRepository.fetchTicketDetail(id).then((value) {
       if (value != null) {
         Future.delayed(const Duration(milliseconds: 100), () {
-          emit(TicketDetailLoaded(
-            ticket: value,
-          ));
+          emit(state.copyWith(
+              ticketstatus: TicketDetailStatus.success, ticket: value));
         });
       }
-      // else {
-      //   emit(TicketDetailLoadError(mess: 'Error Data'));
-      // }
-      // emit(state.copyWith(
-      //     ticket: value,
-      //     status: TicketDetailStatus
-      //         .success)); //giữ db cũ, chỉ hiển thị db cần thay đổi
       print('data detail');
       print(value.toJson());
     }).onError((error, stackTrace) {
       print(stackTrace);
-      emit(TicketDetailLoadError(mess: 'Error Data'));
-      // emit(state.copyWith(
-      //     error: error.toString(), status: TicketDetailStatus.failure));
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.failure, mess: 'Error Data'));
     });
   }
 
-  updateTicketCubit({
-    required String data,
-    int id = 5709,
-  }) async {
-    // emit(TicketDetailLoaded(ticket: data2));
-    // emit((state as TicketDetailLoaded).ticket.copyWith(ticket: data2));
-
-    if (state is TicketDetailLoaded) {
-      // emit
+  updateTicketCubit({required String data, int id = 5709}) async {
+    if (state.ticketstatus == TicketDetailStatus.loading) {
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    }
+    if (state.ticketstatus == TicketDetailStatus.success) {
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
       await _ticketRepository.updateTicket(id: id, data: data);
-      emit(TicketDetailLoaded(
-          ticket: (state as TicketDetailLoaded).ticket.copyWith(status: data)));
+      // emit(TicketDetailLoaded(
+      //     ticketstatus: TicketDetailStatus.loading,
+      //     ticket: (state as TicketDetailLoaded).ticket.copyWith(status: data)));
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.success,
+          ticket: state.ticket.copyWith(status: data)));
     }
   }
 }

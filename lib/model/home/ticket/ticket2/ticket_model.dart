@@ -238,7 +238,7 @@ class RequesterInfo {
   const RequesterInfo.emprty({this.fullname = '', this.phone = ''});
   factory RequesterInfo.fromJson(Map<String, dynamic> json) {
     return RequesterInfo(
-        fullname: json['fullname'] ?? "", phone: json['phone'] ?? "");
+        fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
   }
 
   Map<String, dynamic> toJson() {
@@ -438,7 +438,7 @@ class GetTicketsCreator {
       required this.path,
       required this.level});
   const GetTicketsCreator.empty(
-      {this.id = 0, this.fullname = '', this.path = '', this.level = ''});
+      {this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
   factory GetTicketsCreator.fromJson(Map<String, dynamic> json) {
     return GetTicketsCreator(
         id: json['id'],
@@ -460,7 +460,7 @@ class GetTicketsCreator {
 class GetTicketAssign {
   final int id;
   final String fullname;
-  const GetTicketAssign.emprty({this.id = -1, this.fullname = ''});
+  const GetTicketAssign.emprty({this.id = -1, this.fullname = 'Unknow'});
   GetTicketAssign({required this.id, required this.fullname});
 
   factory GetTicketAssign.fromJson(Map<String, dynamic> json) {

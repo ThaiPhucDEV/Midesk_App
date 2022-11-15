@@ -52,7 +52,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
   Widget build(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
       builder: (context, state) {
-        if (state is TicketDetailLoaded) {
+        if (state.ticketstatus == TicketDetailStatus.success) {
           return ValueListenableBuilder(
             valueListenable: _dbStatus,
             builder: (context, value, child) {
@@ -60,9 +60,9 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                   appBar: AppBar(
                     elevation: 0,
                     backgroundColor: '#69BC86'.ConvertHextoColor(),
-                    title: _buildAppBar(context, value, state),
+                    title: _buildAppBar(context, value),
                     leading: IconButton(
-                      icon: Icon(Icons.keyboard_backspace_rounded,
+                      icon: const Icon(Icons.keyboard_backspace_rounded,
                           color: Colors.black),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
@@ -221,7 +221,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
             },
           );
         }
-        return Text('data error');
+        return Text('');
       },
     );
   }
@@ -269,7 +269,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
     );
   }
 
-  _buildAppBar(BuildContext context, Object? value, TicketDetailLoaded state) {
+  _buildAppBar(BuildContext context, Object? value) {
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.07,
       child: Container(

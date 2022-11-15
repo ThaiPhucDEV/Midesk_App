@@ -482,7 +482,7 @@ class _ItemTicketState extends State<ItemTicket>
     return Column(
       children: [
         // if (widget.priority == 0)
-        //   item(value: '', color: '#ffffff'.ConvertHextoColor())
+        //   item(value: 'asds', color: '#fff000'.ConvertHextoColor())
         // else
         if (widget.priority == 4)
           item(value: 'Low', color: '#9715E7'.ConvertHextoColor())
