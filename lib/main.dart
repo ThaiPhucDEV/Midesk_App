@@ -115,11 +115,11 @@ class _MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
-    FirebaseMessaging _firebaseMessaging =
-        FirebaseMessaging.instance; // Change here
-    _firebaseMessaging.getToken().then((token) {
-      print("token is $token");
-    });
+    // FirebaseMessaging _firebaseMessaging =
+    //     FirebaseMessaging.instance; // Change here
+    // _firebaseMessaging.getToken().then((token) {
+    //   print("token is $token");
+    // });
   }
 
   @override
@@ -191,12 +191,9 @@ class _MyAppState extends State<MyApp> {
                 ),
               );
             }
-            if (state is AuthenticationUnauthenticated)
-              //  if (userRepository.isLogin == true) {
-
-              // return LoginScreen( );
-
+            if (state is AuthenticationUnauthenticated) {
               return IntroPage(userRepository: userRepository);
+            }
 
             return Scaffold(
               body: Container(
