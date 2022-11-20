@@ -87,4 +87,9 @@ class DataContacts {
 
     return data;
   }
+
+  @override
+  String toString() {
+    return '$fullname';
+  }
 }

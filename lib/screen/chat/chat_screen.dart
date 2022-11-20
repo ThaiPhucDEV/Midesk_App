@@ -10,9 +10,11 @@ import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
@@ -20,6 +22,7 @@ import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/avatar.dart';
 import 'package:midesk/theme/image.dart';
+import 'package:midesk/utils/magic_search.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 class ChatsScreen extends StatefulWidget {
@@ -44,6 +47,15 @@ class _ChatsScreenState extends State<ChatsScreen>
   final NavigationService navigationService = locator<NavigationService>();
   late Timer _timer;
   late ChatCubit _cubit;
+
+  String? receivedState;
+
+  Widget appBarTitle = const Text(
+    "Messenger",
+    style: TextStyle(color: Colors.white),
+  );
+  Icon actionIcon = const Icon(Icons.search, color: Colors.white);
+
   void setupScrollController(context) {
     scrollController.addListener(() {
       if (scrollController.position.atEdge) {
@@ -96,39 +108,95 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   @override
   void registrationStateChanged(RegistrationState state) {
+    print(
+        '-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*--*-*-*-*-*-*-*-*-*---*-*-*-*-*-**-*-*-*--*-*-*-*-*-*-*');
+    print(state.state.runtimeType);
+    if (state.state.toString().contains('RegistrationState.REGISTERED')) {
+      // ignore: unnecessary_this
+      setState(() {
+        receivedState = 'Registered';
+      });
+    } else {
+      setState(() {
+        receivedState = state.state.toString();
+      });
+    }
     setState(() {
       _registerState = state;
     });
   }
 
+  String? stated(String? states) {
+    if (states == 'Registered') return 'Registered';
+    return 'ABC';
+  }
+
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    final authorize = Authorize();
+
+    //final authorize = Authorize();
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
         backgroundColor: '#69BC86'.ConvertHextoColor(),
-        title: const Text(
-          "Messenger",
-          style: TextStyle(color: Colors.white),
-        ),
+        title: appBarTitle,
+        centerTitle: true,
         leadingWidth: 54,
-        leading: const Align(
-            alignment: Alignment.centerRight,
-            child: Icon(Icons.search, color: Colors.white)),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 24.0),
+        leading: Align(
+          alignment: Alignment.centerRight,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 15.0),
             child: Hero(
               tag: 'hero-profile-picture',
               child: Avatar.small(
                 url:
-                    "https://media.istockphoto.com/vectors/default-avatar-profile-icon-vector-vector-id1337144146?b=1&k=20&m=1337144146&s=170667a&w=0&h=ys-RUZbXzQ-FQdLstHeWshI4ViJuEhyEa4AzQNQ0rFI=",
-                onTap: () {},
+                    "https://cdn3.iconfinder.com/data/icons/vector-icons-6/96/256-512.png",
+                state: stated(EnumHelper.getName(helper!.registerState.state)),
+                onTap: () {
+                  _refreshRegister();
+                },
               ),
             ),
           ),
+        ),
+        actions: <Widget>[
+          IconButton(
+              icon: actionIcon,
+              onPressed: () {
+                showSearch(context: context, delegate: MagicSearch(data: []));
+                // setState(() {
+                //   if (actionIcon.icon == Icons.search) {
+                //     actionIcon = const Icon(Icons.close, color: Colors.white);
+                //     // appBarTitle = const TextField(
+                //     //   style: TextStyle(color: Colors.white),
+                //     //   decoration: InputDecoration(
+                //     //       prefix: Icon(Icons.search, color: Colors.white),
+                //     //       hintText: "Search..."),
+                //     // );
+                //     appBarTitle = TextFormField(
+                //         cursorColor: Colors.black,
+                //         decoration: InputDecoration(
+                //           hintText: 'Search',
+                //           hintStyle:
+                //               TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
+                //           // suffixIcon: InkWell(
+                //           //   child: Icon(
+                //           //     Icons.search,
+                //           //     color: Colors.black,
+                //           //   ),
+                //           //   onTap: () {
+                //           //     ScaffoldMessenger.of(context).showSnackBar(
+                //           //         SnackBar(content: Text('content')));
+                //           //   },
+                //           // ),
+                //         ));
+                //   } else {
+                //     actionIcon = const Icon(Icons.search, color: Colors.white);
+                //     appBarTitle = const Text("Messenger");
+                //   }
+                // });
+              })
         ],
       ),
       body: SafeArea(
@@ -143,8 +211,8 @@ class _ChatsScreenState extends State<ChatsScreen>
         ]),
       )),
       floatingActionButton: SpeedDial(
-        visible: authorize.IsView(
-            'dashboard_cskh'), // Check isView not show floating
+        // visible: authorize.IsView(
+        //     'dashboard_cskh'), // Check isView not show floating
         icon: Icons.add,
         spacing: 3,
         overlayColor: Colors.white,
@@ -183,12 +251,33 @@ class _ChatsScreenState extends State<ChatsScreen>
     );
   }
 
+  void _refreshRegister() {
+    final Map<String, String> _wsExtraHeaders = {
+      'Origin': ' https://sipproxy02-2020.mipbx.vn',
+      'Host': 'sipproxy02-2020.mipbx.vn:4533'
+    };
+    UaSettings settings = UaSettings();
+    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
+    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
+    settings.webSocketSettings.allowBadCertificate = true;
+    settings.uri = "sip:1223@pbx57.mipbx.vn";
+    settings.authorizationUser = "1223";
+    settings.password = "5353bc6962959e2a10e449ca642a5ac";
+    settings.displayName = "1223";
+    settings.userAgent = 'Sip Client';
+    settings.dtmfMode = DtmfMode.RFC2833;
+    helper!.start(settings);
+  }
+
   Widget _buildBody(BuildContext ctt) {
     proceed(ChatMessage chats) {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => ChatPage(chats: chats),
+          builder: (context) => BlocProvider(
+            create: (context) => ChatPageCubit(ChatRepository()),
+            child: ChatPage(widget._helper, chats: chats),
+          ),
         ),
       );
     }
@@ -268,12 +357,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void transportStateChanged(TransportState state) {
     // TODO: implement transportStateChanged
-  }
-
-  bool isTokenExpired(String? token) {
-    DateTime? expiryDate = Jwt.getExpiryDate(token!);
-    bool isExpired = expiryDate!.compareTo(DateTime.now()) < 0;
-    return isExpired;
   }
 
   void showMyDialog() {

@@ -35,13 +35,14 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
     _controllerTitle = TextEditingController(text: widget.ticket.title);
   }
 
-  var _dbStatus = ValueNotifier<String>('');
+  final _dbStatus = ValueNotifier<String>('');
   final _status = [
     "New",
     "Open",
     "Pending",
     "Solved",
   ];
+
   final _colorStatus = [
     '#B9B811'.ConvertHextoColor(),
     '#C80000'.ConvertHextoColor(),
@@ -228,18 +229,18 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
 
   _buildColorBackground(dynamic color, String title) {
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 5.0, horizontal: 5.0),
+      padding: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 5.0),
       child: Center(
           child: Text(
         title,
-        style: TextStyle(color: Colors.red),
+        style: const TextStyle(color: Colors.red),
       )),
     );
   }
 
   _buildItemAction(String title, Widget value) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
+      padding: const EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
       child: Column(
         children: [
           Row(
@@ -248,7 +249,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                 width: SizeExtension.maxWidth * 0.25,
                 child: Text(
                   title,
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                  style: const TextStyle(fontWeight: FontWeight.w600),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),

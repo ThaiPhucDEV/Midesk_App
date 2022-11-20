@@ -23,7 +23,7 @@ class DisplayImage extends StatelessWidget {
       Positioned(
         child: buildEditIcon(color),
         right: 4,
-        top: 10,
+        bottom: 5,
       )
     ]));
   }
@@ -61,7 +61,7 @@ class DisplayImage extends StatelessWidget {
       ClipOval(
           child: Container(
         padding: EdgeInsets.all(all),
-        color: Colors.white,
+        color: Colors.grey[200],
         child: child,
       ));
 }

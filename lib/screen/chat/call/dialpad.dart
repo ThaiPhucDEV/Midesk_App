@@ -23,6 +23,7 @@ class _MyDialPadWidget extends State<DialPadWidget>
   late SharedPreferences _preferences;
 
   String? receivedMsg;
+  String? receivedState;
 
   @override
   initState() {
@@ -49,7 +50,7 @@ class _MyDialPadWidget extends State<DialPadWidget>
       [bool voiceonly = false]) async {
     var dest = _textController?.text;
     if (dest == null || dest.isEmpty) {
-      showDialog<Null>(
+      showDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (BuildContext context) {
@@ -105,6 +106,24 @@ class _MyDialPadWidget extends State<DialPadWidget>
     setState(() {
       _textController!.text += number;
     });
+  }
+
+  void _refreshRegister() {
+    final Map<String, String> _wsExtraHeaders = {
+      'Origin': ' https://sipproxy02-2020.mipbx.vn',
+      'Host': 'sipproxy02-2020.mipbx.vn:4533'
+    };
+    UaSettings settings = UaSettings();
+    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
+    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
+    settings.webSocketSettings.allowBadCertificate = true;
+    settings.uri = "sip:1223@pbx57.mipbx.vn";
+    settings.authorizationUser = "1223";
+    settings.password = "5353bc6962959e2a10e449ca642a5ac";
+    settings.displayName = "1223";
+    settings.userAgent = 'Sip Client';
+    settings.dtmfMode = DtmfMode.RFC2833;
+    helper!.start(settings);
   }
 
   List<Widget> _buildNumPad() {
@@ -168,13 +187,13 @@ class _MyDialPadWidget extends State<DialPadWidget>
                       controller: _textController,
                     )),
               ])),
-      Container(
+      SizedBox(
           width: 300,
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               mainAxisAlignment: MainAxisAlignment.center,
               children: _buildNumPad())),
-      Container(
+      SizedBox(
           width: 300,
           child: Padding(
               padding: const EdgeInsets.all(12),
@@ -192,7 +211,7 @@ class _MyDialPadWidget extends State<DialPadWidget>
                     onPressed: () => _handleCall(context, true),
                   ),
                   ActionButton(
-                    icon: Icons.keyboard_arrow_left,
+                    icon: Icons.backspace,
                     onPressed: () => _handleBackSpace(),
                     onLongPress: () => _handleBackSpace(true),
                   ),
@@ -205,24 +224,29 @@ class _MyDialPadWidget extends State<DialPadWidget>
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-        title: const Text("Dial"),
-        leadingWidth: 54,
-        leading: const Align(
-            alignment: Alignment.centerRight, child: Icon(Icons.arrow_back_sharp)),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 24.0),
-            child: Hero(
-              tag: 'hero-profile-picture',
-              child: Avatar.small(
-                url:
-                    "https://vcdn-giaitri.vnecdn.net/2022/04/28/Avatar-2-James-Cameron-5081-1651112580.jpg",
-                onTap: () {},
+          backgroundColor: Colors.green,
+          title: const Text("Dial"),
+          leadingWidth: 54,
+          leading: const Align(
+              alignment: Alignment.centerRight,
+              child: Icon(Icons.arrow_back_sharp)),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 24.0),
+              child: Hero(
+                tag: 'hero-profile-picture',
+                child: Avatar.small(
+                  url:
+                      "https://vcdn-giaitri.vnecdn.net/2022/04/28/Avatar-2-James-Cameron-5081-1651112580.jpg",
+                  state: EnumHelper.getName(helper!.registerState.state),
+                  onTap: () {
+                    _refreshRegister();
+                  },
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
         body: Align(
             alignment: const Alignment(0, 0),
             child: Column(
@@ -232,33 +256,40 @@ class _MyDialPadWidget extends State<DialPadWidget>
                   Padding(
                     padding: const EdgeInsets.all(6.0),
                     child: Center(
-                        child: Text(
-                      'Status: ${EnumHelper.getName(helper!.registerState.state)}',
-                      style:
-                          const TextStyle(fontSize: 14, color: Colors.black54),
+                        child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 15.0),
+                      child: Text(
+                        'Status: ${EnumHelper.getName(helper!.registerState.state)}',
+                        style: const TextStyle(
+                            fontSize: 14, color: Colors.black54),
+                      ),
                     )),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(6.0),
-                    child: Center(
-                        child: Text(
-                      'Received Message: ${receivedMsg}',
-                      style:
-                          const TextStyle(fontSize: 14, color: Colors.black54),
-                    )),
+                  Center(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: _buildDialPad(),
+                    ),
                   ),
-                  Container(
-                      child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: _buildDialPad(),
-                  )),
                 ])));
   }
 
   @override
   void registrationStateChanged(RegistrationState state) {
-    this.setState(() {});
+    print(
+        '-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*--*-*-*-*-*-*-*-*-*---*-*-*-*-*-**-*-*-*--*-*-*-*-*-*-*');
+    print(state.state.runtimeType);
+    if (state.state.toString().contains('RegistrationState.REGISTERED')) {
+      // ignore: unnecessary_this
+      setState(() {
+        receivedState = 'Registered';
+      });
+    } else {
+      setState(() {
+        receivedState = state.state.toString();
+      });
+    }
   }
 
   @override

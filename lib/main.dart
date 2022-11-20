@@ -28,7 +28,8 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 Future multipleRegistrationFirbase() async {
-  await FirebaseMessaging.instance.getInitialMessage();
+  // await FirebaseMessaging.instance.getInitialMessage();
+  await FirebaseMessaging.onMessageOpenedApp;
 }
 
 Future main() async {

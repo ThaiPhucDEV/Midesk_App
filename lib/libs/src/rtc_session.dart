@@ -354,7 +354,7 @@ class RTCSession extends EventManager implements Owner {
     await _createRTCConnection(pcConfig, rtcConstraints);
 
     // Set internal properties.
-    _direction = 'outgoing';
+    //_direction = 'outgoing';
     _local_identity = _request.from;
     _remote_identity = _request.to;
 

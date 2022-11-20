@@ -48,8 +48,8 @@ class UserRepository {
     //save user to local data\
     Map<String, dynamic> jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
-    print('---------data input----++');
-    print(jsonInput.toString());
+    //print('data input-------------++');
+    //print(jsonInput.toString());
     PreferenceUtils.setString("profile", user);
     print('------USER-------');
     print(user.toString());
@@ -58,7 +58,7 @@ class UserRepository {
     // dataPermission = getData;
 
     // authorize.init(jsonInput);
-    print('data from dbInput');
+    //print('data from dbInput');
 
     return jsonInput['data']['access_token'];
   }

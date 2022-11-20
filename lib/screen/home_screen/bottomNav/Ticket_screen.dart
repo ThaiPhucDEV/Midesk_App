@@ -86,7 +86,8 @@ class _TicketScreenState extends State<TicketScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => NewTicketScreen()),
+                MaterialPageRoute(
+                    builder: (context) => const NewTicketScreen()),
               ).whenComplete(() {
                 setState(() {});
               });
@@ -102,8 +103,8 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildTicketsError() => Center(
-        child: Text('Vui lòng check lại Internet'),
+  _buildTicketsError() => const Center(
+        child: Text('Error data'),
       );
 
   _buildAppBar(TicketsState state) {
@@ -114,8 +115,6 @@ class _TicketScreenState extends State<TicketScreen> {
     var data = User.fromJson(userMap);
     var nameUser = data.data_user.fullname;
     var id = data.data_user.agent_id;
-    // var userPermissions = jsonDecode(PreferenceUtils.getString('permissions')!);
-    // var data2 = PermissionnUser.fromJson(userPermissions);
     return Column(
       children: [
         Expanded(
@@ -136,14 +135,15 @@ class _TicketScreenState extends State<TicketScreen> {
                                 fontSize: 15.0,
                                 color: Colors.black))
                         : const TextSpan(
-                            text: 'Lỗi SharedPreferences:',
+                            text: 'Error',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15.0,
                                 color: Colors.black)),
-                    TextSpan(text: '   '),
+                    const TextSpan(text: '   '),
                     TextSpan(
-                        text: nameUser, style: TextStyle(color: Colors.black))
+                        text: nameUser,
+                        style: const TextStyle(color: Colors.black))
                   ]),
                 ),
               ),

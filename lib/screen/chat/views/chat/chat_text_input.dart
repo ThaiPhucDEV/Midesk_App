@@ -7,20 +7,31 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/action/actionStatus.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/SendMenuItem.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/rest_api.dart';
+import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
+import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
+import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
+import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/ChatMessage.dart';
+import 'package:http_parser/http_parser.dart';
+import '../../../../model/chat/QuickChat.dart';
 
+// ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
-  ChatTextInput({Key? key, required this.chats}) : super(key: key);
+  ChatTextInput({Key? key, required this.chats, this.quickChat})
+      : super(key: key);
   ChatMessage chats;
+  QuickChat? quickChat;
 
   @override
   _InputMessage createState() => _InputMessage();
@@ -29,7 +40,7 @@ class ChatTextInput extends StatefulWidget {
 class _InputMessage extends State<ChatTextInput> {
   static late io.Socket _socket;
   static late List<XFile> _image = [];
-  late List<File> _files = [];
+  late final List<File> _files = [];
   List<XFile>? imageFileList = [];
   final ImagePicker imagePicker = ImagePicker();
   var uri = '';
@@ -44,11 +55,26 @@ class _InputMessage extends State<ChatTextInput> {
     size: 20,
   );
 
+  final _status = [
+    "New",
+    "Open",
+    "Pending",
+    "Solved",
+  ];
+
+  final _colorStatus = [
+    '#B9B811'.ConvertHextoColor(),
+    '#C80000'.ConvertHextoColor(),
+    '#15BDE9'.ConvertHextoColor(),
+    Colors.grey,
+  ];
+
+  final _dbStatus = ValueNotifier<String>('');
+
   @override
   void initState() {
     super.initState();
     connectAndListen(widget.chats);
-    focusNode.unfocus();
     focusNode.addListener(
       () {
         if (focusNode.hasFocus) {
@@ -97,15 +123,11 @@ class _InputMessage extends State<ChatTextInput> {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    // ignore: prefer_typing_uninitialized_variables
     var _files;
     String? fullname = user.data_user.fullname;
-    // ignore: unrelated_type_equality_checks
-    // if (_image != _image.isEmpty) {
-    //   _files = convertFile(_image);
-    //   print(_files);
-    // } else {}
-
+    // _files = convertFile(_image);
+    // print('==================================================');
+    // print(_files);
     var params = {
       'channel': 'facebook',
       'group_id': chats.groupid,
@@ -113,10 +135,13 @@ class _InputMessage extends State<ChatTextInput> {
       'page_id': chats.id_page,
       'link_images': [
         {
-          'urlImage':
-              // 'https://media-cdn-v2.laodong.vn/Storage/NewsPortal/2021/2/23/882826/Jang-Mi-3.jpg'
-              _image
+          "urlImage":
+              "https://api-dev2021.midesk.vn/storage/I6qwB24dtxgp8pDY5CyjiBC6UzHafO7svO0FTSyB.jpg"
         },
+        {
+          "urlImage":
+              "https://api-dev2021.midesk.vn/storage/I6qwB24dtxgp8pDY5CyjiBC6UzHafO7svO0FTSyB.jpg"
+        }
       ],
       'key_id': chats.id_key,
       'user_id': user.data_user.agent_id,
@@ -130,55 +155,69 @@ class _InputMessage extends State<ChatTextInput> {
       print("========================== ERROR =============================");
       print(e);
     }
+
+    // _files = convertFile(_image);
+    // print('===================================       ====================       ===============================');
+    // print(_files);
+
+    // Future.delayed(const Duration(milliseconds: 1000), () {
+    //   var params = {
+    //     'channel': 'facebook',
+    //     'group_id': chats.groupid,
+    //     'message': '$message',
+    //     'page_id': chats.id_page,
+    //     //'link_images': image,
+    //     'key_id': chats.id_key,
+    //     'user_id': user.data_user?.agent_id,
+    //     'created_by': fullname
+    //   };
+    //   print("=============== sendMessage ===================");
+    //   print(params);
+    //   try {
+    //     _socket.emit('SEND_MESSAGE_SOCIAL', params);
+    //   } catch (e) {
+    //     print("========================== ERROR =============================");
+    //     print(e);
+    //   }
+    // });
   }
 
   static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
-    var file;
-
-    String url = dotenv.get('DEV_URL_V3');
     var pathFile;
+    List<String> data = [];
     xFile.forEach((element) {
       pathFile = element.path;
-      file = element.path.split('/').last;
+      data.add(pathFile);
     });
-    var Url = url + 'upload';
-    FormData formData = FormData.fromMap({
-      "file": await MultipartFile.fromFile(
-        pathFile,
-        filename: file, //important
-      ),
-    });
-    final res = await DioHttpProvider().dioPostRequest(Url, body: formData);
-    List<dynamic> data = res["data"];
-    if (res != null) {
-      return data;
-    }
-    return [];
+    var dataRes = fileUpload(data);
+    return dataRes;
   }
 
-  List<SendMenuItems> menuItems = [
-    SendMenuItems(
-        text: "Photos & Videos",
-        icons: Icons.image,
-        color: Colors.amber,
-        value: 0),
-    SendMenuItems(
-        text: "Recording",
-        icons: Icons.keyboard_voice,
-        color: Colors.blue,
-        value: 1),
-    SendMenuItems(
-        text: "Fast Reply",
-        icons: Icons.music_note,
-        color: Colors.orange,
-        value: 2),
-  ];
+  static Future<List<dynamic>> fileUpload(List<String> filepath) async {
+    List uploadList = [];
+    var formData = FormData();
+    for (var file in filepath) {
+      formData.files.addAll([
+        MapEntry("file[]", await MultipartFile.fromFile(file)),
+      ]);
+    }
+    final res = await DioHttpProvider()
+        .dioPostRequestUploadServer('upload', body: formData);
+    print(
+        '===================================== **** OBJECT **** =====================================');
+    print(res['data']);
+    return res['data'] ?? [];
+  }
 
   @override
   Widget build(BuildContext context) {
     sendMessage() {
       var message = textController.text;
       if (message.isEmpty) return;
+      // var _files;
+      // _files = convertFile(_image);
+      // print('============================================================');
+      // print(_files.runtimeType);
       sendMessages(message, widget.chats);
       textController.text = '';
       focusNode.requestFocus();
@@ -283,7 +322,10 @@ class _InputMessage extends State<ChatTextInput> {
                                             constraints: const BoxConstraints(
                                                 maxWidth: 100),
                                             child: Text(
-                                              '${File(imageFileList![index].path).toString().split('/').last}',
+                                              File(imageFileList![index].path)
+                                                  .toString()
+                                                  .split('/')
+                                                  .last,
                                               style: const TextStyle(
                                                   fontSize: 9.0),
                                             ),
@@ -324,6 +366,7 @@ class _InputMessage extends State<ChatTextInput> {
                   child: TextField(
                     decoration: InputDecoration(
                       hintText: 'Send a message..',
+                      border: InputBorder.none,
                       prefixIcon: IconButton(
                         icon: const Icon(Icons.add_circle),
                         iconSize: 25,
@@ -348,7 +391,7 @@ class _InputMessage extends State<ChatTextInput> {
                     ),
                     keyboardType: TextInputType.text,
                     textInputAction: TextInputAction.send,
-                    autofocus: true,
+                    autofocus: false,
                     controller: textController,
                     onSubmitted: (s) => sendMessage(),
                     textCapitalization: TextCapitalization.sentences,
@@ -371,70 +414,79 @@ class _InputMessage extends State<ChatTextInput> {
     );
   }
 
+  final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
+    onPrimary: Colors.black87,
+    primary: const Color.fromARGB(255, 11, 147, 115),
+    minimumSize: const Size(88, 36),
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(2)),
+    ),
+  );
+
   void showModal() {
-    showModalBottomSheet(
-        context: this.context,
-        builder: (context) {
-          return Container(
-            height: MediaQuery.of(context).size.height / 2,
-            color: const Color(0xff737373),
-            child: Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(20),
-                    topLeft: Radius.circular(20)),
-              ),
-              child: Column(
-                children: <Widget>[
-                  const SizedBox(
-                    height: 16,
-                  ),
-                  Center(
-                    child: Container(
-                      height: 4,
-                      width: 50,
-                      color: Colors.grey.shade200,
-                    ),
-                  ),
-                  const SizedBox(
-                    height: 10,
-                  ),
-                  ListView.builder(
-                    itemCount: menuItems.length,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      return Container(
-                        padding: const EdgeInsets.only(top: 10, bottom: 10),
-                        child: ListTile(
-                          leading: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                color: menuItems[index].color?.shade50,
-                              ),
-                              height: 50,
-                              width: 50,
-                              child: IconButton(
-                                icon: Icon(
-                                  menuItems[index].icons,
-                                  size: 20,
-                                  color: menuItems[index].color?.shade400,
-                                ),
-                                onPressed: () {
-                                  onTabMenu(menuItems[index].value, context);
-                                },
-                              )),
-                          title: Text(menuItems[index].text!),
-                        ),
-                      );
-                    },
-                  )
-                ],
+    showAdaptiveActionSheet(
+      context: this.context,
+      bottomSheetColor: Colors.white,
+      title: const Text(
+        'Select options',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 16.0, color: Colors.black),
+      ),
+      androidBorderRadius: 30,
+      actions: <BottomSheetAction>[
+        BottomSheetAction(
+            title: const Center(
+                child: Text(
+              'Select image from gallery',
+              style: TextStyle(color: Colors.black),
+            )),
+            onPressed: (context) {
+              getImagePicker(context);
+            }),
+        BottomSheetAction(
+            title: const Center(
+              child: Text('Recording', style: TextStyle(color: Colors.black)),
+            ),
+            onPressed: (context) {}),
+        BottomSheetAction(
+            title: const Center(
+              child: Text(
+                'Instant Messages',
+                style: TextStyle(color: Colors.black),
               ),
             ),
+            onPressed: (context) {
+              showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AlertDialog(
+                      title: const Text('Country List'),
+                      content: setupAlertDialoadContainer(),
+                    );
+                  });
+            }),
+      ],
+      cancelAction: CancelAction(
+          title: const Text(
+              'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+    );
+  }
+
+  Widget setupAlertDialoadContainer() {
+    return SizedBox(
+      height: 300.0, // Change as per your requirement
+      width: 300.0, // Change as per your requirement
+      child: ListView.builder(
+        shrinkWrap: true,
+        itemCount: 5,
+        itemBuilder: (BuildContext context, int index) {
+          return const ListTile(
+            title: Text('Gujarat, India'),
           );
-        });
+        },
+      ),
+    );
   }
 
   Widget showEmojiPicker() {

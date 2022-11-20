@@ -183,3 +183,41 @@ class PermissionnUser {
   String toString() =>
       'Permissions(dashboardCskh: $dashboard, monitorChat: $monitorChat)';
 }
+
+// class PermissionnUser {
+//   List<dynamic> dashboard;
+//   List<dynamic> monitorChat;
+
+//   PermissionnUser.emprty(
+//       {this.dashboard = const [], this.monitorChat = const []});
+
+//   PermissionnUser({
+//     required this.dashboard,
+//     required this.monitorChat,
+//   });
+
+//   PermissionnUser copyWith({
+//     List<dynamic>? dashboardCskh,
+//     List<dynamic>? monitorChat,
+//   }) {
+//     return PermissionnUser(
+//       dashboard: dashboardCskh ?? dashboard,
+//       monitorChat: monitorChat ?? this.monitorChat,
+//     );
+//   }
+
+//   factory PermissionnUser.fromJson(Map<String, dynamic> json) {
+//     return PermissionnUser(
+//         dashboard: json['dashboard'] ?? [],
+//         monitorChat:
+//             json['monitor_chat'] ?? []);
+//   }
+
+//   Map<String, dynamic> toJson() {
+//     return {"monitor_chat": monitorChat, "dashboard": dashboard};
+//   }
+
+//   @override
+//   String toString() =>
+//       'Permissions(dashboardCskh: $dashboard, monitorChat: $monitorChat)';
+// }

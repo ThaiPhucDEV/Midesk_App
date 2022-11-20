@@ -5,6 +5,8 @@ class ResponseMessage {
 
   ResponseMessage({required this.data});
 
+  //const ResponseMessage.emprty({this.data = const Data.emprty()});
+
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
     return ResponseMessage(data: Data.fromRawJson(jsonData['data']));
   }
@@ -19,6 +21,8 @@ class Data {
   Users? users;
   ChatContact? chatContact;
   ResponseDataMessage? responseDataMessage;
+
+  //const Data.emprty({this.users = const []});
 
   Data({this.users, this.chatContact, this.responseDataMessage});
 
@@ -50,33 +54,46 @@ class ChatContact {
   final String firstname;
   final String lastname;
   final String fullname;
+  final String relation_title;
   final String gender;
   final String avatar;
   final List<dynamic> phone;
+  final String position;
   final String email;
   final String address;
   final String birthday;
   final String facebook_name;
   final String zalo_name;
   final String zalo_avatar;
+  final Group group;
+  final List<Company> company;
+  final List<Relationship> relation;
+  final List<Tag> tag_list;
+  final List<Owner> owner;
 
-  ChatContact({
-    required this.id,
-    required this.groupid,
-    required this.contact_id,
-    required this.firstname,
-    required this.lastname,
-    required this.fullname,
-    required this.gender,
-    required this.avatar,
-    required this.phone,
-    required this.email,
-    required this.address,
-    required this.birthday,
-    required this.facebook_name,
-    required this.zalo_name,
-    required this.zalo_avatar,
-  });
+  ChatContact(
+      {required this.id,
+      required this.groupid,
+      required this.contact_id,
+      required this.firstname,
+      required this.lastname,
+      required this.fullname,
+      required this.relation_title,
+      required this.gender,
+      required this.avatar,
+      required this.phone,
+      required this.position,
+      required this.email,
+      required this.address,
+      required this.birthday,
+      required this.facebook_name,
+      required this.zalo_name,
+      required this.zalo_avatar,
+      required this.group,
+      required this.company,
+      required this.relation,
+      required this.tag_list,
+      required this.owner});
 
   factory ChatContact.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatContact(
@@ -87,9 +104,13 @@ class ChatContact {
         firstname: jsonData['firstname'] == null ? "" : (jsonData['firstname']),
         lastname: jsonData['lastname'] == null ? "" : (jsonData['lastname']),
         fullname: jsonData['fullname'] == null ? "" : (jsonData['fullname']),
+        relation_title: jsonData['relation_title'] == null
+            ? ""
+            : (jsonData['relation_title']),
         gender: jsonData['gender'] == null ? "" : (jsonData['gender']),
         avatar: jsonData['avatar'] == null ? "" : (jsonData['avatar']),
-        phone: jsonData['phone'] ?? [],
+        phone: jsonData['phone'] == null ? [] : (jsonData['phone']),
+        position: jsonData['position'] == null ? "" : (jsonData['position']),
         email: jsonData['email'] == null ? "" : (jsonData['email']),
         address: jsonData['address'] == null ? "" : (jsonData['address']),
         birthday: jsonData['birthday'] == null ? "" : (jsonData['birthday']),
@@ -98,7 +119,20 @@ class ChatContact {
             : (jsonData['facebook_name']),
         zalo_name: jsonData['zalo_name'] == null ? "" : (jsonData['zalo_name']),
         zalo_avatar:
-            jsonData['zalo_avatar'] == null ? "" : (jsonData['zalo_avatar']));
+            jsonData['zalo_avatar'] == null ? "" : (jsonData['zalo_avatar']),
+        group: Group.fromRawJson((jsonData['group'] ?? "")),
+        company: (jsonData['company'] as List<dynamic>)
+            .map((e) => Company.fromRawJson(e))
+            .toList(),
+        relation: (jsonData['relation'] as List<dynamic>)
+            .map((e) => Relationship.fromRawJson(e))
+            .toList(),
+        tag_list: (jsonData['tag_list'] as List<dynamic>)
+            .map((e) => Tag.fromRawJson(e))
+            .toList(),
+        owner: (jsonData['owner'] as List<dynamic>)
+            .map((e) => Owner.fromRawJson(e))
+            .toList());
   }
   Map<String, dynamic> toJson() {
     return {
@@ -108,15 +142,22 @@ class ChatContact {
       "firstname": firstname,
       "lastname": lastname,
       "fullname": fullname,
+      "relation_title": relation_title,
       "gender": gender,
       "avatar": avatar,
       "phone": phone,
+      "position": position,
       "email": email,
       "address": address,
       "birthday": birthday,
       "facebook_name": facebook_name,
       "zalo_name": zalo_name,
       "zalo_avatar": zalo_avatar,
+      "group": group,
+      "company": company,
+      "relation": relation,
+      "tag_list": tag_list,
+      "owner": owner
     };
   }
 }
@@ -285,135 +326,118 @@ class Users {
   }
 }
 
-// import 'dart:convert';
+class Group {
+  final int? id;
+  final String? group_name;
+  final int? group_type;
 
-// class ResponseDataMessage {
-//   final int current_page;
-//   final List<Message> data;
+  Group({this.id, this.group_name, this.group_type});
 
-//   const ResponseDataMessage({
-//     required this.current_page,
-//     required this.data,
-//   });
+  factory Group.fromRawJson(Map<dynamic, dynamic> jsonData) {
+    return Group(
+        id: jsonData['id'],
+        group_name: jsonData['group_name'],
+        group_type: jsonData['group_type']);
+  }
 
-//   ResponseDataMessage copyWith({
-//     int? current_page,
-//     List<Message>? data,
-//   }) {
-//     return ResponseDataMessage(
-//       current_page: current_page ?? this.current_page,
-//       data: data ?? this.data,
-//     );
-//   }
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "group_name": group_name,
+      "group_type": group_type,
+    };
+  }
+}
 
-//   factory ResponseDataMessage.init() {
-//     return const ResponseDataMessage(current_page: 1, data: []);
-//   }
+class Company {
+  final String fullname;
+  final String phone;
+  final String email;
 
-//   set data(List<Message> newData) {
-//     data.addAll(newData);
-//   }
+  Company({required this.fullname, required this.phone, required this.email});
 
-//   factory ResponseDataMessage.fromRawJson(Map<String, dynamic> jsonData) {
-//     return ResponseDataMessage(
-//         current_page:
-//             jsonData['current_page'] == null ? 0 : (jsonData['current_page']),
-//         data: ((jsonData['data'] ?? []) as List<dynamic>)
-//             .map((e) => Message.fromRawJson(e))
-//             .toList());
-//   }
-//   Map<String, dynamic> toJson() {
-//     return {
-//       "current_page": current_page,
-//       "data": data,
-//     };
-//   }
-// }
+  factory Company.fromRawJson(Map<dynamic, dynamic> jsonData) {
+    return Company(
+        fullname: jsonData['fullname'],
+        phone: jsonData['phone'],
+        email: jsonData['email']);
+  }
 
-// class Message {
-//   final int? id;
-//   final int? groupid;
-//   final String? channel;
-//   final String? name;
-//   final String? item;
-//   final String? message;
-//   final int? datecreate;
-//   final String? type;
-//   final String? status;
-//   final int? reply;
-//   final String? url;
+  Map<String, dynamic> toJson() {
+    return {
+      "fullname": fullname,
+      "phone": phone,
+      "email": email,
+    };
+  }
+}
 
-//   Message({
-//     this.id,
-//     this.groupid,
-//     this.channel,
-//     this.name,
-//     this.item,
-//     this.message,
-//     this.datecreate,
-//     this.type,
-//     this.status,
-//     this.reply,
-//     this.url,
-//   });
+class Relationship {
+  final int id;
+  final String relation_title;
+  final String relation_color;
 
-//   Message copyWith({
-//     int? id,
-//     int? groupid,
-//     String? channel,
-//     String? name,
-//     String? item,
-//     String? message,
-//     int? datecreate,
-//     String? type,
-//     String? status,
-//     int? reply,
-//     String? url,
-//   }) {
-//     return Message(
-//       id: this.id,
-//       groupid: this.groupid,
-//       channel: this.channel,
-//       name: this.name,
-//       item: this.item,
-//       message: this.message,
-//       datecreate: this.datecreate,
-//       type: this.type,
-//       status: this.status,
-//       reply: this.reply,
-//     );
-//   }
+  Relationship(
+      {required this.id,
+      required this.relation_title,
+      required this.relation_color});
 
-//   factory Message.fromRawJson(Map<dynamic, dynamic> jsonData) {
-//     return Message(
-//         id: jsonData['id'],
-//         groupid: jsonData['groupid'],
-//         channel: jsonData['channel'],
-//         name: jsonData['name'],
-//         item: jsonData['item'],
-//         message: jsonData['message'],
-//         datecreate: jsonData['datecreate'],
-//         type: jsonData['type'],
-//         status: jsonData['status'],
-//         reply: jsonData['reply'],
-//         url: jsonData['url'] == null ? '' : (jsonData['url']));
-//   }
+  factory Relationship.fromRawJson(Map<dynamic, dynamic> jsonData) {
+    return Relationship(
+        id: jsonData['id'],
+        relation_title: jsonData['relation_title'],
+        relation_color: jsonData['relation_color']);
+  }
 
-//   Map<String, dynamic> toJson() {
-//     return {
-//       "id": id,
-//       "groupid": groupid,
-//       "channel": channel,
-//       "name": name,
-//       "item": item,
-//       "message": message,
-//       "datecreate": datecreate,
-//       "type": type,
-//       "status": status,
-//       "reply": reply,
-//       "url": url,
-//     };
-//   }
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "relation_title": relation_title,
+      "relation_color": relation_color,
+    };
+  }
+}
 
-//   toList() {}
-// }
+class Tag {
+  final int id;
+  final String name;
+  final String color;
+
+  Tag({required this.id, required this.name, required this.color});
+
+  factory Tag.fromRawJson(Map<dynamic, dynamic> jsonData) {
+    return Tag(
+        id: jsonData['id'], name: jsonData['name'], color: jsonData['color']);
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "name": name,
+      "color": color,
+    };
+  }
+}
+
+class Owner {
+  final int id;
+  final int groupid;
+  final String agent_name;
+
+  Owner({required this.id, required this.groupid, required this.agent_name});
+
+  factory Owner.fromRawJson(Map<dynamic, dynamic> jsonData) {
+    return Owner(
+        id: jsonData['id'],
+        groupid: jsonData['groupid'],
+        agent_name: jsonData['agent_name']);
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      "id": id,
+      "groupid": groupid,
+      "agent_name": agent_name,
+    };
+  }
+}

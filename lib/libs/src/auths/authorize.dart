@@ -2,15 +2,7 @@ class Authorize {
   Map<String, dynamic> _permission = {};
 
   init(Map<String, dynamic>? values) {
-    // Map<String, dynamic> json = jsonDecode(value);
-    // var value = jsonDecode(PreferenceUtils.getString('profile')!);
-    // var data = User.fromJson(value);
-    print('data _permissions');
     _permission = values!["permissions"];
-    print('PERMISSION');
-    print(_permission);
-    print('---values data ---');
-    print(values['permissions'].toString());
   }
 
 //---begin-permissions---///
@@ -38,6 +30,7 @@ class Authorize {
     "delete",
     "export"
   ];
+
   bool isPresent(String permissionName) {
     return permission.contains(permissionName);
   }

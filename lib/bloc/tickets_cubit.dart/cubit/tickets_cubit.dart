@@ -50,9 +50,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     // emit(state.copyWith(status: StateStatus.loading));refresh == true;
 
     if (refresh == true) {
-      emit(state.copyWith(
-        status: StateStatus.loading,
-      ));
+      emit(state.copyWith(status: StateStatus.loading));
       canLoadmore = true;
       limit = 10;
     }
@@ -71,6 +69,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     limit = rs.data.length + 10;
     emit(state.copyWith(
         tickets: rs, status: StateStatus.success, filter: state.filter));
+    if (rs.data.length < 10) {
+      canLoadmore = false;
+      return;
+    }
   }
 
   /*----ticket contacts---*/

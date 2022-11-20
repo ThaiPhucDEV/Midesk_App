@@ -6,7 +6,6 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/sip_ua.dart';
-import 'package:midesk/model/chat/Chat.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 

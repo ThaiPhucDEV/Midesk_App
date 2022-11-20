@@ -1,16 +1,20 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/rest_api.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
 import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/model/chat/Message.dart';
 import 'package:midesk/constants.dart';
@@ -19,71 +23,234 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/chat_cubit.dart';
+import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
+import '../../../../libs/src/sip_ua_helper.dart';
+import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
+import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
+import '../../../../libs/src_action_sheets/cancel_action.dart';
+import '../../../../respository/chat_respository.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'user_list_view.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
+import 'package:flutter/foundation.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
+import '../../../../model/chat/QuickChat.dart';
 
 class ChatPage extends StatefulWidget {
-  ChatPage({Key? key, required this.chats}) : super(key: key);
+  final SIPUAHelper? _helper;
+  ChatPage(this._helper, {Key? key, required this.chats}) : super(key: key);
   ChatMessage chats;
+
   @override
   ChatPageChild createState() => ChatPageChild();
 }
 
-class ChatPageChild extends State<ChatPage> {
+class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   var data;
-  late ChatCubit cubit;
+  ChatContact? posts;
+  SIPUAHelper? get helper => widget._helper;
+  late final ChatPageCubit _cubit;
+  String? receivedMsg;
+
+  List<DataQuick> dataQuickChat = [];
+
   @override
   void initState() {
-    cubit = context.read<ChatCubit>();
-    cubit;
+    _cubit = context.read<ChatPageCubit>();
+    _cubit.fetchData(id: widget.chats.id!);
+    _bindEventListeners();
+    _loadQuick();
     super.initState();
+  }
+
+  void _bindEventListeners() {
+    helper!.addSipUaHelperListener(this);
+  }
+
+  void _loadQuick() async {
+    await ChatRepository().fetchQuickChat(1, 20)!.then((value) => setState(() {
+          dataQuickChat = value.data!;
+        }));
   }
 
   // ignore: unused_field
   late String _selectedPriority = '';
   @override
   Widget build(BuildContext context) {
-    print(
-        '\n\n =================================================== ChatPageChild');
-    print(cubit);
-    return Scaffold(
-      appBar: buildAppBar(context),
-      body: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).unfocus();
-        },
-        child: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                  child: RefreshConfiguration(
-                footerTriggerDistance: 15,
-                dragSpeedRatio: 0.91,
-                headerBuilder: () => const WaterDropHeader(),
-                footerBuilder: () => const ClassicFooter(),
-                headerTriggerDistance: 80.0,
-                maxOverScrollExtent: 100,
-                maxUnderScrollExtent: 0,
-                enableScrollWhenRefreshCompleted: true,
-                enableLoadingWhenFailed: true,
-                enableLoadingWhenNoData: false,
-                enableBallisticLoad: true,
-                child: ChatPageScreen(
-                  chats: widget.chats,
+    SizeExtension().init(context);
+    final f = DateFormat('hh:mm a');
+    final _priority = ["Open", "Pending", "Solve"];
+    final _colorPri = [
+      '#F83636'.ConvertHextoColor(),
+      '#00B0FF'.ConvertHextoColor(),
+      '#BDBDBD'.ConvertHextoColor(),
+    ];
+
+    return BlocBuilder<ChatPageCubit, ChatPageState>(builder: (context, state) {
+      if (state is ChatPageLoading) {
+        return Scaffold(
+          appBar: AppBar(
+            backgroundColor: Colors.green,
+            automaticallyImplyLeading: false,
+            title: Row(
+              children: [
+                const BackButton(),
+                const CircleAvatar(
+                  backgroundImage: AssetImage("assets/images/user_2.png"),
                 ),
-              )),
-              ChatTextInput(
-                chats: widget.chats,
+                const SizedBox(width: kDefaultPadding * 0.75),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.chats.name!,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: SizeExtension.textSize(11.0)),
+                    ),
+                  ],
+                )
+              ],
+            ),
+            actions: [
+              IconButton(
+                icon: const Icon(Icons.local_phone),
+                onPressed: () {},
               ),
+              IconButton(
+                icon: const Icon(Icons.videocam),
+                onPressed: () {},
+              ),
+              PopupMenuButton<int>(
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 1,
+                    child: Text(
+                      "Contact Info",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 2,
+                    child: Text(
+                      "Create Ticket",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 3,
+                    child: Text(
+                      "Delete conversation",
+                      style: TextStyle(
+                          color: Colors.red, fontWeight: FontWeight.w400),
+                    ),
+                  ),
+                ],
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  color: Colors.white,
+                ),
+                offset: const Offset(40, 50.0),
+              ),
+              const SizedBox(width: kDefaultPadding / 10),
             ],
           ),
+          body: ItemLoading(
+            title: "Đợi xíu nhóc con!!!",
+          ),
+        );
+      }
+
+      bool isLoading = false;
+
+      if (state is ChatPageLoaded) {
+        posts = state.responseMessage.chatContact!;
+      }
+
+      return Scaffold(
+        appBar: buildAppBar(context),
+        body: GestureDetector(
+          onTap: () {
+            FocusScope.of(context).unfocus();
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                    child: RefreshConfiguration(
+                  footerTriggerDistance: 15,
+                  dragSpeedRatio: 0.91,
+                  headerBuilder: () => const WaterDropHeader(),
+                  footerBuilder: () => const ClassicFooter(),
+                  headerTriggerDistance: 80.0,
+                  maxOverScrollExtent: 100,
+                  maxUnderScrollExtent: 0,
+                  enableScrollWhenRefreshCompleted: true,
+                  enableLoadingWhenFailed: true,
+                  enableLoadingWhenNoData: false,
+                  enableBallisticLoad: true,
+                  child: ChatPageScreen(
+                    chats: widget.chats,
+                  ),
+                )),
+                ChatTextInput(
+                  chats: widget.chats,
+                ),
+              ],
+            ),
+          ),
         ),
-      ),
-    );
+      );
+    });
+  }
+
+  Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
+      [bool voiceonly = false]) async {
+    if (phoneNumber == null || phoneNumber.isEmpty) {
+      showDialog<Null>(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Target is empty.'),
+            content: const Text('Please enter a SIP URI or username!'),
+            actions: <Widget>[
+              TextButton(
+                child: const Text('Ok'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          );
+        },
+      );
+      return null;
+    }
+
+    final mediaConstraints = <String, dynamic>{'audio': true, 'video': true};
+
+    MediaStream mediaStream;
+
+    if (kIsWeb && !voiceonly) {
+      mediaStream =
+          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+      mediaConstraints['video'] = false;
+      MediaStream userStream =
+          await navigator.mediaDevices.getUserMedia(mediaConstraints);
+      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
+    } else {
+      mediaConstraints['video'] = !voiceonly;
+      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    }
+
+    widget._helper!
+        .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
+    return null;
   }
 
   AppBar buildAppBar(BuildContext context) {
@@ -96,6 +263,7 @@ class ChatPageChild extends State<ChatPage> {
       '#BDBDBD'.ConvertHextoColor(),
     ];
     return AppBar(
+      backgroundColor: Colors.green,
       automaticallyImplyLeading: false,
       title: Row(
         children: [
@@ -119,7 +287,9 @@ class ChatPageChild extends State<ChatPage> {
       actions: [
         IconButton(
           icon: const Icon(Icons.local_phone),
-          onPressed: () {},
+          onPressed: () {
+            customSnackBar(context);
+          },
         ),
         IconButton(
           icon: const Icon(Icons.videocam),
@@ -154,8 +324,8 @@ class ChatPageChild extends State<ChatPage> {
           ],
           onSelected: (int menu) {
             if (menu == 1) {
-              // Navigator.of(context)
-              //     .push(MaterialPageRoute(builder: (context) => ProfilePage(chatContact: ,)));
+              Navigator.of(context).push(MaterialPageRoute(
+                  builder: (context) => ProfilePage(contact: posts!)));
             } else if (menu == 2) {
               Navigator.of(context)
                   .push(MaterialPageRoute(builder: (context) => TicketPage()));
@@ -172,6 +342,71 @@ class ChatPageChild extends State<ChatPage> {
         ),
         const SizedBox(width: kDefaultPadding / 10),
       ],
+    );
+  }
+
+  @override
+  void registrationStateChanged(RegistrationState state) {
+    setState(() {});
+  }
+
+  @override
+  void transportStateChanged(TransportState state) {}
+
+  @override
+  void callStateChanged(Call call, CallState callState) {
+    if (callState.state == CallStateEnum.CALL_INITIATION) {
+      //Navigator.pushNamed(context, '/call_stable', arguments: call);
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => CallScreenWidget(helper, call),
+        ),
+      );
+    }
+  }
+
+  @override
+  void onNewMessage(SIPMessageRequest msg) {
+    //Save the incoming message to DB
+    String? msgBody = msg.request.body as String?;
+    setState(() {
+      receivedMsg = msgBody;
+    });
+  }
+
+  @override
+  void onNewNotify(Notify ntf) {
+    // TODO: implement onNewNotify
+  }
+
+  customSnackBar(BuildContext context) {
+    print(
+        '--------------------------------------------------------------------');
+    print(posts!.phone.length);
+
+    showAdaptiveActionSheet(
+      context: context,
+      title: const Text(
+        'Would you like to call the number',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 16.0, color: Colors.black),
+      ),
+      androidBorderRadius: 30,
+      actions: <BottomSheetAction>[
+        BottomSheetAction(
+            title: Text(
+              posts!.phone.last.toString(),
+              style: const TextStyle(color: Colors.blue),
+            ),
+            onPressed: (context) {
+              _handleCall(context, '8007');
+              Navigator.of(context).pop();
+            }),
+      ],
+      cancelAction: CancelAction(
+          title: const Text(
+              'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
     );
   }
 
@@ -511,8 +746,9 @@ Future<ResponseMessage>? _fetchingMessage(
   };
 
   var response = await _apiDioHttpProvider.dioGetRequest(url, params: params);
-  // print(
-  //     "-----------------------------------------------------------------------------------");
-  // print(response);
-  return ResponseMessage.fromJson(response);
+  if (response == null) {
+    return response;
+  } else {
+    return ResponseMessage.fromJson(response);
+  }
 }

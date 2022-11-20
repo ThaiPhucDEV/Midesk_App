@@ -4,6 +4,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
+import 'package:midesk/utils/magic_search.dart';
 
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'customer/screen_information.dart';
@@ -17,6 +18,9 @@ class ContactScreen extends StatefulWidget {
 }
 
 class _ContactScreenState extends State<ContactScreen> {
+  bool? isVisib = false;
+  late ContactsCubit _bloc;
+
   @override
   void initState() {
     _bloc = BlocProvider.of<ContactsCubit>(context);
@@ -24,12 +28,10 @@ class _ContactScreenState extends State<ContactScreen> {
     super.initState();
   }
 
-  bool? isVisib = false;
-  late ContactsCubit _bloc;
-  ValueNotifier<bool> _visibilyty = ValueNotifier<bool>(false);
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
+
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -39,80 +41,90 @@ class _ContactScreenState extends State<ContactScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
-          Navigator.push(context,
-              MaterialPageRoute(builder: (context) => ScreenNewContact()));
+          Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => const ScreenNewContact()));
         },
-        child: Icon(Icons.add),
+        child: const Icon(Icons.add),
       ),
-      body: SafeArea(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            padding: EdgeInsets.only(bottom: 5.0),
-            color: '#69BC86'.ConvertHextoColor(),
-            child: Column(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(bottom: 8.0),
-                  child: Container(
-                    height: SizeExtension.safeBlockHorizontal! * 10,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 20.0, vertical: 2.0),
-                    child: TextFormField(
-                      cursorColor: Colors.black,
-                      decoration: InputDecoration(
-                        hintText: 'Search',
-                        hintStyle:
-                            TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
-                        contentPadding:
-                            const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(50.0),
-                          borderSide: BorderSide(
-                            color: '#F6F6F6'.ConvertHextoColor(),
-                            width: 2.0,
+      body: BlocBuilder<ContactsCubit, ContactsState>(
+        builder: (context, state) {
+          return SafeArea(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                padding: EdgeInsets.only(bottom: 5.0),
+                color: '#69BC86'.ConvertHextoColor(),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: EdgeInsets.only(bottom: 8.0),
+                      child: Container(
+                        height: SizeExtension.safeBlockHorizontal! * 10,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 2.0),
+                        child: TextFormField(
+                          cursorColor: Colors.black,
+                          decoration: InputDecoration(
+                            hintText: 'Search',
+                            hintStyle:
+                                TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
+                            contentPadding:
+                                const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(50.0),
+                              borderSide: BorderSide(
+                                color: '#F6F6F6'.ConvertHextoColor(),
+                                width: 2.0,
+                              ),
+                            ),
+                            suffixIcon: InkWell(
+                              child: const Icon(
+                                Icons.search,
+                                color: Colors.black,
+                              ),
+                              onTap: () {
+                                var data = state.contacts.data;
+                                showSearch(
+                                    context: context,
+                                    delegate: MagicSearch(data: data));
+                              },
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(50.0),
+                              borderSide: BorderSide(
+                                color: '#F6F6F6'.ConvertHextoColor(),
+                                width: 10.0,
+                              ),
+                            ),
+                            fillColor: '#F6F6F6'.ConvertHextoColor(),
+                            filled: true,
+                            border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(45)),
                           ),
                         ),
-                        suffixIcon: InkWell(
-                          child: Icon(
-                            Icons.search,
-                            color: Colors.black,
-                          ),
-                          onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('content')));
-                          },
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(50.0),
-                          borderSide: BorderSide(
-                            color: '#F6F6F6'.ConvertHextoColor(),
-                            width: 10.0,
-                          ),
-                        ),
-                        fillColor: '#F6F6F6'.ConvertHextoColor(),
-                        filled: true,
-                        border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(45)),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: BlocBuilder<ContactsCubit, ContactsState>(
-              builder: (context, state) {
-                if (state.status == StateStatusContact.loading)
-                  ItemLoading(title: 'Vui lòng đợi...');
-                if (state.status == StateStatusContact.success) {
-                  return _buildItem(state);
-                }
-                return ItemLoading(title: 'Đang tải dữ liệu...');
-              },
-            ),
-          )
-        ]),
+              ),
+              Expanded(
+                child: BlocBuilder<ContactsCubit, ContactsState>(
+                  builder: (context, state) {
+                    if (state.status == StateStatusContact.loading) {
+                      ItemLoading(title: 'Vui lòng đợi...');
+                    }
+                    if (state.status == StateStatusContact.success) {
+                      return _buildItem(state);
+                    }
+                    return ItemLoading(title: 'Đang tải dữ liệu...');
+                  },
+                ),
+              )
+            ]),
+          );
+        },
       ),
     );
   }
