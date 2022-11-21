@@ -37,7 +37,7 @@ class _ContactScreenState extends State<ContactScreen> {
         elevation: 0,
         title: _buildAppBar(),
         centerTitle: true,
-        backgroundColor: '#69BC86'.ConvertHextoColor(),
+        backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
@@ -55,7 +55,7 @@ class _ContactScreenState extends State<ContactScreen> {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
                 padding: EdgeInsets.only(bottom: 5.0),
-                color: '#69BC86'.ConvertHextoColor(),
+                color: ColorHex.kAppBar.ConvertHextoColor(),
                 child: Column(
                   children: [
                     Padding(

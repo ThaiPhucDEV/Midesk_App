@@ -89,7 +89,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           ))
                       .toList(),
                 ),
-          backgroundColor: '#69BC86'.ConvertHextoColor(),
+          backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
           // automaticallyImplyLeading: false,
           title: _buildAppBar(context),
         ),
@@ -133,7 +133,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
     return BlocBuilder<ContactsCubit, ContactsState>(
       builder: (context, state) {
         return Container(
-          color: '#69BC86'.ConvertHextoColor(),
+          color: ColorHex.kAppBar.ConvertHextoColor(),
           width: width,
           height: height * 0.07,
           child: Padding(

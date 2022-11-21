@@ -50,7 +50,7 @@ class ItemContact extends StatelessWidget {
                         name,
                         style: TextStyle(
                             fontWeight: FontWeight.bold,
-                            color: '#69BC86'.ConvertHextoColor()),
+                            color: ColorHex.kAppBar.ConvertHextoColor()),
                         maxLines: 1,
                       ),
                       const SizedBox(

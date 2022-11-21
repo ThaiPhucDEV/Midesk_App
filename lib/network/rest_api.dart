@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:midesk/model/user/User.dart';
+import 'package:midesk/network/timeoutException.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'app_exception.dart';
@@ -19,7 +20,7 @@ class DioHttpProvider {
     var token;
     dio = Dio(BaseOptions(headers: {
       'Accept': 'application/json',
-    }, baseUrl: url));
+    }, baseUrl: url, connectTimeout: 5000, receiveTimeout: 3000));
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
       token = await _storage.read(key: 'token');
@@ -48,14 +49,12 @@ class DioHttpProvider {
     // var responseJson;
     var responseJson;
     try {
-      Response res = await dio!.put(
-        baseV2 + constantBase!,
-        data: body,
-        options: Options(headers: {
-          HttpHeaders.contentTypeHeader: "application/json",
-        }),
-        queryParameters: params,
-      );
+      Response res = await dio!.put(baseV2 + constantBase!,
+          data: body,
+          options: Options(headers: {
+            HttpHeaders.contentTypeHeader: "application/json",
+          }),
+          queryParameters: params);
       if (res != null) {
         responseJson = _returnResponse(res);
       }
@@ -68,7 +67,6 @@ class DioHttpProvider {
 
   Future<dynamic> dioGetRequestWithV2(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    print("dioGetRequest $url");
     var responseJson;
     try {
       var res = await dio!.get(
@@ -78,15 +76,18 @@ class DioHttpProvider {
       if (res != null) {
         responseJson = _returnResponse(res);
       }
+      return responseJson;
     } on DioError catch (e) {
-      if (e.type == DioErrorType.receiveTimeout) {
-        print('timeout timeout');
+      print(e.error);
+      if (e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.connectTimeout) {
+        print('Exception connecttimout or timeout');
+        throw TimeOutException(message: "mat ket noi");
       }
       responseJson = e.response?.data;
-      print('result responseJson');
+      print('value responseJson');
       print(responseJson.toString());
     }
-    return responseJson;
   }
 
   Future<dynamic> dioGetRequest(String? constantBase,
@@ -158,7 +159,8 @@ class DioHttpProvider {
     var responseJson;
     try {
       Response res = await dio!.post(url + constantBase!,
-          data: body, options: Options(headers: {"Content-Type":"multipart/form-data"}));
+          data: body,
+          options: Options(headers: {"Content-Type": "multipart/form-data"}));
 
       print("POST RESPONSE ${res.statusCode}");
 
@@ -178,6 +180,18 @@ class DioHttpProvider {
     var responseJson;
     Response res = await dio!.delete(
       url + constantBase,
+      data: body,
+      queryParameters: params,
+    );
+    responseJson = _returnResponse(res);
+    return responseJson;
+  }
+
+  Future<dynamic> dioDeleteRequestWithV2(String constantBase,
+      {body, Map<String, dynamic>? params}) async {
+    var responseJson;
+    Response res = await dio!.delete(
+      baseV2 + constantBase,
       data: body,
       queryParameters: params,
     );

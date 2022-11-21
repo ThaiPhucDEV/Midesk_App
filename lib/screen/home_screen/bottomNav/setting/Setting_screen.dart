@@ -35,7 +35,7 @@ class _SettingScreenState extends State<SettingScreen> {
           title: const Text('Settings',
               style:
                   TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-          backgroundColor: '#69BC86'.ConvertHextoColor(),
+          backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
         ),
         body: _buildBody(context));
   }

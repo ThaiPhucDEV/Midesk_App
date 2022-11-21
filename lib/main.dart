@@ -63,17 +63,6 @@ Future main() async {
     }
   });
 
-  // Future<void> _firebaseMessagingBackgroundHandler(
-  //     RemoteMessage message) async {
-  //   // If you're going to use other Firebase services in the background, such as Firestore,
-  //   // make sure you call `initializeApp` before using other Firebase services.
-  //   await Firebase.initializeApp();
-  //   print("Handling a background message: ${message.messageId}");
-  // }
-
-  // FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  // print('User granted permission: ${settings.authorizationStatus}');
-
   runApp(
     MultiRepositoryProvider(
       providers: [
@@ -112,15 +101,9 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   DioHttpProvider api = DioHttpProvider();
 
-  // This widget is the root of your application.
   @override
   void initState() {
     super.initState();
-    // FirebaseMessaging _firebaseMessaging =
-    //     FirebaseMessaging.instance; // Change here
-    // _firebaseMessaging.getToken().then((token) {
-    //   print("token is $token");
-    // });
   }
 
   @override

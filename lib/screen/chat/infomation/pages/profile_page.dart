@@ -27,7 +27,7 @@ class _ProfilePageState extends State<ProfilePage> {
         length: 3,
         child: Scaffold(
           appBar: AppBar(
-              backgroundColor: '#69BC86'.ConvertHextoColor(),
+              backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
               title: const Text('Contact Info'),
               bottom: const TabBar(
                 labelColor: Colors.white,
@@ -224,7 +224,7 @@ class _ProfilePageState extends State<ProfilePage> {
             Text(
               widget.contact.fullname.toString(),
               style: TextStyle(
-                  color: '#69BC86'.ConvertHextoColor(),
+                  color: ColorHex.kAppBar.ConvertHextoColor(),
                   fontWeight: FontWeight.w700,
                   fontSize: 16.0),
             )),

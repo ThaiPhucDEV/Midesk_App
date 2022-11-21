@@ -11,17 +11,18 @@ extension ColorExtension on String {
 }
 
 class ColorHex {
-  static const String name = '#69BC86';
-  static const String borderComment = '#B9B9B9';
-  static const String colorCommentPublic = '#FFFAED';
-  static const String backgroundNote = '#FFFAED';
-  //
-  static const String title = '#000000';
-  static const String subtitle = '#818181';
-  static const String name_customer = '#69BC86';
-  static const String chanel_zalo = '#03A9F4';
-  static const String status = '#FFC122';
-  static const String Priority = '#FF3C3C';
-  static const String comment = '#100F0F';
-  static const String colorBorderLine = '#E4E4E4';
+  static const String kAppBar = '#69BC86';
+  static const String kColorTheme = '#69BC86';
+  static const String kName = '#69BC86';
+  static const String kBorderComment = '#B9B9B9';
+  static const String kColorCommentPublic = '#FFFAED';
+  static const String kBackgroundNote = '#FFFAED';
+  static const String kTitle = '#000000';
+  static const String kSubtitle = '#818181';
+  static const String kName_customer = '#69BC86';
+  static const String kChanel_zalo = '#03A9F4';
+  static const String kStatus = '#FFC122';
+  static const String kPriority = '#FF3C3C';
+  static const String kComment = '#100F0F';
+  static const String kColorBorderLine = '#E4E4E4';
 }

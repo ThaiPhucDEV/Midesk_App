@@ -34,6 +34,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
+  deleteTicket({required int id}) async {
+    await _ticketRepository.deleteTicketRepo(id: id);
+    emit(state.copyWith(
+        mess: state.mess, ticketstatus: TicketDetailStatus.success));
+  }
+
   updateTicketCubit({required String data, int id = 5709}) async {
     if (state.ticketstatus == TicketDetailStatus.loading) {
       emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));

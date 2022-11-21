@@ -98,7 +98,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                   Expanded(
                     child: Container(
                       margin: const EdgeInsets.symmetric(
-                          vertical: 5.0, horizontal: 15.0),
+                          vertical: 5.0, horizontal: 12.0),
                       // decoration: BoxDecoration(
                       //     border: Border.all(color: Colors.black, width: 1.0)),
                       child: DropdownButtonHideUnderline(

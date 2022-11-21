@@ -251,7 +251,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         appBar: AppBar(
           elevation: 0,
           title: _buildAppBar(context),
-          backgroundColor: '#69BC86'.ConvertHextoColor(),
+          backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
           leading: IconButton(
             icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
             onPressed: () => Navigator.of(context).pop(),
@@ -288,7 +288,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                               hintStyle: TextStyle(
                                 fontSize: textSmall,
                                 fontStyle: FontStyle.italic,
-                                color: ColorHex.subtitle.ConvertHextoColor(),
+                                color: ColorHex.kSubtitle.ConvertHextoColor(),
                               ),
                             ),
                             style:
@@ -331,7 +331,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                      color: '#69BC86'.ConvertHextoColor(),
+                                      color:
+                                          ColorHex.kAppBar.ConvertHextoColor(),
                                       fontSize: 16.0,
                                       fontWeight: FontWeight.w500)),
                         ),
@@ -526,7 +527,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   style: TextStyle(
-                                                      color: '#69BC86'
+                                                      color: ColorHex.kAppBar
                                                           .ConvertHextoColor(),
                                                       fontSize: textSmall,
                                                       fontWeight:
@@ -926,7 +927,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                 .toString(),
                                         // data[index],
                                         style: TextStyle(
-                                          color: '#69BC86'.ConvertHextoColor(),
+                                          color: ColorHex.kAppBar
+                                              .ConvertHextoColor(),
                                           fontSize: 16.0,
                                         ),
                                         maxLines: 2,
@@ -1074,7 +1076,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 title: Text(
                                   name[index].toString(),
                                   style: TextStyle(
-                                    color: '#69BC86'.ConvertHextoColor(),
+                                    color: ColorHex.kAppBar.ConvertHextoColor(),
                                     fontSize: 16.0,
                                   ),
                                   maxLines: 2,
@@ -1797,7 +1799,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                 title: Text(
                                   dataAssignee[index].createby.toString(),
                                   style: TextStyle(
-                                    color: '#69BC86'.ConvertHextoColor(),
+                                    color: ColorHex.kAppBar.ConvertHextoColor(),
                                     fontSize: 16.0,
                                   ),
                                   maxLines: 2,
@@ -1880,7 +1882,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               color: '#F4F4F4'.ConvertHextoColor(),
               border: Border(
                 top: BorderSide(
-                  color: ColorHex.colorBorderLine.ConvertHextoColor(),
+                  color: ColorHex.kColorBorderLine.ConvertHextoColor(),
                 ),
               ),
             ),

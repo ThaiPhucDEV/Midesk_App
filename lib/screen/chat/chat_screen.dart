@@ -139,7 +139,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: '#69BC86'.ConvertHextoColor(),
+        backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
         title: appBarTitle,
         centerTitle: true,
         leadingWidth: 54,

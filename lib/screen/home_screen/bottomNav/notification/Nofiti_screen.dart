@@ -49,7 +49,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
         elevation: 0,
         title: _buildAppBar(),
         centerTitle: true,
-        backgroundColor: '#69BC86'.ConvertHextoColor(),
+        backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
       ),
       body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(

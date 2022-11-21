@@ -68,7 +68,7 @@ class _TicketScreenState extends State<TicketScreen> {
             elevation: 0,
             centerTitle: true,
             title: _buildAppBar(state),
-            backgroundColor: '#69BC86'.ConvertHextoColor(),
+            backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
             actions: [
               IconButton(
                   padding: const EdgeInsets.fromLTRB(8.0, 8.0, 0.0, 8.0),
@@ -103,9 +103,7 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildTicketsError() => const Center(
-        child: Text('Error data'),
-      );
+  _buildTicketsError({required String data}) => Center(child: Text(data));
 
   _buildAppBar(TicketsState state) {
     return Item_DropDown(value: state.filter);
@@ -167,7 +165,8 @@ class _TicketScreenState extends State<TicketScreen> {
                         return _buildTicketsLoaded(state);
                       }
                       if (state.status == StateStatus.failure) {
-                        return _buildTicketsError();
+                        // return _buildTicketsError(data: state.message);
+                        return Text(state.message);
                       } else {
                         // return Text('initializing');
                         return ItemLoading(title: 'Đang tải dữ liệu...');

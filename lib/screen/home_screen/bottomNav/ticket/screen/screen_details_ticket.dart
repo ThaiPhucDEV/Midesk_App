@@ -11,6 +11,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
@@ -77,7 +78,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
           bloc: BlocProvider.of<TicketDetailCubit>(context),
           listener: (context, state) {
-            if (state.ticketstatus == TicketDetailStatus.success) {}
+            // if (state.ticketstatus == TicketDetailStatus.success) {
+            //   Navigator.push(context,
+            //       MaterialPageRoute(builder: (context) => TicketScreen()));
+            // }
           },
           builder: (context, state) {
             //  final states = TicketDetailLoaded().ticket;
@@ -88,7 +92,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               return Scaffold(
                 appBar: AppBar(
                   elevation: 0,
-                  backgroundColor: '69BC86'.ConvertHextoColor(),
+                  backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
                   leading: IconButton(
                     icon: Icon(Icons.keyboard_backspace_rounded,
                         color: Colors.black),
@@ -110,7 +114,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               return Scaffold(
                 appBar: AppBar(
                   elevation: 0,
-                  backgroundColor: '69BC86'.ConvertHextoColor(),
+                  backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
                   leading: IconButton(
                     icon: Icon(Icons.keyboard_backspace_rounded,
                         color: Colors.black),
@@ -157,7 +161,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _buildAppbar(BuildContext context, Data states) {
     return Container(
-      color: '#69BC86'.ConvertHextoColor(),
+      color: ColorHex.kAppBar.ConvertHextoColor(),
       height: MediaQuery.of(context).size.height * 0.07,
       child: Row(
         key: UniqueKey(),
@@ -359,7 +363,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       style: TextStyle(
                           fontStyle: FontStyle.italic,
                           fontSize: 12.0,
-                          color: ColorHex.subtitle.ConvertHextoColor()),
+                          color: ColorHex.kSubtitle.ConvertHextoColor()),
                     ),
                   ),
                 )
@@ -388,7 +392,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     style: const TextStyle(),
                     child: Text(action,
                         style: TextStyle(
-                            color: ColorHex.subtitle.ConvertHextoColor())),
+                            color: ColorHex.kSubtitle.ConvertHextoColor())),
                   ),
                 ),
                 DefaultTextStyle(
@@ -721,9 +725,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           style: TextStyle(color: Colors.black),
                         ),
                         onPressed: () {
-                          //     datas.remove();
-                          setState(() {});
-                          // });
+                          context
+                              .read<TicketDetailCubit>()
+                              .deleteTicket(id: states.id);
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                  content: Text('Xóa thành công!'),
+                                  behavior: SnackBarBehavior.floating));
+
                           Navigator.pop(context);
                         },
                       ),
@@ -948,7 +958,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: '#69BC86'.ConvertHextoColor(),
+                                      color:
+                                          ColorHex.kAppBar.ConvertHextoColor(),
                                       fontSize: textMedium,
                                     )),
                               ),
@@ -1225,7 +1236,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               decoration: BoxDecoration(
                 border: Border(
                   top: BorderSide(
-                    color: ColorHex.colorBorderLine.ConvertHextoColor(),
+                    color: ColorHex.kColorBorderLine.ConvertHextoColor(),
                   ),
                 ),
               ),

@@ -60,7 +60,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
               return Scaffold(
                   appBar: AppBar(
                     elevation: 0,
-                    backgroundColor: '#69BC86'.ConvertHextoColor(),
+                    backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
                     title: _buildAppBar(context, value),
                     leading: IconButton(
                       icon: const Icon(Icons.keyboard_backspace_rounded,
@@ -274,7 +274,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.07,
       child: Container(
-        color: '#69BC86'.ConvertHextoColor(),
+        color: ColorHex.kAppBar.ConvertHextoColor(),
         child: Row(
           children: [
             Expanded(

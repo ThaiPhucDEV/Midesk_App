@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
@@ -44,11 +45,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> loadTickets(
       {bool refresh = false, TicketsFilter? filter, int? id}) async {
-    // var user = User.fromJson(userMap);
-    // var id = user.data_user.agent_id;
-    // emit(state.copyWith(status: StateStatus.loading));
-    // emit(state.copyWith(status: StateStatus.loading));refresh == true;
-
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading));
       canLoadmore = true;
@@ -57,22 +53,26 @@ class TicketsCubit extends Cubit<TicketsState> {
     if (canLoadmore == false) {
       return;
     }
-    var rs = await repository.fetchTickets(
-      id: id ?? 0,
-      limit: limit,
-      filter: state.filter,
-    );
-    if (rs.data.isEmpty) {
-      canLoadmore = false;
-      return;
-    }
-    limit = rs.data.length + 10;
-    emit(state.copyWith(
-        tickets: rs, status: StateStatus.success, filter: state.filter));
-    if (rs.data.length < 10) {
-      canLoadmore = false;
-      return;
-    }
+    var rs = await repository
+        .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter)
+        .then((value) {
+      if (value.data.isEmpty) {
+        canLoadmore = false;
+        return;
+      }
+      limit = value.data.length + 10;
+      emit(state.copyWith(
+          tickets: value, status: StateStatus.success, filter: state.filter));
+      if (value.data.length < 10) {
+        canLoadmore = false;
+        return;
+      }
+    }).onError((error, stackTrace) {
+      print(error);
+      print(stackTrace);
+      emit(state.copyWith(
+          message: error.toString(), status: StateStatus.failure));
+    });
   }
 
   /*----ticket contacts---*/

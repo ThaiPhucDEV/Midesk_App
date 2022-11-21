@@ -3,6 +3,7 @@ import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
+import 'package:midesk/network/app_exception.dart';
 import '../network/rest_api.dart';
 
 class TicketRepository {
@@ -60,10 +61,19 @@ class TicketRepository {
           break;
       }
       return ListTicket(data: data.data);
-    } catch (e) {
+    } on AppException catch (e) {
       Exception(e.toString());
     }
     return const ListTicket.empty();
+  }
+
+  Future deleteTicketRepo({required int id}) async {
+    try {
+      var rs = await api.deleteTicketApi(id: id);
+      return rs;
+    } on Exception catch (e) {
+      print('error' + e.toString());
+    }
   }
 
   Future updateTicket({required int id, required String data}) async {

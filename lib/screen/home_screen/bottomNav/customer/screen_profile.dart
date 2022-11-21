@@ -87,7 +87,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Text(
               widget.contact.fullname.toString(),
               style: TextStyle(
-                  color: '#69BC86'.ConvertHextoColor(),
+                  color: ColorHex.kAppBar.ConvertHextoColor(),
                   fontWeight: FontWeight.w500),
             )),
         dataCompany.isNotEmpty
@@ -105,7 +105,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               children: [...itemPhone],
             )),
         Row(children: const [
-           Expanded(
+          Expanded(
             child: Text(' '),
           ),
         ]),

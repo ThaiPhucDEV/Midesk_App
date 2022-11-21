@@ -28,7 +28,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: '#69BC86'.ConvertHextoColor(),
+        backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
         leading: IconButton(
           icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
           onPressed: () => Navigator.of(context).pop(),
@@ -192,7 +192,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 padding: const EdgeInsets.only(right: 10.0),
                 child: Text(action,
                     style: TextStyle(
-                        color: ColorHex.subtitle.ConvertHextoColor())),
+                        color: ColorHex.kSubtitle.ConvertHextoColor())),
               ),
               Text(nameAssignee,
                   style: TextStyle(
@@ -230,7 +230,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     return Column(
       children: [
         Container(
-          color: '#69BC86'.ConvertHextoColor(),
+          color: ColorHex.kAppBar.ConvertHextoColor(),
           width: MediaQuery.of(context).size.width,
           height: MediaQuery.of(context).size.height * 0.07,
           child: Row(

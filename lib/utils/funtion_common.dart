@@ -20,7 +20,7 @@ class functionCommon {
   textSub(String data) {
     return Text(
       data,
-      style: TextStyle(color: ColorHex.subtitle.ConvertHextoColor()),
+      style: TextStyle(color: ColorHex.kSubtitle.ConvertHextoColor()),
     );
   }
 

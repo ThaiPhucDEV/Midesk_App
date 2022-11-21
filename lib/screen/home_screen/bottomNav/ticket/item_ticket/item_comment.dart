@@ -50,11 +50,11 @@ class _ItemCommentState extends State<ItemComment> {
       child: Container(
         decoration: BoxDecoration(
             color: widget.private == 0
-                ? ColorHex.colorCommentPublic.ConvertHextoColor()
+                ? ColorHex.kColorCommentPublic.ConvertHextoColor()
                 : Colors.white,
             border: Border.all(
               width: 0.3,
-              color: ColorHex.borderComment.ConvertHextoColor(),
+              color: ColorHex.kBorderComment.ConvertHextoColor(),
             ),
             borderRadius: const BorderRadius.all(Radius.circular(17.0))),
         padding: const EdgeInsets.all(20.0),
@@ -83,7 +83,7 @@ class _ItemCommentState extends State<ItemComment> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: '#69BC86'.ConvertHextoColor(),
+                            color: ColorHex.kAppBar.ConvertHextoColor(),
                             fontSize: textMedium,
                           )),
                     ),
