@@ -13,20 +13,28 @@ enum FilterTimeTicketContact {
   month,
   year;
 
-  String get nameTimeTicketContact {
-    switch (this) {
-      case FilterTimeTicketContact.home:
-        return 'Lọc theo thời gian';
-      case FilterTimeTicketContact.week:
-        return '1 tuần qua';
-      case FilterTimeTicketContact.month:
-        return '1 tháng qua';
-      case FilterTimeTicketContact.year:
-        return '1 năm qua';
-      default:
-        return 'Lỗi filter!';
-    }
-  }
+  // String get nameTimeTicketContact {
+  //   switch (this) {
+  //     case FilterTimeTicketContact.home:
+  //       return 'Last update date';
+  //     case FilterTimeTicketContact.week:
+  //       return 'Today';
+  //     case FilterTimeTicketContact.month:
+  //       return 'Yesterday';
+  //     case FilterTimeTicketContact.year:
+  //       return '3 days ago';
+  //     case FilterTimeTicketContact.year:
+  //       return '7 days ago';
+  //     case FilterTimeTicketContact.year:
+  //       return 'Last month';
+  //     case FilterTimeTicketContact.year:
+  //       return 'This month';
+  //     case FilterTimeTicketContact.year:
+  //       return 'This week';
+  //     default:
+  //       return 'Lỗi filter!';
+  //   }
+  // }
 
   String get time {
     switch (this) {
@@ -42,6 +50,36 @@ enum FilterTimeTicketContact {
         return '';
     }
   }
+
+  String get nameTimeTicketContact {
+    switch (this) {
+      case FilterTimeTicketContact.home:
+        return 'Lọc theo thời gian';
+      case FilterTimeTicketContact.week:
+        return '1 tuần qua';
+      case FilterTimeTicketContact.month:
+        return '1 tháng qua';
+      case FilterTimeTicketContact.year:
+        return '1 năm qua';
+      default:
+        return 'Lỗi filter!';
+    }
+  }
+
+  // String get time {
+  //   switch (this) {
+  //     case FilterTimeTicketContact.home:
+  //       return '';
+  //     case FilterTimeTicketContact.week:
+  //       return '1-week';
+  //     case FilterTimeTicketContact.month:
+  //       return '1-month';
+  //     case FilterTimeTicketContact.year:
+  //       return '1-year';
+  //     default:
+  //       return '';
+  //   }
+  // }
 }
 
 enum FilterTicketStatus {

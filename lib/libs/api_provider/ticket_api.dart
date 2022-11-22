@@ -66,23 +66,23 @@ class TicketAPI {
     }
   }
 
-  Future filterPending(
-    TicketsFilter filter,
-    int limit,
-  ) async {
+  Future filterPending(TicketsFilter filter, int limit) async {
     var params = {
       'page': 1,
       'limit': limit,
       'order_by': 'id:desc',
     };
-    var res = await _apiDioHttpProvider.dioGetRequestWithV2('pending/ticket',
-        params: params);
-    print('ketqua');
-    print(res.toString());
-    if (res != null) {
-      return res;
+    try {
+      var res = await _apiDioHttpProvider.dioGetRequestWithV2('pending/ticket',
+          params: params);
+      print('ketqua');
+      print(res.toString());
+      if (res != null) {
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e.toString());
     }
-    return {};
   }
 
   Future filterProcessed(TicketsFilter filter, int limit, int id) async {

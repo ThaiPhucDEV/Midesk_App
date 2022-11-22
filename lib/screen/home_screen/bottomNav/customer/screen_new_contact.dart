@@ -90,7 +90,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     return Column(
       children: [
         Container(
-          color: ColorHex.kAppBar.ConvertHextoColor(),
+          color: kAppBar,
           width: size.width,
           height: size.height * 0.07,
           child: Row(

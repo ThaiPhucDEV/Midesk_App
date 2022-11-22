@@ -8,6 +8,7 @@ import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import '../../model/user/User.dart';
+import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
@@ -57,14 +58,14 @@ class _HomeScreenState extends State<HomeScreen> {
               unselectedItemColor: Colors.black,
               type: BottomNavigationBarType.fixed,
               selectedItemColor: Colors.blue,
-              backgroundColor: '#F4F4F4'.ConvertHextoColor(),
+              backgroundColor: kF4F4F4,
               items: <BottomNavigationBarItem>[
                 // user.permissions?.dashboardCskh != ["view"]
                 // if (user.permissions?.dashboardCskh.contains('view')??'')
                 // if (user.permissions!.dashboardCskh!.contains("views"))
 
                 BottomNavigationBarItem(
-                  label: 'Ticket',
+                  label: AppString.textTicket,
                   icon: Padding(
                     padding: const EdgeInsets.only(bottom: 10.0),
                     child: Image.asset(
@@ -76,7 +77,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 if (auth.IsView('social'))
                   BottomNavigationBarItem(
-                      label: 'Messenger',
+                      label: AppString.textMessage,
                       icon: Padding(
                         padding: const EdgeInsets.only(bottom: 10.0),
                         child: Image.asset(
@@ -86,7 +87,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       )),
                 BottomNavigationBarItem(
-                    label: 'Contact',
+                    label: AppString.textContact,
                     icon: Padding(
                       padding: const EdgeInsets.only(bottom: 10.0),
                       child: Image.asset(
@@ -97,7 +98,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     )),
                 if (auth.IsView('social'))
                   BottomNavigationBarItem(
-                      label: 'Notification',
+                      label: AppString.textNotification,
                       icon: Padding(
                         padding: const EdgeInsets.only(bottom: 10.0),
                         child: Image.asset(
@@ -107,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       )),
                 BottomNavigationBarItem(
-                    label: 'Settings',
+                    label: AppString.textSetting,
                     icon: Padding(
                       padding: const EdgeInsets.only(bottom: 10.0),
                       child: Image.asset(

@@ -28,7 +28,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
+        backgroundColor: kAppBar,
         leading: IconButton(
           icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
           onPressed: () => Navigator.of(context).pop(),
@@ -87,7 +87,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               widget: widget.ticket.getTicketLabel.name != ""
                   ? Container(
                       padding: EdgeInsets.all(5.0),
-                      color: '#3FFF3C'.ConvertHextoColor(),
+                      color: k3FFF3C,
                       child: Text('${widget.ticket.getTicketLabel.name}'))
                   : Text('-')),
           _ItemRow(
@@ -137,7 +137,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     return Container(
       decoration: BoxDecoration(
           borderRadius: BorderRadius.all(Radius.circular(10.0)),
-          color: '#EBEBEB'.ConvertHextoColor()),
+          color: kEBEBEB),
       child: Padding(
         padding: const EdgeInsets.all(15.0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -145,7 +145,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             children: [
               Container(
                 width: MediaQuery.of(context).size.width * 0.12,
-                color: color.ConvertHextoColor(),
+                color: color.HextoColor(),
                 child: DefaultTextStyle(
                   style: TextStyle(),
                   child: DefaultTextStyle(
@@ -181,23 +181,17 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             child: Text(
               title,
               style: TextStyle(
-                  fontSize: 16.0,
-                  fontWeight: FontWeight.w500,
-                  color: '#009C50'.ConvertHextoColor()),
+                  fontSize: 16.0, fontWeight: FontWeight.w500, color: k009C50),
             ),
           ),
           Row(
             children: [
               Padding(
                 padding: const EdgeInsets.only(right: 10.0),
-                child: Text(action,
-                    style: TextStyle(
-                        color: ColorHex.kSubtitle.ConvertHextoColor())),
+                child: Text(action, style: TextStyle(color: kAppBar)),
               ),
               Text(nameAssignee,
-                  style: TextStyle(
-                      fontWeight: FontWeight.w500,
-                      color: '#242424'.ConvertHextoColor()))
+                  style: TextStyle(fontWeight: FontWeight.w500, color: k242424))
             ],
           )
         ]),
@@ -230,7 +224,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     return Column(
       children: [
         Container(
-          color: ColorHex.kAppBar.ConvertHextoColor(),
+          color: kAppBar,
           width: MediaQuery.of(context).size.width,
           height: MediaQuery.of(context).size.height * 0.07,
           child: Row(

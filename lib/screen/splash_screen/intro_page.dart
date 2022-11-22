@@ -5,6 +5,7 @@ import 'package:introduction_screen/introduction_screen.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/utils/app_string.dart';
 
 class IntroPage extends StatefulWidget {
   final UserRepository userRepository;
@@ -45,8 +46,7 @@ class _IntroPageState extends State<IntroPage> {
           )
         ],
       ),
-      body:
-          "MiDesk - Manage customer requests from multiple channels seamlessly, ensuring consistency, continuity and synchronization.",
+      body: AppString.textIntroMidesk,
       image:
           Center(child: Image.asset("assets/images/midesk_logo_support.png")),
       decoration: const PageDecoration(
@@ -62,7 +62,7 @@ class _IntroPageState extends State<IntroPage> {
       titleWidget: Column(
         children: <Widget>[
           const Text(
-            'Omni-channel',
+            AppString.textOmniChannel,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 18.0,
@@ -81,8 +81,7 @@ class _IntroPageState extends State<IntroPage> {
           )
         ],
       ),
-      body: "Omni-channel connects all channels into one system."
-          "\n Optimize support work, customer equipment on a single system.",
+      body: AppString.textIntroOmnicannel,
       image: Center(
           child: SizedBox(
         width: 450.0,
@@ -101,7 +100,7 @@ class _IntroPageState extends State<IntroPage> {
       titleWidget: Column(
         children: <Widget>[
           const Text(
-            'Multi-channel',
+            AppString.textMultiChannel,
             style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600),
           ),
           const SizedBox(
@@ -116,8 +115,7 @@ class _IntroPageState extends State<IntroPage> {
           )
         ],
       ),
-      body: "Multi-channel Muti-channel lacks unity due to disjointed channels."
-          "\n The steps of customer support and care must use each channel, each platform.",
+      body: AppString.textIntroMultiChannel,
       image: Center(
           child: SizedBox(
         width: 250.0,
@@ -149,10 +147,11 @@ class _IntroPageState extends State<IntroPage> {
           afterIntroComplete();
         },
         showSkipButton: true,
-        skip: const Text('Skip',
+        skip: const Text(AppString.textSkip,
             style: TextStyle(fontWeight: FontWeight.w600, color: Colors.grey)),
         next: const Icon(Icons.navigate_next),
-        done: const Text("DONE", style: TextStyle(fontWeight: FontWeight.w600)),
+        done: const Text(AppString.textDone,
+            style: TextStyle(fontWeight: FontWeight.w600)),
         dotsDecorator: DotsDecorator(
             size: const Size.square(7.0),
             activeSize: const Size(20.0, 5.0),

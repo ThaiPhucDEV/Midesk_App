@@ -11,6 +11,7 @@ import 'package:midesk/screen/home_screen/bottomNav/notification/item_notiticati
 
 import '../../../../model/user/User.dart';
 import '../../../../respository/ticket_repository.dart';
+import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import '../ticket/screen/screen_details_ticket.dart';
 
@@ -35,7 +36,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
 
   _buildAppBar() {
     return const Text(
-      'Notifications',
+      AppString.textNotification,
       style: TextStyle(
         color: Colors.black,
       ),
@@ -49,7 +50,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
         elevation: 0,
         title: _buildAppBar(),
         centerTitle: true,
-        backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
+        backgroundColor: kAppBar,
       ),
       body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
@@ -102,7 +103,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
     return BlocBuilder<NotificationCubit, NotificationState>(
       builder: (context, state) {
         if (state.state == StateNotifiCation.loading) {
-          return ItemLoading(title: 'Vui lòng đợi...');
+          return ItemLoading(title: AppString.textLoadingWait);
         }
         if (state.state == StateNotifiCation.loaded) {
           return ListView.builder(
@@ -130,7 +131,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
             itemCount: state.notifications.data.length,
           );
         }
-        return ItemLoading(title: 'dang load tata');
+        return ItemLoading(title: AppString.textLoading);
       },
     );
   }

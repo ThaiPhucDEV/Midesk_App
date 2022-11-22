@@ -1,0 +1,123 @@
+class AppString {
+  static const String textMidesk = 'Midesk';
+  static const String textTicket = 'Ticket';
+  static const String textMessage = 'Messenger';
+  static const String textContact = 'Contact';
+  static const String textNotification = 'Notification';
+  static const String textSetting = 'Settings';
+
+  static const String textOmniChannel = 'Omni-channel';
+  static const String textMultiChannel = 'Multi-channel';
+  static const String textIntroMidesk =
+      ' "MiDesk - Manage customer requests from multiple channels seamlessly, ensuring consistency, continuity and synchronization.';
+
+  static const String textIntroMultiChannel =
+      "Multi-channel Muti-channel lacks unity due to disjointed channels."
+      "\n The steps of customer support and care must use each channel, each platform.";
+  static const String textIntroOmnicannel =
+      'Omni-channel connects all channels into one system"\n Optimize support work, customer equipment on a single system.';
+  static const String checkboxRename = 'Remember';
+  static const String textForgotpassword = 'Forgot Password';
+  static const String textQrcode = 'I have an account via QR Code';
+  static const String textLoginbyQR = 'Login by QR Code';
+  static const String textPowerby = 'Powered by MITEK';
+
+  static const String btnLogin = 'LOGIN';
+  static const String btnAddnew = 'Add New';
+  static const String btnChangePassword = 'Change Password';
+  static const String btnAbout = 'About';
+  static const String btnLogout = 'Log Out';
+  static const String btnTakeme = 'Take me';
+
+  static const String textNew = 'New';
+  static const String textOpen = 'Open';
+  static const String textPending = 'Pending';
+  static const String textSolved = 'Solved';
+
+  static const String textNormal = 'Normal';
+  static const String textUrgent = 'Urgent';
+  static const String textHigh = 'High';
+  static const String textLow = 'Low';
+
+  static const String textStatus = 'Status';
+  static const String textWriteAnswer = 'Write the answer...';
+  static const String textPleaseEnterTitle = 'Please enter title';
+  static const String textWriteSubject = 'Write a subject...';
+  static const String textWriteaReply = 'Write a reply...';
+  static const String textNewticket = 'New Ticket';
+  static const String textPriority = 'Priority';
+  static const String textChannel = 'Channel';
+  static const String textAssignee = 'Assignee';
+  static const String textRequester = 'Requester';
+  static const String textCategory = 'Category';
+  static const String textTag = 'Tag';
+  static const String textLabel = 'Label';
+  static const String textEvents = 'Event';
+  static const String textLinkticket = 'Link ticket';
+  static const String textSeemore = 'See more';
+  static const String textUnknow = 'Unknow';
+  static const String textPublicReply = 'Public Reply';
+  static const String textInternalReply = 'Internal Reply';
+  static const String textEdit = 'Edit';
+  static const String textDelete = 'Delete';
+  static const String textMerge = 'Merge';
+  static const String textLink = 'Link';
+  static const String textParentticket = 'Parent ticket';
+  static const String textParentChild = 'Parent Child';
+  static const String textParentChildRelationship =
+      'Parent-child Relationship ticket';
+  static const String textProperties = 'Properties';
+  static const String textEditTicket = 'Edit Ticket';
+  static const String textCreateTicket = 'Create Ticket';
+
+  static const String textAlertDelete = 'Delete Ticket?';
+  static const String textTitleAlertDelete =
+      'Do you want to delete this Ticket?';
+  static const String btnOK = 'OK';
+  static const String btnNoMoreTicket = 'No more ticket to load!';
+  static const String btnCanel = 'Canel';
+  static const String textCompany = 'Company';
+  static const String textPosition = 'Position';
+  static const String textPhone = 'Phone';
+  static const String textEmail = 'Email';
+  static const String textFacebook = 'Facebook';
+  static const String textSearch = 'Search';
+  static const String textZalo = 'Zalo';
+  static const String textAddress = 'Address';
+  static const String textRelationship = 'Relationship';
+  static const String textGroup = 'Group';
+  static const String textOwner = 'Owner';
+  static const String textDepartment = 'Department';
+  static const String textAccountType = 'Account Type';
+  static const String textRoles = 'Roles';
+  static const String textName = 'Name';
+  static const String textExtension = 'Extension';
+  static const String textSkip = 'Skip';
+  static const String textDone = 'DONE';
+  static const String textProfile = 'Profile';
+  static const String textActivity = 'Activity';
+  static const String textLoadingWait = 'Please wait...';
+  static const String textLoading = 'Loading...';
+  static const String textGetAllContentTicket = 'Get all content of tickets';
+  static const String textGetAllEventTicket = 'Get all events of tickets';
+  static const String textDeleteSuccess = 'Delete successfully!';
+  static const String textAttachedFiles = 'Attached Files';
+  static const String textLoginFailed = 'Login failed.';
+  static const String textHello = 'Hello';
+  static const String textWelcomeMidesk = 'Welcome Midesk';
+  static const String textUsername = 'Username';
+  static const String textPassword = 'Password';
+  static const String textShow = 'Show';
+  static const String textHide = 'Hide';
+  static const String textSearchResult = 'Search Results';
+  static const String textEmployeeAssignee = 'Staff in charge';
+
+  static const String textLastUpdate = 'Last update date';
+  static const String textToday = 'Today';
+  static const String textYesterday = 'Yesterday';
+  static const String text3daysago = '3 days ago';
+  static const String text7daysago = '7 days ago';
+  static const String textLastMonth = 'Last month';
+  static const String textThisMonth = 'This month';
+  static const String textThisWeek = 'This week';
+}

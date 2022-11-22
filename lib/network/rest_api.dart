@@ -28,13 +28,14 @@ class DioHttpProvider {
         options.headers['Authorization'] = 'Bearer $token';
       return handler.next(options);
     }, onError: (DioError error, handler) async {
-      print("onError:: $error");
+      print("onError DioHTTPProvider:: $error");
       if ((error.response?.statusCode == 401)) {
         if (await refreshToken()) {
           return handler.resolve(await _retry(error.requestOptions));
         }
       }
       if (error.type == DioErrorType.receiveTimeout) {
+        print(error.type.toString());
         print(" Timeout Exception receiveTimeout");
       }
       return handler.next(error);

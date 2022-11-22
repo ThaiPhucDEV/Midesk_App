@@ -62,11 +62,11 @@ class _InputMessage extends State<ChatTextInput> {
     "Solved",
   ];
 
-  final _colorStatus = [
-    '#B9B811'.ConvertHextoColor(),
-    '#C80000'.ConvertHextoColor(),
-    '#15BDE9'.ConvertHextoColor(),
-    Colors.grey,
+  List<Color> _colorStatus = [
+    kNewStatus,
+    kOpenStatus,
+    kPendingStatus,
+    kSolvedStatus
   ];
 
   final _dbStatus = ValueNotifier<String>('');

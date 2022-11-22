@@ -27,7 +27,7 @@ class _ProfilePageState extends State<ProfilePage> {
         length: 3,
         child: Scaffold(
           appBar: AppBar(
-              backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
+              backgroundColor: kAppBar,
               title: const Text('Contact Info'),
               bottom: const TabBar(
                 labelColor: Colors.white,
@@ -170,8 +170,8 @@ class _ProfilePageState extends State<ProfilePage> {
         .map<Widget>((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemRelation(
-                  e.relation_title, e.relation_color.ConvertHextoColor()),
+              child:
+                  itemRelation(e.relation_title, e.relation_color.HextoColor()),
             ))
         .toList();
 
@@ -179,7 +179,7 @@ class _ProfilePageState extends State<ProfilePage> {
         .map<Widget>((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemRelation(e.name, e.color.ConvertHextoColor()),
+              child: itemRelation(e.name, e.color.HextoColor()),
             ))
         .toList();
 
@@ -224,9 +224,7 @@ class _ProfilePageState extends State<ProfilePage> {
             Text(
               widget.contact.fullname.toString(),
               style: TextStyle(
-                  color: ColorHex.kAppBar.ConvertHextoColor(),
-                  fontWeight: FontWeight.w700,
-                  fontSize: 16.0),
+                  color: kAppBar, fontWeight: FontWeight.w700, fontSize: 16.0),
             )),
         _buildItem(
             'Company:',

@@ -9,6 +9,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 import '../../../../model/user/User.dart';
+import '../../../../utils/app_string.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -30,13 +31,12 @@ class _SettingScreenState extends State<SettingScreen> {
     SizeExtension().init(context);
     return Scaffold(
         appBar: AppBar(
-          elevation: 0,
-          centerTitle: true,
-          title: const Text('Settings',
-              style:
-                  TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
-          backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
-        ),
+            elevation: 0,
+            centerTitle: true,
+            title: const Text(AppString.textSetting,
+                style: TextStyle(
+                    color: Colors.black, fontWeight: FontWeight.bold)),
+            backgroundColor: kAppBar),
         body: _buildBody(context));
   }
 
@@ -97,26 +97,28 @@ class _SettingScreenState extends State<SettingScreen> {
                             ),
                           ),
                     info(
-                        value1: 'Name',
+                        value1: AppString.textName,
                         widget: Text(
                           user.data_user.fullname,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         )),
                     depart.isNotEmpty
                         ? info(
-                            value1: 'Department',
+                            value1: AppString.textDepartment,
                             widget: Wrap(
                               children: [...depart],
                             ))
-                        : info(value1: 'Department', widget: Text('-')),
+                        : info(
+                            value1: AppString.textDepartment,
+                            widget: Text('-')),
                     info(
-                        value1: 'Account Type',
+                        value1: AppString.textAccountType,
                         widget: Text(user.data_user.level)),
                     info(
-                        value1: 'Roles',
+                        value1: AppString.textRoles,
                         widget: Text('${user.roles.nameRoles}')),
                     info(
-                        value1: 'Extension',
+                        value1: AppString.textExtension,
                         widget: Text(user.data_user.extension)),
                   ],
                 ),
@@ -130,16 +132,16 @@ class _SettingScreenState extends State<SettingScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // text(data: 'Report'),
-                    text(data: 'Change Password'),
-                    text(data: 'About'),
+                    text(data: AppString.btnChangePassword),
+                    text(data: AppString.btnAbout),
                   ],
                 ),
               ],
             ),
           ),
           TextButton(
-            child: Text(
-              'Log Out',
+            child: const Text(
+              AppString.btnLogout,
               style: TextStyle(
                 color: Colors.red,
                 fontWeight: FontWeight.bold,
@@ -153,10 +155,6 @@ class _SettingScreenState extends State<SettingScreen> {
         ],
       ),
     );
-
-    //  BlocProvider.of<AuthenticationBloc>(context)
-    //                       .add(LoggedOut());
-    //                   PreferenceUtils.remove("profile");
   }
 
   Padding text({required String data}) {

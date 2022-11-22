@@ -27,13 +27,13 @@ class _ItemTagState extends State<ItemTag> {
           ),
         )
       ] else if (widget.itemtag == 'Midesk') ...[
-        item(value: 'Midesk', color: '#B5E9BE'.ConvertHextoColor())
+        item(value: 'Midesk', color: kMideskTag)
       ] else if (widget.itemtag == 'MiCXM') ...[
-        item(value: 'MiCXM', color: '#B85BEA'.ConvertHextoColor())
+        item(value: 'MiCXM', color: kMiCXMTag)
       ] else if (widget.itemtag == 'MiPBX ') ...[
-        item(value: 'MiPBX', color: '#239574'.ConvertHextoColor())
+        item(value: 'MiPBX', color: kMiPBXTag)
       ] else if (widget.itemtag == 'misscall') ...[
-        item(value: 'misscall', color: '#FF0000'.ConvertHextoColor())
+        item(value: 'misscall', color: kMisscallTag)
       ] else ...[
         item(value: widget.itemtag, color: Colors.blue)
       ]

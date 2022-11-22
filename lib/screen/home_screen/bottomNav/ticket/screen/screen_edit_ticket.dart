@@ -12,6 +12,7 @@ import 'package:midesk/utils/funtion_common.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
 import '../../../../../bloc/ticket_detail/ticket_detail_cubit.dart';
+import '../../../../../utils/app_string.dart';
 import '../item_ticket/item_tag.dart';
 
 class ScreenEditTicket extends StatefulWidget {
@@ -37,17 +38,16 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
 
   final _dbStatus = ValueNotifier<String>('');
   final _status = [
-    "New",
-    "Open",
-    "Pending",
-    "Solved",
+    AppString.textNew,
+    AppString.textOpen,
+    AppString.textPending,
+    AppString.textSolved
   ];
-
-  final _colorStatus = [
-    '#B9B811'.ConvertHextoColor(),
-    '#C80000'.ConvertHextoColor(),
-    '#15BDE9'.ConvertHextoColor(),
-    Colors.grey,
+  List<Color> _colorStatus = [
+    kNewStatus,
+    kOpenStatus,
+    kPendingStatus,
+    kSolvedStatus
   ];
   @override
   Widget build(BuildContext context) {
@@ -60,7 +60,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
               return Scaffold(
                   appBar: AppBar(
                     elevation: 0,
-                    backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
+                    backgroundColor: kAppBar,
                     title: _buildAppBar(context, value),
                     leading: IconButton(
                       icon: const Icon(Icons.keyboard_backspace_rounded,
@@ -88,7 +88,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                             onTap: () {
                               action.buildActionStatus(
                                   context,
-                                  'Status',
+                                  AppString.textStatus,
                                   action.buildItemStatus(context, _status,
                                       _colorStatus, _dbStatus));
                             },
@@ -103,7 +103,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                         SizedBox(
                                           width: SizeExtension.maxWidth * 0.25,
                                           child: const Text(
-                                            'Status',
+                                            AppString.textStatus,
                                             style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                             ),
@@ -120,7 +120,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                       children: [
                                         SizedBox(
                                           child: const Text(
-                                            'Status',
+                                            AppString.textStatus,
                                             style: TextStyle(
                                                 fontWeight: FontWeight.bold),
                                           ),
@@ -137,12 +137,12 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                             ),
                           ),
                           _buildItemAction(
-                              'Priority',
+                              AppString.textPriority,
                               ItemPriority(
                                   selectedRadioPriority:
                                       widget.ticket.priority.toString())),
                           _buildItemAction(
-                              'Assignee',
+                              AppString.textAssignee,
                               Text(
                                 //     '${widget.ticket.createby}',
                                 widget.ticket.getTicketAssign.fullname
@@ -152,7 +152,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                 ),
                               )),
                           _buildItemAction(
-                              'Category',
+                              AppString.textCategory,
                               Text(
                                   functionCommon.textCategory(
                                     widget.ticket.getTicketCategory
@@ -172,7 +172,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                   children: [
                                     SizedBox(
                                       child: const Text(
-                                        'Tag',
+                                        AppString.textTag,
                                         style: TextStyle(
                                             fontWeight: FontWeight.w600),
                                         overflow: TextOverflow.ellipsis,
@@ -215,7 +215,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                               ],
                             ),
                           ),
-                          _buildItemAction('Label',
+                          _buildItemAction(AppString.textLabel,
                               Text('${widget.ticket.getTicketLabel.name}')),
                         ]),
                   ));
@@ -274,14 +274,14 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.07,
       child: Container(
-        color: ColorHex.kAppBar.ConvertHextoColor(),
+        color: kAppBar,
         child: Row(
           children: [
             Expanded(
               flex: 5,
               child: Align(
                 child: Text(
-                  'Edit Ticket',
+                  AppString.textEditTicket,
                   style: TextStyle(
                       fontSize: textMedium,
                       fontWeight: FontWeight.bold,

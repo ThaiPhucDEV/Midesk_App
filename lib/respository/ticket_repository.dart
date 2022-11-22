@@ -19,9 +19,7 @@ class TicketRepository {
       switch (filter) {
         case TicketsFilter.yourUnresolved:
           var result = await api.filterUnresolved(filter!, limit, id);
-
           data = ListTicket.fromRawJson(result['data']);
-
           break;
         case TicketsFilter.unresolvedDepartment:
           var result = await api.filterUnassignedTeam(filter!, limit, id);

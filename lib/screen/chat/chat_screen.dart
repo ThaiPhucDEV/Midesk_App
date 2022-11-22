@@ -25,6 +25,8 @@ import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/magic_search.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../../utils/app_string.dart';
+
 class ChatsScreen extends StatefulWidget {
   final SIPUAHelper? _helper;
   const ChatsScreen(this._helper, {Key? key}) : super(key: key);
@@ -51,7 +53,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   String? receivedState;
 
   Widget appBarTitle = const Text(
-    "Messenger",
+    AppString.textMessage,
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
@@ -139,7 +141,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
+        backgroundColor: kAppBar,
         title: appBarTitle,
         centerTitle: true,
         leadingWidth: 54,

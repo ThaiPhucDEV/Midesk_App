@@ -7,6 +7,7 @@ import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_
 import 'package:midesk/utils/magic_search.dart';
 
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../../../utils/app_string.dart';
 import 'customer/screen_information.dart';
 import 'customer/screen_new_contact.dart';
 
@@ -35,9 +36,14 @@ class _ContactScreenState extends State<ContactScreen> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        title: _buildAppBar(),
+        title: const Text(
+          AppString.textMessage,
+          style: TextStyle(
+            color: Colors.black,
+          ),
+        ),
         centerTitle: true,
-        backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
+        backgroundColor: kAppBar,
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
@@ -55,7 +61,7 @@ class _ContactScreenState extends State<ContactScreen> {
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
                 padding: EdgeInsets.only(bottom: 5.0),
-                color: ColorHex.kAppBar.ConvertHextoColor(),
+                color: kAppBar,
                 child: Column(
                   children: [
                     Padding(
@@ -66,16 +72,21 @@ class _ContactScreenState extends State<ContactScreen> {
                             horizontal: 20.0, vertical: 2.0),
                         child: TextFormField(
                           cursorColor: Colors.black,
+                          onTap: () {
+                            var data = state.contacts.data;
+                            showSearch(
+                                context: context,
+                                delegate: MagicSearch(data: data));
+                          },
                           decoration: InputDecoration(
-                            hintText: 'Search',
-                            hintStyle:
-                                TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
+                            hintText: AppString.textSearch,
+                            hintStyle: TextStyle(color: kCFCFCF),
                             contentPadding:
                                 const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(50.0),
                               borderSide: BorderSide(
-                                color: '#F6F6F6'.ConvertHextoColor(),
+                                color: kF6F6F6,
                                 width: 2.0,
                               ),
                             ),
@@ -94,11 +105,11 @@ class _ContactScreenState extends State<ContactScreen> {
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(50.0),
                               borderSide: BorderSide(
-                                color: '#F6F6F6'.ConvertHextoColor(),
+                                color: kF6F6F6,
                                 width: 10.0,
                               ),
                             ),
-                            fillColor: '#F6F6F6'.ConvertHextoColor(),
+                            fillColor: kF6F6F6,
                             filled: true,
                             border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(45)),
@@ -113,27 +124,18 @@ class _ContactScreenState extends State<ContactScreen> {
                 child: BlocBuilder<ContactsCubit, ContactsState>(
                   builder: (context, state) {
                     if (state.status == StateStatusContact.loading) {
-                      ItemLoading(title: 'Vui lòng đợi...');
+                      ItemLoading(title: AppString.textLoadingWait);
                     }
                     if (state.status == StateStatusContact.success) {
                       return _buildItem(state);
                     }
-                    return ItemLoading(title: 'Đang tải dữ liệu...');
+                    return ItemLoading(title: AppString.textLoading);
                   },
                 ),
               )
             ]),
           );
         },
-      ),
-    );
-  }
-
-  _buildAppBar() {
-    return const Text(
-      'Contact',
-      style: TextStyle(
-        color: Colors.black,
       ),
     );
   }

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 
 import '../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../model/home/contacts/contacts.dart';
 import '../screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 import '../screen/home_screen/bottomNav/customer/screen_information.dart';
+import 'app_string.dart';
 
 class MagicSearch extends SearchDelegate<String> {
   late ContactsCubit _bloc;
@@ -69,20 +71,12 @@ class MagicSearch extends SearchDelegate<String> {
       builder: (context, state) {
         return Column(
           children: [
-            SizedBox(
-              height: 40.0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Text(
-                    'Kết quả tìm kiếm',
-                    style: TextStyle(fontStyle: FontStyle.italic),
-                  ),
-                  SizedBox(
-                    width: 5.0,
-                  ),
-                  Icon(Icons.search, size: 18.0),
-                ],
+            const Padding(
+              padding: EdgeInsets.only(top: 10.0),
+              child: Text(
+                AppString.textSearchResult,
+                style: TextStyle(
+                    fontStyle: FontStyle.italic, color: kSearchResult),
               ),
             ),
             Expanded(
@@ -140,78 +134,58 @@ class MagicSearch extends SearchDelegate<String> {
                 .toLowerCase()
                 .startsWith(query.toLowerCase());
           }).toList();
+
     return BlocBuilder<ContactsCubit, ContactsState>(
       builder: (context, state) {
-        return Expanded(
-          child: ListView.builder(
-              itemCount: suggestionList2.length,
-              itemBuilder: (context, index) => Column(
-                    children: [
-                      ListTile(
-                        onTap: (() {
-                          Navigator.push(context,
-                              MaterialPageRoute(builder: (context) {
-                            return ScreenInformation(
-                              contact: state.contact,
-                              id: suggestionList2[index].id,
-                            );
-                          }));
-                          showResults(context);
-                        }),
-                        leading: Icon(Icons.person),
-                        title: RichText(
-                          text: TextSpan(
-                              text: suggestionList2[index]
-                                  .fullname!
-                                  .substring(0, query.length),
-                              style: TextStyle(color: Colors.black),
-                              children: [
-                                TextSpan(
-                                    text: suggestionList2[index]
-                                        .fullname!
-                                        .toLowerCase()
-                                        .substring(query.length),
-                                    style: TextStyle(color: Colors.grey[600])),
-                              ]),
-                        ),
+        return ListView.builder(
+            itemCount: suggestionList2.length,
+            itemBuilder: (context, index) => Column(
+                  children: [
+                    ListTile(
+                      onTap: (() {
+                        Navigator.push(context,
+                            MaterialPageRoute(builder: (context) {
+                          return ScreenInformation(
+                            contact: state.contact,
+                            id: suggestionList2[index].id,
+                          );
+                        }));
+                        showResults(context);
+                      }),
+                      leading: Icon(Icons.person),
+                      title: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          RichText(
+                            text: TextSpan(
+                                text: suggestionList2[index]
+                                    .fullname!
+                                    .substring(0, query.length),
+                                style: TextStyle(color: Colors.black),
+                                children: [
+                                  TextSpan(
+                                      text: suggestionList2[index]
+                                          .fullname!
+                                          .toLowerCase()
+                                          .substring(query.length),
+                                      style: TextStyle(color: Colors.grey[600]))
+                                ]),
+                          ),
+                          SizedBox(height: 4.0),
+                          Text(
+                            "\t" + suggestionList2[index].email,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(fontSize: 11.0),
+                            // style: TextStyle(color: Colors.black),
+                          )
+                        ],
                       ),
-                    ],
-                  )),
-        );
+                    ),
+                  ],
+                ));
       },
     );
-    // _bloc = BlocProvider.of<ContactsCubit>(context);
-    // _bloc.fetchContacts();
-    // // TODO: implement buildSuggestions
-    // List<DataContacts> suggestionList = query.isEmpty
-    //     ? recentCity
-    //     : data
-    //         .where((element) =>
-    //             element.fullname!.toLowerCase().startsWith(query.toLowerCase()))
-    //         .toList();
-    // return BlocBuilder<ContactsCubit, ContactsState>(
-    //   builder: (context, state) {
-    //     return ListView.builder(
-    //         itemCount: suggestionList.length,
-    //         itemBuilder: (context, index) => ListTile(
-    //               leading: Icon(Icons.person),
-    //               title: RichText(
-    //                 text: TextSpan(
-    //                     text: suggestionList[index]
-    //                         .fullname!
-    //                         .substring(0, query.length),
-    //                     style: TextStyle(color: Colors.black),
-    //                     children: [
-    //                       TextSpan(
-    //                           text: suggestionList[index]
-    //                               .fullname!
-    //                               .toLowerCase()
-    //                               .substring(query.length),
-    //                           style: TextStyle(color: Colors.grey[600])),
-    //                     ]),
-    //               ),
-    //             ));
-    //   },
-    // );
   }
 }

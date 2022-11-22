@@ -78,7 +78,6 @@ class _ItemTicketState extends State<ItemTicket>
   @override
   Widget build(BuildContext context) {
     var data = User.fromJson(userMap);
-    var nameUser = data.data_user.fullname;
     var id = data.data_user.agent_id;
     return ValueListenableBuilder<bool>(
         valueListenable: isVisible,
@@ -416,7 +415,7 @@ class _ItemTicketState extends State<ItemTicket>
       child: Container(
         decoration: BoxDecoration(
             border: Border.all(width: 0.5),
-            color: '#D0D0D0'.ConvertHextoColor(),
+            color: kBackGroundItemLink,
             borderRadius: const BorderRadius.all(Radius.circular(4.0))),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
@@ -446,7 +445,7 @@ class _ItemTicketState extends State<ItemTicket>
       child: Container(
         decoration: BoxDecoration(
             border: Border.all(width: 0.5),
-            color: '#D0D0D0'.ConvertHextoColor(),
+            color: kBackGroundItemLink,
             borderRadius: const BorderRadius.all(Radius.circular(4.0))),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 2.0, vertical: 1.0),
@@ -488,13 +487,13 @@ class _ItemTicketState extends State<ItemTicket>
         //   item(value: 'asds', color: '#fff000'.ConvertHextoColor())
         // else
         if (widget.priority == 4)
-          item(value: 'Low', color: '#9715E7'.ConvertHextoColor())
+          item(value: 'Low', color: kLowPriority)
         else if (widget.priority == 3)
-          item(value: 'Normal', color: '#65CC14'.ConvertHextoColor())
+          item(value: 'Normal', color: kNormalPriority)
         else if (widget.priority == 2)
-          item(value: 'High', color: '#C8342A'.ConvertHextoColor())
+          item(value: 'High', color: kHighPriority)
         else if (widget.priority == 1)
-          item(value: 'Urgent', color: '#F83636'.ConvertHextoColor())
+          item(value: 'Urgent', color: kUrgentPriority)
       ],
     );
   }
@@ -503,13 +502,13 @@ class _ItemTicketState extends State<ItemTicket>
     Color color;
     var value = widget.status.toString();
     if (value == 'Open') {
-      color = '#C80000'.ConvertHextoColor();
+      color = kOpenStatus;
     } else if (value == 'Solved') {
-      color = Colors.grey;
+      color = kSolvedStatus;
     } else if (value == 'New') {
-      color = '#B9B811'.ConvertHextoColor();
+      color = kNewStatus;
     } else if (value == 'Pending') {
-      color = '#15BDE9'.ConvertHextoColor();
+      color = kPendingStatus;
     } else {
       color = Colors.green;
     }

@@ -8,6 +8,7 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 import '../../../../model/home/contacts/contact.dart';
+import '../../../../utils/app_string.dart';
 
 class ScreenTicketsContact extends StatefulWidget {
   ScreenTicketsContact({
@@ -179,7 +180,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
               )
             ]);
           } else {
-            return ItemLoading(title: 'Vui lòng chờ...');
+            return ItemLoading(title: AppString.textLoadingWait);
           }
         },
       ),

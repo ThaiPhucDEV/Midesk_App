@@ -23,6 +23,8 @@ import 'package:midesk/libs/widgets/lib/src/slider/slider.dart';
 import 'package:midesk/libs/widgets/lib/src/text/text_field.dart';
 import 'package:midesk/libs/widgets/lib/src/validators.dart';
 
+import '../../../../utils/app_string.dart';
+
 class TicketPage extends StatefulWidget {
   @override
   _TicketPageState createState() => _TicketPageState();
@@ -37,7 +39,7 @@ class _TicketPageState extends State<TicketPage> {
       case TargetPlatform.iOS:
         return Scaffold(
           appBar: AppBar(
-            title: const Text("Create Ticket"),
+            title: const Text(AppString.textCreateTicket),
           ),
           body: SafeArea(
             child: SingleChildScrollView(
@@ -64,7 +66,7 @@ class _TicketPageState extends State<TicketPage> {
       default:
         return Scaffold(
           appBar: AppBar(
-            title: const Text("Create Ticket"),
+            title: const Text(AppString.textCreateTicket),
           ),
           body: SafeArea(
             child: SingleChildScrollView(

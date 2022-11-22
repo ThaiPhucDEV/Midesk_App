@@ -49,12 +49,10 @@ class _ItemCommentState extends State<ItemComment> {
       },
       child: Container(
         decoration: BoxDecoration(
-            color: widget.private == 0
-                ? ColorHex.kColorCommentPublic.ConvertHextoColor()
-                : Colors.white,
+            color: widget.private == 0 ? kColorCommentPublic : Colors.white,
             border: Border.all(
               width: 0.3,
-              color: ColorHex.kBorderComment.ConvertHextoColor(),
+              color: kBorderComment,
             ),
             borderRadius: const BorderRadius.all(Radius.circular(17.0))),
         padding: const EdgeInsets.all(20.0),
@@ -83,15 +81,12 @@ class _ItemCommentState extends State<ItemComment> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: ColorHex.kAppBar.ConvertHextoColor(),
+                            color: kAppBar,
                             fontSize: textMedium,
                           )),
                     ),
                     Text(DateCommon.formatTime(widget.date),
-                        style: TextStyle(
-                          fontSize: 13.0,
-                          color: '#9E9E9E'.ConvertHextoColor(),
-                        )),
+                        style: TextStyle(fontSize: 13.0, color: kDateTime)),
                   ],
                 ),
               )

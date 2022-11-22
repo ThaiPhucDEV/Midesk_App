@@ -10,6 +10,7 @@ import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
+import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../libs/item_loading.dart';
 import '../../../main.dart';
@@ -33,12 +34,13 @@ class _TicketScreenState extends State<TicketScreen> {
     var data = User.fromJson(userMap);
     print('data of Shared');
     print(data.toString());
-    // var nameUser = data.data_user.fullname;
     var id = data.data_user.agent_id;
+
     super.initState();
+
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
-    _bloc.loadTickets(id: id);
+    _bloc.loadTickets(id: id, refresh: true);
     controller = ScrollController()..addListener(_scrollListener);
   }
 
@@ -68,7 +70,7 @@ class _TicketScreenState extends State<TicketScreen> {
             elevation: 0,
             centerTitle: true,
             title: _buildAppBar(state),
-            backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
+            backgroundColor: kAppBar,
             actions: [
               IconButton(
                   padding: const EdgeInsets.fromLTRB(8.0, 8.0, 0.0, 8.0),
@@ -127,7 +129,7 @@ class _TicketScreenState extends State<TicketScreen> {
                   text: TextSpan(children: <TextSpan>[
                     authorize.IsView('dashboard')
                         ? const TextSpan(
-                            text: 'Nhân viên phụ trách:',
+                            text: AppString.textEmployeeAssignee + ':',
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 15.0,
@@ -155,7 +157,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     builder: (context, state) {
                       if (state.status == StateStatus.loading) {
                         return ItemLoading(
-                          title: 'Vui lòng đợi...',
+                          title: AppString.textLoadingWait,
                         );
                       }
                       if (state.status == StateStatus.success) {
@@ -166,10 +168,13 @@ class _TicketScreenState extends State<TicketScreen> {
                       }
                       if (state.status == StateStatus.failure) {
                         // return _buildTicketsError(data: state.message);
-                        return Text(state.message);
+                        return const Center(
+                          child: Text(
+                              'Mất kết nối với internet\n   Xin hãy kiểm tra lại!'),
+                        );
                       } else {
                         // return Text('initializing');
-                        return ItemLoading(title: 'Đang tải dữ liệu...');
+                        return ItemLoading(title: AppString.textLoading);
                       }
                     },
                   ),

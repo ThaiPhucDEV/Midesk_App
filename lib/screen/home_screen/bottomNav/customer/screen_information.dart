@@ -10,6 +10,7 @@ import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import '../../../../libs/src/auths/authorize.dart';
 import '../../../../model/home/contacts/contact.dart';
+import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import 'screen_activity.dart';
 import 'screen_profile.dart';
@@ -38,8 +39,12 @@ class _ScreenInformationState extends State<ScreenInformation> {
 
   @override
   Widget build(BuildContext context) {
-    var _dbTab1 = ['Profile', 'Ticket', 'Activity'];
-    var _dbTab2 = ['Profile', 'Ticket'];
+    var _dbTab1 = [
+      AppString.textProfile,
+      AppString.textTicket,
+      AppString.textActivity
+    ];
+    var _dbTab2 = [AppString.textProfile, AppString.textTicket];
     var ticket = Ticket.fakeData.first;
     auth.init(userMap);
     return DefaultTabController(
@@ -89,14 +94,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           ))
                       .toList(),
                 ),
-          backgroundColor: ColorHex.kAppBar.ConvertHextoColor(),
+          backgroundColor: kAppBar,
           // automaticallyImplyLeading: false,
           title: _buildAppBar(context),
         ),
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
             if (state.status == StateStatusContact.loading) {
-              return ItemLoading(title: 'Vui lòng chờ...');
+              return ItemLoading(title: AppString.textLoadingWait);
             }
             if (state.status == StateStatusContact.success) {
               return Center(
@@ -120,7 +125,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 ),
               );
             }
-            return ItemLoading(title: 'Đang tải dữ liệu...');
+            return ItemLoading(title: AppString.textLoading);
           },
         ),
       ),
@@ -133,7 +138,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
     return BlocBuilder<ContactsCubit, ContactsState>(
       builder: (context, state) {
         return Container(
-          color: ColorHex.kAppBar.ConvertHextoColor(),
+          color: kAppBar,
           width: width,
           height: height * 0.07,
           child: Padding(

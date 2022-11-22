@@ -81,11 +81,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
     final _priority = ["Open", "Pending", "Solve"];
-    final _colorPri = [
-      '#F83636'.ConvertHextoColor(),
-      '#00B0FF'.ConvertHextoColor(),
-      '#BDBDBD'.ConvertHextoColor(),
-    ];
 
     return BlocBuilder<ChatPageCubit, ChatPageState>(builder: (context, state) {
       if (state is ChatPageLoading) {
@@ -258,9 +253,9 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     final f = DateFormat('hh:mm a');
     final _priority = ["Open", "Pending", "Solve"];
     final _colorPri = [
-      '#F83636'.ConvertHextoColor(),
-      '#00B0FF'.ConvertHextoColor(),
-      '#BDBDBD'.ConvertHextoColor(),
+      '#F83636'.HextoColor(),
+      '#00B0FF'.HextoColor(),
+      '#BDBDBD'.HextoColor(),
     ];
     return AppBar(
       backgroundColor: Colors.green,
@@ -450,7 +445,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     )),
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.ConvertHextoColor(),
+                  color: kF4F4F4,
                 )),
           );
         });
