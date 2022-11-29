@@ -20,7 +20,7 @@ class DioHttpProvider {
     var token;
     dio = Dio(BaseOptions(headers: {
       'Accept': 'application/json',
-    }, baseUrl: url, connectTimeout: 5000, receiveTimeout: 3000));
+    }, baseUrl: url));
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
       token = await _storage.read(key: 'token');
@@ -162,7 +162,6 @@ class DioHttpProvider {
       Response res = await dio!.post(url + constantBase!,
           data: body,
           options: Options(headers: {"Content-Type": "multipart/form-data"}));
-
       print("POST RESPONSE ${res.statusCode}");
 
       responseJson = _returnResponse(res);

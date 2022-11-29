@@ -20,7 +20,7 @@ class functionCommon {
   textSub(String data) {
     return Text(
       data,
-      style: TextStyle(color: kAppBar),
+      style: TextStyle(color: kBlackColor),
     );
   }
 

@@ -51,9 +51,9 @@ const Color kNormalPriority = Color(0xFF65CC14);
 const Color kLowPriority = Color(0xFF9715E7);
 
 const Color kMideskTag = Color(0xFFBCF2C5);
-const Color kMiCXMTag = Color(0xFF239574);
+const Color kMiCXMTag = Color(0xFFB85BEA);
 const Color kMiPBXTag = Color(0xFF239574);
-const Color kMisscallTag = Color(0xFFB85BEA);
+const Color kMisscallTag = Color(0xFFBE25B6);
 
 const Color kF4F4F4 = Color(0xFFF4F4F4);
 const Color kCFCFCF = Color(0xFFCFCFCF);

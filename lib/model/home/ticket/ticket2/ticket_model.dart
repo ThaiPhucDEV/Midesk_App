@@ -1,29 +1,28 @@
-import 'package:midesk/model/chat/Message.dart';
-
-class TicketDetail {
+class TicketDetails {
   final String message;
-  final Data data;
+  final Ticketdetail ticketdetail;
 
-  TicketDetail({required this.message, required this.data});
+  TicketDetails({required this.message, required this.ticketdetail});
 
-  factory TicketDetail.fromJson(Map<String, dynamic> json) {
-    return TicketDetail(
+  factory TicketDetails.fromJson(Map<String, dynamic> json) {
+    return TicketDetails(
         message: json['message'],
-        data:
-            json['data'] != null ? Data.fromJson(json['data']) : Data.emprty());
+        ticketdetail: json['data'] != null
+            ? Ticketdetail.fromJson(json['data'])
+            : Ticketdetail.emprty());
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     data['message'] = this.message;
-    if (this.data != null) {
-      data['data'] = this.data.toJson();
+    if (this.ticketdetail != null) {
+      data['data'] = this.ticketdetail.toJson();
     }
     return data;
   }
 }
 
-class Data {
+class Ticketdetail {
   final int id;
   final String ticketId;
   final String title;
@@ -48,7 +47,7 @@ class Data {
   final Tags getTicketLabel;
   // List<Null>? getTicketsEvent;
 
-  Data({
+  Ticketdetail({
     required this.id,
     required this.ticketId,
     required this.title,
@@ -73,7 +72,7 @@ class Data {
     required this.getTicketLabel,
     // this.getTicketsEvent
   });
-  const Data.emprty(
+  const Ticketdetail.emprty(
       {this.id = -1,
       this.ticketId = '',
       this.title = '',
@@ -96,8 +95,8 @@ class Data {
       this.getTicketAssign = const GetTicketAssign.emprty(),
       this.getTicketCategory = const GetTicketCategory.emprty(),
       this.getTicketLabel = const Tags.emprty()});
-  factory Data.fromJson(Map<String, dynamic> json) {
-    return Data(
+  factory Ticketdetail.fromJson(Map<String, dynamic> json) {
+    return Ticketdetail(
         id: json['id'] ?? -1,
         ticketId: json['ticket_id'] ?? "",
         title: json['title'] ?? "",
@@ -179,7 +178,7 @@ class Data {
     return data;
   }
 
-  Data copyWith({
+  Ticketdetail copyWith({
     int? id,
     String? ticketId,
     String? title,
@@ -203,7 +202,7 @@ class Data {
     GetTicketCategory? getTicketCategory,
     Tags? getTicketLabel,
   }) {
-    return Data(
+    return Ticketdetail(
       id: id ?? this.id,
       ticketId: ticketId ?? this.ticketId,
       title: title ?? this.title,

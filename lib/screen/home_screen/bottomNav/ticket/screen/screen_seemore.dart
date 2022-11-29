@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/utils/funtion_common.dart';
@@ -8,7 +9,7 @@ import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
   SeemoreScreen({Key? key, required this.ticket}) : super(key: key);
-  Data ticket;
+  Ticketdetail ticket;
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
@@ -95,11 +96,18 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               widget: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Tư vấn(Meeting)'),
-                  functionCommon().textSub('2022-07-23 00:00 (2 days)'),
-                  functionCommon()
-                      .textSub('Địa điểm: 271/10 An Dương Vương P3, Q5'),
-                  functionCommon().textSub('Ghi chú: Tư vẫn khách hàng')
+                  Text('Tư vấn(Meeting)',
+                      style: TextStyleCustom.dynamicRegularTextStyle(
+                          fontSize: 14.0)),
+                  Text('2022-07-23 00:00 (2 days)',
+                      style: TextStyleCustom.dynamicRegularTextStyle(
+                          fontSize: 14.0)),
+                  Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
+                      style: TextStyleCustom.dynamicRegularTextStyle(
+                          fontSize: 14.0)),
+                  Text('Ghi chú: Tư vẫn khách hàng',
+                      style: TextStyleCustom.dynamicRegularTextStyle(
+                          fontSize: 14.0))
                 ],
               )),
           _ItemRow(
@@ -113,7 +121,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       'Gọi điện hỗ trợ khách hàng ',
                       'Chỉ định xử lí:',
                       'Mặc định/Chế Anh',
-                      '#C1C000'),
+                      kNewStatus),
                   Padding(
                     padding: EdgeInsets.only(top: 10.0),
                     child: _buildLinkTicket(
@@ -123,7 +131,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         'Tư vấn chăm sóc khách hàng',
                         'Chỉ định xử lí:',
                         'Mặc định/Ngọc Thùy',
-                        '#C80000'),
+                        kOpenStatus),
                   ),
                 ],
               ))
@@ -133,9 +141,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   _buildLinkTicket(String status, String id, String minutes, String title,
-      String action, String nameAssignee, String color) {
+      String action, String nameAssignee, Color color) {
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
           borderRadius: BorderRadius.all(Radius.circular(10.0)),
           color: kEBEBEB),
       child: Padding(
@@ -145,7 +153,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             children: [
               Container(
                 width: MediaQuery.of(context).size.width * 0.12,
-                color: color.HextoColor(),
+                color: color,
                 child: DefaultTextStyle(
                   style: TextStyle(),
                   child: DefaultTextStyle(
@@ -181,14 +189,16 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             child: Text(
               title,
               style: TextStyle(
-                  fontSize: 16.0, fontWeight: FontWeight.w500, color: k009C50),
+                  fontSize: 16.0,
+                  fontWeight: FontWeight.w500,
+                  color: kBlackColor),
             ),
           ),
           Row(
             children: [
               Padding(
                 padding: const EdgeInsets.only(right: 10.0),
-                child: Text(action, style: TextStyle(color: kAppBar)),
+                child: Text(action, style: TextStyle(color: kBlackColor)),
               ),
               Text(nameAssignee,
                   style: TextStyle(fontWeight: FontWeight.w500, color: k242424))

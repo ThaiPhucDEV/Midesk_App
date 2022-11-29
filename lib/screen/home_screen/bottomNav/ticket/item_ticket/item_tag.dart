@@ -30,7 +30,7 @@ class _ItemTagState extends State<ItemTag> {
         item(value: 'Midesk', color: kMideskTag)
       ] else if (widget.itemtag == 'MiCXM') ...[
         item(value: 'MiCXM', color: kMiCXMTag)
-      ] else if (widget.itemtag == 'MiPBX ') ...[
+      ] else if (widget.itemtag == 'MiPBX') ...[
         item(value: 'MiPBX', color: kMiPBXTag)
       ] else if (widget.itemtag == 'misscall') ...[
         item(value: 'misscall', color: kMisscallTag)

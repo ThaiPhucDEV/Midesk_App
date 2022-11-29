@@ -62,8 +62,6 @@ class _ItemTicketState extends State<ItemTicket>
   @override
   void initState() {
     super.initState();
-    cubits = context.read<TicketsCubit>();
-    cubits.loadTickets;
   }
 
   String _parseHtmlString(String htmlString) {
@@ -256,6 +254,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                   text:
                                                       ' ${widget.fullnameAssign}',
                                                   style: const TextStyle(
+                                                      color: Colors.black,
                                                       fontWeight:
                                                           FontWeight.bold,
                                                       fontSize: 12.0)),

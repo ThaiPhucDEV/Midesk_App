@@ -157,7 +157,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     index = widget.indexx;
   }
 
-  _buildAppbar(BuildContext context, Data states) {
+  _buildAppbar(BuildContext context, Ticketdetail states) {
     return Container(
       color: kAppBar,
       height: MediaQuery.of(context).size.height * 0.07,
@@ -667,7 +667,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     ]);
   }
 
-  _popupMenu(BuildContext context, Data states) {
+  _popupMenu(BuildContext context, Ticketdetail states) {
     return PopupMenuButton<int>(
       itemBuilder: (context) => [
         PopupMenuItem(
@@ -905,7 +905,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  _buildContent(BuildContext context, Data states) {
+  _buildContent(BuildContext context, Ticketdetail states) {
     return Expanded(
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

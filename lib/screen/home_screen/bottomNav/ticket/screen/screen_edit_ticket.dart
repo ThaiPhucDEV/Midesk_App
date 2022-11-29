@@ -17,7 +17,7 @@ import '../item_ticket/item_tag.dart';
 
 class ScreenEditTicket extends StatefulWidget {
   ScreenEditTicket({Key? key, required this.ticket}) : super(key: key);
-  Data ticket;
+  Ticketdetail ticket;
   @override
   State<ScreenEditTicket> createState() => _ScreenEditTicketState();
 }

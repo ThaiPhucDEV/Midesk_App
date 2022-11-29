@@ -27,7 +27,7 @@ class ItemComment extends StatefulWidget {
   dynamic name, title, date, image;
   int private;
   List<Attaments>? file;
-  Data states;
+  Ticketdetail states;
   @override
   State<ItemComment> createState() => _ItemCommentState();
 }
@@ -60,8 +60,9 @@ class _ItemCommentState extends State<ItemComment> {
           Row(
             children: [
               widget.image == ""
-                  ? CircleAvatar(
-                      child: Image.asset('assets/images/userunknow.png'),
+                  ? ClipOval(
+                      child: CircleAvatar(
+                          child: Image.asset('assets/images/userunknow.png')),
                     )
                   : CircleAvatar(
                       radius: 20,

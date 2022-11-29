@@ -74,9 +74,9 @@ class _ContactScreenState extends State<ContactScreen> {
                           cursorColor: Colors.black,
                           onTap: () {
                             var data = state.contacts.data;
-                            showSearch(
-                                context: context,
-                                delegate: MagicSearch(data: data));
+                            // showSearch(
+                            //     context: context,
+                            //     delegate: MagicSearch(data: data));
                           },
                           decoration: InputDecoration(
                             hintText: AppString.textSearch,

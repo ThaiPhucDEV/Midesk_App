@@ -166,7 +166,7 @@ class _InputMessage extends State<ChatTextInput> {
     //     'group_id': chats.groupid,
     //     'message': '$message',
     //     'page_id': chats.id_page,
-    //     //'link_images': image,
+    //     //'link_images': [{"url": 'url img'}]image,
     //     'key_id': chats.id_key,
     //     'user_id': user.data_user?.agent_id,
     //     'created_by': fullname
@@ -208,6 +208,9 @@ class _InputMessage extends State<ChatTextInput> {
     print(res['data']);
     return res['data'] ?? [];
   }
+
+  // =? list dynamic, list
+  // => string [{url: "\imfasdf"}]
 
   @override
   Widget build(BuildContext context) {

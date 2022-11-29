@@ -171,6 +171,7 @@ class TicketsState {
   final StateStatus status;
   final String message;
   final ListTicket tickets;
+  final Total dataTotal;
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
   final TicketsFilter filter;
@@ -178,6 +179,7 @@ class TicketsState {
   final FilterTicketStatus filterTicketStatus;
   const TicketsState(
       {this.status = StateStatus.init,
+      this.dataTotal = const Total.empty(),
       this.filterTimeTicketContact = FilterTimeTicketContact.home,
       this.contacts = const Datas1.emprty(),
       this.filter = TicketsFilter.yourUnresolved,
@@ -188,6 +190,7 @@ class TicketsState {
   TicketsState copyWith(
       {StateStatus? status,
       TicketsFilter? filter,
+      Total? dataTotal,
       String? message,
       FilterTimeTicketContact? filterTimeTicketContact,
       ListTicket? tickets,
@@ -201,6 +204,7 @@ class TicketsState {
       filter: filter ?? this.filter,
       filterTicketStatus: filterTicketStatus ?? this.filterTicketStatus,
       message: message ?? this.message,
+      dataTotal: dataTotal ?? this.dataTotal,
       tickets: tickets ?? this.tickets,
     );
   }

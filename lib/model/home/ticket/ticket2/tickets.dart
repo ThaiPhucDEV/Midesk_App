@@ -1,8 +1,91 @@
-import 'dart:convert';
+class Total {
+  final List<DataTotal> data;
 
-import 'package:flutter/foundation.dart';
+  Total({required this.data});
+  const Total.empty({this.data = const []});
 
-import 'tickets.dart';
+  factory Total.fromJson(Map<String, dynamic> json) {
+    return Total(
+        data: json['data'] != null
+            ? (json['data'] as List).map((e) => DataTotal.fromJson(e)).toList()
+            : const []);
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    if (this.data != null) {
+      data['data'] = this.data.map((v) => v.toJson()).toList();
+    }
+    return data;
+  }
+
+  @override
+  String toString() => 'Total(data: ${data})';
+}
+
+class DataTotal {
+  final int myUnsolved;
+  final int unsolvedTeam;
+  final int ticketUnassinged;
+  final int pendingTickets;
+  final int ticketSolved;
+  final int followTickets;
+  final int createdTickets;
+  final int closedTickets;
+  final int deletedTickets;
+
+  DataTotal(
+      {required this.myUnsolved,
+      required this.unsolvedTeam,
+      required this.ticketUnassinged,
+      required this.pendingTickets,
+      required this.ticketSolved,
+      required this.followTickets,
+      required this.createdTickets,
+      required this.closedTickets,
+      required this.deletedTickets});
+  const DataTotal.empty(
+      {this.myUnsolved = -1,
+      this.unsolvedTeam = -1,
+      this.ticketUnassinged = -1,
+      this.pendingTickets = -1,
+      this.ticketSolved = -1,
+      this.followTickets = -1,
+      this.createdTickets = -1,
+      this.closedTickets = -1,
+      this.deletedTickets = -1});
+  factory DataTotal.fromJson(Map<String, dynamic> json) {
+    return DataTotal(
+        myUnsolved: json['MyUnsolved'] ?? -1,
+        unsolvedTeam: json['UnsolvedTeam'] ?? -1,
+        ticketUnassinged: json['ticketUnassinged'] ?? -1,
+        pendingTickets: json['PendingTickets'] ?? -1,
+        ticketSolved: json['ticketSolved'] ?? -1,
+        followTickets: json['FollowTickets'] ?? -1,
+        createdTickets: json['CreatedTickets'] ?? -1,
+        closedTickets: json['ClosedTickets'] ?? -1,
+        deletedTickets: json['DeletedTickets'] ?? -1);
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = Map<String, dynamic>();
+    data['MyUnsolved'] = this.myUnsolved;
+    data['UnsolvedTeam'] = this.unsolvedTeam;
+    data['ticketUnassinged'] = this.ticketUnassinged;
+    data['PendingTickets'] = this.pendingTickets;
+    data['ticketSolved'] = this.ticketSolved;
+    data['FollowTickets'] = this.followTickets;
+    data['CreatedTickets'] = this.createdTickets;
+    data['ClosedTickets'] = this.closedTickets;
+    data['DeletedTickets'] = this.deletedTickets;
+    return data;
+  }
+
+  @override
+  String toString() {
+    return 'DataTotal(myUnsolved: $myUnsolved, unsolvedTeam: $unsolvedTeam, ticketUnassinged: $ticketUnassinged, pendingTickets: $pendingTickets, ticketSolved: $ticketSolved, followTickets: $followTickets, createdTickets: $createdTickets, closedTickets:  , deletedTickets: $deletedTickets)';
+  }
+}
 
 class ListTicket {
   final List<Tickets> data;
@@ -69,6 +152,21 @@ class Tickets {
       required this.getTicketsAssign,
       required this.getTicketsComment,
       required this.getTicketContact});
+  Tickets.emprty(
+      {this.id = 1,
+      this.type = '',
+      this.ticketId = 1,
+      this.title = '',
+      this.priority = 0,
+      this.status = '',
+      this.assignAgent = 0,
+      this.assignTeam = 0,
+      this.channel = '',
+      this.datecreate = 0,
+      this.dateupdate = 0,
+      this.getTicketsAssign = const GetTicketsAssign.emprty(),
+      this.getTicketsComment = const GetTicketsComment.emprty(),
+      this.getTicketContact = const GetTicketContact.emprty()});
 
   factory Tickets.fromRawJson(Map<String, dynamic> json) {
     return Tickets(

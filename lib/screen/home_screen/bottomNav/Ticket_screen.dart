@@ -29,6 +29,8 @@ class _TicketScreenState extends State<TicketScreen> {
   late TicketsCubit _bloc;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
+  late TicketsCubit cubit;
+
   @override
   void initState() {
     var data = User.fromJson(userMap);
@@ -41,6 +43,8 @@ class _TicketScreenState extends State<TicketScreen> {
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.loadTickets(id: id, refresh: true);
+    _bloc.getTotalTicketcubit();
+    cubit = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
   }
 
@@ -142,7 +146,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                 color: Colors.black)),
                     const TextSpan(text: '   '),
                     TextSpan(
-                        text: nameUser,
+                        text: nameUser + state.tickets.data.length.toString(),
                         style: const TextStyle(color: Colors.black))
                   ]),
                 ),

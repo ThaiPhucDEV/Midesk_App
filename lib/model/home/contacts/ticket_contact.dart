@@ -1,29 +1,3 @@
-class TicketsContact {
-  final Datas1 data;
-
-  TicketsContact({required this.data});
-
-  const TicketsContact.emprty({this.data = const Datas1.emprty()});
-
-  factory TicketsContact.fromJson(Map<String, dynamic> json) {
-    return TicketsContact(
-        data: json['data'] != null
-            ? Datas1.fromJson(json['data'])
-            : const Datas1.emprty());
-  }
-
-  // Map<String, dynamic> toJson() {
-  //   final Map<String, dynamic> data = new Map<String, dynamic>();
-  //   if (this.data != null) {
-  //     data['data'] = this.data.map((v) => v.toJson()).toList();
-  //   }
-  //   return data;
-  // }
-
-  @override
-  String toString() => 'TicketsContact(data: $data)';
-}
-
 class Datas1 {
   final List<Datas2> data;
 

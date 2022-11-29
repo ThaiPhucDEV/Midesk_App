@@ -1,17 +1,10 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
-import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
-import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
-import '../../../main.dart';
-import '../../../model/user/User.dart';
 import '../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
@@ -26,6 +19,15 @@ class TicketsCubit extends Cubit<TicketsState> {
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
 /*-----tickets------*/
+  getTotalTicketcubit() async {
+    var rs = await repository.getTotalTicketRepo();
+    if (rs != null) {
+      emit(state.copyWith(status: StateStatus.success, dataTotal: rs));
+    } else {
+      print('DAY LA LOI CUBIT');
+    }
+  }
+
   changeTicketFilter(TicketsFilter filters, int? id) async {
     emit(state.copyWith(
       filter: filters,
@@ -56,12 +58,13 @@ class TicketsCubit extends Cubit<TicketsState> {
       return;
     }
     await repository
-        .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter)
-        .then((value) {
+            .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter)
+            .then((value) {
       if (value.data.isEmpty) {
         canLoadmore = false;
         return;
       } else {
+        canLoadmore = true;
         limit = value.data.length + 10;
         emit(state.copyWith(
             tickets: value, status: StateStatus.success, filter: state.filter));
@@ -70,12 +73,15 @@ class TicketsCubit extends Cubit<TicketsState> {
         canLoadmore = false;
         return;
       }
-    }).onError((error, stackTrace) {
-      print(error);
-      print(stackTrace);
-      emit(state.copyWith(
-          message: error.toString(), status: StateStatus.failure));
-    });
+    })
+        // .onError((error, stackTrace) {
+        //   print(error);
+        //   print(stackTrace);
+        //   emit(state.copyWith(
+        //       message: error.toString(), status: StateStatus.failure));
+        // }
+        // )
+        ;
   }
 
   /*----ticket contacts---*/
