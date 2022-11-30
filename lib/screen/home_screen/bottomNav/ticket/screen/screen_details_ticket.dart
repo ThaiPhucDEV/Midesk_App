@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
@@ -80,7 +82,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           listener: (context, state) {
             // if (state.ticketstatus == TicketDetailStatus.success) {
             //   Navigator.push(context,
-            //       MaterialPageRoute(builder: (context) => TicketScreen()));
+            //       CupertinoPageRoute(builder: (context) => TicketScreen()));
             // }
           },
           builder: (context, state) {
@@ -675,7 +677,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           onTap: () {
             Future(
               () => Navigator.of(context).push(
-                MaterialPageRoute(
+                CupertinoPageRoute(
                     builder: (_) => ScreenEditTicket(ticket: states)),
               ),
             );
@@ -827,20 +829,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
   }
 
-  // Future getImageFromCamera(BuildContext context) async {
-  //   try {
-  //     final XFile? image =
-  //         await ImagePicker().pickImage(source: ImageSource.camera);
-  //     if (imageFileList != null) {
-  //       imageFileList!.add(image!);
-  //       setState(() {
-  //         _image = imageFileList!;
-  //       });
-  //     }
-  //   } on PlatformException catch (e) {
-  //     print('object error');
-  //   }
-  // }
+  Future getImageFromCamera(BuildContext context) async {
+    try {
+      final XFile? image =
+          await ImagePicker().pickImage(source: ImageSource.camera);
+      if (imageFileList != null) {
+        imageFileList!.add(image!);
+        setState(() {
+          _image = imageFileList!;
+        });
+      }
+    } on PlatformException catch (e) {
+      print('object error');
+    }
+  }
 
   getFile(BuildContext context) async {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
@@ -1070,7 +1072,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ),
                         onPressed: () {
                           Navigator.push(context,
-                              MaterialPageRoute(builder: (context) {
+                              CupertinoPageRoute(builder: (context) {
                             return BlocProvider.value(
                                 value: BlocProvider.of<TicketsCubit>(context),
                                 child: SeemoreScreen(ticket: states));
@@ -1284,7 +1286,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           tag: 'photo',
                           child: InkWell(
                             onTap: () {
-                              Navigator.push(context, MaterialPageRoute(
+                              Navigator.push(context, CupertinoPageRoute(
                                 builder: (context) {
                                   return Scaffold(
                                     body: SafeArea(
@@ -1489,7 +1491,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Expanded(
                     child: GestureDetector(
                         onTap: () {
-                          //  getImageFromCamera(context);
+                          getImageFromCamera(context);
                         },
                         child: SvgPicture.asset(
                           'assets/icon/camera-icon.svg',
@@ -1519,7 +1521,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   onTap: () {
                     Navigator.push(
                         context,
-                        MaterialPageRoute(
+                        CupertinoPageRoute(
                             builder: (BuildContext context) =>
                                 const MacroScreen()));
                   },

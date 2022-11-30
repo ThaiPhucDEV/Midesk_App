@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -92,7 +93,7 @@ class _TicketScreenState extends State<TicketScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
+                CupertinoPageRoute(
                     builder: (context) => const NewTicketScreen()),
               ).whenComplete(() {
                 setState(() {});
@@ -117,7 +118,6 @@ class _TicketScreenState extends State<TicketScreen> {
 
   _buildBody(TicketsState state) {
     var data = User.fromJson(userMap);
-    var nameUser = data.data_user.fullname;
     var id = data.data_user.agent_id;
     return Column(
       children: [
@@ -125,35 +125,96 @@ class _TicketScreenState extends State<TicketScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                    vertical: 12.0, horizontal: 18.0),
-                child: RichText(
-                  // ignore: prefer_const_literals_to_create_immutables
-                  text: TextSpan(children: <TextSpan>[
-                    authorize.IsView('dashboard')
-                        ? const TextSpan(
-                            text: AppString.textEmployeeAssignee + ':',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15.0,
-                                color: Colors.black))
-                        : const TextSpan(
-                            text: 'Error',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15.0,
-                                color: Colors.black)),
-                    const TextSpan(text: '   '),
-                    TextSpan(
-                        text: nameUser +
-                            "\t\t Length:" +
-                            "\t" +
-                            state.tickets.data.length.toString(),
-                        style: const TextStyle(color: Colors.black))
-                  ]),
-                ),
-              ),
+              authorize.IsViewDepartment('type')
+                  ? const SizedBox()
+                  : Container(
+                      color: kF4F4F4,
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 10.0, horizontal: 12.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Department')));
+                              },
+                              child: Row(
+                                children: const [
+                                  Flexible(child: Icon(Icons.people_alt_sharp)),
+                                  Flexible(
+                                    flex: 5,
+                                    child: Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 4.0),
+                                      child: Text(
+                                        AppString.textDepartment,
+                                        style: TextStyle(
+                                            overflow: TextOverflow.ellipsis),
+                                      ),
+                                    ),
+                                  ),
+                                  Flexible(child: Icon(Icons.arrow_drop_down))
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Agent')));
+                              },
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: const [
+                                  Flexible(child: Icon(Icons.person)),
+                                  Flexible(
+                                    flex: 5,
+                                    child: Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 4.0),
+                                      child: Text(
+                                        AppString.textAgent,
+                                        style: TextStyle(
+                                            overflow: TextOverflow.ellipsis),
+                                      ),
+                                    ),
+                                  ),
+                                  Flexible(child: Icon(Icons.arrow_drop_down))
+                                ],
+                              ),
+                            ),
+                          )
+                        ],
+                      )
+                      // RichText(
+                      //   // ignore: prefer_const_literals_to_create_immutables
+                      //   text: TextSpan(children: <TextSpan>[
+                      //     authorize.IsView('dashboard')
+                      //         ? const TextSpan(
+                      //             text: AppString.textEmployeeAssignee + ':',
+                      //             style: TextStyle(
+                      //                 fontWeight: FontWeight.bold,
+                      //                 fontSize: 15.0,
+                      //                 color: Colors.black))
+                      //         : const TextSpan(
+                      //             text: 'Error',
+                      //             style: TextStyle(
+                      //                 fontWeight: FontWeight.bold,
+                      //                 fontSize: 15.0,
+                      //                 color: Colors.black)),
+                      //     const TextSpan(text: '   '),
+                      //     TextSpan(
+                      //         text: nameUser +
+                      //             "\t\t Length:" +
+                      //             "\t" +
+                      //             state.tickets.data.length.toString(),
+                      //         style: const TextStyle(color: Colors.black))
+                      //   ]),
+                      // ),
+                      ),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () async {

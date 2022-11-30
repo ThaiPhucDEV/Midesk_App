@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
@@ -284,9 +285,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             decoration: InputDecoration(
                               hintText: AppString.textWriteSubject,
                               hintStyle: TextStyle(
-                                fontSize: textSmall,
-                                fontStyle: FontStyle.italic
-                              ),
+                                  fontSize: textSmall,
+                                  fontStyle: FontStyle.italic),
                             ),
                             style:
                                 TextStyle(color: Colors.black, fontSize: 15.0)),
@@ -1934,7 +1934,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         tag: 'photo',
                         child: InkWell(
                           onTap: () {
-                            Navigator.push(context, MaterialPageRoute(
+                            Navigator.push(context, CupertinoPageRoute(
                               builder: (context) {
                                 return Scaffold(
                                   body: SafeArea(
@@ -2165,7 +2165,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   onTap: () {
                     Navigator.push(
                         context,
-                        MaterialPageRoute(
+                        CupertinoPageRoute(
                             builder: (BuildContext context) => MacroScreen()));
                   },
                   child: SvgPicture.asset(

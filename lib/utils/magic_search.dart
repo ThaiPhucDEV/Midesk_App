@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
+import 'package:flutter/cupertino.dart';
 import '../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../model/home/contacts/contacts.dart';
 import '../screen/home_screen/bottomNav/customer/screen_information.dart';
@@ -86,7 +87,7 @@ class MagicSearch extends SearchDelegate<String> {
                           ListTile(
                             onTap: (() {
                               Navigator.push(context,
-                                  MaterialPageRoute(builder: (context) {
+                                  CupertinoPageRoute(builder: (context) {
                                 return ScreenInformation(
                                   contact: state.contact,
                                   id: suggestionList2[index].id,
@@ -143,7 +144,7 @@ class MagicSearch extends SearchDelegate<String> {
                     ListTile(
                       onTap: (() {
                         Navigator.push(context,
-                            MaterialPageRoute(builder: (context) {
+                            CupertinoPageRoute(builder: (context) {
                           return ScreenInformation(
                             contact: state.contact,
                             id: suggestionList2[index].id,

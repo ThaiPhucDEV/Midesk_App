@@ -21,6 +21,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
+import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import 'package:http_parser/http_parser.dart';
@@ -265,7 +266,7 @@ class _InputMessage extends State<ChatTextInput> {
                             tag: 'photo',
                             child: InkWell(
                               onTap: () {
-                                Navigator.push(context, MaterialPageRoute(
+                                Navigator.push(context, CupertinoPageRoute(
                                   builder: (context) {
                                     return Scaffold(
                                       body: SafeArea(

@@ -116,7 +116,7 @@ class TicketAPI {
     try {
       var res =
           await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
-      print('ket qua from api');
+      print('result from api');
       print(res.toString());
       if (res != null) {
         return res;

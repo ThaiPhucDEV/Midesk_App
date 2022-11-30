@@ -38,8 +38,10 @@ class AppString {
   static const String textUrgent = 'Urgent';
   static const String textHigh = 'High';
   static const String textLow = 'Low';
-
   static const String textStatus = 'Status';
+
+  static const String textMarkasread = 'Mark all as read';
+
   static const String textcheckNameContact =
       'Tên không hợp lệ \nVui lòng nhập lại!';
   static const String textWriteAnswer = 'Write the answer...';
@@ -49,6 +51,7 @@ class AppString {
   static const String textNewticket = 'New Ticket';
   static const String textPriority = 'Priority';
   static const String textChannel = 'Channel';
+  static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
   static const String textRequester = 'Requester';
   static const String textCategory = 'Category';

@@ -7,6 +7,7 @@ import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter/cupertino.dart';
 import '../../theme/image.dart';
 import '../assistant/login_form.dart';
 
@@ -40,12 +41,12 @@ class _SplashScreenState extends State<SplashScreen> {
     if (status != null) {
       Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (context) => HomeScreen()),
+          CupertinoPageRoute(builder: (context) => HomeScreen()),
           (route) => false);
     } else {
       Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(
+          CupertinoPageRoute(
               builder: (context) => LoginScreen(
                     userRepository: userRepository,
                   )),

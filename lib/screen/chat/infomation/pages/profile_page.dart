@@ -13,6 +13,7 @@ import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import '../user/user.dart';
 import '../widgets/display_image_widget.dart';
 import '../user/user_data.dart';
+import 'package:flutter/cupertino.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({Key? key, required this.contact}) : super(key: key);
@@ -154,7 +155,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
   // Handles navigation and prompts refresh.
   void navigateSecondPage(Widget editForm) {
-    Route route = MaterialPageRoute(builder: (context) => editForm);
+    Route route = CupertinoPageRoute(builder: (context) => editForm);
     Navigator.push(context, route).then(onGoBack);
   }
 

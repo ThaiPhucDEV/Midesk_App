@@ -13,6 +13,7 @@ import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/screen/chat/call/call_stable.dart';
@@ -228,7 +229,7 @@ class _ChatsScreenState extends State<ChatsScreen>
             foregroundColor: Colors.white,
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(
+              CupertinoPageRoute(
                 builder: (context) => CallContent(helper),
               ),
             ),
@@ -275,7 +276,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     proceed(ChatMessage chats) {
       Navigator.push(
         context,
-        MaterialPageRoute(
+        CupertinoPageRoute(
           builder: (context) => BlocProvider(
             create: (context) => ChatPageCubit(ChatRepository()),
             child: ChatPage(widget._helper, chats: chats),

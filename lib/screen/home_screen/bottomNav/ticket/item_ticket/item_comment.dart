@@ -10,6 +10,7 @@ import 'package:midesk/utils/funtion_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:flutter/cupertino.dart';
 import '../../../../../model/home/ticket/ticket2/ticket_model.dart';
 import '../screen/screen_Webview.dart';
 
@@ -103,13 +104,13 @@ class _ItemCommentState extends State<ItemComment> {
                     // onTapImage: (p0) {
                     //   Navigator.push(
                     //       context,
-                    //       MaterialPageRoute(
+                    //       CupertinoPageRoute(
                     //           builder: (context) => ImageMore(src: '$p0')));y
                     // },
                     onTapUrl: (p0) {
                       Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          CupertinoPageRoute(
                               builder: (context) => ScreenWebView(
                                     url: p0,
                                   )));

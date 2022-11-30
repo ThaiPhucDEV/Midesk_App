@@ -8,6 +8,7 @@ import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 
+import 'package:flutter/cupertino.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../utils/app_string.dart';
 import 'customer/screen_information.dart';
@@ -34,7 +35,7 @@ class _ContactScreenState extends State<ContactScreen> {
     super.initState();
   }
 
-  void debouncing({required Function() function, int waitForMs = 500}) {
+  void debouncing({required Function() function, int waitForMs = 1000}) {
     _debounceTimer?.cancel();
     _debounceTimer = Timer(Duration(milliseconds: waitForMs), function);
   }
@@ -75,7 +76,7 @@ class _ContactScreenState extends State<ContactScreen> {
         onPressed: () {
           Navigator.push(
               context,
-              MaterialPageRoute(
+              CupertinoPageRoute(
                   builder: (context) => const ScreenNewContact()));
         },
         child: const Icon(Icons.add),
@@ -175,13 +176,15 @@ class _ContactScreenState extends State<ContactScreen> {
 
   _buildItem(ContactsState state) {
     return Scrollbar(
+      radius: Radius.circular(10.0),
+      thickness: 6.5,
       thumbVisibility: true,
       child: ListView.builder(
         padding: EdgeInsets.only(top: 10.0),
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
           onTap: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) {
+            Navigator.push(context, CupertinoPageRoute(builder: (context) {
               return BlocProvider.value(
                 value: BlocProvider.of<ContactsCubit>(context),
                 child: ScreenInformation(

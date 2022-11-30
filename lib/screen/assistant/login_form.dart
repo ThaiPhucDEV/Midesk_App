@@ -317,7 +317,7 @@ class _LoginFormState extends State<LoginForm> {
                               onPressed: () {
                                 Navigator.push(
                                     context,
-                                    MaterialPageRoute(
+                                    CupertinoPageRoute(
                                         builder: (context) => CameraQRCode()));
                               },
                               child: const Text(AppString.textLoginbyQR))

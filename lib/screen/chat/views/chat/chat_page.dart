@@ -25,6 +25,7 @@ import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src/sip_ua_helper.dart';
+import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
@@ -320,11 +321,11 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
           ],
           onSelected: (int menu) {
             if (menu == 1) {
-              Navigator.of(context).push(MaterialPageRoute(
+              Navigator.of(context).push(CupertinoPageRoute(
                   builder: (context) => ProfilePage(contact: posts!)));
             } else if (menu == 2) {
               Navigator.of(context)
-                  .push(MaterialPageRoute(builder: (context) => TicketPage()));
+                  .push(CupertinoPageRoute(builder: (context) => TicketPage()));
             } else if (menu == 3) {
               _buildActionPriority(context, 'Leave Conversation',
                   _buildItemPriority(context, _priority, _colorPri));
@@ -355,7 +356,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       //Navigator.pushNamed(context, '/call_stable', arguments: call);
       Navigator.push(
         context,
-        MaterialPageRoute(
+        CupertinoPageRoute(
           builder: (context) => CallScreenWidget(helper, call),
         ),
       );

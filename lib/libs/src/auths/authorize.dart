@@ -1,8 +1,10 @@
 class Authorize {
   Map<String, dynamic> _permission = {};
+  Map<String, dynamic> _roles = {};
 
   init(Map<String, dynamic>? values) {
     _permission = values!["permissions"];
+    _roles = values["roles"];
   }
 
 //---begin-permissions---///
@@ -15,6 +17,11 @@ class Authorize {
   bool IsView(String key) {
     var temp = _permission[key];
     return temp?.any((element) => element.toLowerCase() == "view") ?? false;
+  }
+
+  bool IsViewDepartment(String key) {
+    var temp = _roles[key];
+    return temp?.any((element) => element.toLowerCase() == "agent01") ?? false;
   }
 
   bool IsEdit(String key) {

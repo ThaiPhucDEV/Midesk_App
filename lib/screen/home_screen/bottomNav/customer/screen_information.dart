@@ -71,7 +71,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   //   color: Colors.grey,
                   // ),
                   indicatorColor: Colors.white,
-                  labelColor: Colors.white,
+                  labelColor: Colors.white, indicatorWeight: 4.0,
                   unselectedLabelColor: Colors.black,
                   tabs: _dbTab1
                       .map((e) => Tab(
