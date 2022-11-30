@@ -33,13 +33,11 @@ class TicketRepository {
 
   Future fetchTickets(
       {required int limit,
-      TicketsFilter? filter,
-      required int id,
-      FilterTimeTicketContact? filterTimeTicketContact}) async {
+      required TicketsFilter filter,
+      required int id}) async {
     try {
       ListTicket data;
-      var result =
-          await api.filterTicket(filter: filter!, id: id, limit: limit);
+      var result = await api.filterTicket(filter: filter, id: id, limit: limit);
       data = ListTicket.fromRawJson(result['data']);
 
       return ListTicket(data: data.data);

@@ -55,7 +55,7 @@ class _Item_DropDownState extends State<Item_DropDown> {
               alignment: AlignmentDirectional.center,
               offset: const Offset(-25, 0.0),
               // key: ticketDropdownKey,
-              iconSize: 0.0,
+              iconSize: 25.0,
               value: widget.value,
               items: TicketsFilter.values.map((TicketsFilter item) {
                 return DropdownMenuItem<TicketsFilter>(

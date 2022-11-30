@@ -59,9 +59,9 @@ class DioHttpProvider {
       if (res != null) {
         responseJson = _returnResponse(res);
       }
+      return responseJson;
     } catch (_) {
       print("No internet");
-      rethrow;
     }
     return responseJson;
   }

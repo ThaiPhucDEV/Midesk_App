@@ -29,6 +29,7 @@ import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../respository/chat_respository.dart';
+import '../../../../utils/app_string.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'user_list_view.dart';
@@ -153,7 +154,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
             ],
           ),
           body: ItemLoading(
-            title: "Đợi xíu nhóc con!!!",
+            title: AppString.textLoadingWait,
           ),
         );
       }

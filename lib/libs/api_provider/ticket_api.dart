@@ -137,7 +137,7 @@ class TicketAPI {
 //{{url}}api/v3/ticket/5770
   Future deleteTicketApi({required int id}) async {
     var kq = await _apiDioHttpProvider.dioDeleteRequestWithV2('ticket/$id');
-    print('KET QUA' + kq.toString());
+    print('KET QUA ' + '\t' + kq.toString());
     // params: {'status': status},
   }
 

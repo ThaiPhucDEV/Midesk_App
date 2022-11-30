@@ -36,14 +36,14 @@ class TicketsCubit extends Cubit<TicketsState> {
     await loadTickets(refresh: true, filter: filters, id: id);
   }
 
-  Future loadTicketBack({int? id}) async {
-    if (state.status == StateStatus.success)
+  Future loadTicketBack({required int id, TicketsFilter? filters}) async {
+    // if (state.status == StateStatus.success) {
     // emit(state.copyWith(status: StateStatus.loading));
-    {
-      var rs = await repository.fetchTickets(
-          id: id ?? 0, limit: limit, filter: state.filter);
+    ListTicket rs = await repository.fetchTickets(
+        id: id, limit: limit, filter: state.filter);
 
-      emit(state.copyWith(status: StateStatus.success, tickets: rs));
+    if (rs != null) {
+      emit(state.copyWith(tickets: rs, status: StateStatus.success));
     }
   }
 

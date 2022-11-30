@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
-import 'package:midesk/utils/magic_search.dart';
 
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../utils/app_string.dart';
@@ -21,12 +23,36 @@ class ContactScreen extends StatefulWidget {
 class _ContactScreenState extends State<ContactScreen> {
   bool? isVisib = false;
   late ContactsCubit _bloc;
-
+  TextEditingController _controller = TextEditingController();
+  Timer? _debounceTimer;
   @override
   void initState() {
+    _controller = TextEditingController();
+    _controller.addListener(_onSearchChange);
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
+  }
+
+  void debouncing({required Function() function, int waitForMs = 500}) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(Duration(milliseconds: waitForMs), function);
+  }
+
+  void _onSearchChange() {
+    debouncing(
+      function: () {
+        print('get search from keyword: ${_controller.text}');
+        _bloc.searchContactsCubit(data: _controller.text);
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onSearchChange);
+    _debounceTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -37,7 +63,7 @@ class _ContactScreenState extends State<ContactScreen> {
       appBar: AppBar(
         elevation: 0,
         title: const Text(
-          AppString.textMessage,
+          AppString.textContact,
           style: TextStyle(
             color: Colors.black,
           ),
@@ -71,13 +97,8 @@ class _ContactScreenState extends State<ContactScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20.0, vertical: 2.0),
                         child: TextFormField(
+                          controller: _controller,
                           cursorColor: Colors.black,
-                          onTap: () {
-                            var data = state.contacts.data;
-                            // showSearch(
-                            //     context: context,
-                            //     delegate: MagicSearch(data: data));
-                          },
                           decoration: InputDecoration(
                             hintText: AppString.textSearch,
                             hintStyle: TextStyle(color: kCFCFCF),
@@ -96,10 +117,7 @@ class _ContactScreenState extends State<ContactScreen> {
                                 color: Colors.black,
                               ),
                               onTap: () {
-                                var data = state.contacts.data;
-                                showSearch(
-                                    context: context,
-                                    delegate: MagicSearch(data: data));
+                                _onSearchChange();
                               },
                             ),
                             enabledBorder: OutlineInputBorder(
@@ -129,6 +147,21 @@ class _ContactScreenState extends State<ContactScreen> {
                     if (state.status == StateStatusContact.success) {
                       return _buildItem(state);
                     }
+                    if (state.status == StateStatusContact.failure) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Align(
+                          child: Text(
+                            state.message,
+                            style: TextStyleCustom.dynamicLightTextStyle(
+                                fontStyle: FontStyle.italic,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w300),
+                          ),
+                          alignment: Alignment.topCenter,
+                        ),
+                      );
+                    }
                     return ItemLoading(title: AppString.textLoading);
                   },
                 ),
@@ -141,30 +174,33 @@ class _ContactScreenState extends State<ContactScreen> {
   }
 
   _buildItem(ContactsState state) {
-    return ListView.builder(
-      padding: EdgeInsets.only(top: 10.0),
-      shrinkWrap: true,
-      itemBuilder: (context, index) => InkWell(
-        onTap: () {
-          Navigator.push(context, MaterialPageRoute(builder: (context) {
-            return BlocProvider.value(
-              value: BlocProvider.of<ContactsCubit>(context),
-              child: ScreenInformation(
-                contact: state.contact,
-                id: state.contacts.data[index].id,
-              ),
-            );
-          }));
-        },
-        child: ItemContact(
-          name: state.contacts.data[index].fullname ?? "Null Name",
-          email: state.contacts.data[index].email == ""
-              ? "No Email"
-              : state.contacts.data[index].email,
-          date: state.contacts.data[index].dateupdate,
+    return Scrollbar(
+      thumbVisibility: true,
+      child: ListView.builder(
+        padding: EdgeInsets.only(top: 10.0),
+        shrinkWrap: true,
+        itemBuilder: (context, index) => InkWell(
+          onTap: () {
+            Navigator.push(context, MaterialPageRoute(builder: (context) {
+              return BlocProvider.value(
+                value: BlocProvider.of<ContactsCubit>(context),
+                child: ScreenInformation(
+                  contact: state.contact,
+                  id: state.contacts.data[index].id,
+                ),
+              );
+            }));
+          },
+          child: ItemContact(
+            name: state.contacts.data[index].fullname ?? "Null Name",
+            email: state.contacts.data[index].email == ""
+                ? "No Email"
+                : state.contacts.data[index].email,
+            date: state.contacts.data[index].dateupdate,
+          ),
         ),
+        itemCount: state.contacts.data.length,
       ),
-      itemCount: state.contacts.data.length,
     );
   }
 }

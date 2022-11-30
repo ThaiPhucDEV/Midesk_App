@@ -40,6 +40,8 @@ class AppString {
   static const String textLow = 'Low';
 
   static const String textStatus = 'Status';
+  static const String textcheckNameContact =
+      'Tên không hợp lệ \nVui lòng nhập lại!';
   static const String textWriteAnswer = 'Write the answer...';
   static const String textPleaseEnterTitle = 'Please enter title';
   static const String textWriteSubject = 'Write a subject...';

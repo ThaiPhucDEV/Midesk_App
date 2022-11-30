@@ -146,7 +146,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                 color: Colors.black)),
                     const TextSpan(text: '   '),
                     TextSpan(
-                        text: nameUser + state.tickets.data.length.toString(),
+                        text: nameUser +
+                            "\t\t Length:" +
+                            "\t" +
+                            state.tickets.data.length.toString(),
                         style: const TextStyle(color: Colors.black))
                   ]),
                 ),

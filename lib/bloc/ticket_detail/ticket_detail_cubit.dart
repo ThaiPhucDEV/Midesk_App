@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/constants.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/respository/ticket_repository.dart';
@@ -44,9 +45,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     if (state.ticketstatus == TicketDetailStatus.loading) {
       emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     }
+
     if (state.ticketstatus == TicketDetailStatus.success) {
       emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-      await _ticketRepository.updateTicket(id: id, data: data);
+      var a = await _ticketRepository.updateTicket(id: id, data: data);
       // emit(TicketDetailLoaded(
       //     ticketstatus: TicketDetailStatus.loading,
       //     ticket: (state as TicketDetailLoaded).ticket.copyWith(status: data)));

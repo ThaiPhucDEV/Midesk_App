@@ -4,7 +4,6 @@ import 'package:midesk/accessories/style/HexColor.dart';
 
 import '../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../model/home/contacts/contacts.dart';
-import '../screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 import '../screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'app_string.dart';
 

@@ -63,7 +63,7 @@ class _SettingScreenState extends State<SettingScreen> {
   Widget _buildBody(BuildContext context) {
     PreferenceUtils.init();
     var user = User.fromJson(userMap);
-    var depart = user.departments.map((e) => Text(e.toString() + ",")).toList();
+    var depart = user.departments.map((e) => Text(e['name'] + ',')).toList();
     print('object avata ');
     print(user.data_user.avatar.toString());
     var checkimg = user.data_user.avatar.isNotEmpty ? true : false;
