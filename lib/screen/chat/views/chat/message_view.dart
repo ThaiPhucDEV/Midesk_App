@@ -169,9 +169,9 @@ class TextMessage extends StatelessWidget {
       ),
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: isSender ? Colors.blue : Color.fromARGB(255, 222, 222, 222)),
+          color: isSender ? Colors.blue : const Color.fromARGB(255, 222, 222, 222)),
       child: message!.message == null
-          ? (Text("Unknown"))
+          ? (const Text("Unknown"))
           : _buildContentMessage(message!.message),
     );
   }
@@ -183,7 +183,7 @@ class TextMessage extends StatelessWidget {
       );
     } else {
       return Text(
-        content ?? 'none',
+        content,
         style: const TextStyle(color: Colors.black),
         softWrap: true,
       );
@@ -191,6 +191,7 @@ class TextMessage extends StatelessWidget {
   }
 }
 
+// ignore: must_be_immutable
 class NetworkImageHandlerViewer extends StatefulWidget {
   final String imageURL;
   bool errorFoundInImageLoad = false;

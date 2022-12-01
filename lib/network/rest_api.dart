@@ -23,8 +23,9 @@ class DioHttpProvider {
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
       token = await _storage.read(key: 'token');
-      if (token != null && token != '')
+      if (token != null && token != '') {
         options.headers['Authorization'] = 'Bearer $token';
+      }
       return handler.next(options);
     }, onError: (DioError error, handler) async {
       print("onError:: $error");
@@ -158,7 +159,8 @@ class DioHttpProvider {
     var responseJson;
     try {
       Response res = await dio!.post(url + constantBase!,
-          data: body, options: Options(headers: {"Content-Type":"multipart/form-data"}));
+          data: body,
+          options: Options(headers: {"Content-Type": "multipart/form-data"}));
 
       print("POST RESPONSE ${res.statusCode}");
 

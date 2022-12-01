@@ -163,37 +163,6 @@ class _ChatsScreenState extends State<ChatsScreen>
               icon: actionIcon,
               onPressed: () {
                 showSearch(context: context, delegate: MagicSearch());
-                // setState(() {
-                //   if (actionIcon.icon == Icons.search) {
-                //     actionIcon = const Icon(Icons.close, color: Colors.white);
-                //     // appBarTitle = const TextField(
-                //     //   style: TextStyle(color: Colors.white),
-                //     //   decoration: InputDecoration(
-                //     //       prefix: Icon(Icons.search, color: Colors.white),
-                //     //       hintText: "Search..."),
-                //     // );
-                //     appBarTitle = TextFormField(
-                //         cursorColor: Colors.black,
-                //         decoration: InputDecoration(
-                //           hintText: 'Search',
-                //           hintStyle:
-                //               TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
-                //           // suffixIcon: InkWell(
-                //           //   child: Icon(
-                //           //     Icons.search,
-                //           //     color: Colors.black,
-                //           //   ),
-                //           //   onTap: () {
-                //           //     ScaffoldMessenger.of(context).showSnackBar(
-                //           //         SnackBar(content: Text('content')));
-                //           //   },
-                //           // ),
-                //         ));
-                //   } else {
-                //     actionIcon = const Icon(Icons.search, color: Colors.white);
-                //     appBarTitle = const Text("Messenger");
-                //   }
-                // });
               })
         ],
       ),
