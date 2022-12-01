@@ -31,7 +31,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         elevation: 0,
         backgroundColor: kAppBar,
         leading: IconButton(
-          icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
+          icon: Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: _buildAppBar(context),
@@ -229,8 +229,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   _buildAppBar(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
     return Column(
       children: [
         Container(
@@ -247,8 +245,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     'Properties',
                     style: TextStyle(
                         fontSize: 16.0,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black),
+                        fontWeight: FontWeight.w500,
+                        color: kWhiteColor),
                   ),
                 ),
               ),

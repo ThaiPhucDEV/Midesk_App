@@ -252,7 +252,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           title: _buildAppBar(context),
           backgroundColor: kAppBar,
           leading: IconButton(
-            icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
+            icon: Icon(
+              Icons.keyboard_backspace_rounded,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
@@ -761,10 +763,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           child: Align(
             child: Text(
               AppString.textNewticket,
-              style: TextStyle(
-                  fontSize: textMedium,
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold),
+              style:
+                  TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -778,10 +778,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       'assets/icon/send_icon.svg',
                       height: 20.0,
                       width: 20.0,
+                      color: kWhiteColor,
                     )
                   : SvgPicture.asset(
                       'assets/icon/unsend_icon.svg',
                       height: 20.0,
+                      color: kWhiteColor,
                       width: 20.0,
                     ),
             ),

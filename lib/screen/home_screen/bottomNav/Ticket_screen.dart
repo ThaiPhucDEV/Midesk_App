@@ -82,6 +82,7 @@ class _TicketScreenState extends State<TicketScreen> {
                   icon: SvgPicture.asset(
                     "assets/icon/filter.svg",
                     height: 20.0,
+                    color: kWhiteColor,
                   ),
                   onPressed: () {
                     // ticketDropdownKey.currentContext.callTap();
@@ -268,7 +269,7 @@ class _TicketScreenState extends State<TicketScreen> {
               child: Align(
                   alignment: Alignment.center,
                   child: CircularProgressIndicator(
-                    color: Colors.redAccent,
+                    color: kThemeApp,
                   )),
             );
           } else {

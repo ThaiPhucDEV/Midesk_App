@@ -96,14 +96,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   elevation: 0,
                   backgroundColor: kAppBar,
                   leading: IconButton(
-                    icon: Icon(Icons.keyboard_backspace_rounded,
-                        color: Colors.black),
+                    icon: Icon(Icons.keyboard_backspace_rounded),
                     onPressed: () {},
                   ),
                   //   automaticallyImplyLeading: false,
                   title: const Text(
                     AppString.textLoading,
-                    style: TextStyle(fontSize: 14.0, color: Colors.black),
+                    style: TextStyle(fontSize: 14.0),
                   ),
                   centerTitle: true,
                 ),
@@ -116,8 +115,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   elevation: 0,
                   backgroundColor: kAppBar,
                   leading: IconButton(
-                    icon: Icon(Icons.keyboard_backspace_rounded,
-                        color: Colors.black),
+                    icon: Icon(
+                      Icons.keyboard_backspace_rounded,
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   //   automaticallyImplyLeading: false,
@@ -176,9 +176,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               child: Text(
                 '${states.ticketId}',
                 style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black,
-                    fontSize: textMedium),
+                    fontWeight: FontWeight.bold, fontSize: textMedium),
               ),
             ),
           ),
@@ -189,7 +187,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   IconButton(
                     icon: SvgPicture.asset(
                       'assets/icon/share-icon.svg',
-                      color: Colors.black,
+                      color: kWhiteColor,
                       height: 15.0,
                       width: 15.0,
                     ),
@@ -222,10 +220,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   Navigator.pop(context);
                 },
                 icon: SvgPicture.asset(
-                  color: Colors.black,
                   'assets/icon/send_icon.svg',
                   height: 22.0,
                   width: 22.0,
+                  color: kWhiteColor,
                 )),
           ),
         ],
@@ -794,7 +792,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       ],
       icon: const Icon(
         Icons.more_vert_rounded,
-        color: Colors.black,
+        color: kWhiteColor,
       ),
       offset: const Offset(40, 50.0),
     );

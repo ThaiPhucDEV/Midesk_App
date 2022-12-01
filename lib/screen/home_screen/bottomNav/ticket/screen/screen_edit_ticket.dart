@@ -32,18 +32,16 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
     // TODO: implement initState
     super.initState();
     ticketDetailCubit = context.read<TicketDetailCubit>();
-
     _controllerTitle = TextEditingController(text: widget.ticket.title);
   }
 
-  final _dbStatus = ValueNotifier<String>('');
   final _status = [
     AppString.textNew,
     AppString.textOpen,
     AppString.textPending,
     AppString.textSolved
   ];
-  List<Color> _colorStatus = [
+  final List<Color> _colorStatus = [
     kNewStatus,
     kOpenStatus,
     kPendingStatus,
@@ -51,6 +49,8 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
   ];
   @override
   Widget build(BuildContext context) {
+    final _dbStatus = ValueNotifier<String>(widget.ticket.status);
+
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
       builder: (context, state) {
         if (state.ticketstatus == TicketDetailStatus.success) {
@@ -63,8 +63,10 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                     backgroundColor: kAppBar,
                     title: _buildAppBar(context, value),
                     leading: IconButton(
-                      icon: const Icon(Icons.keyboard_backspace_rounded,
-                          color: Colors.black),
+                      icon: const Icon(
+                        Icons.keyboard_backspace_rounded,
+                        color: kWhiteColor,
+                      ),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ),
@@ -79,9 +81,6 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                               style: TextStyle(fontWeight: FontWeight.w500),
                               minLines: 1,
                               controller: _controllerTitle,
-                              decoration: InputDecoration(
-                                border: InputBorder.none,
-                              ),
                             ),
                           ),
                           InkWell(
@@ -111,7 +110,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                         ),
                                         ItemStatusDetail(
                                             selectedRadioStatus:
-                                                widget.ticket.status.toString())
+                                                widget.ticket.status)
                                       ],
                                     )
                                   : Row(
@@ -284,8 +283,8 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                   AppString.textEditTicket,
                   style: TextStyle(
                       fontSize: textMedium,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black),
+                      fontWeight: FontWeight.w500,
+                      color: kWhiteColor),
                 ),
               ),
             ),
@@ -296,11 +295,19 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                   child: SvgPicture.asset(
                     'assets/icon/send_icon.svg',
                     height: 22.0,
+                    color: kWhiteColor,
                     width: 22.0,
                   ),
                   onTap: () {
                     ticketDetailCubit.updateTicketCubit(
                         data: value.toString(), id: widget.ticket.id);
+                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(AppString.textUpdateSuccess +
+                            "\t" +
+                            AppString.textTicket +
+                            "\t" +
+                            widget.ticket.ticketId.toString())));
                     Navigator.pop(context);
                   },
                 ),

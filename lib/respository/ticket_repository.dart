@@ -47,6 +47,7 @@ class TicketRepository {
     return const ListTicket.empty();
   }
 
+  createTicketRepo(Tickets) {}
   Future deleteTicketRepo({required int id}) async {
     try {
       var rs = await api.deleteTicketApi(id: id);

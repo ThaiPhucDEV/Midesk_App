@@ -20,6 +20,7 @@ class DioHttpProvider {
     var token;
     dio = Dio(BaseOptions(headers: {
       'Accept': 'application/json',
+      'Content-Type': 'application/json'
     }, baseUrl: url));
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
@@ -51,6 +52,30 @@ class DioHttpProvider {
     var responseJson;
     try {
       Response res = await dio!.put(baseV2 + constantBase!,
+          data: body,
+          options: Options(headers: {
+            HttpHeaders.contentTypeHeader: "application/json",
+          }),
+          queryParameters: params);
+      if (res != null) {
+        responseJson = _returnResponse(res);
+      }
+      return responseJson;
+    } catch (_) {
+      print("No internet");
+    }
+    return responseJson;
+  }
+
+  Future<dynamic> dioPatchRequest(
+    String? constantBase, {
+    body,
+    Map<String, dynamic>? params,
+  }) async {
+    // var responseJson;
+    var responseJson;
+    try {
+      Response res = await dio!.patch(baseV2 + constantBase!,
           data: body,
           options: Options(headers: {
             HttpHeaders.contentTypeHeader: "application/json",

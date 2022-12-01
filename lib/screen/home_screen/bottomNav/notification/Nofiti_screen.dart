@@ -44,7 +44,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
         title: Text(
           AppString.textNotification,
           style: TextStyleCustom.dynamicLightTextStyle(
-              textColor: kBlackColor,
+              textColor: kWhiteColor,
               fontSize: 20.0,
               fontWeight: FontWeight.w500),
         ),

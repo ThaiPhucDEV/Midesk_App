@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
 import '../../../../../model/user/User.dart';
@@ -40,6 +41,7 @@ class _Item_DropDownState extends State<Item_DropDown> {
         if (state.status == StateStatus.success) {
           return DropdownButtonHideUnderline(
             child: DropdownButton2<TicketsFilter>(
+              iconEnabledColor: kWhiteColor,
               scrollbarRadius: const Radius.circular(40),
               scrollbarThickness: 6.0,
               buttonElevation: 2, itemHeight: 45.0,
@@ -49,7 +51,7 @@ class _Item_DropDownState extends State<Item_DropDown> {
               dropdownWidth: 220,
               dropdownDecoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                color: Colors.grey[300],
+                color: kThemeApp,
               ),
               scrollbarAlwaysShow: true,
               alignment: AlignmentDirectional.center,
@@ -67,7 +69,9 @@ class _Item_DropDownState extends State<Item_DropDown> {
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.w500),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: kWhiteColor),
                     ));
               }).toList(),
               onChanged: (value) {

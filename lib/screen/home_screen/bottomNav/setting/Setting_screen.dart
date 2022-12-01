@@ -34,8 +34,8 @@ class _SettingScreenState extends State<SettingScreen> {
             elevation: 0,
             centerTitle: true,
             title: const Text(AppString.textSetting,
-                style: TextStyle(
-                    color: Colors.black, fontWeight: FontWeight.bold)),
+                style:
+                    TextStyle(color: kWhiteColor, fontWeight: FontWeight.w500)),
             backgroundColor: kAppBar),
         body: _buildBody(context));
   }
