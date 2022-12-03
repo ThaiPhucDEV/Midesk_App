@@ -8,15 +8,15 @@ import 'package:midesk/network/app_exception.dart';
 class TicketRepository {
   TicketAPI api = TicketAPI();
 
-  getTotalTicketRepo() async {
+  Future getTotalTicketRepo() async {
     var result = await api.getTotalTicket();
     print('data from API of total Tickets');
-    print('--object');
-    print(result.toString());
+    print('LENGTH TOTALLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL');
+    print(result.toString() + "LENGTH1");
 
-    Total data = Total.fromJson(result['data'][1]);
+    Total data = Total.fromJson(result['data']);
     print(data.toString() + "-=--=-=");
-    return data;
+    return result;
   }
 
   Future fetchTicketDetail(String id) async {

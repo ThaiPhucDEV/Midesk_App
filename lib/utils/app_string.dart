@@ -50,7 +50,7 @@ class AppString {
   static const String textWriteaReply = 'Write a reply...';
   static const String textNewticket = 'New Ticket';
   static const String textPriority = 'Priority';
-  static const String textChannel = 'Channel';
+  static const String textCancel = 'Cancel';
   static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
   static const String textRequester = 'Requester';

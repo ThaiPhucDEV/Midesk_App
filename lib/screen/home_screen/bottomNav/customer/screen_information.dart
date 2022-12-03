@@ -101,7 +101,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
             if (state.status == StateStatusContact.loading) {
-              return ItemLoading(title: AppString.textLoadingWait);
+              return Text('');
             }
             if (state.status == StateStatusContact.success) {
               return Center(

@@ -114,7 +114,7 @@ class _TicketScreenState extends State<TicketScreen> {
   _buildTicketsError({required String data}) => Center(child: Text(data));
 
   _buildAppBar(TicketsState state) {
-    return Item_DropDown(value: state.filter);
+    return Item_DropDown(value: state.filter, value2: state.dataTotal);
   }
 
   _buildBody(TicketsState state) {

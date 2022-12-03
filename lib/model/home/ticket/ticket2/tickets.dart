@@ -6,8 +6,8 @@ class Total {
 
   factory Total.fromJson(Map<String, dynamic> json) {
     return Total(
-        data: json['data'] != null
-            ? (json['data'] as List).map((e) => DataTotal.fromJson(e)).toList()
+        data: json['data2'] != null
+            ? (json['data2'] as List).map((e) => DataTotal.fromJson(e)).toList()
             : const []);
   }
 
@@ -56,15 +56,15 @@ class DataTotal {
       this.deletedTickets = -1});
   factory DataTotal.fromJson(Map<String, dynamic> json) {
     return DataTotal(
-        myUnsolved: json['MyUnsolved'] ?? -1,
-        unsolvedTeam: json['UnsolvedTeam'] ?? -1,
-        ticketUnassinged: json['ticketUnassinged'] ?? -1,
-        pendingTickets: json['PendingTickets'] ?? -1,
-        ticketSolved: json['ticketSolved'] ?? -1,
-        followTickets: json['FollowTickets'] ?? -1,
-        createdTickets: json['CreatedTickets'] ?? -1,
-        closedTickets: json['ClosedTickets'] ?? -1,
-        deletedTickets: json['DeletedTickets'] ?? -1);
+        myUnsolved: json['MyUnsolved'] ?? -11,
+        unsolvedTeam: json['UnsolvedTeam'] ?? -11,
+        ticketUnassinged: json['ticketUnassinged'] ?? -11,
+        pendingTickets: json['PendingTickets'] ?? -11,
+        ticketSolved: json['ticketSolved'] ?? -11,
+        followTickets: json['FollowTickets'] ?? -11,
+        createdTickets: json['CreatedTickets'] ?? -11,
+        closedTickets: json['ClosedTickets'] ?? -11,
+        deletedTickets: json['DeletedTickets'] ?? -11);
   }
 
   Map<String, dynamic> toJson() {

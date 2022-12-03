@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -26,13 +27,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
               ticketstatus: TicketDetailStatus.success, ticket: value));
         });
       }
-      print('data detail');
-      print(value.toJson());
     }).onError((error, stackTrace) {
       print(stackTrace);
       emit(state.copyWith(
           ticketstatus: TicketDetailStatus.failure, mess: 'Error Data'));
     });
+  }
+
+  void edit({required bool edit}) {
+    emit(state.copyWith(isEdit: edit));
   }
 
   deleteTicket({required int id}) async {

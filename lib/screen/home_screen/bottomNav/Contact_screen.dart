@@ -180,7 +180,7 @@ class _ContactScreenState extends State<ContactScreen> {
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
           onTap: () {
-            Navigator.push(context, CupertinoPageRoute(builder: (context) {
+            Navigator.push(context, MaterialPageRoute(builder: (context) {
               return BlocProvider.value(
                 value: BlocProvider.of<ContactsCubit>(context),
                 child: ScreenInformation(

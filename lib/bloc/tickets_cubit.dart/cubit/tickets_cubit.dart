@@ -22,7 +22,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   getTotalTicketcubit() async {
     var rs = await repository.getTotalTicketRepo();
     if (rs != null) {
-      emit(state.copyWith(status: StateStatus.success, dataTotal: rs));
+      emit(state.copyWith(
+          status: StateStatus.success, dataTotal: rs['data']['data2']));
     } else {
       print('DAY LA LOI CUBIT');
     }
@@ -38,12 +39,15 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     // if (state.status == StateStatus.success) {
-    // emit(state.copyWith(status: StateStatus.loading));
-    ListTicket rs = await repository.fetchTickets(
+    //   emit(state.copyWith(status: StateStatus.loading));
+    ListTicket resultTickets = await repository.fetchTickets(
         id: id, limit: limit, filter: state.filter);
-
-    if (rs != null) {
-      emit(state.copyWith(tickets: rs, status: StateStatus.success));
+    var resultTotal = await repository.getTotalTicketRepo();
+    if (resultTickets != null && resultTotal != null) {
+      emit(state.copyWith(
+          tickets: resultTickets,
+          status: StateStatus.success,
+          dataTotal: resultTotal['data']['data2']));
     }
   }
 
