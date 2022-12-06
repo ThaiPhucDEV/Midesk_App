@@ -10,12 +10,8 @@ class TicketRepository {
 
   getTotalTicketRepo() async {
     var result = await api.getTotalTicket();
-    print('data from API of total Tickets');
-    print('--object');
-    print(result.toString());
 
-    Total data = Total.fromJson(result['data'][1]);
-    print(data.toString() + "-=--=-=");
+    Total data = Total.fromJson(result['data']);
     return data;
   }
 
@@ -32,15 +28,20 @@ class TicketRepository {
   }
 
   Future fetchTickets(
-      {required int limit,
+      {required int? page,
       required TicketsFilter filter,
       required int id}) async {
     try {
       ListTicket data;
-      var result = await api.filterTicket(filter: filter, id: id, limit: limit);
-      data = ListTicket.fromRawJson(result['data']);
+      // =>>>> check null và giới hạn của các item
 
-      return ListTicket(data: data.data);
+      var result = await api.filterTicket(filter: filter, id: id, page: page!);
+      if (result['data'] != null) {
+        data = ListTicket.fromRawJson(result['data']);
+        return ListTicket(data: data.data);
+      } else {
+        return const ListTicket.empty();
+      }
     } on AppException catch (e) {
       Exception(e.toString());
     }

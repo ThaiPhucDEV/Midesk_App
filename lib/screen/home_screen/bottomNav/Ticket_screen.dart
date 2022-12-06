@@ -8,6 +8,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/widgets/load_more_list.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
@@ -18,7 +19,7 @@ import '../../../main.dart';
 import 'ticket/screen/screen_newTicket.dart';
 
 class TicketScreen extends StatefulWidget {
-  TicketScreen({Key? key}) : super(key: key);
+  const TicketScreen({Key? key}) : super(key: key);
 
   @override
   State<TicketScreen> createState() => _TicketScreenState();
@@ -32,11 +33,14 @@ class _TicketScreenState extends State<TicketScreen> {
 
   late TicketsCubit cubit;
 
+  bool? _loadingMore;
+  late bool _hasMoreItems;
+  int _maxItems = 30;
+  int _numItemsPage = 10;
+
   @override
   void initState() {
     var data = User.fromJson(userMap);
-    print('data of Shared');
-    print(data.toString());
     var id = data.data_user.agent_id;
 
     super.initState();
@@ -46,7 +50,20 @@ class _TicketScreenState extends State<TicketScreen> {
     _bloc.loadTickets(id: id, refresh: true);
     _bloc.getTotalTicketcubit();
     cubit = context.read<TicketsCubit>();
-    controller = ScrollController()..addListener(_scrollListener);
+    setupScrollController(context);
+    //controller = ScrollController()..addListener(_scrollListener);
+  }
+
+  void setupScrollController(context) {
+    var data = User.fromJson(userMap);
+    var id = data.data_user.agent_id;
+    controller.addListener(() {
+      if (controller.position.atEdge) {
+        if (controller.position.pixels != 0) {
+           _bloc.loadMoreTickets(id: id);
+        }
+      }
+    });
   }
 
   @override
@@ -60,10 +77,6 @@ class _TicketScreenState extends State<TicketScreen> {
   void _scrollListener() {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
-    print(controller.position.extentAfter);
-    if (controller.position.extentAfter < 500) {
-      _bloc.loadTickets(id: id);
-    }
   }
 
   @override
@@ -229,9 +242,6 @@ class _TicketScreenState extends State<TicketScreen> {
                         );
                       }
                       if (state.status == StateStatus.success) {
-                        // final post = state.tickets;
-                        // final listtickets = (state as TicketsLoaded).tickets;
-                        // ListTicket listtickets = (state as TicketsLoaded).tickets;
                         return _buildTicketsLoaded(state);
                       }
                       if (state.status == StateStatus.failure) {
@@ -268,7 +278,7 @@ class _TicketScreenState extends State<TicketScreen> {
               child: Align(
                   alignment: Alignment.center,
                   child: CircularProgressIndicator(
-                    color: Colors.redAccent,
+                    color: kThemeGreen,
                   )),
             );
           } else {
