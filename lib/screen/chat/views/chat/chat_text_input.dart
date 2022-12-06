@@ -21,6 +21,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
+import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import 'package:http_parser/http_parser.dart';
@@ -62,11 +63,11 @@ class _InputMessage extends State<ChatTextInput> {
     "Solved",
   ];
 
-  final _colorStatus = [
-    '#B9B811'.ConvertHextoColor(),
-    '#C80000'.ConvertHextoColor(),
-    '#15BDE9'.ConvertHextoColor(),
-    Colors.grey,
+  List<Color> _colorStatus = [
+    kNewStatus,
+    kOpenStatus,
+    kPendingStatus,
+    kSolvedStatus
   ];
 
   final _dbStatus = ValueNotifier<String>('');
@@ -166,7 +167,7 @@ class _InputMessage extends State<ChatTextInput> {
     //     'group_id': chats.groupid,
     //     'message': '$message',
     //     'page_id': chats.id_page,
-    //     //'link_images': image,
+    //     //'link_images': [{"url": 'url img'}]image,
     //     'key_id': chats.id_key,
     //     'user_id': user.data_user?.agent_id,
     //     'created_by': fullname
@@ -208,6 +209,9 @@ class _InputMessage extends State<ChatTextInput> {
     print(res['data']);
     return res['data'] ?? [];
   }
+
+  // =? list dynamic, list
+  // => string [{url: "\imfasdf"}]
 
   @override
   Widget build(BuildContext context) {
@@ -262,7 +266,7 @@ class _InputMessage extends State<ChatTextInput> {
                             tag: 'photo',
                             child: InkWell(
                               onTap: () {
-                                Navigator.push(context, MaterialPageRoute(
+                                Navigator.push(context, CupertinoPageRoute(
                                   builder: (context) {
                                     return Scaffold(
                                       body: SafeArea(

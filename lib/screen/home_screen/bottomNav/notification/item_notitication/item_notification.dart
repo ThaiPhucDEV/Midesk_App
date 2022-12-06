@@ -35,55 +35,59 @@ class ItemNotifications extends StatelessWidget {
 
     return InkWell(
       onTap: voidCallback,
-      child: Container(
-        padding: const EdgeInsets.symmetric(
-            horizontal: kDefaultPadding / 2, vertical: kDefaultPadding / 4),
-        child: Row(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(right: 8.0),
-              child: SvgPicture.asset(
-                'assets/icon/bellring.svg',
-                width: 35.0,
-                height: 35.0,
+      child: Card(
+        elevation: 1.0 / 2,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+              horizontal: kDefaultPadding / 2 + 5,
+              vertical: kDefaultPadding / 2),
+          child: Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 12.0),
+                child: Image.asset(
+                  'assets/images/bell_ring.png',
+                  width: 25.0,
+                  height: 25.0,
+                ),
               ),
-            ),
-            Expanded(
-              flex: 3,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    _parseHtmlString(title),
-                    maxLines: 2,
-                    style: const TextStyle(
-                        fontSize: 14.0,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.black),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 5.0),
-                    child: Text(
-                      _parseHtmlString(description),
+              Expanded(
+                flex: 4,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _parseHtmlString(title),
                       maxLines: 2,
-                      style: TextStyle(
-                          fontStyle: FontStyle.italic,
-                          fontSize: 12.0,
-                          color: Colors.grey),
+                      style: const TextStyle(
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black),
                     ),
-                  )
-                ],
+                    Padding(
+                      padding: const EdgeInsets.only(top: 5.0),
+                      child: Text(
+                        _parseHtmlString(description),
+                        maxLines: 2,
+                        style: TextStyle(
+                            fontStyle: FontStyle.italic,
+                            fontSize: 12.0,
+                            color: Colors.grey),
+                      ),
+                    )
+                  ],
+                ),
               ),
-            ),
-            Flexible(
-              child: Text('${DateCommon.readTimestampToDate(date)}',
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(
-                      color: Colors.grey,
-                      fontSize: 11.0,
-                      fontStyle: FontStyle.italic)),
-            )
-          ],
+              Flexible(
+                child: Text('${DateCommon.formatTime(date)}',
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                        color: Colors.grey,
+                        fontSize: 11.0,
+                        fontStyle: FontStyle.italic)),
+              )
+            ],
+          ),
         ),
       ),
     );

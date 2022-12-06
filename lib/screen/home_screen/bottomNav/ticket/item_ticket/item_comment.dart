@@ -10,6 +10,7 @@ import 'package:midesk/utils/funtion_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:flutter/cupertino.dart';
 import '../../../../../model/home/ticket/ticket2/ticket_model.dart';
 import '../screen/screen_Webview.dart';
 
@@ -27,7 +28,7 @@ class ItemComment extends StatefulWidget {
   dynamic name, title, date, image;
   int private;
   List<Attaments>? file;
-  Data states;
+  Ticketdetail states;
   @override
   State<ItemComment> createState() => _ItemCommentState();
 }
@@ -49,12 +50,10 @@ class _ItemCommentState extends State<ItemComment> {
       },
       child: Container(
         decoration: BoxDecoration(
-            color: widget.private == 0
-                ? ColorHex.colorCommentPublic.ConvertHextoColor()
-                : Colors.white,
+            color: widget.private == 0 ? kColorCommentPublic : Colors.white,
             border: Border.all(
               width: 0.3,
-              color: ColorHex.borderComment.ConvertHextoColor(),
+              color: kBorderComment,
             ),
             borderRadius: const BorderRadius.all(Radius.circular(17.0))),
         padding: const EdgeInsets.all(20.0),
@@ -62,8 +61,9 @@ class _ItemCommentState extends State<ItemComment> {
           Row(
             children: [
               widget.image == ""
-                  ? CircleAvatar(
-                      child: Image.asset('assets/images/userunknow.png'),
+                  ? ClipOval(
+                      child: CircleAvatar(
+                          child: Image.asset('assets/images/userunknow.png')),
                     )
                   : CircleAvatar(
                       radius: 20,
@@ -83,15 +83,12 @@ class _ItemCommentState extends State<ItemComment> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: '#69BC86'.ConvertHextoColor(),
+                            color: kAppBar,
                             fontSize: textMedium,
                           )),
                     ),
                     Text(DateCommon.formatTime(widget.date),
-                        style: TextStyle(
-                          fontSize: 13.0,
-                          color: '#9E9E9E'.ConvertHextoColor(),
-                        )),
+                        style: TextStyle(fontSize: 13.0, color: kDateTime)),
                   ],
                 ),
               )
@@ -107,13 +104,13 @@ class _ItemCommentState extends State<ItemComment> {
                     // onTapImage: (p0) {
                     //   Navigator.push(
                     //       context,
-                    //       MaterialPageRoute(
+                    //       CupertinoPageRoute(
                     //           builder: (context) => ImageMore(src: '$p0')));y
                     // },
                     onTapUrl: (p0) {
                       Navigator.push(
                           context,
-                          MaterialPageRoute(
+                          CupertinoPageRoute(
                               builder: (context) => ScreenWebView(
                                     url: p0,
                                   )));

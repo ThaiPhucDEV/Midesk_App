@@ -15,6 +15,7 @@ class NavigationService {
 
   void setupLocator() {
     locator.registerLazySingleton(() => NavigationService());
+    //add route .key,pushname,class
   }
 
   void backToLogin() {

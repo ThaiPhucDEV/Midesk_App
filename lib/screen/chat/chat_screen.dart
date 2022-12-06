@@ -10,9 +10,12 @@ import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
+import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
@@ -22,6 +25,8 @@ import 'package:midesk/theme/avatar.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/magic_search.dart';
 import 'package:midesk/utils/preference_utils.dart';
+
+import '../../utils/app_string.dart';
 
 class ChatsScreen extends StatefulWidget {
   final SIPUAHelper? _helper;
@@ -49,7 +54,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   String? receivedState;
 
   Widget appBarTitle = const Text(
-    "Messenger",
+    AppString.textMessage,
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
@@ -137,7 +142,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: '#69BC86'.ConvertHextoColor(),
+        backgroundColor: kAppBar,
         title: appBarTitle,
         centerTitle: true,
         leadingWidth: 54,
@@ -162,7 +167,7 @@ class _ChatsScreenState extends State<ChatsScreen>
           IconButton(
               icon: actionIcon,
               onPressed: () {
-                showSearch(context: context, delegate: MagicSearch());
+                //showSearch(context: context, delegate: MagicSearch());
               })
         ],
       ),
@@ -193,7 +198,7 @@ class _ChatsScreenState extends State<ChatsScreen>
             foregroundColor: Colors.white,
             onTap: () => Navigator.push(
               context,
-              MaterialPageRoute(
+              CupertinoPageRoute(
                 builder: (context) => CallContent(helper),
               ),
             ),
@@ -240,8 +245,11 @@ class _ChatsScreenState extends State<ChatsScreen>
     proceed(ChatMessage chats) {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (context) => ChatPage(widget._helper, chats: chats),
+        CupertinoPageRoute(
+          builder: (context) => BlocProvider(
+            create: (context) => ChatPageCubit(ChatRepository()),
+            child: ChatPage(widget._helper, chats: chats),
+          ),
         ),
       );
     }

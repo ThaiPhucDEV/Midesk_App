@@ -5,6 +5,7 @@ import 'package:midesk/respository/contacts_repository.dart';
 import '../../../libs/src/ua.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/contacts/contacts.dart';
+import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
 
@@ -22,14 +23,21 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   Future fetchDetailContacts({int id = 315770}) async {
-    try {
-      emit(state.copyWith(status: StateStatusContact.loading));
-      await contactsRepo.fetchDetailContact(id).then((value) {
-        emit(
-            state.copyWith(status: StateStatusContact.success, contact: value));
-      });
-    } on Exception catch (e) {
-      Future.error(e.toString());
-    }
+    emit(state.copyWith(status: StateStatusContact.loading));
+    await contactsRepo.fetchDetailContact(id).then((value) {
+      emit(state.copyWith(status: StateStatusContact.success, contact: value));
+    });
+  }
+
+  Future searchContactsCubit({required String data}) async {
+    emit(state.copyWith(status: StateStatusContact.loading));
+    Contacts res = await contactsRepo.searchContactsRepo(data).then((value) {
+      emit(state.copyWith(contacts: value, status: StateStatusContact.success));
+      return value;
+    }).onError((error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.failure,
+          message: AppString.textcheckNameContact));
+    });
   }
 }

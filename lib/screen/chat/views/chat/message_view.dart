@@ -1,17 +1,12 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:intl/intl.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/model/chat/Message.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'dart:convert';
-import 'package:dio/dio.dart';
 import 'package:html/dom.dart' as dom;
 
 class MessageView extends StatelessWidget {
@@ -272,5 +267,3 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
     );
   }
 }
-
-

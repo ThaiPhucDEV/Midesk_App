@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 
+import 'package:flutter/cupertino.dart';
 import '../../../../model/user/User.dart';
 import '../../../../respository/ticket_repository.dart';
+import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import '../ticket/screen/screen_details_ticket.dart';
 
@@ -33,58 +36,42 @@ class _NotifiScreenState extends State<NotifiScreen> {
     notificationCubit.fechNotifications(id: data.data_user.agent_id);
   }
 
-  _buildAppBar() {
-    return const Text(
-      'Notifications',
-      style: TextStyle(
-        color: Colors.black,
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        title: _buildAppBar(),
+        title: Text(
+          AppString.textNotification,
+          style: TextStyleCustom.dynamicLightTextStyle(
+              textColor: kWhiteColor,
+              fontSize: 20.0,
+              fontWeight: FontWeight.w500),
+        ),
         centerTitle: true,
-        backgroundColor: '#69BC86'.ConvertHextoColor(),
+        backgroundColor: kAppBar,
       ),
-      body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      body: Column(children: [
         Expanded(
           flex: 1,
           child: Container(
-            decoration: BoxDecoration(
-                border:
-                    Border(bottom: BorderSide(color: Colors.grey, width: 0.5))),
+            decoration: BoxDecoration(color: kF3F3F3),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                const Expanded(
-                    flex: 6,
-                    child: Padding(
-                      padding: EdgeInsets.only(left: 10.0),
-                      child: Text(
-                        'All Notification',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                    )),
-                const Expanded(
-                    flex: 1,
-                    child: Align(
-                        alignment: Alignment.centerRight,
-                        child: Text(
-                          'All',
-                          style: TextStyle(
-                              color: Colors.blue, fontWeight: FontWeight.bold),
-                        ))),
-                Expanded(
-                  flex: 1,
-                  child: IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.more_vert),
+                GestureDetector(
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(AppString.textMarkasread + "!")));
+                  },
+                  child: Text(
+                    AppString.textMarkasread,
+                    style: TextStyleCustom.dynamicBoldTextStyle(
+                        textColor: k03A9F4, fontSize: 14.0),
                   ),
                 ),
+                const SizedBox(width: 20.0)
               ],
             ),
           ),
@@ -98,21 +85,21 @@ class _NotifiScreenState extends State<NotifiScreen> {
   }
 
   _buildItem(BuildContext contextt) {
-    final SIPUAHelper _helper = SIPUAHelper();
     return BlocBuilder<NotificationCubit, NotificationState>(
       builder: (context, state) {
         if (state.state == StateNotifiCation.loading) {
-          return ItemLoading(title: 'Vui lòng đợi...');
+          return ItemLoading(title: AppString.textLoadingWait);
         }
         if (state.state == StateNotifiCation.loaded) {
           return ListView.builder(
+            padding: EdgeInsets.zero,
             itemBuilder: (context, index) {
               return ItemNotifications(
                   date: state.notifications.data[index].createdAt,
                   title: state.notifications.data[index].title,
                   voidCallback: () {
                     Navigator.push(context,
-                        MaterialPageRoute(builder: (context) {
+                        CupertinoPageRoute(builder: (context) {
                       var id = state.notifications.data[index].ticketId;
                       return RepositoryProvider(
                         create: (context) => context.read<TicketRepository>(),
@@ -129,7 +116,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
             itemCount: state.notifications.data.length,
           );
         }
-        return ItemLoading(title: 'dang load tata');
+        return ItemLoading(title: AppString.textLoading);
       },
     );
   }

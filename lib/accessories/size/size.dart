@@ -1,11 +1,4 @@
-// var textName = 18.0;
-// var textId = 14.0;
-// var textTitle = 16.0;
-// var textChat = 14.0;
 var textHeader = 20.0;
-// var texthintSubject = 14.0;
-// var textRequester = 16.0;
-// var textContent = 14.0;
 var textMini = 12.0;
 var textMiniSmall = 10.0;
 var textSmall = 14.0;

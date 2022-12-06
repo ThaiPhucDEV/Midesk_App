@@ -7,6 +7,7 @@ import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 
 import '../../../../model/home/contacts/contacts.dart';
+import '../../../../utils/app_string.dart';
 
 class ScreenProfile extends StatefulWidget {
   ScreenProfile({Key? key, required this.contact}) : super(key: key);
@@ -60,14 +61,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
         .map((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemTags(e.fullname, '#DEDEDE'.ConvertHextoColor()),
+              child: itemTags(e.fullname, '#DEDEDE'.HextoColor()),
             ))
         .toList();
     var itemTag = widget.contact.getAllTag
         .map<Widget>((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemTags(e.name, e.color.ConvertHextoColor()),
+              child: itemTags(e.name, e.color.HextoColor()),
             ))
         .toList();
 
@@ -83,68 +84,71 @@ class _ScreenProfileState extends State<ScreenProfile> {
           ),
         ),
         _buildItem(
-            'Name:',
+            AppString.textName + ":",
             Text(
               widget.contact.fullname.toString(),
               style: TextStyle(
-                  color: '#69BC86'.ConvertHextoColor(),
+                  color: ColorHex.kAppBar.HextoColor(),
                   fontWeight: FontWeight.w500),
             )),
         dataCompany.isNotEmpty
             ? _buildItem(
-                'Company:',
+                AppString.textCompany + ':',
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [...dataCompany],
                 ))
-            : _buildItem('Company:', const Text('Unknow')),
-        _buildItem('Position:', Text('${widget.contact.position} ')),
+            : _buildItem(
+                AppString.textCompany + ':', const Text(AppString.textUnknow)),
         _buildItem(
-            'Phone:',
+            AppString.textPosition + ':', Text('${widget.contact.position} ')),
+        _buildItem(
+            AppString.textPhone + ':',
             Column(
               children: [...itemPhone],
             )),
         Row(children: const [
-           Expanded(
+          Expanded(
             child: Text(' '),
           ),
         ]),
         _buildItem(
-            'Email:',
+            AppString.textEmail + ':',
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [...itemEmail],
             )),
         _buildItem(
-            'Facebook:',
+            AppString.textFacebook + ':',
             Text(
               widget.contact.facebookName.toString(),
             )),
         _buildItem(
-            'Zalo:',
+            AppString.textZalo + ':',
             Text(
               widget.contact.zaloName.toString(),
             )),
-        _buildItem('Address:', Text(widget.contact.address.toString())),
+        _buildItem(AppString.textAddress + ":",
+            Text(widget.contact.address.toString())),
         (widget.contact.relationTitle != "")
             ? _buildItem(
-                'Relationship:',
+                AppString.textRelationship + ':',
                 itemTags('${widget.contact.relationTitle} ',
-                    widget.contact.relationColor.ConvertHextoColor()))
-            : _buildItem('Relationship:', const Text('')),
+                    widget.contact.relationColor.HextoColor()))
+            : _buildItem(AppString.textRelationship + ':', const Text('')),
         (widget.contact.groupTitle != "")
             ? _buildItem(
-                'Group:',
+                AppString.textGroup + 'Group:',
                 _buildItemAction('${widget.contact.groupTitle} ',
-                    widget.contact.groupColor.ConvertHextoColor()))
-            : _buildItem('Group:', const Text('')),
+                    widget.contact.groupColor.HextoColor()))
+            : _buildItem(AppString.textGroup + 'Group:', const Text('')),
         _buildItem(
-            'Tag:',
+            AppString.textTag + ':',
             Wrap(
               children: [...itemTag],
             )),
         _buildItem(
-            'Owner:',
+            AppString.textOwner + ':',
             Wrap(
               children: [...itemOwner],
             )),

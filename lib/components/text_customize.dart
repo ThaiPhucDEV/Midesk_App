@@ -1,0 +1,84 @@
+import 'package:flutter/material.dart';
+
+import '../accessories/style/HexColor.dart';
+
+class TextStyleCustom {
+  // static const double _space004 = 0.04;
+
+  static TextStyle dynamicTextStyleUnderline(
+          {double fontSize = 13,
+          Color textColor = kBlackColor,
+          double? lineHeight,
+          FontWeight fontWeight = FontWeight.normal}) =>
+      TextStyle(
+          fontSize: fontSize,
+          color: textColor,
+          height: lineHeight == null ? lineHeight : lineHeight / fontSize,
+          fontFamily: 'Inter-Regular',
+          fontWeight: fontWeight,
+          decoration: TextDecoration.underline);
+
+  static TextStyle dynamicRegularTextStyle(
+          {double fontSize = 12,
+          Color textColor = kTextColor,
+          double? lineHeight,
+          FontWeight fontWeight = FontWeight.normal}) =>
+      TextStyle(
+          fontSize: fontSize,
+          color: textColor,
+          height: lineHeight == null ? lineHeight : lineHeight / fontSize,
+          fontFamily: 'Inter-Regular',
+          fontWeight: fontWeight);
+
+  static TextStyle dynamicBoldTextStyle(
+          {double fontSize = 12,
+          Color textColor = kTextColor,
+          double? lineHeight,
+          FontWeight fontWeight = FontWeight.bold}) =>
+      TextStyle(
+          fontSize: fontSize,
+          color: textColor,
+          height: lineHeight == null ? lineHeight : lineHeight / fontSize,
+          fontFamily: 'Inter-Bold',
+          fontWeight: fontWeight);
+
+  static TextStyle dynamicSemiBoldTextStyle(
+          {double fontSize = 12,
+          Color textColor = kTextColor,
+          double? lineHeight,
+          FontWeight fontWeight = FontWeight.normal}) =>
+      TextStyle(
+          fontSize: fontSize,
+          color: textColor,
+          height: lineHeight == null ? lineHeight : lineHeight / fontSize,
+          fontFamily: 'Inter-SemiBold',
+          fontWeight: fontWeight);
+
+  static TextStyle dynamicLightTextStyle({
+    double fontSize = 12,
+    Color textColor = kTextColor,
+    double? lineHeight,
+    FontStyle? fontStyle = FontStyle.normal,
+    FontWeight fontWeight = FontWeight.normal,
+  }) =>
+      TextStyle(
+          fontSize: fontSize,
+          color: textColor,
+          fontStyle: fontStyle,
+          height: lineHeight == null ? lineHeight : lineHeight / fontSize,
+          fontFamily: 'Inter-Light',
+          fontWeight: fontWeight);
+
+  static TextStyle dynamicMediumTextStyle({
+    double fontSize = 12,
+    Color textColor = kTextColor,
+    double? lineHeight,
+    FontWeight fontWeight = FontWeight.normal,
+  }) =>
+      TextStyle(
+          fontSize: fontSize,
+          color: textColor,
+          fontFamily: 'Inter-Medium',
+          height: lineHeight == null ? lineHeight : lineHeight / fontSize,
+          fontWeight: fontWeight);
+}

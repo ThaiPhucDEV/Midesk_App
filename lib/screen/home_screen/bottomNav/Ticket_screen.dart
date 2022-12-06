@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -10,6 +11,7 @@ import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
+import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../libs/item_loading.dart';
 import '../../../main.dart';
@@ -28,17 +30,22 @@ class _TicketScreenState extends State<TicketScreen> {
   late TicketsCubit _bloc;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
+  late TicketsCubit cubit;
+
   @override
   void initState() {
     var data = User.fromJson(userMap);
     print('data of Shared');
     print(data.toString());
-    // var nameUser = data.data_user.fullname;
     var id = data.data_user.agent_id;
+
     super.initState();
+
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
-    _bloc.loadTickets(id: id);
+    _bloc.loadTickets(id: id, refresh: true);
+    _bloc.getTotalTicketcubit();
+    cubit = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
   }
 
@@ -68,13 +75,14 @@ class _TicketScreenState extends State<TicketScreen> {
             elevation: 0,
             centerTitle: true,
             title: _buildAppBar(state),
-            backgroundColor: '#69BC86'.ConvertHextoColor(),
+            backgroundColor: kAppBar,
             actions: [
               IconButton(
                   padding: const EdgeInsets.fromLTRB(8.0, 8.0, 0.0, 8.0),
                   icon: SvgPicture.asset(
                     "assets/icon/filter.svg",
                     height: 20.0,
+                    color: kWhiteColor,
                   ),
                   onPressed: () {
                     // ticketDropdownKey.currentContext.callTap();
@@ -86,7 +94,8 @@ class _TicketScreenState extends State<TicketScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const NewTicketScreen()),
+                CupertinoPageRoute(
+                    builder: (context) => const NewTicketScreen()),
               ).whenComplete(() {
                 setState(() {});
               });
@@ -102,17 +111,14 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildTicketsError() => const Center(
-        child: Text('Error data'),
-      );
+  _buildTicketsError({required String data}) => Center(child: Text(data));
 
   _buildAppBar(TicketsState state) {
-    return Item_DropDown(value: state.filter);
+    return Item_DropDown(value: state.filter, value2: state.dataTotal);
   }
 
   _buildBody(TicketsState state) {
     var data = User.fromJson(userMap);
-    var nameUser = data.data_user.fullname;
     var id = data.data_user.agent_id;
     return Column(
       children: [
@@ -120,31 +126,96 @@ class _TicketScreenState extends State<TicketScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                    vertical: 12.0, horizontal: 18.0),
-                child: RichText(
-                  // ignore: prefer_const_literals_to_create_immutables
-                  text: TextSpan(children: <TextSpan>[
-                    authorize.IsView('dashboard')
-                        ? const TextSpan(
-                            text: 'Nhân viên phụ trách:',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15.0,
-                                color: Colors.black))
-                        : const TextSpan(
-                            text: 'Error',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 15.0,
-                                color: Colors.black)),
-                    const TextSpan(text: '   '),
-                    TextSpan(
-                        text: nameUser, style: const TextStyle(color: Colors.black))
-                  ]),
-                ),
-              ),
+              authorize.IsViewDepartment('type')
+                  ? const SizedBox()
+                  : Container(
+                      color: kF4F4F4,
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 10.0, horizontal: 12.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Department')));
+                              },
+                              child: Row(
+                                children: const [
+                                  Flexible(child: Icon(Icons.people_alt_sharp)),
+                                  Flexible(
+                                    flex: 5,
+                                    child: Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 4.0),
+                                      child: Text(
+                                        AppString.textDepartment,
+                                        style: TextStyle(
+                                            overflow: TextOverflow.ellipsis),
+                                      ),
+                                    ),
+                                  ),
+                                  Flexible(child: Icon(Icons.arrow_drop_down))
+                                ],
+                              ),
+                            ),
+                          ),
+                          Expanded(
+                            child: GestureDetector(
+                              onTap: () {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text('Agent')));
+                              },
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: const [
+                                  Flexible(child: Icon(Icons.person)),
+                                  Flexible(
+                                    flex: 5,
+                                    child: Padding(
+                                      padding:
+                                          EdgeInsets.symmetric(horizontal: 4.0),
+                                      child: Text(
+                                        AppString.textAgent,
+                                        style: TextStyle(
+                                            overflow: TextOverflow.ellipsis),
+                                      ),
+                                    ),
+                                  ),
+                                  Flexible(child: Icon(Icons.arrow_drop_down))
+                                ],
+                              ),
+                            ),
+                          )
+                        ],
+                      )
+                      // RichText(
+                      //   // ignore: prefer_const_literals_to_create_immutables
+                      //   text: TextSpan(children: <TextSpan>[
+                      //     authorize.IsView('dashboard')
+                      //         ? const TextSpan(
+                      //             text: AppString.textEmployeeAssignee + ':',
+                      //             style: TextStyle(
+                      //                 fontWeight: FontWeight.bold,
+                      //                 fontSize: 15.0,
+                      //                 color: Colors.black))
+                      //         : const TextSpan(
+                      //             text: 'Error',
+                      //             style: TextStyle(
+                      //                 fontWeight: FontWeight.bold,
+                      //                 fontSize: 15.0,
+                      //                 color: Colors.black)),
+                      //     const TextSpan(text: '   '),
+                      //     TextSpan(
+                      //         text: nameUser +
+                      //             "\t\t Length:" +
+                      //             "\t" +
+                      //             state.tickets.data.length.toString(),
+                      //         style: const TextStyle(color: Colors.black))
+                      //   ]),
+                      // ),
+                      ),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () async {
@@ -155,7 +226,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     builder: (context, state) {
                       if (state.status == StateStatus.loading) {
                         return ItemLoading(
-                          title: 'Vui lòng đợi...',
+                          title: AppString.textLoadingWait,
                         );
                       }
                       if (state.status == StateStatus.success) {
@@ -165,10 +236,14 @@ class _TicketScreenState extends State<TicketScreen> {
                         return _buildTicketsLoaded(state);
                       }
                       if (state.status == StateStatus.failure) {
-                        return _buildTicketsError();
+                        // return _buildTicketsError(data: state.message);
+                        return const Center(
+                          child: Text(
+                              'Mất kết nối với internet\n   Xin hãy kiểm tra lại!'),
+                        );
                       } else {
                         // return Text('initializing');
-                        return ItemLoading(title: 'Đang tải dữ liệu...');
+                        return ItemLoading(title: AppString.textLoading);
                       }
                     },
                   ),
@@ -194,7 +269,7 @@ class _TicketScreenState extends State<TicketScreen> {
               child: Align(
                   alignment: Alignment.center,
                   child: CircularProgressIndicator(
-                    color: Colors.redAccent,
+                    color: kRedColor,
                   )),
             );
           } else {

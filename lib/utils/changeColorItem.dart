@@ -1,0 +1,27 @@
+import 'dart:ui';
+
+import '../accessories/style/HexColor.dart';
+
+changeColorStatus(String status) {
+  if (status == "New") {
+    return kNewStatus;
+  } else if (status == "Open") {
+    return kOpenStatus;
+  } else if (status == "Pending") {
+    return kPendingStatus;
+  } else {
+    return kSolvedStatus;
+  }
+}
+
+Color changeColorPriority(String priority) {
+  if (priority == "4") {
+    return kLowPriority;
+  } else if (priority == "3") {
+    return kNormalPriority;
+  } else if (priority == "2") {
+    return kHighPriority;
+  } else {
+    return kUrgentPriority;
+  }
+}

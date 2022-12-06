@@ -3,67 +3,60 @@ import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
-import '../network/rest_api.dart';
+import 'package:midesk/network/app_exception.dart';
 
 class TicketRepository {
   TicketAPI api = TicketAPI();
 
-  Future<ListTicket> fetchTickets(
-      {required int limit,
-      TicketsFilter? filter,
-      required int id,
-      FilterTimeTicketContact? filterTimeTicketContact}) async {
+  Future getTotalTicketRepo() async {
+    var result = await api.getTotalTicket();
+
+    Total data = Total.fromJson(result['data']);
+    return result;
+  }
+
+
+  Future fetchTicketDetail(String id) async {
+    try {
+      var rs = await api.getTicketDetail(id);
+      var datas = TicketDetails.fromJson(rs).ticketdetail; //.data;
+      print('bodyy fetchTicketDetail');
+      print(datas.toString());
+      return datas;
+    } on Exception catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future fetchTickets(
+      {required int? page,
+      required TicketsFilter filter,
+      required int id}) async {
     try {
       ListTicket data;
-      switch (filter) {
-        case TicketsFilter.yourUnresolved:
-          var result = await api.filterUnresolved(filter!, limit, id);
+      // =>>>> check null và giới hạn của các item
 
-          data = ListTicket.fromRawJson(result['data']);
-
-          break;
-        case TicketsFilter.unresolvedDepartment:
-          var result = await api.filterUnassignedTeam(filter!, limit, id);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
-        case TicketsFilter.unassigned:
-          var result = await api.filterUnassigned(filter!, limit);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
-        case TicketsFilter.pending:
-          var result = await api.filterPending(filter!, limit);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
-        case TicketsFilter.processed:
-          var result = await api.filterProcessed(filter!, limit, id);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
-        case TicketsFilter.follow:
-          var result = await api.filterFollow(filter!, limit, id);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
-        case TicketsFilter.created:
-          var result = await api.filterCreated(filter!, limit, id);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
-        case TicketsFilter.closed:
-          var result = await api.filterClosed(filter!, limit, id);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
-        case TicketsFilter.deleted:
-          var result = await api.filterDeleted(filter!, limit);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
-        default:
-          var result = await api.filterTicketAPI(filter!, limit);
-          data = ListTicket.fromRawJson(result['data']);
-          break;
+      var result = await api.filterTicket(filter: filter, id: id, page: page!);
+      if (result['data'] != null) {
+        data = ListTicket.fromRawJson(result['data']);
+        return ListTicket(data: data.data);
+      } else {
+        return const ListTicket.empty();
       }
-      return ListTicket(data: data.data);
-    } catch (e) {
+    } on AppException catch (e) {
       Exception(e.toString());
     }
     return const ListTicket.empty();
+  }
+
+  createTicketRepo(Tickets) {}
+  Future deleteTicketRepo({required int id}) async {
+    try {
+      var rs = await api.deleteTicketApi(id: id);
+      return rs;
+    } on Exception catch (e) {
+      print('error' + e.toString());
+    }
   }
 
   Future updateTicket({required int id, required String data}) async {
@@ -72,18 +65,6 @@ class TicketRepository {
       return rs;
     } on Exception catch (e) {
       print('error' + e.toString());
-    }
-  }
-
-  Future fetchTicketDetail(String id) async {
-    try {
-      var rs = await api.getTicketDetail(id);
-      var data = TicketDetail.fromJson(rs).data; //.data!;
-      print('bodyyfetchTicketDetail');
-      print(data.toString());
-      return data;
-    } on Exception catch (e) {
-      return Future.error(e);
     }
   }
 

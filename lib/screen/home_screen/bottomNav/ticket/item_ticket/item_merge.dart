@@ -23,7 +23,7 @@ class ItemMerge extends StatelessWidget {
                   Container(
                     padding:
                         EdgeInsets.symmetric(horizontal: 5.0, vertical: 3.0),
-                    color: "#C1C000".ConvertHextoColor(),
+                    color: kBackGroundItemMerge,
                     child: Text("New", style: TextStyle(fontSize: 12.0)),
                   ),
                   Padding(
