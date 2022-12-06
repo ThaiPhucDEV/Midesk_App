@@ -32,6 +32,7 @@ class ColorHex {
 /// - Color(`0xFF1768B2`)
 
 const Color kAppBar = Color(0xFF69BC86);
+const Color kThemeApp = Color(0xFF69BC86);
 
 const Color kColorCommentPublic = Color(0xFFFFFAED);
 const Color kBorderComment = Color(0xFFB9B9B9);

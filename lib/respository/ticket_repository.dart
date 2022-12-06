@@ -8,12 +8,13 @@ import 'package:midesk/network/app_exception.dart';
 class TicketRepository {
   TicketAPI api = TicketAPI();
 
-  getTotalTicketRepo() async {
+  Future getTotalTicketRepo() async {
     var result = await api.getTotalTicket();
 
     Total data = Total.fromJson(result['data']);
-    return data;
+    return result;
   }
+
 
   Future fetchTicketDetail(String id) async {
     try {
@@ -48,6 +49,7 @@ class TicketRepository {
     return const ListTicket.empty();
   }
 
+  createTicketRepo(Tickets) {}
   Future deleteTicketRepo({required int id}) async {
     try {
       var rs = await api.deleteTicketApi(id: id);

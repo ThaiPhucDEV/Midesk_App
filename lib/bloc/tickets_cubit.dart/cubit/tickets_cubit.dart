@@ -15,9 +15,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   // var a = PreferenceUtils.init();
   int page = 1;
   int limit = 10;
-  int _maxItems = 30;
   bool canLoadmore = true;
-  late bool hasMoreItems;
 
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
@@ -25,7 +23,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   getTotalTicketcubit() async {
     var rs = await repository.getTotalTicketRepo();
     if (rs != null) {
-      emit(state.copyWith(status: StateStatus.success, dataTotal: rs));
+      emit(state.copyWith(
+          status: StateStatus.success, dataTotal: rs['data']['data2']));
     } else {
       print('DAY LA LOI CUBIT');
     }
@@ -41,12 +40,15 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     // if (state.status == StateStatus.success) {
-    // emit(state.copyWith(status: StateStatus.loading));
-    ListTicket rs =
-        await repository.fetchTickets(id: id, page: page, filter: state.filter);
-
-    if (rs != null) {
-      emit(state.copyWith(tickets: rs, status: StateStatus.success));
+    //   emit(state.copyWith(status: StateStatus.loading));
+    ListTicket resultTickets = await repository.fetchTickets(
+        id: id, page: page, filter: state.filter);
+    var resultTotal = await repository.getTotalTicketRepo();
+    if (resultTickets != null && resultTotal != null) {
+      emit(state.copyWith(
+          tickets: resultTickets,
+          status: StateStatus.success,
+          dataTotal: resultTotal['data']['data2']));
     }
   }
 
@@ -68,7 +70,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         return;
       } else {
         canLoadmore = true;
-        limit = value.data.length + 10;
+        page++;
         emit(state.copyWith(
             tickets: value, status: StateStatus.success, filter: state.filter));
       }
@@ -85,18 +87,6 @@ class TicketsCubit extends Cubit<TicketsState> {
         // }
         // )
         ;
-  }
-
-  Future<void> loadMoreTickets({TicketsFilter? filter, int? id}) async {
-    page++;
-    await repository
-        .fetchTickets(id: id ?? 0, page: page, filter: state.filter)
-        .then((value) {
-      emit(state.copyWith(
-          tickets: value, status: StateStatus.success, filter: state.filter));
-
-    });
-    hasMoreItems = state.tickets.data.length < _maxItems;
   }
 
   /*----ticket contacts---*/

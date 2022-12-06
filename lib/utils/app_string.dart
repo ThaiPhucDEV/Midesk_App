@@ -43,14 +43,14 @@ class AppString {
   static const String textMarkasread = 'Mark all as read';
 
   static const String textcheckNameContact =
-      'Tên không hợp lệ \nVui lòng nhập lại!';
+      '\t\tTên không hợp lệ \nVui lòng kiểm tra lại!';
   static const String textWriteAnswer = 'Write the answer...';
   static const String textPleaseEnterTitle = 'Please enter title';
   static const String textWriteSubject = 'Write a subject...';
   static const String textWriteaReply = 'Write a reply...';
   static const String textNewticket = 'New Ticket';
   static const String textPriority = 'Priority';
-  static const String textChannel = 'Channel';
+  static const String textCancel = 'Cancel';
   static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
   static const String textRequester = 'Requester';
@@ -106,6 +106,7 @@ class AppString {
   static const String textGetAllContentTicket = 'Get all content of tickets';
   static const String textGetAllEventTicket = 'Get all events of tickets';
   static const String textDeleteSuccess = 'Delete successfully!';
+  static const String textUpdateSuccess = 'Update Successfully';
   static const String textAttachedFiles = 'Attached Files';
   static const String textLoginFailed = 'Login failed.';
   static const String textHello = 'Hello';

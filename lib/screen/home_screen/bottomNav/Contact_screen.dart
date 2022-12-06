@@ -65,9 +65,6 @@ class _ContactScreenState extends State<ContactScreen> {
         elevation: 0,
         title: const Text(
           AppString.textContact,
-          style: TextStyle(
-            color: Colors.black,
-          ),
         ),
         centerTitle: true,
         backgroundColor: kAppBar,
@@ -106,7 +103,7 @@ class _ContactScreenState extends State<ContactScreen> {
                             contentPadding:
                                 const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(50.0),
+                              borderRadius: BorderRadius.circular(16.0),
                               borderSide: BorderSide(
                                 color: kF6F6F6,
                                 width: 2.0,
@@ -122,7 +119,7 @@ class _ContactScreenState extends State<ContactScreen> {
                               },
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(50.0),
+                              borderRadius: BorderRadius.circular(16.0),
                               borderSide: BorderSide(
                                 color: kF6F6F6,
                                 width: 10.0,
@@ -130,8 +127,8 @@ class _ContactScreenState extends State<ContactScreen> {
                             ),
                             fillColor: kF6F6F6,
                             filled: true,
-                            border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(45)),
+                            // border: OutlineInputBorder(
+                            //     borderRadius: BorderRadius.circular(15.0)),
                           ),
                         ),
                       ),
@@ -151,7 +148,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     if (state.status == StateStatusContact.failure) {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: Align(
+                        child: Center(
                           child: Text(
                             state.message,
                             style: TextStyleCustom.dynamicLightTextStyle(
@@ -159,7 +156,6 @@ class _ContactScreenState extends State<ContactScreen> {
                                 fontSize: 13,
                                 fontWeight: FontWeight.w300),
                           ),
-                          alignment: Alignment.topCenter,
                         ),
                       );
                     }
@@ -184,7 +180,7 @@ class _ContactScreenState extends State<ContactScreen> {
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
           onTap: () {
-            Navigator.push(context, CupertinoPageRoute(builder: (context) {
+            Navigator.push(context, MaterialPageRoute(builder: (context) {
               return BlocProvider.value(
                 value: BlocProvider.of<ContactsCubit>(context),
                 child: ScreenInformation(

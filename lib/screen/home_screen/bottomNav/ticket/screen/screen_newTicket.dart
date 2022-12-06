@@ -252,12 +252,39 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           title: _buildAppBar(context),
           backgroundColor: kAppBar,
           leading: IconButton(
-            icon: Icon(Icons.keyboard_backspace_rounded, color: Colors.black),
+            icon: Icon(
+              Icons.keyboard_backspace_rounded,
+            ),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ),
         key: _scaffoldKey,
         body: Column(children: [
+          Container(
+            color: Colors.grey[350],
+            padding:
+                const EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
+            child: TextFormField(
+              controller: edittingTitle,
+              minLines: 1,
+              maxLines: 2,
+              validator: (value) {
+                if (value!.isEmpty) {
+                  return AppString.textPleaseEnterTitle;
+                }
+                return null;
+              },
+              decoration: InputDecoration(
+                focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                hintText: AppString.textWriteSubject,
+                fillColor: kWhiteColor,
+                filled: true,
+                hintStyle:
+                    TextStyle(fontSize: textSmall, fontStyle: FontStyle.italic),
+              ),
+            ),
+          ),
           Expanded(
             child: Padding(
               padding:
@@ -270,27 +297,29 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 5.0, right: 8.0),
-                        child: TextFormField(
-                            controller: edittingTitle,
-                            maxLines: 10,
-                            minLines: 1,
-                            validator: (value) {
-                              if (value!.isEmpty) {
-                                return AppString.textPleaseEnterTitle;
-                              }
-                              return null;
-                            },
-                            decoration: InputDecoration(
-                              hintText: AppString.textWriteSubject,
-                              hintStyle: TextStyle(
-                                  fontSize: textSmall,
-                                  fontStyle: FontStyle.italic),
-                            ),
-                            style:
-                                TextStyle(color: Colors.black, fontSize: 15.0)),
-                      ),
+                      Container(
+                          // padding: const EdgeInsets.only(left: 5.0, right: 8.0),
+                          // child: TextFormField(
+                          //     controller: edittingTitle,
+                          //     maxLines: 10,
+                          //     minLines: 1,
+                          //     validator: (value) {
+                          //       if (value!.isEmpty) {
+                          //         return AppString.textPleaseEnterTitle;
+                          //       }
+                          //       return null;
+                          //     },
+                          //     decoration: InputDecoration(
+                          //       filled: true,
+                          //       hintText: AppString.textWriteSubject,
+                          //       fillColor: kF4F4F4,
+                          //       hintStyle: TextStyle(
+                          //           fontSize: textSmall,
+                          //           fontStyle: FontStyle.italic),
+                          //     ),
+                          //     style:
+                          //         TextStyle(color: Colors.black, fontSize: 15.0)),
+                          ),
                       InkWell(
                         onTap: () {
                           _buildActionRequest(
@@ -316,7 +345,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             MediaQuery.of(context).size.width *
                                                 0.80,
                                         padding: const EdgeInsets.all(8.0),
-                                        child: Text('${req}',
+                                        child: Text('${req + "*"}',
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -357,7 +386,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                               padding: EdgeInsets.only(
                                                   bottom: 8.0, top: 3.0),
                                               child: _buildStyleTitle(
-                                                  AppString.textStatus),
+                                                  AppString.textStatus + "*"),
                                             ),
                                             Padding(
                                                 padding: EdgeInsets.symmetric(
@@ -387,7 +416,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                         .width *
                                                     0.3,
                                                 child: _buildStyleTitle(
-                                                    AppString.textStatus),
+                                                    AppString.textStatus + "*"),
                                               ),
                                               ItemStatusDetail(
                                                   selectedRadioStatus:
@@ -422,7 +451,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                           padding: EdgeInsets.only(
                                               bottom: 8.0, top: 3.0),
                                           child: _buildStyleTitle(
-                                              AppString.textPriority),
+                                              AppString.textPriority + "*"),
                                         ),
                                         Padding(
                                             padding: EdgeInsets.symmetric(
@@ -443,7 +472,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             padding:
                                                 EdgeInsets.only(bottom: 0.0),
                                             child: _buildStyleTitle(
-                                                AppString.textPriority),
+                                                AppString.textPriority + "*"),
                                             width: MediaQuery.of(context)
                                                     .size
                                                     .width *
@@ -494,7 +523,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             padding: EdgeInsets.only(
                                                 bottom: 8.0, top: 3.0),
                                             child: _buildStyleTitle(
-                                                AppString.textAssignee)),
+                                                AppString.textAssignee + "*")),
                                         Container(
                                           padding: EdgeInsets.symmetric(
                                               vertical: 10.0),
@@ -512,7 +541,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                             padding:
                                                 EdgeInsets.only(bottom: 0.0),
                                             child: _buildStyleTitle(
-                                                AppString.textAssignee),
+                                                AppString.textAssignee + "*"),
                                             width: MediaQuery.of(context)
                                                     .size
                                                     .width *
@@ -761,10 +790,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           child: Align(
             child: Text(
               AppString.textNewticket,
-              style: TextStyle(
-                  fontSize: textMedium,
-                  color: Colors.black,
-                  fontWeight: FontWeight.bold),
+              style:
+                  TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -778,10 +805,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       'assets/icon/send_icon.svg',
                       height: 20.0,
                       width: 20.0,
+                      color: kWhiteColor,
                     )
                   : SvgPicture.asset(
                       'assets/icon/unsend_icon.svg',
                       height: 20.0,
+                      color: kWhiteColor,
                       width: 20.0,
                     ),
             ),

@@ -124,8 +124,11 @@ class TicketAPI {
   }
 
   Future updateTicketApi({required String status, required int id}) async {
-    var c = await _apiDioHttpProvider
-        .dioPutRequest('ticket/$id', body: {"status": status});
+    var c = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
+      "status": status,
+      "priority": 1
+    } //body: json.encode(object.toJson)
+        );
     print('KET QUA' + c.toString());
     // params: {'status': status},
   }
