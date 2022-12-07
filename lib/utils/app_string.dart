@@ -41,6 +41,7 @@ class AppString {
   static const String textStatus = 'Status';
 
   static const String textMarkasread = 'Mark all as read';
+  static const String textMarkSuccess = 'Mark Success';
 
   static const String textcheckNameContact =
       '\t\tTên không hợp lệ \nVui lòng kiểm tra lại!';
@@ -55,10 +56,9 @@ class AppString {
   static const String textAssignee = 'Assignee';
   static const String textRequester = 'Requester';
   static const String textCategory = 'Category';
-  static const String textChanel = 'Chanel';
   static const String textTag = 'Tag';
   static const String textLabel = 'Label';
-  static const String textEvent = 'Event';
+  static const String textEvents = 'Event';
   static const String textLinkticket = 'Link ticket';
   static const String textSeemore = 'See more';
   static const String textUnknow = 'Unknow';

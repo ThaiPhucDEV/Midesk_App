@@ -1,14 +1,29 @@
+import 'package:midesk/network/app_exception.dart';
+
 import '../../network/rest_api.dart';
 
 class NotificationAPI {
   final _apiDioHttpProvider = DioHttpProvider();
   Future<dynamic> fetchNotificationsAPI({required int id}) async {
-    var param = {'order_by': 'id:desc', 'limit': 30};
+    var param = {'order_by': 'id:desc', 'limit': 20};
     var res = await _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
         params: param);
     if (res != null) {
       return res;
     }
     return {};
+  }
+
+  Future maskRealAll({required int id}) async {
+    try {
+      var result =
+          await _apiDioHttpProvider.dioPatchRequest('notification/ViewAll/$id');
+      if (result != null) {
+        return result;
+      }
+      return;
+    } on AppException catch (e) {
+      throw (e.message);
+    }
   }
 }

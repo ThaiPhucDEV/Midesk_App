@@ -39,7 +39,7 @@ class ItemNotifications extends StatelessWidget {
     return InkWell(
       onTap: voidCallback,
       child: Card(
-        color: hasView == true ? kWhiteColor : Colors.grey,
+        color: hasView == false ? Colors.grey : kWhiteColor,
         elevation: 1.0 / 2,
         child: Container(
           padding: const EdgeInsets.symmetric(

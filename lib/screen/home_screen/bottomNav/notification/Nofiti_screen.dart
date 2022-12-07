@@ -38,6 +38,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
 
   @override
   Widget build(BuildContext context) {
+    var data = User.fromJson(userMap);
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -59,11 +60,21 @@ class _NotifiScreenState extends State<NotifiScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                GestureDetector(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(AppString.textMarkasread + "!")));
+                TextButton(
+                  onPressed: () {
+                    notificationCubit
+                        .maskReallAllCubit(id: data.data_user.agent_id)
+                        .whenComplete(() =>
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                width: 150,
+                                behavior: SnackBarBehavior.floating,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                content: const Text(
+                                  AppString.textMarkSuccess,
+                                  textAlign: TextAlign.center,
+                                ))));
                   },
                   child: Text(
                     AppString.textMarkasread,
@@ -78,14 +89,13 @@ class _NotifiScreenState extends State<NotifiScreen> {
         ),
         Expanded(
           flex: 10,
-          child: _buildItem(context),
+          child: _buildItem(context, data.data_user.agent_id),
         )
       ]),
     );
   }
 
-  _buildItem(BuildContext contextt) {
-    var data = User.fromJson(userMap);
+  _buildItem(BuildContext contextt, var data) {
     return BlocBuilder<NotificationCubit, NotificationState>(
       builder: (context, state) {
         if (state.state == StateNotifiCation.loading) {
@@ -94,7 +104,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
         if (state.state == StateNotifiCation.loaded) {
           return RefreshIndicator(
             onRefresh: () async {
-              notificationCubit.fechNotifications(id: data.data_user.agent_id);
+              notificationCubit.fechNotifications(id: data);
             },
             child: ListView.builder(
               padding: EdgeInsets.zero,

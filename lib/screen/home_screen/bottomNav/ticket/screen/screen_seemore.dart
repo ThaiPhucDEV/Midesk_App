@@ -5,7 +5,6 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
-import '../../../../../utils/app_string.dart';
 import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
@@ -54,30 +53,21 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _ItemRow(
-              text: AppString.textCategory,
+              text: 'Category',
               widget: (widget.ticket.getTicketCategory != null)
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(functionCommon.textCategory(
-                          widget.ticket.getTicketCategory.childrenLevel1.name,
-                          widget.ticket.getTicketCategory.childrenLevel2.name,
-                          widget.ticket.getTicketCategory.childrenLevel3.name,
-                        )),
-                        IconButton(
-                            iconSize: 16,
-                            onPressed: () {},
-                            icon: Icon(Icons.edit_outlined))
-                      ],
-                    )
+                  ? Text(functionCommon.textCategory(
+                      widget.ticket.getTicketCategory.childrenLevel1.name,
+                      widget.ticket.getTicketCategory.childrenLevel2.name,
+                      widget.ticket.getTicketCategory.childrenLevel3.name,
+                    ))
                   : SizedBox()),
           _ItemRow(
-              text: AppString.textTag,
+              text: 'Tag',
               widget: widget.ticket.tags.isNotEmpty
                   ? Container(
                       //color: '#B85BEA'.ConvertHextoColor(),
-                      child: SizedBox(
-                          height: 50.0,
+                      child: Container(
+                          height: 22.0,
                           width: 350.0,
                           child: ListView.builder(
                             scrollDirection: Axis.horizontal,
@@ -90,20 +80,19 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
 
                           //  width: MediaQuery.of(context).size.width * 0.4
                           ),
-                      // padding: EdgeInsets.all(5.0),
+                      padding: EdgeInsets.all(5.0),
                     )
                   : Text('-')),
           _ItemRow(
-              text: AppString.textLabel,
+              text: 'Label',
               widget: widget.ticket.getTicketLabel.name != ""
-                  ? InputChip(
+                  ? Container(
                       padding: EdgeInsets.all(5.0),
-                      onDeleted: () {},
-                      backgroundColor: k3FFF3C,
-                      label: Text('${widget.ticket.getTicketLabel.name}'))
+                      color: k3FFF3C,
+                      child: Text('${widget.ticket.getTicketLabel.name}'))
                   : Text('-')),
           _ItemRow(
-              text: AppString.textEvent,
+              text: 'Event',
               widget: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -122,7 +111,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 ],
               )),
           _ItemRow(
-              text: AppString.textLinkticket,
+              text: 'Link ticket',
               widget: Column(
                 children: [
                   _buildLinkTicket(
