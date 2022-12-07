@@ -55,7 +55,7 @@ class _Item_DropDownState extends State<Item_DropDown> {
               dropdownWidth: 250,
               dropdownDecoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(10),
-                color: kThemeApp,
+                color: kAppBar,
               ),
               scrollbarAlwaysShow: true,
               alignment: AlignmentDirectional.center,

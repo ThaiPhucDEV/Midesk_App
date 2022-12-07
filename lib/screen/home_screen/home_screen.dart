@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
               selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
               unselectedItemColor: Colors.black,
               type: BottomNavigationBarType.fixed,
-              selectedItemColor: Colors.blue,
+              selectedItemColor: Color(0xff004d40),
               backgroundColor: kF4F4F4,
               items: <BottomNavigationBarItem>[
                 // user.permissions?.dashboardCskh != ["view"]
@@ -66,6 +66,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 BottomNavigationBarItem(
                   label: AppString.textTicket,
+                  activeIcon: Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: new Image.asset(
+                      'assets/images/ticket.png',
+                      color: Colors.green,
+                      width: SizeExtension.safeBlockVertical! * 7,
+                      height: SizeExtension.safeBlockHorizontal! * 6.5,
+                    ),
+                  ),
                   icon: Padding(
                     padding: const EdgeInsets.only(bottom: 10.0),
                     child: Image.asset(
@@ -78,6 +87,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (auth.IsView('social'))
                   BottomNavigationBarItem(
                       label: AppString.textMessage,
+                      activeIcon: Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: new Image.asset(
+                          'assets/images/chatt.png',
+                          color: Colors.green,
+                          width: SizeExtension.safeBlockVertical! * 7,
+                          height: SizeExtension.safeBlockHorizontal! * 6.5,
+                        ),
+                      ),
                       icon: Padding(
                         padding: const EdgeInsets.only(bottom: 10.0),
                         child: Image.asset(
@@ -88,6 +106,15 @@ class _HomeScreenState extends State<HomeScreen> {
                       )),
                 BottomNavigationBarItem(
                     label: AppString.textContact,
+                    activeIcon: Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: new Image.asset(
+                        'assets/images/people.png',
+                        color: Colors.green,
+                        width: SizeExtension.safeBlockVertical! * 7,
+                        height: SizeExtension.safeBlockHorizontal! * 6.5,
+                      ),
+                    ),
                     icon: Padding(
                       padding: const EdgeInsets.only(bottom: 10.0),
                       child: Image.asset(
@@ -99,6 +126,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 if (auth.IsView('social'))
                   BottomNavigationBarItem(
                       label: AppString.textNotification,
+                      activeIcon: Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: new Image.asset(
+                          'assets/images/bell_ring.png',
+                          color: Colors.green,
+                          width: SizeExtension.safeBlockVertical! * 7,
+                          height: SizeExtension.safeBlockHorizontal! * 6.5,
+                        ),
+                      ),
                       icon: Padding(
                         padding: const EdgeInsets.only(bottom: 10.0),
                         child: Image.asset(

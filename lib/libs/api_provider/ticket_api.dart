@@ -27,12 +27,10 @@ class TicketAPI {
   }
 
   Future filterTicket(
-      {TicketsFilter? filter,
-      int limit = 10,
-      int page = 1,
-      required int id}) async {
+      {TicketsFilter? filter, int? page, required int id}) async {
+    int limit = 10;
     Map<String, dynamic> params = {
-      'page': 1,
+      'page': page,
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
@@ -116,8 +114,6 @@ class TicketAPI {
     try {
       var res =
           await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
-      print('result from api');
-      print(res.toString());
       if (res != null) {
         return res;
       }
