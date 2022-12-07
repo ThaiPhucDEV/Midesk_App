@@ -13,6 +13,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   TicketsCubit(this.repository) : super(const TicketsState());
   final TicketRepository repository;
   // var a = PreferenceUtils.init();
+  int page = 1;
   int limit = 10;
   bool canLoadmore = true;
 
@@ -40,8 +41,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     // if (state.status == StateStatus.success) {
     //   emit(state.copyWith(status: StateStatus.loading));
-    ListTicket resultTickets = await repository.fetchTickets(
-        id: id, limit: limit, filter: state.filter);
+    ListTicket resultTickets =
+        await repository.fetchTickets(id: id, page: page, filter: state.filter);
     var resultTotal = await repository.getTotalTicketRepo();
     if (resultTickets != null && resultTotal != null) {
       emit(state.copyWith(
@@ -61,22 +62,13 @@ class TicketsCubit extends Cubit<TicketsState> {
     if (canLoadmore == false) {
       return;
     }
+
     await repository
-            .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter)
+            .fetchTickets(id: id ?? 0, page: page, filter: state.filter)
             .then((value) {
-      if (value.data.isEmpty) {
-        canLoadmore = false;
-        return;
-      } else {
-        canLoadmore = true;
-        limit = value.data.length + 10;
-        emit(state.copyWith(
-            tickets: value, status: StateStatus.success, filter: state.filter));
-      }
-      if (value.data.length < 10) {
-        canLoadmore = false;
-        return;
-      }
+      page++;
+      emit(state.copyWith(
+          tickets: value, status: StateStatus.success, filter: state.filter));
     })
         // .onError((error, stackTrace) {
         //   print(error);
