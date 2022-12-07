@@ -1,3 +1,5 @@
+import 'package:midesk/network/app_exception.dart';
+
 import '../../network/rest_api.dart';
 
 class NotificationAPI {
@@ -10,5 +12,18 @@ class NotificationAPI {
       return res;
     }
     return {};
+  }
+
+  Future maskRealAll({required int id}) async {
+    try {
+      var result =
+          await _apiDioHttpProvider.dioPatchRequest('notification/ViewAll/$id');
+      if (result != null) {
+        return result;
+      }
+      return;
+    } on AppException catch (e) {
+      throw (e.message);
+    }
   }
 }

@@ -27,10 +27,10 @@ import 'screen/chat/chat_screen.dart';
 // import 'package:firebase_core/firebase_core.dart';
 // import 'package:firebase_messaging/firebase_messaging.dart';
 
-Future multipleRegistrationFirbase() async {
-  // await FirebaseMessaging.instance.getInitialMessage();
-  //await FirebaseMessaging.onMessageOpenedApp;
-}
+// Future multipleRegistrationFirbase() async {
+//   // await FirebaseMessaging.instance.getInitialMessage();
+//   await FirebaseMessaging.onMessageOpenedApp;
+// }
 
 Future main() async {
   debugPaintSizeEnabled = false;
@@ -40,7 +40,7 @@ Future main() async {
   Bloc.observer = MyBlocObserver();
 
   //await Firebase.initializeApp();
-  multipleRegistrationFirbase();
+  //multipleRegistrationFirbase();
   // FirebaseMessaging messaging = FirebaseMessaging.instance;
 
   // NotificationSettings settings = await messaging.requestPermission(

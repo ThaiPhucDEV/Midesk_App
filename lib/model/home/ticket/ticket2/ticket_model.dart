@@ -113,8 +113,9 @@ class Ticketdetail {
         requesterType: json['requester_type'] ?? "",
         datecreate: json['datecreate'] ?? -1,
         dateupdate: json['dateupdate'] ?? -1,
-        requesterInfo: json['requester_info'] = RequesterInfo.fromJson(
-            json['requester_info'] ?? const RequesterInfo.emprty()),
+        requesterInfo: json['requester_info'] != null
+            ? RequesterInfo.fromJson(json['requester_info'])
+            : const RequesterInfo.emprty(),
         getTicketsDetail: (json['get_tickets_detail'] != null)
             ? (json['get_tickets_detail'] as List)
                 .map((e) => GetTicketsDetail.fromJson(e))

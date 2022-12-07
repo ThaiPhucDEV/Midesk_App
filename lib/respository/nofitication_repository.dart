@@ -15,4 +15,12 @@ class NotificationRepo {
       print('error' + e.toString());
     }
   }
+
+  Future maskRealAllRepo({required int id}) async {
+    try {
+      return await api.maskRealAll(id: id);
+    } catch (e) {
+      throw (e);
+    }
+  }
 }

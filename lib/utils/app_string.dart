@@ -41,6 +41,7 @@ class AppString {
   static const String textStatus = 'Status';
 
   static const String textMarkasread = 'Mark all as read';
+  static const String textMarkSuccess = 'Mark Success';
 
   static const String textcheckNameContact =
       '\t\tTên không hợp lệ \nVui lòng kiểm tra lại!';

@@ -38,6 +38,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
 
   @override
   Widget build(BuildContext context) {
+    var data = User.fromJson(userMap);
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -59,11 +60,21 @@ class _NotifiScreenState extends State<NotifiScreen> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                GestureDetector(
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(AppString.textMarkasread + "!")));
+                TextButton(
+                  onPressed: () {
+                    notificationCubit
+                        .maskReallAllCubit(id: data.data_user.agent_id)
+                        .whenComplete(() =>
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                width: 150,
+                                behavior: SnackBarBehavior.floating,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                content: const Text(
+                                  AppString.textMarkSuccess,
+                                  textAlign: TextAlign.center,
+                                ))));
                   },
                   child: Text(
                     AppString.textMarkasread,
@@ -78,42 +89,48 @@ class _NotifiScreenState extends State<NotifiScreen> {
         ),
         Expanded(
           flex: 10,
-          child: _buildItem(context),
+          child: _buildItem(context, data.data_user.agent_id),
         )
       ]),
     );
   }
 
-  _buildItem(BuildContext contextt) {
+  _buildItem(BuildContext contextt, var data) {
     return BlocBuilder<NotificationCubit, NotificationState>(
       builder: (context, state) {
         if (state.state == StateNotifiCation.loading) {
           return ItemLoading(title: AppString.textLoadingWait);
         }
         if (state.state == StateNotifiCation.loaded) {
-          return ListView.builder(
-            padding: EdgeInsets.zero,
-            itemBuilder: (context, index) {
-              return ItemNotifications(
-                  date: state.notifications.data[index].createdAt,
-                  title: state.notifications.data[index].title,
-                  voidCallback: () {
-                    Navigator.push(context,
-                        CupertinoPageRoute(builder: (context) {
-                      var id = state.notifications.data[index].ticketId;
-                      return RepositoryProvider(
-                        create: (context) => context.read<TicketRepository>(),
-                        child: DetailTicketScreen(
-                          id: id.toString(),
-                          indexx: widget.indexx,
-                        ),
-                      );
-                    }));
-                  },
-                  name: state.notifications.data[index].id.toString(),
-                  description: state.notifications.data[index].content);
+          return RefreshIndicator(
+            onRefresh: () async {
+              notificationCubit.fechNotifications(id: data);
             },
-            itemCount: state.notifications.data.length,
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              itemBuilder: (context, index) {
+                return ItemNotifications(
+                    hasView: state.notifications.data[index].hasView,
+                    date: state.notifications.data[index].createdAt,
+                    title: state.notifications.data[index].title,
+                    voidCallback: () {
+                      Navigator.push(context,
+                          CupertinoPageRoute(builder: (context) {
+                        var id = state.notifications.data[index].ticketId;
+                        return RepositoryProvider(
+                          create: (context) => context.read<TicketRepository>(),
+                          child: DetailTicketScreen(
+                            id: id.toString(),
+                            indexx: widget.indexx,
+                          ),
+                        );
+                      }));
+                    },
+                    name: state.notifications.data[index].id.toString(),
+                    description: state.notifications.data[index].content);
+              },
+              itemCount: state.notifications.data.length,
+            ),
           );
         }
         return ItemLoading(title: AppString.textLoading);

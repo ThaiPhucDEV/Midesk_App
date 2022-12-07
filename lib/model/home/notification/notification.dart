@@ -41,6 +41,7 @@ class DataNotification {
   final int createdAt;
   final int updatedAt;
   final String content;
+  final bool hasView;
   const DataNotification.emprty(
       {this.id = 0,
       this.groupid = 0,
@@ -48,6 +49,7 @@ class DataNotification {
       this.idTeam = "",
       this.title = "",
       this.type = "",
+      this.hasView = false,
       this.ticketId = 0,
       this.channel = "",
       this.custom = "",
@@ -60,6 +62,7 @@ class DataNotification {
   DataNotification(
       {required this.id,
       required this.groupid,
+      required this.hasView,
       required this.idUser,
       required this.idTeam,
       required this.title,
@@ -80,6 +83,7 @@ class DataNotification {
       groupid: json['groupid'] ?? 0,
       idUser: json['id_user'] ?? "",
       idTeam: json['id_team'] ?? "",
+      hasView: json['hasView'] ?? false,
       title: json['title'] ?? "",
       type: json['type'] ?? "",
       ticketId: json['ticket_id'] ?? 0,
@@ -102,8 +106,9 @@ class DataNotification {
     data['id_team'] = this.idTeam;
     data['title'] = this.title;
     data['type'] = this.type;
-    data['ticket_id'] = this.ticketId;
     data['channel'] = this.channel;
+    data['ticket_id'] = this.ticketId;
+    data['hasView'] = this.hasView;
     data['custom'] = this.custom;
     data['view'] = this.view;
     data['send'] = this.send;
