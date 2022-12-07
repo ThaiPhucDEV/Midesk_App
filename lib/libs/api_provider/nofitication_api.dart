@@ -26,4 +26,17 @@ class NotificationAPI {
       throw (e.message);
     }
   }
+
+  Future maskReal({required int idUser, required int idNoti}) async {
+    try {
+      var result = await _apiDioHttpProvider
+          .dioPatchRequest('notification/View/$idUser/$idNoti');
+      if (result != null) {
+        return result;
+      }
+      return;
+    } on AppException catch (e) {
+      throw (e.message);
+    }
+  }
 }

@@ -89,9 +89,9 @@ class ItemNotifications extends StatelessWidget {
                 child: Text('${DateCommon.formatTime(date)}',
                     textAlign: TextAlign.right,
                     style: const TextStyle(
-                        color: Colors.grey,
-                        fontSize: 11.0,
-                        fontStyle: FontStyle.italic)),
+                      color: kGreyText,
+                      fontSize: 11.0,
+                    )),
               )
             ],
           ),
