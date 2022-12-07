@@ -111,9 +111,6 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   @override
   void registrationStateChanged(RegistrationState state) {
-    print(
-        '-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*--*-*-*-*-*-*-*-*-*---*-*-*-*-*-**-*-*-*--*-*-*-*-*-*-*');
-    print(state.state.runtimeType);
     if (state.state.toString().contains('RegistrationState.REGISTERED')) {
       // ignore: unnecessary_this
       setState(() {

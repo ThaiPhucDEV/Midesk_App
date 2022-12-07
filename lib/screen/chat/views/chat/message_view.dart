@@ -121,28 +121,28 @@ class ImageMessage extends StatelessWidget {
   final Message message;
   @override
   Widget build(BuildContext context) {
-    // var size = MediaQuery.of(context).size;
+    var size = MediaQuery.of(context).size;
 
-    // var parseImageToUri = '';
-    // var day = DateCommon.convertTimeStampToDay(message.datecreate!);
-    // var month = DateCommon.convertTimeStampToMonth(message.datecreate!);
-    // var year = DateCommon.convertTimeStampToYears(message.datecreate!);
+    var parseImageToUri = '';
+    var day = DateCommon.convertTimeStampToDay(message.datecreate!);
+    var month = DateCommon.convertTimeStampToMonth(message.datecreate!);
+    var year = DateCommon.convertTimeStampToYears(message.datecreate!);
     var parseString = message.url!;
-    // String? convertString = parseString.substring(1, parseString.length - 1);
-    // String result = convertString.replaceAll("\"", "");
-    // String? uriImage = uri_server_image +
-    //     message.groupid!.toString() +
-    //     '/' +
-    //     year +
-    //     '/' +
-    //     month +
-    //     '/' +
-    //     day +
-    //     '/' +
-    //     result;
+    String? convertString = parseString.substring(1, parseString.length - 1);
+    String result = convertString.replaceAll("\"", "");
+    String? uriImage = uri_server_image +
+        message.groupid!.toString() +
+        '/' +
+        year +
+        '/' +
+        month +
+        '/' +
+        day +
+        '/' +
+        result;
     print("\n\n url image:: $parseString \n\n");
     return NetworkImageHandlerViewer(
-        imageURL:
+        imageURL: uriImage ??
             'https://image.thanhnien.vn/w1024/Uploaded/2022/tnabtw/2021_12_09/ta03-7305.jpg');
   }
 }
@@ -164,7 +164,9 @@ class TextMessage extends StatelessWidget {
       ),
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          color: isSender ? Colors.blue : const Color.fromARGB(255, 222, 222, 222)),
+          color: isSender
+              ? Colors.blue
+              : const Color.fromARGB(255, 222, 222, 222)),
       child: message!.message == null
           ? (const Text("Unknown"))
           : _buildContentMessage(message!.message),
@@ -258,7 +260,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
                         }
                       },
                     );
-                    return const SizedBox.shrink();
+                    return const Text('Your error widget...');
                   },
                 ),
         ),
