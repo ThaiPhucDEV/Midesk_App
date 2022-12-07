@@ -20,6 +20,10 @@ class TicketDetails {
     }
     return data;
   }
+
+  @override
+  String toString() =>
+      'TicketDetails(message: $message, ticketdetail: $ticketdetail)';
 }
 
 class Ticketdetail {
@@ -89,7 +93,7 @@ class Ticketdetail {
       this.requesterType = '',
       this.datecreate = -1,
       this.dateupdate = -1,
-      this.requesterInfo = const RequesterInfo.emprty(),
+      this.requesterInfo = const RequesterInfo.empty(),
       this.tags = const [],
       this.getTicketsDetail = const [],
       this.getTicketAssign = const GetTicketAssign.emprty(),
@@ -113,8 +117,9 @@ class Ticketdetail {
         requesterType: json['requester_type'] ?? "",
         datecreate: json['datecreate'] ?? -1,
         dateupdate: json['dateupdate'] ?? -1,
-        requesterInfo: json['requester_info'] = RequesterInfo.fromJson(
-            json['requester_info'] ?? const RequesterInfo.emprty()),
+        requesterInfo: json['requester_info'] != null
+            ? RequesterInfo.fromJson(json['requester_info'])
+            : const RequesterInfo.empty(),
         getTicketsDetail: (json['get_tickets_detail'] != null)
             ? (json['get_tickets_detail'] as List)
                 .map((e) => GetTicketsDetail.fromJson(e))
@@ -227,6 +232,11 @@ class Ticketdetail {
       getTicketLabel: getTicketLabel ?? this.getTicketLabel,
     );
   }
+
+  @override
+  String toString() {
+    return 'Ticketdetail(id: $id, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, category: $category, label: $label, channel: $channel, labelCreby: $labelCreby, requester: $requester, requesterType: $requesterType, datecreate: $datecreate, dateupdate: $dateupdate, requesterInfo: $requesterInfo, tags: $tags, getTicketsDetail: $getTicketsDetail, getTicketAssign: $getTicketAssign, getTicketCategory: $getTicketCategory, getTicketLabel: $getTicketLabel)';
+  }
 }
 
 class RequesterInfo {
@@ -234,10 +244,11 @@ class RequesterInfo {
   final String phone;
 
   RequesterInfo({required this.fullname, required this.phone});
-  const RequesterInfo.emprty({this.fullname = '', this.phone = ''});
+  const RequesterInfo.empty({this.fullname = 'Unknow', this.phone = ''});
   factory RequesterInfo.fromJson(Map<String, dynamic> json) {
     return RequesterInfo(
-        fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
+        fullname: json['fullname'] ?? "Unknow",
+        phone: json['phone'] ?? "Unknow");
   }
 
   Map<String, dynamic> toJson() {

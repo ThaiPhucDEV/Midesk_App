@@ -19,8 +19,8 @@ class _ItemTagState extends State<ItemTag> {
   Widget build(BuildContext context) {
     return Column(children: [
       if (widget.itemtag == [] || widget.itemtag == null) ...[
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
           child: Text(
             '-',
             style: TextStyle(color: Colors.black),
@@ -41,16 +41,11 @@ class _ItemTagState extends State<ItemTag> {
   }
 
   Widget item({required String value, required Color color}) {
-    return Padding(
-      padding: const EdgeInsets.only(right: 5.0),
-      child: Container(
-        child: Text(
-          value.toString(),
-          style: TextStyle(color: Colors.white, fontSize: textSmall),
-        ),
-        color: color,
-        padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
-      ),
-    );
+    return InputChip(
+        padding: EdgeInsets.zero,
+        onDeleted: () {},
+        backgroundColor: color,
+        label: Text(value.toString(),
+            style: TextStyle(color: Colors.white, fontSize: textSmall)));
   }
 }

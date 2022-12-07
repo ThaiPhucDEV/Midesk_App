@@ -85,35 +85,42 @@ class _NotifiScreenState extends State<NotifiScreen> {
   }
 
   _buildItem(BuildContext contextt) {
+    var data = User.fromJson(userMap);
     return BlocBuilder<NotificationCubit, NotificationState>(
       builder: (context, state) {
         if (state.state == StateNotifiCation.loading) {
           return ItemLoading(title: AppString.textLoadingWait);
         }
         if (state.state == StateNotifiCation.loaded) {
-          return ListView.builder(
-            padding: EdgeInsets.zero,
-            itemBuilder: (context, index) {
-              return ItemNotifications(
-                  date: state.notifications.data[index].createdAt,
-                  title: state.notifications.data[index].title,
-                  voidCallback: () {
-                    Navigator.push(context,
-                        CupertinoPageRoute(builder: (context) {
-                      var id = state.notifications.data[index].ticketId;
-                      return RepositoryProvider(
-                        create: (context) => context.read<TicketRepository>(),
-                        child: DetailTicketScreen(
-                          id: id.toString(),
-                          indexx: widget.indexx,
-                        ),
-                      );
-                    }));
-                  },
-                  name: state.notifications.data[index].id.toString(),
-                  description: state.notifications.data[index].content);
+          return RefreshIndicator(
+            onRefresh: () async {
+              notificationCubit.fechNotifications(id: data.data_user.agent_id);
             },
-            itemCount: state.notifications.data.length,
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              itemBuilder: (context, index) {
+                return ItemNotifications(
+                    hasView: state.notifications.data[index].hasView,
+                    date: state.notifications.data[index].createdAt,
+                    title: state.notifications.data[index].title,
+                    voidCallback: () {
+                      Navigator.push(context,
+                          CupertinoPageRoute(builder: (context) {
+                        var id = state.notifications.data[index].ticketId;
+                        return RepositoryProvider(
+                          create: (context) => context.read<TicketRepository>(),
+                          child: DetailTicketScreen(
+                            id: id.toString(),
+                            indexx: widget.indexx,
+                          ),
+                        );
+                      }));
+                    },
+                    name: state.notifications.data[index].id.toString(),
+                    description: state.notifications.data[index].content);
+              },
+              itemCount: state.notifications.data.length,
+            ),
           );
         }
         return ItemLoading(title: AppString.textLoading);

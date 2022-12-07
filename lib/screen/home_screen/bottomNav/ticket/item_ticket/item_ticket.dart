@@ -56,7 +56,7 @@ class _ItemTicketState extends State<ItemTicket>
   bool get wantKeepAlive => true;
   ValueNotifier<bool> isVisible = ValueNotifier(false);
   bool isvalueColor = false;
-  int isCount = 0;
+  bool isCount = false;
   late TicketsCubit cubits;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
@@ -108,7 +108,7 @@ class _ItemTicketState extends State<ItemTicket>
                     // });
                     .then((value) {
                   setState(() {
-                    isCount = isCount + 1;
+                    isCount = true;
                     context.read<TicketsCubit>().loadTicketBack(id: id);
                   });
                 });
@@ -193,7 +193,7 @@ class _ItemTicketState extends State<ItemTicket>
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(
-                                      child: isCount == 0
+                                      child: isCount == false
                                           ? Text(
                                               [widget.ticketId].toString() +
                                                   " " +
@@ -228,7 +228,7 @@ class _ItemTicketState extends State<ItemTicket>
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 3.0),
                                   width: SizeExtension.screenWidth! / 1.5,
-                                  child: isCount == 0
+                                  child: isCount == false
                                       ? RichText(
                                           text: TextSpan(
                                             style: DefaultTextStyle.of(context)

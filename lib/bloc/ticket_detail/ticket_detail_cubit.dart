@@ -34,10 +34,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
-  void edit({required bool edit}) {
-    emit(state.copyWith(isEdit: edit));
-  }
-
   deleteTicket({required int id}) async {
     await _ticketRepository.deleteTicketRepo(id: id);
     // emit(state.copyWith(

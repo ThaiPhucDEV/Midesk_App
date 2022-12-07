@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:html/parser.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
 
 import '../../../../../utils/date_common.dart';
@@ -12,10 +13,12 @@ class ItemNotifications extends StatelessWidget {
   String description;
   String title;
   int date;
+  bool hasView;
   VoidCallback? voidCallback;
   ItemNotifications({
     Key? key,
     required this.date,
+    required this.hasView,
     required this.name,
     this.voidCallback,
     required this.description,
@@ -36,6 +39,7 @@ class ItemNotifications extends StatelessWidget {
     return InkWell(
       onTap: voidCallback,
       child: Card(
+        color: hasView == true ? kWhiteColor : Colors.grey,
         elevation: 1.0 / 2,
         child: Container(
           padding: const EdgeInsets.symmetric(

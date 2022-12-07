@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
@@ -111,10 +112,19 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildTicketsError({required String data}) => Center(child: Text(data));
-
   _buildAppBar(TicketsState state) {
-    return Item_DropDown(value: state.filter, value2: state.dataTotal);
+    if (state.status == StateStatus.loading) {
+      return Text(
+        AppString.textLoading,
+        style: TextStyleCustom.dynamicLightTextStyle(
+            textColor: kWhiteColor,
+            fontSize: 14.0,
+            fontWeight: FontWeight.w500),
+      );
+    }
+    if (state.status == StateStatus.success) {
+      return Item_DropDown(value: state.filter, value2: state.dataTotal);
+    }
   }
 
   _buildBody(TicketsState state) {
