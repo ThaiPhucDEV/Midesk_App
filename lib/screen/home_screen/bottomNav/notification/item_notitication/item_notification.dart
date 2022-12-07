@@ -38,9 +38,13 @@ class ItemNotifications extends StatelessWidget {
 
     return InkWell(
       onTap: voidCallback,
-      child: Card(
-        color: hasView == false ? Colors.grey : kWhiteColor,
-        elevation: 1.0 / 2,
+      child: Container(
+        margin: EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.all(Radius.circular(5.0)),
+          color: hasView == false ? Colors.grey[200] : kWhiteColor,
+        ),
+        // elevation: 1.0 / 2,
         child: Container(
           padding: const EdgeInsets.symmetric(
               horizontal: kDefaultPadding / 2 + 5,
@@ -51,7 +55,6 @@ class ItemNotifications extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 12.0),
                 child: Image.asset(
                   'assets/images/bell_ring.png',
-                  width: 25.0,
                   height: 25.0,
                 ),
               ),

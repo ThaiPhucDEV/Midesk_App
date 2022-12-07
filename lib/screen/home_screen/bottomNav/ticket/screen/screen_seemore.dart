@@ -5,6 +5,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
+import '../../../../../utils/app_string.dart';
 import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
@@ -53,46 +54,52 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _ItemRow(
-              text: 'Category',
+              text: AppString.textCategory,
               widget: (widget.ticket.getTicketCategory != null)
-                  ? Text(functionCommon.textCategory(
-                      widget.ticket.getTicketCategory.childrenLevel1.name,
-                      widget.ticket.getTicketCategory.childrenLevel2.name,
-                      widget.ticket.getTicketCategory.childrenLevel3.name,
-                    ))
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(functionCommon.textCategory(
+                          widget.ticket.getTicketCategory.childrenLevel1.name,
+                          widget.ticket.getTicketCategory.childrenLevel2.name,
+                          widget.ticket.getTicketCategory.childrenLevel3.name,
+                        )),
+                        IconButton(
+                          onPressed: () {},
+                          icon: Icon(Icons.edit),
+                          iconSize: 15.0,
+                        )
+                      ],
+                    )
                   : SizedBox()),
           _ItemRow(
-              text: 'Tag',
+              text: AppString.textTag,
               widget: widget.ticket.tags.isNotEmpty
-                  ? Container(
-                      //color: '#B85BEA'.ConvertHextoColor(),
-                      child: Container(
-                          height: 22.0,
-                          width: 350.0,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            physics: ClampingScrollPhysics(),
-                            itemBuilder: (context, index) => ItemTag(
-                                itemtag: '${widget.ticket.tags[index].name}'),
-                            itemCount: widget.ticket.tags.length,
-                            shrinkWrap: true,
-                          )
-
-                          //  width: MediaQuery.of(context).size.width * 0.4
-                          ),
-                      padding: EdgeInsets.all(5.0),
+                  ? SizedBox(
+                      height: 60.0,
+                      width: 350.0,
+                      child: ListView.builder(
+                        padding: EdgeInsets.zero,
+                        scrollDirection: Axis.horizontal,
+                        physics: ClampingScrollPhysics(),
+                        itemBuilder: (context, index) => ItemTag(
+                            itemtag: '${widget.ticket.tags[index].name}'),
+                        itemCount: widget.ticket.tags.length,
+                        shrinkWrap: true,
+                      ),
                     )
                   : Text('-')),
           _ItemRow(
-              text: 'Label',
+              text: AppString.textLabel,
               widget: widget.ticket.getTicketLabel.name != ""
-                  ? Container(
-                      padding: EdgeInsets.all(5.0),
-                      color: k3FFF3C,
-                      child: Text('${widget.ticket.getTicketLabel.name}'))
+                  ? InputChip(
+                      padding: EdgeInsets.zero,
+                      backgroundColor: k3FFF3C,
+                      onDeleted: () {},
+                      label: Text('${widget.ticket.getTicketLabel.name}'))
                   : Text('-')),
           _ItemRow(
-              text: 'Event',
+              text: AppString.textEvents,
               widget: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -111,7 +118,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 ],
               )),
           _ItemRow(
-              text: 'Link ticket',
+              text: AppString.textLinkticket,
               widget: Column(
                 children: [
                   _buildLinkTicket(

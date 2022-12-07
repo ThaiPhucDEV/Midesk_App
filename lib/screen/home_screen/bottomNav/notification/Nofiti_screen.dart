@@ -69,7 +69,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                 width: 150,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(10.0),
                                 ),
                                 content: const Text(
                                   AppString.textMarkSuccess,
@@ -106,30 +106,34 @@ class _NotifiScreenState extends State<NotifiScreen> {
             onRefresh: () async {
               notificationCubit.fechNotifications(id: data);
             },
-            child: ListView.builder(
-              padding: EdgeInsets.zero,
-              itemBuilder: (context, index) {
-                return ItemNotifications(
-                    hasView: state.notifications.data[index].hasView,
-                    date: state.notifications.data[index].createdAt,
-                    title: state.notifications.data[index].title,
-                    voidCallback: () {
-                      Navigator.push(context,
-                          CupertinoPageRoute(builder: (context) {
-                        var id = state.notifications.data[index].ticketId;
-                        return RepositoryProvider(
-                          create: (context) => context.read<TicketRepository>(),
-                          child: DetailTicketScreen(
-                            id: id.toString(),
-                            indexx: widget.indexx,
-                          ),
-                        );
-                      }));
-                    },
-                    name: state.notifications.data[index].id.toString(),
-                    description: state.notifications.data[index].content);
-              },
-              itemCount: state.notifications.data.length,
+            child: Container(
+              color: kWhiteColor,
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                itemBuilder: (context, index) {
+                  return ItemNotifications(
+                      hasView: state.notifications.data[index].hasView,
+                      date: state.notifications.data[index].createdAt,
+                      title: state.notifications.data[index].title,
+                      voidCallback: () {
+                        Navigator.push(context,
+                            CupertinoPageRoute(builder: (context) {
+                          var id = state.notifications.data[index].ticketId;
+                          return RepositoryProvider(
+                            create: (context) =>
+                                context.read<TicketRepository>(),
+                            child: DetailTicketScreen(
+                              id: id.toString(),
+                              indexx: widget.indexx,
+                            ),
+                          );
+                        }));
+                      },
+                      name: state.notifications.data[index].id.toString(),
+                      description: state.notifications.data[index].content);
+                },
+                itemCount: state.notifications.data.length,
+              ),
             ),
           );
         }
