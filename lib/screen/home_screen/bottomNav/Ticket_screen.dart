@@ -600,7 +600,7 @@ class _TicketScreenState extends State<TicketScreen> {
                               isCollapsed: true,
                               isDense: true,
                               contentPadding: EdgeInsets.only(
-                                  left: 25, right: 10, top: 6, bottom: 16),
+                                  left: 15, right: 10, top: 6, bottom: 16),
                               border: InputBorder.none,
                               suffix: GestureDetector(
                                 onTap: () {
@@ -634,14 +634,13 @@ class _TicketScreenState extends State<TicketScreen> {
                             borderRadius: BorderRadius.circular(10)),
                         child: StatefulBuilder(
                           builder: (context, setState) => ButtonTheme(
-                            alignedDropdown: true,
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
                                 hint: Text(
                                   'Status',
                                   style: TextStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w500),
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black),
                                 ),
                                 dropdownDecoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(15),
@@ -689,7 +688,6 @@ class _TicketScreenState extends State<TicketScreen> {
                             borderRadius: BorderRadius.circular(10)),
                         child: StatefulBuilder(
                           builder: (context, setState) => ButtonTheme(
-                            alignedDropdown: true,
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
                                 hint: Text(
@@ -775,7 +773,6 @@ class _TicketScreenState extends State<TicketScreen> {
                             borderRadius: BorderRadius.circular(16)),
                         child: StatefulBuilder(
                           builder: (context, setState) => ButtonTheme(
-                            alignedDropdown: true,
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
                                 hint: Text(
@@ -832,7 +829,6 @@ class _TicketScreenState extends State<TicketScreen> {
                             borderRadius: BorderRadius.circular(10)),
                         child: StatefulBuilder(
                           builder: (context, setState) => ButtonTheme(
-                            alignedDropdown: true,
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
                                 hint: Text(
@@ -931,7 +927,6 @@ class _TicketScreenState extends State<TicketScreen> {
                             borderRadius: BorderRadius.circular(16)),
                         child: StatefulBuilder(
                           builder: (context, setState) => ButtonTheme(
-                            alignedDropdown: true,
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
                                 iconSize: 0,
@@ -989,7 +984,6 @@ class _TicketScreenState extends State<TicketScreen> {
                             borderRadius: BorderRadius.circular(16)),
                         child: StatefulBuilder(
                           builder: (context, setState) => ButtonTheme(
-                            alignedDropdown: true,
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
                                 dropdownDecoration: BoxDecoration(
@@ -1044,7 +1038,6 @@ class _TicketScreenState extends State<TicketScreen> {
                             borderRadius: BorderRadius.circular(16)),
                         child: StatefulBuilder(
                           builder: (context, setState) => ButtonTheme(
-                            alignedDropdown: true,
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
                                 dropdownDecoration: BoxDecoration(
@@ -1099,7 +1092,6 @@ class _TicketScreenState extends State<TicketScreen> {
                             borderRadius: BorderRadius.circular(16)),
                         child: StatefulBuilder(
                           builder: (context, setState) => ButtonTheme(
-                            alignedDropdown: true,
                             child: DropdownButtonHideUnderline(
                               child: DropdownButton2(
                                 dropdownDecoration: BoxDecoration(
