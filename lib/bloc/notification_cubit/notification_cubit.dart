@@ -17,9 +17,20 @@ class NotificationCubit extends Cubit<NotificationState> {
     emit(state.copyWith(state: StateNotifiCation.loaded, notifications: data));
   }
 
+  fechNotifiAfterBack({required int id}) async {
+    var data = await repo.fetchNotifications(id: id);
+    print('------data');
+    print(data.toString());
+    emit(state.copyWith(state: StateNotifiCation.loaded, notifications: data));
+  }
+
   Future maskReallAllCubit({required int id}) async {
     await repo.maskRealAllRepo(id: id);
     var data = await repo.fetchNotifications(id: id);
     emit(state.copyWith(state: StateNotifiCation.loaded, notifications: data));
+  }
+
+  Future maskRealCubit({required int id, required int idNoti}) async {
+    return await repo.maskRealRepo(idUser: id, idNoti: idNoti);
   }
 }
