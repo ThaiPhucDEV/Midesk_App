@@ -18,10 +18,16 @@ class DioHttpProvider {
 
   DioHttpProvider() {
     var token;
-    dio = Dio(BaseOptions(headers: {
-      'Accept': 'application/json',
-      'Content-Type': 'application/json'
-    }, baseUrl: url));
+    dio = Dio(BaseOptions(
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      },
+      baseUrl: url,
+      // followRedirects: false,
+      // // will not throw errors
+      // validateStatus: (status) => true,
+    ));
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
       token = await _storage.read(key: 'token');

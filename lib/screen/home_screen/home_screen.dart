@@ -10,6 +10,8 @@ import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import '../../bloc/auth_bloc/auth_bloc.dart';
+import '../../bloc/auth_bloc/auth_event.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
@@ -36,6 +38,11 @@ class _HomeScreenState extends State<HomeScreen> {
     notifications.fechNotifications(id: data.data_user.agent_id);
     super.initState();
   }
+
+  // void logout() {
+  //   BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
+  //   PreferenceUtils.remove("profile");
+  // }
 
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
