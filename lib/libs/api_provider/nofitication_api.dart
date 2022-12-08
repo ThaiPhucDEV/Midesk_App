@@ -4,6 +4,7 @@ import '../../network/rest_api.dart';
 
 class NotificationAPI {
   final _apiDioHttpProvider = DioHttpProvider();
+
   Future<dynamic> fetchNotificationsAPI({required int id}) async {
     var param = {'order_by': 'id:desc', 'limit': 20};
     var res = await _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
@@ -14,7 +15,7 @@ class NotificationAPI {
     return {};
   }
 
-  Future maskRealAll({required int id}) async {
+  Future maskReadAll({required int id}) async {
     try {
       var result =
           await _apiDioHttpProvider.dioPatchRequest('notification/ViewAll/$id');
@@ -27,7 +28,7 @@ class NotificationAPI {
     }
   }
 
-  Future maskReal({required int idUser, required int idNoti}) async {
+  Future maskRead({required int idUser, required int idNoti}) async {
     try {
       var result = await _apiDioHttpProvider
           .dioPatchRequest('notification/View/$idUser/$idNoti');

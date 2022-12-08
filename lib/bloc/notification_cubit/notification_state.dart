@@ -4,21 +4,25 @@ enum StateNotifiCation { init, loading, loaded, failure }
 
 class NotificationState {
   final StateNotifiCation state;
-  final Notification notifications;
+  final List<dynamic> notifications;
   final String message;
+  final int total;
 
   const NotificationState(
       {this.state = StateNotifiCation.init,
-      this.notifications = const Notification.emprty(),
+      this.notifications = const [],
+      this.total = 0,
       this.message = ''});
 
   NotificationState copyWith({
     StateNotifiCation? state,
-    Notification? notifications,
+    List<dynamic>? notifications,
+    int? total,
     String? message,
   }) {
     return NotificationState(
       state: state ?? this.state,
+      total: total ?? this.total,
       notifications: notifications ?? this.notifications,
       message: message ?? this.message,
     );

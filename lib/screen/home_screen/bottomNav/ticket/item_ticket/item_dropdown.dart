@@ -73,7 +73,7 @@ class _Item_DropDownState extends State<Item_DropDown> {
                           color: kWhiteColor),
                     ),
                     valuess.isEmpty
-                        ? SizedBox()
+                        ? const Text("\t\t\t\t\t\t")
                         : Text("\t" + valuess[i].values.toString(),
                             style: const TextStyle(
                                 fontSize: 15.0,

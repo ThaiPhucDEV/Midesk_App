@@ -64,10 +64,9 @@ class _NotifiScreenState extends State<NotifiScreen> {
                   onPressed: () {
                     context
                         .read<NotificationCubit>()
-                        .maskReallAllCubit(id: data.data_user.agent_id)
+                        .maskReadAllCubit(id: data.data_user.agent_id)
                         .whenComplete(() =>
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                backgroundColor: Colors.black54,
                                 width: 150,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
@@ -114,32 +113,32 @@ class _NotifiScreenState extends State<NotifiScreen> {
                 padding: EdgeInsets.zero,
                 itemBuilder: (context, index) {
                   return ItemNotifications(
-                      hasView: state.notifications.data[index].hasView,
-                      date: state.notifications.data[index].createdAt,
-                      title: state.notifications.data[index].title,
+                      hasView: state.notifications[index]['hasView'],
+                      date: state.notifications[index]['created_at'],
+                      title: state.notifications[index]['title'],
                       voidCallback: () async {
-                        var id = state.notifications.data[index];
+                        var id = state.notifications[index];
                         await context
                             .read<NotificationCubit>()
-                            .maskRealCubit(id: data, idNoti: id.id);
+                            .maskReadCubit(id: data, idNoti: id['id']);
                         Navigator.push(context,
                             CupertinoPageRoute(builder: (context) {
                           return RepositoryProvider(
                             create: (context) =>
                                 context.read<TicketRepository>(),
                             child: DetailTicketScreen(
-                              id: id.ticketId.toString(),
+                              id: id['ticket_id'],
                               indexx: widget.indexx,
                             ),
                           );
                         })).then((value) {
-                          notificationCubit.fechNotifiAfterBack(id: data);
+                          notificationCubit.fechNotificationAfterBack(id: data);
                         });
                       },
-                      name: state.notifications.data[index].id.toString(),
-                      description: state.notifications.data[index].content);
+                      name: state.notifications[index]['id'].toString(),
+                      description: state.notifications[index]['content']);
                 },
-                itemCount: state.notifications.data.length,
+                itemCount: state.notifications.length,
               ),
             ),
           );

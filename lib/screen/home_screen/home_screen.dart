@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
@@ -22,11 +25,15 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  late NotificationCubit notifications;
   var auth = Authorize();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   // var userMap2 = jsonDecode(PreferenceUtils.getString("dbinput")!);
   @override
   void initState() {
+    var data = User.fromJson(userMap);
+    notifications = BlocProvider.of<NotificationCubit>(context);
+    notifications.fechNotifications(id: data.data_user.agent_id);
     super.initState();
   }
 
@@ -41,94 +48,116 @@ class _HomeScreenState extends State<HomeScreen> {
     SizeExtension().init(context);
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
-      onWillPop: () async {
-        return false;
-      },
-      child: Scaffold(
-        bottomNavigationBar: SizedBox(
-          height: Platform.isIOS
-              ? (SizeExtension.safeBlockVertical! * 14)
-              : (SizeExtension.safeBlockVertical! * 10),
-          child: BottomNavigationBar(
-              selectedFontSize: Platform.isIOS
-                  ? (SizeExtension.safeBlockHorizontal! * 2.5)
-                  : (SizeExtension.safeBlockHorizontal! * 2.5),
-              unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
-              selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold),
-              unselectedItemColor: Colors.black,
-              type: BottomNavigationBarType.fixed,
-              selectedItemColor: Colors.blue,
-              backgroundColor: kF4F4F4,
-              items: <BottomNavigationBarItem>[
-                // user.permissions?.dashboardCskh != ["view"]
-                // if (user.permissions?.dashboardCskh.contains('view')??'')
-                // if (user.permissions!.dashboardCskh!.contains("views"))
+        onWillPop: () async {
+          return false;
+        },
+        child: Scaffold(
+          bottomNavigationBar: SizedBox(
+            height: Platform.isIOS
+                ? (SizeExtension.safeBlockVertical! * 14)
+                : (SizeExtension.safeBlockVertical! * 10),
+            child: BottomNavigationBar(
+                selectedFontSize: Platform.isIOS
+                    ? (SizeExtension.safeBlockHorizontal! * 2.5)
+                    : (SizeExtension.safeBlockHorizontal! * 2.5),
+                unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
+                selectedLabelStyle:
+                    const TextStyle(fontWeight: FontWeight.bold),
+                unselectedItemColor: Colors.black,
+                type: BottomNavigationBarType.fixed,
+                selectedItemColor: Colors.blue,
+                backgroundColor: kF4F4F4,
+                items: <BottomNavigationBarItem>[
+                  // user.permissions?.dashboardCskh != ["view"]
+                  // if (user.permissions?.dashboardCskh.contains('view')??'')
+                  // if (user.permissions!.dashboardCskh!.contains("views"))
 
-                BottomNavigationBarItem(
-                  label: AppString.textTicket,
-                  icon: Padding(
-                    padding: const EdgeInsets.only(bottom: 10.0),
-                    child: Image.asset(
-                      'assets/images/ticket.png',
-                      width: SizeExtension.safeBlockVertical! * 7,
-                      height: SizeExtension.safeBlockHorizontal! * 6.5,
-                    ),
-                  ),
-                ),
-                if (auth.IsView('social'))
                   BottomNavigationBarItem(
-                      label: AppString.textMessage,
-                      icon: Padding(
-                        padding: const EdgeInsets.only(bottom: 10.0),
-                        child: Image.asset(
-                          'assets/images/chatt.png',
-                          width: SizeExtension.safeBlockVertical! * 7,
-                          height: SizeExtension.safeBlockHorizontal! * 6,
-                        ),
-                      )),
-                BottomNavigationBarItem(
-                    label: AppString.textContact,
+                    label: AppString.textTicket,
                     icon: Padding(
                       padding: const EdgeInsets.only(bottom: 10.0),
                       child: Image.asset(
-                        'assets/images/people.png',
+                        'assets/images/ticket.png',
                         width: SizeExtension.safeBlockVertical! * 7,
                         height: SizeExtension.safeBlockHorizontal! * 6.5,
                       ),
-                    )),
-                if (auth.IsView('social'))
+                    ),
+                  ),
+                  if (auth.IsView('social'))
+                    BottomNavigationBarItem(
+                        label: AppString.textMessage,
+                        icon: Padding(
+                          padding: const EdgeInsets.only(bottom: 10.0),
+                          child: Image.asset(
+                            'assets/images/chatt.png',
+                            width: SizeExtension.safeBlockVertical! * 7,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                        )),
                   BottomNavigationBarItem(
-                      label: AppString.textNotification,
+                      label: AppString.textContact,
                       icon: Padding(
                         padding: const EdgeInsets.only(bottom: 10.0),
                         child: Image.asset(
-                          'assets/images/bell_ring.png',
+                          'assets/images/people.png',
+                          width: SizeExtension.safeBlockVertical! * 7,
+                          height: SizeExtension.safeBlockHorizontal! * 6.5,
+                        ),
+                      )),
+                  if (auth.IsView('social'))
+                    BottomNavigationBarItem(
+                        label: AppString.textNotification,
+                        icon: Padding(
+                          padding: const EdgeInsets.only(bottom: 10.0),
+                          child: Stack(children: [
+                            Image.asset('assets/images/bell_ring.png',
+                                width: SizeExtension.safeBlockVertical! * 7,
+                                height: SizeExtension.safeBlockHorizontal! * 6),
+                            BlocBuilder<NotificationCubit, NotificationState>(
+                              builder: (context, state) {
+                                return Positioned(
+                                    left: 28.0,
+                                    child: Container(
+                                      child: Text(
+                                        state.total.toString(),
+                                        style: TextStyleCustom
+                                            .dynamicLightTextStyle(
+                                                fontSize: 9.0,
+                                                textColor: kWhiteColor),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      decoration: BoxDecoration(
+                                          color: Colors.red,
+                                          borderRadius:
+                                              BorderRadius.circular(24)),
+                                      height: 12.0,
+                                      width: 12.0,
+                                    ));
+                              },
+                            )
+                          ]),
+                        )),
+                  BottomNavigationBarItem(
+                      label: AppString.textSetting,
+                      icon: Padding(
+                        padding: const EdgeInsets.only(bottom: 10.0),
+                        child: Image.asset(
+                          'assets/images/settings.png',
                           width: SizeExtension.safeBlockVertical! * 7,
                           height: SizeExtension.safeBlockHorizontal! * 6,
                         ),
                       )),
-                BottomNavigationBarItem(
-                    label: AppString.textSetting,
-                    icon: Padding(
-                      padding: const EdgeInsets.only(bottom: 10.0),
-                      child: Image.asset(
-                        'assets/images/settings.png',
-                        width: SizeExtension.safeBlockVertical! * 7,
-                        height: SizeExtension.safeBlockHorizontal! * 6,
-                      ),
-                    )),
-              ],
-              currentIndex: bottomSelectedIndex,
-              onTap: (index) {
-                setState(() {
-                  bottomSelectedIndex = index;
-                  selectedIndex = index;
-                });
-              }),
-        ),
-        body: _buildBody(),
-      ),
-    );
+                ],
+                currentIndex: bottomSelectedIndex,
+                onTap: (index) {
+                  setState(() {
+                    bottomSelectedIndex = index;
+                    selectedIndex = index;
+                  });
+                }),
+          ),
+          body: _buildBody(),
+        ));
   }
 
   _buildBody() {

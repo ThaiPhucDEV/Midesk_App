@@ -74,6 +74,28 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   ];
   String? selectedValue;
 
+  Widget appbar({required String title, required Widget body}) {
+    return Scaffold(
+      appBar: AppBar(
+        elevation: 0,
+        backgroundColor: kAppBar,
+        leading: IconButton(
+          icon: Icon(Icons.keyboard_backspace_rounded),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        //   automaticallyImplyLeading: false,
+        title: Text(
+          title,
+          style: TextStyle(fontSize: 14.0),
+        ),
+        centerTitle: true,
+      ),
+      body: body,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -89,25 +111,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           builder: (context, state) {
             //  final states = TicketDetailLoaded().ticket;
             if (state.ticketstatus == TicketDetailStatus.failure) {
-              return Center(child: Text(state.mess));
+              return appbar(
+                  body: const Center(
+                    child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
+                  ),
+                  title: "Lỗi kết nối");
             }
             if (state.ticketstatus == TicketDetailStatus.loading) {
-              return Scaffold(
-                appBar: AppBar(
-                  elevation: 0,
-                  backgroundColor: kAppBar,
-                  leading: IconButton(
-                    icon: Icon(Icons.keyboard_backspace_rounded),
-                    onPressed: () {},
-                  ),
-                  //   automaticallyImplyLeading: false,
-                  title: const Text(
-                    AppString.textLoading,
-                    style: TextStyle(fontSize: 14.0),
-                  ),
-                  centerTitle: true,
-                ),
+              return appbar(
                 body: ItemLoading(title: AppString.textLoadingWait),
+                title: AppString.textLoading,
               );
             }
             if (state.ticketstatus == TicketDetailStatus.success) {

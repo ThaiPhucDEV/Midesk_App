@@ -20,6 +20,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     }
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    //TicketDetails abc = await _ticketRepository.fetchTicketDetail(id);//
+
     await _ticketRepository.fetchTicketDetail(id).then((value) {
       if (value != null) {
         Future.delayed(const Duration(milliseconds: 100), () {
@@ -28,9 +30,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         });
       }
     }).onError((error, stackTrace) {
-      print(stackTrace);
+      print('Exceptions Failure Fetch Tickets ' + error.toString());
+
       emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.failure, mess: 'Error Data'));
+          ticketstatus: TicketDetailStatus.failure, mess: error.toString()));
     });
   }
 
@@ -45,19 +48,17 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   updateTicketCubit({required String data, int id = 5709}) async {
-    if (state.ticketstatus == TicketDetailStatus.loading) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-    }
+    // if (state.ticketstatus == TicketDetailStatus.loading) {
+    //   emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    // }
 
     if (state.ticketstatus == TicketDetailStatus.success) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+      // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
       var a = await _ticketRepository.updateTicket(id: id, data: data);
-      // emit(TicketDetailLoaded(
-      //     ticketstatus: TicketDetailStatus.loading,
-      //     ticket: (state as TicketDetailLoaded).ticket.copyWith(status: data)));
+
       emit(state.copyWith(
           ticketstatus: TicketDetailStatus.success,
-          ticket: state.ticket.copyWith(status: data)));
+          ticket: state.ticket.copyWith(status: a)));
     }
   }
 }

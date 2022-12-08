@@ -12,25 +12,31 @@ class NotificationCubit extends Cubit<NotificationState> {
   fechNotifications({required int id}) async {
     emit(state.copyWith(state: StateNotifiCation.loading));
     var data = await repo.fetchNotifications(id: id);
-    print('------data');
-    print(data.toString());
-    emit(state.copyWith(state: StateNotifiCation.loaded, notifications: data));
+    emit(state.copyWith(
+        state: StateNotifiCation.loaded,
+        notifications: data['data'],
+        total: data['countUnread']));
   }
 
-  fechNotifiAfterBack({required int id}) async {
+  fechNotificationAfterBack({required int id}) async {
     var data = await repo.fetchNotifications(id: id);
-    print('------data');
-    print(data.toString());
-    emit(state.copyWith(state: StateNotifiCation.loaded, notifications: data));
+    emit(state.copyWith(
+        state: StateNotifiCation.loaded,
+        notifications: data['data'],
+        total: data['countUnread']));
   }
 
-  Future maskReallAllCubit({required int id}) async {
-    await repo.maskRealAllRepo(id: id);
+  Future maskReadAllCubit({required int id}) async {
+    await repo.maskReadAllRepo(id: id);
     var data = await repo.fetchNotifications(id: id);
-    emit(state.copyWith(state: StateNotifiCation.loaded, notifications: data));
+    emit(state.copyWith(
+        state: StateNotifiCation.loaded,
+        notifications: data['data'],
+        total: data['countUnread']));
   }
 
-  Future maskRealCubit({required int id, required int idNoti}) async {
-    return await repo.maskRealRepo(idUser: id, idNoti: idNoti);
+  Future maskReadCubit({required int id, required int idNoti}) async {
+    await repo.maskReadRepo(idUser: id, idNoti: idNoti);
+    // emit(state.copyWith(state: StateNotifiCation.loaded));
   }
 }

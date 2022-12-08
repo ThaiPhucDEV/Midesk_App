@@ -11,23 +11,24 @@ class NotificationRepo {
       print('data from api notification');
       print(rs.toString());
 
-      return Notification.fromJson(rs['data']);
+      // return Notification.fromJson(rs['data']);
+      return rs['data'];
     } on Exception catch (e) {
       print('error' + e.toString());
     }
   }
 
-  Future maskRealAllRepo({required int id}) async {
+  Future maskReadAllRepo({required int id}) async {
     try {
-      return await api.maskRealAll(id: id);
+      return await api.maskReadAll(id: id);
     } catch (e) {
       throw (e);
     }
   }
 
-  Future maskRealRepo({required int idUser, required int idNoti}) async {
+  Future maskReadRepo({required int idUser, required int idNoti}) async {
     try {
-      return await api.maskReal(idUser: idUser, idNoti: idNoti);
+      return await api.maskRead(idUser: idUser, idNoti: idNoti);
     } on AppException catch (e) {
       throw (e.message);
     }
