@@ -322,8 +322,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Container(
-        decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(10.0)),
+        decoration: const BoxDecoration(
+            borderRadius: BorderRadius.all(Radius.circular(10.0)),
             color: kE7E7E7),
         child: Padding(
           padding: const EdgeInsets.all(15.0),
@@ -333,7 +333,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               children: [
                 Container(
                   width: MediaQuery.of(context).size.width * 0.135,
-                  color: kE7E7E7,
+                  color: color,
                   child: Center(
                     child: Text(
                       status,
@@ -361,7 +361,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     style: const TextStyle(),
                     child: Text(
                       minutes,
-                      style: TextStyle(
+                      style: const TextStyle(
                           fontStyle: FontStyle.italic,
                           fontSize: 12.0,
                           color: kAppBar),
@@ -674,22 +674,22 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       BuildContext context, Ticketdetail states, TicketDetailState state) {
     return PopupMenuButton<int>(
       itemBuilder: (context) => [
-        PopupMenuItem(
-          value: 1,
-          onTap: () {
-            // Future(
-            //   () => Navigator.of(context).push(
-            //     CupertinoPageRoute(
-            //         builder: (_) => ScreenEditTicket(ticket: states)),
-            //   ),
-            // );
-            context.read<TicketDetailCubit>().edit(edit: true);
-          },
-          child: const Text(
-            AppString.textEdit,
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-          ),
-        ),
+        // PopupMenuItem(
+        //   value: 1,
+        //   onTap: () {
+        //     // Future(
+        //     //   () => Navigator.of(context).push(
+        //     //     CupertinoPageRoute(
+        //     //         builder: (_) => ScreenEditTicket(ticket: states)),
+        //     //   ),
+        //     // );
+        //     context.read<TicketDetailCubit>().edit(edit: true);
+        //   },
+        //   child: const Text(
+        //     AppString.textEdit,
+        //     style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+        //   ),
+        // ),
         PopupMenuItem(
           onTap: () {
             // Navigator.pop(context);
