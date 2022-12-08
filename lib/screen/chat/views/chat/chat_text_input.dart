@@ -215,14 +215,14 @@ class _InputMessage extends State<ChatTextInput> {
 
   @override
   Widget build(BuildContext context) {
-    sendMessage() {
+    sendMessage() async {
       var message = textController.text;
       if (message.isEmpty) return;
-      // var _files;
-      // _files = convertFile(_image);
-      // print('============================================================');
-      // print(_files.runtimeType);
-      sendMessages(message, widget.chats);
+      var _files;
+      _files = await convertFile(_image);
+      print('============================================================');
+      print(_files.runtimeType);
+      //sendMessages(message, widget.chats);
       textController.text = '';
       focusNode.requestFocus();
     }

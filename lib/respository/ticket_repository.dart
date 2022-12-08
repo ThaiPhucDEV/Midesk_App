@@ -10,12 +10,8 @@ class TicketRepository {
 
   Future getTotalTicketRepo() async {
     var result = await api.getTotalTicket();
-    print('data from API of total Tickets');
-    print('LENGTH TOTALLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL');
-    print(result.toString() + "LENGTH1");
 
     Total data = Total.fromJson(result['data']);
-    print(data.toString() + "-=--=-=");
     return result;
   }
 

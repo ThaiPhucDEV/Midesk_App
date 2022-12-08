@@ -29,7 +29,8 @@ class ChatCubit extends Cubit<ChatState> {
     try {
       ChatRepository().fetchingChat(page).then((newPosts) {
         page++;
-
+        print("=============================================");
+        print(page);
         final chats = (state as ChatLoading).oldChat;
         chats.addAll(newPosts.data);
         emit(ChatLoaded(chats));

@@ -62,7 +62,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     _cubit = context.read<ChatPageCubit>();
     _cubit.fetchData(id: widget.chats.id!);
     _bindEventListeners();
-    _loadQuick();
+    //_loadQuick();
     super.initState();
   }
 
@@ -70,11 +70,11 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     helper!.addSipUaHelperListener(this);
   }
 
-  void _loadQuick() async {
-    await ChatRepository().fetchQuickChat(1, 20)!.then((value) => setState(() {
-          dataQuickChat = value.data!;
-        }));
-  }
+  // void _loadQuick() async {
+  //   await ChatRepository().fetchQuickChat(1, 20)!.then((value) => setState(() {
+  //         dataQuickChat = value.data!;
+  //       }));
+  // }
 
   // ignore: unused_field
   late String _selectedPriority = '';

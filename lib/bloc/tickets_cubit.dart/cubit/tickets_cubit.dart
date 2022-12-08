@@ -13,6 +13,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   TicketsCubit(this.repository) : super(const TicketsState());
   final TicketRepository repository;
   // var a = PreferenceUtils.init();
+
   int limit = 10;
   bool canLoadmore = true;
 
@@ -61,6 +62,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     if (canLoadmore == false) {
       return;
     }
+
     await repository
             .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter)
             .then((value) {

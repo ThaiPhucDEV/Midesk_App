@@ -25,8 +25,9 @@ class DioHttpProvider {
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
       token = await _storage.read(key: 'token');
-      if (token != null && token != '')
+      if (token != null && token != '') {
         options.headers['Authorization'] = 'Bearer $token';
+      }
       return handler.next(options);
     }, onError: (DioError error, handler) async {
       print("onError DioHTTPProvider:: $error");

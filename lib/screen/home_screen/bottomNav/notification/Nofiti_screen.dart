@@ -127,7 +127,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                             create: (context) =>
                                 context.read<TicketRepository>(),
                             child: DetailTicketScreen(
-                              id: id['ticket_id'],
+                              id: id['ticket_id'].toString(),
                               indexx: widget.indexx,
                             ),
                           );

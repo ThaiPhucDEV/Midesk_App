@@ -111,9 +111,6 @@ class _ChatsScreenState extends State<ChatsScreen>
 
   @override
   void registrationStateChanged(RegistrationState state) {
-    print(
-        '-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*-*--*-*-*-*-*-*-*-*-*---*-*-*-*-*-**-*-*-*--*-*-*-*-*-*-*');
-    print(state.state.runtimeType);
     if (state.state.toString().contains('RegistrationState.REGISTERED')) {
       // ignore: unnecessary_this
       setState(() {
@@ -167,38 +164,7 @@ class _ChatsScreenState extends State<ChatsScreen>
           IconButton(
               icon: actionIcon,
               onPressed: () {
-                showSearch(context: context, delegate: MagicSearch(data: []));
-                // setState(() {
-                //   if (actionIcon.icon == Icons.search) {
-                //     actionIcon = const Icon(Icons.close, color: Colors.white);
-                //     // appBarTitle = const TextField(
-                //     //   style: TextStyle(color: Colors.white),
-                //     //   decoration: InputDecoration(
-                //     //       prefix: Icon(Icons.search, color: Colors.white),
-                //     //       hintText: "Search..."),
-                //     // );
-                //     appBarTitle = TextFormField(
-                //         cursorColor: Colors.black,
-                //         decoration: InputDecoration(
-                //           hintText: 'Search',
-                //           hintStyle:
-                //               TextStyle(color: '#CFCFCF'.ConvertHextoColor()),
-                //           // suffixIcon: InkWell(
-                //           //   child: Icon(
-                //           //     Icons.search,
-                //           //     color: Colors.black,
-                //           //   ),
-                //           //   onTap: () {
-                //           //     ScaffoldMessenger.of(context).showSnackBar(
-                //           //         SnackBar(content: Text('content')));
-                //           //   },
-                //           // ),
-                //         ));
-                //   } else {
-                //     actionIcon = const Icon(Icons.search, color: Colors.white);
-                //     appBarTitle = const Text("Messenger");
-                //   }
-                // });
+                //showSearch(context: context, delegate: MagicSearch());
               })
         ],
       ),

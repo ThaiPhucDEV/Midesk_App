@@ -45,7 +45,8 @@ class MagicSearch extends SearchDelegate<String> {
     // TODO: implement buildLeading
     return IconButton(
         onPressed: () {
-          close(context, query);
+          //close(context, "");
+          Navigator.pop(context);
         },
         icon: AnimatedIcon(
           icon: AnimatedIcons.menu_arrow,
