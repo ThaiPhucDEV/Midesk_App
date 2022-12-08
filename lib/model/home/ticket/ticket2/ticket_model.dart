@@ -235,7 +235,7 @@ class RequesterInfo {
   final String phone;
 
   RequesterInfo({required this.fullname, required this.phone});
-  const RequesterInfo.emprty({this.fullname = '', this.phone = ''});
+  const RequesterInfo.emprty({this.fullname = 'Unknow', this.phone = 'Unknow'});
   factory RequesterInfo.fromJson(Map<String, dynamic> json) {
     return RequesterInfo(
         fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
