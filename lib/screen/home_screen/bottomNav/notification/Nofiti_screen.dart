@@ -53,40 +53,37 @@ class _NotifiScreenState extends State<NotifiScreen> {
         backgroundColor: kAppBar,
       ),
       body: Column(children: [
-        Expanded(
-          flex: 1,
-          child: Container(
-            decoration: BoxDecoration(color: kF3F3F3),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () {
-                    context
-                        .read<NotificationCubit>()
-                        .maskReallAllCubit(id: data.data_user.agent_id)
-                        .whenComplete(() =>
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                backgroundColor: Colors.black54,
-                                width: 150,
-                                behavior: SnackBarBehavior.floating,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10.0),
-                                ),
-                                content: const Text(
-                                  AppString.textMarkSuccess,
-                                  textAlign: TextAlign.center,
-                                ))));
-                  },
-                  child: Text(
-                    AppString.textMarkasread,
-                    style: TextStyleCustom.dynamicBoldTextStyle(
-                        textColor: k03A9F4, fontSize: 14.0),
-                  ),
+        Container(
+          height: 40,
+          decoration: const BoxDecoration(color: kF3F3F3),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () {
+                  context
+                      .read<NotificationCubit>()
+                      .maskReadAllCubit(id: data.data_user.agent_id)
+                      .whenComplete(() =>
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              width: 150,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              content: const Text(
+                                AppString.textMarkSuccess,
+                                textAlign: TextAlign.center,
+                              ))));
+                },
+                child: Text(
+                  AppString.textMarkasread,
+                  style: TextStyleCustom.dynamicBoldTextStyle(
+                      textColor: k03A9F4, fontSize: 14.0),
                 ),
-                const SizedBox(width: 20.0)
-              ],
-            ),
+              ),
+              const SizedBox(width: 20.0)
+            ],
           ),
         ),
         Expanded(
@@ -114,32 +111,33 @@ class _NotifiScreenState extends State<NotifiScreen> {
                 padding: EdgeInsets.zero,
                 itemBuilder: (context, index) {
                   return ItemNotifications(
-                      hasView: state.notifications.data[index].hasView,
-                      date: state.notifications.data[index].createdAt,
-                      title: state.notifications.data[index].title,
+                      hasView: state.notifications[index]['hasView'],
+                      date: state.notifications[index]['created_at'],
+                      title: state.notifications[index]['title'],
                       voidCallback: () async {
-                        var id = state.notifications.data[index];
+                        var id = state.notifications[index];
                         await context
                             .read<NotificationCubit>()
-                            .maskRealCubit(id: data, idNoti: id.id);
+                            .maskReadCubit(id: data, idNoti: id['id']);
                         Navigator.push(context,
                             CupertinoPageRoute(builder: (context) {
                           return RepositoryProvider(
                             create: (context) =>
                                 context.read<TicketRepository>(),
                             child: DetailTicketScreen(
-                              id: id.ticketId.toString(),
+                              id: id['ticket_id'].toString(),
                               indexx: widget.indexx,
                             ),
                           );
                         })).then((value) {
-                          notificationCubit.fechNotifiAfterBack(id: data);
+                          notificationCubit.fechNotificationAfterBack(id: data);
                         });
                       },
-                      name: state.notifications.data[index].id.toString(),
-                      description: state.notifications.data[index].content);
+                      name: state.notifications[index]['id'].toString(),
+                      description:
+                          state.notifications[index]['content'] ?? "Unknown");
                 },
-                itemCount: state.notifications.data.length,
+                itemCount: state.notifications.length,
               ),
             ),
           );

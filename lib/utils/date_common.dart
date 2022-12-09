@@ -1,6 +1,77 @@
 import 'package:intl/intl.dart';
 
 class DateCommon {
+
+  static String getVerboseDateTimeRepresentation(int timestamp) {
+    var format = DateFormat('dd/MM/yyyy HH:mm ');
+    var date = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
+    DateTime now = DateTime.now().toLocal();
+
+    DateTime localDateTime = date.toLocal();
+
+    if (localDateTime.difference(now).inDays == 0) {
+      var differenceInHours = localDateTime.difference(now).inHours.abs();
+      var differenceInMins = localDateTime.difference(now).inMinutes.abs();
+
+      if (differenceInHours > 0) {
+        return '$differenceInHours hours ago';
+      } else if (differenceInMins > 2) {
+        return '$differenceInMins mins ago';
+      } else {
+        return 'Just now';
+      }
+    }
+
+    String roughTimeString = DateFormat('jm').format(date);
+
+    if (localDateTime.day == now.day &&
+        localDateTime.month == now.month &&
+        localDateTime.year == now.year) {
+      return roughTimeString;
+    }
+
+    DateTime yesterday = now.subtract(const Duration(days: 1));
+
+    if (localDateTime.day == yesterday.day &&
+        localDateTime.month == now.month &&
+        localDateTime.year == now.year) {
+      return 'Yesterday';
+    }
+
+    if (now.difference(localDateTime).inDays < 4) {
+      String weekday = DateFormat(
+        'EEEE',
+      ).format(localDateTime);
+
+      return '$weekday, $roughTimeString';
+    }
+
+    return '${DateFormat('yMd').format(date)}, $roughTimeString';
+  }
+
+  static String dateConverter(String myDate) {
+    String date;
+    DateTime convertedDate = DateFormat("DD/MM/YYYY").parse(myDate.toString());
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = DateTime(now.year, now.month, now.day - 1);
+    final tomorrow = DateTime(now.year, now.month, now.day + 1);
+
+    final dateToCheck = convertedDate;
+    final checkDate =
+        DateTime(dateToCheck.year, dateToCheck.month, dateToCheck.day);
+    if (checkDate == today) {
+      date = "Today";
+    } else if (checkDate == yesterday) {
+      date = "Yesterday";
+    } else if (checkDate == tomorrow) {
+      date = "Tomorrow";
+    } else {
+      date = myDate;
+    }
+    return date;
+  }
+
   static String readTimestamp(int timestamp) {
     var now = DateTime.now();
     var format = DateFormat('MMM-d');

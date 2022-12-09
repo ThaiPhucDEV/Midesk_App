@@ -150,7 +150,7 @@ class _MyAppState extends State<MyApp> {
         home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
           builder: (context, state) {
             if (state is AuthenticationAuthenticated) {
-              return const HomeScreen();
+              return HomeScreen();
             }
             if (state is AuthenticationLoading) {
               return Scaffold(

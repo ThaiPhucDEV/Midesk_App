@@ -27,7 +27,7 @@ class ChatCard extends StatelessWidget {
       "USA",
       "Canada"
     ];
-
+    var url = chats.avatar;
     return InkWell(
       onTap: press,
       child: Padding(
@@ -39,9 +39,9 @@ class ChatCard extends StatelessWidget {
               children: [
                 Stack(
                   children: [
-                    const CircleAvatar(
+                    CircleAvatar(
                       radius: 24,
-                      backgroundImage: AssetImage(avatarDefault),
+                      backgroundImage: NetworkImage('https://el.tvu.edu.vn/images/avatar/no-avatar.png'),
                     ),
                     Positioned(
                       right: 0,
@@ -86,49 +86,53 @@ class ChatCard extends StatelessWidget {
                         const SizedBox(
                           height: 8,
                         ),
-                        SizedBox(
-                          height: SizeExtension.safeBlockVertical! * 3.5,
-                          child: ListView(
-                              scrollDirection: Axis.horizontal,
-                              children: countries.map((country) {
-                                return Padding(
-                                  padding: const EdgeInsets.all(5.0),
-                                  child: Container(
-                                      color: Colors.orangeAccent,
-                                      height: SizeExtension.safeBlockVertical! *
-                                          3.5,
-                                      alignment: Alignment.center,
-                                      child: Padding(
+                        chats.tag!.isEmpty
+                            ? (const SizedBox(
+                                height: 5,
+                              ))
+                            : (SizedBox(
+                                height: SizeExtension.safeBlockVertical! * 3.5,
+                                child: ListView(
+                                    scrollDirection: Axis.horizontal,
+                                    children: chats.tag!.map((tag) {
+                                      return Padding(
                                         padding: const EdgeInsets.all(5.0),
-                                        child: Text(
-                                          country,
-                                          style: const TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 12),
-                                        ),
-                                      )),
-                                );
-                              }).toList()),
-                        )
+                                        child: Container(
+                                            color: Colors.orangeAccent,
+                                            height: SizeExtension
+                                                    .safeBlockVertical! *
+                                                3.5,
+                                            alignment: Alignment.center,
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.all(5.0),
+                                              child: Text(
+                                                tag,
+                                                style: const TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 12),
+                                              ),
+                                            )),
+                                      );
+                                    }).toList()),
+                              ))
                       ],
                     ),
                   ),
                 ),
-                Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: <Widget>[
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: Container(
-                          color: Colors.red,
-                          child: Opacity(
-                            opacity: 0.64,
-                            child: Text(
-                                DateCommon.readTimestamp(chats.datecreate!)),
-                          ),
-                        ),
+                Column(children: <Widget>[
+                  Align(
+                    alignment: Alignment.centerRight,
+                    // ignore: avoid_unnecessary_containers
+                    child: Container(
+                      child: Opacity(
+                        opacity: 0.64,
+                        child: Text(DateCommon.getVerboseDateTimeRepresentation(
+                            chats.datecreate!)),
                       ),
-                    ]),
+                    ),
+                  ),
+                ]),
               ],
             ),
             Align(
@@ -136,9 +140,24 @@ class ChatCard extends StatelessWidget {
               // ignore: avoid_unnecessary_containers
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 5.0),
-                child: const Opacity(
+                child: Opacity(
                   opacity: 0.64,
-                  child: Text("Chỉ định xử lý"),
+                  child: RichText(
+                    text: TextSpan(
+                      style: DefaultTextStyle.of(context).style,
+                      children: const <TextSpan>[
+                        TextSpan(
+                            text: 'Assigee to: ',
+                            style: TextStyle(fontSize: 11.0)),
+                        TextSpan(
+                            text: 'James Jorro',
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12.0)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -166,5 +185,86 @@ class ChatCard extends StatelessWidget {
         size: 18.0,
       );
     }
+  }
+}
+
+class NetworkImageHandlerViewer extends StatefulWidget {
+  final String imageURL;
+  bool errorFoundInImageLoad = false;
+  NetworkImageHandlerViewer({Key? key, required this.imageURL})
+      : super(key: key);
+
+  @override
+  _NetworkImageHandlerViewerState createState() =>
+      _NetworkImageHandlerViewerState();
+}
+
+class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
+  @override
+  Widget build(BuildContext context) {
+    var size = MediaQuery.of(context).size;
+
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(4.0),
+          constraints: BoxConstraints(
+            maxWidth: size.width * 0.5,
+            minWidth: size.width * 0.01,
+          ),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
+          child: (widget.errorFoundInImageLoad)
+              ? Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      "Unable To Fetch Image",
+                    ),
+                    IconButton(
+                      iconSize: 40,
+                      onPressed: () {
+                        setState(() {
+                          if (mounted) {
+                            print("reloading image again");
+                            setState(() {
+                              widget.errorFoundInImageLoad = false;
+                            });
+                          }
+                        });
+                      },
+                      icon: const Icon(Icons.refresh),
+                    ),
+                    const Text(
+                      "Tap Refresh Icon To Reload!!!",
+                    ),
+                  ],
+                )
+              : Image.network(
+                  widget.imageURL,
+                  fit: BoxFit.fill,
+                  loadingBuilder: (context, child, loadingProgress) =>
+                      (loadingProgress == null)
+                          ? child
+                          : const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                  errorBuilder: (context, error, stackTrace) {
+                    Future.delayed(
+                      const Duration(milliseconds: 0),
+                      () {
+                        if (mounted) {
+                          setState(() {
+                            widget.errorFoundInImageLoad = true;
+                          });
+                        }
+                      },
+                    );
+                    return const Text('Your error widget...');
+                  },
+                ),
+        ),
+        const SizedBox(height: 25),
+      ],
+    );
   }
 }

@@ -218,10 +218,10 @@ class _InputMessage extends State<ChatTextInput> {
     sendMessage() async {
       var message = textController.text;
       if (message.isEmpty) return;
-      var _files;
-      _files = await convertFile(_image);
+      // var _files;
+      // _files = await convertFile(_image);
       print('============================================================');
-      print(_files.runtimeType);
+      print(message);
       //sendMessages(message, widget.chats);
       textController.text = '';
       focusNode.requestFocus();

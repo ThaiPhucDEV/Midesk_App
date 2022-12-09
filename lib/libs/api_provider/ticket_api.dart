@@ -27,10 +27,12 @@ class TicketAPI {
   }
 
   Future filterTicket(
-      {TicketsFilter? filter, int? page, required int id}) async {
-    int limit = 10;
+      {TicketsFilter? filter,
+      int limit = 10,
+      int page = 1,
+      required int id}) async {
     Map<String, dynamic> params = {
-      'page': page,
+      'page': 1,
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
@@ -126,7 +128,7 @@ class TicketAPI {
   Future updateTicketApi({required String status, required int id}) async {
     var c = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
       "status": status,
-      "priority": 1
+      // "priority": 1
     } //body: json.encode(object.toJson)
         );
     print('KET QUA' + c.toString());

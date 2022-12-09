@@ -15,7 +15,6 @@ class TicketRepository {
     return result;
   }
 
-
   Future fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
@@ -29,20 +28,15 @@ class TicketRepository {
   }
 
   Future fetchTickets(
-      {required int? page,
+      {required int limit,
       required TicketsFilter filter,
       required int id}) async {
     try {
       ListTicket data;
-      // =>>>> check null và giới hạn của các item
+      var result = await api.filterTicket(filter: filter, id: id, limit: limit);
+      data = ListTicket.fromRawJson(result['data']);
 
-      var result = await api.filterTicket(filter: filter, id: id, page: page!);
-      if (result['data'] != null) {
-        data = ListTicket.fromRawJson(result['data']);
-        return ListTicket(data: data.data);
-      } else {
-        return const ListTicket.empty();
-      }
+      return ListTicket(data: data.data);
     } on AppException catch (e) {
       Exception(e.toString());
     }

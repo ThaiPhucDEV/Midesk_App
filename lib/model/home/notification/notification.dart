@@ -1,10 +1,11 @@
 class Notification {
   final List<DataNotification> data;
-
-  Notification({required this.data});
+  final int currentPage;
+  Notification({required this.data, required this.currentPage});
 
   factory Notification.fromJson(Map<String, dynamic> json) {
     return Notification(
+        currentPage: json["current_page"] ?? 1,
         data: json['data'] != null
             ? (json['data'] as List)
                 .map((e) => DataNotification.fromJson(e))
@@ -12,7 +13,7 @@ class Notification {
             : []);
   }
 
-  const Notification.emprty({this.data = const []});
+  const Notification.empty({this.data = const [], this.currentPage = -1});
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     if (this.data != null) {

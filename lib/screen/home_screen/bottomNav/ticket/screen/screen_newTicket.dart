@@ -297,29 +297,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                          // padding: const EdgeInsets.only(left: 5.0, right: 8.0),
-                          // child: TextFormField(
-                          //     controller: edittingTitle,
-                          //     maxLines: 10,
-                          //     minLines: 1,
-                          //     validator: (value) {
-                          //       if (value!.isEmpty) {
-                          //         return AppString.textPleaseEnterTitle;
-                          //       }
-                          //       return null;
-                          //     },
-                          //     decoration: InputDecoration(
-                          //       filled: true,
-                          //       hintText: AppString.textWriteSubject,
-                          //       fillColor: kF4F4F4,
-                          //       hintStyle: TextStyle(
-                          //           fontSize: textSmall,
-                          //           fontStyle: FontStyle.italic),
-                          //     ),
-                          //     style:
-                          //         TextStyle(color: Colors.black, fontSize: 15.0)),
-                          ),
+                      Container(),
                       InkWell(
                         onTap: () {
                           _buildActionRequest(
