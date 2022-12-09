@@ -2,7 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+<<<<<<< HEAD
 
+=======
+>>>>>>> a41e701d559f805ee00f0994c5eb794608f4cf85
 class User {
   final String access_token;
   final String token_type;
@@ -177,7 +180,9 @@ class Roles {
 
   factory Roles.fromJson(Map<String, dynamic> map) {
     return Roles(
-      nameRoles: map['name'] == null ? NameRole.emprty() :  NameRole.fromJson(map['name']),
+      nameRoles: map['name'] == null
+          ? NameRole.emprty()
+          : NameRole.fromJson(map['name']),
       types: List<dynamic>.from(map['type'] ?? []),
     );
   }

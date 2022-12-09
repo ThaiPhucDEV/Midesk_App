@@ -170,4 +170,71 @@ class TicketAPI {
     var res = await _apiDioHttpProvider.dioGetRequestWithV2(url);
     return res;
   }
+
+//--Get Ticket by Department---//
+  Future getTicketByDepartment({required int id}) async {
+    var url = 'getall/ticket';
+    var params = {
+      "page": 1,
+      "limit": 50,
+      "order_by": "id:desc,groupid:desc",
+      "search": "assign_team<like>$id"
+    };
+
+    try {
+      var res =
+          await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
+      return res;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  /*--Get List Department--*/
+  Future fetchDepartmentsApi() async {
+    var url = 'team';
+    var params = {
+      'page': 1,
+      "limit": 50,
+      "order_by": "team_id:asc,groupid:desc"
+    };
+    var response = await _apiDioHttpProvider.dioGetRequest(url, params: params);
+    if (response != null) {
+      return response;
+    }
+    return;
+  }
+
+  //--- Get Agent by id Department--//{{url}}api/v3/team/agent/13
+  Future fetchAgentByDepartmentApi({required int id}) async {
+    var url = 'team/agent/$id';
+
+    try {
+      var response = await _apiDioHttpProvider.dioGetRequest(url);
+      return response;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  //--get ticket by agent ---{{url}}api/v2/getall/ticket?page=1&limit=5&order_by=id:desc,groupid:desc&search=assign_agent<=>26,assign_team<like>79
+  Future fetchTicketAgent(
+      {required int idAgent, required int idDepartment}) async {
+    String url = 'getall/ticket';
+    var params = {
+      "page": 1,
+      "limit": 20,
+      "order_by": "id:desc,groupid:desc",
+      "sub_field": "field:contact,field:creator,field:assign",
+      "search": "assign_agent<=>$idAgent,assign_team<like>$idDepartment"
+    };
+
+    try {
+      var response =
+          await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
+      return response;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
 }

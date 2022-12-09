@@ -35,7 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     var data = User.fromJson(userMap);
     notifications = BlocProvider.of<NotificationCubit>(context);
-    notifications.fechNotifications(id: data.data_user.agent_id);
+    notifications.fetchNotifications(id: data.data_user.agent_id);
     super.initState();
   }
 

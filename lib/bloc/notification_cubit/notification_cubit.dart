@@ -9,21 +9,21 @@ class NotificationCubit extends Cubit<NotificationState> {
   NotificationCubit(this.repo) : super(NotificationState());
   NotificationRepo repo;
 
-  fechNotifications({required int id}) async {
+  fetchNotifications({required int id}) async {
     emit(state.copyWith(state: StateNotifiCation.loading));
     var data = await repo.fetchNotifications(id: id);
     emit(state.copyWith(
         state: StateNotifiCation.loaded,
         notifications: data['data'],
-        total: data['countUnread']));
+        total: data['countUnread'] ?? 0));
   }
 
-  fechNotificationAfterBack({required int id}) async {
+  fetchNotificationAfterBack({required int id}) async {
     var data = await repo.fetchNotifications(id: id);
     emit(state.copyWith(
         state: StateNotifiCation.loaded,
         notifications: data['data'],
-        total: data['countUnread']));
+        total: data['countUnread'] ?? 0));
   }
 
   Future maskReadAllCubit({required int id}) async {
@@ -32,7 +32,7 @@ class NotificationCubit extends Cubit<NotificationState> {
     emit(state.copyWith(
         state: StateNotifiCation.loaded,
         notifications: data['data'],
-        total: data['countUnread']));
+        total: data['countUnread'] ?? 0));
   }
 
   Future maskReadCubit({required int id, required int idNoti}) async {

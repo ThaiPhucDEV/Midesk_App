@@ -21,10 +21,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   void loginButton(LoginButtonPressed event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
     try {
-      final token = await userRepository.login(
-        event.username,
-        event.password,
-      );
+      final token = await userRepository.login(event.username, event.password);
       emit(LoginSuccess(token: token));
       //authenticationBloc.add(LoggedIn(token: token));
       // emit(LoginInitial());

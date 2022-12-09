@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
@@ -39,6 +40,7 @@ class _TicketScreenState extends State<TicketScreen> {
 
   @override
   void initState() {
+    super.initState();
     ticketbegin = DateFormat('dd/MM/yy').format(DateTime.now());
     ticketend = DateFormat('dd/MM/yy').format(DateTime.now());
     var data = User.fromJson(userMap);
@@ -46,12 +48,12 @@ class _TicketScreenState extends State<TicketScreen> {
     print(data.toString());
     var id = data.data_user.agent_id;
 
-    super.initState();
-
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.loadTickets(id: id, refresh: true);
     _bloc.getTotalTicketcubit();
+    _bloc.fetchDepartmentsCubit();
+
     cubit = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
   }
@@ -152,10 +154,10 @@ class _TicketScreenState extends State<TicketScreen> {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                return _buildActionAssignee(context);
+                                _actionDepartment(context, state);
                               },
                               child: Row(
-                                children: const [
+                                children: [
                                   Flexible(child: Icon(Icons.people_alt_sharp)),
                                   Flexible(
                                     flex: 5,
@@ -163,8 +165,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                       padding:
                                           EdgeInsets.symmetric(horizontal: 4.0),
                                       child: Text(
-                                        AppString.textDepartment,
-                                        style: TextStyle(
+                                        state.department,
+                                        style: const TextStyle(
                                             overflow: TextOverflow.ellipsis),
                                       ),
                                     ),
@@ -177,58 +179,39 @@ class _TicketScreenState extends State<TicketScreen> {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                return _buildActionAssigneeToGroup(
-                                    context: context);
+                                Future.delayed(Duration.zero, () {
+                                  _bloc.fetchAgentByDepartmentsCubit(
+                                      id: state.idDepartment);
+                                  _actionAgent(context: context, state: state);
+                                });
                               },
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: const [
-                                  Flexible(child: Icon(Icons.person)),
-                                  Flexible(
-                                    flex: 5,
-                                    child: Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 4.0),
-                                      child: Text(
-                                        AppString.textAgent,
-                                        style: TextStyle(
-                                            overflow: TextOverflow.ellipsis),
-                                      ),
+                              child: (state.department == "Department")
+                                  ? Text('')
+                                  : Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        Flexible(child: Icon(Icons.person)),
+                                        Flexible(
+                                          flex: 5,
+                                          child: Padding(
+                                              padding: EdgeInsets.symmetric(
+                                                  horizontal: 4.0),
+                                              child: Text(
+                                                state.agent,
+                                                // AppString.textAgent,
+                                                style: TextStyle(
+                                                    overflow:
+                                                        TextOverflow.ellipsis),
+                                              )),
+                                        ),
+                                        Flexible(
+                                            child: Icon(Icons.arrow_drop_down))
+                                      ],
                                     ),
-                                  ),
-                                  Flexible(child: Icon(Icons.arrow_drop_down))
-                                ],
-                              ),
                             ),
                           )
                         ],
-                      )
-                      // RichText(
-                      //   // ignore: prefer_const_literals_to_create_immutables
-                      //   text: TextSpan(children: <TextSpan>[
-                      //     authorize.IsView('dashboard')
-                      //         ? const TextSpan(
-                      //             text: AppString.textEmployeeAssignee + ':',
-                      //             style: TextStyle(
-                      //                 fontWeight: FontWeight.bold,
-                      //                 fontSize: 15.0,
-                      //                 color: Colors.black))
-                      //         : const TextSpan(
-                      //             text: 'Error',
-                      //             style: TextStyle(
-                      //                 fontWeight: FontWeight.bold,
-                      //                 fontSize: 15.0,
-                      //                 color: Colors.black)),
-                      //     const TextSpan(text: '   '),
-                      //     TextSpan(
-                      //         text: nameUser +
-                      //             "\t\t Length:" +
-                      //             "\t" +
-                      //             state.tickets.data.length.toString(),
-                      //         style: const TextStyle(color: Colors.black))
-                      //   ]),
-                      // ),
-                      ),
+                      )),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () async {
@@ -1222,7 +1205,7 @@ class _TicketScreenState extends State<TicketScreen> {
         }));
   }
 
-  _buildActionAssignee(BuildContext context) {
+  _actionDepartment(BuildContext context, TicketsState state) {
     var size = MediaQuery.of(context).size;
     return showGeneralDialog(
         context: context,
@@ -1250,8 +1233,8 @@ class _TicketScreenState extends State<TicketScreen> {
                       children: [
                         Container(
                           alignment: Alignment.center,
-                          child: Text(
-                            'Department',
+                          child: const Text(
+                            AppString.textDepartment,
                             style: TextStyle(
                                 color: Colors.black,
                                 fontSize: 18.0,
@@ -1260,15 +1243,14 @@ class _TicketScreenState extends State<TicketScreen> {
                         ),
                         Card(
                           elevation: 0,
-                          color: '#F4F4F4'.HextoColor(),
+                          color: kF4F4F4,
                           child: Container(
                             padding: EdgeInsets.symmetric(horizontal: 10.0),
                             child: TextFormField(
                               controller: txtassignee,
                               decoration: InputDecoration(
-                                  hintText: 'Search',
-                                  hintStyle:
-                                      TextStyle(color: '#CFCFCF'.HextoColor()),
+                                  hintText: AppString.textSearch,
+                                  hintStyle: TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     color: Colors.green,
                                     icon: const Icon(Icons.search),
@@ -1277,22 +1259,40 @@ class _TicketScreenState extends State<TicketScreen> {
                             ),
                           ),
                         ),
-                        SizedBox(
-                          height: size.height * 0.4,
+                        Container(
+                          padding: EdgeInsets.only(bottom: 15.0),
+                          height: size.height * 0.42,
                           child: ListView.builder(
-                            padding: EdgeInsets.symmetric(vertical: 5),
+                            padding: EdgeInsets.zero,
                             itemBuilder: (context, index) => Card(
                               child: ListTile(
                                 onTap: () {
-                                  setState(() {
-                                    txtdepartment.text =
-                                        dataAssignee[index].createby.toString();
-                                  });
+                                  // state.copyWith(department: 'ssss');
+                                  context.read<TicketsCubit>().reload(
+                                      data: state.departments[index]
+                                              ['team_name']
+                                          .toString(),
+                                      id: state.departments[index]['id']);
+                                  context
+                                      .read<TicketsCubit>()
+                                      .getTicketByDepartmentCubit(
+                                          id: state.departments[index]
+                                              ['team_id']);
+
+                                  _bloc.realoadData(
+                                      state.departments[index]['team_id']);
+
+                                  // Future.delayed(Duration(seconds: 2), () {});
+                                  // setState(() {
+                                  //   txtdepartment.text =
+                                  //       dataAssignee[index].createby.toString();
+                                  // });
 
                                   Navigator.pop(context);
                                 },
                                 title: Text(
-                                  dataAssignee[index].createby.toString(),
+                                  state.departments[index]['team_name'],
+                                  // dataAssignee[index].createby.toString(),
                                   style: TextStyle(
                                     color: '#69BC86'.HextoColor(),
                                     fontSize: 16.0,
@@ -1303,14 +1303,14 @@ class _TicketScreenState extends State<TicketScreen> {
                                 leading: const CircleAvatar(
                                     backgroundColor: Colors.amber),
                                 subtitle: Text(
-                                  dataAssignee[index].title.toString(),
+                                  state.departments[index]['team_name']
+                                      .toString(),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                trailing: const Icon(Icons.arrow_right_sharp),
                               ),
                             ),
-                            itemCount: dataAssignee.length,
+                            itemCount: state.departments.length,
                             shrinkWrap: true,
                           ),
                         ),
@@ -1322,9 +1322,7 @@ class _TicketScreenState extends State<TicketScreen> {
         });
   }
 
-  _buildActionAssigneeToGroup({
-    required BuildContext context,
-  }) {
+  _actionAgent({required BuildContext context, required TicketsState state}) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1354,9 +1352,9 @@ class _TicketScreenState extends State<TicketScreen> {
                       children: [
                         Container(
                           alignment: Alignment.center,
-                          child: Text(
+                          child: const Text(
                             'Agent',
-                            style: const TextStyle(
+                            style: TextStyle(
                                 color: Colors.black,
                                 fontSize: 18.0,
                                 fontWeight: FontWeight.bold),
@@ -1391,13 +1389,17 @@ class _TicketScreenState extends State<TicketScreen> {
                               return Card(
                                 child: ListTile(
                                   onTap: () {
-                                    setState(() {
-                                      txtagent.text = name[index].toString();
-                                    });
+                                    cubit.reload(
+                                        data2: state.agents![index]['fullname']
+                                            .toString()); //fetchAgentByDepartmentsCubit   {{url}}api/v3/team/agent/13
+                                    _bloc.getTicketByAgentCubit(
+                                        idAgent: state.agents![index]['id'],
+                                        idDepartment: state.idDepartment);
                                     Navigator.pop(context);
                                   },
                                   title: Text(
-                                    name[index].toString(),
+                                    state.agents![index]['firstname']
+                                        .toString(),
                                     style: TextStyle(
                                       color: '#69BC86'.HextoColor(),
                                       fontSize: 16.0,
@@ -1411,14 +1413,15 @@ class _TicketScreenState extends State<TicketScreen> {
                                         [_random.nextInt(9) * 100],
                                   ),
                                   subtitle: Text(
-                                    _email[index].toString(),
+                                    state.agents![index]['firstname']
+                                        .toString(),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               );
                             },
-                            itemCount: name.length,
+                            itemCount: state.agents?.length,
                             shrinkWrap: true,
                           ),
                         ),
