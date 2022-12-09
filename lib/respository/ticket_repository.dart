@@ -43,7 +43,6 @@ class TicketRepository {
     return const ListTicket.empty();
   }
 
-  createTicketRepo(Tickets) {}
   Future deleteTicketRepo({required int id}) async {
     try {
       var rs = await api.deleteTicketApi(id: id);
@@ -79,5 +78,38 @@ class TicketRepository {
       e.toString();
     }
     return const Datas1.emprty();
+  }
+
+//-- fetch list department --//
+  Future fetchDepartmentsRepo() async {
+    try {
+      var response = await api.fetchDepartmentsApi();
+      return response['data']['data'];
+    } on AppException catch (e) {
+      print("---this is bug---" + e.toString());
+    }
+  }
+
+  //-- get agent by department --//
+  Future fetchAgentByDepartmentRepo({required int id}) async {
+    try {
+      var response = await api.fetchAgentByDepartmentApi(id: id);
+      return response['data'];
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  //--get ticket by department
+  Future getTicketByDepartmentRepo({required int id}) async {
+    try {
+      var response = await api.getTicketByDepartment(id: id);
+      var data = ListTicket.fromRawJson(response['data']);
+      return ListTicket(data: data.data);
+      // return response['data']['data'];
+
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
   }
 }

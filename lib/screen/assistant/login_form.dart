@@ -131,10 +131,7 @@ class _LoginFormState extends State<LoginForm> {
         }
         if (!_isUserError! && !_isPassError!) {
           BlocProvider.of<LoginBloc>(context).add(
-            LoginButtonPressed(
-              username: Urtext.text,
-              password: Passkeys.text,
-            ),
+            LoginButtonPressed(username: Urtext.text, password: Passkeys.text),
           );
           //   userRepository.isLogin = true;
         }

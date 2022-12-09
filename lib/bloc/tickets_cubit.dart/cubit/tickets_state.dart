@@ -133,19 +133,25 @@ class TicketsState {
   final StateStatus status;
   final String message;
   final ListTicket tickets;
+  final List<dynamic>? agents;
+  final String agent;
+  final int id;
   final List<dynamic> dataTotal;
   final String department;
+  final List<dynamic> departments;
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
   final TicketsFilter filter;
-  final String agent;
   final Datas1 contacts;
   final FilterTicketStatus filterTicketStatus;
   const TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
-      this.department = "Departments",
-      this.agent = "Agents",
+      this.department = "Department",
+      this.departments = const [],
+      this.id = -1,
+      this.agent = "Agent",
+      this.agents = const [],
       this.filterTimeTicketContact = FilterTimeTicketContact.home,
       this.contacts = const Datas1.emprty(),
       this.filter = TicketsFilter.yourUnresolved,
@@ -158,7 +164,10 @@ class TicketsState {
       TicketsFilter? filter,
       List<dynamic>? dataTotal,
       String? department,
+      List<dynamic>? departments,
       String? agent,
+      int? id,
+      List<dynamic>? agents,
       String? message,
       FilterTimeTicketContact? filterTimeTicketContact,
       ListTicket? tickets,
@@ -168,8 +177,11 @@ class TicketsState {
       filterTimeTicketContact:
           filterTimeTicketContact ?? this.filterTimeTicketContact,
       status: status ?? this.status,
+      departments: departments ?? this.departments,
       contacts: contacts ?? this.contacts,
       agent: agent ?? this.agent,
+      id: id ?? this.id,
+      agents: agents ?? this.agents,
       filter: filter ?? this.filter,
       department: department ?? this.department,
       filterTicketStatus: filterTicketStatus ?? this.filterTicketStatus,

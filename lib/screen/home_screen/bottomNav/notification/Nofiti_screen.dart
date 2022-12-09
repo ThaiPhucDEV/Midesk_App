@@ -33,7 +33,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
     var data = User.fromJson(userMap);
     super.initState();
     notificationCubit = BlocProvider.of<NotificationCubit>(context);
-    notificationCubit.fechNotifications(id: data.data_user.agent_id);
+    notificationCubit.fetchNotifications(id: data.data_user.agent_id);
   }
 
   @override
@@ -105,7 +105,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
         if (state.state == StateNotifiCation.loaded) {
           return RefreshIndicator(
             onRefresh: () async {
-              notificationCubit.fechNotifications(id: data);
+              notificationCubit.fetchNotifications(id: data);
             },
             child: Container(
               color: kWhiteColor,
@@ -132,7 +132,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                             ),
                           );
                         })).then((value) {
-                          notificationCubit.fechNotificationAfterBack(id: data);
+                          notificationCubit.fetchNotificationAfterBack(
+                              id: data);
                         });
                       },
                       name: state.notifications[index]['id'].toString(),

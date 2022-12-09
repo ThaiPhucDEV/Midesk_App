@@ -38,7 +38,15 @@ class TicketsCubit extends Cubit<TicketsState> {
     await loadTickets(refresh: true, filter: filters, id: id);
   }
 
-  reload({String? data, String? data2}) {
+  realoadData(int depart) {
+    emit(state.copyWith(id: depart));
+    emit(state.copyWith(status: StateStatus.success));
+  }
+
+  reload({String? data, int? id, String? data2}) {
+    // if (data2 == null) {
+    //   data2 = id!;
+    // }
     emit(state.copyWith(
         status: StateStatus.success, department: data, agent: data2));
   }
@@ -57,6 +65,22 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
   }
 
+  Future fetchAgentByDepartmentsCubit({required int id}) async {
+    var data = await repository.fetchAgentByDepartmentRepo(id: id);
+    emit(state.copyWith(status: StateStatus.success, agents: data));
+  }
+
+  Future getTicketByDepartmentCubit({required int id}) async {
+    emit(state.copyWith(status: StateStatus.loading));
+    ListTicket data = await repository.getTicketByDepartmentRepo(id: id);
+    emit(state.copyWith(tickets: data, status: StateStatus.success));
+  }
+
+  Future fetchDepartmentsCubit() async {
+    var data = await repository.fetchDepartmentsRepo();
+    emit(state.copyWith(status: StateStatus.success, departments: data));
+  }
+
   Future<void> loadTickets(
       {bool refresh = false, TicketsFilter? filter, int? id}) async {
     if (refresh == true) {
@@ -69,8 +93,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
 
     await repository
-            .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter)
-            .then((value) {
+        .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter)
+        .then((value) {
       if (value.data.isEmpty) {
         canLoadmore = false;
         return;
@@ -84,15 +108,12 @@ class TicketsCubit extends Cubit<TicketsState> {
         canLoadmore = false;
         return;
       }
-    })
-        // .onError((error, stackTrace) {
-        //   print(error);
-        //   print(stackTrace);
-        //   emit(state.copyWith(
-        //       message: error.toString(), status: StateStatus.failure));
-        // }
-        // )
-        ;
+    }).onError((error, stackTrace) {
+      print(error);
+      print(stackTrace);
+      emit(state.copyWith(
+          message: error.toString(), status: StateStatus.failure));
+    });
   }
 
   /*----ticket contacts---*/
