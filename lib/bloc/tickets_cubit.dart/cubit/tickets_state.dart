@@ -13,29 +13,6 @@ enum FilterTimeTicketContact {
   month,
   year;
 
-  // String get nameTimeTicketContact {
-  //   switch (this) {
-  //     case FilterTimeTicketContact.home:
-  //       return 'Last update date';
-  //     case FilterTimeTicketContact.week:
-  //       return 'Today';
-  //     case FilterTimeTicketContact.month:
-  //       return 'Yesterday';
-  //     case FilterTimeTicketContact.year:
-  //       return '3 days ago';
-  //     case FilterTimeTicketContact.year:
-  //       return '7 days ago';
-  //     case FilterTimeTicketContact.year:
-  //       return 'Last month';
-  //     case FilterTimeTicketContact.year:
-  //       return 'This month';
-  //     case FilterTimeTicketContact.year:
-  //       return 'This week';
-  //     default:
-  //       return 'Lỗi filter!';
-  //   }
-  // }
-
   String get time {
     switch (this) {
       case FilterTimeTicketContact.home:
@@ -65,21 +42,6 @@ enum FilterTimeTicketContact {
         return 'Lỗi filter!';
     }
   }
-
-  // String get time {
-  //   switch (this) {
-  //     case FilterTimeTicketContact.home:
-  //       return '';
-  //     case FilterTimeTicketContact.week:
-  //       return '1-week';
-  //     case FilterTimeTicketContact.month:
-  //       return '1-month';
-  //     case FilterTimeTicketContact.year:
-  //       return '1-year';
-  //     default:
-  //       return '';
-  //   }
-  // }
 }
 
 enum FilterTicketStatus {
@@ -172,14 +134,18 @@ class TicketsState {
   final String message;
   final ListTicket tickets;
   final List<dynamic> dataTotal;
+  final String department;
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
   final TicketsFilter filter;
+  final String agent;
   final Datas1 contacts;
   final FilterTicketStatus filterTicketStatus;
   const TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
+      this.department = "Departments",
+      this.agent = "Agents",
       this.filterTimeTicketContact = FilterTimeTicketContact.home,
       this.contacts = const Datas1.emprty(),
       this.filter = TicketsFilter.yourUnresolved,
@@ -191,6 +157,8 @@ class TicketsState {
       {StateStatus? status,
       TicketsFilter? filter,
       List<dynamic>? dataTotal,
+      String? department,
+      String? agent,
       String? message,
       FilterTimeTicketContact? filterTimeTicketContact,
       ListTicket? tickets,
@@ -201,7 +169,9 @@ class TicketsState {
           filterTimeTicketContact ?? this.filterTimeTicketContact,
       status: status ?? this.status,
       contacts: contacts ?? this.contacts,
+      agent: agent ?? this.agent,
       filter: filter ?? this.filter,
+      department: department ?? this.department,
       filterTicketStatus: filterTicketStatus ?? this.filterTicketStatus,
       message: message ?? this.message,
       dataTotal: dataTotal ?? this.dataTotal,

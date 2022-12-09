@@ -136,7 +136,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                         });
                       },
                       name: state.notifications[index]['id'].toString(),
-                      description: state.notifications[index]['content']);
+                      description: state.notifications[index]['content'] ??
+                          "Chưa có cập nhật mới !");
                 },
                 itemCount: state.notifications.length,
               ),

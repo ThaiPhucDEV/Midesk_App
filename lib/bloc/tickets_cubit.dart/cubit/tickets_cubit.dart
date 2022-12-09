@@ -38,6 +38,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     await loadTickets(refresh: true, filter: filters, id: id);
   }
 
+  reload({String? data, String? data2}) {
+    emit(state.copyWith(
+        status: StateStatus.success, department: data, agent: data2));
+  }
+
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     // if (state.status == StateStatus.success) {
     //   emit(state.copyWith(status: StateStatus.loading));
