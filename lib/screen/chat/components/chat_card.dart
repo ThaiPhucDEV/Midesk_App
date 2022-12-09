@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/date_common.dart';
@@ -16,76 +17,131 @@ class ChatCard extends StatelessWidget {
   final VoidCallback press;
   @override
   Widget build(BuildContext context) {
+    SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
+    List<String> countries = [
+      "Brazil",
+      "Nepal",
+      "India",
+      "China",
+      "USA",
+      "Canada"
+    ];
+
     return InkWell(
       onTap: press,
       child: Padding(
         padding: const EdgeInsets.symmetric(
             horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
-        child: Row(
-          children: [
-            Stack(
+        child: Column(
+          children: <Widget>[
+            Row(
               children: [
-                const CircleAvatar(
-                  radius: 24,
-                  backgroundImage: AssetImage(avatarDefault),
+                Stack(
+                  children: [
+                    const CircleAvatar(
+                      radius: 24,
+                      backgroundImage: AssetImage(avatarDefault),
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: Container(
+                              height: 15,
+                              width: 15,
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Padding(
+                                  padding: const EdgeInsets.all(2.0),
+                                  child: _icons(chats.channel ?? "")))),
+                    )
+                  ],
                 ),
-                Positioned(
-                  right: 0,
-                  bottom: 0,
-                  child: Container(
-                      height: 20,
-                      width: 20,
-                      child: Container(
-                          height: 15,
-                          width: 15,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
+                Expanded(
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: kDefaultPadding),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          chats.name ?? "",
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.w500),
+                        ),
+                        const SizedBox(height: 8),
+                        Opacity(
+                          opacity: 0.64,
+                          child: Text(
+                            chats.message ?? "",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          child: Padding(
-                              padding: const EdgeInsets.all(2.0),
-                              child: _icons(chats.channel ?? "")))),
-                )
+                        ),
+                        const SizedBox(
+                          height: 8,
+                        ),
+                        SizedBox(
+                          height: SizeExtension.safeBlockVertical! * 3.5,
+                          child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              children: countries.map((country) {
+                                return Padding(
+                                  padding: const EdgeInsets.all(5.0),
+                                  child: Container(
+                                      color: Colors.orangeAccent,
+                                      height: SizeExtension.safeBlockVertical! *
+                                          3.5,
+                                      alignment: Alignment.center,
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(5.0),
+                                        child: Text(
+                                          country,
+                                          style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 12),
+                                        ),
+                                      )),
+                                );
+                              }).toList()),
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+                Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: <Widget>[
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: Container(
+                          color: Colors.red,
+                          child: Opacity(
+                            opacity: 0.64,
+                            child: Text(
+                                DateCommon.readTimestamp(chats.datecreate!)),
+                          ),
+                        ),
+                      ),
+                    ]),
               ],
             ),
-            Expanded(
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: kDefaultPadding),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      chats.name ?? "",
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w500),
-                    ),
-                    const SizedBox(height: 8),
-                    Opacity(
-                      opacity: 0.64,
-                      child: Text(
-                        chats.message ?? "",
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                  ],
+            Align(
+              alignment: Alignment.centerRight,
+              // ignore: avoid_unnecessary_containers
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 5.0),
+                child: const Opacity(
+                  opacity: 0.64,
+                  child: Text("Chỉ định xử lý"),
                 ),
               ),
             ),
-            Column(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
-              Align(
-                alignment: Alignment.centerRight,
-                child: Container(
-                  //color: Colors.red,
-                  child: Opacity(
-                    opacity: 0.64,
-                    child: Text(DateCommon.readTimestamp(chats.datecreate!)),
-                  ),
-                ),
-              )
-            ]),
           ],
         ),
       ),

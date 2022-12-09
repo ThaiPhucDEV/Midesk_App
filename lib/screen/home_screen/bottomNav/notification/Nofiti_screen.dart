@@ -62,14 +62,16 @@ class _NotifiScreenState extends State<NotifiScreen> {
               children: [
                 TextButton(
                   onPressed: () {
-                    notificationCubit
+                    context
+                        .read<NotificationCubit>()
                         .maskReallAllCubit(id: data.data_user.agent_id)
                         .whenComplete(() =>
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                                backgroundColor: Colors.black54,
                                 width: 150,
                                 behavior: SnackBarBehavior.floating,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(10.0),
                                 ),
                                 content: const Text(
                                   AppString.textMarkSuccess,
@@ -106,30 +108,39 @@ class _NotifiScreenState extends State<NotifiScreen> {
             onRefresh: () async {
               notificationCubit.fechNotifications(id: data);
             },
-            child: ListView.builder(
-              padding: EdgeInsets.zero,
-              itemBuilder: (context, index) {
-                return ItemNotifications(
-                    hasView: state.notifications.data[index].hasView,
-                    date: state.notifications.data[index].createdAt,
-                    title: state.notifications.data[index].title,
-                    voidCallback: () {
-                      Navigator.push(context,
-                          CupertinoPageRoute(builder: (context) {
-                        var id = state.notifications.data[index].ticketId;
-                        return RepositoryProvider(
-                          create: (context) => context.read<TicketRepository>(),
-                          child: DetailTicketScreen(
-                            id: id.toString(),
-                            indexx: widget.indexx,
-                          ),
-                        );
-                      }));
-                    },
-                    name: state.notifications.data[index].id.toString(),
-                    description: state.notifications.data[index].content);
-              },
-              itemCount: state.notifications.data.length,
+            child: Container(
+              color: kWhiteColor,
+              child: ListView.builder(
+                padding: EdgeInsets.zero,
+                itemBuilder: (context, index) {
+                  return ItemNotifications(
+                      hasView: state.notifications.data[index].hasView,
+                      date: state.notifications.data[index].createdAt,
+                      title: state.notifications.data[index].title,
+                      voidCallback: () async {
+                        var id = state.notifications.data[index];
+                        await context
+                            .read<NotificationCubit>()
+                            .maskRealCubit(id: data, idNoti: id.id);
+                        Navigator.push(context,
+                            CupertinoPageRoute(builder: (context) {
+                          return RepositoryProvider(
+                            create: (context) =>
+                                context.read<TicketRepository>(),
+                            child: DetailTicketScreen(
+                              id: id.ticketId.toString(),
+                              indexx: widget.indexx,
+                            ),
+                          );
+                        })).then((value) {
+                          notificationCubit.fechNotifiAfterBack(id: data);
+                        });
+                      },
+                      name: state.notifications.data[index].id.toString(),
+                      description: state.notifications.data[index].content);
+                },
+                itemCount: state.notifications.data.length,
+              ),
             ),
           );
         }
