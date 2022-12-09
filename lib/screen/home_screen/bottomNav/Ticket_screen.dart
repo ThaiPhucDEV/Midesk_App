@@ -179,12 +179,11 @@ class _TicketScreenState extends State<TicketScreen> {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                _bloc
-                                    .fetchAgentByDepartmentsCubit(id: state.id)
-                                    .whenComplete(() => _actionAgent(
-                                        context: context, state: state));
-                                // Future.delayed(
-                                //     Duration(milliseconds: 2500), () {});
+                                Future.delayed(Duration.zero, () {
+                                  _bloc.fetchAgentByDepartmentsCubit(
+                                      id: state.idDepartment);
+                                  _actionAgent(context: context, state: state);
+                                });
                               },
                               child: (state.department == "Department")
                                   ? Text('')
@@ -1390,14 +1389,12 @@ class _TicketScreenState extends State<TicketScreen> {
                               return Card(
                                 child: ListTile(
                                   onTap: () {
-                                    // setState(() {
-                                    //   txtagent.text = name[index].toString();
-                                    // });
-                                    // cubit.reload(
-                                    //   data2: txtagent.text =
-                                    //       name[index].toString(),
-                                    // );fetchAgentByDepartmentsCubit   {{url}}api/v3/team/agent/13
-
+                                    cubit.reload(
+                                        data2: state.agents![index]['fullname']
+                                            .toString()); //fetchAgentByDepartmentsCubit   {{url}}api/v3/team/agent/13
+                                    _bloc.getTicketByAgentCubit(
+                                        idAgent: state.agents![index]['id'],
+                                        idDepartment: state.idDepartment);
                                     Navigator.pop(context);
                                   },
                                   title: Text(

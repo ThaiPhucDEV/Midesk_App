@@ -135,7 +135,8 @@ class TicketsState {
   final ListTicket tickets;
   final List<dynamic>? agents;
   final String agent;
-  final int id;
+  final int idDepartment;
+  final int idAgent;
   final List<dynamic> dataTotal;
   final String department;
   final List<dynamic> departments;
@@ -149,7 +150,8 @@ class TicketsState {
       this.dataTotal = const [],
       this.department = "Department",
       this.departments = const [],
-      this.id = -1,
+      this.idDepartment = -1,
+      this.idAgent = -1,
       this.agent = "Agent",
       this.agents = const [],
       this.filterTimeTicketContact = FilterTimeTicketContact.home,
@@ -166,7 +168,8 @@ class TicketsState {
       String? department,
       List<dynamic>? departments,
       String? agent,
-      int? id,
+      int? idAgent,
+      int? idDepartment,
       List<dynamic>? agents,
       String? message,
       FilterTimeTicketContact? filterTimeTicketContact,
@@ -177,10 +180,11 @@ class TicketsState {
       filterTimeTicketContact:
           filterTimeTicketContact ?? this.filterTimeTicketContact,
       status: status ?? this.status,
+      idAgent: idAgent ?? this.idAgent,
       departments: departments ?? this.departments,
       contacts: contacts ?? this.contacts,
       agent: agent ?? this.agent,
-      id: id ?? this.id,
+      idDepartment: idDepartment ?? this.idDepartment,
       agents: agents ?? this.agents,
       filter: filter ?? this.filter,
       department: department ?? this.department,

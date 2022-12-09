@@ -100,6 +100,19 @@ class TicketRepository {
     }
   }
 
+// get ticket by agent
+  Future getTicketByAgent(
+      {required int idAgent, required int idDepartment}) async {
+    try {
+      var res = await api.fetchTicketAgent(
+          idAgent: idAgent, idDepartment: idDepartment);
+      var data = ListTicket.fromRawJson(res['data']);
+      return ListTicket(data: data.data);
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
   //--get ticket by department
   Future getTicketByDepartmentRepo({required int id}) async {
     try {

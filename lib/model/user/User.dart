@@ -2,43 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-class Roles {
-  final String nameRoles;
-  final List<dynamic> types;
-  Roles({
-    required this.nameRoles,
-    required this.types,
-  });
-  const Roles.emprty({this.nameRoles = 'null', this.types = const []});
-
-  Roles copyWith({
-    String? nameRoles,
-    List<dynamic>? types,
-  }) {
-    return Roles(
-      nameRoles: nameRoles ?? this.nameRoles,
-      types: types ?? this.types,
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'name': nameRoles,
-      'type': types,
-    };
-  }
-
-  factory Roles.fromJson(Map<String, dynamic> map) {
-    return Roles(
-      nameRoles: map['name'] ?? '',
-      types: List<dynamic>.from(map['type'] ?? []),
-    );
-  }
-
-  @override
-  String toString() => 'Roles(nameRoles: $nameRoles, types: $types)';
-}
-
 class User {
   final String access_token;
   final String token_type;
@@ -182,6 +145,84 @@ class PermissionnUser {
   @override
   String toString() =>
       'Permissions(dashboardCskh: $dashboard, monitorChat: $monitorChat)';
+}
+
+class Roles {
+  final NameRole nameRoles;
+  final List<dynamic> types;
+  Roles({
+    required this.nameRoles,
+    required this.types,
+  });
+  const Roles.emprty(
+      {this.nameRoles = const NameRole.emprty(), this.types = const []});
+
+  Roles copyWith({
+    NameRole? nameRoles,
+    List<dynamic>? types,
+  }) {
+    return Roles(
+      nameRoles: nameRoles ?? this.nameRoles,
+      types: types ?? this.types,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': nameRoles,
+      'type': types,
+    };
+  }
+
+  factory Roles.fromJson(Map<String, dynamic> map) {
+    return Roles(
+      nameRoles: map['name'] == null
+          ? NameRole.emprty()
+          : NameRole.fromJson(map['name']),
+      types: List<dynamic>.from(map['type'] ?? []),
+    );
+  }
+
+  @override
+  String toString() => 'Roles(nameRoles: $nameRoles, types: $types)';
+}
+
+class NameRole {
+  final String? name;
+  final String? type;
+
+  NameRole({
+    required this.name,
+    required this.type,
+  });
+  const NameRole.emprty({this.name = 'null', this.type = ""});
+
+  NameRole copyWith({
+    String? name,
+    String? type,
+  }) {
+    return NameRole(
+      name: name ?? this.name,
+      type: type ?? this.type,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'type': type,
+    };
+  }
+
+  factory NameRole.fromJson(Map<String, dynamic> map) {
+    return NameRole(
+      name: map['name'] ?? '',
+      type: map['type'] ?? "",
+    );
+  }
+
+  @override
+  String toString() => 'Roles(nameRoles: $name, types: $type)';
 }
 
 // class PermissionnUser {

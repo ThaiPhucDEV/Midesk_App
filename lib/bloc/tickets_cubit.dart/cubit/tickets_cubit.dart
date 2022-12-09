@@ -39,7 +39,12 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   realoadData(int depart) {
-    emit(state.copyWith(id: depart));
+    emit(state.copyWith(idDepartment: depart));
+    emit(state.copyWith(status: StateStatus.success));
+  }
+
+  payloadData(int agent) {
+    emit(state.copyWith(idAgent: agent));
     emit(state.copyWith(status: StateStatus.success));
   }
 
@@ -63,6 +68,15 @@ class TicketsCubit extends Cubit<TicketsState> {
           status: StateStatus.success,
           dataTotal: resultTotal['data']['data2']));
     }
+  }
+
+  // get ticket by agent //assign_agent<=>26,assign_team<like>79
+  Future getTicketByAgentCubit(
+      {required int idAgent, required int idDepartment}) async {
+    emit(state.copyWith(status: StateStatus.loading));
+    var data = await repository.getTicketByAgent(
+        idAgent: idAgent, idDepartment: idDepartment);
+    emit(state.copyWith(tickets: data, status: StateStatus.success));
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
