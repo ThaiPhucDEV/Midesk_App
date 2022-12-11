@@ -46,9 +46,10 @@ class UserRepository {
       "password": password,
     });
     //save user to local data\
+
     Map<String, dynamic> jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
-
+  
     PreferenceUtils.setString("profile", user);
     print('------USER-------');
     print(user.toString());

@@ -2,6 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+<<<<<<< HEAD
+
+=======
+>>>>>>> a41e701d559f805ee00f0994c5eb794608f4cf85
 class User {
   final String access_token;
   final String token_type;
@@ -53,6 +57,7 @@ class User {
     return 'User(access_token: $access_token, token_type: $token_type, expires_in: $expires_in, data_user: $data_user, roles: $roles, permissionUser: $permissionUser, departments: $departments )';
   }
 }
+
 
 class DataUser {
   final int agent_id;
@@ -154,8 +159,7 @@ class Roles {
     required this.nameRoles,
     required this.types,
   });
-  const Roles.emprty(
-      {this.nameRoles = const NameRole.emprty(), this.types = const []});
+  const Roles.emprty({this.nameRoles = const NameRole.emprty(), this.types = const []});
 
   Roles copyWith({
     NameRole? nameRoles,
@@ -187,7 +191,8 @@ class Roles {
   String toString() => 'Roles(nameRoles: $nameRoles, types: $types)';
 }
 
-class NameRole {
+
+class NameRole{
   final String? name;
   final String? type;
 

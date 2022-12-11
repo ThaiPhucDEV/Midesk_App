@@ -53,39 +53,37 @@ class _NotifiScreenState extends State<NotifiScreen> {
         backgroundColor: kAppBar,
       ),
       body: Column(children: [
-        Expanded(
-          flex: 1,
-          child: Container(
-            decoration: BoxDecoration(color: kF3F3F3),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                TextButton(
-                  onPressed: () {
-                    context
-                        .read<NotificationCubit>()
-                        .maskReadAllCubit(id: data.data_user.agent_id)
-                        .whenComplete(() =>
-                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                                width: 150,
-                                behavior: SnackBarBehavior.floating,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10.0),
-                                ),
-                                content: const Text(
-                                  AppString.textMarkSuccess,
-                                  textAlign: TextAlign.center,
-                                ))));
-                  },
-                  child: Text(
-                    AppString.textMarkasread,
-                    style: TextStyleCustom.dynamicBoldTextStyle(
-                        textColor: k03A9F4, fontSize: 14.0),
-                  ),
+        Container(
+          height: 40,
+          decoration: const BoxDecoration(color: kF3F3F3),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () {
+                  context
+                      .read<NotificationCubit>()
+                      .maskReadAllCubit(id: data.data_user.agent_id)
+                      .whenComplete(() =>
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              width: 150,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10.0),
+                              ),
+                              content: const Text(
+                                AppString.textMarkSuccess,
+                                textAlign: TextAlign.center,
+                              ))));
+                },
+                child: Text(
+                  AppString.textMarkasread,
+                  style: TextStyleCustom.dynamicBoldTextStyle(
+                      textColor: k03A9F4, fontSize: 14.0),
                 ),
-                const SizedBox(width: 20.0)
-              ],
-            ),
+              ),
+              const SizedBox(width: 20.0)
+            ],
           ),
         ),
         Expanded(
@@ -137,8 +135,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                         });
                       },
                       name: state.notifications[index]['id'].toString(),
-                      description: state.notifications[index]['content'] ??
-                          "Chưa có cập nhật mới !");
+                      description:
+                          state.notifications[index]['content'] ?? "Unknown");
                 },
                 itemCount: state.notifications.length,
               ),

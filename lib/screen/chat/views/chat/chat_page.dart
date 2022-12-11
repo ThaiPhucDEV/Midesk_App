@@ -445,8 +445,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         widget
                       ],
                     )),
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
                   color: kF4F4F4,
                 )),
           );

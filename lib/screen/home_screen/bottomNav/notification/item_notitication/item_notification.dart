@@ -39,9 +39,9 @@ class ItemNotifications extends StatelessWidget {
     return InkWell(
       onTap: voidCallback,
       child: Container(
-        margin: EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
+        margin: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(5.0)),
+          borderRadius: const BorderRadius.all(Radius.circular(5.0)),
           color: hasView == false ? Colors.grey[200] : kWhiteColor,
         ),
         // elevation: 1.0 / 2,
@@ -49,50 +49,60 @@ class ItemNotifications extends StatelessWidget {
           padding: const EdgeInsets.symmetric(
               horizontal: kDefaultPadding / 2 + 5,
               vertical: kDefaultPadding / 2),
-          child: Row(
+          child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.only(right: 12.0),
-                child: Image.asset(
-                  'assets/images/bell_ring.png',
-                  height: 25.0,
-                ),
-              ),
-              Expanded(
-                flex: 4,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _parseHtmlString(title),
-                      maxLines: 2,
-                      style: const TextStyle(
-                          fontSize: 14.0,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black),
+              Row(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 12.0),
+                    child: Image.asset(
+                      'assets/images/bell_ring.png',
+                      height: 25.0,
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 5.0),
-                      child: Text(
-                        _parseHtmlString(description),
-                        maxLines: 2,
-                        style: TextStyle(
-                            fontStyle: FontStyle.italic,
-                            fontSize: 12.0,
-                            color: Colors.grey),
-                      ),
-                    )
-                  ],
-                ),
+                  ),
+                  Expanded(
+                    flex: 4,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _parseHtmlString(title),
+                          maxLines: 2,
+                          style: const TextStyle(
+                              fontSize: 14.0,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.only(top: 5.0),
+                          child: Text(
+                            _parseHtmlString(description),
+                            maxLines: 2,
+                            style: const TextStyle(
+                                fontStyle: FontStyle.italic,
+                                fontSize: 12.0,
+                                color: Colors.grey),
+                          ),
+                        ),
+                        Align(
+                  alignment: Alignment.bottomRight,
+                  // ignore: avoid_unnecessary_containers
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 5.0),
+                    // ignore: unnecessary_string_interpolations
+                    child: Text('${DateCommon.getVerboseDateTimeRepresentation(date)}',
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                            color: Colors.black,
+                            fontSize: 11.0,
+                            fontStyle: FontStyle.normal)),
+                  ))
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              Flexible(
-                child: Text('${DateCommon.formatTime(date)}',
-                    textAlign: TextAlign.right,
-                    style: const TextStyle(
-                      color: kGreyText,
-                      fontSize: 11.0,
-                    )),
-              )
+              
             ],
           ),
         ),
