@@ -1268,11 +1268,11 @@ class _TicketScreenState extends State<TicketScreen> {
                               child: ListTile(
                                 onTap: () {
                                   // state.copyWith(department: 'ssss');
-                                  context.read<TicketsCubit>().reload(
-                                      data: state.departments[index]
-                                              ['team_name']
-                                          .toString(),
-                                      id: state.departments[index]['id']);
+                                  context.read<TicketsCubit>().reloadName(
+                                        data: state.departments[index]
+                                                ['team_name']
+                                            .toString(),
+                                      );
                                   context
                                       .read<TicketsCubit>()
                                       .getTicketByDepartmentCubit(
@@ -1281,7 +1281,8 @@ class _TicketScreenState extends State<TicketScreen> {
 
                                   _bloc.realoadData(
                                       state.departments[index]['team_id']);
-
+                                  _bloc.fetchAgentByDepartmentsCubit(
+                                      id: state.departments[index]['team_id']);
                                   // Future.delayed(Duration(seconds: 2), () {});
                                   // setState(() {
                                   //   txtdepartment.text =
@@ -1389,12 +1390,12 @@ class _TicketScreenState extends State<TicketScreen> {
                               return Card(
                                 child: ListTile(
                                   onTap: () {
-                                    cubit.reload(
+                                    cubit.reloadName(
                                         data2: state.agents![index]['fullname']
                                             .toString()); //fetchAgentByDepartmentsCubit   {{url}}api/v3/team/agent/13
-                                    _bloc.getTicketByAgentCubit(
-                                        idAgent: state.agents![index]['id'],
-                                        idDepartment: state.idDepartment);
+                                    // _bloc.getTicketByAgentCubit(
+                                    //     idAgent: state.agents![index]['id'],
+                                    //     idDepartment: state.idDepartment);
                                     Navigator.pop(context);
                                   },
                                   title: Text(

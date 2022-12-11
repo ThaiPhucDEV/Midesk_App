@@ -48,10 +48,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.success));
   }
 
-  reload({String? data, int? id, String? data2}) {
-    // if (data2 == null) {
-    //   data2 = id!;
-    // }
+  reloadName({String? data, String? data2}) {
     emit(state.copyWith(
         status: StateStatus.success, department: data, agent: data2));
   }
