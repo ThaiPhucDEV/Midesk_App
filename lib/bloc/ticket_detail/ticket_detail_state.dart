@@ -10,7 +10,7 @@ class TicketDetailState {
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
-      this.ticket = const Ticketdetail.emprty()});
+      this.ticket = const Ticketdetail.empty()});
 
   TicketDetailState copyWith(
       {Ticketdetail? ticket,

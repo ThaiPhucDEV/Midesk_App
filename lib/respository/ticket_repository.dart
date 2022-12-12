@@ -77,7 +77,7 @@ class TicketRepository {
     } catch (e) {
       e.toString();
     }
-    return const Datas1.emprty();
+    return const Datas1.empty();
   }
 
 //-- fetch list department --//

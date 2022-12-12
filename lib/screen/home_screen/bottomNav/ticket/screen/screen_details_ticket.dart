@@ -1008,14 +1008,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               ),
                             ),
                             InputChip(
-                              labelPadding: EdgeInsets.zero,
-                              backgroundColor:
-                                  changeColorStatus(states.status.toString()),
-                              label: ItemStatusDetail(
-                                  selectedRadioStatus:
-                                      states.status.toString()),
-                              onDeleted: () {},
-                            )
+                                labelPadding: EdgeInsets.zero,
+                                backgroundColor:
+                                    changeColorStatus(states.status.toString()),
+                                label: ItemStatusDetail(
+                                    selectedRadioStatus:
+                                        states.status.toString()),
+                                onDeleted: () {})
                           ],
                         ),
                       ),
@@ -1138,7 +1137,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               visible: !isVisible,
               child: Padding(
                 padding: const EdgeInsets.only(
-                    left: 22.0, right: 22.0, top: 22.0, bottom: 0.0),
+                    left: 22.0, right: 22.0, top: 22.0 ),
                 child: ItemComment(
                     date: states.getTicketsDetail.first.dateCreate,
                     private: states.getTicketsDetail.first.private,
@@ -1240,8 +1239,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Visibility(
               visible: !isVisible,
               child: Padding(
-                padding:
-                    const EdgeInsets.only(left: 22.0, right: 22.0, bottom: 0.0),
+                padding: const EdgeInsets.only(
+                    left: 22.0, right: 22.0, bottom: 20.0),
                 child: states.getTicketsDetail.length == 1
                     ? Container()
                     : ItemComment(

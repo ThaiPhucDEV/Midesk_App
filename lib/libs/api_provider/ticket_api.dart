@@ -26,6 +26,7 @@ class TicketAPI {
     return {};
   }
 
+  var subfield = {"sub_field": "field:contact,field:creator,field:assign"};
   Future filterTicket(
       {TicketsFilter? filter,
       int limit = 10,
@@ -180,6 +181,7 @@ class TicketAPI {
       "order_by": "id:desc,groupid:desc",
       "search": "assign_team<like>$id"
     };
+    params.addAll(subfield);
 
     try {
       var res =
@@ -205,7 +207,7 @@ class TicketAPI {
     return;
   }
 
-  //--- Get Agent by id Department--//{{url}}api/v3/team/agent/13
+  ///--- Get Agent by id Department--
   Future fetchAgentByDepartmentApi({required int id}) async {
     var url = 'team/agent/$id';
 
@@ -217,7 +219,7 @@ class TicketAPI {
     }
   }
 
-  //--get ticket by agent ---{{url}}api/v2/getall/ticket?page=1&limit=5&order_by=id:desc,groupid:desc&search=assign_agent<=>26,assign_team<like>79
+  ///--get ticket by agent ---
   Future fetchTicketAgent(
       {required int idAgent, required int idDepartment}) async {
     String url = 'getall/ticket';
@@ -225,9 +227,9 @@ class TicketAPI {
       "page": 1,
       "limit": 20,
       "order_by": "id:desc,groupid:desc",
-      "sub_field": "field:contact,field:creator,field:assign",
       "search": "assign_agent<=>$idAgent,assign_team<like>$idDepartment"
     };
+    params.addAll(subfield);
 
     try {
       var response =

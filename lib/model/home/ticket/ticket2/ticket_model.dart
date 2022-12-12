@@ -9,7 +9,7 @@ class TicketDetails {
         message: json['message'],
         ticketdetail: json['data'] != null
             ? Ticketdetail.fromJson(json['data'])
-            : Ticketdetail.emprty());
+            : Ticketdetail.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -72,7 +72,7 @@ class Ticketdetail {
     required this.getTicketLabel,
     // this.getTicketsEvent
   });
-  const Ticketdetail.emprty(
+  const Ticketdetail.empty(
       {this.id = -1,
       this.ticketId = '',
       this.title = '',
@@ -89,12 +89,12 @@ class Ticketdetail {
       this.requesterType = '',
       this.datecreate = -1,
       this.dateupdate = -1,
-      this.requesterInfo = const RequesterInfo.emprty(),
+      this.requesterInfo = const RequesterInfo.empty(),
       this.tags = const [],
       this.getTicketsDetail = const [],
-      this.getTicketAssign = const GetTicketAssign.emprty(),
-      this.getTicketCategory = const GetTicketCategory.emprty(),
-      this.getTicketLabel = const Tags.emprty()});
+      this.getTicketAssign = const GetTicketAssign.empty(),
+      this.getTicketCategory = const GetTicketCategory.empty(),
+      this.getTicketLabel = const Tags.empty()});
   factory Ticketdetail.fromJson(Map<String, dynamic> json) {
     return Ticketdetail(
         id: json['id'] ?? -1,
@@ -115,7 +115,7 @@ class Ticketdetail {
         dateupdate: json['dateupdate'] ?? -1,
         requesterInfo: json['requester_info'] != null
             ? RequesterInfo.fromJson(json['requester_info'])
-            : const RequesterInfo.emprty(),
+            : const RequesterInfo.empty(),
         getTicketsDetail: (json['get_tickets_detail'] != null)
             ? (json['get_tickets_detail'] as List)
                 .map((e) => GetTicketsDetail.fromJson(e))
@@ -126,13 +126,13 @@ class Ticketdetail {
             : [],
         getTicketCategory: json['get_ticket_category'] != null
             ? GetTicketCategory.fromJson(json['get_ticket_category'])
-            : GetTicketCategory.emprty(),
+            : GetTicketCategory.empty(),
         getTicketAssign: json['get_ticket_assign'] != null
             ? GetTicketAssign.fromJson(json['get_ticket_assign'])
-            : GetTicketAssign.emprty(),
+            : GetTicketAssign.empty(),
         getTicketLabel: json['get_ticket_label'] != null
             ? Tags.fromJson(json['get_ticket_label'])
-            : Tags.emprty());
+            : Tags.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -235,7 +235,7 @@ class RequesterInfo {
   final String phone;
 
   RequesterInfo({required this.fullname, required this.phone});
-  const RequesterInfo.emprty({this.fullname = 'Unknow', this.phone = 'Unknow'});
+  const RequesterInfo.empty({this.fullname = 'Unknow', this.phone = 'Unknow'});
   factory RequesterInfo.fromJson(Map<String, dynamic> json) {
     return RequesterInfo(
         fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
@@ -253,10 +253,10 @@ class GetTicketCategory {
   final ChildrenLevel childrenLevel1;
   final ChildrenLevel childrenLevel2;
   final ChildrenLevel childrenLevel3;
-  const GetTicketCategory.emprty(
-      {this.childrenLevel1 = const ChildrenLevel.emprty(),
-      this.childrenLevel2 = const ChildrenLevel.emprty(),
-      this.childrenLevel3 = const ChildrenLevel.emprty()});
+  const GetTicketCategory.empty(
+      {this.childrenLevel1 = const ChildrenLevel.empty(),
+      this.childrenLevel2 = const ChildrenLevel.empty(),
+      this.childrenLevel3 = const ChildrenLevel.empty()});
   GetTicketCategory(
       {required this.childrenLevel1,
       required this.childrenLevel2,
@@ -266,13 +266,13 @@ class GetTicketCategory {
     return GetTicketCategory(
         childrenLevel1: json['children_level_1'] != null
             ? ChildrenLevel.fromJson(json['children_level_1'])
-            : ChildrenLevel.emprty(),
+            : ChildrenLevel.empty(),
         childrenLevel2: json['children_level_2'] != null
             ? ChildrenLevel.fromJson(json['children_level_2'])
-            : ChildrenLevel.emprty(),
+            : ChildrenLevel.empty(),
         childrenLevel3: json['children_level_3'] != null
             ? ChildrenLevel.fromJson(json['children_level_3'])
-            : ChildrenLevel.emprty());
+            : ChildrenLevel.empty());
   }
 
   Map<String, dynamic> toJson() {
@@ -296,7 +296,7 @@ class ChildrenLevel {
   final int parent;
 
   ChildrenLevel({required this.id, required this.name, required this.parent});
-  const ChildrenLevel.emprty({this.id = -1, this.name = '-', this.parent = -1});
+  const ChildrenLevel.empty({this.id = -1, this.name = '-', this.parent = -1});
   factory ChildrenLevel.fromJson(Map<String, dynamic> json) {
     return ChildrenLevel(
         id: json['id'] ?? 0,
@@ -316,7 +316,7 @@ class ChildrenLevel {
 class Tags {
   final int id;
   final String name;
-  const Tags.emprty({this.id = -1, this.name = ""});
+  const Tags.empty({this.id = -1, this.name = ""});
   Tags({required this.id, required this.name});
 
   factory Tags.fromJson(Map<String, dynamic> json) {
@@ -395,7 +395,7 @@ class Attaments {
       required this.fileName,
       required this.fileOriginal,
       required this.link});
-  Attaments.emprty(
+  Attaments.empty(
       {this.fileSize = '',
       this.fileExtension = '',
       this.fileName = '',
@@ -460,7 +460,7 @@ class GetTicketsCreator {
 class GetTicketAssign {
   final int id;
   final String fullname;
-  const GetTicketAssign.emprty({this.id = -1, this.fullname = 'Unknow'});
+  const GetTicketAssign.empty({this.id = -1, this.fullname = 'Unknow'});
   GetTicketAssign({required this.id, required this.fullname});
 
   factory GetTicketAssign.fromJson(Map<String, dynamic> json) {

@@ -1392,10 +1392,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                   onTap: () {
                                     cubit.reloadName(
                                         data2: state.agents![index]['fullname']
-                                            .toString()); //fetchAgentByDepartmentsCubit   {{url}}api/v3/team/agent/13
-                                    // _bloc.getTicketByAgentCubit(
-                                    //     idAgent: state.agents![index]['id'],
-                                    //     idDepartment: state.idDepartment);
+                                            .toString());
+                                    _bloc.getTicketByAgentCubit(
+                                        idAgent: state.agents![index]['id'],
+                                        idDepartment: state.idDepartment);
                                     Navigator.pop(context);
                                   },
                                   title: Text(

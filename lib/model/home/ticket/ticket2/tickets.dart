@@ -152,7 +152,7 @@ class Tickets {
       required this.getTicketsAssign,
       required this.getTicketsComment,
       required this.getTicketContact});
-  Tickets.emprty(
+  Tickets.empty(
       {this.id = 1,
       this.type = '',
       this.ticketId = 1,
@@ -164,9 +164,9 @@ class Tickets {
       this.channel = '',
       this.datecreate = 0,
       this.dateupdate = 0,
-      this.getTicketsAssign = const GetTicketsAssign.emprty(),
-      this.getTicketsComment = const GetTicketsComment.emprty(),
-      this.getTicketContact = const GetTicketContact.emprty()});
+      this.getTicketsAssign = const GetTicketsAssign.empty(),
+      this.getTicketsComment = const GetTicketsComment.empty(),
+      this.getTicketContact = const GetTicketContact.empty()});
 
   factory Tickets.fromRawJson(Map<String, dynamic> json) {
     return Tickets(
@@ -183,13 +183,13 @@ class Tickets {
         dateupdate: json['dateupdate'] ?? 0,
         getTicketsAssign: (json['get_ticket_assign'] != null)
             ? GetTicketsAssign.fromJson(json['get_ticket_assign'])
-            : GetTicketsAssign.emprty(),
+            : GetTicketsAssign.empty(),
         getTicketsComment: (json['get_tickets_comment']) != null
             ? GetTicketsComment.fromJson(json['get_tickets_comment'])
-            : GetTicketsComment.emprty(),
+            : GetTicketsComment.empty(),
         getTicketContact: (json['get_ticket_contact']) != null
             ? GetTicketContact.fromJson(json['get_ticket_contact'])
-            : GetTicketContact.emprty());
+            : GetTicketContact.empty());
   }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
@@ -225,7 +225,7 @@ class GetTicketsAssign {
     required this.id,
     required this.fullname,
   });
-  const GetTicketsAssign.emprty({this.id = 0, this.fullname = ""});
+  const GetTicketsAssign.empty({this.id = 0, this.fullname = ""});
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     data['id'] = this.id;
@@ -268,7 +268,7 @@ class GetTicketsComment {
       required this.fileMultiple,
       required this.datecreate,
       required this.createby});
-  const GetTicketsComment.emprty(
+  const GetTicketsComment.empty(
       {this.id = -1,
       this.ticketId = -1,
       this.title = "",
@@ -342,7 +342,7 @@ class GetTicketContact {
       required this.fullname,
       required this.phone,
       required this.email});
-  const GetTicketContact.emprty(
+  const GetTicketContact.empty(
       {this.id = -1,
       this.contactId = "",
       this.groupid = 1,

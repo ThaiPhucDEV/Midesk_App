@@ -15,7 +15,7 @@ class ContactsCubit extends Cubit<ContactsState> {
   // list contacts
   Future fetchContacts() async {
     emit(state.copyWith(
-        status: StateStatusContact.loading, contacts: Contacts.emprty()));
+        status: StateStatusContact.loading, contacts: Contacts.empty()));
     var rs = await contactsRepo.fetchContacts();
     if (rs.data != null) {
       emit(state.copyWith(status: StateStatusContact.success, contacts: rs));

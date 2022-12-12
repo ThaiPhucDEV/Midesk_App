@@ -2,7 +2,7 @@ class Contacts {
   final List<DataContacts> data;
 
   Contacts({required this.data});
-  const Contacts.emprty({this.data = const []});
+  const Contacts.empty({this.data = const []});
 
   factory Contacts.fromJson(Map<dynamic, dynamic> json) {
     return Contacts(
