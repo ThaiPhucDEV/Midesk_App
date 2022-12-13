@@ -43,7 +43,7 @@ class DataNotification {
   final int updatedAt;
   final String content;
   final bool hasView;
-  const DataNotification.emprty(
+  const DataNotification.empty(
       {this.id = 0,
       this.groupid = 0,
       this.idUser = "",

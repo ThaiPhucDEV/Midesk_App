@@ -171,7 +171,7 @@ class GetAllTag {
   final String color;
 
   GetAllTag({required this.name, required this.color});
-  const GetAllTag.emprty({this.name = "", this.color = ""});
+  const GetAllTag.empty({this.name = "", this.color = ""});
   factory GetAllTag.fromJson(Map<String, dynamic> json) {
     // name = json['name'] ?? "";
     // color = json['color'] ?? "";

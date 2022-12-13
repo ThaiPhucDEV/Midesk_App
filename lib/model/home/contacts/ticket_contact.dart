@@ -3,7 +3,7 @@ class Datas1 {
 
   Datas1({required this.data});
 
-  const Datas1.emprty({this.data = const []});
+  const Datas1.empty({this.data = const []});
   factory Datas1.fromJson(Map<String, dynamic> json) {
     return Datas1(
         data: json['data'] != null
@@ -25,7 +25,7 @@ class GetTicketCreator {
   final String fullname;
 
   GetTicketCreator({required this.id, required this.fullname});
-  const GetTicketCreator.emprty({
+  const GetTicketCreator.empty({
     this.id = -1,
     this.fullname = "Unknow",
   });
@@ -47,7 +47,7 @@ class GetTicketCreator {
 class GetTicketAssignContact {
   final int id;
   final String fullname;
-  const GetTicketAssignContact.emprty({this.id = -1, this.fullname = ''});
+  const GetTicketAssignContact.empty({this.id = -1, this.fullname = ''});
   GetTicketAssignContact({required this.id, required this.fullname});
 
   factory GetTicketAssignContact.fromJson(Map<String, dynamic> json) {
@@ -94,11 +94,11 @@ class Datas2 {
       required this.dateupdate,
       required this.requester});
 
-  const Datas2.emprty(
+  const Datas2.empty(
       {this.id = 0,
       this.getTicketsDetail = const [],
-      this.getTicketAssigncontact = const GetTicketAssignContact.emprty(),
-      this.getTicketCreator = const GetTicketCreator.emprty(),
+      this.getTicketAssigncontact = const GetTicketAssignContact.empty(),
+      this.getTicketCreator = const GetTicketCreator.empty(),
       this.ticketId = 0,
       this.title = "",
       this.priority = -1,
@@ -125,10 +125,10 @@ class Datas2 {
         requester: json['requester'] ?? 0,
         getTicketCreator: json['get_ticket_creator'] != null
             ? GetTicketCreator.fromJson(json['get_ticket_creator'])
-            : GetTicketCreator.emprty(),
+            : GetTicketCreator.empty(),
         getTicketAssigncontact: json['get_ticket_assign'] != null
             ? GetTicketAssignContact.fromJson(json['get_ticket_assign'])
-            : GetTicketAssignContact.emprty(),
+            : GetTicketAssignContact.empty(),
         getTicketsDetail: json['get_tickets_detail'] != null
             ? (json['get_tickets_detail'] as List)
                 .map((e) => GetTicketsDetail.fromJson(e))
@@ -206,7 +206,7 @@ class GetTicketsDetail {
       required this.datecreate,
       required this.createby});
 
-  GetTicketsDetail.emprty(
+  GetTicketsDetail.empty(
       {this.id = 0,
       this.ticketId = 0,
       this.title = "",

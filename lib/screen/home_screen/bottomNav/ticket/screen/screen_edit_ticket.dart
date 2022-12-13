@@ -299,16 +299,16 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                     width: 22.0,
                   ),
                   onTap: () {
-                    ticketDetailCubit.updateTicketCubit(
-                        data: value.toString(), id: widget.ticket.id);
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(AppString.textUpdateSuccess +
-                            "\t" +
-                            AppString.textTicket +
-                            "\t" +
-                            widget.ticket.ticketId.toString())));
-                    Navigator.pop(context);
+                    // ticketDetailCubit.updateTicketCubit(
+                    //     data: value.toString(), id: widget.ticket.id);
+                    // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    //     behavior: SnackBarBehavior.floating,
+                    //     content: Text(AppString.textUpdateSuccess +
+                    //         "\t" +
+                    //         AppString.textTicket +
+                    //         "\t" +
+                    //         widget.ticket.ticketId.toString())));
+                    // Navigator.pop(context);
                   },
                 ),
               ),

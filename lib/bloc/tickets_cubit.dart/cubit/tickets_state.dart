@@ -155,7 +155,7 @@ class TicketsState {
       this.agent = "Agent",
       this.agents = const [],
       this.filterTimeTicketContact = FilterTimeTicketContact.home,
-      this.contacts = const Datas1.emprty(),
+      this.contacts = const Datas1.empty(),
       this.filter = TicketsFilter.yourUnresolved,
       this.message = '',
       this.filterTicketStatus = FilterTicketStatus.statusDefault,

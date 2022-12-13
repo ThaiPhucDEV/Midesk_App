@@ -1224,7 +1224,7 @@ class _TicketScreenState extends State<TicketScreen> {
                   borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                   color: '#F4F4F4'.HextoColor(),
                 ),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
                 child: DefaultTextStyle(
                     style: const TextStyle(),
                     child: Column(
@@ -1392,10 +1392,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                   onTap: () {
                                     cubit.reloadName(
                                         data2: state.agents![index]['fullname']
-                                            .toString()); //fetchAgentByDepartmentsCubit   {{url}}api/v3/team/agent/13
-                                    // _bloc.getTicketByAgentCubit(
-                                    //     idAgent: state.agents![index]['id'],
-                                    //     idDepartment: state.idDepartment);
+                                            .toString());
+                                    _bloc.getTicketByAgentCubit(
+                                        idAgent: state.agents![index]['id'],
+                                        idDepartment: state.idDepartment);
                                     Navigator.pop(context);
                                   },
                                   title: Text(

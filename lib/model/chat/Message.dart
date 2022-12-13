@@ -5,7 +5,7 @@ class ResponseMessage {
 
   ResponseMessage({required this.data});
 
-  //const ResponseMessage.emprty({this.data = const Data.emprty()});
+  //const ResponseMessage.empty({this.data = const Data.empty()});
 
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
     return ResponseMessage(data: Data.fromRawJson(jsonData['data']));
@@ -22,7 +22,7 @@ class Data {
   ChatContact? chatContact;
   ResponseDataMessage? responseDataMessage;
 
-  //const Data.emprty({this.users = const []});
+  //const Data.empty({this.users = const []});
 
   Data({this.users, this.chatContact, this.responseDataMessage});
 
