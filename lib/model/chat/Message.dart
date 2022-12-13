@@ -18,19 +18,19 @@ class ResponseMessage {
 }
 
 class Data {
-  Users? users;
+  //Users? users;
   ChatContact? chatContact;
   ResponseDataMessage? responseDataMessage;
 
   //const Data.emprty({this.users = const []});
 
-  Data({this.users, this.chatContact, this.responseDataMessage});
+  Data({this.chatContact, this.responseDataMessage});
 
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
     return Data(
-        users: jsonData['user'] == null
-            ? null
-            : (Users.fromRawJson(jsonData['user'])),
+        // users: jsonData['user'] == []
+        //     ? null
+        //     : (Users.fromRawJson(jsonData['user'])),
         chatContact: jsonData['chat_contact'] != null
             ? ChatContact.fromRawJson(jsonData['chat_contact'])
             : null,
@@ -40,7 +40,7 @@ class Data {
   }
   Map<String, dynamic> toJson() {
     return {
-      "user": users,
+      //"user": users,
       "chat_contact": chatContact,
       "chat_data": responseDataMessage,
     };

@@ -26,6 +26,7 @@ import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/magic_search.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../../service/socket/socket_service.dart';
 import '../../utils/app_string.dart';
 
 class ChatsScreen extends StatefulWidget {
@@ -50,7 +51,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   final NavigationService navigationService = locator<NavigationService>();
   late Timer _timer;
   late ChatCubit _cubit;
-
+  var refreshKey = GlobalKey<RefreshIndicatorState>();
   String? receivedState;
 
   Widget appBarTitle = const Text(
@@ -73,9 +74,10 @@ class _ChatsScreenState extends State<ChatsScreen>
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.loadPosts();
+    _cubit.loadPosts(refresh: true);
 
     setupScrollController(context);
+
     helper!.addSipUaHelperListener(this);
     register();
   }
@@ -136,88 +138,111 @@ class _ChatsScreenState extends State<ChatsScreen>
     SizeExtension().init(context);
 
     //final authorize = Authorize();
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: kAppBar,
-        title: appBarTitle,
-        centerTitle: true,
-        leadingWidth: 54,
-        leading: Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 15.0),
-            child: Hero(
-              tag: 'hero-profile-picture',
-              child: Avatar.small(
-                url:
-                    "https://cdn3.iconfinder.com/data/icons/vector-icons-6/96/256-512.png",
-                state: stated(EnumHelper.getName(helper!.registerState.state)),
-                onTap: () {
-                  _refreshRegister();
-                },
+    return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
+      if (state is ChatLoading && state.isFirstFetch) {
+        return _loadingIndicator();
+      }
+
+      List<ChatMessage> posts = [];
+      bool isLoading = false;
+
+      if (state is ChatLoading) {
+        posts = state.oldChat;
+        isLoading = true;
+      }
+      if (state is ChatLoaded) {
+        posts = state.chats;
+      }
+
+      if (posts.isEmpty) {
+        return const Text("Nothing in data");
+      } else {
+        return Scaffold(
+          appBar: AppBar(
+            elevation: 0,
+            backgroundColor: kAppBar,
+            title: appBarTitle,
+            centerTitle: true,
+            leadingWidth: 54,
+            leading: Align(
+              alignment: Alignment.centerRight,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 15.0),
+                child: Hero(
+                  tag: 'hero-profile-picture',
+                  child: Avatar.small(
+                    url:
+                        "https://cdn3.iconfinder.com/data/icons/vector-icons-6/96/256-512.png",
+                    state:
+                        stated(EnumHelper.getName(helper!.registerState.state)),
+                    onTap: () {
+                      _refreshRegister();
+                    },
+                  ),
+                ),
               ),
             ),
+            actions: <Widget>[
+              IconButton(
+                  icon: actionIcon,
+                  onPressed: () {
+                    //showSearch(context: context, delegate: MagicSearch());
+                  })
+            ],
           ),
-        ),
-        actions: <Widget>[
-          IconButton(
-              icon: actionIcon,
-              onPressed: () {
-                //showSearch(context: context, delegate: MagicSearch());
-              })
-        ],
-      ),
-      body: SafeArea(
-          child: Container(
-        margin: const EdgeInsets.only(top: 8.0),
-        child: Stack(children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: SafeArea(child: _buildBody(context)),
-            ),
-          ]),
-        ]),
-      )),
-      floatingActionButton: SpeedDial(
-        // visible: authorize.IsView(
-        //     'dashboard_cskh'), // Check isView not show floating
-        icon: Icons.add,
-        spacing: 3,
-        overlayColor: Colors.white,
-        backgroundColor: Colors.green,
-        animatedIconTheme: const IconThemeData.fallback(),
-        shape: const CircleBorder(),
-        children: [
-          SpeedDialChild(
-            child: !rmIcons ? const Icon(Icons.call) : null,
-            backgroundColor: const Color.fromARGB(255, 98, 59, 241),
-            foregroundColor: Colors.white,
-            onTap: () => Navigator.push(
-              context,
-              CupertinoPageRoute(
-                builder: (context) => CallContent(helper),
+          body: SafeArea(
+              child: Container(
+            margin: const EdgeInsets.only(top: 8.0),
+            child: Stack(children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: SafeArea(
+                      child: _buildBody(context)),
+                ),
+              ]),
+            ]),
+          )),
+          floatingActionButton: SpeedDial(
+            // visible: authorize.IsView(
+            //     'dashboard_cskh'), // Check isView not show floating
+            icon: Icons.add,
+            spacing: 3,
+            overlayColor: Colors.white,
+            backgroundColor: Colors.green,
+            animatedIconTheme: const IconThemeData.fallback(),
+            shape: const CircleBorder(),
+            children: [
+              SpeedDialChild(
+                child: !rmIcons ? const Icon(Icons.call) : null,
+                backgroundColor: const Color.fromARGB(255, 98, 59, 241),
+                foregroundColor: Colors.white,
+                onTap: () => Navigator.push(
+                  context,
+                  CupertinoPageRoute(
+                    builder: (context) => CallContent(helper),
+                  ),
+                ),
+                onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
               ),
-            ),
-            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+              SpeedDialChild(
+                child: !rmIcons ? const Icon(Icons.account_circle) : null,
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+                //label: 'First',
+                onTap: () => setState(() => rmIcons = !rmIcons),
+                onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+              ),
+              SpeedDialChild(
+                child: !rmIcons ? const Icon(Icons.brush) : null,
+                backgroundColor: Colors.deepOrange,
+                foregroundColor: Colors.white,
+                onTap: () => debugPrint('SECOND CHILD'),
+              ),
+            ],
           ),
-          SpeedDialChild(
-            child: !rmIcons ? const Icon(Icons.account_circle) : null,
-            backgroundColor: Colors.red,
-            foregroundColor: Colors.white,
-            //label: 'First',
-            onTap: () => setState(() => rmIcons = !rmIcons),
-            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-          ),
-          SpeedDialChild(
-            child: !rmIcons ? const Icon(Icons.brush) : null,
-            backgroundColor: Colors.deepOrange,
-            foregroundColor: Colors.white,
-            onTap: () => debugPrint('SECOND CHILD'),
-          ),
-        ],
-      ),
-    );
+        );
+      }
+    });
   }
 
   void _refreshRegister() {
@@ -251,7 +276,9 @@ class _ChatsScreenState extends State<ChatsScreen>
       );
     }
 
-    return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
+    return RefreshIndicator(onRefresh: () async {
+      BlocProvider.of<ChatCubit>(context).loadPosts(refresh: true);
+    }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       if (state is ChatLoading && state.isFirstFetch) {
         return _loadingIndicator();
       }
@@ -271,6 +298,7 @@ class _ChatsScreenState extends State<ChatsScreen>
         return const Text("Nothing in data");
       } else {
         return ListView.builder(
+          key: refreshKey,
           controller: scrollController,
           itemBuilder: (context, index) {
             if (index < posts.length) {
@@ -291,7 +319,7 @@ class _ChatsScreenState extends State<ChatsScreen>
           itemCount: posts.length + (isLoading ? 1 : 0),
         );
       }
-    });
+    }));
   }
 
   Widget _loadingIndicator() {
@@ -360,6 +388,7 @@ class _ChatsScreenState extends State<ChatsScreen>
       child: Column(
         children: <Widget>[
           Container(
+            // ignore: sort_child_properties_last
             child: Padding(
               padding: const EdgeInsets.all(12.0),
               child: Image.asset(

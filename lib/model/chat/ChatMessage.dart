@@ -56,6 +56,7 @@ class ChatMessage {
   final String? id_page;
   final String? id_key;
   final String? avatar;
+  final String? assign_name;
 
   ChatMessage(
       {this.id,
@@ -69,7 +70,7 @@ class ChatMessage {
       this.channel,
       this.id_channel,
       this.id_page,
-      this.id_key, this.avatar});
+      this.id_key, this.avatar, this.assign_name});
 
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatMessage(
@@ -79,13 +80,14 @@ class ChatMessage {
       message: jsonData['message'],
       datecreate: jsonData['datecreate'],
       phone: jsonData['phone'],
-      tag: jsonData['tag'] == [] ? [] : (jsonData['tag']),
+      tag: jsonData['tag'] == null ? [] : (jsonData['tag']),
       email: jsonData['email'],
       channel: jsonData['channel'],
       id_channel: jsonData['id_channel'],
       id_page: jsonData['id_page'],
       id_key: jsonData['id_key'],
       avatar: jsonData['avatar'] == null ? "https://el.tvu.edu.vn/images/avatar/no-avatar.png" : (jsonData['avatar']),
+      assign_name: jsonData['assign_name'] == null ? "" : (jsonData['assign_name'])
     );
   }
   Map<String, dynamic> toJson() {
@@ -102,7 +104,8 @@ class ChatMessage {
       "id_channel": id_channel,
       "id_page": id_page,
       "id_key": id_key,
-      "avatar": avatar
+      "avatar": avatar,
+      "assign_name": assign_name
     };
   }
 }
