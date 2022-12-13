@@ -11,7 +11,7 @@ class TicketRepository {
   Future getTotalTicketRepo() async {
     var result = await api.getTotalTicket();
 
-    Total data = Total.fromJson(result['data']);
+    // Total data = Total.fromJson(result['data']);
     return result;
   }
 
@@ -38,7 +38,8 @@ class TicketRepository {
 
       return ListTicket(data: data.data);
     } on AppException catch (e) {
-      Exception(e.toString());
+      // Future.error(e.toString());
+      print(e.toString());
     }
     return const ListTicket.empty();
   }
@@ -52,7 +53,7 @@ class TicketRepository {
     }
   }
 
-  Future updateTicket({required int id, required String data}) async {
+  Future updateTicket({required int id, required Ticketdetail data}) async {
     try {
       var rs = await api.updateTicketApi(status: data, id: id);
       return rs;

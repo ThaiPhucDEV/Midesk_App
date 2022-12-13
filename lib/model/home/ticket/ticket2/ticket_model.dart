@@ -228,6 +228,11 @@ class Ticketdetail {
       getTicketLabel: getTicketLabel ?? this.getTicketLabel,
     );
   }
+
+  @override
+  String toString() {
+    return 'Ticketdetail(id: $id, ticketId: $ticketId, title: $title, eventId: $eventId, priority: $priority, status: $status, assignAgent: $assignAgent)';
+  }
 }
 
 class RequesterInfo {

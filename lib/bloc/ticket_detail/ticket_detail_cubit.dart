@@ -47,18 +47,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     //     mess: state.mess, ticketstatus: TicketDetailStatus.success));
   }
 
-  updateTicketCubit({required String data, int id = 5709}) async {
-    // if (state.ticketstatus == TicketDetailStatus.loading) {
-    //   emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-    // }
-
+  updateTicketCubit({required Ticketdetail data, required int id}) async {
     if (state.ticketstatus == TicketDetailStatus.success) {
-      // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-      var a = await _ticketRepository.updateTicket(id: id, data: data);
-
+      await _ticketRepository.updateTicket(id: id, data: data);
       emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.success,
-          ticket: state.ticket.copyWith(status: a)));
+          ticket: data.copyWith(status: data.status.toString())));
     }
   }
 }

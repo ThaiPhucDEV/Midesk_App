@@ -1224,7 +1224,7 @@ class _TicketScreenState extends State<TicketScreen> {
                   borderRadius: const BorderRadius.all(Radius.circular(15.0)),
                   color: '#F4F4F4'.HextoColor(),
                 ),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
                 child: DefaultTextStyle(
                     style: const TextStyle(),
                     child: Column(

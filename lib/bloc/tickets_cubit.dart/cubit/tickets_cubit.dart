@@ -120,10 +120,10 @@ class TicketsCubit extends Cubit<TicketsState> {
         return;
       }
     }).onError((error, stackTrace) {
-      print(error);
+      print("This Bug Fetchticket" + error.toString());
       print(stackTrace);
-      emit(state.copyWith(
-          message: error.toString(), status: StateStatus.failure));
+      // emit(state.copyWith(
+      //     message: error.toString(), status: StateStatus.failure));
     });
   }
 

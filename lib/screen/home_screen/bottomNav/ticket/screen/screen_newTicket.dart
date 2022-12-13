@@ -350,6 +350,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   AppString.textStatus,
                                   action.buildItemStatus(context, _status,
                                       _colorStatus, _dbStatus));
+                              // action.buildItemStatus(context, _status,
+                              //     _colorStatus, _dbStatus));
                             },
                             child: Padding(
                               padding: const EdgeInsets.all(5.0),

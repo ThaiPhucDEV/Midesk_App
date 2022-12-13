@@ -2,6 +2,7 @@ import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 
+import '../../model/home/ticket/ticket2/ticket_model.dart';
 import '../../network/rest_api.dart';
 
 class TicketAPI {
@@ -69,7 +70,7 @@ class TicketAPI {
         url = 'getall/ticket';
         params.addAll(params2);
         break;
-      case TicketsFilter.pending:
+      case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
         params2 = {'order_by': 'id:desc'};
         url = 'pending/ticket';
         params.addAll(params2);
@@ -104,7 +105,6 @@ class TicketAPI {
       case TicketsFilter.deleted:
         params2 = {
           'order_by': 'id:DESC',
-          'search': 'assign_agent<=>0,assign_team<=>0',
         };
         url = 'deleteList/ticket';
         params.addAll(params2);
@@ -126,9 +126,13 @@ class TicketAPI {
     }
   }
 
-  Future updateTicketApi({required String status, required int id}) async {
+  Future updateTicketApi(
+      {required Ticketdetail status, required int id}) async {
     var c = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
-      "status": status,
+      "status": status.status,
+      "priority": status.priority,
+      "title": status.title
+
       // "priority": 1
     } //body: json.encode(object.toJson)
         );

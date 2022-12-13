@@ -9,6 +9,7 @@ import 'package:html/parser.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
@@ -110,6 +111,9 @@ class _ItemTicketState extends State<ItemTicket>
                   setState(() {
                     isCount = isCount + 1;
                     context.read<TicketsCubit>().loadTicketBack(id: id);
+                    context
+                        .read<NotificationCubit>()
+                        .fetchNotifications(id: id);
                   });
                 });
               }
