@@ -177,7 +177,9 @@ class _ItemTicketState extends State<ItemTicket>
                           backgroundColor: Colors.blue,
                           child: Text(
                             splitString('${widget.fullnameContact}'),
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white),
                           )),
                     ),
                   ),

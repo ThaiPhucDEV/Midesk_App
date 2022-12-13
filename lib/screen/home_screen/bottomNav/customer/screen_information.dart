@@ -1,7 +1,10 @@
 import 'dart:convert';
 
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
@@ -61,7 +64,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
               },
               icon: Icon(
                 Icons.keyboard_backspace_rounded,
-                color: Colors.black,
+                color: Colors.white,
               ),
             ),
           ),
@@ -157,19 +160,21 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           style: TextStyle(
                               fontSize: 16.0,
                               fontWeight: FontWeight.bold,
-                              color: Colors.black),
+                              color: Colors.white),
                         ),
                       ),
                     ),
                     Expanded(
                         flex: 1,
                         child: IconButton(
-                          icon: Image.asset(
-                            'assets/images/pen-edit.png',
-                            width: 14.0,
-                            height: 14.0,
+                          icon: SvgPicture.asset(
+                            "assets/icon/filter.svg",
+                            height: 20.0,
+                            color: kWhiteColor,
                           ),
-                          onPressed: () {},
+                          onPressed: () {
+                            _filterdialogticket();
+                          },
                         ))
                   ],
                 ),
@@ -179,5 +184,204 @@ class _ScreenInformationState extends State<ScreenInformation> {
         );
       },
     );
+  }
+
+  void _filterdialogticket() {
+    showDialog(
+        context: context,
+        builder: ((BuildContext context) {
+          return BlocBuilder<TicketsCubit, TicketsState>(
+            builder: (context, state) {
+              {
+                return Dialog(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(20))),
+                    insetPadding: EdgeInsets.only(
+                        top: 10, bottom: 10, left: 10, right: 10),
+                    child: Container(
+                      height: MediaQuery.of(context).size.height * 0.3,
+                      width: MediaQuery.of(context).size.width * 0.8,
+                      decoration: BoxDecoration(
+                          color: Colors.grey[100],
+                          borderRadius: BorderRadius.all(Radius.circular(15))),
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 10, top: 20),
+                            child: Text(
+                              'Filter',
+                              style: TextStyle(
+                                  fontSize: textLarge,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Container(
+                              width: MediaQuery.of(context).size.width * 0.75,
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton2<FilterTimeTicketContact>(
+                                  buttonDecoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: Colors.black26,
+                                    ),
+                                  ),
+                                  dropdownDecoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  items: FilterTimeTicketContact.values
+                                      .map((FilterTimeTicketContact item) {
+                                    return DropdownMenuItem<
+                                        FilterTimeTicketContact>(
+                                      value: item,
+                                      child: Padding(
+                                        padding:
+                                            const EdgeInsets.only(left: 10.0),
+                                        child: Text(
+                                          '${item.nameTimeTicketContact}',
+                                          maxLines: 3,
+                                          style: const TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w500),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
+                                  value: state.filterTimeTicketContact,
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      context.read<TicketsCubit>().changeFilter(
+                                          id: widget.contact.id,
+                                          filterTicketStatus:
+                                              state.filterTicketStatus,
+                                          filterTimeTicket: value);
+                                    }
+                                  },
+                                  itemHeight: 35,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Container(
+                              width: MediaQuery.of(context).size.width * 0.75,
+                              child: DropdownButtonHideUnderline(
+                                child: DropdownButton2<FilterTicketStatus>(
+                                  buttonDecoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: Colors.black26,
+                                    ),
+                                  ),
+                                  dropdownDecoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  items: FilterTicketStatus.values
+                                      .map((FilterTicketStatus itemm) =>
+                                          DropdownMenuItem<FilterTicketStatus>(
+                                            value: itemm,
+                                            child: SizedBox(
+                                              // width:
+                                              //     MediaQuery.of(context).size.width * 0.3,
+                                              child: Padding(
+                                                padding: const EdgeInsets.only(
+                                                    left: 10.0),
+                                                child: Text(
+                                                  '${itemm.nameStatusTicketContact}',
+                                                  maxLines: 3,
+                                                  style: const TextStyle(
+                                                      fontSize: 13.0,
+                                                      fontWeight:
+                                                          FontWeight.w500),
+                                                ),
+                                              ),
+                                            ),
+                                          ))
+                                      .toList(),
+                                  value: state.filterTicketStatus,
+                                  onChanged: (value) {
+                                    if (value != null) {
+                                      context.read<TicketsCubit>().changeFilter(
+                                          filterTicketStatus: value,
+                                          id: widget.contact.id,
+                                          filterTimeTicket:
+                                              state.filterTimeTicketContact);
+                                    }
+                                  },
+                                  itemHeight: 35,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                    right: 20, top: 10, bottom: 8),
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    context.read<TicketsCubit>().changeFilter(
+                                        id: widget.contact.id,
+                                        filterTicketStatus:
+                                            FilterTicketStatus.statusDefault,
+                                        filterTimeTicket:
+                                            FilterTimeTicketContact.home);
+                                    Navigator.pop(context);
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10),
+                                    child: Text(
+                                      'Cancel',
+                                      style: TextStyle(
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: textSmall),
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    shape: StadiumBorder(),
+                                    // side: BorderSide(color: Colors.black, width: 0.6),
+                                    primary: Colors.grey[400],
+                                  ),
+                                ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.only(
+                                    top: 10, bottom: 8, right: 20, left: 7),
+                                child: ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 20),
+                                    child: Text(
+                                      'Submit',
+                                      style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: textSmall),
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                      shape: StadiumBorder(),
+                                      primary: Colors.green[400]),
+                                ),
+                              ),
+                            ],
+                          )
+                        ],
+                      ),
+                    ));
+              }
+            },
+          );
+        }));
   }
 }
