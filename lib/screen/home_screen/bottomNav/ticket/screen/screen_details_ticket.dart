@@ -162,26 +162,32 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
                 key: key,
                 body: RefreshIndicator(
-                  onRefresh: () async {
-                    BlocProvider.of<TicketDetailCubit>(context)
-                        .fetchTicket(id: widget.id.toString(), refresh: true);
-                  },
-                  child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-                      builder: (context, state) {
-                    if (state.ticketstatus == TicketDetailStatus.success) {
-                      return Column(
-                        children: [
-                          _buildContent(context, state.ticket, state),
-                          _buildBottom(context),
-                        ],
-                      );
-                    }
-                    if (state.ticketstatus == TicketDetailStatus.loading) {
-                      return ItemLoading(title: AppString.textLoading);
-                    }
-                    return Text('error load detail ticket');
-                  }),
-                ),
+                    onRefresh: () async {
+                      BlocProvider.of<TicketDetailCubit>(context)
+                          .fetchTicket(id: widget.id.toString(), refresh: true);
+                    },
+                    child: Column(
+                      children: [
+                        _buildContent(context, state.ticket, state),
+                        _buildBottom(context),
+                      ],
+                    )
+                    // BlocBuilder<TicketDetailCubit, TicketDetailState>(
+                    //     builder: (context, state) {
+                    //   if (state.ticketstatus == TicketDetailStatus.success) {
+                    //     return Column(
+                    //       children: [
+                    //         _buildContent(context, state.ticket, state),
+                    //         _buildBottom(context),
+                    //       ],
+                    //     );
+                    //   }
+                    //   if (state.ticketstatus == TicketDetailStatus.loading) {
+                    //     return ItemLoading(title: AppString.textLoading);
+                    //   }
+                    //   return Text('error load detail ticket');
+                    // }),
+                    ),
               );
             }
             return Text('error load detail ticket');
@@ -194,7 +200,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.initState();
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString());
-    _cubit.fetchDepartmentsCubit();
     // var textFieldtitleController = TextEditingController(text: "Nhập nội dung");
     _cubit.edit(edit: false);
     index = widget.indexx;
@@ -914,6 +919,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       BuildContext context, Ticketdetail states, TicketDetailState state) {
     var dataStatus = [];
     status.map((e) => dataStatus.add(e));
+    _cubit.fetchDepartmentsCubit();
     return Expanded(
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

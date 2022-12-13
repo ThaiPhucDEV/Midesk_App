@@ -201,7 +201,7 @@ class TicketAPI {
     var url = 'team';
     var params = {
       'page': 1,
-      "limit": 50,
+      "limit": 10,
       "order_by": "team_id:asc,groupid:desc"
     };
     var response = await _apiDioHttpProvider.dioGetRequest(url, params: params);
