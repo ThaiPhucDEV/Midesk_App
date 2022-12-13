@@ -10,9 +10,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionstatus2.dart';
-import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
@@ -23,6 +22,8 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import '../../../../../action/actionStatus.dart';
+import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../utils/app_string.dart';
 import 'screen_macro.dart';
@@ -151,7 +152,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   elevation: 0,
                   backgroundColor: kAppBar,
                   leading: IconButton(
-                    icon: Icon(
+                    icon: const Icon(
                       Icons.keyboard_backspace_rounded,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
@@ -160,8 +161,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   title: _buildAppbar(context, state.ticket, state),
                 ),
                 key: key,
-                body: SafeArea(
-                    child: RefreshIndicator(
+                body: RefreshIndicator(
                   onRefresh: () async {
                     BlocProvider.of<TicketDetailCubit>(context)
                         .fetchTicket(id: widget.id.toString(), refresh: true);
@@ -176,10 +176,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ],
                       );
                     }
-
+                    if (state.ticketstatus == TicketDetailStatus.loading) {
+                      return ItemLoading(title: AppString.textLoading);
+                    }
                     return Text('error load detail ticket');
                   }),
-                )),
+                ),
               );
             }
             return Text('error load detail ticket');
@@ -192,7 +194,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.initState();
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString());
-
+    _cubit.fetchDepartmentsCubit();
     // var textFieldtitleController = TextEditingController(text: "Nhập nội dung");
     _cubit.edit(edit: false);
     index = widget.indexx;
@@ -204,7 +206,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       color: kAppBar,
       height: MediaQuery.of(context).size.height * 0.07,
       child: Row(
-        key: UniqueKey(),
+        // key: UniqueKey(),
         children: [
           const Expanded(
             child: SizedBox(),
@@ -1115,11 +1117,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         color: Colors.grey,
                                         fontSize: textSmall)),
                                 Padding(
-                                  padding: const EdgeInsets.only(left: 5.0),
-                                  child: Icon(
-                                    Icons.edit,
-                                    size: 14.0,
-                                    color: Colors.grey,
+                                  padding: const EdgeInsets.only(left: 10.0),
+                                  child: InkWell(
+                                    onTap: () {
+                                      DialogAssignee()
+                                          .actionDialogAssigneeDetail(
+                                              state: state,
+                                              context: context,
+                                              editingController:
+                                                  edittingAnswer);
+                                    },
+                                    child: const Icon(
+                                      (Icons.edit),
+                                      size: 14.0,
+                                      color: Colors.grey,
+                                    ),
                                   ),
                                 )
                               ],
@@ -1139,9 +1151,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         onPressed: () {
                           Navigator.push(context,
                               CupertinoPageRoute(builder: (context) {
-                            return BlocProvider.value(
-                                value: BlocProvider.of<TicketsCubit>(context),
-                                child: SeemoreScreen(ticket: states));
+                            return
+                                // value: BlocProvider.of<TicketsCubit>(context),
+                                // child: SeemoreScreen(ticket: states));
+                                SeemoreScreen();
                           }));
                         },
                       ),

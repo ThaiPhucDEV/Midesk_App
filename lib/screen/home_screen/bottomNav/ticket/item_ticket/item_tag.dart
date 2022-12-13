@@ -4,7 +4,7 @@ import 'package:midesk/accessories/size/size.dart';
 
 class ItemTag extends StatefulWidget {
   ItemTag({Key? key, required this.itemtag}) : super(key: key);
-  dynamic itemtag;
+  String itemtag;
   @override
   State<ItemTag> createState() => _ItemTagState();
 }

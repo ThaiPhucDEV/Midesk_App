@@ -1,28 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
+import '../../../../../bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import '../../../../../utils/app_string.dart';
 import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
-  SeemoreScreen({Key? key, required this.ticket}) : super(key: key);
-  Ticketdetail ticket;
+  SeemoreScreen({Key? key}) : super(key: key);
+  // Ticketdetail ticket;
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
 
 class _SeemoreScreenState extends State<SeemoreScreen> {
-  Object? selectedRadioPriority;
-  Object? selectedRadioStatus;
-  Object? selectedRadioType;
-
+  late final TicketSeemoreCubit cubit;
   @override
   void initState() {
     super.initState();
+    cubit = BlocProvider.of<TicketSeemoreCubit>(context);
+    cubit.getTagsCubit();
   }
 
   @override
@@ -48,102 +50,115 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   _buildBody() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: kDefaultPadding),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _ItemRow(
-              text: AppString.textCategory,
-              widget: (widget.ticket.getTicketCategory != null)
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return BlocBuilder<TicketSeemoreCubit, TicketSeemoreState>(
+      builder: (context, state) {
+        if (state.status == StateStatus.loading) {
+          return ItemLoading(title: AppString.textLoading);
+        } else {
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: kDefaultPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // _ItemRow(
+                //     text: AppString.textCategory,
+                //     widget: (state.ticketdetail.getTicketCategory != null)
+                //         ? Row(
+                //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                //             children: [
+                //               // Text(functionCommon.textCategory(
+                //               //   state.ticketdetail.getTicketCategory
+                //               //       .childrenLevel1.name,
+                //               //   state.ticketdetail.getTicketCategory
+                //               //       .childrenLevel2.name,
+                //               //   state.ticketdetail.getTicketCategory
+                //               //       .childrenLevel3.name,
+                //               // )),
+                //               IconButton(
+                //                 onPressed: () {},
+                //                 icon: Icon(Icons.edit),
+                //                 iconSize: 15.0,
+                //               )
+                //             ],
+                //           )
+                //         : SizedBox()),
+                _ItemRow(
+                    text: AppString.textTag,
+                    widget: state.ticketdetail.isNotEmpty
+                        ? SizedBox(
+                            height: 60.0,
+                            width: 350.0,
+                            child: ListView.builder(
+                              padding: EdgeInsets.zero,
+                              scrollDirection: Axis.horizontal,
+                              physics: const ClampingScrollPhysics(),
+                              itemBuilder: (context, index) => ItemTag(
+                                  itemtag:
+                                      '${state.ticketdetail[index]['name']}'),
+                              itemCount: state.ticketdetail.length,
+                              shrinkWrap: true,
+                            ),
+                          )
+                        : const Text('-')),
+                // _ItemRow(
+                // text: AppString.textLabel,
+                // widget: state.ticketdetail.getTicketLabel.name != ""
+                //     ? InputChip(
+                //         padding: EdgeInsets.zero,
+                //         backgroundColor: k3FFF3C,
+                //         onDeleted: () {},
+                //         label: Text(
+                //             '${state.ticketdetail.getTicketLabel.name}'))
+                // : Text('-')),
+                _ItemRow(
+                    text: AppString.textEvents,
+                    widget: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(functionCommon.textCategory(
-                          widget.ticket.getTicketCategory.childrenLevel1.name,
-                          widget.ticket.getTicketCategory.childrenLevel2.name,
-                          widget.ticket.getTicketCategory.childrenLevel3.name,
-                        )),
-                        IconButton(
-                          onPressed: () {},
-                          icon: Icon(Icons.edit),
-                          iconSize: 15.0,
-                        )
+                        Text('Tư vấn(Meeting)',
+                            style: TextStyleCustom.dynamicRegularTextStyle(
+                                fontSize: 14.0)),
+                        Text('2022-07-23 00:00 (2 days)',
+                            style: TextStyleCustom.dynamicRegularTextStyle(
+                                fontSize: 14.0)),
+                        Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
+                            style: TextStyleCustom.dynamicRegularTextStyle(
+                                fontSize: 14.0)),
+                        Text('Ghi chú: Tư vẫn khách hàng',
+                            style: TextStyleCustom.dynamicRegularTextStyle(
+                                fontSize: 14.0))
                       ],
-                    )
-                  : SizedBox()),
-          _ItemRow(
-              text: AppString.textTag,
-              widget: widget.ticket.tags.isNotEmpty
-                  ? SizedBox(
-                      height: 60.0,
-                      width: 350.0,
-                      child: ListView.builder(
-                        padding: EdgeInsets.zero,
-                        scrollDirection: Axis.horizontal,
-                        physics: ClampingScrollPhysics(),
-                        itemBuilder: (context, index) => ItemTag(
-                            itemtag: '${widget.ticket.tags[index].name}'),
-                        itemCount: widget.ticket.tags.length,
-                        shrinkWrap: true,
-                      ),
-                    )
-                  : Text('-')),
-          _ItemRow(
-              text: AppString.textLabel,
-              widget: widget.ticket.getTicketLabel.name != ""
-                  ? InputChip(
-                      padding: EdgeInsets.zero,
-                      backgroundColor: k3FFF3C,
-                      onDeleted: () {},
-                      label: Text('${widget.ticket.getTicketLabel.name}'))
-                  : Text('-')),
-          _ItemRow(
-              text: AppString.textEvents,
-              widget: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Tư vấn(Meeting)',
-                      style: TextStyleCustom.dynamicRegularTextStyle(
-                          fontSize: 14.0)),
-                  Text('2022-07-23 00:00 (2 days)',
-                      style: TextStyleCustom.dynamicRegularTextStyle(
-                          fontSize: 14.0)),
-                  Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
-                      style: TextStyleCustom.dynamicRegularTextStyle(
-                          fontSize: 14.0)),
-                  Text('Ghi chú: Tư vẫn khách hàng',
-                      style: TextStyleCustom.dynamicRegularTextStyle(
-                          fontSize: 14.0))
-                ],
-              )),
-          _ItemRow(
-              text: AppString.textLinkticket,
-              widget: Column(
-                children: [
-                  _buildLinkTicket(
-                      'New',
-                      '#1941',
-                      '39 minutes ago',
-                      'Gọi điện hỗ trợ khách hàng ',
-                      'Chỉ định xử lí:',
-                      'Mặc định/Chế Anh',
-                      kNewStatus),
-                  Padding(
-                    padding: EdgeInsets.only(top: 10.0),
-                    child: _buildLinkTicket(
-                        'Open',
-                        '#1992',
-                        '11 minutes ago',
-                        'Tư vấn chăm sóc khách hàng',
-                        'Chỉ định xử lí:',
-                        'Mặc định/Ngọc Thùy',
-                        kOpenStatus),
-                  ),
-                ],
-              ))
-        ],
-      ),
+                    )),
+                _ItemRow(
+                    text: AppString.textLinkticket,
+                    widget: Column(
+                      children: [
+                        _buildLinkTicket(
+                            'New',
+                            '#1941',
+                            '39 minutes ago',
+                            'Gọi điện hỗ trợ khách hàng ',
+                            'Chỉ định xử lí:',
+                            'Mặc định/Chế Anh',
+                            kNewStatus),
+                        Padding(
+                          padding: EdgeInsets.only(top: 10.0),
+                          child: _buildLinkTicket(
+                              'Open',
+                              '#1992',
+                              '11 minutes ago',
+                              'Tư vấn chăm sóc khách hàng',
+                              'Chỉ định xử lí:',
+                              'Mặc định/Ngọc Thùy',
+                              kOpenStatus),
+                        ),
+                      ],
+                    ))
+              ],
+            ),
+          );
+        }
+      },
     );
   }
 

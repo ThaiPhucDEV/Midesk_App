@@ -5,8 +5,7 @@ import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
-import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/libs/src/sip_ua_helper.dart';
 import 'package:midesk/respository/contacts_repository.dart';
@@ -14,6 +13,7 @@ import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/service_location.dart';
@@ -22,6 +22,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc/ticket_bloc.dart';
+import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
 // import 'package:firebase_core/firebase_core.dart';
@@ -120,13 +122,16 @@ class _MyAppState extends State<MyApp> {
           create: (context) => TicketBloc(),
           lazy: false,
         ),
+        BlocProvider<TicketSeemoreCubit>(
+          create: (context) => TicketSeemoreCubit(ticketRepo: ticketRepo),
+          lazy: false,
+        ),
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo),
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<TicketDetailCubit>(
-            create: (context) =>
-                TicketDetailCubit(context.read<TicketRepository>()),
+            create: (context) => TicketDetailCubit(ticketRepo),
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(

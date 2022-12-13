@@ -1,0 +1,456 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../accessories/style/HexColor.dart';
+import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../utils/app_string.dart';
+
+class DialogAssignee {
+  late TicketsCubit cubitTickets;
+  late TicketDetailCubit cubitDetails;
+  actionDialogAssignee(
+      {required TicketsState state,
+      required BuildContext context,
+      required TextEditingController editingController}) {
+    var size = MediaQuery.of(context).size;
+    cubitTickets = BlocProvider.of<TicketsCubit>(context);
+
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: kF4F4F4,
+                ),
+                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                child: DefaultTextStyle(
+                    style: const TextStyle(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          alignment: Alignment.center,
+                          child: const Text(
+                            AppString.textAssignee,
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Card(
+                          elevation: 0,
+                          color: kF4F4F4,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            child: TextFormField(
+                              controller: editingController,
+                              decoration: InputDecoration(
+                                  hintText: AppString.textSearch,
+                                  hintStyle: TextStyle(color: kCFCFCF),
+                                  suffixIcon: IconButton(
+                                    icon: const Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: size.height * 0.4,
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            itemBuilder: (context, index) => Card(
+                              child: ListTile(
+                                onTap: () {
+                                  context.read<TicketsCubit>().reloadName(
+                                        data: state.departments[index]
+                                                ['team_name']
+                                            .toString(),
+                                      );
+                                  context
+                                      .read<TicketsCubit>()
+                                      .getTicketByDepartmentCubit(
+                                          id: state.departments[index]
+                                              ['team_id']);
+
+                                  cubitTickets.realoadData(
+                                      state.departments[index]['team_id']);
+                                  cubitTickets.fetchAgentByDepartmentsCubit(
+                                      id: state.departments[index]['team_id']);
+                                  Navigator.pop(context);
+                                },
+                                title: Text(
+                                  state.departments[index]['team_name']
+                                      .toString(),
+                                  style: const TextStyle(
+                                    color: kAppBar,
+                                    fontSize: 16.0,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                leading: const CircleAvatar(
+                                    backgroundColor: Colors.amber),
+                                subtitle: Text(
+                                  state.departments[index]['countAgent']
+                                          .toString() +
+                                      "\tMembers",
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                //     trailing: const Icon(Icons.arrow_right_sharp),
+                              ),
+                            ),
+                            itemCount: state.departments.length,
+                            shrinkWrap: true,
+                          ),
+                        ),
+                        TextButton(
+                            onPressed: () {},
+                            child: const Text(
+                              AppString.btnTakeme,
+                              style: TextStyle(color: Colors.blue),
+                            ))
+                      ],
+                    )),
+              ),
+            ),
+          );
+        });
+  }
+
+  actionDialogAssigneeDetail(
+      {required TicketDetailState state,
+      required BuildContext context,
+      required TextEditingController editingController}) {
+    var size = MediaQuery.of(context).size;
+    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: kF4F4F4,
+                ),
+                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                child: DefaultTextStyle(
+                    style: const TextStyle(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          alignment: Alignment.center,
+                          child: const Text(
+                            AppString.textAssignee,
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Card(
+                          elevation: 0,
+                          color: kF4F4F4,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            child: TextFormField(
+                              controller: editingController,
+                              decoration: InputDecoration(
+                                  hintText: AppString.textSearch,
+                                  hintStyle: TextStyle(color: kCFCFCF),
+                                  suffixIcon: IconButton(
+                                    icon: const Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: size.height * 0.4,
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            itemBuilder: (context, index) => Card(
+                              child: ListTile(
+                                onTap: () {
+                                  cubitDetails.fetchAgentByDepartmentsCubit(
+                                      id: state.departments[index]['team_id']);
+                                  Future.delayed(Duration(seconds: 3), () {
+                                    Navigator.pop(context);
+                                    actionAgent(
+                                        context: context,
+                                        state: state,
+                                        edittingSearch: editingController);
+                                  });
+                                },
+                                title: Text(
+                                  state.departments[index]['team_name']
+                                      .toString(),
+                                  style: const TextStyle(
+                                    color: kAppBar,
+                                    fontSize: 16.0,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                leading: const CircleAvatar(
+                                    backgroundColor: Colors.amber),
+                                subtitle: Text(
+                                  state.departments[index]['countAgent']
+                                          .toString() +
+                                      "\tMembers",
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                //     trailing: const Icon(Icons.arrow_right_sharp),
+                              ),
+                            ),
+                            itemCount: state.departments.length,
+                            shrinkWrap: true,
+                          ),
+                        ),
+                        TextButton(
+                            onPressed: () {},
+                            child: const Text(
+                              AppString.btnTakeme,
+                              style: TextStyle(color: Colors.blue),
+                            ))
+                      ],
+                    )),
+              ),
+            ),
+          );
+        });
+  }
+
+  actionAgent(
+      {required BuildContext context,
+      required TicketDetailState state,
+      required TextEditingController edittingSearch}) {
+    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                  color: '#F4F4F4'.HextoColor(),
+                ),
+
+                //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+
+                child: DefaultTextStyle(
+                    style: const TextStyle(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          alignment: Alignment.center,
+                          child: const Text(
+                            'Agent',
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Card(
+                          elevation: 0,
+                          color: '#F4F4F4'.HextoColor(),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+
+                            //    padding: const EdgeInsets.all(10.0),
+                            child: TextFormField(
+                              controller: edittingSearch,
+                              decoration: InputDecoration(
+                                  hintText: 'Search',
+                                  hintStyle:
+                                      TextStyle(color: '#CFCFCF'.HextoColor()),
+                                  suffixIcon: IconButton(
+                                    color: Colors.green,
+                                    icon: const Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: MediaQuery.of(context).size.height * 0.4,
+                          child: ListView.builder(
+                            padding: EdgeInsets.symmetric(vertical: 5),
+                            itemBuilder: (context, index) {
+                              return Card(
+                                child: ListTile(
+                                  onTap: () {
+                                    cubitDetails.reloadName();
+                                    Navigator.pop(context);
+                                  },
+                                  title: Text(
+                                    state.agents[index]['firstname'] ??
+                                        "null name",
+                                    style: TextStyle(
+                                      color: '#69BC86'.HextoColor(),
+                                      fontSize: 16.0,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  leading:
+                                      CircleAvatar(backgroundColor: Colors.red),
+                                  subtitle: Text(
+                                    state.agents[index]['email'] ??
+                                        "null email",
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              );
+                            },
+                            itemCount: state.agents.length,
+                            shrinkWrap: true,
+                          ),
+                        ),
+                      ],
+                    )),
+              ),
+            ),
+          );
+        });
+  }
+
+  buildActionTag(BuildContext context) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: const Text(AppString.textTag,
+                                style: TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 20.0),
+                            child: Card(
+                              elevation: 0,
+                              color: kF4F4F4,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+                                child: TextFormField(
+                                  // controller: edittingSearch,
+                                  decoration: InputDecoration(
+                                      hintText: AppString.textSearch,
+                                      hintStyle: TextStyle(color: kCFCFCF),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            // height: MediaQuery.of(context).size.height * 0.267,
+                            child: Padding(
+                                padding: const EdgeInsets.only(bottom: 15.0),
+                                child: Text('data')),
+                          )
+                        ],
+                      )),
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: kF4F4F4,
+                  )),
+            ),
+          );
+        });
+  }
+
+  _buildItemTag(BuildContext context, List<dynamic> status, dynamic color) {
+    return SizedBox(
+        child: ListView.builder(
+            padding: EdgeInsets.zero,
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () {
+                  // ScaffoldMessenger.of(context).showSnackBar(
+                  //     SnackBar(content: Text(status[index].toString())));
+                  // setState(() {
+                  //   _dbTag = status[index].toString();
+                  // });
+                  Navigator.pop(context);
+                },
+                child: Container(
+                    color: Colors.white,
+                    margin:
+                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                    padding: EdgeInsets.all(10.0),
+                    child: Row(
+                      children: [
+                        Text(status[index].toString()),
+                        Container(
+                          color: color[index],
+                          height: 20.0,
+                          width: 20.0,
+                        )
+                      ],
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    )),
+              );
+            },
+            itemCount: status.length,
+            shrinkWrap: true));
+  }
+}

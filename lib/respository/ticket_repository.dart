@@ -1,9 +1,10 @@
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
+
+import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
 class TicketRepository {
   TicketAPI api = TicketAPI();
@@ -122,6 +123,16 @@ class TicketRepository {
       return ListTicket(data: data.data);
       // return response['data']['data'];
 
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+//--get tags --
+  Future getTagsRepo() async {
+    try {
+      var res = await api.getTags();
+      return res['data']['data'];
     } on AppException catch (e) {
       Future.error(e.toString());
     }

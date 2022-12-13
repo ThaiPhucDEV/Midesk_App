@@ -1,7 +1,7 @@
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 
+import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket2/ticket_model.dart';
 import '../../network/rest_api.dart';
 
@@ -239,6 +239,18 @@ class TicketAPI {
       var response =
           await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
       return response;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  ///-- get Tag --//{{url}}api/v3/tag?page=1&limit=27&order_by=id:asc,groupid:desc
+  Future getTags() async {
+    String url = 'tag';
+    var params = {"page": 1, "limit": 27, "order_by": "id:asc,groupid:desc"};
+    try {
+      var db = await _apiDioHttpProvider.dioGetRequest(url, params: params);
+      return db;
     } on AppException catch (e) {
       Future.error(e.toString());
     }

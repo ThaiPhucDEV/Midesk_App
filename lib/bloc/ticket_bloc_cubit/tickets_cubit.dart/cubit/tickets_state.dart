@@ -133,7 +133,7 @@ class TicketsState {
   final StateStatus status;
   final String message;
   final ListTicket tickets;
-  final List<dynamic>? agents;
+  final List<dynamic> agents;
   final String agent;
   final int idDepartment;
   final int idAgent;

@@ -11,7 +11,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_stat
 import 'package:midesk/utils/funtion_common.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
-import '../../../../../bloc/ticket_detail/ticket_detail_cubit.dart';
+import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../utils/app_string.dart';
 import '../item_ticket/item_tag.dart';
 
