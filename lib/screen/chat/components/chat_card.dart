@@ -39,7 +39,7 @@ class ChatCard extends StatelessWidget {
               children: [
                 Stack(
                   children: [
-                    CircleAvatar(
+                    const CircleAvatar(
                       radius: 24,
                       backgroundImage: NetworkImage('https://el.tvu.edu.vn/images/avatar/no-avatar.png'),
                     ),
