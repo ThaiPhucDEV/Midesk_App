@@ -1,41 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/utils/app_string.dart';
 
-class ItemTag extends StatefulWidget {
+class ItemTag extends StatelessWidget {
   ItemTag({Key? key, required this.itemtag}) : super(key: key);
   String itemtag;
-  @override
-  State<ItemTag> createState() => _ItemTagState();
-}
-
-class _ItemTagState extends State<ItemTag> {
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-  }
 
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      if (widget.itemtag == [] || widget.itemtag == null) ...[
+      if (itemtag == [] || itemtag == null || itemtag == "") ...[
         const Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
+          padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
           child: Text(
             '-',
             style: TextStyle(color: Colors.black),
           ),
         )
-      ] else if (widget.itemtag == 'Midesk') ...[
-        item(value: 'Midesk', color: kMideskTag)
-      ] else if (widget.itemtag == 'MiCXM') ...[
-        item(value: 'MiCXM', color: kMiCXMTag)
-      ] else if (widget.itemtag == 'MiPBX') ...[
-        item(value: 'MiPBX', color: kMiPBXTag)
-      ] else if (widget.itemtag == 'misscall') ...[
-        item(value: 'misscall', color: kMisscallTag)
+      ] else if (itemtag == AppString.textMidesk) ...[
+        item(value: AppString.textMidesk, color: kMideskTag)
+      ] else if (itemtag == AppString.textMiCXM) ...[
+        item(value: AppString.textMiCXM, color: kMiCXMTag)
+      ] else if (itemtag == AppString.textMiPCX) ...[
+        item(value: AppString.textMiPCX, color: kMiPBXTag)
+      ] else if (itemtag == AppString.textMisscall) ...[
+        item(value: AppString.textMisscall, color: kMisscallTag)
       ] else ...[
-        item(value: widget.itemtag, color: Colors.blue)
+        item(value: itemtag, color: Colors.blue)
       ]
     ]);
   }

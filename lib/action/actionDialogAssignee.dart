@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 
 import '../accessories/style/HexColor.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -8,6 +9,7 @@ import '../utils/app_string.dart';
 
 class DialogAssignee {
   late TicketsCubit cubitTickets;
+  late TicketSeemoreCubit cubitSeemore;
   late TicketDetailCubit cubitDetails;
   actionDialogAssignee(
       {required TicketsState state,
@@ -131,7 +133,7 @@ class DialogAssignee {
         });
   }
 
-  actionDialogAssigneeDetail(
+  DialogAssigneeDetail(
       {required TicketDetailState state,
       required BuildContext context,
       required TextEditingController editingController}) {
@@ -196,9 +198,10 @@ class DialogAssignee {
                             itemBuilder: (context, index) => Card(
                               child: ListTile(
                                 onTap: () {
+                                  //
                                   cubitDetails.fetchAgentByDepartmentsCubit(
                                       id: state.departments[index]['team_id']);
-                                  Future.delayed(Duration(seconds: 3), () {
+                                  Future.delayed(Duration.zero, () {
                                     Navigator.pop(context);
                                     actionAgent(
                                         context: context,
@@ -317,7 +320,6 @@ class DialogAssignee {
                               return Card(
                                 child: ListTile(
                                   onTap: () {
-                                    cubitDetails.reloadName();
                                     Navigator.pop(context);
                                   },
                                   title: Text(
@@ -353,7 +355,35 @@ class DialogAssignee {
         });
   }
 
-  buildActionTag(BuildContext context) {
+  buildItemLabel({required List<dynamic> labels}) {
+    return ListView.builder(
+        padding: EdgeInsets.zero,
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+              // Navigator.pop(context);
+              // _buildActionLabelChild(context, labels[index].toString());
+            },
+            child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(labels[index]['name'].toString()),
+                  Icon(Icons.arrow_right)
+                ],
+              ),
+            ),
+          );
+        },
+        itemCount: labels.length,
+        shrinkWrap: true);
+  }
+
+  _buildActionLabelChild(BuildContext context, String title) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -373,7 +403,7 @@ class DialogAssignee {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            child: const Text(AppString.textTag,
+                            child: Text(title.toString(),
                                 style: TextStyle(
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.bold)),
@@ -381,11 +411,10 @@ class DialogAssignee {
                             padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
                           ),
                           Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 20.0),
+                            padding: EdgeInsets.symmetric(horizontal: 20.0),
                             child: Card(
                               elevation: 0,
-                              color: kF4F4F4,
+                              color: kEFEFEF,
                               child: Container(
                                 padding: EdgeInsets.symmetric(horizontal: 10.0),
                                 child: TextFormField(
@@ -401,35 +430,61 @@ class DialogAssignee {
                               ),
                             ),
                           ),
-                          SizedBox(
-                            // height: MediaQuery.of(context).size.height * 0.267,
-                            child: Padding(
-                                padding: const EdgeInsets.only(bottom: 15.0),
-                                child: Text('data')),
-                          )
+                          Container(
+                            height: MediaQuery.of(context).size.height * 0.13,
+                            child: buildItemLabelChild(
+                                context, [], [], Container()),
+                          ),
                         ],
                       )),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kF4F4F4,
+                    color: kEFEFEF,
                   )),
             ),
           );
         });
   }
 
-  _buildItemTag(BuildContext context, List<dynamic> status, dynamic color) {
+  buildItemLabelChild(
+      BuildContext context, List title, List<dynamic> length, Widget widget) {
+    return ListView.builder(
+        padding: EdgeInsets.zero,
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              //ScaffoldMessenger.of(context).showSnackBar(
+              //   SnackBar(content: Text(_categorychild[index].toString())));
+
+              Navigator.pop(context);
+            },
+            child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [Text(title[index].toString()), widget],
+              ),
+            ),
+          );
+        },
+        itemCount: length.length,
+        shrinkWrap: true);
+  }
+
+  buildItemTag(
+      {required BuildContext context,
+      required List<dynamic> tags,
+      dynamic color}) {
+    cubitSeemore = context.read<TicketSeemoreCubit>();
+
     return SizedBox(
         child: ListView.builder(
             padding: EdgeInsets.zero,
             itemBuilder: (context, index) {
               return GestureDetector(
                 onTap: () {
-                  // ScaffoldMessenger.of(context).showSnackBar(
-                  //     SnackBar(content: Text(status[index].toString())));
-                  // setState(() {
-                  //   _dbTag = status[index].toString();
-                  // });
                   Navigator.pop(context);
                 },
                 child: Container(
@@ -439,9 +494,9 @@ class DialogAssignee {
                     padding: EdgeInsets.all(10.0),
                     child: Row(
                       children: [
-                        Text(status[index].toString()),
+                        Text(tags[index]['name'].toString()),
                         Container(
-                          color: color[index],
+                          color: color[index]['color'].toString().HextoColor(),
                           height: 20.0,
                           width: 20.0,
                         )
@@ -450,7 +505,7 @@ class DialogAssignee {
                     )),
               );
             },
-            itemCount: status.length,
+            itemCount: tags.length,
             shrinkWrap: true));
   }
 }

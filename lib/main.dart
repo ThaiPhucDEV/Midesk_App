@@ -10,6 +10,7 @@ import 'package:midesk/core/observe.dart';
 import 'package:midesk/libs/src/sip_ua_helper.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
+import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
@@ -113,6 +114,7 @@ class _MyAppState extends State<MyApp> {
     final userRepository = UserRepository();
     final ticketRepo = TicketRepository();
     final customersRepo = ContactsRepo();
+    final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
     final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
@@ -123,7 +125,8 @@ class _MyAppState extends State<MyApp> {
           lazy: false,
         ),
         BlocProvider<TicketSeemoreCubit>(
-          create: (context) => TicketSeemoreCubit(ticketRepo: ticketRepo),
+          create: (context) => TicketSeemoreCubit(
+              ticketRepo: ticketRepo, seemoreRepo: seemoreRepo),
           lazy: false,
         ),
         BlocProvider<TicketsCubit>(

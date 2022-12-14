@@ -7,156 +7,193 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
+import '../../../../../action/actionDialogAssignee.dart';
+import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import '../../../../../utils/app_string.dart';
 import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
-  SeemoreScreen({Key? key}) : super(key: key);
-  // Ticketdetail ticket;
+  SeemoreScreen({Key? key, required this.ticket}) : super(key: key);
+  Ticketdetail ticket;
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
 
 class _SeemoreScreenState extends State<SeemoreScreen> {
   late final TicketSeemoreCubit cubit;
+  var action = actionChangeStatus();
   @override
   void initState() {
     super.initState();
     cubit = BlocProvider.of<TicketSeemoreCubit>(context);
-    cubit.getTagsCubit();
+    cubit.getLabelsCubit();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: kAppBar,
-        leading: IconButton(
-          icon: Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
-          onPressed: () => Navigator.of(context).pop(),
+        appBar: AppBar(
+          elevation: 0,
+          backgroundColor: kAppBar,
+          leading: IconButton(
+            icon: Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: _buildAppBar(context),
         ),
-        title: _buildAppBar(context),
-      ),
-      body: SafeArea(
-          child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [_buildBody()],
-        ),
-      )),
-    );
+        body: _buildBody(context));
   }
 
-  _buildBody() {
+  _buildBody(BuildContext context) {
+    cubit.getTagsCubit();
     return BlocBuilder<TicketSeemoreCubit, TicketSeemoreState>(
       builder: (context, state) {
         if (state.status == StateStatus.loading) {
-          return ItemLoading(title: AppString.textLoading);
-        } else {
-          return Padding(
-            padding: EdgeInsets.symmetric(horizontal: kDefaultPadding),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // _ItemRow(
-                //     text: AppString.textCategory,
-                //     widget: (state.ticketdetail.getTicketCategory != null)
-                //         ? Row(
-                //             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //             children: [
-                //               // Text(functionCommon.textCategory(
-                //               //   state.ticketdetail.getTicketCategory
-                //               //       .childrenLevel1.name,
-                //               //   state.ticketdetail.getTicketCategory
-                //               //       .childrenLevel2.name,
-                //               //   state.ticketdetail.getTicketCategory
-                //               //       .childrenLevel3.name,
-                //               // )),
-                //               IconButton(
-                //                 onPressed: () {},
-                //                 icon: Icon(Icons.edit),
-                //                 iconSize: 15.0,
-                //               )
-                //             ],
-                //           )
-                //         : SizedBox()),
-                _ItemRow(
-                    text: AppString.textTag,
-                    widget: state.ticketdetail.isNotEmpty
-                        ? SizedBox(
-                            height: 60.0,
-                            width: 350.0,
-                            child: ListView.builder(
-                              padding: EdgeInsets.zero,
-                              scrollDirection: Axis.horizontal,
-                              physics: const ClampingScrollPhysics(),
-                              itemBuilder: (context, index) => ItemTag(
-                                  itemtag:
-                                      '${state.ticketdetail[index]['name']}'),
-                              itemCount: state.ticketdetail.length,
-                              shrinkWrap: true,
-                            ),
-                          )
-                        : const Text('-')),
-                // _ItemRow(
-                // text: AppString.textLabel,
-                // widget: state.ticketdetail.getTicketLabel.name != ""
-                //     ? InputChip(
-                //         padding: EdgeInsets.zero,
-                //         backgroundColor: k3FFF3C,
-                //         onDeleted: () {},
-                //         label: Text(
-                //             '${state.ticketdetail.getTicketLabel.name}'))
-                // : Text('-')),
-                _ItemRow(
-                    text: AppString.textEvents,
-                    widget: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('Tư vấn(Meeting)',
-                            style: TextStyleCustom.dynamicRegularTextStyle(
-                                fontSize: 14.0)),
-                        Text('2022-07-23 00:00 (2 days)',
-                            style: TextStyleCustom.dynamicRegularTextStyle(
-                                fontSize: 14.0)),
-                        Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
-                            style: TextStyleCustom.dynamicRegularTextStyle(
-                                fontSize: 14.0)),
-                        Text('Ghi chú: Tư vẫn khách hàng',
-                            style: TextStyleCustom.dynamicRegularTextStyle(
-                                fontSize: 14.0))
-                      ],
-                    )),
-                _ItemRow(
-                    text: AppString.textLinkticket,
-                    widget: Column(
-                      children: [
-                        _buildLinkTicket(
-                            'New',
-                            '#1941',
-                            '39 minutes ago',
-                            'Gọi điện hỗ trợ khách hàng ',
-                            'Chỉ định xử lí:',
-                            'Mặc định/Chế Anh',
-                            kNewStatus),
-                        Padding(
-                          padding: EdgeInsets.only(top: 10.0),
-                          child: _buildLinkTicket(
-                              'Open',
-                              '#1992',
-                              '11 minutes ago',
-                              'Tư vấn chăm sóc khách hàng',
+          return ItemLoading(title: AppString.textLoadingWait);
+        } else if (state.status == StateStatus.success) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: kDefaultPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _ItemRow(
+                      text: AppString.textCategory,
+                      widget: (widget.ticket.getTicketCategory != null)
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(functionCommon.textCategory(
+                                  widget.ticket.getTicketCategory.childrenLevel1
+                                      .name,
+                                  widget.ticket.getTicketCategory.childrenLevel2
+                                      .name,
+                                  widget.ticket.getTicketCategory.childrenLevel3
+                                      .name,
+                                )),
+                                IconButton(
+                                  onPressed: () {},
+                                  icon: Icon(Icons.edit),
+                                  iconSize: 15.0,
+                                )
+                              ],
+                            )
+                          : SizedBox()),
+                  Row(
+                    children: [
+                      Expanded(
+                          child: _ItemRow(
+                              text: AppString.textTag,
+                              widget: widget.ticket.tags.isNotEmpty
+                                  ? SizedBox(
+                                      height: 60.0,
+                                      child: ListView.builder(
+                                        padding: EdgeInsets.zero,
+                                        scrollDirection: Axis.horizontal,
+                                        physics: const ClampingScrollPhysics(),
+                                        itemBuilder: (context, index) {
+                                          return Padding(
+                                            padding:
+                                                EdgeInsets.only(right: 5.0),
+                                            child: ItemTag(
+                                                itemtag: widget
+                                                    .ticket.tags[index].name),
+                                          );
+                                        },
+                                        itemCount: widget.ticket.tags.length,
+                                        shrinkWrap: true,
+                                      ),
+                                    )
+                                  : Text(state.tag))),
+                      IconButton(
+                          onPressed: () {
+                            action.ActionshowDialog(
+                                context,
+                                AppString.textTag,
+                                DialogAssignee().buildItemTag(
+                                    context: context,
+                                    tags: state.tags,
+                                    color: state.tags));
+                          },
+                          icon: const Icon(Icons.edit, size: 15.0))
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _ItemRow(
+                          text: AppString.textLabel,
+                          widget: widget.ticket.getTicketLabel.name.isNotEmpty
+                              ? InputChip(
+                                  padding: EdgeInsets.zero,
+                                  backgroundColor: k3FFF3C,
+                                  onDeleted: () {},
+                                  label: Text(
+                                      '${widget.ticket.getTicketLabel.name}'))
+                              : Text('-')),
+                      IconButton(
+                          onPressed: () {
+                            action.ActionshowDialog(
+                                context,
+                                AppString.textLabel,
+                                DialogAssignee().buildItemLabel(
+                                  labels: state.labels,
+                                ));
+                          },
+                          icon: const Icon(Icons.edit, size: 15.0))
+                    ],
+                  ),
+                  _ItemRow(
+                      text: AppString.textEvents,
+                      widget: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Tư vấn(Meeting)',
+                              style: TextStyleCustom.dynamicRegularTextStyle(
+                                  fontSize: 14.0)),
+                          Text('2022-07-23 00:00 (2 days)',
+                              style: TextStyleCustom.dynamicRegularTextStyle(
+                                  fontSize: 14.0)),
+                          Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
+                              style: TextStyleCustom.dynamicRegularTextStyle(
+                                  fontSize: 14.0)),
+                          Text('Ghi chú: Tư vẫn khách hàng',
+                              style: TextStyleCustom.dynamicRegularTextStyle(
+                                  fontSize: 14.0))
+                        ],
+                      )),
+                  _ItemRow(
+                      text: AppString.textLinkticket,
+                      widget: Column(
+                        children: [
+                          _buildLinkTicket(
+                              'New',
+                              '#1941',
+                              '39 minutes ago',
+                              'Gọi điện hỗ trợ khách hàng ',
                               'Chỉ định xử lí:',
-                              'Mặc định/Ngọc Thùy',
-                              kOpenStatus),
-                        ),
-                      ],
-                    ))
-              ],
+                              'Mặc định/Chế Anh',
+                              kNewStatus),
+                          Padding(
+                            padding: EdgeInsets.only(top: 10.0),
+                            child: _buildLinkTicket(
+                                'Open',
+                                '#1992',
+                                '11 minutes ago',
+                                'Tư vấn chăm sóc khách hàng',
+                                'Chỉ định xử lí:',
+                                'Mặc định/Ngọc Thùy',
+                                kOpenStatus),
+                          ),
+                        ],
+                      ))
+                ],
+              ),
             ),
           );
+        } else {
+          return Text(AppString.textError);
         }
       },
     );

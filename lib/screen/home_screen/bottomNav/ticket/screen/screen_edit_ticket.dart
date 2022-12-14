@@ -85,7 +85,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                           ),
                           InkWell(
                             onTap: () {
-                              action.buildActionStatus(
+                              action.ActionshowDialog(
                                   context,
                                   AppString.textStatus,
                                   action.buildItemStatus(context, _status,

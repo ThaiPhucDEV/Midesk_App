@@ -345,7 +345,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         builder: (_, value, child) {
                           return InkWell(
                             onTap: () {
-                              action.buildActionStatus(
+                              action.ActionshowDialog(
                                   context,
                                   AppString.textStatus,
                                   action.buildItemStatus(context, _status,
@@ -1402,12 +1402,13 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            child: Text(AppString.textTag,
+                            child: const Text(AppString.textTag,
                                 style: TextStyle(
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.bold)),
                             alignment: Alignment.center,
-                            padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
+                            padding:
+                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
                           ),
                           Padding(
                             padding:

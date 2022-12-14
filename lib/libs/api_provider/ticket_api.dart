@@ -247,10 +247,27 @@ class TicketAPI {
   ///-- get Tag --//{{url}}api/v3/tag?page=1&limit=27&order_by=id:asc,groupid:desc
   Future getTags() async {
     String url = 'tag';
-    var params = {"page": 1, "limit": 27, "order_by": "id:asc,groupid:desc"};
+    var params = {
+      "page": 1,
+      "limit": 10,
+      "order_by": "id:asc,groupid:desc",
+      "search": "type<like>ticket"
+    };
     try {
       var db = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return db;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  //-get labels
+  Future getLables() async {
+    String url = 'label';
+    Map<String, dynamic> params = {"page": 1, "limit": 13};
+    try {
+      var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
+      return result;
     } on AppException catch (e) {
       Future.error(e.toString());
     }

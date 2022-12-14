@@ -41,18 +41,15 @@ class _TicketScreenState extends State<TicketScreen> {
     super.initState();
     ticketbegin = DateFormat('dd/MM/yy').format(DateTime.now());
     ticketend = DateFormat('dd/MM/yy').format(DateTime.now());
-    var data = User.fromJson(userMap);
-    print('data of Shared');
-    print(data.toString());
-    var id = data.data_user.agent_id;
 
+    var data = User.fromJson(userMap);
+    var id = data.data_user.agent_id;
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.loadTickets(id: id, refresh: true);
-    _bloc.getTotalTicketcubit();
-    _bloc.fetchDepartmentsCubit();
+    // _bloc.getTotalTicketcubit();
+    // _bloc.fetchDepartmentsCubit();
 
-    _bloc = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
   }
 
@@ -121,7 +118,7 @@ class _TicketScreenState extends State<TicketScreen> {
 
   _buildAppBar(TicketsState state) {
     if (state.status == StateStatus.loading) {
-      return Text(
+      return const Text(
         AppString.textLoading,
         style: TextStyle(fontSize: 15.0, color: kWhiteColor),
       );
@@ -228,13 +225,9 @@ class _TicketScreenState extends State<TicketScreen> {
                         );
                       }
                       if (state.status == StateStatus.success) {
-                        // final post = state.tickets;
-                        // final listtickets = (state as TicketsLoaded).tickets;
-                        // ListTicket listtickets = (state as TicketsLoaded).tickets;
                         return _buildTicketsLoaded(state);
                       }
                       if (state.status == StateStatus.failure) {
-                        // return _buildTicketsError(data: state.message);
                         return const Center(
                           child: Text(
                               'Mất kết nối với internet\n   Xin hãy kiểm tra lại!'),
