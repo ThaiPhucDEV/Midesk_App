@@ -272,4 +272,15 @@ class TicketAPI {
       Future.error(e.toString());
     }
   }
+
+  Future getCategorys() async {
+    String url = 'ticketCategory';
+    Map<String, dynamic> params = {"page": 1, "limit": 21};
+    try {
+      var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
+      return result;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
 }

@@ -178,12 +178,13 @@ class DialogAssignee {
                           elevation: 0,
                           color: kF4F4F4,
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
                             child: TextFormField(
                               controller: editingController,
                               decoration: InputDecoration(
                                   hintText: AppString.textSearch,
-                                  hintStyle: TextStyle(color: kCFCFCF),
+                                  hintStyle: const TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     icon: const Icon(Icons.search),
                                     onPressed: () {},
@@ -198,7 +199,6 @@ class DialogAssignee {
                             itemBuilder: (context, index) => Card(
                               child: ListTile(
                                 onTap: () {
-                                  //
                                   cubitDetails.fetchAgentByDepartmentsCubit(
                                       id: state.departments[index]['team_id']);
                                   Future.delayed(Duration.zero, () {
@@ -380,6 +380,38 @@ class DialogAssignee {
           );
         },
         itemCount: labels.length,
+        shrinkWrap: true);
+  }
+
+  buildItemCategory({required List<dynamic> categorys}) {
+    return ListView.builder(
+        padding: EdgeInsets.zero,
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+              // Navigator.pop(context);
+              // _buildActionLabelChild(context, labels[index].toString());
+            },
+            child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SizedBox(
+                    width: 250,
+                    child: Text(categorys[index]['name'],
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                  const Icon(Icons.arrow_right)
+                ],
+              ),
+            ),
+          );
+        },
+        itemCount: categorys.length,
         shrinkWrap: true);
   }
 

@@ -28,6 +28,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     super.initState();
     cubit = BlocProvider.of<TicketSeemoreCubit>(context);
     cubit.getLabelsCubit();
+    cubit.getCategorysCubit();
   }
 
   @override
@@ -58,54 +59,64 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _ItemRow(
-                      text: AppString.textCategory,
-                      widget: (widget.ticket.getTicketCategory != null)
-                          ? Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(functionCommon.textCategory(
-                                  widget.ticket.getTicketCategory.childrenLevel1
-                                      .name,
-                                  widget.ticket.getTicketCategory.childrenLevel2
-                                      .name,
-                                  widget.ticket.getTicketCategory.childrenLevel3
-                                      .name,
-                                )),
-                                IconButton(
-                                  onPressed: () {},
-                                  icon: Icon(Icons.edit),
-                                  iconSize: 15.0,
-                                )
-                              ],
-                            )
-                          : SizedBox()),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _ItemRow(
+                          text: AppString.textCategory,
+                          widget: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              widget.ticket.getTicketCategory.childrenLevel1
+                                          .name !=
+                                      ''
+                                  ? Text(functionCommon.textCategory(
+                                      widget.ticket.getTicketCategory
+                                          .childrenLevel1.name,
+                                      widget.ticket.getTicketCategory
+                                          .childrenLevel2.name,
+                                      widget.ticket.getTicketCategory
+                                          .childrenLevel3.name,
+                                    ))
+                                  : const Text('-'),
+                            ],
+                          )),
+                      IconButton(
+                        onPressed: () {
+                          action.ActionshowDialog(
+                              context,
+                              AppString.textCategory,
+                              DialogAssignee().buildItemCategory(
+                                  categorys: state.categorys));
+                        },
+                        icon: Icon(Icons.edit),
+                        iconSize: 15.0,
+                      )
+                    ],
+                  ),
                   Row(
                     children: [
                       Expanded(
                           child: _ItemRow(
                               text: AppString.textTag,
-                              widget: widget.ticket.tags.isNotEmpty
-                                  ? SizedBox(
-                                      height: 60.0,
-                                      child: ListView.builder(
-                                        padding: EdgeInsets.zero,
-                                        scrollDirection: Axis.horizontal,
-                                        physics: const ClampingScrollPhysics(),
-                                        itemBuilder: (context, index) {
-                                          return Padding(
-                                            padding:
-                                                EdgeInsets.only(right: 5.0),
-                                            child: ItemTag(
-                                                itemtag: widget
-                                                    .ticket.tags[index].name),
-                                          );
-                                        },
-                                        itemCount: widget.ticket.tags.length,
-                                        shrinkWrap: true,
-                                      ),
-                                    )
-                                  : Text(state.tag))),
+                              widget: SizedBox(
+                                height: 60.0,
+                                child: ListView.builder(
+                                  padding: EdgeInsets.zero,
+                                  scrollDirection: Axis.horizontal,
+                                  physics: const ClampingScrollPhysics(),
+                                  itemBuilder: (context, index) {
+                                    return Padding(
+                                      padding: EdgeInsets.only(right: 5.0),
+                                      child: ItemTag(
+                                          itemtag:
+                                              widget.ticket.tags[index].name),
+                                    );
+                                  },
+                                  itemCount: widget.ticket.tags.length,
+                                  shrinkWrap: true,
+                                ),
+                              ))),
                       IconButton(
                           onPressed: () {
                             action.ActionshowDialog(

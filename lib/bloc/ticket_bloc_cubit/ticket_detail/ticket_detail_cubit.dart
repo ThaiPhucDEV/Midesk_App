@@ -35,10 +35,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
     await ticketRepository.fetchTicketDetail(id).then((value) {
       if (value != null) {
-        Future.delayed(const Duration(milliseconds: 100), () {
-          emit(state.copyWith(
-              ticketstatus: TicketDetailStatus.success, ticket: value));
-        });
+        emit(state.copyWith(
+            ticketstatus: TicketDetailStatus.success, ticket: value));
       }
     }).onError((error, stackTrace) {
       print('Exceptions Failure Fetch Tickets ' + error.toString());
@@ -46,10 +44,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(
           ticketstatus: TicketDetailStatus.failure, mess: error.toString()));
     });
-  }
-
-  void edit({required bool edit}) {
-    emit(state.copyWith(isEdit: edit));
   }
 
   deleteTicket({required int id}) async {

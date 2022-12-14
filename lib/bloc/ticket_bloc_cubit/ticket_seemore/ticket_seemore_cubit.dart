@@ -32,4 +32,10 @@ class TicketSeemoreCubit extends Cubit<TicketSeemoreState> {
     var labels = await seemoreRepo.getLabels();
     emit(state.copyWith(labels: labels, status: StateStatus.success));
   }
+
+  //-get category
+  Future getCategorysCubit() async {
+    var categorys = await seemoreRepo.getCategorys();
+    emit(state.copyWith(categorys: categorys, status: StateStatus.success));
+  }
 }

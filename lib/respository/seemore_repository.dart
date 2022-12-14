@@ -13,4 +13,13 @@ class SeemoreRepository {
       Future.error(e.toString());
     }
   }
+
+  Future getCategorys() async {
+    try {
+      var data = await api.getCategorys();
+      return data['data']['data'];
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
 }

@@ -1,3 +1,5 @@
+import 'package:midesk/model/home/contacts/ticket_contact.dart';
+
 class TicketDetails {
   final String message;
   final Ticketdetail ticketdetail;
@@ -301,7 +303,7 @@ class ChildrenLevel {
   final int parent;
 
   ChildrenLevel({required this.id, required this.name, required this.parent});
-  const ChildrenLevel.empty({this.id = -1, this.name = '-', this.parent = -1});
+  const ChildrenLevel.empty({this.id = -1, this.name = '', this.parent = -1});
   factory ChildrenLevel.fromJson(Map<String, dynamic> json) {
     return ChildrenLevel(
         id: json['id'] ?? 0,
@@ -337,14 +339,21 @@ class Tags {
 }
 
 class GetTicketsDetail {
-  late int id;
-  String content;
-  String type;
-  int dateCreate;
-  List<Attaments> attaments;
-  int private;
-  GetTicketsCreator getTicketCreator;
-
+  final int id;
+  final String content;
+  final String type;
+  final int dateCreate;
+  final List<Attaments> attaments;
+  final int private;
+  final GetTicketsCreator getTicketCreator;
+  const GetTicketsDetail.empty(
+      {this.id = -1,
+      this.content = "",
+      this.type = "",
+      this.dateCreate = 1,
+      this.attaments = const [],
+      this.private = 1,
+      this.getTicketCreator = const GetTicketsCreator.empty()});
   GetTicketsDetail(
       {required this.id,
       required this.dateCreate,
@@ -388,7 +397,7 @@ class GetTicketsDetail {
 }
 
 class Attaments {
-  dynamic fileSize;
+  final dynamic fileSize;
   final String fileExtension;
   final String fileName;
   final String fileOriginal;
@@ -400,7 +409,7 @@ class Attaments {
       required this.fileName,
       required this.fileOriginal,
       required this.link});
-  Attaments.empty(
+  const Attaments.empty(
       {this.fileSize = '',
       this.fileExtension = '',
       this.fileName = '',
