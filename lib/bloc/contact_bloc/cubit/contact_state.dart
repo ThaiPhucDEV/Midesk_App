@@ -17,7 +17,7 @@ class ContactsState {
       {this.status = StateStatusContact.init,
       this.message = '',
       this.contact = const Contact.empty(),
-      this.contacts = const Contacts.emprty()});
+      this.contacts = const Contacts.empty()});
 
   ContactsState copyWith(
       {StateStatusContact? status,

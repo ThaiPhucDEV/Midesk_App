@@ -11,7 +11,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_stat
 import 'package:midesk/utils/funtion_common.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
-import '../../../../../bloc/ticket_detail/ticket_detail_cubit.dart';
+import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../utils/app_string.dart';
 import '../item_ticket/item_tag.dart';
 
@@ -299,16 +299,16 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                     width: 22.0,
                   ),
                   onTap: () {
-                    ticketDetailCubit.updateTicketCubit(
-                        data: value.toString(), id: widget.ticket.id);
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(AppString.textUpdateSuccess +
-                            "\t" +
-                            AppString.textTicket +
-                            "\t" +
-                            widget.ticket.ticketId.toString())));
-                    Navigator.pop(context);
+                    // ticketDetailCubit.updateTicketCubit(
+                    //     data: value.toString(), id: widget.ticket.id);
+                    // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    //     behavior: SnackBarBehavior.floating,
+                    //     content: Text(AppString.textUpdateSuccess +
+                    //         "\t" +
+                    //         AppString.textTicket +
+                    //         "\t" +
+                    //         widget.ticket.ticketId.toString())));
+                    // Navigator.pop(context);
                   },
                 ),
               ),

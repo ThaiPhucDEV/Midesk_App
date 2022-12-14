@@ -28,11 +28,11 @@ class User {
       expires_in: jsonData['expires_in'],
       data_user: jsonData['data_user'] != null
           ? DataUser.fromRawJson(jsonData['data_user'])
-          : const DataUser.emprty(),
+          : const DataUser.empty(),
       permissionUser: jsonData['permissions'] ?? [],
       roles: jsonData['roles'] != null
           ? Roles.fromJson(jsonData['roles'])
-          : Roles.emprty(),
+          : Roles.empty(),
       departments: jsonData['department'] ?? [],
     );
   }
@@ -54,7 +54,6 @@ class User {
   }
 }
 
-
 class DataUser {
   final int agent_id;
   final String email;
@@ -64,7 +63,7 @@ class DataUser {
   final String fullname;
   final String level;
   final String extension;
-  const DataUser.emprty(
+  const DataUser.empty(
       {this.agent_id = 0,
       this.avatar = " ",
       this.email = "",
@@ -116,7 +115,7 @@ class DataUser {
 class PermissionnUser {
   List<dynamic> dashboard;
   List<dynamic> monitorChat;
-  PermissionnUser.emprty(
+  PermissionnUser.empty(
       {this.dashboard = const [], this.monitorChat = const []});
   PermissionnUser({
     required this.dashboard,
@@ -155,7 +154,8 @@ class Roles {
     required this.nameRoles,
     required this.types,
   });
-  const Roles.emprty({this.nameRoles = const NameRole.emprty(), this.types = const []});
+  const Roles.empty(
+      {this.nameRoles = const NameRole.empty(), this.types = const []});
 
   Roles copyWith({
     NameRole? nameRoles,
@@ -177,7 +177,7 @@ class Roles {
   factory Roles.fromJson(Map<String, dynamic> map) {
     return Roles(
       nameRoles: map['name'] == null
-          ? NameRole.emprty()
+          ? NameRole.empty()
           : NameRole.fromJson(map['name']),
       types: List<dynamic>.from(map['type'] ?? []),
     );
@@ -187,8 +187,7 @@ class Roles {
   String toString() => 'Roles(nameRoles: $nameRoles, types: $types)';
 }
 
-
-class NameRole{
+class NameRole {
   final String? name;
   final String? type;
 
@@ -196,7 +195,7 @@ class NameRole{
     required this.name,
     required this.type,
   });
-  const NameRole.emprty({this.name = 'null', this.type = ""});
+  const NameRole.empty({this.name = 'null', this.type = ""});
 
   NameRole copyWith({
     String? name,
@@ -230,7 +229,7 @@ class NameRole{
 //   List<dynamic> dashboard;
 //   List<dynamic> monitorChat;
 
-//   PermissionnUser.emprty(
+//   PermissionnUser.empty(
 //       {this.dashboard = const [], this.monitorChat = const []});
 
 //   PermissionnUser({

@@ -1,28 +1,39 @@
-import 'dart:convert';
-import 'dart:math';
-
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
-import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
-import 'package:midesk/constants.dart';
-import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 part 'ticket_detail_state.dart';
 
 class TicketDetailCubit extends Cubit<TicketDetailState> {
-  final TicketRepository _ticketRepository;
-  TicketDetailCubit(this._ticketRepository) : super(TicketDetailState());
+  final TicketRepository ticketRepository;
+  TicketDetailCubit(this.ticketRepository) : super(TicketDetailState());
+
+  Future fetchDepartmentsCubit() async {
+    var data = await ticketRepository.fetchDepartmentsRepo();
+    emit(state.copyWith(
+        ticketstatus: TicketDetailStatus.success, departments: data));
+  }
+
+  reloadName({String? data, Ticketdetail? data2}) {
+    emit(state.copyWith(
+      ticketstatus: TicketDetailStatus.success,
+    ));
+  }
+
+  Future fetchAgentByDepartmentsCubit({required int id}) async {
+    var data = await ticketRepository.fetchAgentByDepartmentRepo(id: id);
+    emit(
+        state.copyWith(ticketstatus: TicketDetailStatus.success, agents: data));
+  }
 
   fetchTicket({required String id, bool refresh = false}) async {
     if (refresh == true) {
       emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     }
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-    //TicketDetails abc = await _ticketRepository.fetchTicketDetail(id);//
+    //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
 
-    await _ticketRepository.fetchTicketDetail(id).then((value) {
+    await ticketRepository.fetchTicketDetail(id).then((value) {
       if (value != null) {
         Future.delayed(const Duration(milliseconds: 100), () {
           emit(state.copyWith(
@@ -42,23 +53,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   deleteTicket({required int id}) async {
-    await _ticketRepository.deleteTicketRepo(id: id);
+    await ticketRepository.deleteTicketRepo(id: id);
     // emit(state.copyWith(
     //     mess: state.mess, ticketstatus: TicketDetailStatus.success));
   }
 
-  updateTicketCubit({required String data, int id = 5709}) async {
-    // if (state.ticketstatus == TicketDetailStatus.loading) {
-    //   emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-    // }
-
+  updateTicketCubit({required Ticketdetail data, required int id}) async {
     if (state.ticketstatus == TicketDetailStatus.success) {
-      // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-      var a = await _ticketRepository.updateTicket(id: id, data: data);
-
+      await ticketRepository.updateTicket(id: id, data: data);
       emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.success,
-          ticket: state.ticket.copyWith(status: a)));
+          ticket: data.copyWith(status: data.status.toString())));
     }
   }
 }

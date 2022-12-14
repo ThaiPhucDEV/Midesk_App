@@ -115,7 +115,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         widget: Text(user.data_user.level)),
                     info(
                         value1: AppString.textRoles,
-                        widget: Text('${user.roles.nameRoles}')),
+                        widget: Text('${user.roles.nameRoles.name}')),
                     info(
                         value1: AppString.textExtension,
                         widget: Text(user.data_user.extension)),

@@ -10,10 +10,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
-import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/action/actionDialogAssignee.dart';
+import 'package:midesk/action/actionstatus2.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
@@ -22,16 +21,17 @@ import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
+import '../../../../../action/actionStatus.dart';
+import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../utils/app_string.dart';
-import 'screen_edit_ticket.dart';
 import 'screen_macro.dart';
 import 'screen_seemore.dart';
 
 class DetailTicketScreen extends StatefulWidget {
   DetailTicketScreen({Key? key, this.indexx, required this.id})
       : super(key: key);
-
   int? indexx;
   String id;
 
@@ -43,6 +43,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   late TicketDetailCubit _cubit;
   final ValueNotifier<bool> _counter = ValueNotifier<bool>(false);
   TextEditingController edittingAnswer = TextEditingController();
+  // final textFieldtitleController = TextEditingController();
+
   late List<XFile> _image = [];
   late List<File> _files = [];
   List<XFile>? imageFileList = [];
@@ -72,8 +74,29 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     'La Thanh Hải',
     'Nguyễn Thành Nam'
   ];
-  String? selectedValue;
+  final status = [
+    "New",
+    "Open",
+    "Pending",
+    "Solved",
+  ];
+  List<Color> colorPriority = [
+    kUrgentPriority,
+    kHighPriority,
+    kNormalPriority,
+    kLowPriority
+  ];
+  final priority = [1, 2, 3, 4];
 
+  List<Color> colorStatus = [
+    kNewStatus,
+    kOpenStatus,
+    kPendingStatus,
+    kSolvedStatus
+  ];
+
+  String? selectedValue;
+  var action = actionChangeStatus();
   Widget appbar({required String title, required Widget body}) {
     return Scaffold(
       appBar: AppBar(
@@ -129,7 +152,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   elevation: 0,
                   backgroundColor: kAppBar,
                   leading: IconButton(
-                    icon: Icon(
+                    icon: const Icon(
                       Icons.keyboard_backspace_rounded,
                     ),
                     onPressed: () => Navigator.of(context).pop(),
@@ -138,26 +161,33 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   title: _buildAppbar(context, state.ticket, state),
                 ),
                 key: key,
-                body: SafeArea(
-                    child: RefreshIndicator(
-                  onRefresh: () async {
-                    BlocProvider.of<TicketDetailCubit>(context)
-                        .fetchTicket(id: widget.id.toString(), refresh: true);
-                  },
-                  child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-                      builder: (context, state) {
-                    if (state.ticketstatus == TicketDetailStatus.success) {
-                      return Column(
-                        children: [
-                          _buildContent(context, state.ticket, state),
-                          _buildBottom(context),
-                        ],
-                      );
-                    }
-
-                    return Text('error load detail ticket');
-                  }),
-                )),
+                body: RefreshIndicator(
+                    onRefresh: () async {
+                      BlocProvider.of<TicketDetailCubit>(context)
+                          .fetchTicket(id: widget.id.toString(), refresh: true);
+                    },
+                    child: Column(
+                      children: [
+                        _buildContent(context, state.ticket, state),
+                        _buildBottom(context),
+                      ],
+                    )
+                    // BlocBuilder<TicketDetailCubit, TicketDetailState>(
+                    //     builder: (context, state) {
+                    //   if (state.ticketstatus == TicketDetailStatus.success) {
+                    //     return Column(
+                    //       children: [
+                    //         _buildContent(context, state.ticket, state),
+                    //         _buildBottom(context),
+                    //       ],
+                    //     );
+                    //   }
+                    //   if (state.ticketstatus == TicketDetailStatus.loading) {
+                    //     return ItemLoading(title: AppString.textLoading);
+                    //   }
+                    //   return Text('error load detail ticket');
+                    // }),
+                    ),
               );
             }
             return Text('error load detail ticket');
@@ -170,6 +200,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.initState();
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString());
+    // var textFieldtitleController = TextEditingController(text: "Nhập nội dung");
     _cubit.edit(edit: false);
     index = widget.indexx;
   }
@@ -180,7 +211,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       color: kAppBar,
       height: MediaQuery.of(context).size.height * 0.07,
       child: Row(
-        key: UniqueKey(),
+        // key: UniqueKey(),
         children: [
           const Expanded(
             child: SizedBox(),
@@ -687,22 +718,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       BuildContext context, Ticketdetail states, TicketDetailState state) {
     return PopupMenuButton<int>(
       itemBuilder: (context) => [
-        // PopupMenuItem(
-        //   value: 1,
-        //   onTap: () {
-        //     // Future(
-        //     //   () => Navigator.of(context).push(
-        //     //     CupertinoPageRoute(
-        //     //         builder: (_) => ScreenEditTicket(ticket: states)),
-        //     //   ),
-        //     // );
-        //     context.read<TicketDetailCubit>().edit(edit: true);
-        //   },
-        //   child: const Text(
-        //     AppString.textEdit,
-        //     style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-        //   ),
-        // ),
         PopupMenuItem(
           onTap: () {
             // Navigator.pop(context);
@@ -886,7 +901,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
   }
 
-  //var db = Ticket.fakeData[0];
   setSelectedRadioTitle(Object val) {
     setState(() {
       selectedRadioStatus = val;
@@ -901,30 +915,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
-  // Widget _buildBody(BuildContext context, TicketDetailState state) {
-  //   return RefreshIndicator(
-  //     onRefresh: () async {
-  //       BlocProvider.of<TicketDetailCubit>(context)
-  //           .fetchTicket(id: widget.id.toString(), refresh: true);
-  //     },
-  //     child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-  //         builder: (context, state) {
-  //       if (state.ticketstatus == TicketDetailStatus.success) {
-  //         return Column(
-  //           children: [
-  //             _buildContent(context, state.ticket,state),
-  //             _buildBottom(context),
-  //           ],
-  //         );
-  //       }
-
-  //       return Text('error load detail ticket');
-  //     }),
-  //   );
-  // }
-
   _buildContent(
       BuildContext context, Ticketdetail states, TicketDetailState state) {
+    var dataStatus = [];
+    status.map((e) => dataStatus.add(e));
+    _cubit.fetchDepartmentsCubit();
     return Expanded(
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -939,14 +934,24 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   children: [
                     Container(
                       width: MediaQuery.of(context).size.width,
-                      padding: const EdgeInsets.all(20.0),
+                      padding: EdgeInsets.all(20.0),
                       child: TextFormField(
                         maxLines: 2,
+                        // controller: textFieldtitleController,
                         // autofocus: true,
-                        decoration: InputDecoration(
+                        decoration: const InputDecoration(
                           fillColor: kWhiteColor,
                           filled: true,
                         ),
+                        onChanged: (value) {
+                          Ticketdetail valueNew = states.copyWith(title: value);
+                          Future.delayed(const Duration(milliseconds: 5000),
+                              () {
+                            _cubit.updateTicketCubit(
+                                data: valueNew, id: states.id);
+                          });
+                        },
+
                         initialValue: '${states.title}',
                         style: TextStyle(
                             fontWeight: FontWeight.w500, fontSize: textSmall),
@@ -1008,14 +1013,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               ),
                             ),
                             InputChip(
-                              labelPadding: EdgeInsets.zero,
-                              backgroundColor:
-                                  changeColorStatus(states.status.toString()),
-                              label: ItemStatusDetail(
-                                  selectedRadioStatus:
-                                      states.status.toString()),
-                              onDeleted: () {},
-                            )
+                                labelPadding: EdgeInsets.zero,
+                                backgroundColor:
+                                    changeColorStatus(states.status.toString()),
+                                label: ItemStatusDetail(
+                                    selectedRadioStatus:
+                                        states.status.toString()),
+                                onDeleted: () {
+                                  action.buildActionStatus(
+                                      context,
+                                      AppString.textStatus,
+                                      ActionStatusChange(
+                                        // priority: priority,
+                                        state: state,
+                                        status: status,
+                                        color: colorStatus,
+                                      ));
+                                })
                           ],
                         ),
                       ),
@@ -1039,7 +1053,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               label: ItemPriority(
                                   selectedRadioPriority:
                                       states.priority.toString()),
-                              onDeleted: () {},
+                              onDeleted: () {
+                                action.buildActionStatus(
+                                    context,
+                                    AppString.textPriority,
+                                    ActionStatusChange(
+                                      // status: status,
+                                      state: state,
+                                      // priority: priority,
+                                      color: colorPriority,
+                                    ));
+                              },
                             ),
                           ],
                         ),
@@ -1099,11 +1123,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         color: Colors.grey,
                                         fontSize: textSmall)),
                                 Padding(
-                                  padding: const EdgeInsets.only(left: 5.0),
-                                  child: Icon(
-                                    Icons.edit,
-                                    size: 14.0,
-                                    color: Colors.grey,
+                                  padding: const EdgeInsets.only(left: 10.0),
+                                  child: InkWell(
+                                    onTap: () {
+                                      DialogAssignee()
+                                          .actionDialogAssigneeDetail(
+                                              state: state,
+                                              context: context,
+                                              editingController:
+                                                  edittingAnswer);
+                                    },
+                                    child: const Icon(
+                                      (Icons.edit),
+                                      size: 14.0,
+                                      color: Colors.grey,
+                                    ),
                                   ),
                                 )
                               ],
@@ -1123,9 +1157,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         onPressed: () {
                           Navigator.push(context,
                               CupertinoPageRoute(builder: (context) {
-                            return BlocProvider.value(
-                                value: BlocProvider.of<TicketsCubit>(context),
-                                child: SeemoreScreen(ticket: states));
+                            return
+                                // value: BlocProvider.of<TicketsCubit>(context),
+                                // child: SeemoreScreen(ticket: states));
+                                SeemoreScreen();
                           }));
                         },
                       ),
@@ -1137,8 +1172,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Visibility(
               visible: !isVisible,
               child: Padding(
-                padding: const EdgeInsets.only(
-                    left: 22.0, right: 22.0, top: 22.0, bottom: 0.0),
+                padding:
+                    const EdgeInsets.only(left: 22.0, right: 22.0, top: 22.0),
                 child: ItemComment(
                     date: states.getTicketsDetail.first.dateCreate,
                     private: states.getTicketsDetail.first.private,
@@ -1240,8 +1275,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Visibility(
               visible: !isVisible,
               child: Padding(
-                padding:
-                    const EdgeInsets.only(left: 22.0, right: 22.0, bottom: 0.0),
+                padding: const EdgeInsets.only(
+                    left: 22.0, right: 22.0, bottom: 20.0),
                 child: states.getTicketsDetail.length == 1
                     ? Container()
                     : ItemComment(

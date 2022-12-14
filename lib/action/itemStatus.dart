@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
 
 import '../accessories/style/HexColor.dart';
 

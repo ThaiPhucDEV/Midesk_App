@@ -122,24 +122,26 @@ class _HomeScreenState extends State<HomeScreen> {
                                 height: SizeExtension.safeBlockHorizontal! * 6),
                             BlocBuilder<NotificationCubit, NotificationState>(
                               builder: (context, state) {
-                                return Positioned(
-                                    left: 28.0,
-                                    child: Container(
-                                      child: Text(
-                                        state.total.toString(),
-                                        style: TextStyleCustom
-                                            .dynamicLightTextStyle(
-                                                fontSize: 9.0,
-                                                textColor: kWhiteColor),
-                                        textAlign: TextAlign.center,
-                                      ),
-                                      decoration: BoxDecoration(
-                                          color: Colors.red,
-                                          borderRadius:
-                                              BorderRadius.circular(24)),
-                                      height: 12.0,
-                                      width: 12.0,
-                                    ));
+                                return state.total == 0
+                                    ? SizedBox()
+                                    : Positioned(
+                                        left: 28.0,
+                                        child: Container(
+                                          child: Text(
+                                            state.total.toString(),
+                                            style: TextStyleCustom
+                                                .dynamicLightTextStyle(
+                                                    fontSize: 9.0,
+                                                    textColor: kWhiteColor),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          decoration: BoxDecoration(
+                                              color: Colors.red,
+                                              borderRadius:
+                                                  BorderRadius.circular(24)),
+                                          height: 12.0,
+                                          width: 12.0,
+                                        ));
                               },
                             )
                           ]),

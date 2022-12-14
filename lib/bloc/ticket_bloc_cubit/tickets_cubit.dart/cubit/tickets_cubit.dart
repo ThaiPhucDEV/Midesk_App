@@ -5,7 +5,7 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
-import '../../../utils/preference_utils.dart';
+import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
 
@@ -48,10 +48,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.success));
   }
 
-  reload({String? data, int? id, String? data2}) {
-    // if (data2 == null) {
-    //   data2 = id!;
-    // }
+  reloadName({String? data, String? data2}) {
     emit(state.copyWith(
         status: StateStatus.success, department: data, agent: data2));
   }
@@ -123,10 +120,10 @@ class TicketsCubit extends Cubit<TicketsState> {
         return;
       }
     }).onError((error, stackTrace) {
-      print(error);
+      print("This Bug Fetchticket" + error.toString());
       print(stackTrace);
-      emit(state.copyWith(
-          message: error.toString(), status: StateStatus.failure));
+      // emit(state.copyWith(
+      //     message: error.toString(), status: StateStatus.failure));
     });
   }
 

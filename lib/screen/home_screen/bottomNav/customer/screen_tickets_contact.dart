@@ -1,12 +1,10 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
+import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../model/home/contacts/contact.dart';
 import '../../../../utils/app_string.dart';
 
@@ -44,100 +42,100 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
         builder: (context, state) {
           if (state.status == StateStatus.success) {
             return Column(children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  Container(
-                    margin: const EdgeInsets.symmetric(vertical: 5.0),
-                    child: DropdownButtonHideUnderline(
-                        child: DropdownButton2<FilterTimeTicketContact>(
-                      buttonDecoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.black26,
-                        ),
-                      ),
-                      dropdownDecoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      items: FilterTimeTicketContact.values
-                          .map((FilterTimeTicketContact item) {
-                        return DropdownMenuItem<FilterTimeTicketContact>(
-                          value: item,
-                          child: Padding(
-                            padding: const EdgeInsets.only(left: 10.0),
-                            child: Text(
-                              '${item.nameTimeTicketContact}',
-                              maxLines: 3,
-                              style: const TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        );
-                      }).toList(),
-                      value: state.filterTimeTicketContact,
-                      onChanged: (value) {
-                        if (value != null) {
-                          context.read<TicketsCubit>().changeFilter(
-                              id: widget.contact.id,
-                              filterTicketStatus: state.filterTicketStatus,
-                              filterTimeTicket: value);
-                        }
-                      },
-                      buttonHeight: 35,
-                      itemHeight: 30,
-                    )),
-                  ),
-                  Container(
-                    margin: const EdgeInsets.symmetric(vertical: 5.0),
-                    // decoration: BoxDecoration(
-                    //     border: Border.all(color: Colors.black, width: 1.0)),
-                    child: DropdownButtonHideUnderline(
-                        child: DropdownButton2<FilterTicketStatus>(
-                      buttonDecoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.black26,
-                        ),
-                      ),
-                      dropdownDecoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      items: FilterTicketStatus.values
-                          .map((FilterTicketStatus itemm) =>
-                              DropdownMenuItem<FilterTicketStatus>(
-                                value: itemm,
-                                child: SizedBox(
-                                  // width:
-                                  //     MediaQuery.of(context).size.width * 0.3,
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(left: 10.0),
-                                    child: Text(
-                                      '${itemm.nameStatusTicketContact}',
-                                      maxLines: 3,
-                                      style: const TextStyle(
-                                          fontSize: 13.0,
-                                          fontWeight: FontWeight.w500),
-                                    ),
-                                  ),
-                                ),
-                              ))
-                          .toList(),
-                      value: state.filterTicketStatus,
-                      onChanged: (value) {
-                        if (value != null) {
-                          context.read<TicketsCubit>().changeFilter(
-                              filterTicketStatus: value,
-                              id: widget.contact.id,
-                              filterTimeTicket: state.filterTimeTicketContact);
-                        }
-                      },
-                      buttonHeight: 35,
-                      itemHeight: 30,
-                    )),
-                  ),
-                ],
-              ),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceAround,
+              //   children: [
+              //     Container(
+              //       margin: const EdgeInsets.symmetric(vertical: 5.0),
+              //       child: DropdownButtonHideUnderline(
+              //           child: DropdownButton2<FilterTimeTicketContact>(
+              //         buttonDecoration: BoxDecoration(
+              //           borderRadius: BorderRadius.circular(14),
+              //           border: Border.all(
+              //             color: Colors.black26,
+              //           ),
+              //         ),
+              //         dropdownDecoration: BoxDecoration(
+              //           borderRadius: BorderRadius.circular(14),
+              //         ),
+              //         items: FilterTimeTicketContact.values
+              //             .map((FilterTimeTicketContact item) {
+              //           return DropdownMenuItem<FilterTimeTicketContact>(
+              //             value: item,
+              //             child: Padding(
+              //               padding: const EdgeInsets.only(left: 10.0),
+              //               child: Text(
+              //                 '${item.nameTimeTicketContact}',
+              //                 maxLines: 3,
+              //                 style: const TextStyle(
+              //                     fontSize: 13, fontWeight: FontWeight.w500),
+              //               ),
+              //             ),
+              //           );
+              //         }).toList(),
+              //         value: state.filterTimeTicketContact,
+              //         onChanged: (value) {
+              //           if (value != null) {
+              //             context.read<TicketsCubit>().changeFilter(
+              //                 id: widget.contact.id,
+              //                 filterTicketStatus: state.filterTicketStatus,
+              //                 filterTimeTicket: value);
+              //           }
+              //         },
+              //         buttonHeight: 35,
+              //         itemHeight: 30,
+              //       )),
+              //     ),
+              //     Container(
+              //       margin: const EdgeInsets.symmetric(vertical: 5.0),
+              //       // decoration: BoxDecoration(
+              //       //     border: Border.all(color: Colors.black, width: 1.0)),
+              //       child: DropdownButtonHideUnderline(
+              //           child: DropdownButton2<FilterTicketStatus>(
+              //         buttonDecoration: BoxDecoration(
+              //           borderRadius: BorderRadius.circular(14),
+              //           border: Border.all(
+              //             color: Colors.black26,
+              //           ),
+              //         ),
+              //         dropdownDecoration: BoxDecoration(
+              //           borderRadius: BorderRadius.circular(14),
+              //         ),
+              //         items: FilterTicketStatus.values
+              //             .map((FilterTicketStatus itemm) =>
+              //                 DropdownMenuItem<FilterTicketStatus>(
+              //                   value: itemm,
+              //                   child: SizedBox(
+              //                     // width:
+              //                     //     MediaQuery.of(context).size.width * 0.3,
+              //                     child: Padding(
+              //                       padding: const EdgeInsets.only(left: 10.0),
+              //                       child: Text(
+              //                         '${itemm.nameStatusTicketContact}',
+              //                         maxLines: 3,
+              //                         style: const TextStyle(
+              //                             fontSize: 13.0,
+              //                             fontWeight: FontWeight.w500),
+              //                       ),
+              //                     ),
+              //                   ),
+              //                 ))
+              //             .toList(),
+              //         value: state.filterTicketStatus,
+              //         onChanged: (value) {
+              //           if (value != null) {
+              //             context.read<TicketsCubit>().changeFilter(
+              //                 filterTicketStatus: value,
+              //                 id: widget.contact.id,
+              //                 filterTimeTicket: state.filterTimeTicketContact);
+              //           }
+              //         },
+              //         buttonHeight: 35,
+              //         itemHeight: 30,
+              //       )),
+              //     ),
+              //   ],
+              // ),
               const SizedBox(
                 height: 2.0,
               ),

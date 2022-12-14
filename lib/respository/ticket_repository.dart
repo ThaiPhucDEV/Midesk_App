@@ -1,9 +1,10 @@
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
+
+import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
 class TicketRepository {
   TicketAPI api = TicketAPI();
@@ -11,7 +12,7 @@ class TicketRepository {
   Future getTotalTicketRepo() async {
     var result = await api.getTotalTicket();
 
-    Total data = Total.fromJson(result['data']);
+    // Total data = Total.fromJson(result['data']);
     return result;
   }
 
@@ -38,7 +39,8 @@ class TicketRepository {
 
       return ListTicket(data: data.data);
     } on AppException catch (e) {
-      Exception(e.toString());
+      // Future.error(e.toString());
+      print(e.toString());
     }
     return const ListTicket.empty();
   }
@@ -52,7 +54,7 @@ class TicketRepository {
     }
   }
 
-  Future updateTicket({required int id, required String data}) async {
+  Future updateTicket({required int id, required Ticketdetail data}) async {
     try {
       var rs = await api.updateTicketApi(status: data, id: id);
       return rs;
@@ -77,7 +79,7 @@ class TicketRepository {
     } catch (e) {
       e.toString();
     }
-    return const Datas1.emprty();
+    return const Datas1.empty();
   }
 
 //-- fetch list department --//
@@ -121,6 +123,16 @@ class TicketRepository {
       return ListTicket(data: data.data);
       // return response['data']['data'];
 
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+//--get tags --
+  Future getTagsRepo() async {
+    try {
+      var res = await api.getTags();
+      return res['data']['data'];
     } on AppException catch (e) {
       Future.error(e.toString());
     }

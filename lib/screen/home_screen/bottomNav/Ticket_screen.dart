@@ -10,8 +10,6 @@ import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
-import 'package:midesk/bloc/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/user/User.dart';
@@ -19,6 +17,8 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_drop
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import '../../../action/actionDialogAssignee.dart';
+import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../libs/item_loading.dart';
 import '../../../main.dart';
 import 'ticket/screen/screen_newTicket.dart';
@@ -36,8 +36,6 @@ class _TicketScreenState extends State<TicketScreen> {
   late TicketsCubit _bloc;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
-  late TicketsCubit cubit;
-
   @override
   void initState() {
     super.initState();
@@ -52,7 +50,7 @@ class _TicketScreenState extends State<TicketScreen> {
     _bloc.getTotalTicketcubit();
     _bloc.fetchDepartmentsCubit();
 
-    cubit = context.read<TicketsCubit>();
+    _bloc = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
   }
 
@@ -152,7 +150,11 @@ class _TicketScreenState extends State<TicketScreen> {
                           Expanded(
                             child: GestureDetector(
                               onTap: () {
-                                _actionDepartment(context, state);
+                                DialogAssignee().actionDialogAssignee(
+                                    state: state,
+                                    context: context,
+                                    editingController: txtagent);
+                                // _actionDepartment(context, state);
                               },
                               child: Row(
                                 children: [
@@ -1266,11 +1268,11 @@ class _TicketScreenState extends State<TicketScreen> {
                               child: ListTile(
                                 onTap: () {
                                   // state.copyWith(department: 'ssss');
-                                  context.read<TicketsCubit>().reload(
-                                      data: state.departments[index]
-                                              ['team_name']
-                                          .toString(),
-                                      id: state.departments[index]['id']);
+                                  context.read<TicketsCubit>().reloadName(
+                                        data: state.departments[index]
+                                                ['team_name']
+                                            .toString(),
+                                      );
                                   context
                                       .read<TicketsCubit>()
                                       .getTicketByDepartmentCubit(
@@ -1279,7 +1281,8 @@ class _TicketScreenState extends State<TicketScreen> {
 
                                   _bloc.realoadData(
                                       state.departments[index]['team_id']);
-
+                                  // _bloc.fetchAgentByDepartmentsCubit(
+                                  //     id: state.departments[index]['team_id']);
                                   // Future.delayed(Duration(seconds: 2), () {});
                                   // setState(() {
                                   //   txtdepartment.text =
@@ -1387,17 +1390,19 @@ class _TicketScreenState extends State<TicketScreen> {
                               return Card(
                                 child: ListTile(
                                   onTap: () {
-                                    cubit.reload(
-                                        data2: state.agents![index]['fullname']
-                                            .toString()); //fetchAgentByDepartmentsCubit   {{url}}api/v3/team/agent/13
+                                    _bloc.reloadName(
+                                        data2: state.agents[index]
+                                                ['fullname'] ??
+                                            "null name");
                                     _bloc.getTicketByAgentCubit(
-                                        idAgent: state.agents![index]['id'],
+                                        idAgent:
+                                            state.agents[index]['id'] ?? 13,
                                         idDepartment: state.idDepartment);
                                     Navigator.pop(context);
                                   },
                                   title: Text(
-                                    state.agents![index]['firstname']
-                                        .toString(),
+                                    state.agents[index]['firstname'] ??
+                                        "null name",
                                     style: TextStyle(
                                       color: '#69BC86'.HextoColor(),
                                       fontSize: 16.0,
@@ -1411,15 +1416,15 @@ class _TicketScreenState extends State<TicketScreen> {
                                         [_random.nextInt(9) * 100],
                                   ),
                                   subtitle: Text(
-                                    state.agents![index]['firstname']
-                                        .toString(),
+                                    state.agents[index]['email'] ??
+                                        "null email",
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               );
                             },
-                            itemCount: state.agents?.length,
+                            itemCount: state.agents.length,
                             shrinkWrap: true,
                           ),
                         ),

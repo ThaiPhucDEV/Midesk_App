@@ -1,7 +1,8 @@
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 
+import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../model/home/ticket/ticket2/ticket_model.dart';
 import '../../network/rest_api.dart';
 
 class TicketAPI {
@@ -26,6 +27,7 @@ class TicketAPI {
     return {};
   }
 
+  var subfield = {"sub_field": "field:contact,field:creator,field:assign"};
   Future filterTicket(
       {TicketsFilter? filter,
       int limit = 10,
@@ -68,7 +70,7 @@ class TicketAPI {
         url = 'getall/ticket';
         params.addAll(params2);
         break;
-      case TicketsFilter.pending:
+      case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
         params2 = {'order_by': 'id:desc'};
         url = 'pending/ticket';
         params.addAll(params2);
@@ -103,7 +105,6 @@ class TicketAPI {
       case TicketsFilter.deleted:
         params2 = {
           'order_by': 'id:DESC',
-          'search': 'assign_agent<=>0,assign_team<=>0',
         };
         url = 'deleteList/ticket';
         params.addAll(params2);
@@ -125,9 +126,13 @@ class TicketAPI {
     }
   }
 
-  Future updateTicketApi({required String status, required int id}) async {
+  Future updateTicketApi(
+      {required Ticketdetail status, required int id}) async {
     var c = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
-      "status": status,
+      "status": status.status,
+      "priority": status.priority,
+      "title": status.title
+
       // "priority": 1
     } //body: json.encode(object.toJson)
         );
@@ -180,6 +185,7 @@ class TicketAPI {
       "order_by": "id:desc,groupid:desc",
       "search": "assign_team<like>$id"
     };
+    params.addAll(subfield);
 
     try {
       var res =
@@ -195,7 +201,7 @@ class TicketAPI {
     var url = 'team';
     var params = {
       'page': 1,
-      "limit": 50,
+      "limit": 10,
       "order_by": "team_id:asc,groupid:desc"
     };
     var response = await _apiDioHttpProvider.dioGetRequest(url, params: params);
@@ -205,7 +211,7 @@ class TicketAPI {
     return;
   }
 
-  //--- Get Agent by id Department--//{{url}}api/v3/team/agent/13
+  ///--- Get Agent by id Department--
   Future fetchAgentByDepartmentApi({required int id}) async {
     var url = 'team/agent/$id';
 
@@ -217,7 +223,7 @@ class TicketAPI {
     }
   }
 
-  //--get ticket by agent ---{{url}}api/v2/getall/ticket?page=1&limit=5&order_by=id:desc,groupid:desc&search=assign_agent<=>26,assign_team<like>79
+  ///--get ticket by agent ---
   Future fetchTicketAgent(
       {required int idAgent, required int idDepartment}) async {
     String url = 'getall/ticket';
@@ -225,14 +231,26 @@ class TicketAPI {
       "page": 1,
       "limit": 20,
       "order_by": "id:desc,groupid:desc",
-      "sub_field": "field:contact,field:creator,field:assign",
       "search": "assign_agent<=>$idAgent,assign_team<like>$idDepartment"
     };
+    params.addAll(subfield);
 
     try {
       var response =
           await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
       return response;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  ///-- get Tag --//{{url}}api/v3/tag?page=1&limit=27&order_by=id:asc,groupid:desc
+  Future getTags() async {
+    String url = 'tag';
+    var params = {"page": 1, "limit": 27, "order_by": "id:asc,groupid:desc"};
+    try {
+      var db = await _apiDioHttpProvider.dioGetRequest(url, params: params);
+      return db;
     } on AppException catch (e) {
       Future.error(e.toString());
     }

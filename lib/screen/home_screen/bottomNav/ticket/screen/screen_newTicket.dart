@@ -350,6 +350,8 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                   AppString.textStatus,
                                   action.buildItemStatus(context, _status,
                                       _colorStatus, _dbStatus));
+                              // action.buildItemStatus(context, _status,
+                              //     _colorStatus, _dbStatus));
                             },
                             child: Padding(
                               padding: const EdgeInsets.all(5.0),
@@ -615,8 +617,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       ),
                       InkWell(
                         onTap: () {
-                          _buildActionTag(
-                              context, _buildItemTag(context, _tag, _colorTag));
+                          _buildActionTag(context);
                         },
                         child: Row(
                           children: [
@@ -1381,7 +1382,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         });
   }
 
-  _buildActionTag(BuildContext context, Widget widget) {
+  _buildActionTag(BuildContext context) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1433,12 +1434,12 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             // height: MediaQuery.of(context).size.height * 0.267,
                             child: Padding(
                               padding: const EdgeInsets.only(bottom: 15.0),
-                              child: widget,
+                              child: _buildItemTag(context, _tag, _colorTag),
                             ),
                           )
                         ],
                       )),
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     borderRadius: BorderRadius.all(Radius.circular(15.0)),
                     color: kF4F4F4,
                   )),
@@ -1656,7 +1657,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   }
 
   _buildItemTag(BuildContext context, List<dynamic> status, dynamic color) {
-    return Container(
+    return SizedBox(
         child: ListView.builder(
             padding: EdgeInsets.zero,
             itemBuilder: (context, index) {

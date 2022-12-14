@@ -9,12 +9,13 @@ import 'package:html/parser.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
-import 'package:midesk/bloc/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
+import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart'; 
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/date_common.dart';
 
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../screen/screen_details_ticket.dart';
@@ -110,6 +111,9 @@ class _ItemTicketState extends State<ItemTicket>
                   setState(() {
                     isCount = isCount + 1;
                     context.read<TicketsCubit>().loadTicketBack(id: id);
+                    context
+                        .read<NotificationCubit>()
+                        .fetchNotifications(id: id);
                   });
                 });
               }
@@ -173,7 +177,9 @@ class _ItemTicketState extends State<ItemTicket>
                           backgroundColor: Colors.blue,
                           child: Text(
                             splitString('${widget.fullnameContact}'),
-                            style: const TextStyle(fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white),
                           )),
                     ),
                   ),
