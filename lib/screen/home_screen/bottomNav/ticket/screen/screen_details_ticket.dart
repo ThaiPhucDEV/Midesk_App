@@ -1017,7 +1017,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     selectedRadioStatus:
                                         state.ticket.status.toString()),
                                 onDeleted: () {
-                                  action.ActionshowDialog(
+                                  action.actionshowDialog(
                                       context,
                                       AppString.textStatus,
                                       ActionPriorityChange(
@@ -1050,7 +1050,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   selectedRadioPriority:
                                       state.ticket.priority.toString()),
                               onDeleted: () {
-                                action.ActionshowDialog(
+                                action.actionshowDialog(
                                     context,
                                     AppString.textPriority,
                                     ActionPriorityChange(
@@ -1153,7 +1153,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   builder: (_) => BlocProvider.value(
                                       value: BlocProvider.of<TicketsCubit>(
                                           context),
-                                      child: SeemoreScreen())
+                                      child: SeemoreScreen(
+                                          id: widget.id.toString()))
 
                                   // SeemoreScreen();
                                   ));

@@ -15,10 +15,12 @@ import '../../../../../utils/app_string.dart';
 import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
-  const SeemoreScreen({
+  SeemoreScreen({
+    required this.id,
     Key? key,
   }) : super(key: key);
   // Ticketdetail ticket;
+  String id;
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
@@ -33,6 +35,12 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     cubit.getLabelsCubit();
     cubit.getCategorysCubit();
     cubit.getTagsCubit();
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
   }
 
   @override
@@ -82,7 +90,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       )),
                   IconButton(
                     onPressed: () {
-                      action.ActionshowDialog(
+                      action.actionshowDialog(
                           context,
                           AppString.textCategory,
                           DialogAssignee()
@@ -107,23 +115,24 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             physics: const ClampingScrollPhysics(),
                             itemBuilder: (context, index) {
                               return Padding(
-                                padding: const EdgeInsets.only(right: 5.0),
-                                child: ItemTag(
-                                    state: state,
-                                    index: state.ticket.tags[index].id,
-                                    itemtag: state.ticket.tags[index].name),
-                              );
+                                  padding: const EdgeInsets.only(right: 5.0),
+                                  child: ItemTag(
+                                      id: widget.id.toString(),
+                                      state: state,
+                                      index: state.ticket.tags[index].id,
+                                      itemtag: state.ticket.tags[index].name));
                             },
                             itemCount: state.ticket.tags.length,
                             shrinkWrap: true,
                           ),
                         )),
                     onTap: () {
-                      action.ActionshowDialog(
+                      action.actionshowDialog(
                           context,
                           AppString.textTag,
                           DialogAssignee().buildItemTag(
                               context: context,
+                              id: widget.id,
                               tags: state.tags,
                               idTicket: state.ticket.id,
                               color: state.tags));
@@ -131,27 +140,25 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   )),
                 ],
               ),
-              InkWell(
-                child: _ItemRow(
-                    text: AppString.textLabel,
-                    widget: state.ticket.getTicketLabel.name.isNotEmpty
-                        ? InputChip(
-                            padding: EdgeInsets.zero,
-                            backgroundColor: k3FFF3C,
-                            onDeleted: () {},
-                            label: Text('${state.ticket.getTicketLabel.name}'))
-                        : Text('-')),
-                onTap: () {
-                  action.ActionshowDialog(
-                      context,
-                      AppString.textLabel,
-                      DialogAssignee().buildItemLabel(
-                        context: context,
-                        state: state,
-                        labels: state.labels,
-                      ));
-                },
-              ),
+              _ItemRow(
+                  text: AppString.textLabel,
+                  widget: state.ticket.getTicketLabel.name.isNotEmpty
+                      ? InputChip(
+                          padding: EdgeInsets.zero,
+                          backgroundColor: k3FFF3C,
+                          onDeleted: () {
+                            action.actionshowDialog(
+                                context,
+                                AppString.textLabel,
+                                DialogAssignee().buildItemLabel(
+                                  context: context,
+                                  tickets: state.ticket,
+                                  state: state,
+                                  labels: state.labels,
+                                ));
+                          },
+                          label: Text('${state.ticket.getTicketLabel.name}'))
+                      : const Text('-')),
               _ItemRow(
                   text: AppString.textEvents,
                   widget: Column(

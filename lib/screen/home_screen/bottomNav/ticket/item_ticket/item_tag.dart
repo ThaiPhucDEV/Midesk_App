@@ -13,9 +13,11 @@ class ItemTag extends StatelessWidget {
       {Key? key,
       required this.itemtag,
       required this.index,
+      required this.id,
       required this.state})
       : super(key: key);
   String itemtag;
+  String id;
   int index;
   TicketDetailState state;
 
@@ -55,7 +57,11 @@ class ItemTag extends StatelessWidget {
       labelPadding: EdgeInsets.zero,
       onDeleted: () {
         BlocProvider.of<TicketDetailCubit>(context)
-            .deleteTagCubit(idTicket: state.ticket.id, idTag: index);
+            .deleteTagCubit(idTicket: state.ticket.id, idTag: index)
+            .whenComplete(
+                () => context.read<TicketDetailCubit>().fetchTicket(id: id))
+            .whenComplete(
+                () => context.read<TicketDetailCubit>().getTagsCubit());
       },
       label: Text(
         value.toString(),

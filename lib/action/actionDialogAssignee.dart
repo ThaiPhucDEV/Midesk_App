@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 
 import '../accessories/style/HexColor.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -356,6 +357,7 @@ class DialogAssignee {
   buildItemLabel(
       {required List<dynamic> labels,
       required BuildContext context,
+      required Ticketdetail tickets,
       required TicketDetailState state}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     return ListView.builder(
@@ -364,7 +366,7 @@ class DialogAssignee {
           return GestureDetector(
             onTap: () {
               cubitDetails.updateTicketCubit(
-                  data: state.ticket, id: state.ticket.id);
+                  data: tickets, id: state.ticket.id);
               Navigator.pop(context);
             },
             child: Container(
@@ -511,8 +513,8 @@ class DialogAssignee {
       {required BuildContext context,
       required List<dynamic> tags,
       required int idTicket,
+      required String id,
       dynamic color}) {
-    cubitSeemore = context.read<TicketSeemoreCubit>();
     cubitDetails = context.read<TicketDetailCubit>();
 
     return SizedBox(
@@ -521,8 +523,11 @@ class DialogAssignee {
             itemBuilder: (context, index) {
               return GestureDetector(
                 onTap: () {
-                  cubitDetails.updateTagCubit(
-                      idTag: tags[index]['id'], idTicket: idTicket);
+                  cubitDetails
+                      .updateTagCubit(
+                          idTag: tags[index]['id'], idTicket: idTicket)
+                      .whenComplete(() => cubitDetails.fetchTicket(id: id))
+                      .whenComplete(() => cubitDetails.getTagsCubit());
                   Navigator.pop(context);
                 },
                 child: Container(

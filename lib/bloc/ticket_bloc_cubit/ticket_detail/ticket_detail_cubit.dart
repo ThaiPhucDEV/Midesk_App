@@ -63,11 +63,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future updateTicketCubit(
       {required Ticketdetail data, required int id}) async {
-    if (state.ticketstatus == TicketDetailStatus.success) {
-      await ticketRepository.updateTicket(id: id, data: data);
-      emit(state.copyWith(
-          ticket: data.copyWith(status: data.status.toString())));
-    }
+    await ticketRepository.updateTicketRepo(id: id, data: data);
+    emit(state.copyWith(ticket: data.copyWith(status: data.status.toString())));
   }
   //seemore
 
@@ -77,10 +74,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
     // db.add(tags['id']);
     print('===============id=============');
-    emit(state.copyWith(
-      tags: tags,
-      ticketstatus: TicketDetailStatus.success,
-    ));
+    emit(state.copyWith(tags: tags, ticketstatus: TicketDetailStatus.success));
   }
 
   //-get labels
@@ -107,11 +101,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   // update tag
   Future updateTagCubit({required int idTicket, required int idTag}) async {
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data =
         await seemoreRepo.updateTagRepo(idTag: idTag, idTicket: idTicket);
 
-    emit(state.copyWith(
-        tags: data['data'], ticketstatus: TicketDetailStatus.success));
+    emit(state.copyWith(tags: data['data']));
   }
 
   //delete tag

@@ -55,7 +55,7 @@ class TicketRepository {
     }
   }
 
-  Future updateTicket({required int id, required Ticketdetail data}) async {
+  Future updateTicketRepo({required int id, required Ticketdetail data}) async {
     try {
       var rs = await api.updateTicketApi(status: data, id: id);
       return rs;

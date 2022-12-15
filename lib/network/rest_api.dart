@@ -64,6 +64,7 @@ class DioHttpProvider {
             HttpHeaders.contentTypeHeader: "application/json",
           }),
           queryParameters: params);
+      print('HTTP STATUS CODE ' + res.statusCode.toString());
       if (res != null) {
         responseJson = _returnResponse(res);
       }

@@ -345,7 +345,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         builder: (_, value, child) {
                           return InkWell(
                             onTap: () {
-                              action.ActionshowDialog(
+                              action.actionshowDialog(
                                   context,
                                   AppString.textStatus,
                                   action.buildItemStatus(context, _status,
