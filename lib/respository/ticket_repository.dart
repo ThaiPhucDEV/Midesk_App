@@ -19,7 +19,8 @@ class TicketRepository {
   Future fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
-      var datas = TicketDetails.fromJson(rs).ticketdetail; //.data;
+      var datas =
+          TicketDetails.fromJson(rs).ticketdetail; //.data; .ticketdetail
       print('bodyy fetchTicketDetail');
       print(datas.toString());
       return datas;

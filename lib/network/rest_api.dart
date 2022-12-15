@@ -215,6 +215,7 @@ class DioHttpProvider {
       data: body,
       queryParameters: params,
     );
+    print("POST RESPONSE ${res.statusCode}");
     responseJson = _returnResponse(res);
     return responseJson;
   }

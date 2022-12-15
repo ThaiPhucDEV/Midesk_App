@@ -323,7 +323,7 @@ class ChildrenLevel {
 class Tags {
   final int id;
   final String name;
-  const Tags.empty({this.id = -1, this.name = ""});
+  const Tags.empty({this.id = -1, this.name = "-"});
   Tags({required this.id, required this.name});
 
   factory Tags.fromJson(Map<String, dynamic> json) {

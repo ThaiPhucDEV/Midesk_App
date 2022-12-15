@@ -96,12 +96,12 @@ class _ItemTicketState extends State<ItemTicket>
             },
             onTap: () {
               if (context.read<TicketBloc>().selected.isEmpty) {
-                Navigator.push(_, CupertinoPageRoute(builder: (context) {
+                Navigator.push(_, MaterialPageRoute(builder: (context) {
                   return BlocProvider.value(
                     value: BlocProvider.of<TicketDetailCubit>(context),
                     // create: (context) => context.read<TicketRepository>(),
                     child: DetailTicketScreen(
-                      id: widget.id.toString(),
+                      id: widget.id,
                       indexx: widget.indexx,
                     ),
                   );
@@ -109,15 +109,13 @@ class _ItemTicketState extends State<ItemTicket>
                     // setState(() {
                     //   isCount = isCount + 1;
                     // });
-                    .then((value) {
-                  setState(() {
-                    isCount = isCount + 1;
-                    context.read<TicketsCubit>().loadTicketBack(id: id);
-                    context
-                        .read<NotificationCubit>()
-                        .fetchNotifications(id: id);
-                  });
-                });
+                    .then((value) => setState(() {
+                          isCount = isCount + 1;
+                          context.read<TicketsCubit>().loadTicketBack(id: id);
+                          context
+                              .read<NotificationCubit>()
+                              .fetchNotifications(id: id);
+                        }));
               }
 
               // nếu selected không chứa ticket và selected không rỗng

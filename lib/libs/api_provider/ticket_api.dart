@@ -7,7 +7,7 @@ import '../../network/rest_api.dart';
 
 class TicketAPI {
   final _apiDioHttpProvider = DioHttpProvider();
-
+  String url = '';
   Future<dynamic> filterTicketsContactApi(
       {FilterTimeTicketContact filterTimeFilter = FilterTimeTicketContact.home,
       required int limit,
@@ -39,7 +39,7 @@ class TicketAPI {
       'sub_field': 'field:detail,field:contact,field:assign'
     };
     Map<String, dynamic> params2;
-    String url = 'ticket';
+    url = 'ticket';
 
     switch (filter) {
       case TicketsFilter.unassigned:
@@ -128,22 +128,22 @@ class TicketAPI {
 
   Future updateTicketApi(
       {required Ticketdetail status, required int id}) async {
-    var c = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
+    var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
       "status": status.status,
       "priority": status.priority,
-      "title": status.title
-
+      "title": status.title,
+      "label": status.label
       // "priority": 1
     } //body: json.encode(object.toJson)
         );
-    print('KET QUA' + c.toString());
+    print('KET QUA' + result.toString());
     // params: {'status': status},
   }
 
 //{{url}}api/v3/ticket/5770
   Future deleteTicketApi({required int id}) async {
-    var kq = await _apiDioHttpProvider.dioDeleteRequestWithV2('ticket/$id');
-    print('KET QUA ' + '\t' + kq.toString());
+    var result = await _apiDioHttpProvider.dioDeleteRequestWithV2('ticket/$id');
+    print('KET QUA ' + '\t' + result.toString());
     // params: {'status': status},
   }
 
@@ -164,21 +164,21 @@ class TicketAPI {
   }
 
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
-    var url = 'ticket/$id';
+    url = 'ticket/$id';
     var res = await _apiDioHttpProvider.dioGetRequestWithV2(url);
     return res;
   }
 
 //{{url}}api/v2/total/ticket
   getTotalTicket() async {
-    var url = 'total/ticket';
+    url = 'total/ticket';
     var res = await _apiDioHttpProvider.dioGetRequestWithV2(url);
     return res;
   }
 
 //--Get Ticket by Department---//
   Future getTicketByDepartment({required int id}) async {
-    var url = 'getall/ticket';
+    url = 'getall/ticket';
     var params = {
       "page": 1,
       "limit": 50,
@@ -198,7 +198,7 @@ class TicketAPI {
 
   /*--Get List Department--*/
   Future fetchDepartmentsApi() async {
-    var url = 'team';
+    url = 'team';
     var params = {
       'page': 1,
       "limit": 10,
@@ -213,7 +213,7 @@ class TicketAPI {
 
   ///--- Get Agent by id Department--
   Future fetchAgentByDepartmentApi({required int id}) async {
-    var url = 'team/agent/$id';
+    url = 'team/agent/$id';
 
     try {
       var response = await _apiDioHttpProvider.dioGetRequest(url);
@@ -226,7 +226,7 @@ class TicketAPI {
   ///--get ticket by agent ---
   Future fetchTicketAgent(
       {required int idAgent, required int idDepartment}) async {
-    String url = 'getall/ticket';
+    url = 'getall/ticket';
     var params = {
       "page": 1,
       "limit": 20,
@@ -246,7 +246,7 @@ class TicketAPI {
 
   ///-- get Tag --//{{url}}api/v3/tag?page=1&limit=27&order_by=id:asc,groupid:desc
   Future getTags() async {
-    String url = 'tag';
+    url = 'tag';
     var params = {
       "page": 1,
       "limit": 10,
@@ -263,7 +263,7 @@ class TicketAPI {
 
   //-get labels
   Future getLables() async {
-    String url = 'label';
+    url = 'label';
     Map<String, dynamic> params = {"page": 1, "limit": 13};
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
@@ -274,11 +274,48 @@ class TicketAPI {
   }
 
   Future getCategorys() async {
-    String url = 'ticketCategory';
+    url = 'ticketCategory';
     Map<String, dynamic> params = {"page": 1, "limit": 21};
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return result;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+// update labels
+  Future updateLabels({required int id}) async {
+    url = 'ticket$id';
+    try {
+      var result = await _apiDioHttpProvider.dioPutRequest(url);
+      return result;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  //update Tags
+  Future updateTags({required int idTicket, required int idTag}) async {
+    url = 'tag/add/$idTicket';
+    var params = {
+      "tag": [idTag]
+    };
+    try {
+      var result = await _apiDioHttpProvider.dioPostRequest(url, body: params);
+      return result;
+    } on AppException catch (e) {
+      Future.error(e.toString() + "aaaaaaaaaaaaaaaaaaaaaa");
+    }
+  }
+
+  //delete tags method:delete,param:{{url}}api/v3/tag/delete/4493/1138
+  Future deleteTag({required int idTicket, required int idTag}) async {
+    url = 'tag/delete/$idTicket/$idTag';
+    try {
+      var rs = await _apiDioHttpProvider.dioDeleteRequest(url);
+      print(rs.toString());
+      return rs;
     } on AppException catch (e) {
       Future.error(e.toString());
     }

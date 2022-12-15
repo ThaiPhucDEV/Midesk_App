@@ -32,13 +32,14 @@ class TicketSeemoreState {
       String? category,
       String? label}) {
     return TicketSeemoreState(
-        tag: tag ?? this.tag,
-        label: label ?? this.label,
-        labels: labels ?? this.labels,
-        status: status ?? this.status,
-        categorys: categorys ?? this.categorys,
-        category: category ?? this.category,
-        mess: mess ?? this.mess,
-        tags: tags ?? this.tags);
+      tag: tag ?? this.tag,
+      label: label ?? this.label,
+      labels: labels ?? this.labels,
+      categorys: categorys ?? this.categorys,
+      category: category ?? this.category,
+      tags: tags ?? this.tags,
+      mess: mess ?? this.mess,
+      status: status ?? this.status,
+    );
   }
 }

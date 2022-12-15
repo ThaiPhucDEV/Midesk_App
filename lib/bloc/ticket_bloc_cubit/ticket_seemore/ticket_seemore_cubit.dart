@@ -18,24 +18,25 @@ class TicketSeemoreCubit extends Cubit<TicketSeemoreState> {
     emit(state.copyWith(tag: tag));
   }
 
-  Future getTagsCubit() async {
-    emit(state.copyWith(status: StateStatus.loading));
-    var tags = await ticketRepo.getTagsRepo();
-    emit(state.copyWith(
-      tags: tags,
-      status: StateStatus.success,
-    ));
-  }
+// get tags
+  // Future getTagsCubit() async {
+  //   emit(state.copyWith(status: StateStatus.loading));
+  //   var tags = await ticketRepo.getTagsRepo();
+  //   var db = tags["id"];
+  //   print('===============id=============');
+  //   print(db.toString());
+  //   emit(state.copyWith(tags: tags, status: StateStatus.success));
+  // }
 
-  //-get labels
-  Future getLabelsCubit() async {
-    var labels = await seemoreRepo.getLabels();
-    emit(state.copyWith(labels: labels, status: StateStatus.success));
-  }
+  // //-get labels
+  // Future getLabelsCubit() async {
+  //   var labels = await seemoreRepo.getLabels();
+  //   emit(state.copyWith(labels: labels, status: StateStatus.success));
+  // }
 
-  //-get category
-  Future getCategorysCubit() async {
-    var categorys = await seemoreRepo.getCategorys();
-    emit(state.copyWith(categorys: categorys, status: StateStatus.success));
-  }
+  // //-get category
+  // Future getCategorysCubit() async {
+  //   var categorys = await seemoreRepo.getCategorys();
+  //   emit(state.copyWith(categorys: categorys, status: StateStatus.success));
+  // }
 }

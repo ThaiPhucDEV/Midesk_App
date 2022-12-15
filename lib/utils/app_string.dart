@@ -32,6 +32,7 @@ class AppString {
   static const String btnAbout = 'About';
   static const String btnLogout = 'Log Out';
   static const String btnTakeme = 'Take me';
+  static const String textChannel = 'Channel';
 
   static const String textNew = 'New';
   static const String textOpen = 'Open';

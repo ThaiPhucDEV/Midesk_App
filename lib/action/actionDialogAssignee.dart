@@ -319,9 +319,7 @@ class DialogAssignee {
                             itemBuilder: (context, index) {
                               return Card(
                                 child: ListTile(
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                  },
+                                  onTap: () {},
                                   title: Text(
                                     state.agents[index]['firstname'] ??
                                         "null name",
@@ -355,15 +353,19 @@ class DialogAssignee {
         });
   }
 
-  buildItemLabel({required List<dynamic> labels}) {
+  buildItemLabel(
+      {required List<dynamic> labels,
+      required BuildContext context,
+      required TicketDetailState state}) {
+    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     return ListView.builder(
         padding: EdgeInsets.zero,
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
+              cubitDetails.updateTicketCubit(
+                  data: state.ticket, id: state.ticket.id);
               Navigator.pop(context);
-              // Navigator.pop(context);
-              // _buildActionLabelChild(context, labels[index].toString());
             },
             child: Container(
               color: Colors.white,
@@ -508,8 +510,10 @@ class DialogAssignee {
   buildItemTag(
       {required BuildContext context,
       required List<dynamic> tags,
+      required int idTicket,
       dynamic color}) {
     cubitSeemore = context.read<TicketSeemoreCubit>();
+    cubitDetails = context.read<TicketDetailCubit>();
 
     return SizedBox(
         child: ListView.builder(
@@ -517,6 +521,8 @@ class DialogAssignee {
             itemBuilder: (context, index) {
               return GestureDetector(
                 onTap: () {
+                  cubitDetails.updateTagCubit(
+                      idTag: tags[index]['id'], idTicket: idTicket);
                   Navigator.pop(context);
                 },
                 child: Container(

@@ -34,7 +34,7 @@ class DetailTicketScreen extends StatefulWidget {
   DetailTicketScreen({Key? key, this.indexx, required this.id})
       : super(key: key);
   int? indexx;
-  String id;
+  int id;
 
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
@@ -102,9 +102,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   void initState() {
     super.initState();
     _cubit = context.read<TicketDetailCubit>();
-    _cubit.fetchTicket(id: widget.id.toString());
+    _cubit.fetchTicket(id: widget.id.toString()).whenComplete(() {
+      _cubit.fetchDepartmentsCubit();
+    });
     // var textFieldtitleController = TextEditingController(text: "Nhập nội dung");
-    _cubit.fetchDepartmentsCubit();
+    // _cubit.fetchDepartmentsCubit();
     index = widget.indexx;
   }
 
@@ -1065,7 +1067,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         children: [
                           Container(
                             child: Text(
-                              AppString.textCancel,
+                              AppString.textChannel,
                               style: TextStyle(fontSize: textSmall),
                             ),
                             width: 60.0,
@@ -1145,14 +1147,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               color: Colors.blue, fontSize: textSeemore),
                         ),
                         onPressed: () {
-                          Navigator.push(context,
-                              CupertinoPageRoute(builder: (context) {
-                            return BlocProvider.value(
-                                value: BlocProvider.of<TicketsCubit>(context),
-                                child: SeemoreScreen(ticket: state.ticket));
+                          Navigator.push(
+                              context,
+                              CupertinoPageRoute(
+                                  builder: (_) => BlocProvider.value(
+                                      value: BlocProvider.of<TicketsCubit>(
+                                          context),
+                                      child: SeemoreScreen())
 
-                            // SeemoreScreen();
-                          }));
+                                  // SeemoreScreen();
+                                  ));
                         },
                       ),
                     )

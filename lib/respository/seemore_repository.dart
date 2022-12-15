@@ -22,4 +22,32 @@ class SeemoreRepository {
       Future.error(e.toString());
     }
   }
+
+  //update label
+  Future updateLabelsRepo({required int id}) async {
+    try {
+      return await api.updateLabels(id: id);
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+  //delete label
+
+  //update tag
+  Future updateTagRepo({required int idTicket, required int idTag}) async {
+    try {
+      return await api.updateTags(idTag: idTag, idTicket: idTicket);
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  //delete tag
+  Future deleteTagRepo({required int idTicket, required int idTag}) async {
+    try {
+      return await api.deleteTag(idTicket: idTicket, idTag: idTag);
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
 }

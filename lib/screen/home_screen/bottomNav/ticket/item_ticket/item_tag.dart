@@ -1,11 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/utils/app_string.dart';
 
+import '../../../../../action/actionDialogAssignee.dart';
+import '../../../../../action/actionStatus.dart';
+
 class ItemTag extends StatelessWidget {
-  ItemTag({Key? key, required this.itemtag}) : super(key: key);
+  ItemTag(
+      {Key? key,
+      required this.itemtag,
+      required this.index,
+      required this.state})
+      : super(key: key);
   String itemtag;
+  int index;
+  TicketDetailState state;
 
   @override
   Widget build(BuildContext context) {
@@ -19,23 +31,32 @@ class ItemTag extends StatelessWidget {
           ),
         )
       ] else if (itemtag == AppString.textMidesk) ...[
-        item(value: AppString.textMidesk, color: kMideskTag)
+        item(value: AppString.textMidesk, color: kMideskTag, context: context)
       ] else if (itemtag == AppString.textMiCXM) ...[
-        item(value: AppString.textMiCXM, color: kMiCXMTag)
+        item(value: AppString.textMiCXM, color: kMiCXMTag, context: context)
       ] else if (itemtag == AppString.textMiPCX) ...[
-        item(value: AppString.textMiPCX, color: kMiPBXTag)
+        item(value: AppString.textMiPCX, color: kMiPBXTag, context: context)
       ] else if (itemtag == AppString.textMisscall) ...[
-        item(value: AppString.textMisscall, color: kMisscallTag)
+        item(
+            value: AppString.textMisscall,
+            color: kMisscallTag,
+            context: context)
       ] else ...[
-        item(value: itemtag, color: Colors.blue)
+        item(value: itemtag, color: Colors.blue, context: context)
       ]
     ]);
   }
 
-  Widget item({required String value, required Color color}) {
+  Widget item(
+      {required String value,
+      required Color color,
+      required BuildContext context}) {
     return InputChip(
       labelPadding: EdgeInsets.zero,
-      onDeleted: () {},
+      onDeleted: () {
+        BlocProvider.of<TicketDetailCubit>(context)
+            .deleteTagCubit(idTicket: state.ticket.id, idTag: index);
+      },
       label: Text(
         value.toString(),
         style: TextStyle(color: Colors.white, fontSize: textSmall),

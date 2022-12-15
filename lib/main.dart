@@ -134,7 +134,7 @@ class _MyAppState extends State<MyApp> {
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<TicketDetailCubit>(
-            create: (context) => TicketDetailCubit(ticketRepo),
+            create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo),
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
