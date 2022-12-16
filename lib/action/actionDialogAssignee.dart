@@ -200,11 +200,14 @@ class DialogAssignee {
                             itemBuilder: (context, index) => Card(
                               child: ListTile(
                                 onTap: () {
-                                  cubitDetails.fetchAgentByDepartmentsCubit(
-                                      id: state.departments[index]['team_id']);
-                                  Future.delayed(Duration.zero, () {
+                                  cubitDetails
+                                      .fetchAgentByDepartmentsCubit(
+                                          id: state.departments[index]
+                                              ['team_id'])
+                                      .whenComplete(() {
                                     Navigator.pop(context);
                                     actionAgent(
+                                        id: state.departments[index]['team_id'],
                                         context: context,
                                         state: state,
                                         edittingSearch: editingController);
@@ -253,8 +256,11 @@ class DialogAssignee {
   actionAgent(
       {required BuildContext context,
       required TicketDetailState state,
+      required int id,
       required TextEditingController edittingSearch}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+    // cubitDetails.fetchAgentByDepartmentsCubit(id: id);
+    cubitDetails.fetchAgentByDepartmentsCubit(id: id);
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -358,6 +364,7 @@ class DialogAssignee {
       {required List<dynamic> labels,
       required BuildContext context,
       required Ticketdetail tickets,
+      required String id,
       required TicketDetailState state}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     return ListView.builder(
@@ -365,8 +372,11 @@ class DialogAssignee {
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
-              cubitDetails.updateTicketCubit(
-                  data: tickets, id: state.ticket.id);
+              cubitDetails
+                  .updateTicketCubit2(
+                      idLabel: labels[index]['id'], id: state.ticket.id)
+                  .whenComplete(() => cubitDetails.fetchTicket(id: id));
+
               Navigator.pop(context);
             },
             child: Container(

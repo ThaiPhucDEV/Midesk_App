@@ -50,6 +50,7 @@ class Ticketdetail {
   // List<Null>? getTicketsEvent;
 
   Ticketdetail({
+    // this.getTicketsEvent
     required this.id,
     required this.ticketId,
     required this.title,
@@ -72,7 +73,6 @@ class Ticketdetail {
     required this.getTicketAssign,
     required this.getTicketCategory,
     required this.getTicketLabel,
-    // this.getTicketsEvent
   });
   const Ticketdetail.empty(
       {this.id = -1,

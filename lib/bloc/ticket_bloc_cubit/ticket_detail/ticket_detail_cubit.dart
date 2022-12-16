@@ -20,6 +20,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         ticketstatus: TicketDetailStatus.success, departments: data));
   }
 
+  changeClassifyComment(ClassifyComment classifys) async {
+    print('------------classity data------------');
+    print(classifys.toString());
+    emit(state.copyWith(
+      classify: classifys,
+      ticketstatus: TicketDetailStatus.success,
+    ));
+  }
+
   reloadName({String? data, Ticketdetail? data2}) {
     emit(state.copyWith(
       ticketstatus: TicketDetailStatus.success,
@@ -61,12 +70,30 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     //     mess: state.mess, ticketstatus: TicketDetailStatus.success));
   }
 
+  //classify comment
+  Future classifyCommentCubit(
+      {required ClassifyComment classifyComment,
+      required String content,
+      required int idTicket}) async {
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    await ticketRepository.classComment(
+        classifyComment: classifyComment, content: content, idTicket: idTicket);
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+  }
+
   Future updateTicketCubit(
       {required Ticketdetail data, required int id}) async {
     await ticketRepository.updateTicketRepo(id: id, data: data);
     emit(state.copyWith(ticket: data.copyWith(status: data.status.toString())));
   }
-  //seemore
+
+  Future updateTicketCubit2(
+      {String? data, required int id, int? idLabel}) async {
+    await ticketRepository.updateTicketRepo2(
+        id: id, data: data, idLabel: idLabel);
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+  }
+  //seemor
 
   Future getTagsCubit() async {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
@@ -89,14 +116,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     var categorys = await seemoreRepo.getCategorys();
     emit(state.copyWith(
         categorys: categorys, ticketstatus: TicketDetailStatus.success));
-  }
-
-  // update label ticket
-  Future updateLabelsCubit({required int id}) async {
-    var data = await seemoreRepo.updateLabelsRepo(id: id);
-
-    emit(
-        state.copyWith(labels: data, ticketstatus: TicketDetailStatus.success));
   }
 
   // update tag

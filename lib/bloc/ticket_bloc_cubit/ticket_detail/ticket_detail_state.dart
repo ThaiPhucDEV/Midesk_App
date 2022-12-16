@@ -2,6 +2,22 @@ part of 'ticket_detail_cubit.dart';
 
 enum TicketDetailStatus { init, loading, success, failure }
 
+enum ClassifyComment {
+  public,
+  internal;
+
+  String get classify {
+    switch (this) {
+      case ClassifyComment.public:
+        return 'Public Reply';
+      case ClassifyComment.internal:
+        return 'Internal Reply';
+      default:
+        return 'data error comment calssify';
+    }
+  }
+}
+
 class TicketDetailState {
   final Ticketdetail ticket;
   final String mess;
@@ -13,21 +29,19 @@ class TicketDetailState {
   final List<dynamic> tags;
   final List<dynamic> labels;
   final List<dynamic> categorys;
-  final String tag;
-  final String label;
+  final ClassifyComment classify;
   final String category;
 
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
+      this.classify = ClassifyComment.internal,
       this.department = '',
       this.agent = '',
-      this.label = '',
       this.labels = const [],
       this.category = '-',
       this.categorys = const [],
       this.tags = const [],
-      this.tag = '-',
       this.departments = const [],
       this.agents = const [],
       this.ticket = const Ticketdetail.empty()});
@@ -36,6 +50,7 @@ class TicketDetailState {
       {Ticketdetail? ticket,
       TicketDetailStatus? ticketstatus,
       String? mess,
+      ClassifyComment? classify,
       String? department,
       String? agent,
       List<dynamic>? departments,
@@ -50,8 +65,7 @@ class TicketDetailState {
     return TicketDetailState(
         ticket: ticket ?? this.ticket,
         mess: mess ?? this.mess,
-        tag: tag ?? this.tag,
-        label: label ?? this.label,
+        classify: classify ?? this.classify,
         labels: labels ?? this.labels,
         categorys: categorys ?? this.categorys,
         category: category ?? this.category,

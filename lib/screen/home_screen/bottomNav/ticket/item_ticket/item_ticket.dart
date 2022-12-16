@@ -101,9 +101,9 @@ class _ItemTicketState extends State<ItemTicket>
                     value: BlocProvider.of<TicketDetailCubit>(context),
                     // create: (context) => context.read<TicketRepository>(),
                     child: DetailTicketScreen(
-                      id: widget.id,
-                      indexx: widget.indexx,
-                    ),
+                        id: widget.id,
+                        indexx: widget.indexx,
+                        titleTicket: widget.ticket!.title),
                   );
                 }))
                     // setState(() {

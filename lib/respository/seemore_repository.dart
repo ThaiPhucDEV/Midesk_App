@@ -23,14 +23,6 @@ class SeemoreRepository {
     }
   }
 
-  //update label
-  Future updateLabelsRepo({required int id}) async {
-    try {
-      return await api.updateLabels(id: id);
-    } on AppException catch (e) {
-      Future.error(e.toString());
-    }
-  }
   //delete label
 
   //update tag

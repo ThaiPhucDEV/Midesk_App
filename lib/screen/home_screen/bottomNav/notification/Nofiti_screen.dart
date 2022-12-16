@@ -127,6 +127,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                             child: DetailTicketScreen(
                               id: id['ticket_id'],
                               indexx: widget.indexx,
+                              titleTicket: '',
                             ),
                           );
                         })).then((value) {

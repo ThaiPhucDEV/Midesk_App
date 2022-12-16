@@ -47,8 +47,8 @@ class _TicketScreenState extends State<TicketScreen> {
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.loadTickets(id: id, refresh: true);
-      _bloc.getTotalTicketcubit();
-     _bloc.fetchDepartmentsCubit();
+    _bloc.getTotalTicketcubit();
+    _bloc.fetchDepartmentsCubit();
 
     controller = ScrollController()..addListener(_scrollListener);
   }

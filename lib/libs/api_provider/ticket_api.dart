@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 
@@ -27,6 +30,37 @@ class TicketAPI {
     return {};
   }
 
+  Future classifyCommentApi(
+      {required ClassifyComment classify,
+      required String content,
+      required int idTicket}) async {
+    int data = 1;
+    String main = 'ticket/comment/$idTicket';
+    // var data2 = {"content": content, "private": data};
+    switch (classify) {
+      case ClassifyComment.internal:
+        data;
+        break;
+      case ClassifyComment.public:
+        data = 0;
+        break;
+    }
+    try {
+      if (content == '') {
+        return content = "Dữ liệu rỗng";
+      }
+      content;
+      var data2 = {"content": content, "private": data};
+      var res = await _apiDioHttpProvider.dioPostRequest(main, body: data2);
+      if (res == null) {
+        return print('Error Null line 52.Ticket api');
+      }
+      return res;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
   var subfield = {"sub_field": "field:contact,field:creator,field:assign"};
   Future filterTicket(
       {TicketsFilter? filter,
@@ -38,6 +72,7 @@ class TicketAPI {
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
+
     Map<String, dynamic> params2;
     url = 'ticket';
 
@@ -126,16 +161,27 @@ class TicketAPI {
     }
   }
 
-  Future updateTicketApi(
-      {required Ticketdetail status, required int id}) async {
+  Future updateTicketApi({
+    required Ticketdetail status,
+    required int id,
+  }) async {
     var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
-      "status": status.status,
+      // jsonEncode({
       "priority": status.priority,
-      "title": status.title,
-      "label": status.label
-      // "priority": 1
-    } //body: json.encode(object.toJson)
-        );
+      "status": status.status,
+      // })
+    }); //body: json.encode(object.toJson)
+
+    print('KET QUA' + result.toString());
+    return result;
+    // params: {'status': status},
+  }
+
+  Future updateTicketApi2(
+      {String? status, int? idLabel, required int id}) async {
+    var result = await _apiDioHttpProvider
+        .dioPutRequest('ticket/$id', body: {"title": status, "label": idLabel});
+
     print('KET QUA' + result.toString());
     return result;
     // params: {'status': status},
@@ -276,20 +322,9 @@ class TicketAPI {
 
   Future getCategorys() async {
     url = 'ticketCategory';
-    Map<String, dynamic> params = {"page": 1, "limit": 21};
+    Map<String, dynamic> params = {"search": "level<=>1"};
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
-      return result;
-    } on AppException catch (e) {
-      Future.error(e.toString());
-    }
-  }
-
-// update labels
-  Future updateLabels({required int id}) async {
-    url = 'ticket$id';
-    try {
-      var result = await _apiDioHttpProvider.dioPutRequest(url);
       return result;
     } on AppException catch (e) {
       Future.error(e.toString());

@@ -104,7 +104,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               Row(
                 children: [
                   Expanded(
-                      child: InkWell(
+                      child: GestureDetector(
                     child: _ItemRow(
                         text: AppString.textTag,
                         widget: SizedBox(
@@ -140,25 +140,40 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   )),
                 ],
               ),
-              _ItemRow(
-                  text: AppString.textLabel,
-                  widget: state.ticket.getTicketLabel.name.isNotEmpty
-                      ? InputChip(
-                          padding: EdgeInsets.zero,
-                          backgroundColor: k3FFF3C,
-                          onDeleted: () {
-                            action.actionshowDialog(
-                                context,
-                                AppString.textLabel,
-                                DialogAssignee().buildItemLabel(
-                                  context: context,
-                                  tickets: state.ticket,
-                                  state: state,
-                                  labels: state.labels,
-                                ));
-                          },
-                          label: Text('${state.ticket.getTicketLabel.name}'))
-                      : const Text('-')),
+              GestureDetector(
+                child: _ItemRow(
+                    text: AppString.textLabel,
+                    widget: state.ticket.getTicketLabel.name.isNotEmpty
+                        ? InputChip(
+                            padding: EdgeInsets.zero,
+                            backgroundColor: k3FFF3C,
+                            onDeleted: () {
+                              action.actionshowDialog(
+                                  context,
+                                  AppString.textLabel,
+                                  DialogAssignee().buildItemLabel(
+                                    id: widget.id,
+                                    context: context,
+                                    tickets: state.ticket,
+                                    state: state,
+                                    labels: state.labels,
+                                  ));
+                            },
+                            label: Text('${state.ticket.getTicketLabel.name}'))
+                        : const Text('-')),
+                onTap: () {
+                  action.actionshowDialog(
+                      context,
+                      AppString.textLabel,
+                      DialogAssignee().buildItemLabel(
+                        context: context,
+                        id: widget.id,
+                        tickets: state.ticket,
+                        state: state,
+                        labels: state.labels,
+                      ));
+                },
+              ),
               _ItemRow(
                   text: AppString.textEvents,
                   widget: Column(
