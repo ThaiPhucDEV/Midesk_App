@@ -1,10 +1,14 @@
 class AppString {
   static const String textMidesk = 'Midesk';
+  static const String textMiCXM = 'MiCXM';
+  static const String textMiPCX = 'MiPCX';
+  static const String textMisscall = 'misscall';
   static const String textTicket = 'Ticket';
   static const String textMessage = 'Messenger';
   static const String textContact = 'Contact';
   static const String textNotification = 'Notification';
   static const String textSetting = 'Settings';
+  static const String textError = 'Error Value,Pls check again';
 
   static const String textOmniChannel = 'Omni-channel';
   static const String textMultiChannel = 'Multi-channel';
@@ -28,6 +32,7 @@ class AppString {
   static const String btnAbout = 'About';
   static const String btnLogout = 'Log Out';
   static const String btnTakeme = 'Take me';
+  static const String textChannel = 'Channel';
 
   static const String textNew = 'New';
   static const String textOpen = 'Open';

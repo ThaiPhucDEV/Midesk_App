@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
+import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 
 import '../accessories/style/HexColor.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -8,6 +10,7 @@ import '../utils/app_string.dart';
 
 class DialogAssignee {
   late TicketsCubit cubitTickets;
+  late TicketSeemoreCubit cubitSeemore;
   late TicketDetailCubit cubitDetails;
   actionDialogAssignee(
       {required TicketsState state,
@@ -131,7 +134,7 @@ class DialogAssignee {
         });
   }
 
-  actionDialogAssigneeDetail(
+  DialogAssigneeDetail(
       {required TicketDetailState state,
       required BuildContext context,
       required TextEditingController editingController}) {
@@ -176,12 +179,13 @@ class DialogAssignee {
                           elevation: 0,
                           color: kF4F4F4,
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
                             child: TextFormField(
                               controller: editingController,
                               decoration: InputDecoration(
                                   hintText: AppString.textSearch,
-                                  hintStyle: TextStyle(color: kCFCFCF),
+                                  hintStyle: const TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     icon: const Icon(Icons.search),
                                     onPressed: () {},
@@ -196,11 +200,14 @@ class DialogAssignee {
                             itemBuilder: (context, index) => Card(
                               child: ListTile(
                                 onTap: () {
-                                  cubitDetails.fetchAgentByDepartmentsCubit(
-                                      id: state.departments[index]['team_id']);
-                                  Future.delayed(Duration(seconds: 3), () {
+                                  cubitDetails
+                                      .fetchAgentByDepartmentsCubit(
+                                          id: state.departments[index]
+                                              ['team_id'])
+                                      .whenComplete(() {
                                     Navigator.pop(context);
                                     actionAgent(
+                                        id: state.departments[index]['team_id'],
                                         context: context,
                                         state: state,
                                         edittingSearch: editingController);
@@ -249,8 +256,11 @@ class DialogAssignee {
   actionAgent(
       {required BuildContext context,
       required TicketDetailState state,
+      required int id,
       required TextEditingController edittingSearch}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+    // cubitDetails.fetchAgentByDepartmentsCubit(id: id);
+    cubitDetails.fetchAgentByDepartmentsCubit(id: id);
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -316,10 +326,7 @@ class DialogAssignee {
                             itemBuilder: (context, index) {
                               return Card(
                                 child: ListTile(
-                                  onTap: () {
-                                    cubitDetails.reloadName();
-                                    Navigator.pop(context);
-                                  },
+                                  onTap: () {},
                                   title: Text(
                                     state.agents[index]['firstname'] ??
                                         "null name",
@@ -353,7 +360,76 @@ class DialogAssignee {
         });
   }
 
-  buildActionTag(BuildContext context) {
+  buildItemLabel(
+      {required List<dynamic> labels,
+      required BuildContext context,
+      required Ticketdetail tickets,
+      required String id,
+      required TicketDetailState state}) {
+    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+    return ListView.builder(
+        padding: EdgeInsets.zero,
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              cubitDetails
+                  .updateTicketCubit2(
+                      idLabel: labels[index]['id'], id: state.ticket.id)
+                  .whenComplete(() => cubitDetails.fetchTicket(id: id));
+
+              Navigator.pop(context);
+            },
+            child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(labels[index]['name'].toString()),
+                  Icon(Icons.arrow_right)
+                ],
+              ),
+            ),
+          );
+        },
+        itemCount: labels.length,
+        shrinkWrap: true);
+  }
+
+  buildItemCategory({required List<dynamic> categorys}) {
+    return ListView.builder(
+        padding: EdgeInsets.zero,
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+              // Navigator.pop(context);
+              // _buildActionLabelChild(context, labels[index].toString());
+            },
+            child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SizedBox(
+                    width: 250,
+                    child: Text(categorys[index]['name'],
+                        overflow: TextOverflow.ellipsis),
+                  ),
+                  const Icon(Icons.arrow_right)
+                ],
+              ),
+            ),
+          );
+        },
+        itemCount: categorys.length,
+        shrinkWrap: true);
+  }
+
+  _buildActionLabelChild(BuildContext context, String title) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -373,7 +449,7 @@ class DialogAssignee {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            child: const Text(AppString.textTag,
+                            child: Text(title.toString(),
                                 style: TextStyle(
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.bold)),
@@ -381,11 +457,10 @@ class DialogAssignee {
                             padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
                           ),
                           Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 20.0),
+                            padding: EdgeInsets.symmetric(horizontal: 20.0),
                             child: Card(
                               elevation: 0,
-                              color: kF4F4F4,
+                              color: kEFEFEF,
                               child: Container(
                                 padding: EdgeInsets.symmetric(horizontal: 10.0),
                                 child: TextFormField(
@@ -401,35 +476,68 @@ class DialogAssignee {
                               ),
                             ),
                           ),
-                          SizedBox(
-                            // height: MediaQuery.of(context).size.height * 0.267,
-                            child: Padding(
-                                padding: const EdgeInsets.only(bottom: 15.0),
-                                child: Text('data')),
-                          )
+                          Container(
+                            height: MediaQuery.of(context).size.height * 0.13,
+                            child: buildItemLabelChild(
+                                context, [], [], Container()),
+                          ),
                         ],
                       )),
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kF4F4F4,
+                    color: kEFEFEF,
                   )),
             ),
           );
         });
   }
 
-  _buildItemTag(BuildContext context, List<dynamic> status, dynamic color) {
+  buildItemLabelChild(
+      BuildContext context, List title, List<dynamic> length, Widget widget) {
+    return ListView.builder(
+        padding: EdgeInsets.zero,
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              //ScaffoldMessenger.of(context).showSnackBar(
+              //   SnackBar(content: Text(_categorychild[index].toString())));
+
+              Navigator.pop(context);
+            },
+            child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [Text(title[index].toString()), widget],
+              ),
+            ),
+          );
+        },
+        itemCount: length.length,
+        shrinkWrap: true);
+  }
+
+  buildItemTag(
+      {required BuildContext context,
+      required List<dynamic> tags,
+      required int idTicket,
+      required String id,
+      dynamic color}) {
+    cubitDetails = context.read<TicketDetailCubit>();
+
     return SizedBox(
         child: ListView.builder(
             padding: EdgeInsets.zero,
             itemBuilder: (context, index) {
               return GestureDetector(
                 onTap: () {
-                  // ScaffoldMessenger.of(context).showSnackBar(
-                  //     SnackBar(content: Text(status[index].toString())));
-                  // setState(() {
-                  //   _dbTag = status[index].toString();
-                  // });
+                  cubitDetails
+                      .updateTagCubit(
+                          idTag: tags[index]['id'], idTicket: idTicket)
+                      .whenComplete(() => cubitDetails.fetchTicket(id: id))
+                      .whenComplete(() => cubitDetails.getTagsCubit());
                   Navigator.pop(context);
                 },
                 child: Container(
@@ -439,9 +547,9 @@ class DialogAssignee {
                     padding: EdgeInsets.all(10.0),
                     child: Row(
                       children: [
-                        Text(status[index].toString()),
+                        Text(tags[index]['name'].toString()),
                         Container(
-                          color: color[index],
+                          color: color[index]['color'].toString().HextoColor(),
                           height: 20.0,
                           width: 20.0,
                         )
@@ -450,7 +558,7 @@ class DialogAssignee {
                     )),
               );
             },
-            itemCount: status.length,
+            itemCount: tags.length,
             shrinkWrap: true));
   }
 }

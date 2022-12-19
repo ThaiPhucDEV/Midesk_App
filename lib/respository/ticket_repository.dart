@@ -1,3 +1,4 @@
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
@@ -19,7 +20,8 @@ class TicketRepository {
   Future fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
-      var datas = TicketDetails.fromJson(rs).ticketdetail; //.data;
+      var datas =
+          TicketDetails.fromJson(rs).ticketdetail; //.data; .ticketdetail
       print('bodyy fetchTicketDetail');
       print(datas.toString());
       return datas;
@@ -45,6 +47,21 @@ class TicketRepository {
     return const ListTicket.empty();
   }
 
+  Future classComment(
+      {required ClassifyComment classifyComment,
+      required String content,
+      required int idTicket}) async {
+    try {
+      var rs = await api.classifyCommentApi(
+          classify: classifyComment, content: content, idTicket: idTicket);
+      print('-ket qua class comment-');
+      print(rs.toString());
+      return rs;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
   Future deleteTicketRepo({required int id}) async {
     try {
       var rs = await api.deleteTicketApi(id: id);
@@ -54,9 +71,20 @@ class TicketRepository {
     }
   }
 
-  Future updateTicket({required int id, required Ticketdetail data}) async {
+  Future updateTicketRepo({required int id, required Ticketdetail data}) async {
     try {
       var rs = await api.updateTicketApi(status: data, id: id);
+      return rs;
+    } on Exception catch (e) {
+      print('error' + e.toString());
+    }
+  }
+
+  Future updateTicketRepo2(
+      {required int id, String? data, int? idLabel}) async {
+    try {
+      var rs =
+          await api.updateTicketApi2(id: id, status: data, idLabel: idLabel);
       return rs;
     } on Exception catch (e) {
       print('error' + e.toString());

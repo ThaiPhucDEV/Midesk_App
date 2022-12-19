@@ -3,25 +3,43 @@ part of 'ticket_seemore_cubit.dart';
 enum StateStatus { init, loading, success, failure }
 
 class TicketSeemoreState {
-  final List<dynamic> ticketdetail;
   final StateStatus status;
   final String mess;
-  final List<Tags> tags;
+  final List<dynamic> tags;
+  final List<dynamic> labels;
+  final List<dynamic> categorys;
+
+  final String tag;
+  final String label;
+  final String category;
   TicketSeemoreState(
-      {this.ticketdetail = const [],
-      this.mess = '',
+      {this.mess = '',
+      this.label = '',
+      this.labels = const [],
+      this.category = '-',
+      this.categorys = const [],
       this.tags = const [],
-      this.status = StateStatus.init});
+      this.status = StateStatus.init,
+      this.tag = '-'});
 
   TicketSeemoreState copyWith(
-      {List<dynamic>? ticketdetail,
-      StateStatus? status,
+      {StateStatus? status,
       String? mess,
-      List<Tags>? tags}) {
+      List<dynamic>? tags,
+      List<dynamic>? labels,
+      List<dynamic>? categorys,
+      String? tag,
+      String? category,
+      String? label}) {
     return TicketSeemoreState(
-        ticketdetail: ticketdetail ?? this.ticketdetail,
-        status: status ?? this.status,
-        mess: mess ?? this.mess,
-        tags: tags ?? this.tags);
+      tag: tag ?? this.tag,
+      label: label ?? this.label,
+      labels: labels ?? this.labels,
+      categorys: categorys ?? this.categorys,
+      category: category ?? this.category,
+      tags: tags ?? this.tags,
+      mess: mess ?? this.mess,
+      status: status ?? this.status,
+    );
   }
 }

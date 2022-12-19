@@ -46,7 +46,7 @@ class actionChangeStatus {
     );
   }
 
-  buildActionStatus(BuildContext context, String txt, Widget widget) {
+  actionshowDialog(BuildContext context, String txt, Widget widget) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,

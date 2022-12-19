@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
-
-import '../accessories/style/HexColor.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../utils/app_string.dart';
 
-class ActionStatusChange extends StatefulWidget {
-  ActionStatusChange({
+class ActionPriorityChange extends StatefulWidget {
+  ActionPriorityChange({
     super.key,
     required this.state,
     this.status = const [],
@@ -20,10 +17,10 @@ class ActionStatusChange extends StatefulWidget {
   List<String> status;
   List<int> priority = [1, 2, 3, 4];
   @override
-  State<ActionStatusChange> createState() => _ActionStatusChangeState();
+  State<ActionPriorityChange> createState() => _ActionPriorityChangeState();
 }
 
-class _ActionStatusChangeState extends State<ActionStatusChange> {
+class _ActionPriorityChangeState extends State<ActionPriorityChange> {
   late final TicketDetailCubit cubit;
   @override
   void initState() {

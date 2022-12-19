@@ -43,14 +43,12 @@ class _TicketScreenState extends State<TicketScreen> {
     ticketend = DateFormat('dd/MM/yy').format(DateTime.now());
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
-
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.loadTickets(id: id, refresh: true);
     _bloc.getTotalTicketcubit();
     _bloc.fetchDepartmentsCubit();
 
-    _bloc = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
   }
 
@@ -226,13 +224,9 @@ class _TicketScreenState extends State<TicketScreen> {
                         );
                       }
                       if (state.status == StateStatus.success) {
-                        // final post = state.tickets;
-                        // final listtickets = (state as TicketsLoaded).tickets;
-                        // ListTicket listtickets = (state as TicketsLoaded).tickets;
                         return _buildTicketsLoaded(state);
                       }
                       if (state.status == StateStatus.failure) {
-                        // return _buildTicketsError(data: state.message);
                         return const Center(
                           child: Text(
                               'Mất kết nối với internet\n   Xin hãy kiểm tra lại!'),

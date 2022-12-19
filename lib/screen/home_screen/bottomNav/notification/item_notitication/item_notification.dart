@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:html/parser.dart';
-import 'package:intl/intl.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
 
@@ -85,24 +83,25 @@ class ItemNotifications extends StatelessWidget {
                           ),
                         ),
                         Align(
-                  alignment: Alignment.bottomRight,
-                  // ignore: avoid_unnecessary_containers
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 5.0),
-                    // ignore: unnecessary_string_interpolations
-                    child: Text('${DateCommon.getVerboseDateTimeRepresentation(date)}',
-                        textAlign: TextAlign.left,
-                        style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 11.0,
-                            fontStyle: FontStyle.normal)),
-                  ))
+                            alignment: Alignment.bottomRight,
+                            // ignore: avoid_unnecessary_containers
+                            child: Container(
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 5.0),
+                              // ignore: unnecessary_string_interpolations
+                              child: Text(
+                                  '${DateCommon.getVerboseDateTimeRepresentation(date)}',
+                                  textAlign: TextAlign.left,
+                                  style: const TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 11.0,
+                                      fontStyle: FontStyle.normal)),
+                            ))
                       ],
                     ),
                   ),
                 ],
               ),
-              
             ],
           ),
         ),
