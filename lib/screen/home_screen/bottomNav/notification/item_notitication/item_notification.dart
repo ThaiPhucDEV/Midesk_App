@@ -52,9 +52,10 @@ class ItemNotifications extends StatelessWidget {
           child: Column(
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(right: 12.0),
+                    padding: const EdgeInsets.only(right: 12.0, top: 5.0),
                     child: Image.asset(
                       'assets/images/bell_ring.png',
                       height: 25.0,
@@ -85,7 +86,7 @@ class ItemNotifications extends StatelessWidget {
                           ),
                         ),
                         Align(
-                            alignment: Alignment.bottomRight,
+                            alignment: Alignment.bottomLeft,
                             // ignore: avoid_unnecessary_containers
                             child: Container(
                               padding:
@@ -95,7 +96,7 @@ class ItemNotifications extends StatelessWidget {
                                   '${DateCommon.getVerboseDateTimeRepresentation(date)}',
                                   textAlign: TextAlign.left,
                                   style: const TextStyle(
-                                      color: Colors.black,
+                                      color: Color.fromARGB(255, 133, 132, 132),
                                       fontSize: 11.0,
                                       fontStyle: FontStyle.normal)),
                             ))
