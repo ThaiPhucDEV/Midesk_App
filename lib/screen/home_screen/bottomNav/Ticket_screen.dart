@@ -41,7 +41,6 @@ class _TicketScreenState extends State<TicketScreen> {
     super.initState();
     ticketbegin = DateFormat('dd/MM/yy').format(DateTime.now());
     ticketend = DateFormat('dd/MM/yy').format(DateTime.now());
-
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     authorize.init(userMap);
@@ -157,12 +156,13 @@ class _TicketScreenState extends State<TicketScreen> {
                               },
                               child: Row(
                                 children: [
-                                  Flexible(child: Icon(Icons.people_alt_sharp)),
+                                  const Flexible(
+                                      child: Icon(Icons.people_alt_sharp)),
                                   Flexible(
                                     flex: 5,
                                     child: Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 4.0),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4.0),
                                       child: Text(
                                         state.department,
                                         style: const TextStyle(
@@ -170,7 +170,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                       ),
                                     ),
                                   ),
-                                  Flexible(child: Icon(Icons.arrow_drop_down))
+                                  const Flexible(
+                                      child: Icon(Icons.arrow_drop_down))
                                 ],
                               ),
                             ),
@@ -185,25 +186,27 @@ class _TicketScreenState extends State<TicketScreen> {
                                 });
                               },
                               child: (state.department == "Department")
-                                  ? Text('')
+                                  ? const Text('')
                                   : Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
-                                        Flexible(child: Icon(Icons.person)),
+                                        const Flexible(
+                                            child: Icon(Icons.person)),
                                         Flexible(
                                           flex: 5,
                                           child: Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: 4.0),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 4.0),
                                               child: Text(
                                                 state.agent,
                                                 // AppString.textAgent,
-                                                style: TextStyle(
+                                                style: const TextStyle(
                                                     overflow:
                                                         TextOverflow.ellipsis),
                                               )),
                                         ),
-                                        Flexible(
+                                        const Flexible(
                                             child: Icon(Icons.arrow_drop_down))
                                       ],
                                     ),
@@ -305,14 +308,14 @@ class _TicketScreenState extends State<TicketScreen> {
           return Center(
             child: Dialog(
               backgroundColor: Colors.grey[100],
-              shape: RoundedRectangleBorder(
+              shape: const RoundedRectangleBorder(
                   borderRadius: BorderRadius.all(Radius.circular(20))),
-              insetPadding:
-                  EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+              insetPadding: const EdgeInsets.only(
+                  top: 10, bottom: 10, left: 10, right: 10),
               child: Container(
                 width: MediaQuery.of(context).size.width * 0.85,
                 height: MediaQuery.of(context).size.height * 0.8,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                     borderRadius: BorderRadius.all(Radius.circular(5))),
                 child: Align(
                   alignment: Alignment.center,
@@ -344,9 +347,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                 controller: txtdate,
                                 decoration: InputDecoration(
                                     suffixIcon: Transform.translate(
-                                        offset: Offset(0, 0),
-                                        child: Icon(Icons.arrow_drop_down)),
-                                    contentPadding: EdgeInsets.only(
+                                        offset: const Offset(0, 0),
+                                        child:
+                                            const Icon(Icons.arrow_drop_down)),
+                                    contentPadding: const EdgeInsets.only(
                                         top: 8, left: 10, right: 10, bottom: 0),
                                     border: InputBorder.none,
                                     hintText: 'Fillter by created time',
@@ -385,7 +389,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                 decoration: InputDecoration(
                                   isCollapsed: true,
                                   isDense: true,
-                                  contentPadding: EdgeInsets.only(
+                                  contentPadding: const EdgeInsets.only(
                                       left: 15, right: 15, top: 0, bottom: 8),
                                   border: InputBorder.none,
                                   suffix: GestureDetector(
@@ -394,7 +398,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                     },
                                     child: Transform.translate(
                                       offset: const Offset(0.0, 10.0),
-                                      child: Icon(
+                                      child: const Icon(
                                         Icons.highlight_remove,
                                         color: Colors.green,
                                       ),
@@ -1014,7 +1018,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  shape: StadiumBorder(),
+                                  shape: const StadiumBorder(),
                                   // side: BorderSide(color: Colors.black, width: 0.6),
                                   primary: Colors.grey[400],
                                 ),
@@ -1041,7 +1045,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                   ),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                    shape: StadiumBorder(),
+                                    shape: const StadiumBorder(),
                                     primary: Colors.green[400]),
                               ),
                             ),
@@ -1062,14 +1066,14 @@ class _TicketScreenState extends State<TicketScreen> {
         context: context,
         builder: ((BuildContext context) {
           return Dialog(
-            shape: RoundedRectangleBorder(
+            shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(Radius.circular(20))),
             insetPadding:
-                EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+                const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
             child: Container(
               height: MediaQuery.of(context).size.height * 0.7,
               width: MediaQuery.of(context).size.width * 0.8,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                   borderRadius: BorderRadius.all(Radius.circular(15))),
               child: Align(
                 alignment: Alignment.center,
@@ -1148,9 +1152,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                   // ticketend = '';
                                 });
                               },
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 5),
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 5),
                                 child: Text(
                                   'Cancel',
                                   style: TextStyle(
@@ -1159,7 +1162,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
-                                shape: StadiumBorder(),
+                                shape: const StadiumBorder(),
                                 // side: BorderSide(color: Colors.black, width: 0.6),
                                 primary: Colors.grey[400],
                               ),
@@ -1175,9 +1178,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                   Navigator.pop(context);
                                 });
                               },
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 5),
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 5),
                                 child: Text(
                                   'Confirm',
                                   style: TextStyle(
@@ -1186,7 +1188,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                 ),
                               ),
                               style: ElevatedButton.styleFrom(
-                                  shape: StadiumBorder(),
+                                  shape: const StadiumBorder(),
                                   primary: Colors.green[400]),
                             ),
                           ),
@@ -1241,12 +1243,13 @@ class _TicketScreenState extends State<TicketScreen> {
                           elevation: 0,
                           color: kF4F4F4,
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
                             child: TextFormField(
                               controller: txtassignee,
                               decoration: InputDecoration(
                                   hintText: AppString.textSearch,
-                                  hintStyle: TextStyle(color: kCFCFCF),
+                                  hintStyle: const TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     color: Colors.green,
                                     icon: const Icon(Icons.search),
@@ -1256,7 +1259,7 @@ class _TicketScreenState extends State<TicketScreen> {
                           ),
                         ),
                         Container(
-                          padding: EdgeInsets.only(bottom: 15.0),
+                          padding: const EdgeInsets.only(bottom: 15.0),
                           height: size.height * 0.42,
                           child: ListView.builder(
                             padding: EdgeInsets.zero,
@@ -1339,7 +1342,7 @@ class _TicketScreenState extends State<TicketScreen> {
                 ),
 
                 //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
 
                 child: DefaultTextStyle(
                     style: const TextStyle(),
@@ -1361,7 +1364,8 @@ class _TicketScreenState extends State<TicketScreen> {
                           elevation: 0,
                           color: '#F4F4F4'.HextoColor(),
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
 
                             //    padding: const EdgeInsets.all(10.0),
                             child: TextFormField(

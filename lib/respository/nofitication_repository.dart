@@ -8,8 +8,6 @@ class NotificationRepo {
   Future fetchNotifications({required int id}) async {
     try {
       var rs = await api.fetchNotificationsAPI(id: id);
-      print('data from api notification');
-      print(rs.toString());
 
       // return Notification.fromJson(rs['data']);
       return rs['data'];

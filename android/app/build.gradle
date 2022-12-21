@@ -27,7 +27,7 @@ apply from: "$flutterRoot/packages/flutter_tools/gradle/flutter.gradle"
 apply plugin: 'com.google.gms.google-services'
 android {
     compileSdkVersion 33
-
+    ndkVersion = "24.0.8215888"
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
@@ -79,13 +79,6 @@ android {
         targetSdkVersion 32
         versionCode flutterVersionCode.toInteger()
         versionName flutterVersionName
-        if (System.properties['os.arch'] == "aarch64") {
-            // For M1 Users we need to use the NDK 24 which added support for aarch64
-            ndkVersion = "24.0.8215888"
-        } else {
-            // Otherwise we default to the side-by-side NDK version from AGP.
-            ndkVersion = "21.4.7075529"
-        }
         multiDexEnabled true
 
 
@@ -113,18 +106,18 @@ android {
             signingConfig signingConfigs.release
         }
     }
-    
+
 }
 
 flutter {
     source '../..'
-} 
+}
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
-    implementation platform('com.google.firebase:firebase-bom:31.0.2')
-    implementation 'com.google.firebase:firebase-analytics'
+    //implementation platform('com.google.firebase:firebase-bom:31.0.2')
+    //implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.android.support:multidex:1.0.3'
-    implementation "com.google.firebase:firebase-messaging:20.0.1"
-    implementation 'com.google.firebase:firebase-analytics-ktx' 
-    implementation 'com.google.firebase:firebase-auth'
+    // implementation "com.google.firebase:firebase-messaging:20.0.1"
+    // implementation 'com.google.firebase:firebase-analytics-ktx'
+    // implementation 'com.google.firebase:firebase-auth'
 }

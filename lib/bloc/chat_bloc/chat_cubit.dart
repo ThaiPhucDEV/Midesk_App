@@ -14,7 +14,7 @@ class ChatCubit extends Cubit<ChatState> {
 
   int page = 1;
 
-  void loadPosts() async {
+  void loadPosts({bool refresh = false}) async {
     if (state is ChatLoading) return;
 
     final currentState = state;
@@ -24,19 +24,22 @@ class ChatCubit extends Cubit<ChatState> {
       oldChats = currentState.chats;
     }
 
+    if (refresh == true) {
+      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
+    }
+
     emit(ChatLoading(oldChats, isFirstFetch: page == 1));
 
     try {
       ChatRepository().fetchingChat(page).then((newPosts) {
         page++;
-        print("=============================================");
-        print(page);
         final chats = (state as ChatLoading).oldChat;
         chats.addAll(newPosts.data);
         emit(ChatLoaded(chats));
       });
     } catch (e) {
       print("Loading Failure + $e");
+      emit(ChatFailure([]));
     }
   }
 }

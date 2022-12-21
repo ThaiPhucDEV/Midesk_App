@@ -120,6 +120,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                         await context
                             .read<NotificationCubit>()
                             .maskReadCubit(id: data, idNoti: id['id']);
+                        // ignore: use_build_context_synchronously
                         Navigator.push(context,
                             CupertinoPageRoute(builder: (context) {
                           return RepositoryProvider(

@@ -27,13 +27,6 @@ import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
-// import 'package:firebase_core/firebase_core.dart';
-// import 'package:firebase_messaging/firebase_messaging.dart';
-
-// Future multipleRegistrationFirbase() async {
-//   // await FirebaseMessaging.instance.getInitialMessage();
-//   await FirebaseMessaging.onMessageOpenedApp;
-// }
 
 Future main() async {
   debugPaintSizeEnabled = false;
@@ -41,30 +34,6 @@ Future main() async {
   NavigationService().setupLocator();
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
-
-  //await Firebase.initializeApp();
-  //multipleRegistrationFirbase();
-  // FirebaseMessaging messaging = FirebaseMessaging.instance;
-
-  // NotificationSettings settings = await messaging.requestPermission(
-  //   alert: true,
-  //   announcement: false,
-  //   badge: true,
-  //   carPlay: false,
-  //   criticalAlert: false,
-  //   provisional: false,
-  //   sound: true,
-  // );
-
-  // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-  //   print('Got a message whilst in the foreground!');
-  //   print('Message notifi: ${message.notification}');
-  //   print('Message data: ${message.data}' + '${message.notification?.title}');
-
-  //   if (message.notification != null) {
-  //     print('Message also contained a notification: ${message.notification}');
-  //   }
-  // });
 
   runApp(
     MultiRepositoryProvider(
