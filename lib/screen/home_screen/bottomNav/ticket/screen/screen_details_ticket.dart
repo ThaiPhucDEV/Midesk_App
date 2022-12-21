@@ -259,20 +259,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ],
               )),
           Expanded(flex: 1, child: _popupMenu(context, states, state)),
-          Expanded(
-            flex: 1,
-            child: IconButton(
-                alignment: Alignment.centerLeft,
-                onPressed: () {
-                  Navigator.pop(context);
-                },
-                icon: SvgPicture.asset(
-                  'assets/icon/send_icon.svg',
-                  height: 22.0,
-                  width: 22.0,
-                  color: kWhiteColor,
-                )),
-          ),
+          // Expanded(
+          //   flex: 1,
+          //   child: IconButton(
+          //       alignment: Alignment.centerLeft,
+          //       onPressed: () {
+          //         Navigator.pop(context);
+          //       },
+          //       icon: SvgPicture.asset(
+          //         'assets/icon/send_icon.svg',
+          //         height: 22.0,
+          //         width: 22.0,
+          //         color: kWhiteColor,
+          //       )),
+          // ),
         ],
       ),
     );
@@ -1013,6 +1013,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               ),
                             ),
                             InputChip(
+                                deleteIconColor: kWhiteColor,
                                 labelPadding: EdgeInsets.zero,
                                 backgroundColor:
                                     changeColorStatus(states.status.toString()),
@@ -1047,6 +1048,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             ),
                             //Text(states.priority.toString()),
                             InputChip(
+                              deleteIconColor: kWhiteColor,
                               labelPadding: EdgeInsets.zero,
                               backgroundColor: changeColorPriority(
                                   states.priority.toString()),
@@ -1553,8 +1555,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   _buildItemsOption(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 8.0, bottom: 5.0),
+    return SafeArea(
+      minimum: const EdgeInsets.all(8),
       child: Row(
         children: [
           Expanded(
@@ -1604,16 +1606,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               padding: const EdgeInsets.only(right: 25.0),
               child: GestureDetector(
                   onTap: () {
-                    Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                            builder: (BuildContext context) =>
-                                const MacroScreen()));
+                    Navigator.pop(context);
+                    // Navigator.push(
+                    //     context,
+                    //     CupertinoPageRoute(
+                    //         builder: (BuildContext context) =>
+                    //             const MacroScreen()));
                   },
                   child: SvgPicture.asset(
-                    'assets/icon/thunder-icon.svg',
-                    width: 20.0,
-                    height: 20.0,
+                    'assets/icon/send_icon.svg',
+                    width: 22.0,
+                    height: 22.0,
                   )),
             ),
           )

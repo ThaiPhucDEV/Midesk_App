@@ -186,6 +186,12 @@ class _ScreenInformationState extends State<ScreenInformation> {
     );
   }
 
+  _popupMenuContact(BuildContext context) {
+    return PopupMenuButton(
+        itemBuilder: (context) =>
+            [PopupMenuItem(child: Text(AppString.textDelete))]);
+  }
+
   void _filterdialogticket() {
     showDialog(
         context: context,

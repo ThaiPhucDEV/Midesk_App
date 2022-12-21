@@ -55,9 +55,12 @@ class ItemNotifications extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(right: 12.0),
-                    child: Image.asset(
-                      'assets/images/bell_ring.png',
-                      height: 25.0,
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: Image.asset(
+                        'assets/images/bell_ring.png',
+                        height: 25.0,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -77,7 +80,8 @@ class ItemNotifications extends StatelessWidget {
                           padding: const EdgeInsets.only(top: 5.0),
                           child: Text(
                             _parseHtmlString(description),
-                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            maxLines: 1,
                             style: const TextStyle(
                                 fontStyle: FontStyle.italic,
                                 fontSize: 12.0,
@@ -85,24 +89,25 @@ class ItemNotifications extends StatelessWidget {
                           ),
                         ),
                         Align(
-                  alignment: Alignment.bottomRight,
-                  // ignore: avoid_unnecessary_containers
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 5.0),
-                    // ignore: unnecessary_string_interpolations
-                    child: Text('${DateCommon.getVerboseDateTimeRepresentation(date)}',
-                        textAlign: TextAlign.left,
-                        style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 11.0,
-                            fontStyle: FontStyle.normal)),
-                  ))
+                            alignment: Alignment.bottomLeft,
+                            // ignore: avoid_unnecessary_containers
+                            child: Container(
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 5.0),
+                              // ignore: unnecessary_string_interpolations
+                              child: Text(
+                                  '${DateCommon.getVerboseDateTimeRepresentation(date)}',
+                                  textAlign: TextAlign.left,
+                                  style: const TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 11.0,
+                                      fontStyle: FontStyle.normal)),
+                            ))
                       ],
                     ),
                   ),
                 ],
               ),
-              
             ],
           ),
         ),

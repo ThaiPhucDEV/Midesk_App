@@ -41,14 +41,18 @@ class _ItemTagState extends State<ItemTag> {
   }
 
   Widget item({required String value, required Color color}) {
-    return InputChip(
-      labelPadding: EdgeInsets.zero,
-      onDeleted: () {},
-      label: Text(
-        value.toString(),
-        style: TextStyle(color: Colors.white, fontSize: textSmall),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 5),
+      child: InputChip(
+        deleteIconColor: kWhiteColor,
+        labelPadding: EdgeInsets.zero,
+        onDeleted: () {},
+        label: Text(
+          value.toString(),
+          style: TextStyle(color: Colors.white, fontSize: textSmall),
+        ),
+        backgroundColor: color,
       ),
-      backgroundColor: color,
     );
   }
 }
