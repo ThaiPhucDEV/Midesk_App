@@ -196,7 +196,8 @@ class _HomeScreenState extends State<HomeScreen> {
         return TicketScreen();
       }
       if (selectedIndex == 1) {
-        return ChatsScreen(_helper);
+        // return ChatsScreen(_helper);
+        return ChatsScreen();
       } else if (this.selectedIndex == 2) {
         return const ContactScreen();
       } else if (this.selectedIndex == 3) {
