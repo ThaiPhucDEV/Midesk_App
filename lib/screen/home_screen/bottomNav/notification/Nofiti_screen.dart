@@ -114,6 +114,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                       hasView: state.notifications[index]['hasView'],
                       date: state.notifications[index]['created_at'],
                       title: state.notifications[index]['title'],
+                      ticket_title: state.notifications[index]['ticket_title'],
                       voidCallback: () async {
                         var id = state.notifications[index];
                         await context
@@ -127,7 +128,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                             child: DetailTicketScreen(
                               id: id['ticket_id'],
                               indexx: widget.indexx,
-                              titleTicket: '',
+                              titleTicket: state.notifications[index]
+                                  ['ticket_title'],
                             ),
                           );
                         })).then((value) {

@@ -11,11 +11,13 @@ class ItemNotifications extends StatelessWidget {
   String description;
   String title;
   int date;
+  String ticket_title;
   bool hasView;
   VoidCallback? voidCallback;
   ItemNotifications({
     Key? key,
     required this.date,
+    required this.ticket_title,
     required this.hasView,
     required this.name,
     this.voidCallback,

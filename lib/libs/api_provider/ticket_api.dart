@@ -152,10 +152,10 @@ class TicketAPI {
     try {
       var res =
           await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
-      if (res != null) {
-        return res;
-      }
-      return {};
+      // if (res != null) {
+      return res;
+      // }
+      // return {};
     } on AppException catch (e) {
       return Future.error(e.toString());
     }

@@ -170,9 +170,17 @@ class DioHttpProvider {
       {body, Map<String, dynamic>? params}) async {
     print("dioPostRequest $url");
     var responseJson;
+    Map<String, String> headers = {
+      'Content-type': 'application/json',
+      'Accept': 'application/json',
+    };
     try {
-      Response res = await dio!
-          .post(url + constantBase!, data: body, queryParameters: params);
+      Response res = await dio!.post(
+        url + constantBase!,
+        data: body,
+        queryParameters: params,
+        // options: Options(contentType: 'multipart/form-data')
+      );
 
       print("POST RESPONSE ${res.statusCode}");
 

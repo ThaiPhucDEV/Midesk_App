@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:ui';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -179,29 +181,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ],
                   )));
         }
-        return Text('error load detail ticket');
+        return Card(child: Center(child: Text('error load detail ticket')));
       }),
     );
-  }
-
-  loading({required bool check, required BuildContext context}) {
-    check == false
-        ? showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (BuildContext context) {
-              return Dialog(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircularProgressIndicator(),
-                    Text("Loading"),
-                  ],
-                ),
-              );
-            },
-          )
-        : Navigator.of(context).pop();
   }
 
   _buildAppbar(BuildContext context, Ticketdetail states,
@@ -839,16 +821,30 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  getImageFromGallery(BuildContext context) async {
-    final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
-    if (selectedImages!.isNotEmpty) {
-      imageFileList!.addAll(selectedImages);
+  getImage(int id) async {
+    List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
+      maxHeight: 800,
+      maxWidth: 800,
+      imageQuality: 70,
+      // source: ImageSource.gallery
+    );
+    if (dataImage == null) {
+      print('value patch');
+      return;
     }
-    print("Image List Length:" + imageFileList!.length.toString());
-    setState(() {
-      _image = imageFileList!;
-    });
+    print("this is data of image list" + dataImage.toString());
+    _cubit.getImages(dataImage.map((e) => e.path).toList(), id);
   }
+  // getImageFromGallery(BuildContext context) async {
+  //   final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
+  //   if (selectedImages!.isNotEmpty) {
+  //     imageFileList!.addAll(selectedImages);
+  //   }
+  //   print("Image List Length:" + imageFileList!.length.toString());
+  //   setState(() {
+  //     _image = imageFileList!;
+  //   });
+  // }
 
   removeImages(BuildContext context, int index) async {
     if (_image.isNotEmpty) {
@@ -923,6 +919,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
+  Timer? _debounce;
+  _onSearchChanged(TicketDetailState state, String value) {
+    if (_debounce?.isActive ?? false) _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 3000), () {
+      String valueNew = value;
+      _cubit.updateTicketCubit2(data: valueNew, id: state.ticket.id);
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    super.dispose();
+  }
+
   buildContent(BuildContext context, TicketDetailState state) {
     return Expanded(
       child: SingleChildScrollView(
@@ -939,37 +950,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     Container(
                       width: MediaQuery.of(context).size.width,
                       padding: EdgeInsets.all(20.0),
-                      child: Focus(
-                        onFocusChange: (value) {
-                          String valueNew = titleController.text;
-                          Future.delayed(const Duration(milliseconds: 5000),
-                              () {
-                            _cubit.updateTicketCubit2(
-                                data: valueNew, id: state.ticket.id);
-                          });
-                        },
-                        child: TextFormField(
-                          maxLines: 2,
-                          controller: titleController,
-                          // autofocus: true,
-                          decoration: const InputDecoration(
-                            fillColor: kWhiteColor,
-                            filled: true,
-                          ),
-                          // onChanged: (value) {
-                          //   Ticketdetail valueNew =
-                          //       state.ticket.copyWith(title: value);
-                          //   Future.delayed(const Duration(milliseconds: 5000),
-                          //       () {
-                          //     _cubit.updateTicketCubit(
-                          //         data: valueNew, id: state.ticket.id);
-                          //   });
-                          // },
-
-                          // initialValue: '${state.ticket.title}',
-                          style: TextStyle(
-                              fontWeight: FontWeight.w500, fontSize: textSmall),
+                      child: TextFormField(
+                        maxLines: 2,
+                        controller: titleController,
+                        // autofocus: true,
+                        decoration: const InputDecoration(
+                          fillColor: kWhiteColor,
+                          filled: true,
                         ),
+                        onChanged: (value) {
+                          _onSearchChanged(state, titleController.text);
+                        },
+
+                        // initialValue: '${state.ticket.title}',
+                        style: TextStyle(
+                            fontWeight: FontWeight.w500, fontSize: textSmall),
                       ),
                     ),
                   ],
@@ -1170,7 +1165,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         onPressed: () {
                           Navigator.push(
                               context,
-                              CupertinoPageRoute(
+                              MaterialPageRoute(
                                   builder: (_) => BlocProvider.value(
                                       value: BlocProvider.of<TicketsCubit>(
                                           context),
@@ -1258,6 +1253,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   bottom: 12.0,
                 ),
                 child: ListView.builder(
+                  reverse: true,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
@@ -1379,114 +1375,136 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     '${AppString.textAttachedFiles} ${imageFileList!.length + _files.length}',
                   ),
                 ),
-          _image.isEmpty
-              ? Visibility(visible: visibility, child: const SizedBox())
-              : SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.16,
-                  child: GridView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: imageFileList!.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 1,
-                    ),
-                    itemBuilder: (BuildContext contexts, int index) {
-                      return HeroMode(
-                        enabled: false,
-                        child: Hero(
-                          tag: 'photo',
-                          child: InkWell(
-                            onTap: () {
-                              Navigator.push(context, CupertinoPageRoute(
-                                builder: (context) {
-                                  return Scaffold(
-                                    body: SafeArea(
-                                      child: SingleChildScrollView(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            IconButton(
-                                                onPressed: () {
-                                                  Navigator.pop(context);
-                                                },
-                                                icon: const Icon(
-                                                  Icons
-                                                      .keyboard_backspace_rounded,
-                                                  color: Colors.black,
-                                                )),
-                                            HeroMode(
-                                              enabled: false,
-                                              child: Hero(
-                                                  child: Column(
-                                                    children: [
-                                                      Image.file(
-                                                        File(imageFileList![
-                                                                index]
-                                                            .path),
-                                                        fit: BoxFit.contain,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  tag: 'photo'),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ));
-                            },
-                            child: Stack(
-                              children: [
-                                Center(
-                                  child: Column(
-                                    children: [
-                                      Expanded(
-                                        flex: 5,
-                                        child: Image.file(
-                                          File(imageFileList![index].path),
-                                          height: 80.0,
-                                          width: 80.0,
-                                        ),
-                                      ),
-                                      Expanded(
-                                        flex: 1,
-                                        child: ConstrainedBox(
-                                          constraints: const BoxConstraints(
-                                              maxWidth: 100),
-                                          child: Text(
-                                            '${File(imageFileList![index].path).toString().split('/').last}',
-                                            style:
-                                                const TextStyle(fontSize: 9.0),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Positioned(
-                                  width: 20.0,
-                                  right: 4.0,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      removeImages(contexts, index);
-                                    },
-                                    child: const Icon(
-                                      Icons.remove_circle,
-                                      color: Colors.red,
-                                    ),
-                                  ),
-                                )
-                              ],
+          // _image.isEmpty
+          //     ? Visibility(visible: visibility, child: const SizedBox())
+         state.images.isNotEmpty
+                  ?   SizedBox(
+              height: MediaQuery.of(context).size.height * 0.16,
+              child:Row(
+                      children: [
+                        for (var images in state.images)
+                          Flexible(
+                            child: Container(
+                              height: 150,
+                              width: 150,
+                              clipBehavior: Clip.antiAlias,
+                              decoration: BoxDecoration(
+                                  color: Colors.red,
+                                  image: DecorationImage(
+                                      fit: BoxFit.cover,
+                                      image: FileImage(File(images))),
+                                  borderRadius: BorderRadius.circular(20.0)),
+                              margin: const EdgeInsets.all(8.0),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
+                          )
+                      ],
+                    )
+                  
+              // GridView.builder(
+              //   scrollDirection: Axis.horizontal,
+              //   itemCount: imageFileList!.length,
+              //   gridDelegate:
+              //       const SliverGridDelegateWithFixedCrossAxisCount(
+              //     crossAxisCount: 1,
+              //   ),
+              //   itemBuilder: (BuildContext contexts, int index) {
+              //     return HeroMode(
+              //       enabled: false,
+              //       child: Hero(
+              //         tag: 'photo',
+              //         child: InkWell(
+              //           onTap: () {
+              //             Navigator.push(context, CupertinoPageRoute(
+              //               builder: (context) {
+              //                 return Scaffold(
+              //                   body: SafeArea(
+              //                     child: SingleChildScrollView(
+              //                       child: Column(
+              //                         crossAxisAlignment:
+              //                             CrossAxisAlignment.start,
+              //                         children: [
+              //                           IconButton(
+              //                               onPressed: () {
+              //                                 Navigator.pop(context);
+              //                               },
+              //                               icon: const Icon(
+              //                                 Icons
+              //                                     .keyboard_backspace_rounded,
+              //                                 color: Colors.black,
+              //                               )),
+              //                           HeroMode(
+              //                             enabled: false,
+              //                             child: Hero(
+              //                                 child: Column(
+              //                                   children: [
+              //                                     Image.file(
+              //                                       File(imageFileList![
+              //                                               index]
+              //                                           .path),
+              //                                       fit: BoxFit.contain,
+              //                                     ),
+              //                                   ],
+              //                                 ),
+              //                                 tag: 'photo'),
+              //                           ),
+              //                         ],
+              //                       ),
+              //                     ),
+              //                   ),
+              //                 );
+              //               },
+              //             ));
+              //           },
+              //           child: Stack(
+              //             children: [
+              //               Center(
+              //                 child: Column(
+              //                   children: [
+              //                     Expanded(
+              //                       flex: 5,
+              //                       child: Image.file(
+              //                         File(imageFileList![index].path),
+              //                         height: 80.0,
+              //                         width: 80.0,
+              //                       ),
+              //                     ),
+              //                     Expanded(
+              //                       flex: 1,
+              //                       child: ConstrainedBox(
+              //                         constraints: const BoxConstraints(
+              //                             maxWidth: 100),
+              //                         child: Text(
+              //                           '${File(imageFileList![index].path).toString().split('/').last}',
+              //                           style:
+              //                               const TextStyle(fontSize: 9.0),
+              //                         ),
+              //                       ),
+              //                     ),
+              //                   ],
+              //                 ),
+              //               ),
+              //               Positioned(
+              //                 width: 20.0,
+              //                 right: 4.0,
+              //                 child: GestureDetector(
+              //                   onTap: () {
+              //                     removeImages(contexts, index);
+              //                   },
+              //                   child: const Icon(
+              //                     Icons.remove_circle,
+              //                     color: Colors.red,
+              //                   ),
+              //                 ),
+              //               )
+              //             ],
+              //           ),
+              //         ),
+              //       ),
+              //     );
+              //   },
+              // ),
+
+              ): SizedBox(),
           const SizedBox(
             height: 5.0,
           ),
@@ -1572,13 +1590,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     },
                   ),
                 ),
-          _buildItemsOption(context)
+          _buildItemsOption(context, state)
         ],
       ),
     );
   }
 
-  _buildItemsOption(BuildContext context) {
+  _buildItemsOption(BuildContext context, TicketDetailState state) {
     return Padding(
       padding: const EdgeInsets.only(left: 8.0, bottom: 5.0),
       child: Row(
@@ -1590,8 +1608,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               children: [
                 Expanded(
                   child: GestureDetector(
-                      onTap: () {
-                        getImageFromGallery(context);
+                      onTap: () async {
+                        await getImage(state.ticket.id);
                       },
                       child: SvgPicture.asset(
                         'assets/icon/image-icon.svg',

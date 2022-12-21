@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
@@ -6,15 +7,37 @@ import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../network/rest_api.dart';
 
 class TicketRepository {
   TicketAPI api = TicketAPI();
 
+  final _apiDioHttpProvider = DioHttpProvider();
   Future getTotalTicketRepo() async {
     var result = await api.getTotalTicket();
 
     // Total data = Total.fromJson(result['data']);
     return result;
+  }
+
+  Future<dynamic> uploadImage(List<String> filePaths, int id) async {
+    var data = [];
+    String url = 'ticket/attachfile/$id';
+    for (var filePath in filePaths) {
+      var file = await MultipartFile.fromFile(filePath,
+          filename: filePath.split('/').last);
+      data.add(file);
+    }
+    var reqData = FormData.fromMap({'file[]': data});
+    try {
+      var response =
+          await _apiDioHttpProvider.dioPostRequest(url, body: reqData);
+      print('-data-');
+      print(response.toString());
+      return response;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
   }
 
   Future fetchTicketDetail(String id) async {

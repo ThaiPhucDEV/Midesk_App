@@ -275,10 +275,11 @@ class _TicketScreenState extends State<TicketScreen> {
                 ));
           }
         }
+
         var item = state.tickets.data[index];
         return ItemTicket(
             indexx: index,
-            ticket: item,
+            ticket: item.title,
             contentSystem: item.getTicketsComment!.contentSystem,
             channel: item.channel,
             status: item.status,
@@ -1378,49 +1379,52 @@ class _TicketScreenState extends State<TicketScreen> {
                           ),
                         ),
                         SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.4,
-                          child: ListView.builder(
-                            padding: EdgeInsets.symmetric(vertical: 5),
-                            itemBuilder: (context, index) {
-                              return Card(
-                                child: ListTile(
-                                  onTap: () {
-                                    _bloc.reloadName(
-                                        data2: state.agents[index]
-                                                ['fullname'] ??
-                                            "null name");
-                                    _bloc.getTicketByAgentCubit(
-                                        idAgent:
-                                            state.agents[index]['id'] ?? 13,
-                                        idDepartment: state.idDepartment);
-                                    Navigator.pop(context);
-                                  },
-                                  title: Text(
-                                    state.agents[index]['firstname'] ??
-                                        "null name",
-                                    style: TextStyle(
-                                      color: '#69BC86'.HextoColor(),
-                                      fontSize: 16.0,
+                          height: MediaQuery.of(context).size.height * 0.42,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 14.0),
+                            child: ListView.builder(
+                              padding: EdgeInsets.zero,
+                              itemBuilder: (context, index) {
+                                return Card(
+                                  child: ListTile(
+                                    onTap: () {
+                                      _bloc.reloadName(
+                                          data2: state.agents[index]
+                                                  ['fullname'] ??
+                                              "null name");
+                                      _bloc.getTicketByAgentCubit(
+                                          idAgent:
+                                              state.agents[index]['id'] ?? 13,
+                                          idDepartment: state.idDepartment);
+                                      Navigator.pop(context);
+                                    },
+                                    title: Text(
+                                      state.agents[index]['firstname'] ??
+                                          "null name",
+                                      style: TextStyle(
+                                        color: '#69BC86'.HextoColor(),
+                                        fontSize: 16.0,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+                                    leading: CircleAvatar(
+                                      backgroundColor: Colors.primaries[_random
+                                              .nextInt(Colors.primaries.length)]
+                                          [_random.nextInt(9) * 100],
+                                    ),
+                                    subtitle: Text(
+                                      state.agents[index]['email'] ??
+                                          "null email",
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                  leading: CircleAvatar(
-                                    backgroundColor: Colors.primaries[_random
-                                            .nextInt(Colors.primaries.length)]
-                                        [_random.nextInt(9) * 100],
-                                  ),
-                                  subtitle: Text(
-                                    state.agents[index]['email'] ??
-                                        "null email",
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              );
-                            },
-                            itemCount: state.agents.length,
-                            shrinkWrap: true,
+                                );
+                              },
+                              itemCount: state.agents.length,
+                              shrinkWrap: true,
+                            ),
                           ),
                         ),
                       ],
