@@ -26,6 +26,8 @@ class AppString {
   static const String textLoginbyQR = 'Login by QR Code';
   static const String textPowerby = 'Powered by MITEK';
   static const String textVersion = 'Version: ';
+  static const String textPrivacy = 'Privacy Policy';
+  static const String textTerms = 'Terms of Use';
 
   static const String btnLogin = 'LOGIN';
   static const String btnAddnew = 'Add New';
