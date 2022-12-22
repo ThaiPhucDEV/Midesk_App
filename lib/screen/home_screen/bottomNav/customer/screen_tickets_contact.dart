@@ -37,134 +37,35 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 5.0, vertical: 10.0),
       child: BlocBuilder<TicketsCubit, TicketsState>(
         builder: (context, state) {
           if (state.status == StateStatus.success) {
-            return Column(children: [
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.spaceAround,
-              //   children: [
-              //     Container(
-              //       margin: const EdgeInsets.symmetric(vertical: 5.0),
-              //       child: DropdownButtonHideUnderline(
-              //           child: DropdownButton2<FilterTimeTicketContact>(
-              //         buttonDecoration: BoxDecoration(
-              //           borderRadius: BorderRadius.circular(14),
-              //           border: Border.all(
-              //             color: Colors.black26,
-              //           ),
-              //         ),
-              //         dropdownDecoration: BoxDecoration(
-              //           borderRadius: BorderRadius.circular(14),
-              //         ),
-              //         items: FilterTimeTicketContact.values
-              //             .map((FilterTimeTicketContact item) {
-              //           return DropdownMenuItem<FilterTimeTicketContact>(
-              //             value: item,
-              //             child: Padding(
-              //               padding: const EdgeInsets.only(left: 10.0),
-              //               child: Text(
-              //                 '${item.nameTimeTicketContact}',
-              //                 maxLines: 3,
-              //                 style: const TextStyle(
-              //                     fontSize: 13, fontWeight: FontWeight.w500),
-              //               ),
-              //             ),
-              //           );
-              //         }).toList(),
-              //         value: state.filterTimeTicketContact,
-              //         onChanged: (value) {
-              //           if (value != null) {
-              //             context.read<TicketsCubit>().changeFilter(
-              //                 id: widget.contact.id,
-              //                 filterTicketStatus: state.filterTicketStatus,
-              //                 filterTimeTicket: value);
-              //           }
-              //         },
-              //         buttonHeight: 35,
-              //         itemHeight: 30,
-              //       )),
-              //     ),
-              //     Container(
-              //       margin: const EdgeInsets.symmetric(vertical: 5.0),
-              //       // decoration: BoxDecoration(
-              //       //     border: Border.all(color: Colors.black, width: 1.0)),
-              //       child: DropdownButtonHideUnderline(
-              //           child: DropdownButton2<FilterTicketStatus>(
-              //         buttonDecoration: BoxDecoration(
-              //           borderRadius: BorderRadius.circular(14),
-              //           border: Border.all(
-              //             color: Colors.black26,
-              //           ),
-              //         ),
-              //         dropdownDecoration: BoxDecoration(
-              //           borderRadius: BorderRadius.circular(14),
-              //         ),
-              //         items: FilterTicketStatus.values
-              //             .map((FilterTicketStatus itemm) =>
-              //                 DropdownMenuItem<FilterTicketStatus>(
-              //                   value: itemm,
-              //                   child: SizedBox(
-              //                     // width:
-              //                     //     MediaQuery.of(context).size.width * 0.3,
-              //                     child: Padding(
-              //                       padding: const EdgeInsets.only(left: 10.0),
-              //                       child: Text(
-              //                         '${itemm.nameStatusTicketContact}',
-              //                         maxLines: 3,
-              //                         style: const TextStyle(
-              //                             fontSize: 13.0,
-              //                             fontWeight: FontWeight.w500),
-              //                       ),
-              //                     ),
-              //                   ),
-              //                 ))
-              //             .toList(),
-              //         value: state.filterTicketStatus,
-              //         onChanged: (value) {
-              //           if (value != null) {
-              //             context.read<TicketsCubit>().changeFilter(
-              //                 filterTicketStatus: value,
-              //                 id: widget.contact.id,
-              //                 filterTimeTicket: state.filterTimeTicketContact);
-              //           }
-              //         },
-              //         buttonHeight: 35,
-              //         itemHeight: 30,
-              //       )),
-              //     ),
-              //   ],
-              // ),
-              const SizedBox(
-                height: 2.0,
-              ),
-              Expanded(
-                child: ListView.builder(
-                  itemBuilder: (context, index) {
-                    var item = state.contacts.data[index];
-                    // return ItemTicket(ticket: state.tickets.data[index]);
-                    return ItemTicket(
-                        indexx: index,
-                        fullnameAssign: item.getTicketAssigncontact.fullname,
-                        contentSystem: item.getTicketsDetail.last.contentSystem,
-                        channel: item.channel,
-                        status: item.status,
-                        fullnameContact: item.getTicketCreator.fullname,
-                        type: item.type,
-                        ticket: item.title,
-                        priority: item.priority,
-                        title: item.title,
-                        id: item.id,
-                        ticketId: item.ticketId,
-                        content: item.getTicketsDetail.last.content,
-                        datecreate: item.datecreate);
-                  },
-                  itemCount: state.contacts.data.length,
-                  shrinkWrap: true,
-                ),
-              )
-            ]);
+            return ListView.builder(
+              padding: EdgeInsets.zero,
+              itemBuilder: (context, index) {
+                var item = state.contacts.data[index];
+                // return ItemTicket(ticket: state.tickets.data[index]);
+                return ItemTicket(
+                    indexx: index,
+                    fullnameAssign: item.getTicketAssigncontact.fullname,
+                    contentSystem: item.getTicketsDetail.last.contentSystem,
+                    channel: item.channel,
+                    status: item.status,
+                    fullnameContact: item.getTicketCreator.fullname,
+                    type: item.type,
+                    ticket: item.title,
+                    priority: item.priority,
+                    title: item.title,
+                    id: item.id,
+                    ticketId: item.ticketId,
+                    content: item.getTicketsDetail.last.content,
+                    datecreate: item.datecreate);
+              },
+              itemCount: state.contacts.data.length,
+              shrinkWrap: true,
+            );
           } else {
             return ItemLoading(title: AppString.textLoadingWait);
           }

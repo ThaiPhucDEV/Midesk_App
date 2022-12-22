@@ -108,39 +108,43 @@ class _NotifiScreenState extends State<NotifiScreen> {
             child: Container(
               color: kWhiteColor,
               child: ListView.builder(
-                padding: EdgeInsets.zero,
+                padding: EdgeInsets.only(top: 5.0),
                 itemBuilder: (context, index) {
-                  return ItemNotifications(
-                      hasView: state.notifications[index]['hasView'],
-                      date: state.notifications[index]['created_at'],
-                      title: state.notifications[index]['title'],
-                      ticket_title: state.notifications[index]['ticket_title'],
-                      voidCallback: () async {
-                        var id = state.notifications[index];
-                        await context
-                            .read<NotificationCubit>()
-                            .maskReadCubit(id: data, idNoti: id['id']);
-                        // ignore: use_build_context_synchronously
-                        Navigator.push(context,
-                            CupertinoPageRoute(builder: (context) {
-                          return RepositoryProvider(
-                            create: (context) =>
-                                context.read<TicketRepository>(),
-                            child: DetailTicketScreen(
-                              id: id['ticket_id'],
-                              indexx: widget.indexx,
-                              titleTicket: state.notifications[index]
-                                  ['ticket_title'],
-                            ),
-                          );
-                        })).then((value) {
-                          notificationCubit.fetchNotificationAfterBack(
-                              id: data);
-                        });
-                      },
-                      name: state.notifications[index]['id'].toString(),
-                      description:
-                          state.notifications[index]['content'] ?? "Unknown");
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                    child: ItemNotifications(
+                        hasView: state.notifications[index]['hasView'],
+                        date: state.notifications[index]['created_at'],
+                        title: state.notifications[index]['title'],
+                        ticket_title: state.notifications[index]
+                            ['ticket_title'],
+                        voidCallback: () async {
+                          var id = state.notifications[index];
+                          await context
+                              .read<NotificationCubit>()
+                              .maskReadCubit(id: data, idNoti: id['id']);
+                          // ignore: use_build_context_synchronously
+                          Navigator.push(context,
+                              MaterialPageRoute(builder: (context) {
+                            return RepositoryProvider(
+                              create: (context) =>
+                                  context.read<TicketRepository>(),
+                              child: DetailTicketScreen(
+                                id: id['ticket_id'],
+                                indexx: widget.indexx,
+                                titleTicket: state.notifications[index]
+                                    ['ticket_title'],
+                              ),
+                            );
+                          })).then((value) {
+                            notificationCubit.fetchNotificationAfterBack(
+                                id: data);
+                          });
+                        },
+                        name: state.notifications[index]['id'].toString(),
+                        description:
+                            state.notifications[index]['content'] ?? "Unknown"),
+                  );
                 },
                 itemCount: state.notifications.length,
               ),

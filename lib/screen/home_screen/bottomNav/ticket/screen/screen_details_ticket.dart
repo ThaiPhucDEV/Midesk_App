@@ -110,6 +110,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       _cubit.fetchDepartmentsCubit();
     });
     titleController.text = widget.titleTicket;
+    _cubit.changeStateIsShowOption(false);
 
     // _cubit.fetchDepartmentsCubit();
   }
@@ -990,19 +991,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      RichText(
-                                          text: TextSpan(children: <TextSpan>[
-                                        TextSpan(
-                                          text: 'by ',
-                                          style: TextStyle(color: k9E9E9E),
-                                        ),
-                                        TextSpan(
-                                            text:
-                                                '${state.ticket.requesterInfo.fullname}',
-                                            style: TextStyle(
-                                                color: kAppBar,
-                                                fontSize: textMedium))
-                                      ])),
+                                      Flexible(
+                                        child: RichText(
+                                            text: TextSpan(children: <TextSpan>[
+                                          TextSpan(
+                                            text: 'by ',
+                                            style: TextStyle(color: k9E9E9E),
+                                          ),
+                                          TextSpan(
+                                              text:
+                                                  '${state.ticket.requesterInfo.fullname} ',
+                                              style: TextStyle(
+                                                  color: kBlackColor,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  fontSize: textMedium))
+                                        ])),
+                                      ),
                                       // Text(
                                       //     '${state.ticket.requesterInfo.fullname}',
                                       //     maxLines: 2,
@@ -1021,7 +1026,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     ],
                                   ),
                                 ),
-                                Text(AppString.textCategory,
+                                const SizedBox(
+                                  height: 10.0,
+                                ),
+                                const Text(AppString.textCategory,
                                     style: TextStyle(
                                       color: k9E9E9E,
                                     )),
@@ -1071,10 +1079,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 5),
                         child: Row(
                           children: [
-                            Text(
-                              AppString.textStatus,
-                              style: TextStyle(
-                                  fontSize: textSmall, color: k9E9E9E),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 5.0),
+                              child: Text(
+                                AppString.textStatus,
+                                style: TextStyle(
+                                    fontSize: textSmall, color: k9E9E9E),
+                              ),
                             ),
                             InputChip(
                                 deleteIconColor: kWhiteColor,
@@ -1101,10 +1112,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 5),
                         child: Row(
                           children: [
-                            Text(
-                              AppString.textPriority,
-                              style: TextStyle(
-                                  fontSize: textSmall, color: k9E9E9E),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 5.0),
+                              child: Text(
+                                AppString.textPriority,
+                                style: TextStyle(
+                                    fontSize: textSmall, color: k9E9E9E),
+                              ),
                             ),
                             InputChip(
                               deleteIconColor: kWhiteColor,
@@ -1131,10 +1145,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 5),
                         child: Row(
                           children: [
-                            Text(
-                              AppString.textChannel,
-                              style: TextStyle(
-                                  fontSize: textSmall, color: k9E9E9E),
+                            Padding(
+                              padding: const EdgeInsets.only(right: 5.0),
+                              child: Text(
+                                AppString.textChannel,
+                                style: TextStyle(
+                                    fontSize: textSmall, color: k9E9E9E),
+                              ),
                             ),
                             Chip(
                               labelPadding: EdgeInsets.zero,
@@ -1397,7 +1414,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
                     child: TextFormField(
                       onTap: () {
-                        isHiddenItem = true;
+                        _cubit.changeStateIsShowOption(true);
                       },
                       onChanged: (text) {
                         setState(() {
@@ -1641,7 +1658,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     },
                   ),
                 ),
-          _buildItemsOption(context, state)
+          if (state.isShowOption) _buildItemsOption(context, state)
         ],
       ),
     );
