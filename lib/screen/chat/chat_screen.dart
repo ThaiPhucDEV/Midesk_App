@@ -336,7 +336,7 @@ class _ChatsScreenState extends State<ChatsScreen>
               });
 
               return _loadingIndicator();
-            }
+            } 
           },
           itemCount: posts.length + (isLoading ? 1 : 0),
         );

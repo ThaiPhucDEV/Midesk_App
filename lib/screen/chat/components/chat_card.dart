@@ -92,7 +92,7 @@ class ChatCard extends StatelessWidget {
                                 height: 5,
                               ))
                             : (SizedBox(
-                                height: SizeExtension.safeBlockVertical! * 3.5,
+                                height: SizeExtension.sizeBox(35.0),
                                 child: ListView(
                                     scrollDirection: Axis.horizontal,
                                     children: chats.tag!.map((tag) {
@@ -100,18 +100,16 @@ class ChatCard extends StatelessWidget {
                                         padding: const EdgeInsets.all(5.0),
                                         child: Container(
                                             color: Colors.orangeAccent,
-                                            height: SizeExtension
-                                                    .safeBlockVertical! *
-                                                3.5,
+                                            height: SizeExtension.sizeBox(3),
                                             alignment: Alignment.center,
                                             child: Padding(
                                               padding:
                                                   const EdgeInsets.all(5.0),
                                               child: Text(
                                                 tag,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                     color: Colors.white,
-                                                    fontSize: 12),
+                                                    fontSize: SizeExtension.textSize(10.0)),
                                               ),
                                             )),
                                       );
