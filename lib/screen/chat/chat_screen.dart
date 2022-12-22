@@ -124,7 +124,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void dispose() {
     _controller.removeListener(_onSearchChange);
-    timer!.cancel();
     super.dispose();
   }
 
