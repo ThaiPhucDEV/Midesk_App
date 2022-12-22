@@ -68,7 +68,6 @@ class ItemTag extends StatelessWidget {
         value.toString(),
         style: TextStyle(color: Colors.white, fontSize: textSmall),
       ),
-      backgroundColor: color,
     );
   }
 }

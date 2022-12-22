@@ -124,20 +124,26 @@ class ImageMessage extends StatelessWidget {
     var size = MediaQuery.of(context).size;
     String? uriImage;
     var parseImageToUri = '';
+    var parseString;
     var day = DateCommon.convertTimeStampToDay(message.datecreate!);
     var month = DateCommon.convertTimeStampToMonth(message.datecreate!);
     var year = DateCommon.convertTimeStampToYears(message.datecreate!);
-    var parseString = message.url!;
-    if(parseString == null || parseString.isEmpty || parseString == ""){
-      uriImage = "https://demofree.sirv.com/nope-not-here.jpg";
-    }else{
-      String? convertString = parseString.substring(1, parseString.length - 1);
-    String result = convertString.replaceAll("\"", "");
-    uriImage = '$uri_server_image${message.groupid!}/$year/$month/$day/$result';
+    if (message.channel == 'facebook') {
+      parseString = message.url!;
+    } else {
+      parseString = "";
     }
-    
-    return NetworkImageHandlerViewer(
-        imageURL: uriImage);
+
+    if (parseString == null || parseString.isEmpty || parseString == "") {
+      uriImage = "https://demofree.sirv.com/nope-not-here.jpg";
+    } else {
+      String? convertString = parseString.substring(1, parseString.length - 1);
+      String result = convertString!.replaceAll("\"", "");
+      uriImage =
+          '$uri_server_image${message.groupid!}/$year/$month/$day/$result';
+    }
+
+    return NetworkImageHandlerViewer(imageURL: uriImage);
   }
 }
 
@@ -162,7 +168,10 @@ class TextMessage extends StatelessWidget {
               ? Colors.blue
               : const Color.fromARGB(255, 222, 222, 222)),
       child: message!.message == null
-          ? (Text("Unknown", style: TextStyle(color: isSender ? Colors.white : Colors.black),))
+          ? (Text(
+              "Unknown",
+              style: TextStyle(color: isSender ? Colors.white : Colors.black),
+            ))
           : _buildContentMessage(message!.message, isSender),
     );
   }

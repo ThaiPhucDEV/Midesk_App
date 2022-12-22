@@ -30,6 +30,7 @@ class TicketDetailState {
   final List<dynamic> tags;
   final List<dynamic> labels;
   final List<dynamic> categorys;
+  final bool isShowOption;
   final ClassifyComment classify;
   final String category;
 
@@ -40,6 +41,7 @@ class TicketDetailState {
       this.classify = ClassifyComment.internal,
       this.department = '',
       this.agent = '',
+      this.isShowOption = false,
       this.labels = const [],
       this.category = '-',
       this.categorys = const [],
@@ -58,7 +60,7 @@ class TicketDetailState {
       String? agent,
       List<dynamic>? departments,
       List<dynamic>? agents,
-      bool? isEdit,
+      bool? isShowOption,
       List<dynamic>? tags,
       List<dynamic>? labels,
       List<dynamic>? categorys,
@@ -67,6 +69,7 @@ class TicketDetailState {
       String? label}) {
     return TicketDetailState(
         ticket: ticket ?? this.ticket,
+        isShowOption: isShowOption ?? this.isShowOption,
         mess: mess ?? this.mess,
         images: images ?? this.images,
         classify: classify ?? this.classify,

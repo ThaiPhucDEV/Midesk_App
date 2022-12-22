@@ -107,7 +107,7 @@ class _MyAppState extends State<MyApp> {
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(), child: ChatsScreen(_helper)),
+            create: (context) => ChatCubit(), child: const ChatsScreen()),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
         ),

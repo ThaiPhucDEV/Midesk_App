@@ -25,10 +25,12 @@ class AppString {
   static const String textQrcode = 'I have an account via QR Code';
   static const String textLoginbyQR = 'Login by QR Code';
   static const String textPowerby = 'Powered by MITEK';
+  static const String textVersion = 'Version: ';
 
   static const String btnLogin = 'LOGIN';
   static const String btnAddnew = 'Add New';
   static const String btnChangePassword = 'Change Password';
+  static const String btnReport = 'Report';
   static const String btnAbout = 'About';
   static const String btnLogout = 'Log Out';
   static const String btnTakeme = 'Take me';

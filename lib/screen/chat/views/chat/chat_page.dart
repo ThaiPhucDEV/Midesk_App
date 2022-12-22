@@ -42,8 +42,8 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../../../model/chat/QuickChat.dart';
 
 class ChatPage extends StatefulWidget {
-  final SIPUAHelper? _helper;
-  ChatPage(this._helper, {Key? key, required this.chats}) : super(key: key);
+  //final SIPUAHelper? _helper;
+  ChatPage({Key? key, required this.chats}) : super(key: key);
   ChatMessage chats;
 
   @override
@@ -53,7 +53,7 @@ class ChatPage extends StatefulWidget {
 class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   var data;
   ChatContact? contact;
-  SIPUAHelper? get helper => widget._helper;
+  //SIPUAHelper? get helper => widget._helper;
   late final ChatPageCubit _cubit;
   static late io.Socket _socket;
   static var messageChat = <Message>[];
@@ -65,7 +65,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     _cubit = context.read<ChatPageCubit>();
     _cubit.fetchData(id: widget.chats.id!);
     setupScrollController(context);
-    _bindEventListeners();
+    //_bindEventListeners();
     connectAndListen(widget.chats);
     //_loadQuick();
     super.initState();
@@ -175,9 +175,9 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     });
   }
 
-  void _bindEventListeners() {
-    helper!.addSipUaHelperListener(this);
-  }
+  // void _bindEventListeners() {
+  //   helper!.addSipUaHelperListener(this);
+  // }
 
   void setupScrollController(context) {
     scrollController.addListener(() {
@@ -319,8 +319,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
     }
 
-    widget._helper!
-        .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
+    // widget._helper!
+    //     .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
     return null;
   }
 
@@ -434,12 +434,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   @override
   void callStateChanged(Call call, CallState callState) {
     if (callState.state == CallStateEnum.CALL_INITIATION) {
-      Navigator.push(
-        context,
-        CupertinoPageRoute(
-          builder: (context) => CallScreenWidget(helper, call),
-        ),
-      );
+      // Navigator.push(
+      //   context,
+      //   CupertinoPageRoute(
+      //     builder: (context) => CallScreenWidget(helper, call),
+      //   ),
+      // );
     }
   }
 
@@ -473,8 +473,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
               style: const TextStyle(color: Colors.blue),
             ),
             onPressed: (context) {
-              _handleCall(context, '8007');
-              Navigator.of(context).pop();
+              // _handleCall(context, '8007');
+              // Navigator.of(context).pop();
             }),
       ],
       cancelAction: CancelAction(

@@ -11,12 +11,12 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 class ChatRepository {
-  Future<DataMessage> fetchingChat(int page) async {
+  Future<DataMessage> fetchingChat(int page, {String? searched = ""}) async {
     final apiDioHttpProvider = DioHttpProvider();
     Map<String, dynamic>? params = {
       "page": '$page',
       "limit": 10,
-      "search": "",
+      "search": "name<like>$searched",
       "orderby": "id:DESC",
     };
 
@@ -49,8 +49,7 @@ class ChatRepository {
     }
   }
 
-  Future<QuickChat>? fetchQuickChat(
-      int? page, int? limit) async {
+  Future<QuickChat>? fetchQuickChat(int? page, int? limit) async {
     final _apiDioHttpProvider = DioHttpProvider();
 
     var url = 'quickchat?';

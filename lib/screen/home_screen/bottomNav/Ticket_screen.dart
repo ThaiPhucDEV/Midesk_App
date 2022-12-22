@@ -39,16 +39,20 @@ class _TicketScreenState extends State<TicketScreen> {
   @override
   void initState() {
     super.initState();
-    ticketbegin = DateFormat('dd/MM/yy').format(DateTime.now());
-    ticketend = DateFormat('dd/MM/yy').format(DateTime.now());
+    var ticketbegin = DateFormat('dd/MM/yy').format(DateTime.now());
+    var ticketend = DateFormat('dd/MM/yy').format(DateTime.now());
     var data = User.fromJson(userMap);
+    print('data of Shared');
+    print(data.toString());
     var id = data.data_user.agent_id;
+
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.loadTickets(id: id, refresh: true);
     _bloc.getTotalTicketcubit();
     _bloc.fetchDepartmentsCubit();
 
+    _bloc = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
   }
 
@@ -117,7 +121,7 @@ class _TicketScreenState extends State<TicketScreen> {
 
   _buildAppBar(TicketsState state) {
     if (state.status == StateStatus.loading) {
-      return const Text(
+      return Text(
         AppString.textLoading,
         style: TextStyle(fontSize: 15.0, color: kWhiteColor),
       );
@@ -239,9 +243,13 @@ class _TicketScreenState extends State<TicketScreen> {
                         );
                       }
                       if (state.status == StateStatus.success) {
+                        // final post = state.tickets;
+                        // final listtickets = (state as TicketsLoaded).tickets;
+                        // ListTicket listtickets = (state as TicketsLoaded).tickets;
                         return _buildTicketsLoaded(state);
                       }
                       if (state.status == StateStatus.failure) {
+                        // return _buildTicketsError(data: state.message);
                         return const Center(
                           child: Text(
                               'Mất kết nối với internet\n   Xin hãy kiểm tra lại!'),
@@ -262,58 +270,61 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   _buildTicketsLoaded(TicketsState state) {
-    return Column(
-      children: [
-        Container(color: Colors.white, height: 6.0),
-        Expanded(
-          child: ListView.builder(
-            // physics: BouncingScrollPhysics(),
-            // padding: const EdgeInsets.only(top: 10.0),
-            controller: controller,
-            itemBuilder: (context, index) {
-              if (index == state.tickets.data.length) {
-                if (BlocProvider.of<TicketsCubit>(context).canLoadmore) {
-                  return const Padding(
-                    padding: EdgeInsets.only(top: 8.0),
-                    child: Align(
+    return Container(
+      color: kWhiteColor,
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              // physics: BouncingScrollPhysics(),
+              padding: const EdgeInsets.only(top: 10.0),
+              controller: controller,
+              itemBuilder: (context, index) {
+                if (index == state.tickets.data.length) {
+                  if (BlocProvider.of<TicketsCubit>(context).canLoadmore) {
+                    return const Padding(
+                      padding: EdgeInsets.only(top: 8.0),
+                      child: Align(
+                          alignment: Alignment.center,
+                          child: CircularProgressIndicator(
+                            color: kThemeApp,
+                          )),
+                    );
+                  } else {
+                    return Container(
+                        padding: const EdgeInsets.all(10.0),
                         alignment: Alignment.center,
-                        child: CircularProgressIndicator(
-                          color: kThemeApp,
-                        )),
-                  );
-                } else {
-                  return Container(
-                      padding: const EdgeInsets.all(10.0),
-                      alignment: Alignment.center,
-                      child: const Text(
-                        'No more ticket to load!',
-                        style: TextStyle(fontSize: 14.0, color: Colors.black54),
-                      ));
+                        child: const Text(
+                          'No more ticket to load!',
+                          style:
+                              TextStyle(fontSize: 14.0, color: Colors.black54),
+                        ));
+                  }
                 }
-              }
 
-              var item = state.tickets.data[index];
-              return ItemTicket(
-                  indexx: index,
-                  ticket: item.title,
-                  contentSystem: item.getTicketsComment!.contentSystem,
-                  channel: item.channel,
-                  status: item.status,
-                  fullnameAssign: item.getTicketsAssign!.fullname,
-                  fullnameContact: item.getTicketContact.fullname,
-                  type: item.type,
-                  priority: item.priority,
-                  title: item.title,
-                  id: item.id,
-                  ticketId: item.ticketId,
-                  content: item.getTicketsComment!.content,
-                  datecreate: item.getTicketsComment!.datecreate);
-            },
-            shrinkWrap: true,
-            itemCount: state.tickets.data.length + 1,
-          ),
-        )
-      ],
+                var item = state.tickets.data[index];
+                return ItemTicket(
+                    indexx: index,
+                    ticket: item.title,
+                    contentSystem: item.getTicketsComment!.contentSystem,
+                    channel: item.channel,
+                    status: item.status,
+                    fullnameAssign: item.getTicketsAssign!.fullname,
+                    fullnameContact: item.getTicketContact.fullname,
+                    type: item.type,
+                    priority: item.priority,
+                    title: item.title,
+                    id: item.id,
+                    ticketId: item.ticketId,
+                    content: item.getTicketsComment!.content,
+                    datecreate: item.getTicketsComment!.datecreate);
+              },
+              shrinkWrap: true,
+              itemCount: state.tickets.data.length + 1,
+            ),
+          )
+        ],
+      ),
     );
   }
 
@@ -322,758 +333,575 @@ class _TicketScreenState extends State<TicketScreen> {
         context: context,
         builder: (BuildContext context) {
           return Center(
-            child: Dialog(
-              backgroundColor: Colors.grey[100],
-              shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(20))),
-              insetPadding: const EdgeInsets.only(
-                  top: 10, bottom: 10, left: 10, right: 10),
-              child: Container(
-                width: MediaQuery.of(context).size.width * 0.85,
-                height: MediaQuery.of(context).size.height * 0.8,
-                decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(5))),
-                child: Align(
-                  alignment: Alignment.center,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.vertical,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 15, bottom: 5),
-                          child: Text('Filter',
+              child: _dialog(
+            color: Colors.grey[100],
+            height: 0.8,
+            width: 0.85,
+            widget: Align(
+              alignment: Alignment.center,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.vertical,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 15, bottom: 5),
+                      child: Text('Filter',
+                          style: TextStyle(
+                              fontSize: textLarge,
+                              fontWeight: FontWeight.w500)),
+                    ),
+                    _paddingdropdown(
+                      widget: TextFormField(
+                          style: TextStyle(fontSize: textMini),
+                          readOnly: true,
+                          controller: txtdate,
+                          decoration: InputDecoration(
+                              suffixIcon: Transform.translate(
+                                  offset: Offset(0, 0),
+                                  child: Icon(Icons.arrow_drop_down)),
+                              contentPadding: EdgeInsets.only(
+                                  top: 8, left: 10, right: 10, bottom: 0),
+                              border: InputBorder.none,
+                              hintText: 'Fillter by created time',
+                              hintStyle: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: textMini)),
+                          onTap: () async {
+                            _showdialogpickertime(context);
+                          }),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 25, vertical: 5),
+                      child: Container(
+                        color: Colors.black.withOpacity(0.2),
+                        height: 1,
+                        width: double.infinity,
+                      ),
+                    ),
+                    _paddingdropdown(
+                      widget: TextFormField(
+                          maxLines: null,
+                          textAlign: TextAlign.start,
+                          controller: txtfilter,
+                          textInputAction: TextInputAction.done,
+                          decoration: InputDecoration(
+                            isCollapsed: true,
+                            isDense: true,
+                            contentPadding: EdgeInsets.only(
+                                left: 15, right: 15, top: 0, bottom: 8),
+                            border: InputBorder.none,
+                            suffix: GestureDetector(
+                              onTap: () {
+                                txtfilter.clear();
+                              },
+                              child: Transform.translate(
+                                offset: const Offset(0.0, 10.0),
+                                child: Icon(
+                                  Icons.highlight_remove,
+                                  color: Colors.green,
+                                ),
+                              ),
+                            ),
+                            hintText: 'Subject',
+                            hintStyle: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500,
+                                fontSize: textMini),
+                          ),
+                          style: TextStyle(
+                              color: Colors.black, fontSize: textMini)),
+                    ),
+                    _paddingdropdown(
+                      widget: StatefulBuilder(
+                        builder: (context, setState) =>
+                            DropdownButtonHideUnderline(
+                          child: DropdownButton2(
+                            hint: Text(
+                              'Status',
                               style: TextStyle(
-                                  fontSize: textLarge,
-                                  fontWeight: FontWeight.w500)),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(width: 1, color: Colors.white),
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.black,
+                                  fontSize: textMini),
+                            ),
+                            dropdownDecoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(5),
                             ),
-                            child: TextFormField(
-                                style: TextStyle(fontSize: textMini),
-                                readOnly: true,
-                                controller: txtdate,
-                                decoration: InputDecoration(
-                                    suffixIcon: Transform.translate(
-                                        offset: const Offset(0, 0),
-                                        child:
-                                            const Icon(Icons.arrow_drop_down)),
-                                    contentPadding: const EdgeInsets.only(
-                                        top: 8, left: 10, right: 10, bottom: 0),
-                                    border: InputBorder.none,
-                                    hintText: 'Fillter by created time',
-                                    hintStyle: TextStyle(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: textMini)),
-                                onTap: () async {
-                                  _showdialogpickertime(context);
-                                }),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 25, vertical: 5),
-                          child: Container(
-                            color: Colors.black.withOpacity(0.2),
-                            height: 1,
-                            width: double.infinity,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border:
-                                    Border.all(width: 1, color: Colors.white),
-                                borderRadius: BorderRadius.circular(5)),
-                            child: TextFormField(
-                                maxLines: null,
-                                textAlign: TextAlign.start,
-                                controller: txtfilter,
-                                textInputAction: TextInputAction.done,
-                                decoration: InputDecoration(
-                                  isCollapsed: true,
-                                  isDense: true,
-                                  contentPadding: const EdgeInsets.only(
-                                      left: 15, right: 15, top: 0, bottom: 8),
-                                  border: InputBorder.none,
-                                  suffix: GestureDetector(
-                                    onTap: () {
-                                      txtfilter.clear();
-                                    },
-                                    child: Transform.translate(
-                                      offset: const Offset(0.0, 10.0),
-                                      child: const Icon(
-                                        Icons.highlight_remove,
-                                        color: Colors.green,
-                                      ),
+                            isExpanded: true,
+                            onChanged: (newValue) {
+                              setState(() {
+                                _valuestatus = newValue.toString();
+                              });
+                            },
+                            value: _valuestatus,
+                            items: listtrangthai
+                                .map<DropdownMenuItem<String>>((Newvalue) {
+                              return DropdownMenuItem(
+                                value: Newvalue,
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
+                                  child: Chip(
+                                    backgroundColor: Colors.white,
+                                    deleteIconColor: Colors.green,
+                                    label: Text(
+                                      Newvalue,
+                                      style: TextStyle(fontSize: textMini),
                                     ),
-                                  ),
-                                  hintText: 'Subject',
-                                  hintStyle: TextStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: textMini),
-                                ),
-                                style: TextStyle(
-                                    color: Colors.black, fontSize: textMini)),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border:
-                                    Border.all(width: 1, color: Colors.white),
-                                borderRadius: BorderRadius.circular(5)),
-                            child: StatefulBuilder(
-                              builder: (context, setState) => ButtonTheme(
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    hint: Text(
-                                      'Status',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.black,
-                                          fontSize: textMini),
-                                    ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-                                    value: _valuestatus,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valuestatus = newValue.toString();
-                                      });
-                                    },
-                                    items: listtrangthai.map((Newvalue) {
-                                      return DropdownMenuItem(
-                                        value: Newvalue,
-                                        child: Container(
-                                          alignment: Alignment.centerLeft,
-                                          child: Chip(
-                                            backgroundColor: Colors.white,
-                                            deleteIconColor: Colors.green,
-                                            label: Text(
-                                              Newvalue,
-                                              style:
-                                                  TextStyle(fontSize: textMini),
-                                            ),
-                                            onDeleted: () {
-                                              setState(
-                                                () {
-                                                  _valuestatus = null;
-                                                },
-                                              );
-                                            },
-                                          ),
-                                        ),
+                                    onDeleted: () {
+                                      setState(
+                                        () {
+                                          _valuestatus = null;
+                                        },
                                       );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border:
-                                    Border.all(width: 1, color: Colors.white),
-                                borderRadius: BorderRadius.circular(5)),
-                            child: StatefulBuilder(
-                              builder: (context, setState) => ButtonTheme(
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    hint: Text(
-                                      'Requester',
-                                      style: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: textMini),
-                                    ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-                                    value: _valuerequester,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valuerequester = newValue.toString();
-                                      });
                                     },
-                                    items: listnguoiyeucau.map((Map map) {
-                                      return DropdownMenuItem(
-                                        value: map['id'].toString(),
-                                        child: Container(
-                                          alignment: Alignment.centerLeft,
-                                          child: Row(
-                                            children: [
-                                              InputChip(
-                                                materialTapTargetSize:
-                                                    MaterialTapTargetSize
-                                                        .padded,
-                                                backgroundColor: Colors.white,
-                                                deleteIconColor: Colors.green,
-                                                avatar: Image.asset(
-                                                  map['image'],
-                                                  width: MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.06,
-                                                  height: MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.06,
-                                                ),
-                                                label: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      map['name'],
-                                                      style: TextStyle(
-                                                          fontSize: textMini),
-                                                    ),
-                                                    Text(
-                                                      map['email'],
-                                                      style: TextStyle(
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          color: Colors.grey,
-                                                          fontSize: textMini),
-                                                    )
-                                                  ],
-                                                ),
-                                                onDeleted: () {
-                                                  setState(
-                                                    () {
-                                                      _valuerequester = null;
-                                                    },
-                                                  );
-                                                },
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
                                   ),
                                 ),
-                              ),
-                            ),
+                              );
+                            }).toList(),
                           ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border:
-                                    Border.all(width: 1, color: Colors.white),
-                                borderRadius: BorderRadius.circular(5)),
-                            child: StatefulBuilder(
-                              builder: (context, setState) => ButtonTheme(
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    hint: Text(
-                                      'Department',
-                                      style: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: textMini),
-                                    ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-
-                                    // hint: Text('Bộ phận xử lý'),
-                                    value: _valuedepartment,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valuedepartment = newValue.toString();
-                                      });
-                                    },
-                                    items: listbophanxuly.map((newValue) {
-                                      return DropdownMenuItem(
-                                        value: newValue,
-                                        child: Container(
-                                          alignment: Alignment.centerLeft,
-                                          child: Chip(
-                                            backgroundColor: Colors.white,
-                                            deleteIconColor: Colors.green,
-                                            label: Text(
-                                              newValue,
-                                              style:
-                                                  TextStyle(fontSize: textMini),
-                                            ),
-                                            onDeleted: () {
-                                              setState(
-                                                () {
-                                                  _valuedepartment = null;
-                                                },
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border:
-                                    Border.all(width: 1, color: Colors.white),
-                                borderRadius: BorderRadius.circular(5)),
-                            child: StatefulBuilder(
-                              builder: (context, setState) => ButtonTheme(
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    hint: Text(
-                                      'Assignee',
-                                      style: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: textMini),
-                                    ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-
-                                    // hint: Text('Người xử lý'),
-                                    value: _valueassignee,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valueassignee = newValue.toString();
-                                      });
-                                    },
-                                    items: listnguoiyeucau.map((Map map) {
-                                      return DropdownMenuItem(
-                                        value: map['id'].toString(),
-                                        child: Container(
-                                          alignment: Alignment.centerLeft,
-                                          child: Row(
-                                            children: [
-                                              InputChip(
-                                                backgroundColor: Colors.white,
-                                                deleteIconColor: Colors.green,
-                                                avatar: Image.asset(
-                                                  map['image'],
-                                                  width: MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.06,
-                                                  height: MediaQuery.of(context)
-                                                          .size
-                                                          .width *
-                                                      0.06,
-                                                ),
-                                                label: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      map['name'],
-                                                      style: TextStyle(
-                                                          fontSize: textMini),
-                                                    ),
-                                                    Text(
-                                                      map['email'],
-                                                      style: TextStyle(
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          color: Colors.grey,
-                                                          fontSize: textMini),
-                                                    )
-                                                  ],
-                                                ),
-                                                onDeleted: () {
-                                                  setState(
-                                                    () {
-                                                      _valueassignee = null;
-                                                    },
-                                                  );
-                                                },
-                                              ),
-
-                                              // Column(
-                                              //   crossAxisAlignment:
-                                              //       CrossAxisAlignment.start,
-                                              //   children: [
-                                              //     Text(map['name']),
-                                              //     Text(
-                                              //       map['email'],
-                                              //       style: TextStyle(
-                                              //           color: Colors.grey),
-                                              //     )
-                                              //   ],
-                                              // ),
-                                            ],
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border:
-                                    Border.all(width: 1, color: Colors.white),
-                                borderRadius: BorderRadius.circular(5)),
-                            child: StatefulBuilder(
-                              builder: (context, setState) => ButtonTheme(
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    iconSize: 0,
-                                    hint: Text(
-                                      'Priority',
-                                      style: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: textMini),
-                                    ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-
-                                    // hint: Text('Độ ưu tiên'),
-                                    value: _valuepriority,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valuepriority = newValue.toString();
-                                      });
-                                    },
-                                    items: listdouutien.map((newValue) {
-                                      return DropdownMenuItem(
-                                        value: newValue,
-                                        child: Container(
-                                          alignment: Alignment.centerLeft,
-                                          child: Chip(
-                                            backgroundColor: Colors.white,
-                                            deleteIconColor: Colors.green,
-                                            label: Text(
-                                              newValue,
-                                              style:
-                                                  TextStyle(fontSize: textMini),
-                                            ),
-                                            onDeleted: () {
-                                              setState(
-                                                () {
-                                                  _valuepriority = null;
-                                                },
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border:
-                                    Border.all(width: 1, color: Colors.white),
-                                borderRadius: BorderRadius.circular(5)),
-                            child: StatefulBuilder(
-                              builder: (context, setState) => ButtonTheme(
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    hint: Text(
-                                      'Category',
-                                      style: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: textMini),
-                                    ),
-                                    isExpanded: true,
-                                    value: _valuecategory,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valuecategory = newValue.toString();
-                                      });
-                                    },
-                                    items: listchude.map((newValue) {
-                                      return DropdownMenuItem(
-                                        value: newValue,
-                                        child: Container(
-                                          alignment: Alignment.centerLeft,
-                                          child: Chip(
-                                            backgroundColor: Colors.white,
-                                            deleteIconColor: Colors.green,
-                                            label: Text(
-                                              newValue,
-                                              style:
-                                                  TextStyle(fontSize: textMini),
-                                            ),
-                                            onDeleted: () {
-                                              setState(
-                                                () {
-                                                  _valuecategory = null;
-                                                },
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border:
-                                    Border.all(width: 1, color: Colors.white),
-                                borderRadius: BorderRadius.circular(5)),
-                            child: StatefulBuilder(
-                              builder: (context, setState) => ButtonTheme(
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-                                    hint: Text(
-                                      'Last updated ticket',
-                                      style: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: textMini),
-                                    ),
-                                    value: _valuelastupdate,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valuelastupdate = newValue.toString();
-                                      });
-                                    },
-                                    items: listngaycapnhat.map((newValue) {
-                                      return DropdownMenuItem(
-                                        value: newValue,
-                                        child: Container(
-                                          alignment: Alignment.centerLeft,
-                                          child: Chip(
-                                            backgroundColor: Colors.white,
-                                            deleteIconColor: Colors.green,
-                                            label: Text(
-                                              newValue,
-                                              style:
-                                                  TextStyle(fontSize: textMini),
-                                            ),
-                                            onDeleted: () {
-                                              setState(
-                                                () {
-                                                  _valuelastupdate = null;
-                                                },
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 5),
-                          child: Container(
-                            height: 42,
-                            decoration: BoxDecoration(
-                                color: Colors.white,
-                                border:
-                                    Border.all(width: 1, color: Colors.white),
-                                borderRadius: BorderRadius.circular(5)),
-                            child: StatefulBuilder(
-                              builder: (context, setState) => ButtonTheme(
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-                                    hint: Text(
-                                      'Oldest updated ticket',
-                                      style: TextStyle(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: textMini),
-                                    ),
-                                    value: _valueoldestupdate,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valueoldestupdate =
-                                            newValue.toString();
-                                      });
-                                    },
-                                    items: listngaychuacapnhat.map((newValue) {
-                                      return DropdownMenuItem(
-                                        value: newValue,
-                                        child: Container(
-                                          alignment: Alignment.centerLeft,
-                                          child: Chip(
-                                            backgroundColor: Colors.white,
-                                            deleteIconColor: Colors.green,
-                                            label: Text(
-                                              newValue,
-                                              style:
-                                                  TextStyle(fontSize: textMini),
-                                            ),
-                                            onDeleted: () {
-                                              setState(
-                                                () {
-                                                  _valueoldestupdate = null;
-                                                },
-                                              );
-                                            },
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                  right: 20, top: 10, bottom: 8),
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  setState(() {
-                                    Navigator.pop(context);
-                                    txtdate.text = '';
-                                    txtfilter.text = '';
-                                    _valuestatus = null;
-                                    _valuerequester = null;
-                                    _valuedepartment = null;
-                                    _valueassignee = null;
-                                    _valuepriority = null;
-                                    _valuecategory = null;
-                                    _valuelastupdate = null;
-                                    _valueoldestupdate = null;
-                                  });
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
-                                  child: Text(
-                                    'Cancel',
-                                    style: TextStyle(
-                                        color: Colors.black,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: textSmall),
-                                  ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  shape: const StadiumBorder(),
-                                  // side: BorderSide(color: Colors.black, width: 0.6),
-                                  primary: Colors.grey[400],
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                  top: 10, bottom: 8, right: 20, left: 7),
-                              child: ElevatedButton(
-                                onPressed: () {
-                                  setState(() {
-                                    Navigator.pop(context);
-                                  });
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 20),
-                                  child: Text(
-                                    'Submit',
-                                    style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: textSmall),
-                                  ),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                    shape: const StadiumBorder(),
-                                    primary: Colors.green[400]),
-                              ),
-                            ),
-                          ],
-                        )
-                      ],
+                      ),
                     ),
-                  ),
+                    _paddingdropdown(
+                      widget: StatefulBuilder(
+                        builder: (context, setState) =>
+                            DropdownButtonHideUnderline(
+                          child: DropdownButton2(
+                            hint: Text(
+                              'Requester',
+                              style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: textMini),
+                            ),
+                            dropdownDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            isExpanded: true,
+                            value: _valuerequester,
+                            onChanged: (newValue) {
+                              setState(() {
+                                _valuerequester = newValue.toString();
+                              });
+                            },
+                            items: listnguoiyeucau.map((Map map) {
+                              return DropdownMenuItem(
+                                value: map['id'].toString(),
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
+                                  child: Row(
+                                    children: [
+                                      InputChip(
+                                        materialTapTargetSize:
+                                            MaterialTapTargetSize.padded,
+                                        backgroundColor: Colors.white,
+                                        deleteIconColor: Colors.green,
+                                        avatar: Image.asset(
+                                          map['image'],
+                                          width: MediaQuery.of(context)
+                                                  .size
+                                                  .width *
+                                              0.06,
+                                          height: MediaQuery.of(context)
+                                                  .size
+                                                  .width *
+                                              0.06,
+                                        ),
+                                        label: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              map['name'],
+                                              style:
+                                                  TextStyle(fontSize: textMini),
+                                            ),
+                                            Text(
+                                              map['email'],
+                                              style: TextStyle(
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  color: Colors.grey,
+                                                  fontSize: textMini),
+                                            )
+                                          ],
+                                        ),
+                                        onDeleted: () {
+                                          setState(
+                                            () {
+                                              _valuerequester = null;
+                                            },
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _paddingdropdown(
+                      widget: StatefulBuilder(
+                        builder: (context, setState) =>
+                            DropdownButtonHideUnderline(
+                          child: DropdownButton2(
+                            hint: Text(
+                              'Department',
+                              style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: textMini),
+                            ),
+                            dropdownDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            isExpanded: true,
+
+                            // hint: Text('Bộ phận xử lý'),
+                            value: _valuedepartment,
+                            onChanged: (newValue) {
+                              setState(() {
+                                _valuedepartment = newValue.toString();
+                              });
+                            },
+                            items: listbophanxuly.map((newValue) {
+                              return DropdownMenuItem(
+                                value: newValue,
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
+                                  child: Chip(
+                                    backgroundColor: Colors.white,
+                                    deleteIconColor: Colors.green,
+                                    label: Text(
+                                      newValue,
+                                      style: TextStyle(fontSize: textMini),
+                                    ),
+                                    onDeleted: () {
+                                      setState(
+                                        () {
+                                          _valuedepartment = null;
+                                        },
+                                      );
+                                    },
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _paddingdropdown(
+                      widget: StatefulBuilder(
+                        builder: (context, setState) =>
+                            DropdownButtonHideUnderline(
+                          child: DropdownButton2(
+                            hint: Text(
+                              'Assignee',
+                              style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: textMini),
+                            ),
+                            dropdownDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            isExpanded: true,
+
+                            // hint: Text('Người xử lý'),
+                            value: _valueassignee,
+                            onChanged: (newValue) {
+                              setState(() {
+                                _valueassignee = newValue.toString();
+                              });
+                            },
+                            items: listnguoiyeucau.map((Map map) {
+                              return DropdownMenuItem(
+                                value: map['id'].toString(),
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
+                                  child: Row(
+                                    children: [
+                                      InputChip(
+                                        backgroundColor: Colors.white,
+                                        deleteIconColor: Colors.green,
+                                        avatar: Image.asset(
+                                          map['image'],
+                                          width: MediaQuery.of(context)
+                                                  .size
+                                                  .width *
+                                              0.06,
+                                          height: MediaQuery.of(context)
+                                                  .size
+                                                  .width *
+                                              0.06,
+                                        ),
+                                        label: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              map['name'],
+                                              style:
+                                                  TextStyle(fontSize: textMini),
+                                            ),
+                                            Text(
+                                              map['email'],
+                                              style: TextStyle(
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  color: Colors.grey,
+                                                  fontSize: textMini),
+                                            )
+                                          ],
+                                        ),
+                                        onDeleted: () {
+                                          setState(
+                                            () {
+                                              _valueassignee = null;
+                                            },
+                                          );
+                                        },
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _paddingdropdown(
+                      widget: StatefulBuilder(
+                        builder: (context, setState) =>
+                            DropdownButtonHideUnderline(
+                          child: DropdownButton2(
+                            iconSize: 0,
+                            hint: Text(
+                              'Priority',
+                              style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: textMini),
+                            ),
+                            dropdownDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            isExpanded: true,
+
+                            // hint: Text('Độ ưu tiên'),
+                            value: _valuepriority,
+                            onChanged: (newValue) {
+                              setState(() {
+                                _valuepriority = newValue.toString();
+                              });
+                            },
+                            items: listdouutien.map((newValue) {
+                              return DropdownMenuItem(
+                                value: newValue,
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
+                                  child: Chip(
+                                    backgroundColor: Colors.white,
+                                    deleteIconColor: Colors.green,
+                                    label: Text(
+                                      newValue,
+                                      style: TextStyle(fontSize: textMini),
+                                    ),
+                                    onDeleted: () {
+                                      setState(
+                                        () {
+                                          _valuepriority = null;
+                                        },
+                                      );
+                                    },
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _paddingdropdown(
+                      widget: StatefulBuilder(
+                        builder: (context, setState) =>
+                            DropdownButtonHideUnderline(
+                          child: DropdownButton2(
+                            dropdownDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            hint: Text(
+                              'Category',
+                              style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: textMini),
+                            ),
+                            isExpanded: true,
+                            value: _valuecategory,
+                            onChanged: (newValue) {
+                              setState(() {
+                                _valuecategory = newValue.toString();
+                              });
+                            },
+                            items: listchude.map((newValue) {
+                              return DropdownMenuItem(
+                                value: newValue,
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
+                                  child: Chip(
+                                    backgroundColor: Colors.white,
+                                    deleteIconColor: Colors.green,
+                                    label: Text(
+                                      newValue,
+                                      style: TextStyle(fontSize: textMini),
+                                    ),
+                                    onDeleted: () {
+                                      setState(
+                                        () {
+                                          _valuecategory = null;
+                                        },
+                                      );
+                                    },
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _paddingdropdown(
+                      widget: StatefulBuilder(
+                        builder: (context, setState) =>
+                            DropdownButtonHideUnderline(
+                          child: DropdownButton2(
+                            dropdownDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            isExpanded: true,
+                            hint: Text(
+                              'Last updated ticket',
+                              style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: textMini),
+                            ),
+                            value: _valuelastupdate,
+                            onChanged: (newValue) {
+                              setState(() {
+                                _valuelastupdate = newValue.toString();
+                              });
+                            },
+                            items: listngaycapnhat.map((newValue) {
+                              return DropdownMenuItem(
+                                value: newValue,
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
+                                  child: Chip(
+                                    backgroundColor: Colors.white,
+                                    deleteIconColor: Colors.green,
+                                    label: Text(
+                                      newValue,
+                                      style: TextStyle(fontSize: textMini),
+                                    ),
+                                    onDeleted: () {
+                                      setState(
+                                        () {
+                                          _valuelastupdate = null;
+                                        },
+                                      );
+                                    },
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _paddingdropdown(
+                      widget: StatefulBuilder(
+                        builder: (context, setState) =>
+                            DropdownButtonHideUnderline(
+                          child: DropdownButton2(
+                            dropdownDecoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            isExpanded: true,
+                            hint: Text(
+                              'Oldest updated ticket',
+                              style: TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: textMini),
+                            ),
+                            value: _valueoldestupdate,
+                            onChanged: (newValue) {
+                              setState(() {
+                                _valueoldestupdate = newValue.toString();
+                              });
+                            },
+                            items: listngaychuacapnhat.map((newValue) {
+                              return DropdownMenuItem(
+                                value: newValue,
+                                child: Container(
+                                  alignment: Alignment.centerLeft,
+                                  child: Chip(
+                                    backgroundColor: Colors.white,
+                                    deleteIconColor: Colors.green,
+                                    label: Text(
+                                      newValue,
+                                      style: TextStyle(fontSize: textMini),
+                                    ),
+                                    onDeleted: () {
+                                      setState(
+                                        () {
+                                          _valueoldestupdate = null;
+                                        },
+                                      );
+                                    },
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Padding(
+                            padding: const EdgeInsets.only(
+                                right: 20, top: 10, bottom: 8),
+                            child: _button(
+                                text: 'Cancel',
+                                onpressed: _cancelfilter(),
+                                colortext: kBlackColor,
+                                colorbutton: k9E9E9E)),
+                        Padding(
+                            padding: const EdgeInsets.only(
+                                top: 10, bottom: 8, right: 20, left: 7),
+                            child: _button(
+                                text: 'Submit',
+                                onpressed: null,
+                                colortext: kWhiteColor,
+                                colorbutton: Colors.green[400])),
+                      ],
+                    )
+                  ],
                 ),
               ),
             ),
-          );
+          ));
         });
   }
 
@@ -1081,142 +909,308 @@ class _TicketScreenState extends State<TicketScreen> {
     showDialog(
         context: context,
         builder: ((BuildContext context) {
-          return Dialog(
-            shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(20))),
-            insetPadding:
-                const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
-            child: Container(
-              height: MediaQuery.of(context).size.height * 0.7,
-              width: MediaQuery.of(context).size.width * 0.8,
-              decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15))),
-              child: Align(
-                alignment: Alignment.center,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 16),
-                      child: Text(
-                        'Select Ticket Time Created',
-                        style: TextStyle(
-                            fontSize: textLarge, fontWeight: FontWeight.bold),
-                      ),
+          return _dialog(
+            color: Colors.grey[100],
+            height: 0.7,
+            width: 0.8,
+            widget: Align(
+              alignment: Alignment.center,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 16),
+                    child: Text(
+                      'Select Ticket Time Created',
+                      style: TextStyle(
+                          fontSize: textLarge, fontWeight: FontWeight.bold),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 16),
-                      child: Text(
-                        'Begin :',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: textMedium),
-                      ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 16),
+                    child: Text(
+                      'Begin :',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: textMedium),
                     ),
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.2,
-                      child: CupertinoDatePicker(
+                  ),
+                  Container(
+                    height: MediaQuery.of(context).size.height * 0.2,
+                    child: CupertinoDatePicker(
+                      maximumYear: DateTime.now().year,
+                      dateOrder: DatePickerDateOrder.dmy,
+                      initialDateTime: DateTime.now(),
+                      mode: CupertinoDatePickerMode.date,
+                      onDateTimeChanged: (DateTime startdate) {
+                        setState(() {
+                          ticketbegin =
+                              DateFormat('dd/MM/yyyy').format(startdate);
+                        });
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 16, horizontal: 16),
+                    child: Text(
+                      'End :',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: textMedium),
+                    ),
+                  ),
+                  Container(
+                    height: MediaQuery.of(context).size.height * 0.2,
+                    child: CupertinoDatePicker(
                         maximumYear: DateTime.now().year,
                         dateOrder: DatePickerDateOrder.dmy,
                         initialDateTime: DateTime.now(),
                         mode: CupertinoDatePickerMode.date,
-                        onDateTimeChanged: (DateTime startdate) {
+                        onDateTimeChanged: (DateTime enddate) {
                           setState(() {
-                            ticketbegin =
-                                DateFormat('dd/MM/yyyy').format(startdate);
+                            ticketend = DateFormat('dd/MM/yyyy')
+                                .format(enddate)
+                                .toString();
                           });
-                        },
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 16, horizontal: 16),
-                      child: Text(
-                        'End :',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold, fontSize: textMedium),
-                      ),
-                    ),
-                    Container(
-                      height: MediaQuery.of(context).size.height * 0.2,
-                      child: CupertinoDatePicker(
-                          maximumYear: DateTime.now().year,
-                          dateOrder: DatePickerDateOrder.dmy,
-                          initialDateTime: DateTime.now(),
-                          mode: CupertinoDatePickerMode.date,
-                          onDateTimeChanged: (DateTime enddate) {
-                            setState(() {
-                              ticketend = DateFormat('dd/MM/yyyy')
-                                  .format(enddate)
-                                  .toString();
-                            });
-                          }),
-                    ),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Padding(
+                        }),
+                  ),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        Padding(
                             padding: const EdgeInsets.only(
                                 right: 20, top: 0, bottom: 10),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                setState(() {
-                                  Navigator.pop(context);
-                                  // ticketbegin = '';
-                                  // ticketend = '';
-                                });
-                              },
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 5),
-                                child: Text(
-                                  'Cancel',
-                                  style: TextStyle(
-                                      color: Colors.black,
-                                      fontWeight: FontWeight.w500),
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                shape: const StadiumBorder(),
-                                // side: BorderSide(color: Colors.black, width: 0.6),
-                                primary: Colors.grey[400],
+                            child: _button(
+                                text: 'Cancel',
+                                onpressed: _canceldatetime(),
+                                colortext: kBlackColor,
+                                colorbutton: k9E9E9E)),
+                        Padding(
+                          padding: const EdgeInsets.only(
+                              top: 0, bottom: 10, right: 20, left: 7),
+                          child: ElevatedButton(
+                            onPressed: () {
+                              setState(() {
+                                txtdate.text = '$ticketbegin - $ticketend';
+                                Navigator.pop(context);
+                              });
+                            },
+                            child: Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 5),
+                              child: Text(
+                                'Confirm',
+                                style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w500),
                               ),
                             ),
+                            style: ElevatedButton.styleFrom(
+                                shape: StadiumBorder(),
+                                primary: Colors.green[400]),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                                top: 0, bottom: 10, right: 20, left: 7),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                setState(() {
-                                  txtdate.text = '$ticketbegin - $ticketend';
-                                  Navigator.pop(context);
-                                });
-                              },
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 5),
-                                child: Text(
-                                  'Confirm',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w500),
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                  shape: const StadiumBorder(),
-                                  primary: Colors.green[400]),
-                            ),
-                          ),
-                        ],
-                      ),
-                    )
-                  ],
-                ),
+                        ),
+                      ],
+                    ),
+                  )
+                ],
               ),
             ),
           );
         }));
+  }
+
+  _dialog({required color, required height, required width, required widget}) {
+    return Dialog(
+        backgroundColor: color,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(20))),
+        insetPadding: EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+        child: Container(
+          height: MediaQuery.of(context).size.height * height,
+          width: MediaQuery.of(context).size.width * width,
+          decoration: BoxDecoration(
+              borderRadius: BorderRadius.all(Radius.circular(15))),
+          child: widget,
+        ));
+  }
+
+  _canceldatetime() {
+    ticketbegin = null;
+    ticketend = null;
+  }
+
+  _cancelfilter() {
+    txtdate.text = '';
+    txtfilter.text = '';
+    _valuestatus = null;
+    _valuerequester = null;
+    _valuedepartment = null;
+    _valueassignee = null;
+    _valuepriority = null;
+    _valuecategory = null;
+    _valuelastupdate = null;
+    _valueoldestupdate = null;
+  }
+
+  _button(
+      {required text,
+      required onpressed,
+      required colortext,
+      required colorbutton}) {
+    return ElevatedButton(
+      onPressed: () {
+        setState(() {
+          Navigator.pop(context);
+          onpressed;
+        });
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        child: Text(
+          text,
+          style: TextStyle(color: colortext, fontWeight: FontWeight.w500),
+        ),
+      ),
+      style: ElevatedButton.styleFrom(
+        shape: StadiumBorder(),
+        // side: BorderSide(color: Colors.black, width: 0.6),
+        primary: colorbutton,
+      ),
+    );
+  }
+
+  _paddingdropdown({required widget}) {
+    return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+        child: Container(
+            height: 42,
+            decoration: BoxDecoration(
+                color: Colors.white,
+                border: Border.all(width: 1, color: Colors.white),
+                borderRadius: BorderRadius.circular(5)),
+            child: widget));
+  }
+
+  _actionDepartment(BuildContext context, TicketsState state) {
+    var size = MediaQuery.of(context).size;
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                decoration: BoxDecoration(
+                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                  color: '#F4F4F4'.HextoColor(),
+                ),
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                child: DefaultTextStyle(
+                    style: const TextStyle(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Container(
+                          alignment: Alignment.center,
+                          child: const Text(
+                            AppString.textDepartment,
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Card(
+                          elevation: 0,
+                          color: kF4F4F4,
+                          child: Container(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
+                            child: TextFormField(
+                              controller: txtassignee,
+                              decoration: InputDecoration(
+                                  hintText: AppString.textSearch,
+                                  hintStyle: const TextStyle(color: kCFCFCF),
+                                  suffixIcon: IconButton(
+                                    color: Colors.green,
+                                    icon: const Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
+                            ),
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.only(bottom: 15.0),
+                          height: size.height * 0.42,
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            itemBuilder: (context, index) => Card(
+                              child: ListTile(
+                                onTap: () {
+                                  // state.copyWith(department: 'ssss');
+                                  context.read<TicketsCubit>().reloadName(
+                                        data: state.departments[index]
+                                                ['team_name']
+                                            .toString(),
+                                      );
+                                  context
+                                      .read<TicketsCubit>()
+                                      .getTicketByDepartmentCubit(
+                                          id: state.departments[index]
+                                              ['team_id']);
+
+                                  _bloc.realoadData(
+                                      state.departments[index]['team_id']);
+                                  // _bloc.fetchAgentByDepartmentsCubit(
+                                  //     id: state.departments[index]['team_id']);
+                                  // Future.delayed(Duration(seconds: 2), () {});
+                                  // setState(() {
+                                  //   txtdepartment.text =
+                                  //       dataAssignee[index].createby.toString();
+                                  // });
+
+                                  Navigator.pop(context);
+                                },
+                                title: Text(
+                                  state.departments[index]['team_name'],
+                                  // dataAssignee[index].createby.toString(),
+                                  style: TextStyle(
+                                    color: '#69BC86'.HextoColor(),
+                                    fontSize: 16.0,
+                                  ),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                leading: const CircleAvatar(
+                                    backgroundColor: Colors.amber),
+                                subtitle: Text(
+                                  state.departments[index]['team_name']
+                                      .toString(),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            itemCount: state.departments.length,
+                            shrinkWrap: true,
+                          ),
+                        ),
+                      ],
+                    )),
+              ),
+            ),
+          );
+        });
   }
 
   _actionAgent({required BuildContext context, required TicketsState state}) {
@@ -1300,7 +1294,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                       Navigator.pop(context);
                                     },
                                     title: Text(
-                                      state.agents[index]['firstname'] ??
+                                      state.agents[index]['fullname'] ??
                                           "null name",
                                       style: TextStyle(
                                         color: '#69BC86'.HextoColor(),

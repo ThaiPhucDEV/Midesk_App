@@ -120,7 +120,7 @@ class _InputMessage extends State<ChatTextInput> {
     _socket.on('disconnect', (data) => {print('disconnected')});
   }
 
-  static void sendMessages(String message, ChatMessage chats) async {
+  void sendMessages(String message, ChatMessage chats) async {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
@@ -135,7 +135,7 @@ class _InputMessage extends State<ChatTextInput> {
                 'group_id': chats.groupid,
                 'message': '$message',
                 'page_id': chats.id_page,
-                'link_images': value.toString(),
+                'link_images': value,
                 'key_id': chats.id_key,
                 'user_id': user.data_user.agent_id,
                 'created_by': fullname
@@ -145,6 +145,7 @@ class _InputMessage extends State<ChatTextInput> {
               _socket.emit('SEND_MESSAGE_SOCIAL', params),
               _image = [],
             });
+            removeAllImages();
       } catch (e) {
         print('=============== Error Message ===================');
         print(e);
@@ -545,6 +546,15 @@ class _InputMessage extends State<ChatTextInput> {
   removeImages(BuildContext context, int index) async {
     if (_image.isNotEmpty) {
       _image.removeAt(index);
+      setState(() {
+        _image;
+      });
+    }
+  }
+
+  removeAllImages() async {
+    if (_image.isNotEmpty) {
+      _image.clear();
       setState(() {
         _image;
       });

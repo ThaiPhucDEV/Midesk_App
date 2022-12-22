@@ -50,6 +50,7 @@ class ChatMessage {
   final int? datecreate;
   final String? phone;
   final List<dynamic>? tag;
+  final String? type;
   final String? email;
   final String? channel;
   final String? id_channel;
@@ -66,6 +67,7 @@ class ChatMessage {
       this.datecreate,
       this.phone,
       this.tag,
+      this.type,
       this.email,
       this.channel,
       this.id_channel,
@@ -81,6 +83,7 @@ class ChatMessage {
       datecreate: jsonData['datecreate'],
       phone: jsonData['phone'],
       tag: jsonData['tag'] == null ? [] : (jsonData['tag']),
+      type: jsonData['type'] == null ? "" : (jsonData['type']),
       email: jsonData['email'],
       channel: jsonData['channel'],
       id_channel: jsonData['id_channel'],
@@ -99,6 +102,7 @@ class ChatMessage {
       "datecreate": datecreate,
       "phone": phone,
       "tag": tag,
+      "type": type,
       "email": email,
       "channel": channel,
       "id_channel": id_channel,
