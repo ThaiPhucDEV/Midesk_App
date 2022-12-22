@@ -54,6 +54,8 @@ class ItemTag extends StatelessWidget {
       required Color color,
       required BuildContext contextt}) {
     return InputChip(
+      deleteIconColor: kWhiteColor,
+      backgroundColor: color,
       labelPadding: EdgeInsets.zero,
       onDeleted: () {
         BlocProvider.of<TicketDetailCubit>(contextt)
@@ -68,7 +70,6 @@ class ItemTag extends StatelessWidget {
         value.toString(),
         style: TextStyle(color: Colors.white, fontSize: textSmall),
       ),
-      backgroundColor: color,
     );
   }
 }

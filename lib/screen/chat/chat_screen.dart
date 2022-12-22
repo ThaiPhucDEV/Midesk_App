@@ -124,7 +124,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void dispose() {
     _controller.removeListener(_onSearchChange);
-    timer!.cancel();
     super.dispose();
   }
 
@@ -337,7 +336,7 @@ class _ChatsScreenState extends State<ChatsScreen>
               });
 
               return _loadingIndicator();
-            }
+            } 
           },
           itemCount: posts.length + (isLoading ? 1 : 0),
         );

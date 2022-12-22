@@ -135,12 +135,7 @@ class _ItemTicketState extends State<ItemTicket>
               print('danh sách đang đc chọn');
               print(context.read<TicketBloc>().selected);
             },
-            child: Column(
-              children: [
-                Container(), _buildBody(context)
-                // value == false ? _buildBody(context) : _buildBodyDelete(context)
-              ],
-            )));
+            child: _buildBody(context)));
   }
 
   splitString(String text) {
@@ -154,10 +149,9 @@ class _ItemTicketState extends State<ItemTicket>
   }
 
   _buildBody(BuildContext context) {
-    SizeExtension().init(context);
     return Container(
       color: Colors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 0.0),
+      padding: const EdgeInsets.only(right: 10.0, left: 10.0),
 
       child: Column(
         children: [

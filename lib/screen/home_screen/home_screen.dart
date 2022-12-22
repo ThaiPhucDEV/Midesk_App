@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -59,8 +60,8 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Scaffold(
           bottomNavigationBar: SizedBox(
             height: Platform.isIOS
-                ? (SizeExtension.safeBlockVertical! * 14)
-                : (SizeExtension.safeBlockVertical! * 10),
+                ? (SizeExtension.safeBlockVertical! * 12)
+                : (SizeExtension.safeBlockVertical! * 8),
             child: BottomNavigationBar(
                 selectedFontSize: Platform.isIOS
                     ? (SizeExtension.safeBlockHorizontal! * 2.5)
@@ -69,7 +70,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 selectedLabelStyle:
                     const TextStyle(fontWeight: FontWeight.bold),
                 unselectedItemColor: Colors.black,
-                type: BottomNavigationBarType.fixed,
+                // type: BottomNavigationBarType.fixed,
                 selectedItemColor: Colors.blue,
                 backgroundColor: kF4F4F4,
                 items: <BottomNavigationBarItem>[
@@ -78,46 +79,84 @@ class _HomeScreenState extends State<HomeScreen> {
                   // if (user.permissions!.dashboardCskh!.contains("views"))
 
                   BottomNavigationBarItem(
-                    label: AppString.textTicket,
-                    icon: Padding(
-                      padding: const EdgeInsets.only(bottom: 10.0),
+                    activeIcon: Padding(
+                      padding: const EdgeInsets.only(bottom: 5.0),
                       child: Image.asset(
                         'assets/images/ticket.png',
-                        width: SizeExtension.safeBlockVertical! * 7,
-                        height: SizeExtension.safeBlockHorizontal! * 6.5,
+                        color: kBlueColor,
+                        width: SizeExtension.safeBlockVertical! * 8,
+                        height: SizeExtension.safeBlockHorizontal! * 6,
+                      ),
+                    ),
+                    label: AppString.textTicket,
+                    icon: Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Image.asset(
+                        'assets/images/ticket.png',
+                        width: SizeExtension.safeBlockVertical! * 8,
+                        height: SizeExtension.safeBlockHorizontal! * 6,
                       ),
                     ),
                   ),
                   if (auth.IsView('social'))
                     BottomNavigationBarItem(
-                        label: AppString.textMessage,
-                        icon: Padding(
-                          padding: const EdgeInsets.only(bottom: 10.0),
+                        activeIcon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
                           child: Image.asset(
                             'assets/images/chatt.png',
-                            width: SizeExtension.safeBlockVertical! * 7,
+                            color: kBlueColor,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                        ),
+                        label: AppString.textMessage,
+                        icon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset(
+                            'assets/images/chatt.png',
+                            width: SizeExtension.safeBlockVertical! * 8,
                             height: SizeExtension.safeBlockHorizontal! * 6,
                           ),
                         )),
                   BottomNavigationBarItem(
-                      label: AppString.textContact,
-                      icon: Padding(
-                        padding: const EdgeInsets.only(bottom: 10.0),
+                      activeIcon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset(
                           'assets/images/people.png',
-                          width: SizeExtension.safeBlockVertical! * 7,
-                          height: SizeExtension.safeBlockHorizontal! * 6.5,
+                          color: kBlueColor,
+                          width: SizeExtension.safeBlockVertical! * 8,
+                          height: SizeExtension.safeBlockHorizontal! * 6,
+                        ),
+                      ),
+                      label: AppString.textContact,
+                      icon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Image.asset(
+                          'assets/images/people.png',
+                          width: SizeExtension.safeBlockVertical! * 8,
+                          height: SizeExtension.safeBlockHorizontal! * 6,
                         ),
                       )),
                   if (auth.IsView('social'))
                     BottomNavigationBarItem(
+                        activeIcon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset(
+                            'assets/images/bell_ring.png',
+                            color: kBlueColor,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                        ),
                         label: AppString.textNotification,
                         icon: Padding(
-                          padding: const EdgeInsets.only(bottom: 10.0),
+                          padding: const EdgeInsets.only(bottom: 5),
                           child: Stack(children: [
-                            Image.asset('assets/images/bell_ring.png',
-                                width: SizeExtension.safeBlockVertical! * 7,
-                                height: SizeExtension.safeBlockHorizontal! * 6),
+                            Image.asset(
+                              'assets/images/bell_ring.png',
+                              width: SizeExtension.safeBlockVertical! * 8,
+                              height: SizeExtension.safeBlockHorizontal! * 6,
+                            ),
                             BlocBuilder<NotificationCubit, NotificationState>(
                               builder: (context, state) {
                                 return state.total == 0
@@ -145,12 +184,21 @@ class _HomeScreenState extends State<HomeScreen> {
                           ]),
                         )),
                   BottomNavigationBarItem(
-                      label: AppString.textSetting,
-                      icon: Padding(
-                        padding: const EdgeInsets.only(bottom: 10.0),
+                      activeIcon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset(
                           'assets/images/settings.png',
-                          width: SizeExtension.safeBlockVertical! * 7,
+                          color: kBlueColor,
+                          width: SizeExtension.safeBlockVertical! * 8,
+                          height: SizeExtension.safeBlockHorizontal! * 6,
+                        ),
+                      ),
+                      label: AppString.textSetting,
+                      icon: Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: Image.asset(
+                          'assets/images/settings.png',
+                          width: SizeExtension.safeBlockVertical! * 8,
                           height: SizeExtension.safeBlockHorizontal! * 6,
                         ),
                       )),

@@ -43,10 +43,12 @@ class DateCommon {
         'EEEE',
       ).format(localDateTime);
 
-      return '$weekday, $roughTimeString';
+      //return '$weekday, $roughTimeString';
+      return weekday;
     }
 
-    return '${DateFormat('yMd').format(date)}, $roughTimeString';
+    //return '${DateFormat('yMd').format(date)}, $roughTimeString';
+    return DateFormat('dd/MM/yy').format(date);
   }
 
   static String dateConverter(String myDate) {

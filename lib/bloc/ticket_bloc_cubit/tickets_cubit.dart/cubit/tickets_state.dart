@@ -194,4 +194,9 @@ class TicketsState {
       tickets: tickets ?? this.tickets,
     );
   }
+
+  @override
+  String toString() {
+    return 'TicketsState(status: $status, message: $message, tickets: $tickets, agents: $agents, agent: $agent, idDepartment: $idDepartment, idAgent: $idAgent, dataTotal: $dataTotal, department: $department, departments: $departments, filterTimeTicketContact: $filterTimeTicketContact, filter: $filter, contacts: $contacts, filterTicketStatus: $filterTicketStatus)';
+  }
 }

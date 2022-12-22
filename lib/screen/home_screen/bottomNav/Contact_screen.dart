@@ -84,12 +84,12 @@ class _ContactScreenState extends State<ContactScreen> {
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
-                padding: EdgeInsets.only(bottom: 5.0),
+                padding: const EdgeInsets.only(bottom: 5.0),
                 color: kAppBar,
                 child: Column(
                   children: [
                     Padding(
-                      padding: EdgeInsets.only(bottom: 8.0),
+                      padding: const EdgeInsets.only(bottom: 8.0),
                       child: Container(
                         height: SizeExtension.safeBlockHorizontal! * 10,
                         padding: const EdgeInsets.symmetric(
@@ -99,12 +99,12 @@ class _ContactScreenState extends State<ContactScreen> {
                           cursorColor: Colors.black,
                           decoration: InputDecoration(
                             hintText: AppString.textSearch,
-                            hintStyle: TextStyle(color: kCFCFCF),
+                            hintStyle: const TextStyle(color: kCFCFCF),
                             contentPadding:
                                 const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16.0),
-                              borderSide: BorderSide(
+                              borderSide: const BorderSide(
                                 color: kF6F6F6,
                                 width: 2.0,
                               ),
@@ -120,7 +120,7 @@ class _ContactScreenState extends State<ContactScreen> {
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16.0),
-                              borderSide: BorderSide(
+                              borderSide: const BorderSide(
                                 color: kF6F6F6,
                                 width: 10.0,
                               ),
@@ -172,11 +172,11 @@ class _ContactScreenState extends State<ContactScreen> {
 
   _buildItem(ContactsState state) {
     return Scrollbar(
-      radius: Radius.circular(10.0),
+      radius: const Radius.circular(10.0),
       thickness: 6.5,
       thumbVisibility: true,
       child: ListView.builder(
-        padding: EdgeInsets.only(top: 10.0),
+        padding: const EdgeInsets.only(top: 10.0),
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
           onTap: () {

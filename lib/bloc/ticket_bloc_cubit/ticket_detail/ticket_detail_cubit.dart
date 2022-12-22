@@ -78,6 +78,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // });
   }
 
+  changeStateIsShowOption(bool isCheck) {
+    emit(state.copyWith(isShowOption: isCheck));
+  }
+
   Future deleteTicket({required int id}) async {
     await ticketRepository.deleteTicketRepo(id: id);
     // emit(state.copyWith(

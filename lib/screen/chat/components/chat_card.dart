@@ -32,16 +32,16 @@ class ChatCard extends StatelessWidget {
       onTap: press,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.75),
+            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.4),
         child: Column(
           children: <Widget>[
             Row(
               children: [
                 Stack(
                   children: [
-                    const CircleAvatar(
+                    CircleAvatar(
                       radius: 24,
-                      backgroundImage: NetworkImage('https://el.tvu.edu.vn/images/avatar/no-avatar.png'),
+                      backgroundImage: NetworkImage(chats.avatar!),
                     ),
                     Positioned(
                       right: 0,
@@ -63,6 +63,7 @@ class ChatCard extends StatelessWidget {
                   ],
                 ),
                 Expanded(
+                  flex: 2,
                   child: Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: kDefaultPadding),
@@ -91,7 +92,7 @@ class ChatCard extends StatelessWidget {
                                 height: 5,
                               ))
                             : (SizedBox(
-                                height: SizeExtension.safeBlockVertical! * 3.5,
+                                height: SizeExtension.sizeBox(35.0),
                                 child: ListView(
                                     scrollDirection: Axis.horizontal,
                                     children: chats.tag!.map((tag) {
@@ -99,18 +100,16 @@ class ChatCard extends StatelessWidget {
                                         padding: const EdgeInsets.all(5.0),
                                         child: Container(
                                             color: Colors.orangeAccent,
-                                            height: SizeExtension
-                                                    .safeBlockVertical! *
-                                                3.5,
+                                            height: SizeExtension.sizeBox(3),
                                             alignment: Alignment.center,
                                             child: Padding(
                                               padding:
                                                   const EdgeInsets.all(5.0),
                                               child: Text(
                                                 tag,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                     color: Colors.white,
-                                                    fontSize: 12),
+                                                    fontSize: SizeExtension.textSize(10.0)),
                                               ),
                                             )),
                                       );
@@ -120,47 +119,68 @@ class ChatCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Column(children: <Widget>[
-                  Align(
-                    alignment: Alignment.centerRight,
-                    // ignore: avoid_unnecessary_containers
-                    child: Container(
-                      child: Opacity(
-                        opacity: 0.64,
-                        child: Text(DateCommon.getVerboseDateTimeRepresentation(
-                            chats.datecreate!)),
+                Expanded(
+                  flex: 1,
+                  child: Column(
+                    children: <Widget>[
+                      Align(
+                        alignment: Alignment.centerRight,
+                        // ignore: avoid_unnecessary_containers
+                        child: Container(
+                          child: Opacity(
+                            opacity: 0.64,
+                            child: Text(
+                                DateCommon.getVerboseDateTimeRepresentation(
+                                    chats.datecreate!)),
+                          ),
+                        ),
                       ),
-                    ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        // ignore: avoid_unnecessary_containers
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10.0),
+                          child: Opacity(
+                            opacity: 0.64,
+                            child: _iconsInbox(chats.type!),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ]),
+                ),
               ],
             ),
-            Align(
-              alignment: Alignment.centerRight,
-              // ignore: avoid_unnecessary_containers
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 5.0),
-                child: Opacity(
-                  opacity: 0.64,
-                  child: RichText(
-                    text: TextSpan(
-                      style: DefaultTextStyle.of(context).style,
-                      children: <TextSpan>[
-                        const TextSpan(
-                            text: 'Assigee to: ',
-                            style: TextStyle(fontSize: 11.0)),
-                        TextSpan(
-                            text: '${chats.assign_name}',
-                            style: const TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 12.0)),
-                      ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(0, 10.0, 0, 0),
+              child: Align(
+                alignment: Alignment.centerRight,
+                // ignore: avoid_unnecessary_containers
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 5.0),
+                  child: Opacity(
+                    opacity: 0.64,
+                    child: RichText(
+                      text: TextSpan(
+                        style: DefaultTextStyle.of(context).style,
+                        children: <TextSpan>[
+                          const TextSpan(
+                              text: 'Assigee to: ',
+                              style: TextStyle(fontSize: 11.0)),
+                          TextSpan(
+                              text: '${chats.assign_name}',
+                              style: const TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 12.0)),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
+            Divider(color: Colors.grey[400])
           ],
         ),
       ),
@@ -186,8 +206,27 @@ class ChatCard extends StatelessWidget {
       );
     }
   }
+
+  Widget _iconsInbox(String? type) {
+    if (type == "inbox") {
+      return const Icon(
+        Icons.inbox,
+        color: Color.fromARGB(255, 196, 196, 196),
+        size: 18.0,
+      );
+    } else if (type == "comment") {
+      return const Icon(
+        Icons.comment,
+        color: Color.fromARGB(255, 196, 196, 196),
+        size: 18.0,
+      );
+    } else {
+      return const SizedBox();
+    }
+  }
 }
 
+// ignore: must_be_immutable
 class NetworkImageHandlerViewer extends StatefulWidget {
   final String imageURL;
   bool errorFoundInImageLoad = false;

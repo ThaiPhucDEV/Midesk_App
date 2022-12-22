@@ -36,79 +36,87 @@ class ItemNotifications extends StatelessWidget {
       return parsedString;
     }
 
-    return InkWell(
-      onTap: voidCallback,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 5.0, horizontal: 15.0),
-        decoration: BoxDecoration(
-          borderRadius: const BorderRadius.all(Radius.circular(5.0)),
-          color: hasView == false ? Colors.grey[200] : kWhiteColor,
-        ),
-        // elevation: 1.0 / 2,
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-              horizontal: kDefaultPadding / 2 + 5,
-              vertical: kDefaultPadding / 2),
-          child: Column(
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      children: [
+        InkWell(
+          onTap: voidCallback,
+          child: Container(
+            // margin: const EdgeInsets.symmetric(vertical: 0, horizontal: 15.0),
+            decoration: BoxDecoration(
+              borderRadius: const BorderRadius.all(Radius.circular(5.0)),
+              color: hasView == false ? Colors.grey[200] : kWhiteColor,
+            ),
+            // elevation: 1.0 / 2,
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: kDefaultPadding / 2 + 5,
+                  vertical: kDefaultPadding / 2),
+              child: Column(
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 12.0, top: 5.0),
-                    child: Image.asset(
-                      'assets/images/bell_ring.png',
-                      height: 25.0,
-                    ),
-                  ),
-                  Expanded(
-                    flex: 4,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _parseHtmlString(title),
-                          maxLines: 2,
-                          style: const TextStyle(
-                              fontSize: 14.0,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 12.0, top: 5.0),
+                        child: Image.asset(
+                          'assets/images/bell_ring.png',
+                          height: 25.0,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 5.0),
-                          child: Text(
-                            _parseHtmlString(description),
-                            maxLines: 2,
-                            style: const TextStyle(
-                                fontStyle: FontStyle.italic,
-                                fontSize: 12.0,
-                                color: Colors.grey),
-                          ),
-                        ),
-                        Align(
-                            alignment: Alignment.bottomLeft,
-                            // ignore: avoid_unnecessary_containers
-                            child: Container(
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 5.0),
-                              // ignore: unnecessary_string_interpolations
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _parseHtmlString(title),
+                              maxLines: 2,
+                              style: const TextStyle(
+                                  fontSize: 14.0,
+                                  fontWeight: FontWeight.w500,
+                                  color: Colors.black),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 5.0),
                               child: Text(
-                                  '${DateCommon.getVerboseDateTimeRepresentation(date)}',
-                                  textAlign: TextAlign.left,
-                                  style: const TextStyle(
-                                      color: Color.fromARGB(255, 133, 132, 132),
-                                      fontSize: 11.0,
-                                      fontStyle: FontStyle.normal)),
-                            ))
-                      ],
-                    ),
+                                _parseHtmlString(description),
+                                maxLines: 2,
+                                style: const TextStyle(
+                                    fontStyle: FontStyle.italic,
+                                    fontSize: 12.0,
+                                    color: Colors.grey),
+                              ),
+                            ),
+                            Align(
+                                alignment: Alignment.bottomLeft,
+                                // ignore: avoid_unnecessary_containers
+                                child: Container(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 5.0),
+                                  // ignore: unnecessary_string_interpolations
+                                  child: Text(
+                                      '${DateCommon.getVerboseDateTimeRepresentation(date)}',
+                                      textAlign: TextAlign.left,
+                                      style: const TextStyle(
+                                          color: Color.fromARGB(
+                                              255, 133, 132, 132),
+                                          fontSize: 11.0,
+                                          fontStyle: FontStyle.normal)),
+                                ))
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
-      ),
+        Divider(
+          thickness: 1,
+          indent: 55.0,
+        )
+      ],
     );
   }
 }

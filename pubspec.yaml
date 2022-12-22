@@ -93,6 +93,8 @@ dependencies:
   universal_io: ^2.0.4
   flutter_html: ^3.0.0-alpha.5
   timezone: ^0.9.0
+  package_info: ^2.0.2
+  
 
 dev_dependencies:
   flutter_test:

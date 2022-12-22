@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:package_info/package_info.dart';
 
 import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
@@ -19,11 +21,25 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
+  PackageInfo _packageInfo = PackageInfo(
+    appName: 'Unknown',
+    packageName: 'Unknown',
+    version: 'Unknown',
+    buildNumber: 'Unknown',
+  );
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    _initPackageInfo();
+  }
+
+  Future<void> _initPackageInfo() async {
+    final PackageInfo info = await PackageInfo.fromPlatform();
+    setState(() {
+      _packageInfo = info;
+    });
   }
 
   @override
@@ -64,8 +80,8 @@ class _SettingScreenState extends State<SettingScreen> {
     PreferenceUtils.init();
     var user = User.fromJson(userMap);
     var depart = user.departments.map((e) => Text(e['name'] + ' , ')).toList();
-
     var checkimg = user.data_user.avatar.isNotEmpty ? true : false;
+
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
@@ -127,30 +143,75 @@ class _SettingScreenState extends State<SettingScreen> {
                 const Divider(
                   thickness: 1.5,
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // text(data: 'Report'),
-                    text(data: AppString.btnChangePassword),
-                    text(data: AppString.btnAbout),
-                  ],
+                Container(
+                  alignment: Alignment.topRight,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      // text(data: 'Report'),
+                      text(data: AppString.btnReport),
+                      text(data: AppString.btnChangePassword),
+                      ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            shape: StadiumBorder(),
+                            // side: BorderSide(color: Colors.black, width: 0.6),
+                            primary: kGreenColor,
+                          ),
+                          onPressed: () {
+                            BlocProvider.of<AuthenticationBloc>(context)
+                                .add(LoggedOut());
+                            PreferenceUtils.remove("profile");
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 5),
+                            child: Text(
+                              AppString.btnLogout,
+                              style: TextStyle(
+                                  color: kWhiteColor,
+                                  fontWeight: FontWeight.w500),
+                            ),
+                          )),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
-          TextButton(
-            child: const Text(
-              AppString.btnLogout,
-              style: TextStyle(
-                color: Colors.red,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            onPressed: () {
-              BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
-              PreferenceUtils.remove("profile");
-            },
-          ),
+          Expanded(child: Container()),
+          Column(
+            children: [
+              Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text(
+                      AppString.textMidesk,
+                      style: TextStyle(fontSize: textLarge, color: kGreenColor),
+                    ),
+                  )),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      AppString.textPowerby,
+                      style: TextStyle(color: k9E9E9E),
+                    ),
+                    RichText(
+                        text: TextSpan(children: <TextSpan>[
+                      TextSpan(
+                          text: AppString.textVersion,
+                          style: TextStyle(color: kBlackColor)),
+                      TextSpan(
+                          text: _packageInfo.version,
+                          style: TextStyle(color: kBlackColor))
+                    ])),
+                  ],
+                ),
+              )
+            ],
+          )
         ],
       ),
     );
