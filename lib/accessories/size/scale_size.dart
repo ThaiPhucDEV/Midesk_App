@@ -40,4 +40,11 @@ class SizeExtension {
     print(scale);
     return scale;
   }
+
+  static double? sizeBox(double size) {
+    const guidelineBaseWidth = 350.0;
+    scale = (screenWidth! - screenWidth!) * size;
+    print(scale);
+    return scale;
+  }
 }
