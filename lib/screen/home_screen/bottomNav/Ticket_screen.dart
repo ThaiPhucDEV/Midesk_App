@@ -85,12 +85,8 @@ class _TicketScreenState extends State<TicketScreen> {
             backgroundColor: kAppBar,
             actions: [
               IconButton(
-                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 0.0, 8.0),
-                  icon: SvgPicture.asset(
-                    "assets/icon/filter.svg",
-                    height: 20.0,
-                    color: kWhiteColor,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
+                  icon: const Icon(Icons.filter_alt),
                   onPressed: () {
                     return _showdialog(context);
                     // ticketDropdownKey.currentContext.callTap();
