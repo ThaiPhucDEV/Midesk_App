@@ -9,15 +9,14 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 class SocketService {
-  static late StreamController<List<Message>> _socketResponse;
+  static late StreamController<Message> _socketResponse;
   static late StreamController<List<String>> _userResponse;
   static late io.Socket _socket;
   static String _userName = '';
-  static Message? setMessage;
-  static var dataMessage = <Message>[];
+
   static String? get userId => _socket.id;
-  static List<dynamic>? get dataMessages => dataMessage;
-  static Stream<List<Message>> get getResponse =>
+
+  static Stream<Message> get getResponse =>
       _socketResponse.stream.asBroadcastStream();
   static Stream<List<String>> get userResponse =>
       _userResponse.stream.asBroadcastStream();
@@ -26,60 +25,32 @@ class SocketService {
     _userName = name;
   }
 
-  static void addData(List<Message> item) {
-    var maps = {};
-    item.forEach((element) {
-      Message message = Message(
-          id: element.id,
-          groupid: element.groupid,
-          channel: element.channel,
-          name: element.name,
-          message: element.message,
-          type: element.type,
-          status: element.status,
-          reply: element.reply,
-          item: element.item);
-    });
-  }
-
-  static void setStream(ResponseDataMessage message) {
-    print("==================== Stream ========================");
-    print(message);
-    _socketResponse.sink.add(List.of(message.data));
-  }
-
-  static void sendMessage(String message, ChatMessage chats) {
+  static void sendMessage(ChatMessage chats, String? message) {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
     String? fullname = user.data_user.fullname;
     var params = {
-      'channel': 'facebook',
+      'channel': chats.channel,
       'group_id': chats.groupid,
       'message': '$message',
       'page_id': chats.id_page,
       'link_images': [
         {
-          'urlImage':
-              'dev2022.midesk.vn/upload/social/2/1656486677_z35282757982807f3d852b1e8153d634b8db7d462d0353jpg.jpg'
+          "urlImage":
+              "https://api-dev2021.midesk.vn/storage/I6qwB24dtxgp8pDY5CyjiBC6UzHafO7svO0FTSyB.jpg"
         },
         {
-          'urlImage':
-              'https://dev2022.midesk.vn/upload/social/2/1655094702_z3488323914130839cfbdd090b190f3e83f6dc2b725301-copyjpg.jpg'
+          "urlImage":
+              "https://api-dev2021.midesk.vn/storage/I6qwB24dtxgp8pDY5CyjiBC6UzHafO7svO0FTSyB.jpg"
         }
       ],
       'key_id': chats.id_key,
       'user_id': user.data_user.agent_id,
       'created_by': fullname
     };
-    print("=============== sendMessage ===================");
-    print(params);
-    try {
-      _socket.emit('SEND_MESSAGE_SOCIAL', params);
-    } catch (e) {
-      print("========================== ERROR =============================");
-      print(e);
-    }
+    _socket.emit(
+        'SEND_MESSAGE_SOCIAL', params);
   }
 
   static void connectAndListen(ChatMessage chats) {
@@ -87,7 +58,7 @@ class SocketService {
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
     String? fullname = user.data_user.fullname;
-    _socketResponse = StreamController<List<Message>>();
+    _socketResponse = StreamController<Message>();
     _userResponse = StreamController<List<String>>();
     _socket = io.io(serverUrl, <String, dynamic>{
       "transports": ['websocket']
@@ -100,7 +71,7 @@ class SocketService {
               _socket.emit('room', {
                 'room': "room_2",
                 'fullname': fullname,
-                'level': "amin",
+                'level': user.data_user.level,
                 'accountid': 1999,
                 'array_agent': "",
                 'array_team': "",
@@ -115,10 +86,9 @@ class SocketService {
     _socket.on(
         'NEW_MESSAGE',
         (data) => {
-              print('NEW_MESSAGE'),
-              print(data),
-              messageCallBack(data),
-            });
+          print(data), 
+          coverToListChat(data[0])
+          });
 
     // ====== đây là các tin nhấn đang có
     _socket.on(
@@ -146,14 +116,49 @@ class SocketService {
     _userResponse.close();
   }
 
-  static Message messageCallBack(List<dynamic> data) {
-    setMessage = Message.fromRawJson(data[0]);
-    print(setMessage?.id);
-    return setMessage!;
+  static coverToListChat(List<dynamic> data) async {
+    for (var i in data) {
+      Message message = Message.fromRawJson(i);
+      setMessage(
+          message.id,
+          message.groupid,
+          message.channel,
+          message.name,
+          message.item,
+          message.message,
+          message.datecreate,
+          message.type,
+          message.status,
+          message.reply,
+          message.url!);
+    }
   }
 
-  static Message? getDataMessages() {
-    if (setMessage == null) return null;
-    return setMessage!;
+  static setMessage(
+    int? id,
+    int? grouped,
+    String? channel,
+    String? name,
+    String? item,
+    String? message,
+    int? datecreate,
+    String? type,
+    String? status,
+    int? reply,
+    String? url,
+  ) {
+    Message messageModel = Message(
+        id: id,
+        groupid: grouped,
+        channel: channel,
+        name: name,
+        item: item,
+        message: message,
+        datecreate: datecreate,
+        type: type,
+        status: status,
+        reply: reply,
+        url: url);
+    _socketResponse.sink.add(messageModel);
   }
 }

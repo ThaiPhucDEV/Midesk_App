@@ -106,10 +106,10 @@ enum TicketsFilter {
         return 'Unsolved tickets in team';
 
       case TicketsFilter.unassigned:
-        return 'Unassigned request';
+        return 'Unassigned tickets';
 
       case TicketsFilter.pending:
-        return 'Pending request';
+        return 'Pending tickets';
 
       case TicketsFilter.processed:
         return 'Solved tickets';

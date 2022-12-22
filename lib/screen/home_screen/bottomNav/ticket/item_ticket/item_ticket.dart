@@ -27,7 +27,7 @@ class ItemTicket extends StatefulWidget {
   ItemTicket({
     Key? key,
     required this.indexx,
-    this.ticket,
+    required this.ticket,
     required this.contentSystem,
     required this.channel,
     required this.status,
@@ -41,7 +41,7 @@ class ItemTicket extends StatefulWidget {
     required this.content,
     required this.datecreate,
   }) : super(key: key);
-  final Tickets? ticket;
+  final String ticket;
   final String fullnameContact, title, content, contentSystem, type;
   final String status, channel, fullnameAssign;
   final int datecreate, priority, id;
@@ -87,7 +87,7 @@ class _ItemTicketState extends State<ItemTicket>
               isVisible.value = !value;
               // kiểm tra value == false vì sau khi onPress value trong hàm này chưa đổi
               if (value == false) {
-                context.read<TicketBloc>().selected.add(widget.ticket);
+                // context.read<TicketBloc>().selected.add(widget.ticket);
                 BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
               } else {
                 context.read<TicketBloc>().selected.remove(widget.ticket);
@@ -103,7 +103,7 @@ class _ItemTicketState extends State<ItemTicket>
                     child: DetailTicketScreen(
                         id: widget.id,
                         indexx: widget.indexx,
-                        titleTicket: widget.ticket!.title),
+                        titleTicket: widget.title),
                   );
                 }))
                     // setState(() {
@@ -207,7 +207,7 @@ class _ItemTicketState extends State<ItemTicket>
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                fontSize: textMedium,
+                                                fontSize: textSmall,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             )
@@ -217,8 +217,7 @@ class _ItemTicketState extends State<ItemTicket>
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                fontSize: textMedium,
-                                              ),
+                                                  fontSize: textMedium),
                                             )),
                                   Padding(
                                     padding: const EdgeInsets.only(left: 3.0),

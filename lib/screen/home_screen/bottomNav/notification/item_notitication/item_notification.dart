@@ -11,11 +11,13 @@ class ItemNotifications extends StatelessWidget {
   String description;
   String title;
   int date;
+  String ticket_title;
   bool hasView;
   VoidCallback? voidCallback;
   ItemNotifications({
     Key? key,
     required this.date,
+    required this.ticket_title,
     required this.hasView,
     required this.name,
     this.voidCallback,
@@ -50,6 +52,7 @@ class ItemNotifications extends StatelessWidget {
           child: Column(
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(right: 12.0),
@@ -87,7 +90,7 @@ class ItemNotifications extends StatelessWidget {
                           ),
                         ),
                         Align(
-                            alignment: Alignment.bottomRight,
+                            alignment: Alignment.bottomLeft,
                             // ignore: avoid_unnecessary_containers
                             child: Container(
                               padding:
@@ -97,7 +100,7 @@ class ItemNotifications extends StatelessWidget {
                                   '${DateCommon.getVerboseDateTimeRepresentation(date)}',
                                   textAlign: TextAlign.left,
                                   style: const TextStyle(
-                                      color: Colors.black,
+                                      color: Color.fromARGB(255, 133, 132, 132),
                                       fontSize: 11.0,
                                       fontStyle: FontStyle.normal)),
                             ))

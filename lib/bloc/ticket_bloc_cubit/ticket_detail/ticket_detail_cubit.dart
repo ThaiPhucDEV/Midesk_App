@@ -20,6 +20,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         ticketstatus: TicketDetailStatus.success, departments: data));
   }
 
+  @override
+  onChange(Change<TicketDetailState> state) {}
+
   changeClassifyComment(ClassifyComment classifys) async {
     print('------------classity data------------');
     print(classifys.toString());
@@ -27,6 +30,17 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       classify: classifys,
       ticketstatus: TicketDetailStatus.success,
     ));
+  }
+
+  getImages(List<String> imagePatch, int id) async {
+    var dataImage = state.images.toList();
+    dataImage.addAll(imagePatch);
+
+    var res = await ticketRepository.uploadImage(dataImage, id);
+    print(res.toString());
+    emit(state.copyWith(
+        images: dataImage, ticketstatus: TicketDetailStatus.success));
+    print(state.images);
   }
 
   reloadName({String? data, Ticketdetail? data2}) {
@@ -91,6 +105,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       {String? data, required int id, int? idLabel}) async {
     await ticketRepository.updateTicketRepo2(
         id: id, data: data, idLabel: idLabel);
+
     emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
   }
   //seemor
@@ -121,10 +136,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   // update tag
   Future updateTagCubit({required int idTicket, required int idTag}) async {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-    var data =
-        await seemoreRepo.updateTagRepo(idTag: idTag, idTicket: idTicket);
 
-    emit(state.copyWith(tags: data['data']));
+    await seemoreRepo.updateTagRepo(idTag: idTag, idTicket: idTicket);
+
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
   }
 
   //delete tag

@@ -367,66 +367,72 @@ class DialogAssignee {
       required String id,
       required TicketDetailState state}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    return ListView.builder(
-        padding: EdgeInsets.zero,
-        itemBuilder: (context, index) {
-          return GestureDetector(
-            onTap: () {
-              cubitDetails
-                  .updateTicketCubit2(
-                      idLabel: labels[index]['id'], id: state.ticket.id)
-                  .whenComplete(() => cubitDetails.fetchTicket(id: id));
+    return Padding(
+      padding: EdgeInsets.only(bottom: 6.0),
+      child: ListView.builder(
+          padding: EdgeInsets.zero,
+          itemBuilder: (context, index) {
+            return GestureDetector(
+              onTap: () {
+                cubitDetails
+                    .updateTicketCubit2(
+                        idLabel: labels[index]['id'], id: state.ticket.id)
+                    .whenComplete(() => cubitDetails.fetchTicket(id: id));
 
-              Navigator.pop(context);
-            },
-            child: Container(
-              color: Colors.white,
-              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-              padding: EdgeInsets.all(10.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(labels[index]['name'].toString()),
-                  Icon(Icons.arrow_right)
-                ],
+                Navigator.pop(context);
+              },
+              child: Container(
+                color: Colors.white,
+                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                padding: EdgeInsets.all(10.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(labels[index]['name'].toString()),
+                    Icon(Icons.arrow_right)
+                  ],
+                ),
               ),
-            ),
-          );
-        },
-        itemCount: labels.length,
-        shrinkWrap: true);
+            );
+          },
+          itemCount: labels.length,
+          shrinkWrap: true),
+    );
   }
 
   buildItemCategory({required List<dynamic> categorys}) {
-    return ListView.builder(
-        padding: EdgeInsets.zero,
-        itemBuilder: (context, index) {
-          return GestureDetector(
-            onTap: () {
-              Navigator.pop(context);
-              // Navigator.pop(context);
-              // _buildActionLabelChild(context, labels[index].toString());
-            },
-            child: Container(
-              color: Colors.white,
-              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-              padding: EdgeInsets.all(10.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SizedBox(
-                    width: 250,
-                    child: Text(categorys[index]['name'],
-                        overflow: TextOverflow.ellipsis),
-                  ),
-                  const Icon(Icons.arrow_right)
-                ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6.0),
+      child: ListView.builder(
+          padding: EdgeInsets.zero,
+          itemBuilder: (context, index) {
+            return GestureDetector(
+              onTap: () {
+                Navigator.pop(context);
+                // Navigator.pop(context);
+                // _buildActionLabelChild(context, labels[index].toString());
+              },
+              child: Container(
+                color: Colors.white,
+                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                padding: EdgeInsets.all(10.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SizedBox(
+                      width: 250,
+                      child: Text(categorys[index]['name'],
+                          overflow: TextOverflow.ellipsis),
+                    ),
+                    const Icon(Icons.arrow_right)
+                  ],
+                ),
               ),
-            ),
-          );
-        },
-        itemCount: categorys.length,
-        shrinkWrap: true);
+            );
+          },
+          itemCount: categorys.length,
+          shrinkWrap: true),
+    );
   }
 
   _buildActionLabelChild(BuildContext context, String title) {
@@ -536,8 +542,8 @@ class DialogAssignee {
                   cubitDetails
                       .updateTagCubit(
                           idTag: tags[index]['id'], idTicket: idTicket)
-                      .whenComplete(() => cubitDetails.fetchTicket(id: id))
-                      .whenComplete(() => cubitDetails.getTagsCubit());
+                      .whenComplete(() => cubitDetails.getTagsCubit())
+                      .whenComplete(() => cubitDetails.fetchTicket(id: id));
                   Navigator.pop(context);
                 },
                 child: Container(

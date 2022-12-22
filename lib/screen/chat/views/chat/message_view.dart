@@ -74,9 +74,9 @@ class MessageView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (!isSendByUser)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 8),
-                          child: CircleAvatar(
+                        Container(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: const CircleAvatar(
                             radius: 20,
                             backgroundImage:
                                 AssetImage("assets/images/user_2.png"),
@@ -122,28 +122,28 @@ class ImageMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
-
+    String? uriImage;
     var parseImageToUri = '';
+    var parseString;
     var day = DateCommon.convertTimeStampToDay(message.datecreate!);
     var month = DateCommon.convertTimeStampToMonth(message.datecreate!);
     var year = DateCommon.convertTimeStampToYears(message.datecreate!);
-    var parseString = message.url!;
-    String? convertString = parseString.substring(1, parseString.length - 1);
-    String result = convertString.replaceAll("\"", "");
-    String? uriImage = uri_server_image +
-        message.groupid!.toString() +
-        '/' +
-        year +
-        '/' +
-        month +
-        '/' +
-        day +
-        '/' +
-        result;
-    print("\n\n url image:: $parseString \n\n");
-    return NetworkImageHandlerViewer(
-        imageURL: uriImage ??
-            'https://image.thanhnien.vn/w1024/Uploaded/2022/tnabtw/2021_12_09/ta03-7305.jpg');
+    if (message.channel == 'facebook') {
+      parseString = message.url!;
+    } else {
+      parseString = "";
+    }
+
+    if (parseString == null || parseString.isEmpty || parseString == "") {
+      uriImage = "https://demofree.sirv.com/nope-not-here.jpg";
+    } else {
+      String? convertString = parseString.substring(1, parseString.length - 1);
+      String result = convertString!.replaceAll("\"", "");
+      uriImage =
+          '$uri_server_image${message.groupid!}/$year/$month/$day/$result';
+    }
+
+    return NetworkImageHandlerViewer(imageURL: uriImage);
   }
 }
 
@@ -168,12 +168,15 @@ class TextMessage extends StatelessWidget {
               ? Colors.blue
               : const Color.fromARGB(255, 222, 222, 222)),
       child: message!.message == null
-          ? (const Text("Unknown"))
-          : _buildContentMessage(message!.message),
+          ? (Text(
+              "Unknown",
+              style: TextStyle(color: isSender ? Colors.white : Colors.black),
+            ))
+          : _buildContentMessage(message!.message, isSender),
     );
   }
 
-  _buildContentMessage(String? content) {
+  _buildContentMessage(String? content, bool sender) {
     if (content!.startsWith('<b>')) {
       return Html(
         data: content,
@@ -181,7 +184,7 @@ class TextMessage extends StatelessWidget {
     } else {
       return Text(
         content,
-        style: const TextStyle(color: Colors.black),
+        style: TextStyle(color: sender ? Colors.white : Colors.black),
         softWrap: true,
       );
     }

@@ -114,11 +114,13 @@ class _NotifiScreenState extends State<NotifiScreen> {
                       hasView: state.notifications[index]['hasView'],
                       date: state.notifications[index]['created_at'],
                       title: state.notifications[index]['title'],
+                      ticket_title: state.notifications[index]['ticket_title'],
                       voidCallback: () async {
                         var id = state.notifications[index];
                         await context
                             .read<NotificationCubit>()
                             .maskReadCubit(id: data, idNoti: id['id']);
+                        // ignore: use_build_context_synchronously
                         Navigator.push(context,
                             CupertinoPageRoute(builder: (context) {
                           return RepositoryProvider(
@@ -127,7 +129,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                             child: DetailTicketScreen(
                               id: id['ticket_id'],
                               indexx: widget.indexx,
-                              titleTicket: '',
+                              titleTicket: state.notifications[index]
+                                  ['ticket_title'],
                             ),
                           );
                         })).then((value) {

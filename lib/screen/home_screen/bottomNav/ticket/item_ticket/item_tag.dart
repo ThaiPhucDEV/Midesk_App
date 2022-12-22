@@ -7,6 +7,7 @@ import 'package:midesk/utils/app_string.dart';
 
 import '../../../../../action/actionDialogAssignee.dart';
 import '../../../../../action/actionStatus.dart';
+import 'package:flutter/scheduler.dart';
 
 class ItemTag extends StatelessWidget {
   ItemTag(
@@ -20,7 +21,6 @@ class ItemTag extends StatelessWidget {
   String id;
   int index;
   TicketDetailState state;
-
   @override
   Widget build(BuildContext context) {
     return Column(children: [
@@ -33,18 +33,18 @@ class ItemTag extends StatelessWidget {
           ),
         )
       ] else if (itemtag == AppString.textMidesk) ...[
-        item(value: AppString.textMidesk, color: kMideskTag, context: context)
+        item(value: AppString.textMidesk, color: kMideskTag, contextt: context)
       ] else if (itemtag == AppString.textMiCXM) ...[
-        item(value: AppString.textMiCXM, color: kMiCXMTag, context: context)
+        item(value: AppString.textMiCXM, color: kMiCXMTag, contextt: context)
       ] else if (itemtag == AppString.textMiPCX) ...[
-        item(value: AppString.textMiPCX, color: kMiPBXTag, context: context)
+        item(value: AppString.textMiPCX, color: kMiPBXTag, contextt: context)
       ] else if (itemtag == AppString.textMisscall) ...[
         item(
             value: AppString.textMisscall,
             color: kMisscallTag,
-            context: context)
+            contextt: context)
       ] else ...[
-        item(value: itemtag, color: Colors.blue, context: context)
+        item(value: itemtag, color: Colors.blue, contextt: context)
       ]
     ]);
   }
@@ -52,16 +52,17 @@ class ItemTag extends StatelessWidget {
   Widget item(
       {required String value,
       required Color color,
-      required BuildContext context}) {
+      required BuildContext contextt}) {
     return InputChip(
       labelPadding: EdgeInsets.zero,
       onDeleted: () {
-        BlocProvider.of<TicketDetailCubit>(context)
+        BlocProvider.of<TicketDetailCubit>(contextt)
             .deleteTagCubit(idTicket: state.ticket.id, idTag: index)
-            .whenComplete(
-                () => context.read<TicketDetailCubit>().fetchTicket(id: id))
-            .whenComplete(
-                () => context.read<TicketDetailCubit>().getTagsCubit());
+            .then((value) =>
+                contextt.read<TicketDetailCubit>().fetchTicket(id: id))
+            .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());
+
+        // .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());
       },
       label: Text(
         value.toString(),

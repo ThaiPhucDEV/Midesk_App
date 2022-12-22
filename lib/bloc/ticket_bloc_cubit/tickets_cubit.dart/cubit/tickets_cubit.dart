@@ -103,7 +103,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     await repository
         .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter)
         .then((value) {
-      if (value.data.isEmpty) {
+      if (value.data.isEmpty || value.data == []) {
         canLoadmore = false;
         return;
       } else {

@@ -23,6 +23,7 @@ class TicketDetailState {
   final String mess;
   final String department;
   final String agent;
+  final List<String> images;
   final TicketDetailStatus ticketstatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
@@ -35,6 +36,7 @@ class TicketDetailState {
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
+      this.images = const [],
       this.classify = ClassifyComment.internal,
       this.department = '',
       this.agent = '',
@@ -51,6 +53,7 @@ class TicketDetailState {
       TicketDetailStatus? ticketstatus,
       String? mess,
       ClassifyComment? classify,
+      final List<String>? images,
       String? department,
       String? agent,
       List<dynamic>? departments,
@@ -65,6 +68,7 @@ class TicketDetailState {
     return TicketDetailState(
         ticket: ticket ?? this.ticket,
         mess: mess ?? this.mess,
+        images: images ?? this.images,
         classify: classify ?? this.classify,
         labels: labels ?? this.labels,
         categorys: categorys ?? this.categorys,

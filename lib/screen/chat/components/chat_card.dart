@@ -145,13 +145,13 @@ class ChatCard extends StatelessWidget {
                   child: RichText(
                     text: TextSpan(
                       style: DefaultTextStyle.of(context).style,
-                      children: const <TextSpan>[
-                        TextSpan(
+                      children: <TextSpan>[
+                        const TextSpan(
                             text: 'Assigee to: ',
                             style: TextStyle(fontSize: 11.0)),
                         TextSpan(
-                            text: 'James Jorro',
-                            style: TextStyle(
+                            text: '${chats.assign_name}',
+                            style: const TextStyle(
                                 color: Colors.black,
                                 fontWeight: FontWeight.bold,
                                 fontSize: 12.0)),

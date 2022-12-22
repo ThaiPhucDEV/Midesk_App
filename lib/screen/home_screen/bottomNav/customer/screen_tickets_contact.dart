@@ -152,6 +152,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                         status: item.status,
                         fullnameContact: item.getTicketCreator.fullname,
                         type: item.type,
+                        ticket: item.title,
                         priority: item.priority,
                         title: item.title,
                         id: item.id,

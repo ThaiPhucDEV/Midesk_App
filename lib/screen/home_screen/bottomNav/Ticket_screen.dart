@@ -160,12 +160,13 @@ class _TicketScreenState extends State<TicketScreen> {
                               },
                               child: Row(
                                 children: [
-                                  Flexible(child: Icon(Icons.people_alt_sharp)),
+                                  const Flexible(
+                                      child: Icon(Icons.people_alt_sharp)),
                                   Flexible(
                                     flex: 5,
                                     child: Padding(
-                                      padding:
-                                          EdgeInsets.symmetric(horizontal: 4.0),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 4.0),
                                       child: Text(
                                         state.department,
                                         style: const TextStyle(
@@ -174,7 +175,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                       ),
                                     ),
                                   ),
-                                  Flexible(child: Icon(Icons.arrow_drop_down))
+                                  const Flexible(
+                                      child: Icon(Icons.arrow_drop_down))
                                 ],
                               ),
                             ),
@@ -189,16 +191,18 @@ class _TicketScreenState extends State<TicketScreen> {
                                 });
                               },
                               child: (state.department == "Department")
-                                  ? Text('')
+                                  ? const Text('')
                                   : Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
-                                        Flexible(child: Icon(Icons.person)),
+                                        const Flexible(
+                                            child: Icon(Icons.person)),
                                         Flexible(
                                           flex: 5,
                                           child: Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  horizontal: 4.0),
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      horizontal: 4.0),
                                               child: Text(
                                                 state.agent,
                                                 // AppString.textAgent,
@@ -208,7 +212,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                         TextOverflow.ellipsis),
                                               )),
                                         ),
-                                        Flexible(
+                                        const Flexible(
                                             child: Icon(Icons.arrow_drop_down))
                                       ],
                                     ),
@@ -284,10 +288,11 @@ class _TicketScreenState extends State<TicketScreen> {
                 ));
           }
         }
+
         var item = state.tickets.data[index];
         return ItemTicket(
             indexx: index,
-            ticket: item,
+            ticket: item.title,
             contentSystem: item.getTicketsComment!.contentSystem,
             channel: item.channel,
             status: item.status,
@@ -1112,12 +1117,13 @@ class _TicketScreenState extends State<TicketScreen> {
                           elevation: 0,
                           color: kF4F4F4,
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
                             child: TextFormField(
                               controller: txtassignee,
                               decoration: InputDecoration(
                                   hintText: AppString.textSearch,
-                                  hintStyle: TextStyle(color: kCFCFCF),
+                                  hintStyle: const TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     color: Colors.green,
                                     icon: const Icon(Icons.search),
@@ -1127,7 +1133,7 @@ class _TicketScreenState extends State<TicketScreen> {
                           ),
                         ),
                         Container(
-                          padding: EdgeInsets.only(bottom: 15.0),
+                          padding: const EdgeInsets.only(bottom: 15.0),
                           height: size.height * 0.42,
                           child: ListView.builder(
                             padding: EdgeInsets.zero,
@@ -1210,7 +1216,7 @@ class _TicketScreenState extends State<TicketScreen> {
                 ),
 
                 //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
 
                 child: DefaultTextStyle(
                     style: const TextStyle(),
@@ -1232,7 +1238,8 @@ class _TicketScreenState extends State<TicketScreen> {
                           elevation: 0,
                           color: '#F4F4F4'.HextoColor(),
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
 
                             //    padding: const EdgeInsets.all(10.0),
                             child: TextFormField(
@@ -1250,49 +1257,52 @@ class _TicketScreenState extends State<TicketScreen> {
                           ),
                         ),
                         SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.4,
-                          child: ListView.builder(
-                            padding: EdgeInsets.symmetric(vertical: 5),
-                            itemBuilder: (context, index) {
-                              return Card(
-                                child: ListTile(
-                                  onTap: () {
-                                    _bloc.reloadName(
-                                        data2: state.agents[index]
-                                                ['fullname'] ??
-                                            "null name");
-                                    _bloc.getTicketByAgentCubit(
-                                        idAgent:
-                                            state.agents[index]['id'] ?? 13,
-                                        idDepartment: state.idDepartment);
-                                    Navigator.pop(context);
-                                  },
-                                  title: Text(
-                                    state.agents[index]['firstname'] ??
-                                        "null name",
-                                    style: TextStyle(
-                                      color: '#69BC86'.HextoColor(),
-                                      fontSize: 16.0,
+                          height: MediaQuery.of(context).size.height * 0.42,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 14.0),
+                            child: ListView.builder(
+                              padding: EdgeInsets.zero,
+                              itemBuilder: (context, index) {
+                                return Card(
+                                  child: ListTile(
+                                    onTap: () {
+                                      _bloc.reloadName(
+                                          data2: state.agents[index]
+                                                  ['fullname'] ??
+                                              "null name");
+                                      _bloc.getTicketByAgentCubit(
+                                          idAgent:
+                                              state.agents[index]['id'] ?? 13,
+                                          idDepartment: state.idDepartment);
+                                      Navigator.pop(context);
+                                    },
+                                    title: Text(
+                                      state.agents[index]['firstname'] ??
+                                          "null name",
+                                      style: TextStyle(
+                                        color: '#69BC86'.HextoColor(),
+                                        fontSize: 16.0,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
                                     ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+                                    leading: CircleAvatar(
+                                      backgroundColor: Colors.primaries[_random
+                                              .nextInt(Colors.primaries.length)]
+                                          [_random.nextInt(9) * 100],
+                                    ),
+                                    subtitle: Text(
+                                      state.agents[index]['email'] ??
+                                          "null email",
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ),
-                                  leading: CircleAvatar(
-                                    backgroundColor: Colors.primaries[_random
-                                            .nextInt(Colors.primaries.length)]
-                                        [_random.nextInt(9) * 100],
-                                  ),
-                                  subtitle: Text(
-                                    state.agents[index]['email'] ??
-                                        "null email",
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              );
-                            },
-                            itemCount: state.agents.length,
-                            shrinkWrap: true,
+                                );
+                              },
+                              itemCount: state.agents.length,
+                              shrinkWrap: true,
+                            ),
                           ),
                         ),
                       ],

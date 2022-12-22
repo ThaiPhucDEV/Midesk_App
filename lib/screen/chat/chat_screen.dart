@@ -26,11 +26,12 @@ import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/magic_search.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../../service/socket/socket_service.dart';
 import '../../utils/app_string.dart';
 
 class ChatsScreen extends StatefulWidget {
-  final SIPUAHelper? _helper;
-  const ChatsScreen(this._helper, {Key? key}) : super(key: key);
+  // final SIPUAHelper? _helper;
+  const ChatsScreen({Key? key}) : super(key: key);
 
   @override
   _ChatsScreenState createState() => _ChatsScreenState();
@@ -43,16 +44,16 @@ class _ChatsScreenState extends State<ChatsScreen>
   bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
-  SIPUAHelper? get helper => widget._helper;
+  //SIPUAHelper? get helper => widget._helper;
   late RegistrationState _registerState;
   final _storage = const FlutterSecureStorage();
   final scrollController = ScrollController();
   final NavigationService navigationService = locator<NavigationService>();
-  late Timer _timer;
+  Timer? timer;
   late ChatCubit _cubit;
-
+  var refreshKey = GlobalKey<RefreshIndicatorState>();
   String? receivedState;
-
+  TextEditingController _controller = TextEditingController();
   Widget appBarTitle = const Text(
     AppString.textMessage,
     style: TextStyle(color: Colors.white),
@@ -73,11 +74,27 @@ class _ChatsScreenState extends State<ChatsScreen>
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.loadPosts();
-
+    _cubit.loadPosts(refresh: true);
+    _controller = TextEditingController();
+    _controller.addListener(_onSearchChange);
     setupScrollController(context);
-    helper!.addSipUaHelperListener(this);
-    register();
+
+    //helper!.addSipUaHelperListener(this);
+    //register();
+  }
+
+  void debouncing({required Function() function, int waitForMs = 1000}) {
+    timer?.cancel();
+    timer = Timer(Duration(milliseconds: waitForMs), function);
+  }
+
+  void _onSearchChange() {
+    debouncing(
+      function: () {
+        print('get search from keyword: ${_controller.text}');
+        _cubit.searchContactsCubit(data: _controller.text);
+      },
+    );
   }
 
   void register() {
@@ -95,17 +112,19 @@ class _ChatsScreenState extends State<ChatsScreen>
     settings.displayName = "1223";
     settings.userAgent = 'Sip Client';
     settings.dtmfMode = DtmfMode.RFC2833;
-    helper!.start(settings);
+    //helper!.start(settings);
   }
 
   @override
   deactivate() {
     super.deactivate();
-    helper!.removeSipUaHelperListener(this);
+    //helper!.removeSipUaHelperListener(this);
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_onSearchChange);
+    timer!.cancel();
     super.dispose();
   }
 
@@ -143,28 +162,57 @@ class _ChatsScreenState extends State<ChatsScreen>
         title: appBarTitle,
         centerTitle: true,
         leadingWidth: 54,
-        leading: Align(
-          alignment: Alignment.centerRight,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 15.0),
-            child: Hero(
-              tag: 'hero-profile-picture',
-              child: Avatar.small(
-                url:
-                    "https://cdn3.iconfinder.com/data/icons/vector-icons-6/96/256-512.png",
-                state: stated(EnumHelper.getName(helper!.registerState.state)),
-                onTap: () {
-                  _refreshRegister();
-                },
-              ),
-            ),
-          ),
-        ),
+        // leading: Align(
+        //   alignment: Alignment.centerRight,
+        //   child: Padding(
+        //     padding: const EdgeInsets.only(left: 15.0),
+        //     child: Hero(
+        //       tag: 'hero-profile-picture',
+        //       child: Avatar.small(
+        //         url:
+        //             "https://cdn3.iconfinder.com/data/icons/vector-icons-6/96/256-512.png",
+        //         state:
+        //             stated(EnumHelper.getName(helper!.registerState.state)),
+        //         onTap: () {
+        //           _refreshRegister();
+        //         },
+        //       ),
+        //     ),
+        //   ),
+        // ),
         actions: <Widget>[
           IconButton(
               icon: actionIcon,
               onPressed: () {
-                //showSearch(context: context, delegate: MagicSearch());
+                setState(() {
+                  if (this.actionIcon.icon == Icons.search) {
+                    this.actionIcon = const Icon(Icons.close);
+                    this.appBarTitle = TextField(
+                      controller: _controller,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(
+                          Icons.search,
+                          color: Colors.white,
+                        ),
+                        hintText: "Search...",
+                        contentPadding: EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                        hintStyle: TextStyle(color: Colors.white),
+                        enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.white),
+                        ),
+                        focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.white),
+                        ),
+                      ),
+                    );
+                  } else {
+                    this.actionIcon = const Icon(Icons.search);
+                    this.appBarTitle = const Text("Messenger");
+                    _controller.text = "";
+                    _cubit.loadPosts(refresh: true);
+                  }
+                });
               })
         ],
       ),
@@ -193,12 +241,12 @@ class _ChatsScreenState extends State<ChatsScreen>
             child: !rmIcons ? const Icon(Icons.call) : null,
             backgroundColor: const Color.fromARGB(255, 98, 59, 241),
             foregroundColor: Colors.white,
-            onTap: () => Navigator.push(
-              context,
-              CupertinoPageRoute(
-                builder: (context) => CallContent(helper),
-              ),
-            ),
+            // onTap: () => Navigator.push(
+            //   context,
+            //   CupertinoPageRoute(
+            //     builder: (context) => CallContent(helper),
+            //   ),
+            // ),
             onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
           ),
           SpeedDialChild(
@@ -235,7 +283,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     settings.displayName = "1223";
     settings.userAgent = 'Sip Client';
     settings.dtmfMode = DtmfMode.RFC2833;
-    helper!.start(settings);
+    //helper!.start(settings);
   }
 
   Widget _buildBody(BuildContext ctt) {
@@ -245,13 +293,15 @@ class _ChatsScreenState extends State<ChatsScreen>
         CupertinoPageRoute(
           builder: (context) => BlocProvider(
             create: (context) => ChatPageCubit(ChatRepository()),
-            child: ChatPage(widget._helper, chats: chats),
+            child: ChatPage(chats: chats),
           ),
         ),
       );
     }
 
-    return BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
+    return RefreshIndicator(onRefresh: () async {
+      BlocProvider.of<ChatCubit>(context).loadPosts(refresh: true);
+    }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       if (state is ChatLoading && state.isFirstFetch) {
         return _loadingIndicator();
       }
@@ -271,6 +321,7 @@ class _ChatsScreenState extends State<ChatsScreen>
         return const Text("Nothing in data");
       } else {
         return ListView.builder(
+          key: refreshKey,
           controller: scrollController,
           itemBuilder: (context, index) {
             if (index < posts.length) {
@@ -291,7 +342,7 @@ class _ChatsScreenState extends State<ChatsScreen>
           itemCount: posts.length + (isLoading ? 1 : 0),
         );
       }
-    });
+    }));
   }
 
   Widget _loadingIndicator() {
@@ -333,7 +384,7 @@ class _ChatsScreenState extends State<ChatsScreen>
         barrierDismissible: false,
         context: navigationService.navigatorKey.currentContext!,
         builder: (_) {
-          _timer = Timer(const Duration(seconds: 5), () {
+          timer = Timer(const Duration(seconds: 5), () {
             BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
             PreferenceUtils.remove("profile");
             Navigator.pop(navigationService.navigatorKey.currentContext!);
@@ -346,7 +397,7 @@ class _ChatsScreenState extends State<ChatsScreen>
             child: _buildChild(navigationService.navigatorKey.currentContext!),
           );
         }).then((value) => {
-          if (_timer.isActive) {_timer.cancel()}
+          if (timer!.isActive) {timer!.cancel()}
         });
   }
 
@@ -360,6 +411,7 @@ class _ChatsScreenState extends State<ChatsScreen>
       child: Column(
         children: <Widget>[
           Container(
+            // ignore: sort_child_properties_last
             child: Padding(
               padding: const EdgeInsets.all(12.0),
               child: Image.asset(

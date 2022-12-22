@@ -17,6 +17,6 @@ class ChatLoading extends ChatState {
 }
 
 class ChatFailure extends ChatState {
-  @override
-  List<Object> get props => [];
+ final List<ChatMessage> chats;
+  ChatFailure(this.chats);
 }
