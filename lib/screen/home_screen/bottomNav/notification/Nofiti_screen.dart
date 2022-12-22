@@ -122,7 +122,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                             .maskReadCubit(id: data, idNoti: id['id']);
                         // ignore: use_build_context_synchronously
                         Navigator.push(context,
-                            CupertinoPageRoute(builder: (context) {
+                            MaterialPageRoute(builder: (context) {
                           return RepositoryProvider(
                             create: (context) =>
                                 context.read<TicketRepository>(),

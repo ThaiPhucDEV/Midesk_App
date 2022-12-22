@@ -87,9 +87,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             AppString.textName + ":",
             Text(
               widget.contact.fullname.toString(),
-              style: TextStyle(
-                  color: ColorHex.kAppBar.HextoColor(),
-                  fontWeight: FontWeight.w500),
+              style: TextStyle(fontWeight: FontWeight.w500),
             )),
         dataCompany.isNotEmpty
             ? _buildItem(
@@ -102,11 +100,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 AppString.textCompany + ':', const Text(AppString.textUnknow)),
         _buildItem(
             AppString.textPosition + ':', Text('${widget.contact.position} ')),
-        _buildItem(
-            AppString.textPhone + ':',
-            Column(
-              children: [...itemPhone],
-            )),
+        // không xóa ,ẩn tạm thời icon Phone
+        // _buildItem(
+        //     AppString.textPhone + ':',
+        //     Column(
+        //       children: [...itemPhone],
+        //     )),
         Row(children: const [
           Expanded(
             child: Text(' '),
