@@ -6,12 +6,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get_connect/http/src/utils/utils.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
-import 'package:midesk/action/actionstatus2.dart';
+import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
@@ -28,12 +29,15 @@ import '../../../../../libs/item_loading.dart';
 import '../../../../../utils/app_string.dart';
 import 'screen_macro.dart';
 import 'screen_seemore.dart';
+import 'package:midesk/utils/funtion_common.dart';
 
 class DetailTicketScreen extends StatefulWidget {
-  DetailTicketScreen({Key? key, this.indexx, required this.id})
+  DetailTicketScreen(
+      {Key? key, this.indexx, required this.id, required this.titleTicket})
       : super(key: key);
   int? indexx;
-  String id;
+  String titleTicket;
+  int id;
 
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
@@ -41,9 +45,8 @@ class DetailTicketScreen extends StatefulWidget {
 
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
   late TicketDetailCubit _cubit;
-  final ValueNotifier<bool> _counter = ValueNotifier<bool>(false);
   TextEditingController edittingAnswer = TextEditingController();
-  // final textFieldtitleController = TextEditingController();
+  final titleController = TextEditingController();
 
   late List<XFile> _image = [];
   late List<File> _files = [];
@@ -65,7 +68,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   dynamic index;
   bool isHiddenReply = false;
   bool isHiddenItem = false;
-  // var datas = Ticket.fakeData;
+
+  String? selectedValue;
+  var action = actionChangeStatus();
   List<String> itemsRequester = [
     AppString.textRequester,
   ];
@@ -95,8 +100,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     kSolvedStatus
   ];
 
-  String? selectedValue;
-  var action = actionChangeStatus();
+  @override
+  void initState() {
+    super.initState();
+    _cubit = context.read<TicketDetailCubit>();
+    _cubit.fetchTicket(id: widget.id.toString()).whenComplete(() {
+      _cubit.fetchDepartmentsCubit();
+    });
+    titleController.text = widget.titleTicket;
+
+    // _cubit.fetchDepartmentsCubit();
+  }
+
   Widget appbar({required String title, required Widget body}) {
     return Scaffold(
       appBar: AppBar(
@@ -123,90 +138,75 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
-          bloc: BlocProvider.of<TicketDetailCubit>(context),
-          listener: (context, state) {
-            // if (state.ticketstatus == TicketDetailStatus.success) {
-            //   Navigator.push(context,
-            //       CupertinoPageRoute(builder: (context) => TicketScreen()));
-            // }
-          },
+      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
           builder: (context, state) {
-            //  final states = TicketDetailLoaded().ticket;
-            if (state.ticketstatus == TicketDetailStatus.failure) {
-              return appbar(
-                  body: const Center(
-                    child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
+        if (state.ticketstatus == TicketDetailStatus.failure) {
+          return appbar(
+              body: const Center(
+                child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
+              ),
+              title: "Lỗi kết nối");
+        }
+        if (state.ticketstatus == TicketDetailStatus.loading) {
+          return appbar(
+              body: ItemLoading(title: AppString.textLoadingWait),
+              title: AppString.textLoading);
+        }
+        if (state.ticketstatus == TicketDetailStatus.success) {
+          return Scaffold(
+              appBar: AppBar(
+                elevation: 0,
+                backgroundColor: kAppBar,
+                leading: IconButton(
+                  icon: const Icon(
+                    Icons.keyboard_backspace_rounded,
                   ),
-                  title: "Lỗi kết nối");
-            }
-            if (state.ticketstatus == TicketDetailStatus.loading) {
-              return appbar(
-                body: ItemLoading(title: AppString.textLoadingWait),
-                title: AppString.textLoading,
-              );
-            }
-            if (state.ticketstatus == TicketDetailStatus.success) {
-              return Scaffold(
-                appBar: AppBar(
-                  elevation: 0,
-                  backgroundColor: kAppBar,
-                  leading: IconButton(
-                    icon: const Icon(
-                      Icons.keyboard_backspace_rounded,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  //   automaticallyImplyLeading: false,
-                  title: _buildAppbar(context, state.ticket, state),
+                  onPressed: () => Navigator.of(context).pop(),
                 ),
-                key: key,
-                body: RefreshIndicator(
-                    onRefresh: () async {
-                      BlocProvider.of<TicketDetailCubit>(context)
-                          .fetchTicket(id: widget.id.toString(), refresh: true);
-                    },
-                    child: Column(
-                      children: [
-                        _buildContent(context, state.ticket, state),
-                        _buildBottom(context),
-                      ],
-                    )
-                    // BlocBuilder<TicketDetailCubit, TicketDetailState>(
-                    //     builder: (context, state) {
-                    //   if (state.ticketstatus == TicketDetailStatus.success) {
-                    //     return Column(
-                    //       children: [
-                    //         _buildContent(context, state.ticket, state),
-                    //         _buildBottom(context),
-                    //       ],
-                    //     );
-                    //   }
-                    //   if (state.ticketstatus == TicketDetailStatus.loading) {
-                    //     return ItemLoading(title: AppString.textLoading);
-                    //   }
-                    //   return Text('error load detail ticket');
-                    // }),
-                    ),
-              );
-            }
-            return Text('error load detail ticket');
-          }),
+                //   automaticallyImplyLeading: false,
+                title:
+                    _buildAppbar(context, state.ticket, state, edittingAnswer),
+              ),
+              key: key,
+              body: RefreshIndicator(
+                  onRefresh: () async {
+                    BlocProvider.of<TicketDetailCubit>(context)
+                        .fetchTicket(id: widget.id.toString(), refresh: true);
+                  },
+                  child: Column(
+                    children: [
+                      buildContent(context, state),
+                      buildBottom(context, state),
+                    ],
+                  )));
+        }
+        return Text('error load detail ticket');
+      }),
     );
   }
 
-  @override
-  void initState() {
-    super.initState();
-    _cubit = context.read<TicketDetailCubit>();
-    _cubit.fetchTicket(id: widget.id.toString());
-    // var textFieldtitleController = TextEditingController(text: "Nhập nội dung");
-    _cubit.edit(edit: false);
-    index = widget.indexx;
+  loading({required bool check, required BuildContext context}) {
+    check == false
+        ? showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (BuildContext context) {
+              return Dialog(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CircularProgressIndicator(),
+                    Text("Loading"),
+                  ],
+                ),
+              );
+            },
+          )
+        : Navigator.of(context).pop();
   }
 
-  _buildAppbar(
-      BuildContext context, Ticketdetail states, TicketDetailState state) {
+  _buildAppbar(BuildContext context, Ticketdetail states,
+      TicketDetailState state, TextEditingController controller) {
     return Container(
       color: kAppBar,
       height: MediaQuery.of(context).size.height * 0.07,
@@ -259,20 +259,29 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ],
               )),
           Expanded(flex: 1, child: _popupMenu(context, states, state)),
-          // Expanded(
-          //   flex: 1,
-          //   child: IconButton(
-          //       alignment: Alignment.centerLeft,
-          //       onPressed: () {
-          //         Navigator.pop(context);
-          //       },
-          //       icon: SvgPicture.asset(
-          //         'assets/icon/send_icon.svg',
-          //         height: 22.0,
-          //         width: 22.0,
-          //         color: kWhiteColor,
-          //       )),
-          // ),
+          Expanded(
+            flex: 1,
+            child: IconButton(
+                alignment: Alignment.centerLeft,
+                onPressed: () {
+                  _cubit
+                      .classifyCommentCubit(
+                          classifyComment: state.classify,
+                          content: controller.text,
+                          idTicket: widget.id)
+                      .whenComplete(() {
+                    edittingAnswer.clear();
+                    _cubit.fetchTicket(id: widget.id.toString());
+                  });
+                  // Navigator.pop(context);
+                },
+                icon: SvgPicture.asset(
+                  'assets/icon/send_icon.svg',
+                  height: 22.0,
+                  width: 22.0,
+                  color: kWhiteColor,
+                )),
+          ),
         ],
       ),
     );
@@ -915,11 +924,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
-  _buildContent(
-      BuildContext context, Ticketdetail states, TicketDetailState state) {
-    var dataStatus = [];
-    status.map((e) => dataStatus.add(e));
-    _cubit.fetchDepartmentsCubit();
+  buildContent(BuildContext context, TicketDetailState state) {
     return Expanded(
       child: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -935,26 +940,37 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     Container(
                       width: MediaQuery.of(context).size.width,
                       padding: EdgeInsets.all(20.0),
-                      child: TextFormField(
-                        maxLines: 2,
-                        // controller: textFieldtitleController,
-                        // autofocus: true,
-                        decoration: const InputDecoration(
-                          fillColor: kWhiteColor,
-                          filled: true,
-                        ),
-                        onChanged: (value) {
-                          Ticketdetail valueNew = states.copyWith(title: value);
+                      child: Focus(
+                        onFocusChange: (value) {
+                          String valueNew = titleController.text;
                           Future.delayed(const Duration(milliseconds: 5000),
                               () {
-                            _cubit.updateTicketCubit(
-                                data: valueNew, id: states.id);
+                            _cubit.updateTicketCubit2(
+                                data: valueNew, id: state.ticket.id);
                           });
                         },
+                        child: TextFormField(
+                          maxLines: 2,
+                          controller: titleController,
+                          // autofocus: true,
+                          decoration: const InputDecoration(
+                            fillColor: kWhiteColor,
+                            filled: true,
+                          ),
+                          // onChanged: (value) {
+                          //   Ticketdetail valueNew =
+                          //       state.ticket.copyWith(title: value);
+                          //   Future.delayed(const Duration(milliseconds: 5000),
+                          //       () {
+                          //     _cubit.updateTicketCubit(
+                          //         data: valueNew, id: state.ticket.id);
+                          //   });
+                          // },
 
-                        initialValue: '${states.title}',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w500, fontSize: textSmall),
+                          // initialValue: '${state.ticket.title}',
+                          style: TextStyle(
+                              fontWeight: FontWeight.w500, fontSize: textSmall),
+                        ),
                       ),
                     ),
                   ],
@@ -968,101 +984,147 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         child: Padding(
                           padding: const EdgeInsets.only(left: 7.0),
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            // ignore: prefer_const_literals_to_create_immutables
-                            children: [
-                              Container(
-                                width: MediaQuery.of(context).size.width * 0.8,
-                                padding: const EdgeInsets.only(bottom: 5.0),
-                                child: Text('${states.requesterInfo.fullname}',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              // ignore: prefer_const_literals_to_create_immutables
+                              children: [
+                                Container(
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.9,
+                                  padding: const EdgeInsets.only(bottom: 5.0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      RichText(
+                                          text: TextSpan(children: <TextSpan>[
+                                        TextSpan(
+                                          text: 'by ',
+                                          style: TextStyle(color: k9E9E9E),
+                                        ),
+                                        TextSpan(
+                                            text:
+                                                '${state.ticket.requesterInfo.fullname}',
+                                            style: TextStyle(
+                                                color: kAppBar,
+                                                fontSize: textMedium))
+                                      ])),
+                                      // Text(
+                                      //     '${state.ticket.requesterInfo.fullname}',
+                                      //     maxLines: 2,
+                                      //     overflow: TextOverflow.ellipsis,
+                                      //     style: TextStyle(
+                                      //       color: kAppBar,
+                                      //       fontSize: textMedium,
+                                      //     )),
+                                      Text(
+                                          DateCommon.formatTime(
+                                              state.ticket.datecreate),
+                                          style: TextStyle(
+                                            fontSize: textTime,
+                                            color: k9E9E9E,
+                                          ))
+                                    ],
+                                  ),
+                                ),
+                                Text(AppString.textCategory,
                                     style: TextStyle(
-                                      color: kAppBar,
-                                      fontSize: textMedium,
+                                      color: k9E9E9E,
                                     )),
-                              ),
-                              Text(DateCommon.formatTime(states.datecreate),
-                                  style: TextStyle(
-                                    fontSize: textTime,
-                                    color: k9E9E9E,
-                                  ))
-                            ],
-                          ),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    state.ticket.getTicketCategory
+                                                .childrenLevel1.name !=
+                                            ''
+                                        ? Text(functionCommon.textCategory(
+                                            state.ticket.getTicketCategory
+                                                .childrenLevel1.name,
+                                            state.ticket.getTicketCategory
+                                                .childrenLevel2.name,
+                                            state.ticket.getTicketCategory
+                                                .childrenLevel3.name,
+                                          ))
+                                        : const Text('-'),
+                                    IconButton(
+                                      onPressed: () {
+                                        action.actionshowDialog(
+                                            context,
+                                            AppString.textCategory,
+                                            DialogAssignee().buildItemCategory(
+                                                categorys: state.categorys));
+                                      },
+                                      icon: Icon(Icons.edit),
+                                      iconSize: 15.0,
+                                    )
+                                  ],
+                                ),
+                              ]),
                         ),
                       ),
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                      vertical: 15.0, horizontal: 20.0),
+                SingleChildScrollView(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
+                  scrollDirection: Axis.horizontal,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      InkWell(
-                        onTap: () {},
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: Row(
                           children: [
-                            Container(
-                              padding: const EdgeInsets.only(bottom: 5.0),
-                              child: Text(
-                                AppString.textStatus,
-                                style: TextStyle(fontSize: textSmall),
-                              ),
+                            Text(
+                              AppString.textStatus,
+                              style: TextStyle(
+                                  fontSize: textSmall, color: k9E9E9E),
                             ),
                             InputChip(
                                 deleteIconColor: kWhiteColor,
                                 labelPadding: EdgeInsets.zero,
-                                backgroundColor:
-                                    changeColorStatus(states.status.toString()),
+                                backgroundColor: changeColorStatus(
+                                    state.ticket.status.toString()),
                                 label: ItemStatusDetail(
                                     selectedRadioStatus:
-                                        states.status.toString()),
+                                        state.ticket.status.toString()),
                                 onDeleted: () {
-                                  action.buildActionStatus(
+                                  action.actionshowDialog(
                                       context,
                                       AppString.textStatus,
-                                      ActionStatusChange(
-                                        // priority: priority,
+                                      ActionPriorityChange(
                                         state: state,
                                         status: status,
                                         color: colorStatus,
                                       ));
-                                })
+                                }),
                           ],
                         ),
                       ),
-                      InkWell(
-                        child: Column(
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: Row(
                           children: [
-                            Container(
-                              alignment: Alignment.center,
-                              child: Text(
-                                AppString.textPriority,
-                                style: TextStyle(fontSize: textSmall),
-                              ),
-                              width: 60.0,
-                              padding: const EdgeInsets.only(bottom: 5.0),
+                            Text(
+                              AppString.textPriority,
+                              style: TextStyle(
+                                  fontSize: textSmall, color: k9E9E9E),
                             ),
-                            //Text(states.priority.toString()),
                             InputChip(
                               deleteIconColor: kWhiteColor,
                               labelPadding: EdgeInsets.zero,
                               backgroundColor: changeColorPriority(
-                                  states.priority.toString()),
+                                  state.ticket.priority.toString()),
                               label: ItemPriority(
                                   selectedRadioPriority:
-                                      states.priority.toString()),
+                                      state.ticket.priority.toString()),
                               onDeleted: () {
-                                action.buildActionStatus(
+                                action.actionshowDialog(
                                     context,
                                     AppString.textPriority,
-                                    ActionStatusChange(
-                                      // status: status,
+                                    ActionPriorityChange(
                                       state: state,
-                                      // priority: priority,
                                       color: colorPriority,
                                     ));
                               },
@@ -1070,35 +1132,35 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           ],
                         ),
                       ),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            child: Text(
-                              AppString.textCancel,
-                              style: TextStyle(fontSize: textSmall),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        child: Row(
+                          children: [
+                            Text(
+                              AppString.textChannel,
+                              style: TextStyle(
+                                  fontSize: textSmall, color: k9E9E9E),
                             ),
-                            width: 60.0,
-                            padding: const EdgeInsets.only(bottom: 5.0),
-                          ),
-                          Chip(
-                            labelPadding: EdgeInsets.zero,
-                            backgroundColor: k03A9F4,
-                            label: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: const BorderRadius.all(
-                                      Radius.circular(15.0)),
-                                  color: k03A9F4,
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10.0, vertical: 3.0),
-                                child: Text(
-                                  '${states.channel}',
-                                  style: TextStyle(
-                                      color: Colors.white, fontSize: textSmall),
-                                )),
-                          )
-                        ],
+                            Chip(
+                              labelPadding: EdgeInsets.zero,
+                              backgroundColor: k03A9F4,
+                              label: Container(
+                                  decoration: const BoxDecoration(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(15.0)),
+                                    color: k03A9F4,
+                                  ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 2, vertical: 1),
+                                  child: Text(
+                                    '${state.ticket.channel}',
+                                    style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: textSmall),
+                                  )),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -1116,29 +1178,28 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 padding: const EdgeInsets.only(bottom: 5.0),
                                 child: Text(
                                   AppString.textAssignee,
-                                  style: TextStyle(fontSize: textSmall),
+                                  style: TextStyle(
+                                      fontSize: textSmall, color: k9E9E9E),
                                 )),
                             Row(
                               children: [
-                                Text('${states.getTicketAssign.fullname}',
+                                Text(state.ticket.getTicketAssign.fullname,
                                     style: TextStyle(
-                                        color: Colors.grey,
+                                        color: kBlackColor,
                                         fontSize: textSmall)),
                                 Padding(
                                   padding: const EdgeInsets.only(left: 10.0),
                                   child: InkWell(
                                     onTap: () {
-                                      DialogAssignee()
-                                          .actionDialogAssigneeDetail(
-                                              state: state,
-                                              context: context,
-                                              editingController:
-                                                  edittingAnswer);
+                                      DialogAssignee().DialogAssigneeDetail(
+                                          state: state,
+                                          context: context,
+                                          editingController: edittingAnswer);
                                     },
                                     child: const Icon(
                                       (Icons.edit),
                                       size: 14.0,
-                                      color: Colors.grey,
+                                      color: kBlackColor,
                                     ),
                                   ),
                                 )
@@ -1157,13 +1218,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               color: Colors.blue, fontSize: textSeemore),
                         ),
                         onPressed: () {
-                          Navigator.push(context,
-                              CupertinoPageRoute(builder: (context) {
-                            return
-                                // value: BlocProvider.of<TicketsCubit>(context),
-                                // child: SeemoreScreen(ticket: states));
-                                SeemoreScreen();
-                          }));
+                          Navigator.push(
+                              context,
+                              CupertinoPageRoute(
+                                  builder: (_) => BlocProvider.value(
+                                      value: BlocProvider.of<TicketsCubit>(
+                                          context),
+                                      child: SeemoreScreen(
+                                          id: widget.id.toString()))
+
+                                  // SeemoreScreen();
+                                  ));
                         },
                       ),
                     )
@@ -1174,24 +1239,26 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Visibility(
               visible: !isVisible,
               child: Padding(
-                padding:
-                    const EdgeInsets.only(left: 22.0, right: 22.0, top: 22.0),
-                child: ItemComment(
-                    date: states.getTicketsDetail.first.dateCreate,
-                    private: states.getTicketsDetail.first.private,
-                    states: states,
-                    image: states.getTicketsDetail.first.getTicketCreator !=
-                            null
-                        ? states.getTicketsDetail.first.getTicketCreator.path
-                        : "",
-                    name: states
-                        .getTicketsDetail.first.getTicketCreator.fullname
-                        .toString(),
-                    file: states.getTicketsDetail.first.attaments,
-                    title: states.getTicketsDetail.first.content.toString()),
-              ),
+                  padding:
+                      const EdgeInsets.only(left: 22.0, right: 22.0, top: 22.0),
+                  child: ItemComment(
+                      date: state.ticket.getTicketsDetail.first.dateCreate,
+                      private: state.ticket.getTicketsDetail.first.private,
+                      states: state.ticket,
+                      image: state.ticket.getTicketsDetail.first
+                                  .getTicketCreator !=
+                              null
+                          ? state.ticket.getTicketsDetail.first.getTicketCreator
+                              .path
+                          : "",
+                      name: state.ticket.getTicketsDetail.first.getTicketCreator
+                          .fullname
+                          .toString(),
+                      file: state.ticket.getTicketsDetail.first.attaments,
+                      title: state.ticket.getTicketsDetail.first.content
+                          .toString())),
             ),
-            states.getTicketsDetail.length > 2
+            state.ticket.getTicketsDetail.length > 2
                 ? Container(
                     padding: EdgeInsets.symmetric(
                       vertical: 0.5,
@@ -1219,7 +1286,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               radius: 16.0,
                               backgroundColor: kD9D9D9,
                               child: Text(
-                                '${states.getTicketsDetail.length - 2}',
+                                '${state.ticket.getTicketsDetail.length - 2}',
                                 style: const TextStyle(
                                     fontSize: 13.0, color: Colors.black),
                               ),
@@ -1250,27 +1317,31 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       child: Column(
                         children: [
                           ItemComment(
-                              date: states.getTicketsDetail[index].dateCreate,
-                              private: states.getTicketsDetail[index].private,
-                              states: states,
-                              name: states.getTicketsDetail[index]
+                              date: state
+                                  .ticket.getTicketsDetail[index].dateCreate,
+                              private:
+                                  state.ticket.getTicketsDetail[index].private,
+                              states: state.ticket,
+                              name: state.ticket.getTicketsDetail[index]
                                   .getTicketCreator.fullname
                                   .toString(),
-                              title: states.getTicketsDetail[index].content
+                              title: state
+                                  .ticket.getTicketsDetail[index].content
                                   .toString(),
-                              image: states.getTicketsDetail[index]
+                              image: state.ticket.getTicketsDetail[index]
                                           .getTicketCreator !=
                                       null
-                                  ? states.getTicketsDetail[index]
+                                  ? state.ticket.getTicketsDetail[index]
                                       .getTicketCreator.path
                                       .toString()
                                   : "",
-                              file: states.getTicketsDetail[index].attaments),
+                              file: state
+                                  .ticket.getTicketsDetail[index].attaments),
                         ],
                       ),
                     );
                   },
-                  itemCount: states.getTicketsDetail.length,
+                  itemCount: state.ticket.getTicketsDetail.length,
                 ),
               ),
             ),
@@ -1279,22 +1350,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               child: Padding(
                 padding: const EdgeInsets.only(
                     left: 22.0, right: 22.0, bottom: 20.0),
-                child: states.getTicketsDetail.length == 1
+                child: state.ticket.getTicketsDetail.length == 1
                     ? Container()
                     : ItemComment(
-                        date: states.getTicketsDetail.last.dateCreate,
-                        private: states.getTicketsDetail.last.private,
-                        states: states,
-                        image: states.getTicketsDetail.last.getTicketCreator !=
+                        date: state.ticket.getTicketsDetail.last.dateCreate,
+                        private: state.ticket.getTicketsDetail.last.private,
+                        states: state.ticket,
+                        image: state.ticket.getTicketsDetail.last
+                                    .getTicketCreator !=
                                 null
-                            ? states.getTicketsDetail.last.getTicketCreator.path
+                            ? state.ticket.getTicketsDetail.last
+                                .getTicketCreator.path
                                 .toString()
                             : "",
-                        name: states
-                            .getTicketsDetail.last.getTicketCreator.fullname
+                        name: state.ticket.getTicketsDetail.last
+                            .getTicketCreator.fullname
                             .toString(),
-                        file: states.getTicketsDetail.last.attaments,
-                        title: states.getTicketsDetail.last.content.toString(),
+                        file: state.ticket.getTicketsDetail.last.attaments,
+                        title: state.ticket.getTicketsDetail.last.content
+                            .toString(),
                       ),
               ),
             )
@@ -1304,7 +1378,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  _buildBottom(BuildContext context) {
+  buildBottom(BuildContext context, TicketDetailState state) {
     return Container(
       color: kF4F4F4,
       child: Column(
@@ -1322,7 +1396,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _offsetPopup(),
+                  offsetPopup(state.classify, context, state),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
                     child: TextFormField(
@@ -1631,8 +1705,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
   }
 
-  _offsetPopup() => DropdownButtonHideUnderline(
-        child: DropdownButton2(
+  offsetPopup(
+    ClassifyComment classifyComment,
+    BuildContext context,
+    TicketDetailState state,
+  ) =>
+      DropdownButtonHideUnderline(
+        child: DropdownButton2<ClassifyComment>(
           iconEnabledColor: Colors.blue,
           itemPadding: const EdgeInsets.symmetric(horizontal: 10.0),
           hint: const Text(
@@ -1642,11 +1721,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               color: Colors.blue,
             ),
           ),
-          items: items
-              .map((item) => DropdownMenuItem<String>(
+          value: classifyComment,
+          items: ClassifyComment.values
+              .map((item) => DropdownMenuItem(
                     value: item,
                     child: Text(
-                      item,
+                      item.classify,
                       style: const TextStyle(
                         fontSize: 12,
                         color: Colors.blue,
@@ -1654,11 +1734,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     ),
                   ))
               .toList(),
-          value: selectedValue,
+
           onChanged: (value) {
-            setState(() {
-              selectedValue = value.toString();
-            });
+            if (value != null) {
+              BlocProvider.of<TicketDetailCubit>(context)
+                  .changeClassifyComment(value);
+            }
           },
           buttonHeight: 30,
           //r  buttonWidth: MediaQuery.of(context).size.width * 0.3,

@@ -11,8 +11,6 @@ import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
-import '../../bloc/auth_bloc/auth_bloc.dart';
-import '../../bloc/auth_bloc/auth_event.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';

@@ -10,11 +10,12 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
-import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart'; 
+import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/date_common.dart';
 
+import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/preference_utils.dart';
@@ -95,27 +96,26 @@ class _ItemTicketState extends State<ItemTicket>
             },
             onTap: () {
               if (context.read<TicketBloc>().selected.isEmpty) {
-                Navigator.push(_, CupertinoPageRoute(builder: (context) {
-                  return RepositoryProvider(
-                    create: (context) => context.read<TicketRepository>(),
+                Navigator.push(_, MaterialPageRoute(builder: (context) {
+                  return BlocProvider.value(
+                    value: BlocProvider.of<TicketDetailCubit>(context),
+                    // create: (context) => context.read<TicketRepository>(),
                     child: DetailTicketScreen(
-                      id: widget.id.toString(),
-                      indexx: widget.indexx,
-                    ),
+                        id: widget.id,
+                        indexx: widget.indexx,
+                        titleTicket: widget.ticket!.title),
                   );
                 }))
                     // setState(() {
                     //   isCount = isCount + 1;
                     // });
-                    .then((value) {
-                  setState(() {
-                    isCount = isCount + 1;
-                    context.read<TicketsCubit>().loadTicketBack(id: id);
-                    context
-                        .read<NotificationCubit>()
-                        .fetchNotifications(id: id);
-                  });
-                });
+                    .then((value) => setState(() {
+                          isCount = isCount + 1;
+                          context.read<TicketsCubit>().loadTicketBack(id: id);
+                          context
+                              .read<NotificationCubit>()
+                              .fetchNotifications(id: id);
+                        }));
               }
 
               // nếu selected không chứa ticket và selected không rỗng

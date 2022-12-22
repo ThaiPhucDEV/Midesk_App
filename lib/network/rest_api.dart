@@ -64,6 +64,7 @@ class DioHttpProvider {
             HttpHeaders.contentTypeHeader: "application/json",
           }),
           queryParameters: params);
+      print('HTTP STATUS CODE ' + res.statusCode.toString());
       if (res != null) {
         responseJson = _returnResponse(res);
       }
@@ -215,6 +216,7 @@ class DioHttpProvider {
       data: body,
       queryParameters: params,
     );
+    print("POST RESPONSE ${res.statusCode}");
     responseJson = _returnResponse(res);
     return responseJson;
   }

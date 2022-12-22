@@ -1,10 +1,14 @@
 class AppString {
   static const String textMidesk = 'Midesk';
+  static const String textMiCXM = 'MiCXM';
+  static const String textMiPCX = 'MiPCX';
+  static const String textMisscall = 'misscall';
   static const String textTicket = 'Ticket';
   static const String textMessage = 'Messenger';
   static const String textContact = 'Contact';
   static const String textNotification = 'Notification';
   static const String textSetting = 'Settings';
+  static const String textError = 'Error Value,Pls check again';
 
   static const String textOmniChannel = 'Omni-channel';
   static const String textMultiChannel = 'Multi-channel';
@@ -21,13 +25,16 @@ class AppString {
   static const String textQrcode = 'I have an account via QR Code';
   static const String textLoginbyQR = 'Login by QR Code';
   static const String textPowerby = 'Powered by MITEK';
+  static const String textVersion = 'Version: ';
 
   static const String btnLogin = 'LOGIN';
   static const String btnAddnew = 'Add New';
   static const String btnChangePassword = 'Change Password';
+  static const String btnReport = 'Report';
   static const String btnAbout = 'About';
   static const String btnLogout = 'Log Out';
   static const String btnTakeme = 'Take me';
+  static const String textChannel = 'Channel';
 
   static const String textNew = 'New';
   static const String textOpen = 'Open';

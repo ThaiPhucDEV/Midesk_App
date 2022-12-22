@@ -2,6 +2,22 @@ part of 'ticket_detail_cubit.dart';
 
 enum TicketDetailStatus { init, loading, success, failure }
 
+enum ClassifyComment {
+  public,
+  internal;
+
+  String get classify {
+    switch (this) {
+      case ClassifyComment.public:
+        return 'Public Reply';
+      case ClassifyComment.internal:
+        return 'Internal Reply';
+      default:
+        return 'data error comment calssify';
+    }
+  }
+}
+
 class TicketDetailState {
   final Ticketdetail ticket;
   final String mess;
@@ -10,12 +26,22 @@ class TicketDetailState {
   final TicketDetailStatus ticketstatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
+  final List<dynamic> tags;
+  final List<dynamic> labels;
+  final List<dynamic> categorys;
+  final ClassifyComment classify;
+  final String category;
 
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
+      this.classify = ClassifyComment.internal,
       this.department = '',
       this.agent = '',
+      this.labels = const [],
+      this.category = '-',
+      this.categorys = const [],
+      this.tags = const [],
       this.departments = const [],
       this.agents = const [],
       this.ticket = const Ticketdetail.empty()});
@@ -24,14 +50,26 @@ class TicketDetailState {
       {Ticketdetail? ticket,
       TicketDetailStatus? ticketstatus,
       String? mess,
+      ClassifyComment? classify,
       String? department,
       String? agent,
       List<dynamic>? departments,
       List<dynamic>? agents,
-      bool? isEdit}) {
+      bool? isEdit,
+      List<dynamic>? tags,
+      List<dynamic>? labels,
+      List<dynamic>? categorys,
+      String? tag,
+      String? category,
+      String? label}) {
     return TicketDetailState(
         ticket: ticket ?? this.ticket,
         mess: mess ?? this.mess,
+        classify: classify ?? this.classify,
+        labels: labels ?? this.labels,
+        categorys: categorys ?? this.categorys,
+        category: category ?? this.category,
+        tags: tags ?? this.tags,
         department: department ?? this.department,
         agent: agent ?? this.agent,
         departments: departments ?? this.departments,

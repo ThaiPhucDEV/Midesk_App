@@ -50,7 +50,7 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
         value.toString(),
         style: TextStyle(color: Colors.white, fontSize: textSmall),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 3.0),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
     );
   }
 }

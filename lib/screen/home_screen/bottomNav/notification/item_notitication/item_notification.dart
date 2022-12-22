@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:html/parser.dart';
-import 'package:intl/intl.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
 
@@ -89,7 +87,7 @@ class ItemNotifications extends StatelessWidget {
                           ),
                         ),
                         Align(
-                            alignment: Alignment.bottomLeft,
+                            alignment: Alignment.bottomRight,
                             // ignore: avoid_unnecessary_containers
                             child: Container(
                               padding:

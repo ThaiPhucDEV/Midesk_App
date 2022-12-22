@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
 class ItemPriority extends StatefulWidget {
@@ -49,9 +50,9 @@ class _ItemPriorityState extends State<ItemPriority> {
       ),
       child: Text(
         value.toString(),
-        style: TextStyle(color: Colors.white),
+        style: TextStyle(color: Colors.white, fontSize: textSmall),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 3.0),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
     );
   }
 }

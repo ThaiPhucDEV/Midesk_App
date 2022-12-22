@@ -85,7 +85,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                           ),
                           InkWell(
                             onTap: () {
-                              action.buildActionStatus(
+                              action.actionshowDialog(
                                   context,
                                   AppString.textStatus,
                                   action.buildItemStatus(context, _status,
@@ -185,22 +185,23 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                       child: widget.ticket.tags != []
                                           ? SizedBox(
                                               height: 30.0,
-                                              child: ListView.builder(
-                                                scrollDirection:
-                                                    Axis.horizontal,
-                                                physics:
-                                                    const ClampingScrollPhysics(),
-                                                itemBuilder: (context, index) =>
-                                                    ItemTag(
-                                                        itemtag: widget.ticket
-                                                            .tags[index].name),
-                                                itemCount:
-                                                    widget.ticket.tags.length,
-                                                shrinkWrap: true,
-                                              )
+                                              // child: ListView.builder(
+                                              //   scrollDirection:
+                                              //       Axis.horizontal,
+                                              //   physics:
+                                              //       const ClampingScrollPhysics(),
+                                              //   itemBuilder: (context, index) =>
+                                              //       ItemTag(index: ,
+                                              //           state: state,
+                                              //           itemtag: widget.ticket
+                                              //               .tags[index].name),
+                                              //   itemCount:
+                                              //       widget.ticket.tags.length,
+                                              //   shrinkWrap: true,
+                                              // )
 
                                               //  width: MediaQuery.of(context).size.width * 0.4
-                                              )
+                                            )
                                           : Text('-'),
                                     ),
                                   ],
