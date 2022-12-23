@@ -221,24 +221,26 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                               ))
                           : const Text('-')),
                 ),
-                IconButton(
-                    onPressed: () {
-                      action.actionshowDialog(
-                          context,
-                          AppString.textLabel,
-                          DialogAssignee().buildItemLabel(
-                            context: context,
-                            id: widget.id,
-                            tickets: state.ticket,
-                            state: state,
-                            labels: state.labels,
-                          ));
-                    },
-                    icon: Icon(
-                      Icons.add,
-                      size: 15,
-                      color: k9E9E9E,
-                    ))
+                state.ticket.getTicketLabel.name.isEmpty
+                    ? IconButton(
+                        onPressed: () {
+                          action.actionshowDialog(
+                              context,
+                              AppString.textLabel,
+                              DialogAssignee().buildItemLabel(
+                                context: context,
+                                id: widget.id,
+                                tickets: state.ticket,
+                                state: state,
+                                labels: state.labels,
+                              ));
+                        },
+                        icon: Icon(
+                          Icons.add,
+                          size: 15,
+                          color: k9E9E9E,
+                        ))
+                    : Container()
               ],
             ),
             _ItemRow(

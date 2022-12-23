@@ -63,6 +63,7 @@ class AppString {
   static const String textCancel = 'Cancel';
   static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
+  static const String textAssign = '+ Assign';
   static const String textRequester = 'Requester';
   static const String textCategory = 'Category';
   static const String textTag = 'Tag';
