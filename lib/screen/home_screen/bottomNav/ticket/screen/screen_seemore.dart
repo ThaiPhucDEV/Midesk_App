@@ -139,36 +139,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // _ItemRow(
-                //     text: AppString.textCategory,
-                //     widget: Row(
-                //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //       children: [
-                //         state.ticket.getTicketCategory.childrenLevel1.name != ''
-                //             ? Text(functionCommon.textCategory(
-                //                 state.ticket.getTicketCategory.childrenLevel1
-                //                     .name,
-                //                 state.ticket.getTicketCategory.childrenLevel2
-                //                     .name,
-                //                 state.ticket.getTicketCategory.childrenLevel3
-                //                     .name,
-                //               ))
-                //             : const Text('-'),
-                //       ],
-                //     )),
-                // IconButton(
-                //   onPressed: () {
-                //     action.actionshowDialog(
-                //         context,
-                //         AppString.textCategory,
-                //         DialogAssignee()
-                //             .buildItemCategory(categorys: state.categorys));
-                //   },
-                //   icon: Icon(Icons.edit),
-                //   iconSize: 15.0,
-                // )
-              ],
+              children: [],
             ),
             SizedBox(
               height: 10.0,
@@ -252,24 +223,26 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                               ))
                           : const Text('-')),
                 ),
-                IconButton(
-                    onPressed: () {
-                      action.actionshowDialog(
-                          context,
-                          AppString.textLabel,
-                          DialogAssignee().buildItemLabel(
-                            context: context,
-                            id: widget.id,
-                            tickets: state.ticket,
-                            state: state,
-                            labels: state.labels,
-                          ));
-                    },
-                    icon: Icon(
-                      Icons.add,
-                      size: 15,
-                      color: k9E9E9E,
-                    ))
+                state.ticket.getTicketLabel.name.isEmpty
+                    ? IconButton(
+                        onPressed: () {
+                          action.actionshowDialog(
+                              context,
+                              AppString.textLabel,
+                              DialogAssignee().buildItemLabel(
+                                context: context,
+                                id: widget.id,
+                                tickets: state.ticket,
+                                state: state,
+                                labels: state.labels,
+                              ));
+                        },
+                        icon: Icon(
+                          Icons.add,
+                          size: 15,
+                          color: k9E9E9E,
+                        ))
+                    : Container()
               ],
             ),
             _ItemRow(

@@ -50,9 +50,10 @@ class _ItemPriorityState extends State<ItemPriority> {
       ),
       child: Text(
         value.toString(),
-        style: TextStyle(color: Colors.white, fontSize: textSmall),
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.white, fontSize: textMini),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 5),
     );
   }
 }

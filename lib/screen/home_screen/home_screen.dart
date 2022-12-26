@@ -60,7 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Scaffold(
           bottomNavigationBar: SizedBox(
             height: Platform.isIOS
-                ? (SizeExtension.safeBlockVertical! * 14)
+                ? (SizeExtension.safeBlockVertical! * 12)
                 : (SizeExtension.safeBlockVertical! * 8),
             child: BottomNavigationBar(
                 selectedFontSize: Platform.isIOS
@@ -84,8 +84,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: Image.asset(
                         'assets/images/ticket.png',
                         color: kBlueColor,
-                        width: SizeExtension.safeBlockVertical! * 7,
-                        height: SizeExtension.safeBlockHorizontal! * 4.5,
+                        width: SizeExtension.safeBlockVertical! * 8,
+                        height: SizeExtension.safeBlockHorizontal! * 6,
                       ),
                     ),
                     label: AppString.textTicket,
@@ -93,8 +93,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Image.asset(
                         'assets/images/ticket.png',
-                        width: SizeExtension.safeBlockVertical! * 7,
-                        height: SizeExtension.safeBlockHorizontal! * 4.5,
+                        width: SizeExtension.safeBlockVertical! * 8,
+                        height: SizeExtension.safeBlockHorizontal! * 6,
                       ),
                     ),
                   ),
@@ -105,8 +105,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Image.asset(
                             'assets/images/chatt.png',
                             color: kBlueColor,
-                            width: SizeExtension.safeBlockVertical! * 7,
-                            height: SizeExtension.safeBlockHorizontal! * 4.5,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
                           ),
                         ),
                         label: AppString.textMessage,
@@ -114,8 +114,8 @@ class _HomeScreenState extends State<HomeScreen> {
                           padding: const EdgeInsets.only(bottom: 5),
                           child: Image.asset(
                             'assets/images/chatt.png',
-                            width: SizeExtension.safeBlockVertical! * 7,
-                            height: SizeExtension.safeBlockHorizontal! * 4.5,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
                           ),
                         )),
                   BottomNavigationBarItem(
@@ -124,8 +124,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Image.asset(
                           'assets/images/people.png',
                           color: kBlueColor,
-                          width: SizeExtension.safeBlockVertical! * 7,
-                          height: SizeExtension.safeBlockHorizontal! * 4.5,
+                          width: SizeExtension.safeBlockVertical! * 8,
+                          height: SizeExtension.safeBlockHorizontal! * 6,
                         ),
                       ),
                       label: AppString.textContact,
@@ -133,8 +133,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset(
                           'assets/images/people.png',
-                          width: SizeExtension.safeBlockVertical! * 7,
-                          height: SizeExtension.safeBlockHorizontal! * 4.5,
+                          width: SizeExtension.safeBlockVertical! * 8,
+                          height: SizeExtension.safeBlockHorizontal! * 6,
                         ),
                       )),
                   if (auth.IsView('social'))
@@ -144,18 +144,19 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Image.asset(
                             'assets/images/bell_ring.png',
                             color: kBlueColor,
-                            width: SizeExtension.safeBlockVertical! * 7,
-                            height: SizeExtension.safeBlockHorizontal! * 4.5,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
                           ),
                         ),
                         label: AppString.textNotification,
                         icon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
                           child: Stack(children: [
-                            Image.asset('assets/images/bell_ring.png',
-                                width: SizeExtension.safeBlockVertical! * 7,
-                                height:
-                                    SizeExtension.safeBlockHorizontal! * 4.5),
+                            Image.asset(
+                              'assets/images/bell_ring.png',
+                              width: SizeExtension.safeBlockVertical! * 8,
+                              height: SizeExtension.safeBlockHorizontal! * 6,
+                            ),
                             BlocBuilder<NotificationCubit, NotificationState>(
                               builder: (context, state) {
                                 return state.total == 0
@@ -188,8 +189,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Image.asset(
                           'assets/images/settings.png',
                           color: kBlueColor,
-                          width: SizeExtension.safeBlockVertical! * 7,
-                          height: SizeExtension.safeBlockHorizontal! * 4.5,
+                          width: SizeExtension.safeBlockVertical! * 8,
+                          height: SizeExtension.safeBlockHorizontal! * 6,
                         ),
                       ),
                       label: AppString.textSetting,
@@ -197,8 +198,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset(
                           'assets/images/settings.png',
-                          width: SizeExtension.safeBlockVertical! * 7,
-                          height: SizeExtension.safeBlockHorizontal! * 4.5,
+                          width: SizeExtension.safeBlockVertical! * 8,
+                          height: SizeExtension.safeBlockHorizontal! * 6,
                         ),
                       )),
                 ],

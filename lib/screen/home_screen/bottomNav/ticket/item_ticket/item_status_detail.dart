@@ -48,7 +48,8 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
           borderRadius: const BorderRadius.all(Radius.circular(15.0))),
       child: Text(
         value.toString(),
-        style: TextStyle(color: Colors.white, fontSize: textSmall),
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.white, fontSize: textMini),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
     );

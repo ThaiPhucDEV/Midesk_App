@@ -25,3 +25,19 @@ Color changeColorPriority(String priority) {
     return kUrgentPriority;
   }
 }
+
+changeColorChannel(String channel) {
+  if (channel == 'facebook') {
+    return Kfacebook;
+  } else if (channel == 'voice') {
+    return KVoice;
+  } else if (channel == 'zalo') {
+    return KZalo;
+  } else if (channel == 'email') {
+    return KEmail;
+  } else if (channel == 'web') {
+    return KWeb;
+  } else {
+    return KOther;
+  }
+}
