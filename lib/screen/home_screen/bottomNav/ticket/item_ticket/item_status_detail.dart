@@ -51,7 +51,7 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
         textAlign: TextAlign.center,
         style: TextStyle(color: Colors.white, fontSize: textMini),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
     );
   }
 }

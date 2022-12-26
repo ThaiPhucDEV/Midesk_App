@@ -16,6 +16,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
@@ -1164,25 +1165,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               ),
                             ),
                             Chip(
-                              labelPadding: EdgeInsets.zero,
-                              backgroundColor: changeColorChannel(
-                                  state.ticket.channel.toString()),
-                              label: Container(
+                                labelPadding: EdgeInsets.zero,
+                                backgroundColor: changeColorChannel(
+                                    state.ticket.channel.toString()),
+                                label: Container(
                                   width: 40,
-                                  decoration: const BoxDecoration(
-                                    borderRadius:
-                                        BorderRadius.all(Radius.circular(15.0)),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 0, vertical: 1),
-                                  child: Text(
-                                    '${state.ticket.channel}',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: textMini),
-                                  )),
-                            ),
+                                  child: ItemChannelDetail(
+                                      selectedRadioChannel:
+                                          state.ticket.channel),
+                                )),
                           ],
                         ),
                       ),

@@ -56,6 +56,7 @@ const Color KZalo = Color(0xFF03A9F4);
 const Color KVoice = Color(0xFF65CC14);
 const Color KWeb = Color(0xFF78B569);
 const Color KEmail = Color(0xFFC27BA0);
+const Color KAPI = Color(0xFFDAC3F7);
 const Color KOther = Color(0xFFBCF2C5);
 
 const Color kMideskTag = Color(0xFFBCF2C5);
