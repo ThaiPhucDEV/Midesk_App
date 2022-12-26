@@ -148,19 +148,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-          builder: (context, state) {
-        // if (state.ticketstatus == TicketDetailStatus.failure) {
-        //   return appbar(
-        //       body: const Center(
-        //         child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
-        //       ),
-        //       title: "Lỗi kết nối");
-        // }
-        return Stack(
-          children: [
-            Scaffold(
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+            builder: (context, state) {
+          // if (state.ticketstatus == TicketDetailStatus.failure) {
+          //   return appbar(
+          //       body: const Center(
+          //         child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
+          //       ),
+          //       title: "Lỗi kết nối");
+          // }
+          if (state.ticketstatus == TicketDetailStatus.loading) {
+            return appbar(
+                body: Center(
+                  child: ItemLoading(title: AppString.textLoading),
+                ),
+                title: "Loading...");
+          }
+          if (state.ticketstatus == TicketDetailStatus.success) {
+            return Scaffold(
                 appBar: AppBar(
                   elevation: 0,
                   backgroundColor: kAppBar,
@@ -185,19 +191,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         buildContent(context, state),
                         buildBottom(context, state),
                       ],
-                    ))),
-            if (state.ticketstatus == TicketDetailStatus.loading)
-              Scaffold(
-                body: LoadingWidget(title: AppString.textLoading),
-                backgroundColor: Colors.transparent,
-              )
-          ],
-        );
-      }
-
-          // return Card(child: Center(child: Text('error load detail ticket')));
-          ),
-    );
+                    )));
+          }
+          return Card(child: Center(child: Text('Error load detail ticket')));
+        }));
   }
 
   _buildAppbar(BuildContext context, Ticketdetail states,
@@ -227,12 +224,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 onPressed: () {
                   _cubit
                       .classifyCommentCubit(
+                          id: widget.id.toString(),
                           classifyComment: state.classify,
                           content: controller.text,
                           idTicket: widget.id)
                       .whenComplete(() {
                     edittingAnswer.clear();
-                    _cubit.fetchTicket(id: widget.id.toString());
+                    // _cubit.fetchTicket(id: widget.id.toString());
                   });
                   // Navigator.pop(context);
                 },
