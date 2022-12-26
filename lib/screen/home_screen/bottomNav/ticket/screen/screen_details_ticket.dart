@@ -1046,14 +1046,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     state.ticket.getTicketCategory
                                                 .childrenLevel1.name !=
                                             ''
-                                        ? Text(functionCommon.textCategory(
-                                            state.ticket.getTicketCategory
-                                                .childrenLevel1.name,
-                                            state.ticket.getTicketCategory
-                                                .childrenLevel2.name,
-                                            state.ticket.getTicketCategory
-                                                .childrenLevel3.name,
-                                          ))
+                                        ? Expanded(
+                                            flex: 8,
+                                            child: Text(
+                                                functionCommon.textCategory(
+                                              state.ticket.getTicketCategory
+                                                  .childrenLevel1.name,
+                                              state.ticket.getTicketCategory
+                                                  .childrenLevel2.name,
+                                              state.ticket.getTicketCategory
+                                                  .childrenLevel3.name,
+                                            )),
+                                          )
                                         : const Text('-'),
                                     IconButton(
                                       onPressed: () {
