@@ -13,11 +13,13 @@ import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/service_location.dart';
+import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
@@ -80,6 +82,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    bool isLogin = locator<SharedPreferencesManager>().onboard;
     final userRepository = UserRepository();
     final ticketRepo = TicketRepository();
     final customersRepo = ContactsRepo();
@@ -124,61 +127,65 @@ class _MyAppState extends State<MyApp> {
           fontFamily: 'Rubik',
           primarySwatch: Colors.blueGrey,
         ),
-        home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
-          builder: (context, state) {
-            if (state is AuthenticationAuthenticated) {
-              return HomeScreen();
-            }
-            if (state is AuthenticationLoading) {
-              return Scaffold(
-                body: Container(
-                  color: Colors.white,
-                  width: MediaQuery.of(context).size.width,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const <Widget>[
-                      SizedBox(
-                        height: 25.0,
-                        width: 25.0,
-                        child: CircularProgressIndicator(
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
-                          strokeWidth: 4.0,
+        home: isLogin
+            ? IntroPage(userRepository: userRepository)
+            : BlocBuilder<AuthenticationBloc, AuthenticationState>(
+                builder: (context, state) {
+                  if (state is AuthenticationAuthenticated) {
+                    return HomeScreen();
+                  }
+                  if (state is AuthenticationLoading) {
+                    return Scaffold(
+                      body: Container(
+                        color: Colors.white,
+                        width: MediaQuery.of(context).size.width,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: const <Widget>[
+                            SizedBox(
+                              height: 25.0,
+                              width: 25.0,
+                              child: CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                    Color(0xFF6584f7)),
+                                strokeWidth: 4.0,
+                              ),
+                            )
+                          ],
                         ),
-                      )
-                    ],
-                  ),
-                ),
-              );
-            }
-            if (state is AuthenticationUnauthenticated) {
-              return IntroPage(userRepository: userRepository);
-            }
-
-            return Scaffold(
-              body: Container(
-                color: Colors.white,
-                width: MediaQuery.of(context).size.width,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const <Widget>[
-                    SizedBox(
-                      height: 25.0,
-                      width: 25.0,
-                      child: CircularProgressIndicator(
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
-                        strokeWidth: 4.0,
                       ),
-                    )
-                  ],
-                ),
+                    );
+                  }
+                  if (state is AuthenticationUnauthenticated) {
+                    return LoginScreen(
+                      userRepository: UserRepository(),
+                    );
+                  }
+
+                  return Scaffold(
+                    body: Container(
+                      color: Colors.white,
+                      width: MediaQuery.of(context).size.width,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: const <Widget>[
+                          SizedBox(
+                            height: 25.0,
+                            width: 25.0,
+                            child: CircularProgressIndicator(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                  Color(0xFF6584f7)),
+                              strokeWidth: 4.0,
+                            ),
+                          )
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
-            );
-          },
-        ),
       ),
     );
   }

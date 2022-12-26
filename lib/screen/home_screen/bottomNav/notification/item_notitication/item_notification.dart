@@ -70,9 +70,12 @@ class ItemNotifications extends StatelessWidget {
                             Text(
                               _parseHtmlString(title),
                               maxLines: 2,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 14.0,
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: hasView == false  
+                                     ?  FontWeight.w500:
+                                       FontWeight.normal,
+                                   
                                   color: Colors.black),
                             ),
                             Padding(

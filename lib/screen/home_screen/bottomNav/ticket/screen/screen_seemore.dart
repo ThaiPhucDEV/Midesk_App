@@ -35,7 +35,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     super.initState();
     cubit = BlocProvider.of<TicketDetailCubit>(context);
     cubit.getLabelsCubit();
-    cubit.getCategorysCubit();
     cubit.getTagsCubit();
   }
 
@@ -87,41 +86,44 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   buildBody(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
         builder: (context, state) {
-      if (state.ticketstatus == TicketDetailStatus.loading) {
-        return Stack(
-          children: [
-            buidSuccess(state, context),
-            Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20.0),
-                child: const SizedBox(
-                  height: 200,
-                  width: 200,
-                  child: Opacity(
-                    opacity: 0.8,
-                    child:
-                        ModalBarrier(dismissible: false, color: Colors.black87),
-                  ),
-                ),
-              ),
-            ),
-            Center(
-              child: ItemLoading(
-                title: AppString.textLoading,
-                colors: Colors.white,
-              ),
-            ),
-          ],
-        );
-      }
-      if (state.ticketstatus == TicketDetailStatus.success) {
-        return buidSuccess(state, context);
-      } else {
-        return ItemLoading(
-          title: AppString.textLoadingWait,
-          colors: Colors.white,
-        );
-      }
+      return Stack(
+        children: [
+          buidSuccess(state, context),
+          // Center(
+          //   child: ClipRRect(
+          //     borderRadius: BorderRadius.circular(20.0),
+          //     child: const SizedBox(
+          //       height: 200,
+          //       width: 200,
+          //       child: Opacity(
+          //         opacity: 0.8,
+          //         child:
+          //             ModalBarrier(dismissible: false, color: Colors.black87),
+          //       ),
+          //     ),
+          //   ),
+          // ),
+          // Center(
+          //   child: ItemLoading(
+          //     title: AppString.textLoading,
+          //     colors: Colors.white,
+          //   ),
+          // ),
+          if (state.ticketstatus == TicketDetailStatus.loading)
+            LoadingWidget(
+              title: AppString.textLoading,
+            )
+        ],
+      );
+
+      // if (state.ticketstatus == TicketDetailStatus.success) {
+      //   return buidSuccess(state, context);
+      // } else {
+      //   return ItemLoading(
+      //     title: AppString.textLoadingWait,
+      //     colors: Colors.white,
+      //   );
+      // }
     });
   }
 

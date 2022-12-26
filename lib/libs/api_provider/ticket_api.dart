@@ -177,6 +177,22 @@ class TicketAPI {
     // params: {'status': status},
   }
 
+  Future updateAssignAgentTicket({
+    required int idAgent,
+    required int id,
+  }) async {
+    var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
+      // jsonEncode({
+      "assign_agent": idAgent,
+
+      // })
+    }); //body: json.encode(object.toJson)
+
+    print('KET QUA' + result.toString());
+    return result;
+    // params: {'status': status},
+  }
+
   Future updateTicketApi2(
       {String? status, int? idLabel, required int id}) async {
     var result = await _apiDioHttpProvider

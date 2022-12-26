@@ -326,9 +326,19 @@ class DialogAssignee {
                             itemBuilder: (context, index) {
                               return Card(
                                 child: ListTile(
-                                  onTap: () {},
+                                  onTap: () {
+                                    cubitDetails
+                                        .updateAssignAgent(
+                                            id: state.ticket.id,
+                                            idAgent: state.agents[index]['id'])
+                                        .whenComplete(() =>
+                                            cubitDetails.fetchTicket(
+                                                id: state.ticket.id
+                                                    .toString()));
+                                    Navigator.pop(context);
+                                  },
                                   title: Text(
-                                    state.agents[index]['firstname'] ??
+                                    state.agents[index]['fullname'] ??
                                         "null name",
                                     style: TextStyle(
                                       color: '#69BC86'.HextoColor(),
@@ -408,9 +418,8 @@ class DialogAssignee {
           itemBuilder: (context, index) {
             return GestureDetector(
               onTap: () {
+                _buildActionLabelChild(context, categorys[index].toString());
                 Navigator.pop(context);
-                // Navigator.pop(context);
-                // _buildActionLabelChild(context, labels[index].toString());
               },
               child: Container(
                 color: Colors.white,
