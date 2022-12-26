@@ -51,6 +51,13 @@ const Color kHighPriority = Color(0xFFC8342A);
 const Color kNormalPriority = Color(0xFF65CC14);
 const Color kLowPriority = Color(0xFF9715E7);
 
+const Color Kfacebook = Color(0xFF15BDE9);
+const Color KZalo = Color(0xFF03A9F4);
+const Color KVoice = Color(0xFF65CC14);
+const Color KWeb = Color(0xFF78B569);
+const Color KEmail = Color(0xFFC27BA0);
+const Color KOther = Color(0xFFBCF2C5);
+
 const Color kMideskTag = Color(0xFFBCF2C5);
 const Color kMiCXMTag = Color(0xFFB85BEA);
 const Color kMiPBXTag = Color(0xFF239574);

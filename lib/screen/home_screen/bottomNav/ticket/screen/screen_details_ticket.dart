@@ -1165,13 +1165,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             ),
                             Chip(
                               labelPadding: EdgeInsets.zero,
-                              backgroundColor: k03A9F4,
+                              backgroundColor: changeColorChannel(
+                                  state.ticket.channel.toString()),
                               label: Container(
                                   width: 40,
                                   decoration: const BoxDecoration(
                                     borderRadius:
                                         BorderRadius.all(Radius.circular(15.0)),
-                                    color: k03A9F4,
                                   ),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 0, vertical: 1),
