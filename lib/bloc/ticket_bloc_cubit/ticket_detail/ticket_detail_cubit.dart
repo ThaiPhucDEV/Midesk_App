@@ -99,9 +99,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
   }
 
-  Future updateTicketCubit(
+  Future updateTicketCubitStatusPiority(
       {required Ticketdetail data, required int id}) async {
-    await ticketRepository.updateTicketRepo(id: id, data: data);
+    await ticketRepository.updateTicketRepoStatusPriority(id: id, data: data);
     emit(state.copyWith(ticket: data.copyWith(status: data.status.toString())));
   }
 
@@ -110,6 +110,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     await ticketRepository.updateTicketRepo2(
         id: id, data: data, idLabel: idLabel);
 
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+  }
+
+  Future updateAssignAgent({required int idAgent, required int id}) async {
+    await ticketRepository.updateAssignAgentTicket(idAgent: idAgent, id: id);
     emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
   }
   //seemor

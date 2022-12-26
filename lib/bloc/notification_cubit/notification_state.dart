@@ -1,6 +1,6 @@
 part of 'notification_cubit.dart';
 
-enum StateNotifiCation { init, loading, loaded, failure }
+enum StateNotifiCation { init, loading, success, failure }
 
 class NotificationState {
   final StateNotifiCation state;

@@ -5,7 +5,10 @@ import 'package:introduction_screen/introduction_screen.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/app_string.dart';
+
+import '../../service/service_location.dart';
 
 class IntroPage extends StatefulWidget {
   final UserRepository userRepository;
@@ -21,6 +24,9 @@ class _IntroPageState extends State<IntroPage> {
   _IntroPageState(this.userRepository);
   bool? clicked = false;
   void afterIntroComplete() {
+    locator<SharedPreferencesManager>()
+        .putBool(SharedPreferencesManager.keyIsFirstLaunch, false);
+
     setState(() {
       clicked = true;
     });

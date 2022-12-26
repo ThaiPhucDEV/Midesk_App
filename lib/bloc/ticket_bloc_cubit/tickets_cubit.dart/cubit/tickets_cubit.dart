@@ -105,6 +105,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         .then((value) {
       if (value.data.isEmpty || value.data == []) {
         canLoadmore = false;
+        emit(state.copyWith(status: StateStatus.success, tickets: value));
         return;
       } else {
         canLoadmore = true;
@@ -114,13 +115,13 @@ class TicketsCubit extends Cubit<TicketsState> {
       }
       if (value.data.length < 10) {
         canLoadmore = false;
+        emit(state.copyWith(status: StateStatus.success));
         return;
       }
     }).onError((error, stackTrace) {
       print("This Bug Fetchticket" + error.toString());
+      // emit(state.copyWith(status: StateStatus.failure));
       print(stackTrace);
-      // emit(state.copyWith(
-      //     message: error.toString(), status: StateStatus.failure));
     });
   }
 

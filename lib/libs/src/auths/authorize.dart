@@ -21,7 +21,9 @@ class Authorize {
 
   bool IsViewDepartment(String key) {
     var temp = _roles[key];
-    return temp?.any((element) => element.toLowerCase() == "agent01") ?? false;
+    return temp?.any(
+            (element) => element == "Admin_Mitek" || element == "Supervisor") ??
+        false;
   }
 
   bool IsEdit(String key) {

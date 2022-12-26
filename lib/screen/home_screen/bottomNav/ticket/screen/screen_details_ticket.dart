@@ -50,6 +50,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   TextEditingController edittingAnswer = TextEditingController();
   final titleController = TextEditingController();
 
+  FocusNode focusNode = FocusNode();
   late List<XFile> _image = [];
   late List<File> _files = [];
   List<XFile>? imageFileList = [];
@@ -108,10 +109,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString()).whenComplete(() {
       _cubit.fetchDepartmentsCubit();
-    });
+    }).whenComplete(() => _cubit.getCategorysCubit());
     titleController.text = widget.titleTicket;
     _cubit.changeStateIsShowOption(false);
+    focusNode.addListener(() {
+      if (!focusNode.hasFocus) {
+        _cubit.changeStateIsShowOption(false);
+      }
+    });
 
+    // _cubit.getCategorysCubit();
     // _cubit.fetchDepartmentsCubit();
   }
 
@@ -143,48 +150,52 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
           builder: (context, state) {
-        if (state.ticketstatus == TicketDetailStatus.failure) {
-          return appbar(
-              body: const Center(
-                child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
-              ),
-              title: "Lỗi kết nối");
-        }
-        if (state.ticketstatus == TicketDetailStatus.loading) {
-          return appbar(
-              body: ItemLoading(title: AppString.textLoadingWait),
-              title: AppString.textLoading);
-        }
-        if (state.ticketstatus == TicketDetailStatus.success) {
-          return Scaffold(
-              appBar: AppBar(
-                elevation: 0,
-                backgroundColor: kAppBar,
-                leading: IconButton(
-                  icon: const Icon(
-                    Icons.keyboard_backspace_rounded,
+        // if (state.ticketstatus == TicketDetailStatus.failure) {
+        //   return appbar(
+        //       body: const Center(
+        //         child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
+        //       ),
+        //       title: "Lỗi kết nối");
+        // }
+        return Stack(
+          children: [
+            Scaffold(
+                appBar: AppBar(
+                  elevation: 0,
+                  backgroundColor: kAppBar,
+                  leading: IconButton(
+                    icon: const Icon(
+                      Icons.keyboard_backspace_rounded,
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
                   ),
-                  onPressed: () => Navigator.of(context).pop(),
+                  //   automaticallyImplyLeading: false,
+                  title: _buildAppbar(
+                      context, state.ticket, state, edittingAnswer),
                 ),
-                //   automaticallyImplyLeading: false,
-                title:
-                    _buildAppbar(context, state.ticket, state, edittingAnswer),
-              ),
-              key: key,
-              body: RefreshIndicator(
-                  onRefresh: () async {
-                    BlocProvider.of<TicketDetailCubit>(context)
-                        .fetchTicket(id: widget.id.toString(), refresh: true);
-                  },
-                  child: Column(
-                    children: [
-                      buildContent(context, state),
-                      buildBottom(context, state),
-                    ],
-                  )));
-        }
-        return Card(child: Center(child: Text('error load detail ticket')));
-      }),
+                key: key,
+                body: RefreshIndicator(
+                    onRefresh: () async {
+                      BlocProvider.of<TicketDetailCubit>(context)
+                          .fetchTicket(id: widget.id.toString(), refresh: true);
+                    },
+                    child: Column(
+                      children: [
+                        buildContent(context, state),
+                        buildBottom(context, state),
+                      ],
+                    ))),
+            if (state.ticketstatus == TicketDetailStatus.loading)
+              Scaffold(
+                body: LoadingWidget(title: AppString.textLoading),
+                backgroundColor: Colors.transparent,
+              )
+          ],
+        );
+      }
+
+          // return Card(child: Center(child: Text('error load detail ticket')));
+          ),
     );
   }
 
@@ -933,6 +944,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void dispose() {
     _debounce?.cancel();
+    focusNode.removeListener(() {});
     super.dispose();
   }
 
@@ -1209,7 +1221,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           editingController: edittingAnswer);
                                     },
                                     child: const Icon(
-                                      (Icons.edit),
+                                      Icons.edit,
                                       size: 14.0,
                                       color: kBlackColor,
                                     ),
@@ -1413,6 +1425,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
                     child: TextFormField(
+                      focusNode: focusNode,
                       onTap: () {
                         _cubit.changeStateIsShowOption(true);
                       },

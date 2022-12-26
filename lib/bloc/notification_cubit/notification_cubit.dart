@@ -13,7 +13,7 @@ class NotificationCubit extends Cubit<NotificationState> {
     emit(state.copyWith(state: StateNotifiCation.loading));
     var data = await repo.fetchNotifications(id: id);
     emit(state.copyWith(
-        state: StateNotifiCation.loaded,
+        state: StateNotifiCation.success,
         notifications: data['data'],
         total: data['countUnread'] ?? 0));
   }
@@ -21,7 +21,7 @@ class NotificationCubit extends Cubit<NotificationState> {
   fetchNotificationAfterBack({required int id}) async {
     var data = await repo.fetchNotifications(id: id);
     emit(state.copyWith(
-        state: StateNotifiCation.loaded,
+        state: StateNotifiCation.success,
         notifications: data['data'],
         total: data['countUnread'] ?? 0));
   }
@@ -30,7 +30,7 @@ class NotificationCubit extends Cubit<NotificationState> {
     await repo.maskReadAllRepo(id: id);
     var data = await repo.fetchNotifications(id: id);
     emit(state.copyWith(
-        state: StateNotifiCation.loaded,
+        state: StateNotifiCation.success,
         notifications: data['data'],
         total: data['countUnread'] ?? 0));
   }

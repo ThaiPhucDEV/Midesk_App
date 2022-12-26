@@ -104,8 +104,6 @@ class _LoginFormState extends State<LoginForm> {
     }
   }
 
-  void LoginSumbit() async {}
-
   void onSignInClicked() {
     if (_formKey.currentState!.validate()) {
       NavigatorShow();

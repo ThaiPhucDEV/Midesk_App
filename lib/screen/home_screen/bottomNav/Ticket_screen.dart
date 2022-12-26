@@ -141,8 +141,7 @@ class _TicketScreenState extends State<TicketScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               authorize.IsViewDepartment('type')
-                  ? const SizedBox()
-                  : Container(
+                  ? Container(
                       color: kF4F4F4,
                       padding: const EdgeInsets.symmetric(
                           vertical: 8.0, horizontal: 15.0),
@@ -228,7 +227,8 @@ class _TicketScreenState extends State<TicketScreen> {
                             ),
                           )
                         ],
-                      )),
+                      ))
+                  : const SizedBox(),
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: () async {
@@ -237,27 +237,27 @@ class _TicketScreenState extends State<TicketScreen> {
                   },
                   child: BlocBuilder<TicketsCubit, TicketsState>(
                     builder: (context, state) {
-                      if (state.status == StateStatus.loading) {
-                        return ItemLoading(
-                          title: AppString.textLoadingWait,
-                        );
-                      }
-                      if (state.status == StateStatus.success) {
-                        // final post = state.tickets;
-                        // final listtickets = (state as TicketsLoaded).tickets;
-                        // ListTicket listtickets = (state as TicketsLoaded).tickets;
-                        return _buildTicketsLoaded(state);
-                      }
                       if (state.status == StateStatus.failure) {
                         // return _buildTicketsError(data: state.message);
                         return const Center(
                           child: Text(
                               'Mất kết nối với internet\n   Xin hãy kiểm tra lại!'),
                         );
-                      } else {
-                        // return Text('initializing');
-                        return ItemLoading(title: AppString.textLoading);
                       }
+                      // if (state.status == StateStatus.success) {
+                      // final post = state.tickets;
+                      // final listtickets = (state as TicketsLoaded).tickets;
+                      // ListTicket listtickets = (state as TicketsLoaded).tickets;
+                      return Stack(
+                        children: [
+                          _buildTicketsLoaded(state),
+                          if (state.status == StateStatus.loading)
+                            LoadingWidget(
+                              title: AppString.textLoadingWait,
+                            )
+                        ],
+                      );
+                      // }
                     },
                   ),
                 ),
@@ -1092,125 +1092,6 @@ class _TicketScreenState extends State<TicketScreen> {
                 border: Border.all(width: 1, color: Colors.white),
                 borderRadius: BorderRadius.circular(5)),
             child: widget));
-  }
-
-  _actionDepartment(BuildContext context, TicketsState state) {
-    var size = MediaQuery.of(context).size;
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.HextoColor(),
-                ),
-                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
-                child: DefaultTextStyle(
-                    style: const TextStyle(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Text(
-                            AppString.textDepartment,
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        Card(
-                          elevation: 0,
-                          color: kF4F4F4,
-                          child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10.0),
-                            child: TextFormField(
-                              controller: txtassignee,
-                              decoration: InputDecoration(
-                                  hintText: AppString.textSearch,
-                                  hintStyle: const TextStyle(color: kCFCFCF),
-                                  suffixIcon: IconButton(
-                                    color: Colors.green,
-                                    icon: const Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
-                            ),
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.only(bottom: 15.0),
-                          height: size.height * 0.42,
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero,
-                            itemBuilder: (context, index) => Card(
-                              child: ListTile(
-                                onTap: () {
-                                  // state.copyWith(department: 'ssss');
-                                  context.read<TicketsCubit>().reloadName(
-                                        data: state.departments[index]
-                                                ['team_name']
-                                            .toString(),
-                                      );
-                                  context
-                                      .read<TicketsCubit>()
-                                      .getTicketByDepartmentCubit(
-                                          id: state.departments[index]
-                                              ['team_id']);
-
-                                  _bloc.realoadData(
-                                      state.departments[index]['team_id']);
-                                  // _bloc.fetchAgentByDepartmentsCubit(
-                                  //     id: state.departments[index]['team_id']);
-                                  // Future.delayed(Duration(seconds: 2), () {});
-                                  // setState(() {
-                                  //   txtdepartment.text =
-                                  //       dataAssignee[index].createby.toString();
-                                  // });
-
-                                  Navigator.pop(context);
-                                },
-                                title: Text(
-                                  state.departments[index]['team_name'],
-                                  // dataAssignee[index].createby.toString(),
-                                  style: TextStyle(
-                                    color: '#69BC86'.HextoColor(),
-                                    fontSize: 16.0,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                leading: const CircleAvatar(
-                                    backgroundColor: Colors.amber),
-                                subtitle: Text(
-                                  state.departments[index]['team_name']
-                                      .toString(),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ),
-                            itemCount: state.departments.length,
-                            shrinkWrap: true,
-                          ),
-                        ),
-                      ],
-                    )),
-              ),
-            ),
-          );
-        });
   }
 
   _actionAgent({required BuildContext context, required TicketsState state}) {

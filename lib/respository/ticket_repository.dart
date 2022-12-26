@@ -94,7 +94,8 @@ class TicketRepository {
     }
   }
 
-  Future updateTicketRepo({required int id, required Ticketdetail data}) async {
+  Future updateTicketRepoStatusPriority(
+      {required int id, required Ticketdetail data}) async {
     try {
       var rs = await api.updateTicketApi(status: data, id: id);
       return rs;
@@ -108,6 +109,19 @@ class TicketRepository {
     try {
       var rs =
           await api.updateTicketApi2(id: id, status: data, idLabel: idLabel);
+      return rs;
+    } on Exception catch (e) {
+      print('error' + e.toString());
+    }
+  }
+
+  Future updateAssignAgentTicket(
+      {required int id, required int idAgent}) async {
+    try {
+      var rs = await api.updateAssignAgentTicket(
+        id: id,
+        idAgent: idAgent,
+      );
       return rs;
     } on Exception catch (e) {
       print('error' + e.toString());
