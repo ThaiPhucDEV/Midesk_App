@@ -980,7 +980,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
                         // initialValue: '${state.ticket.title}',
                         style: TextStyle(
-                            fontWeight: FontWeight.w500, fontSize: textSmall),
+                            fontWeight: FontWeight.w500, fontSize: 15.0),
                       ),
                     ),
                   ],
@@ -1009,7 +1009,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       style: TextStyle(
                                           color: kBlackColor,
                                           overflow: TextOverflow.ellipsis,
-                                          fontSize: textMedium))
+                                          fontSize: 13.0))
                                 ])),
                                 Container(
                                   width:
@@ -1049,8 +1049,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 ),
                                 const Text(AppString.textCategory,
                                     style: TextStyle(
-                                      color: k9E9E9E,
-                                    )),
+                                        color: k9E9E9E, fontSize: 13.0)),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -1061,14 +1060,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         ? Expanded(
                                             flex: 8,
                                             child: Text(
-                                                functionCommon.textCategory(
-                                              state.ticket.getTicketCategory
-                                                  .childrenLevel1.name,
-                                              state.ticket.getTicketCategory
-                                                  .childrenLevel2.name,
-                                              state.ticket.getTicketCategory
-                                                  .childrenLevel3.name,
-                                            )),
+                                              functionCommon.textCategory(
+                                                state.ticket.getTicketCategory
+                                                    .childrenLevel1.name,
+                                                state.ticket.getTicketCategory
+                                                    .childrenLevel2.name,
+                                                state.ticket.getTicketCategory
+                                                    .childrenLevel3.name,
+                                              ),
+                                              style: TextStyle(fontSize: 13.0),
+                                            ),
                                           )
                                         : const Text('-'),
                                     IconButton(
@@ -1092,7 +1093,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
                 Padding(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
+                      const EdgeInsets.symmetric(vertical: 2, horizontal: 15),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -1201,7 +1202,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   children: [
                     InkWell(
                       child: Padding(
-                        padding: const EdgeInsets.all(20.0),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 2.0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1209,8 +1211,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 padding: const EdgeInsets.only(bottom: 5.0),
                                 child: Text(
                                   AppString.textAssignee,
-                                  style: TextStyle(
-                                      fontSize: textSmall, color: k9E9E9E),
+                                  style:
+                                      TextStyle(fontSize: 13, color: k9E9E9E),
                                 )),
                             Row(
                               children: [
