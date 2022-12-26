@@ -52,7 +52,7 @@ class _ItemChannelDetailState extends State<ItemChannelDetail> {
       child: Text(
         value.toString(),
         textAlign: TextAlign.center,
-        style: TextStyle(color: Colors.white, fontSize: textMini),
+        style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
     );

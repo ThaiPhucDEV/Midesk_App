@@ -1093,30 +1093,33 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               child: Text(
                                 AppString.textStatus,
                                 style: TextStyle(
-                                    fontSize: textMini, color: k9E9E9E),
+                                    fontSize: textMiniSmall, color: k9E9E9E),
                               ),
                             ),
-                            InputChip(
-                                deleteIconColor: kWhiteColor,
-                                labelPadding: EdgeInsets.zero,
-                                backgroundColor: changeColorStatus(
-                                    state.ticket.status.toString()),
-                                label: Container(
-                                  width: 40,
-                                  child: ItemStatusDetail(
-                                      selectedRadioStatus:
-                                          state.ticket.status.toString()),
-                                ),
-                                onDeleted: () {
-                                  action.actionshowDialog(
-                                      context,
-                                      AppString.textStatus,
-                                      ActionPriorityChange(
-                                        state: state,
-                                        status: status,
-                                        color: colorStatus,
-                                      ));
-                                }),
+                            SizedBox(
+                              height: 30,
+                              child: InputChip(
+                                  deleteIconColor: kWhiteColor,
+                                  labelPadding: EdgeInsets.zero,
+                                  backgroundColor: changeColorStatus(
+                                      state.ticket.status.toString()),
+                                  label: Container(
+                                    width: 45,
+                                    child: ItemStatusDetail(
+                                        selectedRadioStatus:
+                                            state.ticket.status.toString()),
+                                  ),
+                                  onDeleted: () {
+                                    action.actionshowDialog(
+                                        context,
+                                        AppString.textStatus,
+                                        ActionPriorityChange(
+                                          state: state,
+                                          status: status,
+                                          color: colorStatus,
+                                        ));
+                                  }),
+                            ),
                           ],
                         ),
                       ),
@@ -1129,29 +1132,36 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               child: Text(
                                 AppString.textPriority,
                                 style: TextStyle(
-                                    fontSize: textMini, color: k9E9E9E),
+                                    fontSize: textMiniSmall, color: k9E9E9E),
                               ),
                             ),
-                            InputChip(
-                              deleteIconColor: kWhiteColor,
-                              labelPadding: EdgeInsets.zero,
-                              backgroundColor: changeColorPriority(
-                                  state.ticket.priority.toString()),
-                              label: Container(
-                                width: 40,
-                                child: ItemPriority(
-                                    selectedRadioPriority:
-                                        state.ticket.priority.toString()),
+                            SizedBox(
+                              height: 30,
+                              child: InputChip(
+                                deleteIcon: Icon(
+                                  Icons.dangerous,
+                                  size: 20,
+                                ),
+                                deleteIconColor: kWhiteColor,
+                                labelPadding: EdgeInsets.zero,
+                                backgroundColor: changeColorPriority(
+                                    state.ticket.priority.toString()),
+                                label: Container(
+                                  width: 40,
+                                  child: ItemPriority(
+                                      selectedRadioPriority:
+                                          state.ticket.priority.toString()),
+                                ),
+                                onDeleted: () {
+                                  action.actionshowDialog(
+                                      context,
+                                      AppString.textPriority,
+                                      ActionPriorityChange(
+                                        state: state,
+                                        color: colorPriority,
+                                      ));
+                                },
                               ),
-                              onDeleted: () {
-                                action.actionshowDialog(
-                                    context,
-                                    AppString.textPriority,
-                                    ActionPriorityChange(
-                                      state: state,
-                                      color: colorPriority,
-                                    ));
-                              },
                             ),
                           ],
                         ),
@@ -1165,19 +1175,22 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               child: Text(
                                 AppString.textChannel,
                                 style: TextStyle(
-                                    fontSize: textMini, color: k9E9E9E),
+                                    fontSize: textMiniSmall, color: k9E9E9E),
                               ),
                             ),
-                            Chip(
-                                labelPadding: EdgeInsets.zero,
-                                backgroundColor: changeColorChannel(
-                                    state.ticket.channel.toString()),
-                                label: Container(
-                                  width: 40,
-                                  child: ItemChannelDetail(
-                                      selectedRadioChannel:
-                                          state.ticket.channel),
-                                )),
+                            SizedBox(
+                              height: 30,
+                              child: Chip(
+                                  labelPadding: EdgeInsets.zero,
+                                  backgroundColor: changeColorChannel(
+                                      state.ticket.channel.toString()),
+                                  label: Container(
+                                    width: 35,
+                                    child: ItemChannelDetail(
+                                        selectedRadioChannel:
+                                            state.ticket.channel),
+                                  )),
+                            ),
                           ],
                         ),
                       ),
