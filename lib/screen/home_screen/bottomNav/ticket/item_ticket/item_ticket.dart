@@ -95,28 +95,28 @@ class _ItemTicketState extends State<ItemTicket>
               context.read<TicketBloc>().add(onLoadingTicket());
             },
             onTap: () {
-              if (context.read<TicketBloc>().selected.isEmpty) {
-                Navigator.push(_, MaterialPageRoute(builder: (context) {
-                  return BlocProvider.value(
-                    value: BlocProvider.of<TicketDetailCubit>(context),
-                    // create: (context) => context.read<TicketRepository>(),
-                    child: DetailTicketScreen(
-                        id: widget.id,
-                        indexx: widget.indexx,
-                        titleTicket: widget.title),
-                  );
-                }))
-                    // setState(() {
-                    //   isCount = isCount + 1;
-                    // });
-                    .then((value) => setState(() {
-                          isCount = isCount + 1;
-                          context.read<TicketsCubit>().loadTicketBack(id: id);
-                          context
-                              .read<NotificationCubit>()
-                              .fetchNotifications(id: id);
-                        }));
-              }
+              //  if (context.read<TicketBloc>().selected.isEmpty) {
+              Navigator.push(_, MaterialPageRoute(builder: (context) {
+                return BlocProvider.value(
+                  value: BlocProvider.of<TicketDetailCubit>(context),
+                  // create: (context) => context.read<TicketRepository>(),
+                  child: DetailTicketScreen(
+                      id: widget.id,
+                      indexx: widget.indexx,
+                      titleTicket: widget.title),
+                );
+              }))
+                  // setState(() {
+                  //   isCount = isCount + 1;
+                  // });
+                  .then((value) => setState(() {
+                        isCount = isCount + 1;
+                        context.read<TicketsCubit>().loadTicketBack(id: id);
+                        context
+                            .read<NotificationCubit>()
+                            .fetchNotifications(id: id);
+                      }));
+              // }
 
               // nếu selected không chứa ticket và selected không rỗng
               if (!context

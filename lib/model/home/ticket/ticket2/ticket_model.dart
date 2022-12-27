@@ -350,9 +350,9 @@ class GetTicketsDetail {
       {this.id = -1,
       this.content = "",
       this.type = "",
-      this.dateCreate = 1,
+      this.dateCreate = -1,
       this.attaments = const [],
-      this.private = 1,
+      this.private = -1,
       this.getTicketCreator = const GetTicketsCreator.empty()});
   GetTicketsDetail(
       {required this.id,

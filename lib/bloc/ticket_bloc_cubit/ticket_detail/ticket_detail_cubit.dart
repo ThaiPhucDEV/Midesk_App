@@ -92,11 +92,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future classifyCommentCubit(
       {required ClassifyComment classifyComment,
       required String content,
+      required String id,
       required int idTicket}) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-    await ticketRepository.classComment(
-        classifyComment: classifyComment, content: content, idTicket: idTicket);
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+    await ticketRepository
+        .classComment(
+            classifyComment: classifyComment,
+            content: content,
+            idTicket: idTicket)
+        .whenComplete(() async {
+      Ticketdetail data = await ticketRepository.fetchTicketDetail(id);
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.success, ticket: data));
+    });
   }
 
   Future updateTicketCubitStatusPiority(

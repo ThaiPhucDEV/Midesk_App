@@ -33,6 +33,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
   late ContactsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var auth = Authorize();
+  final _dbTab1 = [
+    AppString.textProfile,
+    AppString.textTicket,
+    AppString.textActivity
+  ];
+  final _dbTab2 = [AppString.textProfile, AppString.textTicket];
+  var ticket = Ticket.fakeData.first;
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
@@ -42,13 +49,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
 
   @override
   Widget build(BuildContext context) {
-    var _dbTab1 = [
-      AppString.textProfile,
-      AppString.textTicket,
-      AppString.textActivity
-    ];
-    var _dbTab2 = [AppString.textProfile, AppString.textTicket];
-    var ticket = Ticket.fakeData.first;
     auth.init(userMap);
     return DefaultTabController(
       length: (auth.IsView('social')) ? 3 : 2,

@@ -148,19 +148,25 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-          builder: (context, state) {
-        // if (state.ticketstatus == TicketDetailStatus.failure) {
-        //   return appbar(
-        //       body: const Center(
-        //         child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
-        //       ),
-        //       title: "Lỗi kết nối");
-        // }
-        return Stack(
-          children: [
-            Scaffold(
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+            builder: (context, state) {
+          // if (state.ticketstatus == TicketDetailStatus.failure) {
+          //   return appbar(
+          //       body: const Center(
+          //         child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
+          //       ),
+          //       title: "Lỗi kết nối");
+          // }
+          if (state.ticketstatus == TicketDetailStatus.loading) {
+            return appbar(
+                body: Center(
+                  child: ItemLoading(title: AppString.textLoading),
+                ),
+                title: "Loading...");
+          }
+          if (state.ticketstatus == TicketDetailStatus.success) {
+            return Scaffold(
                 appBar: AppBar(
                   elevation: 0,
                   backgroundColor: kAppBar,
@@ -185,19 +191,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         buildContent(context, state),
                         buildBottom(context, state),
                       ],
-                    ))),
-            if (state.ticketstatus == TicketDetailStatus.loading)
-              Scaffold(
-                body: LoadingWidget(title: AppString.textLoading),
-                backgroundColor: Colors.transparent,
-              )
-          ],
-        );
-      }
-
-          // return Card(child: Center(child: Text('error load detail ticket')));
-          ),
-    );
+                    )));
+          }
+          return Card(child: Center(child: Text('Error load detail ticket')));
+        }));
   }
 
   _buildAppbar(BuildContext context, Ticketdetail states,
@@ -227,12 +224,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 onPressed: () {
                   _cubit
                       .classifyCommentCubit(
+                          id: widget.id.toString(),
                           classifyComment: state.classify,
                           content: controller.text,
                           idTicket: widget.id)
                       .whenComplete(() {
                     edittingAnswer.clear();
-                    _cubit.fetchTicket(id: widget.id.toString());
+                    // _cubit.fetchTicket(id: widget.id.toString());
                   });
                   // Navigator.pop(context);
                 },
@@ -980,7 +978,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
                         // initialValue: '${state.ticket.title}',
                         style: TextStyle(
-                            fontWeight: FontWeight.w500, fontSize: textSmall),
+                            fontWeight: FontWeight.w500, fontSize: 15.0),
                       ),
                     ),
                   ],
@@ -1009,7 +1007,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       style: TextStyle(
                                           color: kBlackColor,
                                           overflow: TextOverflow.ellipsis,
-                                          fontSize: textMedium))
+                                          fontSize: 13.0))
                                 ])),
                                 Container(
                                   width:
@@ -1049,8 +1047,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 ),
                                 const Text(AppString.textCategory,
                                     style: TextStyle(
-                                      color: k9E9E9E,
-                                    )),
+                                        color: k9E9E9E, fontSize: 13.0)),
                                 Row(
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
@@ -1061,14 +1058,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         ? Expanded(
                                             flex: 8,
                                             child: Text(
-                                                functionCommon.textCategory(
-                                              state.ticket.getTicketCategory
-                                                  .childrenLevel1.name,
-                                              state.ticket.getTicketCategory
-                                                  .childrenLevel2.name,
-                                              state.ticket.getTicketCategory
-                                                  .childrenLevel3.name,
-                                            )),
+                                              functionCommon.textCategory(
+                                                state.ticket.getTicketCategory
+                                                    .childrenLevel1.name,
+                                                state.ticket.getTicketCategory
+                                                    .childrenLevel2.name,
+                                                state.ticket.getTicketCategory
+                                                    .childrenLevel3.name,
+                                              ),
+                                              style: TextStyle(fontSize: 13.0),
+                                            ),
                                           )
                                         : const Text('-'),
                                     IconButton(
@@ -1092,7 +1091,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
                 Padding(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 15, horizontal: 15),
+                      const EdgeInsets.symmetric(vertical: 2, horizontal: 15),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -1214,7 +1213,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   children: [
                     InkWell(
                       child: Padding(
-                        padding: const EdgeInsets.all(20.0),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20.0, vertical: 2.0),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -1222,8 +1222,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 padding: const EdgeInsets.only(bottom: 5.0),
                                 child: Text(
                                   AppString.textAssignee,
-                                  style: TextStyle(
-                                      fontSize: textSmall, color: k9E9E9E),
+                                  style:
+                                      TextStyle(fontSize: 13, color: k9E9E9E),
                                 )),
                             Row(
                               children: [
