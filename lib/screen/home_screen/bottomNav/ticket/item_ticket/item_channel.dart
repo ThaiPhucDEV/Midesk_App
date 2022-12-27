@@ -51,10 +51,9 @@ class _ItemChannelDetailState extends State<ItemChannelDetail> {
           borderRadius: const BorderRadius.all(Radius.circular(15.0))),
       child: Text(
         value.toString(),
-        textAlign: TextAlign.center,
         style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+      padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
     );
   }
 }

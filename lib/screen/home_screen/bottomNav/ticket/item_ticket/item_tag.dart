@@ -54,7 +54,6 @@ class ItemTag extends StatelessWidget {
       required Color color,
       required BuildContext contextt}) {
     return InputChip(
-      deleteIconColor: kWhiteColor,
       backgroundColor: color,
       labelPadding: EdgeInsets.zero,
       onDeleted: () {
