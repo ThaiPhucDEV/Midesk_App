@@ -755,6 +755,51 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     ]);
   }
 
+  _dialogtextformfield(BuildContext context, TicketDetailState state) {
+    showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            backgroundColor: kF4F4F4,
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(20))),
+            insetPadding:
+                EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+            title: Text(state.ticket.ticketId),
+            content: TextFormField(
+              autofocus: true,
+              maxLines: 4,
+              controller: titleController,
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                fillColor: kWhiteColor,
+                filled: true,
+              ),
+              onChanged: (value) {
+                _onSearchChanged(state, titleController.text);
+              },
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 15, bottom: 15),
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    AppString.textSubmit,
+                    style: TextStyle(
+                        color: kBlueColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: textSmall),
+                  ),
+                ),
+              )
+            ],
+          );
+        });
+  }
+
   _popupMenu(
       BuildContext context, Ticketdetail states, TicketDetailState state) {
     return PopupMenuButton<int>(
@@ -1018,12 +1063,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   children: [
                     Container(
                       width: MediaQuery.of(context).size.width,
-                      padding: EdgeInsets.all(10.0),
+                      padding: EdgeInsets.only(left: 10),
                       child: TextFormField(
-                        showCursor: true,
+                        onTap: () {
+                          _dialogtextformfield(context, state);
+                        },
                         maxLines: 2,
                         controller: titleController,
-                        // autofocus: true,
+                        readOnly: true,
                         decoration: const InputDecoration(
                           border: InputBorder.none,
                           suffixIcon: Icon(Icons.edit, size: 15),
@@ -1070,7 +1117,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 Container(
                                   width:
                                       MediaQuery.of(context).size.width * 0.9,
-                                  padding: const EdgeInsets.only(top: 8),
+                                  padding: const EdgeInsets.only(top: 0),
                                   child: Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
@@ -1138,6 +1185,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       },
                                       icon: Icon(Icons.edit),
                                       iconSize: 15.0,
+                                      color: k9E9E9E,
                                     )
                                   ],
                                 ),
@@ -1149,13 +1197,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
                 Padding(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 2, horizontal: 15),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: Row(
+                      const EdgeInsets.symmetric(vertical: 5, horizontal: 15),
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 5, bottom: 5),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
                           children: [
                             Padding(
                               padding: const EdgeInsets.only(right: 5.0),
@@ -1165,92 +1213,115 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     fontSize: textMini, color: k9E9E9E),
                               ),
                             ),
-                            InputChip(
-                                deleteIconColor: kWhiteColor,
-                                labelPadding: EdgeInsets.zero,
-                                backgroundColor: changeColorStatus(
-                                    state.ticket.status.toString()),
-                                label: Container(
-                                  width: 40,
-                                  child: ItemStatusDetail(
+                            Container(
+                              margin: EdgeInsets.symmetric(horizontal: 5),
+                              padding: EdgeInsets.symmetric(horizontal: 5),
+                              height: 20,
+                              decoration: BoxDecoration(
+                                  color: changeColorStatus(
+                                      state.ticket.status.toString()),
+                                  borderRadius: BorderRadius.circular(15)),
+                              child: Row(
+                                children: [
+                                  ItemStatusDetail(
                                       selectedRadioStatus:
                                           state.ticket.status.toString()),
-                                ),
-                                onDeleted: () {
-                                  action.actionshowDialog(
-                                      context,
-                                      AppString.textStatus,
-                                      ActionPriorityChange(
-                                        state: state,
-                                        status: status,
-                                        color: colorStatus,
-                                      ));
-                                }),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 2),
+                                    child: InkWell(
+                                      child: Icon(
+                                        Icons.dangerous,
+                                        size: 15,
+                                        color: kWhiteColor,
+                                      ),
+                                      onTap: () {
+                                        action.actionshowDialog(
+                                            context,
+                                            AppString.textStatus,
+                                            ActionPriorityChange(
+                                              state: state,
+                                              status: status,
+                                              color: colorStatus,
+                                            ));
+                                      },
+                                    ),
+                                  )
+                                ],
+                              ),
+                            )
                           ],
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: Row(
+                        Row(
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: 5.0),
-                              child: Text(
-                                AppString.textPriority,
-                                style: TextStyle(
-                                    fontSize: textMini, color: k9E9E9E),
-                              ),
+                            Text(
+                              AppString.textPriority,
+                              style:
+                                  TextStyle(fontSize: textMini, color: k9E9E9E),
                             ),
-                            InputChip(
-                              deleteIconColor: kWhiteColor,
-                              labelPadding: EdgeInsets.zero,
-                              backgroundColor: changeColorPriority(
-                                  state.ticket.priority.toString()),
-                              label: Container(
-                                width: 40,
-                                child: ItemPriority(
-                                    selectedRadioPriority:
-                                        state.ticket.priority.toString()),
+                            Container(
+                              margin: EdgeInsets.symmetric(horizontal: 5),
+                              padding: EdgeInsets.symmetric(horizontal: 5),
+                              height: 20,
+                              decoration: BoxDecoration(
+                                  color: changeColorPriority(
+                                      state.ticket.priority.toString()),
+                                  borderRadius: BorderRadius.circular(15)),
+                              child: Row(
+                                children: [
+                                  ItemPriority(
+                                      selectedRadioPriority:
+                                          state.ticket.priority.toString()),
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 2),
+                                    child: InkWell(
+                                      child: Icon(
+                                        Icons.dangerous,
+                                        size: 15,
+                                        color: kWhiteColor,
+                                      ),
+                                      onTap: () {
+                                        action.actionshowDialog(
+                                            context,
+                                            AppString.textPriority,
+                                            ActionPriorityChange(
+                                              state: state,
+                                              color: colorPriority,
+                                            ));
+                                      },
+                                    ),
+                                  )
+                                ],
                               ),
-                              onDeleted: () {
-                                action.actionshowDialog(
-                                    context,
-                                    AppString.textPriority,
-                                    ActionPriorityChange(
-                                      state: state,
-                                      color: colorPriority,
-                                    ));
-                              },
-                            ),
+                            )
                           ],
                         ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: Row(
+                        Row(
                           children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: 5.0),
-                              child: Text(
-                                AppString.textChannel,
-                                style: TextStyle(
-                                    fontSize: textMini, color: k9E9E9E),
-                              ),
+                            Text(
+                              AppString.textChannel,
+                              style:
+                                  TextStyle(fontSize: textMini, color: k9E9E9E),
                             ),
-                            Chip(
-                                labelPadding: EdgeInsets.zero,
-                                backgroundColor: changeColorChannel(
-                                    state.ticket.channel.toString()),
-                                label: Container(
-                                  width: 40,
-                                  child: ItemChannelDetail(
+                            Container(
+                              margin: EdgeInsets.symmetric(horizontal: 5),
+                              padding: EdgeInsets.symmetric(horizontal: 5),
+                              height: 20,
+                              decoration: BoxDecoration(
+                                  color: changeColorChannel(
+                                      state.ticket.channel.toString()),
+                                  borderRadius: BorderRadius.circular(15)),
+                              child: Row(
+                                children: [
+                                  ItemChannelDetail(
                                       selectedRadioChannel:
-                                          state.ticket.channel),
-                                )),
+                                          state.ticket.channel.toString()),
+                                ],
+                              ),
+                            )
                           ],
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
                 Row(
@@ -1264,7 +1335,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
-                                padding: const EdgeInsets.only(bottom: 5.0),
+                                padding: const EdgeInsets.only(bottom: 0.0),
                                 child: Text(
                                   AppString.textAssignee,
                                   style:
@@ -1274,18 +1345,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               children: [
                                 state.ticket.getTicketAssign.fullname.isNotEmpty
                                     ? InputChip(
+                                        deleteIconColor: kWhiteColor,
                                         shape: RoundedRectangleBorder(
                                             borderRadius:
                                                 BorderRadius.circular(5)),
-                                        deleteIcon:
-                                            Icon(Icons.settings_backup_restore),
-                                        deleteIconColor: kWhiteColor,
                                         labelPadding:
                                             EdgeInsets.symmetric(horizontal: 3),
                                         label: Text(
                                           state.ticket.getTicketAssign.fullname,
                                           style: TextStyle(
-                                              color: kBlackColor,
+                                              color: kGreyTextColor,
                                               fontSize: textSmall),
                                         ),
                                         onDeleted: () {
@@ -1319,7 +1388,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.only(right: 20.0, top: 15.0),
+                      padding: const EdgeInsets.only(right: 15.0, top: 15.0),
                       child: TextButton(
                         child: Text(
                           AppString.textSeemore,
@@ -1490,6 +1559,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   buildBottom(BuildContext context, TicketDetailState state) {
     return Container(
+      margin: EdgeInsets.only(top: 15),
       color: kF4F4F4,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1509,24 +1579,30 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   offsetPopup(state.classify, context, state),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                    child: TextFormField(
-                      focusNode: focusNode,
-                      onTap: () {
-                        _cubit.changeStateIsShowOption(true);
-                      },
-                      onChanged: (text) {
-                        setState(() {
-                          edittingAnswer.text;
-                        });
-                      },
-                      controller: edittingAnswer,
-                      maxLines: 3,
-                      minLines: 1,
-                      decoration: InputDecoration(
-                        hintText: AppString.textWriteaReply,
-                        hintStyle: TextStyle(
-                            fontSize: textSmall, fontStyle: FontStyle.italic),
-                        border: InputBorder.none,
+                    child: Container(
+                      color: kWhiteColor,
+                      child: TextFormField(
+                        focusNode: focusNode,
+                        onTap: () {
+                          _cubit.changeStateIsShowOption(true);
+                        },
+                        onChanged: (text) {
+                          setState(() {
+                            edittingAnswer.text;
+                          });
+                        },
+                        controller: edittingAnswer,
+                        maxLines: 3,
+                        minLines: 1,
+                        decoration: InputDecoration(
+                          contentPadding: EdgeInsets.symmetric(horizontal: 5),
+                          hintText: AppString.textWriteaReply,
+                          hintStyle: TextStyle(
+                              fontSize: textMini,
+                              fontStyle: FontStyle.italic,
+                              color: k9E9E9E),
+                          border: InputBorder.none,
+                        ),
                       ),
                     ),
                   ),
@@ -1733,7 +1809,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     },
                   ),
                 ),
-          if (state.isShowOption) _buildItemsOption(context, state)
+          // if (state.isShowOption)
+          _buildItemsOption(context, state)
         ],
       ),
     );
@@ -1741,7 +1818,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _buildItemsOption(BuildContext context, TicketDetailState state) {
     return Padding(
-      padding: const EdgeInsets.only(left: 8.0, bottom: 5.0),
+      padding: const EdgeInsets.only(left: 15.0, bottom: 5.0),
       child: Row(
         children: [
           Expanded(
@@ -1754,10 +1831,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       onTap: () {
                         LoadingImage(state.ticket.id);
                       },
-                      child: SvgPicture.asset(
-                        'assets/icon/image-icon.svg',
-                        width: 20.0,
-                        height: 20.0,
+                      child: Image.asset(
+                        'assets/images/image_2.png',
+                        // width: 20.0,
+                        // height: 20.0,
                       )),
                 ),
                 Expanded(
@@ -1765,20 +1842,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         onTap: () {
                           getImageFromCamera();
                         },
-                        child: SvgPicture.asset(
-                          'assets/icon/camera-icon.svg',
-                          width: 20.0,
-                          height: 20.0,
+                        child: Image.asset(
+                          'assets/images/camera_2.png',
+                          // width: 20.0,
+                          // height: 20.0,
                         ))),
                 Expanded(
                   child: GestureDetector(
                       onTap: () {
                         getFile();
                       },
-                      child: SvgPicture.asset(
-                        'assets/icon/file-icon.svg',
-                        width: 20.0,
-                        height: 20.0,
+                      child: Image.asset(
+                        'assets/images/file_2.png',
+                        // width: 20.0,
+                        // height: 20.0,
                       )),
                 ),
               ],
@@ -1791,17 +1868,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               padding: const EdgeInsets.only(right: 25.0),
               child: GestureDetector(
                   onTap: () {
-                    Navigator.pop(context);
-                    // Navigator.push(
-                    //     context,
-                    //     CupertinoPageRoute(
-                    //         builder: (BuildContext context) =>
-                    //             const MacroScreen()));
+                    Navigator.push(
+                        context,
+                        CupertinoPageRoute(
+                            builder: (BuildContext context) =>
+                                const MacroScreen()));
                   },
                   child: SvgPicture.asset(
-                    'assets/icon/send_icon.svg',
-                    width: 22.0,
-                    height: 22.0,
+                    'assets/icon/thunder-icon.svg',
+                    width: 20.0,
+                    height: 20.0,
+                    color: k9E9E9E,
                   )),
             ),
           )

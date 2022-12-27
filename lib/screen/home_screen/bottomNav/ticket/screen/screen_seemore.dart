@@ -198,13 +198,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       text: AppString.textLabel,
                       widget: state.ticket.getTicketLabel.name.isNotEmpty
                           ? InputChip(
-                              // deleteIcon: Icon(
-                              //   Icons.settings_backup_restore_rounded,
-                              //   size: 20,
-                              // ),
-                              deleteIconColor: kWhiteColor,
                               padding: EdgeInsets.zero,
                               backgroundColor: kGreenColor,
+                              deleteIconColor: kWhiteColor,
                               onDeleted: () {
                                 action.actionshowDialog(
                                     context,

@@ -310,12 +310,20 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           child: req == AppString.textRequester
                               ? Row(
                                   children: [
-                                    const CircleAvatar(
-                                      minRadius: 3.0,
-                                      backgroundColor: Colors.blue,
-                                      child: Icon(
-                                        Icons.add,
-                                        color: Colors.white,
+                                    InkWell(
+                                      onTap: () {
+                                        _buildActionRequest(
+                                          context: context,
+                                          title: AppString.textRequester,
+                                        );
+                                      },
+                                      child: const CircleAvatar(
+                                        minRadius: 3.0,
+                                        backgroundColor: Colors.blue,
+                                        child: Icon(
+                                          Icons.add,
+                                          color: Colors.white,
+                                        ),
                                       ),
                                     ),
                                     Container(
@@ -1893,20 +1901,26 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 _offsetPopup(),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                  child: TextFormField(
-                    onChanged: (text) {
-                      setState(() {
-                        edittingAnswer.text;
-                      });
-                    },
-                    controller: edittingAnswer,
-                    maxLines: 3,
-                    minLines: 1,
-                    decoration: const InputDecoration(
-                      hintText: AppString.textWriteAnswer,
-                      hintStyle: TextStyle(
-                          fontSize: 14.0, fontStyle: FontStyle.italic),
-                      border: InputBorder.none,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 5),
+                    color: kWhiteColor,
+                    child: TextFormField(
+                      onChanged: (text) {
+                        setState(() {
+                          edittingAnswer.text;
+                        });
+                      },
+                      controller: edittingAnswer,
+                      maxLines: 3,
+                      minLines: 1,
+                      decoration: const InputDecoration(
+                        hintText: AppString.textaddadescription,
+                        hintStyle: TextStyle(
+                            fontSize: 14.0,
+                            fontStyle: FontStyle.italic,
+                            color: k9E9E9E),
+                        border: InputBorder.none,
+                      ),
                     ),
                   ),
                 ),
@@ -2119,7 +2133,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildItemsOption(BuildContext context) {
     return Container(
       color: kF4F4F4,
-      padding: const EdgeInsets.only(left: 8.0, top: 10.0),
+      padding: const EdgeInsets.only(left: 15.0, top: 10.0),
       child: Row(
         children: [
           Expanded(
@@ -2134,10 +2148,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         onTap: () {
                           getImageFromGallery(context);
                         },
-                        child: SvgPicture.asset(
-                          'assets/icon/image-icon.svg',
-                          width: 20.0,
-                          height: 20.0,
+                        child: Image.asset(
+                          'assets/images/image_2.png',
+                          // width: 20.0,
+                          // height: 20.0,
                         )),
                   ),
                   Expanded(
@@ -2145,20 +2159,20 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           onTap: () {
                             getImageFromCamera(context);
                           },
-                          child: SvgPicture.asset(
-                            'assets/icon/camera-icon.svg',
-                            width: 20.0,
-                            height: 20.0,
+                          child: Image.asset(
+                            'assets/images/camera_2.png',
+                            // width: 20.0,
+                            // height: 20.0,
                           ))),
                   Expanded(
                     child: GestureDetector(
                         onTap: () async {
                           getFile(context);
                         },
-                        child: SvgPicture.asset(
-                          'assets/icon/file-icon.svg',
-                          width: 20.0,
-                          height: 20.0,
+                        child: Image.asset(
+                          'assets/images/file_2.png',
+                          // width: 20.0,
+                          // height: 20.0,
                         )),
                   ),
                 ],
@@ -2181,6 +2195,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     'assets/icon/thunder-icon.svg',
                     width: 20.0,
                     height: 20.0,
+                    color: k9E9E9E,
                   )),
             ),
           )
