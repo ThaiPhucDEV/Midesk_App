@@ -200,6 +200,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                           ? InputChip(
                               padding: EdgeInsets.zero,
                               backgroundColor: kGreenColor,
+                              deleteIconColor: kWhiteColor,
                               onDeleted: () {
                                 action.actionshowDialog(
                                     context,
