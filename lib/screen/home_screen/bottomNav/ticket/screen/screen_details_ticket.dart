@@ -738,6 +738,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 _onSearchChanged(state, titleController.text);
               },
             ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 15, bottom: 15),
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    AppString.textSubmit,
+                    style: TextStyle(
+                        color: kBlueColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: textSmall),
+                  ),
+                ),
+              )
+            ],
           );
         });
   }

@@ -61,6 +61,8 @@ class AppString {
   static const String textNewticket = 'New Ticket';
   static const String textPriority = 'Priority';
   static const String textCancel = 'Cancel';
+  static const String textConfirm = 'Confirm';
+  static const String textSubmit = 'Submit';
   static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
   static const String textAssign = '+ Assign';
