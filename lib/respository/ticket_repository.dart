@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
@@ -20,12 +21,32 @@ class TicketRepository {
     return result;
   }
 
-  Future<dynamic> uploadImage(List<String> filePaths, int id) async {
+  Future<dynamic> uploadFile(List<String> filePaths, int id) async {
     var data = [];
     String url = 'ticket/attachfile/$id';
     for (var filePath in filePaths) {
       var file = await MultipartFile.fromFile(filePath,
           filename: filePath.split('/').last);
+      data.add(file);
+    }
+    var reqData = FormData.fromMap({'file[]': data});
+    try {
+      var response =
+          await _apiDioHttpProvider.dioPostRequest(url, body: reqData);
+      print('-data-');
+      print(response.toString());
+      return response;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  Future<dynamic> uploadImage(List<XFile>? filePaths, int id) async {
+    var data = [];
+    String url = 'ticket/attachfile/$id';
+    for (var filePath in filePaths!) {
+      var file = await MultipartFile.fromFile(filePath.path,
+          filename: filePath.path.split('/').last);
       data.add(file);
     }
     var reqData = FormData.fromMap({'file[]': data});

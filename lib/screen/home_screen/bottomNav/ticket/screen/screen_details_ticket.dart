@@ -50,15 +50,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   late TicketDetailCubit _cubit;
   TextEditingController edittingAnswer = TextEditingController();
   final titleController = TextEditingController();
-
+  List<dynamic>? dataImages;
   FocusNode focusNode = FocusNode();
   late List<XFile> _image = [];
-  late List<File> _files = [];
+  late List<XFile>? _files = [];
   List<XFile>? imageFileList = [];
   late bool isVisible = false;
   final ImagePicker imagePicker = ImagePicker();
   Object? selectedRadioStatus;
-  File? provider;
+  XFile? provider;
   var result;
   bool visibility = true;
   Object? selectedRadioPriority;
@@ -149,8 +149,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Widget build(BuildContext context) {
     return GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-        child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-            builder: (context, state) {
+        child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
+            listener: (context, state) {
+          if (state.ticketstatus == TicketDetailStatus.loading) {}
+        }, builder: (context, state) {
           // if (state.ticketstatus == TicketDetailStatus.failure) {
           //   return appbar(
           //       body: const Center(
@@ -158,6 +160,43 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           //       ),
           //       title: "Lỗi kết nối");
           // }
+          if (state.ticketstatus == TicketDetailStatus.loadingImage) {
+            return Stack(
+              children: [
+                Scaffold(
+                    appBar: AppBar(
+                      elevation: 0,
+                      backgroundColor: kAppBar,
+                      leading: IconButton(
+                        icon: const Icon(
+                          Icons.keyboard_backspace_rounded,
+                        ),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                      //   automaticallyImplyLeading: false,
+                      title: _buildAppbar(
+                          context, state.ticket, state, edittingAnswer),
+                    ),
+                    key: key,
+                    body: RefreshIndicator(
+                        onRefresh: () async {
+                          BlocProvider.of<TicketDetailCubit>(context)
+                              .fetchTicket(
+                                  id: widget.id.toString(), refresh: true);
+                        },
+                        child: Column(
+                          children: [
+                            buildContent(context, state),
+                            buildBottom(context, state),
+                          ],
+                        ))),
+                Scaffold(
+                  body: LoadingWidget(title: AppString.textUpdating),
+                  backgroundColor: Colors.transparent,
+                )
+              ],
+            );
+          }
           if (state.ticketstatus == TicketDetailStatus.loading) {
             return appbar(
                 body: Center(
@@ -229,9 +268,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           content: controller.text,
                           idTicket: widget.id)
                       .whenComplete(() {
+                    // sendImage(state.ticket.id);
+                    _cubit.sendImageToServer(state.ticket.id);
                     edittingAnswer.clear();
                     // _cubit.fetchTicket(id: widget.id.toString());
-                  });
+                  }).then((va) => _cubit.sendFileToServe(state.ticket.id));
                   // Navigator.pop(context);
                 },
                 icon: SvgPicture.asset(
@@ -831,7 +872,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  getImage(int id) async {
+  Future LoadingImage(int id) async {
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
       maxWidth: 800,
@@ -842,54 +883,37 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       print('value patch');
       return;
     }
-    print("this is data of image list" + dataImage.toString());
-    _cubit.getImages(dataImage.map((e) => e.path).toList(), id);
+    _cubit.loadingImages(dataImage);
+    return dataImage;
   }
-  // getImageFromGallery(BuildContext context) async {
-  //   final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
-  //   if (selectedImages!.isNotEmpty) {
-  //     imageFileList!.addAll(selectedImages);
-  //   }
-  //   print("Image List Length:" + imageFileList!.length.toString());
-  //   setState(() {
-  //     _image = imageFileList!;
-  //   });
-  // }
 
-  removeImages(BuildContext context, int index) async {
-    if (_image.isNotEmpty) {
-      _image.removeAt(index);
-      setState(() {
-        _image;
-      });
+  Future LoadingFile(int id) async {
+    List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
+      maxHeight: 800,
+      maxWidth: 800,
+      imageQuality: 70,
+      // source: ImageSource.gallery
+    );
+    if (dataImage == null) {
+      print('value patch');
+      return;
     }
+    _cubit.loadingImages(dataImage);
+    return dataImage;
   }
+  // print("this is data of image list" + dataImage.toString());
 
-  removeFile(BuildContext context, int index) async {
-    if (_files.isNotEmpty) {
-      _files.removeAt(index);
-      setState(() {
-        _files;
-      });
-    }
-  }
-
-  Future getImageFromCamera(BuildContext context) async {
+  Future getImageFromCamera() async {
     try {
       final XFile? image =
           await ImagePicker().pickImage(source: ImageSource.camera);
-      if (imageFileList != null) {
-        imageFileList!.add(image!);
-        setState(() {
-          _image = imageFileList!;
-        });
-      }
+      _cubit.loadingImageCamera(imagePatch: image!);
     } on PlatformException catch (e) {
       print('object error');
     }
   }
 
-  getFile(BuildContext context) async {
+  Future getFile() async {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         allowMultiple: true,
         type: FileType.custom,
@@ -902,16 +926,50 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
     //print(extension);
     if (rs != null) {
-      _files = rs.paths.map((path) => File(path!)).cast<File>().toList();
+      var p = <String>[];
+      rs.paths.map((x) {
+        return p.add(x!);
+      }).toList();
+      _cubit.loadingFile(p);
       //_files!.addAll(rs);
-      print('length file ${_files.length}');
+      // print('length file ${_files.length}');
       // getFile(context);
 
+    }
+  }
+
+  // sendImage(int id) async {
+  //   if (db == null) {
+  //     print('value patch');
+  //     return;
+  //   }
+  //   print("this is data of image list" + db.toString());
+  //   await _cubit.getImages(db.map((e) => e.path).toList(), id);
+  // }
+  //_cubit.getImages(dataImage.map((e) => e.path).toList(), id);
+  // getImageFromGallery(BuildContext context) async {
+  //   final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
+  //   if (selectedImages!.isNotEmpty) {
+  //     imageFileList!.addAll(selectedImages);
+  //   }
+  //   print("Image List Length:" + imageFileList!.length.toString());
+  //   setState(() {
+  //     _image = imageFileList!;
+  //   });
+  // }
+
+  removeImages(BuildContext context, int index, TicketDetailState state) {
+    if (state.images.isNotEmpty) {
+      state.images.removeAt(index);
+    }
+  }
+
+  removeFile(BuildContext context, int index, TicketDetailState state) async {
+    if (state.files.isNotEmpty) {
+      state.files.removeAt(index);
       setState(() {
         _files;
       });
-    } else {
-      return;
     }
   }
 
@@ -1474,162 +1532,141 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ],
               )),
-          _image.isEmpty && _files.isEmpty
-              ? const SizedBox()
-              : Padding(
-                  padding: const EdgeInsets.only(left: 15.0, bottom: 3.0),
-                  child: Text(
-                    '${AppString.textAttachedFiles} ${imageFileList!.length + _files.length}',
-                  ),
-                ),
+          if (state.images.isNotEmpty) //&& _files.isEmpty
+            Padding(
+              padding: const EdgeInsets.only(left: 15.0, bottom: 3.0),
+              child: Text(
+                '${AppString.textAttachedFiles} ${state.images.length + state.files.length}', //+ _files.length
+              ),
+            ),
           // _image.isEmpty
           //     ? Visibility(visible: visibility, child: const SizedBox())
           state.images.isNotEmpty
-              ? SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.16,
-                  child: Row(
-                    children: [
-                      for (var images in state.images)
-                        Flexible(
-                          child: Container(
-                            height: 150,
-                            width: 150,
-                            clipBehavior: Clip.antiAlias,
-                            decoration: BoxDecoration(
-                                color: Colors.red,
-                                image: DecorationImage(
-                                    fit: BoxFit.cover,
-                                    image: FileImage(File(images))),
-                                borderRadius: BorderRadius.circular(20.0)),
-                            margin: const EdgeInsets.all(8.0),
-                          ),
-                        )
-                    ],
-                  )
-
-                  // GridView.builder(
-                  //   scrollDirection: Axis.horizontal,
-                  //   itemCount: imageFileList!.length,
-                  //   gridDelegate:
-                  //       const SliverGridDelegateWithFixedCrossAxisCount(
-                  //     crossAxisCount: 1,
-                  //   ),
-                  //   itemBuilder: (BuildContext contexts, int index) {
-                  //     return HeroMode(
-                  //       enabled: false,
-                  //       child: Hero(
-                  //         tag: 'photo',
-                  //         child: InkWell(
-                  //           onTap: () {
-                  //             Navigator.push(context, CupertinoPageRoute(
-                  //               builder: (context) {
-                  //                 return Scaffold(
-                  //                   body: SafeArea(
-                  //                     child: SingleChildScrollView(
-                  //                       child: Column(
-                  //                         crossAxisAlignment:
-                  //                             CrossAxisAlignment.start,
-                  //                         children: [
-                  //                           IconButton(
-                  //                               onPressed: () {
-                  //                                 Navigator.pop(context);
-                  //                               },
-                  //                               icon: const Icon(
-                  //                                 Icons
-                  //                                     .keyboard_backspace_rounded,
-                  //                                 color: Colors.black,
-                  //                               )),
-                  //                           HeroMode(
-                  //                             enabled: false,
-                  //                             child: Hero(
-                  //                                 child: Column(
-                  //                                   children: [
-                  //                                     Image.file(
-                  //                                       File(imageFileList![
-                  //                                               index]
-                  //                                           .path),
-                  //                                       fit: BoxFit.contain,
-                  //                                     ),
-                  //                                   ],
-                  //                                 ),
-                  //                                 tag: 'photo'),
-                  //                           ),
-                  //                         ],
-                  //                       ),
-                  //                     ),
-                  //                   ),
-                  //                 );
-                  //               },
-                  //             ));
-                  //           },
-                  //           child: Stack(
-                  //             children: [
-                  //               Center(
-                  //                 child: Column(
-                  //                   children: [
-                  //                     Expanded(
-                  //                       flex: 5,
-                  //                       child: Image.file(
-                  //                         File(imageFileList![index].path),
-                  //                         height: 80.0,
-                  //                         width: 80.0,
-                  //                       ),
-                  //                     ),
-                  //                     Expanded(
-                  //                       flex: 1,
-                  //                       child: ConstrainedBox(
-                  //                         constraints: const BoxConstraints(
-                  //                             maxWidth: 100),
-                  //                         child: Text(
-                  //                           '${File(imageFileList![index].path).toString().split('/').last}',
-                  //                           style:
-                  //                               const TextStyle(fontSize: 9.0),
-                  //                         ),
-                  //                       ),
-                  //                     ),
-                  //                   ],
-                  //                 ),
-                  //               ),
-                  //               Positioned(
-                  //                 width: 20.0,
-                  //                 right: 4.0,
-                  //                 child: GestureDetector(
-                  //                   onTap: () {
-                  //                     removeImages(contexts, index);
-                  //                   },
-                  //                   child: const Icon(
-                  //                     Icons.remove_circle,
-                  //                     color: Colors.red,
-                  //                   ),
-                  //                 ),
-                  //               )
-                  //             ],
-                  //           ),
-                  //         ),
-                  //       ),
-                  //     );
-                  //   },
-                  // ),
-
-                  )
-              : SizedBox(),
-          const SizedBox(
-            height: 5.0,
-          ),
-          _files.isEmpty
-              ? Visibility(visible: visibility, child: Container())
-              : Container(
-                  padding: const EdgeInsets.only(left: 15.0),
-                  height: MediaQuery.of(context).size.height * 0.12,
+              ? Container(
+                  color: kF4F4F4,
+                  height: 120.0,
                   child: GridView.builder(
                     scrollDirection: Axis.horizontal,
-                    itemCount: _files.length,
+                    itemCount: state.images.length,
                     gridDelegate:
                         const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 1,
                     ),
                     itemBuilder: (BuildContext contexts, int index) {
-                      provider = File(_files[index].path);
+                      return HeroMode(
+                        enabled: false,
+                        child: Hero(
+                          tag: 'photo',
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.push(context, CupertinoPageRoute(
+                                builder: (context) {
+                                  return Scaffold(
+                                    body: SafeArea(
+                                      child: SingleChildScrollView(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            IconButton(
+                                                onPressed: () {
+                                                  Navigator.pop(context);
+                                                },
+                                                icon: const Icon(
+                                                  Icons
+                                                      .keyboard_backspace_rounded,
+                                                  color: Colors.black,
+                                                )),
+                                            HeroMode(
+                                              enabled: false,
+                                              child: Hero(
+                                                  child: Column(
+                                                    children: [
+                                                      Image.file(
+                                                        File(state.images[index]
+                                                            .path),
+                                                        fit: BoxFit.contain,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  tag: 'photo'),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ));
+                            },
+                            child: Stack(
+                              children: [
+                                Center(
+                                  child: Column(
+                                    children: [
+                                      Expanded(
+                                        flex: 5,
+                                        child: Image.file(
+                                          File(state.images[index].path),
+                                          height: 80.0,
+                                          width: 80.0,
+                                        ),
+                                      ),
+                                      Expanded(
+                                        flex: 1,
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                              maxWidth: 100),
+                                          child: Text(
+                                            '${File(state.images[index].path).toString().split('/').last}',
+                                            style:
+                                                const TextStyle(fontSize: 9.0),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Positioned(
+                                  width: 20.0,
+                                  right: 4.0,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      removeImages(contexts, index, state);
+                                      _cubit.removeItem(index);
+                                    },
+                                    child: const Icon(
+                                      Icons.remove_circle,
+                                      color: Colors.red,
+                                    ),
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                )
+              : SizedBox(),
+          const SizedBox(
+            height: 5.0,
+          ),
+          state.files.isEmpty
+              ? Container()
+              : Container(
+                  padding: const EdgeInsets.only(left: 15.0),
+                  height: MediaQuery.of(context).size.height * 0.12,
+                  child: GridView.builder(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: state.files.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 1,
+                    ),
+                    itemBuilder: (BuildContext contexts, int index) {
+                      // provider = XFile(state.images![index].path);
 
                       return Padding(
                         padding: const EdgeInsets.only(right: 5.0),
@@ -1640,11 +1677,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 children: [
                                   GestureDetector(
                                       onTap: () {
-                                        OpenFile.open(_files[index].path);
+                                        OpenFile.open(state.files[index]);
                                       },
                                       child: Column(
                                         children: [
-                                          // Image.file(provider!),
                                           result
                                               ? SvgPicture.asset(
                                                   'assets/icon/pdf-icon.svg',
@@ -1656,7 +1692,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   height: 30.0,
                                                   width: 30.0,
                                                 ),
-
                                           Padding(
                                             padding: const EdgeInsets.only(
                                                 left: 5.0),
@@ -1669,7 +1704,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           0.08,
                                                   maxWidth: 100),
                                               child: Text(
-                                                  '${File(_files[index].toString().split('/').last)}',
+                                                  '${File(state.files[index].toString().split('/').last)}',
                                                   style: const TextStyle(
                                                       fontSize: 9.0)),
                                             ),
@@ -1684,7 +1719,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               right: 4.0,
                               child: GestureDetector(
                                 onTap: () {
-                                  removeFile(contexts, index);
+                                  removeFile(contexts, index, state);
                                 },
                                 child: const Icon(
                                   Icons.remove_circle,
@@ -1716,8 +1751,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               children: [
                 Expanded(
                   child: GestureDetector(
-                      onTap: () async {
-                        await getImage(state.ticket.id);
+                      onTap: () {
+                        LoadingImage(state.ticket.id);
                       },
                       child: SvgPicture.asset(
                         'assets/icon/image-icon.svg',
@@ -1728,7 +1763,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Expanded(
                     child: GestureDetector(
                         onTap: () {
-                          getImageFromCamera(context);
+                          getImageFromCamera();
                         },
                         child: SvgPicture.asset(
                           'assets/icon/camera-icon.svg',
@@ -1737,8 +1772,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ))),
                 Expanded(
                   child: GestureDetector(
-                      onTap: () async {
-                        getFile(context);
+                      onTap: () {
+                        getFile();
                       },
                       child: SvgPicture.asset(
                         'assets/icon/file-icon.svg',

@@ -114,6 +114,7 @@ class AppString {
   static const String textActivity = 'Activity';
   static const String textLoadingWait = 'Please wait...';
   static const String textLoading = 'Loading...';
+  static const String textUpdating = 'Updating...';
   static const String textGetAllContentTicket = 'Get all content of tickets';
   static const String textGetAllEventTicket = 'Get all events of tickets';
   static const String textDeleteSuccess = 'Delete successfully!';
