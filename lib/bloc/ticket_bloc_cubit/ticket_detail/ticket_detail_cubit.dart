@@ -53,9 +53,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
-  loadingImages(List<XFile>? imagePatch) async {
-    var dataImage = state.images;
-    dataImage.addAll(imagePatch!);
+  loadingImages(List<XFile> imagePatch) async {
+    var dataImage = state.images.toList();
+    dataImage.addAll(imagePatch);
     print('--------111----- ' + dataImage.toString());
     // var res = await ticketRepository.uploadImage(dataImage, id);
     // print(res.toString());
@@ -64,7 +64,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   loadingFile(List<String>? imagePatch) async {
-    var dataImage = state.files;
+    var dataImage = state.files.toList();
     dataImage.addAll(imagePatch!);
     print(dataImage.toList());
     // var res = await ticketRepository.uploadFile(dataImage, id);

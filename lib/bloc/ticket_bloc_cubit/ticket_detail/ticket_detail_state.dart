@@ -23,7 +23,7 @@ class TicketDetailState {
   final String mess;
   final String department;
   final String agent;
-  final List<XFile> images;
+  List<XFile> images;
   final List<String> files;
   final TicketDetailStatus ticketstatus;
   final List<dynamic> departments;

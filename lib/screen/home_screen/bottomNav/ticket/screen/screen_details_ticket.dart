@@ -15,6 +15,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
@@ -949,8 +950,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   Future getImageFromCamera() async {
     try {
-      final XFile? image =
-          await ImagePicker().pickImage(source: ImageSource.camera);
+      XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
       _cubit.loadingImageCamera(imagePatch: image!);
     } on PlatformException catch (e) {
       print('object error');
@@ -962,7 +962,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         allowMultiple: true,
         type: FileType.custom,
         allowedExtensions: ['docx', 'pdf']);
-    final path = rs.toString();
+    var path = rs.toString();
     final extension = p.extension(path);
     result = extension.contains('pdf');
 
@@ -1609,9 +1609,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               )),
           if (state.images.isNotEmpty) //&& _files.isEmpty
             Padding(
-              padding: const EdgeInsets.only(left: 15.0, bottom: 3.0),
+              padding: const EdgeInsets.only(left: 15.0, bottom: 3.0, top: 3.0),
               child: Text(
-                '${AppString.textAttachedFiles} ${state.images.length + state.files.length}', //+ _files.length
+                '${AppString.textAttachedFiles} ${state.images.length + state.files.length}',
+                style: TextStyle(fontSize: 12.0), //+ _files.length
               ),
             ),
           // _image.isEmpty
@@ -1637,6 +1638,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               Navigator.push(context, CupertinoPageRoute(
                                 builder: (context) {
                                   return Scaffold(
+                                    backgroundColor: kBlackColor,
                                     body: SafeArea(
                                       child: SingleChildScrollView(
                                         child: Column(
@@ -1650,21 +1652,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 icon: const Icon(
                                                   Icons
                                                       .keyboard_backspace_rounded,
-                                                  color: Colors.black,
+                                                  color: kWhiteColor,
                                                 )),
-                                            HeroMode(
-                                              enabled: false,
-                                              child: Hero(
-                                                  child: Column(
-                                                    children: [
-                                                      Image.file(
-                                                        File(state.images[index]
-                                                            .path),
-                                                        fit: BoxFit.contain,
-                                                      ),
-                                                    ],
-                                                  ),
-                                                  tag: 'photo'),
+                                            Center(
+                                              child: HeroMode(
+                                                enabled: false,
+                                                child: Hero(
+                                                    child: Image.file(
+                                                      File(state
+                                                          .images[index].path),
+                                                      fit: BoxFit.contain,
+                                                    ),
+                                                    tag: 'photo'),
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -1676,17 +1676,24 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             },
                             child: Stack(
                               children: [
-                                Center(
+                                Container(
+                                  margin: const EdgeInsets.only(left: 20.0),
                                   child: Column(
                                     children: [
                                       Expanded(
-                                        flex: 5,
-                                        child: Image.file(
-                                          File(state.images[index].path),
-                                          height: 80.0,
-                                          width: 80.0,
-                                        ),
-                                      ),
+                                          flex: 5,
+                                          child: Container(
+                                            margin: const EdgeInsets.only(
+                                                right: 4.0),
+                                            decoration: BoxDecoration(
+                                                borderRadius:
+                                                    const BorderRadius.all(
+                                                        Radius.circular(15.0)),
+                                                image: DecorationImage(
+                                                    fit: BoxFit.cover,
+                                                    image: FileImage(File(state
+                                                        .images[index].path)))),
+                                          )),
                                       Expanded(
                                         flex: 1,
                                         child: ConstrainedBox(
@@ -1703,8 +1710,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   ),
                                 ),
                                 Positioned(
-                                  width: 20.0,
-                                  right: 4.0,
+                                  left: 95.0,
                                   child: GestureDetector(
                                     onTap: () {
                                       removeImages(contexts, index, state);
@@ -1724,15 +1730,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     },
                   ),
                 )
-              : SizedBox(),
+              : const SizedBox(),
           const SizedBox(
-            height: 5.0,
+            height: 10.0,
           ),
           state.files.isEmpty
               ? Container()
               : Container(
                   padding: const EdgeInsets.only(left: 15.0),
-                  height: MediaQuery.of(context).size.height * 0.12,
+                  height: MediaQuery.of(context).size.height * 0.08,
                   child: GridView.builder(
                     scrollDirection: Axis.horizontal,
                     itemCount: state.files.length,
@@ -1756,7 +1762,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       },
                                       child: Column(
                                         children: [
-                                          result
+                                          result == true
                                               ? SvgPicture.asset(
                                                   'assets/icon/pdf-icon.svg',
                                                   height: 30.0,
@@ -1790,13 +1796,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               ),
                             ),
                             Positioned(
-                              width: 20.0,
                               right: 4.0,
                               child: GestureDetector(
                                 onTap: () {
                                   removeFile(contexts, index, state);
                                 },
                                 child: const Icon(
+                                  size: 18.0,
                                   Icons.remove_circle,
                                   color: Colors.red,
                                 ),
