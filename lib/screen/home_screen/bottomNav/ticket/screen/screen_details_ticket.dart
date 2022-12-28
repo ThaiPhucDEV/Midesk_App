@@ -1175,38 +1175,49 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 const Text(AppString.textCategory,
                                     style: TextStyle(
                                         color: k9E9E9E, fontSize: 13.0)),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    state.ticket.getTicketCategory
-                                                .childrenLevel1.name !=
-                                            ''
-                                        ? Expanded(
-                                            flex: 8,
-                                            child: Text(
-                                              functionCommon.textCategory(
-                                                state.ticket.getTicketCategory
-                                                    .childrenLevel1.name,
-                                                state.ticket.getTicketCategory
-                                                    .childrenLevel2.name,
-                                                state.ticket.getTicketCategory
-                                                    .childrenLevel3.name,
+                                InkWell(
+                                  onTap: () {
+                                    action.actionshowDialog(
+                                        context,
+                                        AppString.textCategory,
+                                        DialogAssignee().buildItemCategory(
+                                            categorys: state.categorys));
+                                  },
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      state.ticket.getTicketCategory
+                                                  .childrenLevel1.name !=
+                                              ''
+                                          ? Expanded(
+                                              flex: 8,
+                                              child: Text(
+                                                functionCommon.textCategory(
+                                                  state.ticket.getTicketCategory
+                                                      .childrenLevel1.name,
+                                                  state.ticket.getTicketCategory
+                                                      .childrenLevel2.name,
+                                                  state.ticket.getTicketCategory
+                                                      .childrenLevel3.name,
+                                                ),
+                                                style:
+                                                    TextStyle(fontSize: 13.0),
+                                                overflow: TextOverflow.ellipsis,
                                               ),
-                                              style: TextStyle(fontSize: 13.0),
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                          )
-                                        : const Text('-'),
-                                    Padding(
-                                      padding: const EdgeInsets.only(right: 15),
-                                      child: Icon(
-                                        Icons.edit,
-                                        color: k9E9E9E,
-                                        size: 15,
-                                      ),
-                                    )
-                                  ],
+                                            )
+                                          : const Text('-'),
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(right: 15),
+                                        child: Icon(
+                                          Icons.edit,
+                                          color: k9E9E9E,
+                                          size: 15,
+                                        ),
+                                      )
+                                    ],
+                                  ),
                                 ),
                               ]),
                         ),
@@ -1215,8 +1226,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ),
                 Padding(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 6, horizontal: 15),
+                  padding: const EdgeInsets.only(top: 12, right: 15, left: 15),
                   child: Padding(
                     padding: const EdgeInsets.only(left: 5, bottom: 5),
                     child: Row(
