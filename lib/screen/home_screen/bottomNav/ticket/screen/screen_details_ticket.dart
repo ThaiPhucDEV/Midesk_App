@@ -1216,40 +1216,40 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     fontSize: textMini, color: k9E9E9E),
                               ),
                             ),
-                            Container(
-                              margin: EdgeInsets.symmetric(horizontal: 5),
-                              padding: EdgeInsets.symmetric(horizontal: 5),
-                              height: 20,
-                              decoration: BoxDecoration(
-                                  color: changeColorStatus(
-                                      state.ticket.status.toString()),
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Row(
-                                children: [
-                                  ItemStatusDetail(
-                                      selectedRadioStatus:
-                                          state.ticket.status.toString()),
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 2),
-                                    child: InkWell(
+                            GestureDetector(
+                              onTap: () {
+                                action.actionshowDialog(
+                                    context,
+                                    AppString.textStatus,
+                                    ActionPriorityChange(
+                                      state: state,
+                                      status: status,
+                                      color: colorStatus,
+                                    ));
+                              },
+                              child: Container(
+                                margin: EdgeInsets.symmetric(horizontal: 5),
+                                padding: EdgeInsets.symmetric(horizontal: 5),
+                                height: 20,
+                                decoration: BoxDecoration(
+                                    color: changeColorStatus(
+                                        state.ticket.status.toString()),
+                                    borderRadius: BorderRadius.circular(15)),
+                                child: Row(
+                                  children: [
+                                    ItemStatusDetail(
+                                        selectedRadioStatus:
+                                            state.ticket.status.toString()),
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 2),
                                       child: Icon(
                                         Icons.dangerous,
                                         size: 15,
                                         color: kWhiteColor,
                                       ),
-                                      onTap: () {
-                                        action.actionshowDialog(
-                                            context,
-                                            AppString.textStatus,
-                                            ActionPriorityChange(
-                                              state: state,
-                                              status: status,
-                                              color: colorStatus,
-                                            ));
-                                      },
-                                    ),
-                                  )
-                                ],
+                                    )
+                                  ],
+                                ),
                               ),
                             )
                           ],
@@ -1261,39 +1261,39 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               style:
                                   TextStyle(fontSize: textMini, color: k9E9E9E),
                             ),
-                            Container(
-                              margin: EdgeInsets.symmetric(horizontal: 5),
-                              padding: EdgeInsets.symmetric(horizontal: 5),
-                              height: 20,
-                              decoration: BoxDecoration(
-                                  color: changeColorPriority(
-                                      state.ticket.priority.toString()),
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Row(
-                                children: [
-                                  ItemPriority(
-                                      selectedRadioPriority:
-                                          state.ticket.priority.toString()),
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 2),
-                                    child: InkWell(
+                            GestureDetector(
+                              onTap: () {
+                                action.actionshowDialog(
+                                    context,
+                                    AppString.textPriority,
+                                    ActionPriorityChange(
+                                      state: state,
+                                      color: colorPriority,
+                                    ));
+                              },
+                              child: Container(
+                                margin: EdgeInsets.symmetric(horizontal: 5),
+                                padding: EdgeInsets.symmetric(horizontal: 5),
+                                height: 20,
+                                decoration: BoxDecoration(
+                                    color: changeColorPriority(
+                                        state.ticket.priority.toString()),
+                                    borderRadius: BorderRadius.circular(15)),
+                                child: Row(
+                                  children: [
+                                    ItemPriority(
+                                        selectedRadioPriority:
+                                            state.ticket.priority.toString()),
+                                    Padding(
+                                      padding: const EdgeInsets.only(left: 2),
                                       child: Icon(
                                         Icons.dangerous,
                                         size: 15,
                                         color: kWhiteColor,
                                       ),
-                                      onTap: () {
-                                        action.actionshowDialog(
-                                            context,
-                                            AppString.textPriority,
-                                            ActionPriorityChange(
-                                              state: state,
-                                              color: colorPriority,
-                                            ));
-                                      },
-                                    ),
-                                  )
-                                ],
+                                    )
+                                  ],
+                                ),
                               ),
                             )
                           ],
