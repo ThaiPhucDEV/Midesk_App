@@ -56,24 +56,21 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   loadingImages(List<XFile>? imagePatch) async {
     var dataImage = state.images;
     dataImage.addAll(imagePatch!);
-
+    print('--------111----- ' + dataImage.toString());
     // var res = await ticketRepository.uploadImage(dataImage, id);
     // print(res.toString());
     emit(state.copyWith(
         images: dataImage, ticketstatus: TicketDetailStatus.success));
-    print(state.images);
-    return dataImage;
   }
 
-  loadingFile(List<String> imagePatch) async {
+  loadingFile(List<String>? imagePatch) async {
     var dataImage = state.files;
-    dataImage.addAll(imagePatch);
-
-    // var res = await ticketRepository.uploadImage(dataImage, id);
+    dataImage.addAll(imagePatch!);
+    print(dataImage.toList());
+    // var res = await ticketRepository.uploadFile(dataImage, id);
     // print(res.toString());
     emit(state.copyWith(
         files: dataImage, ticketstatus: TicketDetailStatus.success));
-    print(state.images);
     // return dataImage;
   }
 

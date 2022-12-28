@@ -884,7 +884,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       return;
     }
     _cubit.loadingImages(dataImage);
-    return dataImage;
   }
 
   Future LoadingFile(int id) async {
@@ -899,7 +898,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       return;
     }
     _cubit.loadingImages(dataImage);
-    return dataImage;
+    // return dataImage;
   }
   // print("this is data of image list" + dataImage.toString());
 
