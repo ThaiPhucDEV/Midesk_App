@@ -61,6 +61,8 @@ class AppString {
   static const String textNewticket = 'New Ticket';
   static const String textPriority = 'Priority';
   static const String textCancel = 'Cancel';
+  static const String textConfirm = 'Confirm';
+  static const String textSubmit = 'Submit';
   static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
   static const String textAssign = '+ Assign';
@@ -129,6 +131,7 @@ class AppString {
   static const String textHide = 'Hide';
   static const String textSearchResult = 'Search Results';
   static const String textEmployeeAssignee = 'Staff in charge';
+  static const String textaddadescription = 'Add a description...';
 
   static const String textLastUpdate = 'Last update date';
   static const String textToday = 'Today';

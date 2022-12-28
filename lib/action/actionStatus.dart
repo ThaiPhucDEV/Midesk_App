@@ -61,7 +61,7 @@ class actionChangeStatus {
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
                   child: DefaultTextStyle(
-                      style: const TextStyle(color: Colors.black),
+                      style: TextStyle(color: Colors.black),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
