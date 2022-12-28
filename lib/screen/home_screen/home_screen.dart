@@ -32,9 +32,8 @@ class _HomeScreenState extends State<HomeScreen> {
   // var userMap2 = jsonDecode(PreferenceUtils.getString("dbinput")!);
   @override
   void initState() {
-    var data = User.fromJson(userMap);
     notifications = BlocProvider.of<NotificationCubit>(context);
-    notifications.fetchNotifications(id: data.data_user.agent_id);
+    // notifications.fetchNotifications(id: data.data_user.agent_id);
     super.initState();
   }
 
@@ -48,10 +47,12 @@ class _HomeScreenState extends State<HomeScreen> {
   int bottomSelectedIndex = 0;
   @override
   Widget build(BuildContext context) {
-    var user = User.fromJson(userMap!);
     auth.init(userMap);
-
     SizeExtension().init(context);
+
+    var data = User.fromJson(userMap);
+    notifications.fetchNotifications(id: data.data_user.agent_id);
+
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
         onWillPop: () async {
@@ -151,37 +152,38 @@ class _HomeScreenState extends State<HomeScreen> {
                         label: AppString.textNotification,
                         icon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
-                          child: Stack(children: [
-                            Image.asset(
-                              'assets/images/bell_ring.png',
-                              width: SizeExtension.safeBlockVertical! * 8,
-                              height: SizeExtension.safeBlockHorizontal! * 6,
-                            ),
-                            BlocBuilder<NotificationCubit, NotificationState>(
-                              builder: (context, state) {
-                                return state.total == 0
-                                    ? SizedBox()
-                                    : Positioned(
-                                        left: 28.0,
-                                        child: Container(
-                                          child: Text(
-                                            state.total.toString(),
-                                            style: TextStyleCustom
-                                                .dynamicLightTextStyle(
-                                                    fontSize: 9.0,
-                                                    textColor: kWhiteColor),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                          decoration: BoxDecoration(
-                                              color: Colors.red,
-                                              borderRadius:
-                                                  BorderRadius.circular(24)),
-                                          height: 12.0,
-                                          width: 12.0,
-                                        ));
-                              },
-                            )
-                          ]),
+                          child: Image.asset(
+                            'assets/images/bell_ring.png',
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                          //    Stack(children: [
+
+                          //   BlocBuilder<NotificationCubit, NotificationState>(
+                          //     builder: (context, state) {
+                          //       return state.total == 0
+                          //           ? SizedBox()
+                          //           : Positioned(
+                          //               left: 28.0,
+                          //               child: Container(
+                          //                 child: Text(
+                          //                   state.total.toString(),
+                          //                   style: TextStyleCustom
+                          //                       .dynamicLightTextStyle(
+                          //                           fontSize: 9.0,
+                          //                           textColor: kWhiteColor),
+                          //                   textAlign: TextAlign.center,
+                          //                 ),
+                          //                 decoration: BoxDecoration(
+                          //                     color: Colors.red,
+                          //                     borderRadius:
+                          //                         BorderRadius.circular(24)),
+                          //                 height: 12.0,
+                          //                 width: 12.0,
+                          //               ));
+                          //     },
+                          //   )
+                          // ]),
                         )),
                   BottomNavigationBarItem(
                       activeIcon: Padding(

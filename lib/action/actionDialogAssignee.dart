@@ -332,7 +332,7 @@ class DialogAssignee {
                                             id: state.ticket.id,
                                             idAgent: state.agents[index]['id'])
                                         .whenComplete(() =>
-                                            cubitDetails.fetchTicket(
+                                            cubitDetails.fetchTicketNoLoading(
                                                 id: state.ticket.id
                                                     .toString()));
                                     Navigator.pop(context);
