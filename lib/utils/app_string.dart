@@ -61,11 +61,12 @@ class AppString {
   static const String textNewticket = 'New Ticket';
   static const String textPriority = 'Priority';
   static const String textCancel = 'Cancel';
+  static const String textFrom = 'from';
   static const String textConfirm = 'Confirm';
   static const String textSubmit = 'Submit';
   static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
-  static const String textAssign = '+ Assign';
+  static const String textAssign = 'Assign';
   static const String textRequester = 'Requester';
   static const String textCategory = 'Category';
   static const String textTag = 'Tag';
@@ -130,7 +131,7 @@ class AppString {
   static const String textHide = 'Hide';
   static const String textSearchResult = 'Search Results';
   static const String textEmployeeAssignee = 'Staff in charge';
-  static const String textaddadescription = 'Add a description...';
+  static const String textenteradescription = 'Enter a description';
 
   static const String textLastUpdate = 'Last update date';
   static const String textToday = 'Today';

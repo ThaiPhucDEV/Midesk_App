@@ -261,10 +261,11 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         key: _scaffoldKey,
         body: Column(children: [
           Container(
-            color: Colors.grey[350],
+            color: Colors.grey[50],
             padding:
-                const EdgeInsets.symmetric(vertical: 12.0, horizontal: 20.0),
+                const EdgeInsets.symmetric(vertical: 12.0, horizontal: 15.0),
             child: TextFormField(
+              style: TextStyle(fontWeight: FontWeight.bold),
               controller: edittingTitle,
               minLines: 1,
               maxLines: 2,
@@ -275,13 +276,17 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 return null;
               },
               decoration: InputDecoration(
-                focusedBorder: OutlineInputBorder(borderSide: BorderSide.none),
-                enabledBorder: OutlineInputBorder(borderSide: BorderSide.none),
+                focusedBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)),
+                enabledBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)),
                 hintText: AppString.textWriteSubject,
-                fillColor: kWhiteColor,
+                fillColor: Colors.grey[50],
                 filled: true,
-                hintStyle:
-                    TextStyle(fontSize: textSmall, fontStyle: FontStyle.italic),
+                hintStyle: TextStyle(
+                    fontSize: textSmall,
+                    fontStyle: FontStyle.italic,
+                    fontWeight: FontWeight.normal),
               ),
             ),
           ),
@@ -298,54 +303,116 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(),
-                      InkWell(
-                        onTap: () {
-                          _buildActionRequest(
-                            context: context,
-                            title: AppString.textRequester,
-                          );
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(5.0),
-                          child: req == AppString.textRequester
-                              ? Row(
-                                  children: [
-                                    InkWell(
-                                      onTap: () {
-                                        _buildActionRequest(
-                                          context: context,
-                                          title: AppString.textRequester,
-                                        );
-                                      },
-                                      child: const CircleAvatar(
-                                        minRadius: 3.0,
-                                        backgroundColor: Colors.blue,
-                                        child: Icon(
-                                          Icons.add,
-                                          color: Colors.white,
+                      Padding(
+                        padding: const EdgeInsets.all(5.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            req == AppString.textRequester
+                                ? GestureDetector(
+                                    onTap: () {
+                                      _buildActionRequest(
+                                        context: context,
+                                        title: AppString.textRequester,
+                                      );
+                                    },
+                                    child: Row(
+                                      children: [
+                                        const CircleAvatar(
+                                          minRadius: 3.0,
+                                          backgroundColor: Colors.blue,
+                                          child: Icon(
+                                            Icons.add,
+                                            color: Colors.white,
+                                          ),
                                         ),
-                                      ),
+                                        Container(
+                                          width: 5,
+                                        ),
+                                        RichText(
+                                            text: TextSpan(children: <TextSpan>[
+                                          TextSpan(
+                                              text: req,
+                                              style: TextStyle(
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  color: kBlackColor,
+                                                  fontSize: textMedium,
+                                                  fontWeight: FontWeight.w500)),
+                                          TextSpan(
+                                              text: '*',
+                                              style: TextStyle(
+                                                  color: kRedColor,
+                                                  fontSize: textMedium,
+                                                  fontWeight: FontWeight.w500))
+                                        ]))
+                                      ],
                                     ),
-                                    Container(
-                                        width:
-                                            MediaQuery.of(context).size.width *
-                                                0.80,
-                                        padding: const EdgeInsets.all(8.0),
-                                        child: Text('${req + "*"}',
-                                            maxLines: 2,
-                                            overflow: TextOverflow.ellipsis,
+                                  )
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          _buildStyleTitle(
+                                              AppString.textRequester),
+                                          Text(
+                                            '*',
+                                            style: TextStyle(color: kRedColor),
+                                          )
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          _buildStyleTitle(AppString.textFrom),
+                                          GestureDetector(
+                                            onTap: () {
+                                              _buildActionRequest(
+                                                context: context,
+                                                title: AppString.textRequester,
+                                              );
+                                            },
+                                            child: Chip(
+                                                padding: EdgeInsets.zero,
+                                                backgroundColor:
+                                                    Colors.grey[50],
+                                                label: Text(req)),
+                                          )
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                            textAssignee == '-'
+                                ? ElevatedButton(
+                                    onPressed: () {
+                                      _buildActionAssignee(context);
+                                    },
+                                    child: Text(AppString.textAssign),
+                                    style: ElevatedButton.styleFrom(
+                                        primary: kBlueColor),
+                                  )
+                                : Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      _buildStyleTitle(AppString.textAssignee),
+                                      InputChip(
+                                          shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(3)),
+                                          deleteIconColor: kWhiteColor,
+                                          onDeleted: () {
+                                            _buildActionAssignee(context);
+                                          },
+                                          label: Text(
+                                            textAssignee,
                                             style: TextStyle(
-                                                fontSize: textMedium,
-                                                fontWeight: FontWeight.w500)))
-                                  ],
-                                )
-                              : Text('${req}',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      color: kAppBar,
-                                      fontSize: 16.0,
-                                      fontWeight: FontWeight.w500)),
+                                                color: kGreyTextColor),
+                                          ))
+                                    ],
+                                  )
+                          ],
                         ),
                       ),
                       ValueListenableBuilder(
@@ -363,83 +430,35 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                             },
                             child: Padding(
                               padding: const EdgeInsets.all(5.0),
-                              child: Row(
-                                children: [
-                                  value == ''
-                                      ? Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Padding(
-                                              padding: EdgeInsets.only(
-                                                  bottom: 8.0, top: 3.0),
-                                              child: _buildStyleTitle(
-                                                  AppString.textStatus + "*"),
-                                            ),
-                                            Padding(
-                                                padding: EdgeInsets.symmetric(
-                                                    vertical: 10.0),
-                                                child: _Line(context))
-                                            // ItemStatusCreated(
-                                            //     selectedRadioStatus:
-                                            //         selectedRadioStatus),
-                                          ],
-                                        )
-                                      : Container(
-                                          padding:
-                                              EdgeInsets.only(bottom: 20.0),
-                                          width: MediaQuery.of(context)
-                                                  .size
-                                                  .width -
-                                              100,
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: [
-                                              Container(
-                                                padding: EdgeInsets.only(
-                                                    bottom: 0.0),
-                                                width: MediaQuery.of(context)
-                                                        .size
-                                                        .width *
-                                                    0.3,
-                                                child: _buildStyleTitle(
-                                                    AppString.textStatus + "*"),
-                                              ),
-                                              ItemStatusDetail(
-                                                  selectedRadioStatus:
-                                                      value.toString())
-                                            ],
-                                          ),
-                                        ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      InkWell(
-                        onTap: () {
-                          _buildActionPriority(
-                              context,
-                              AppString.textPriority,
-                              _buildItemPriority(
-                                  context, _priority, _colorPri));
-                        },
-                        child: Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: _dbPriority == ''
+                              child: value == ''
                                   ? Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Padding(
-                                          padding: EdgeInsets.only(
-                                              bottom: 8.0, top: 3.0),
-                                          child: _buildStyleTitle(
-                                              AppString.textPriority + "*"),
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Padding(
+                                                padding: EdgeInsets.only(
+                                                    bottom: 8.0, top: 3.0),
+                                                child: Row(
+                                                  children: [
+                                                    _buildStyleTitle(
+                                                        AppString.textStatus),
+                                                    Text(
+                                                      '*',
+                                                      style: TextStyle(
+                                                          color: kRedColor),
+                                                    )
+                                                  ],
+                                                )),
+                                            Icon(
+                                              Icons.add,
+                                              size: 15,
+                                              color: k9E9E9E,
+                                            )
+                                          ],
                                         ),
                                         Padding(
                                             padding: EdgeInsets.symmetric(
@@ -455,224 +474,273 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                       width: MediaQuery.of(context).size.width -
                                           100,
                                       child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
                                         children: [
                                           Container(
                                             padding:
                                                 EdgeInsets.only(bottom: 0.0),
-                                            child: _buildStyleTitle(
-                                                AppString.textPriority + "*"),
                                             width: MediaQuery.of(context)
                                                     .size
                                                     .width *
                                                 0.3,
+                                            child: _buildStyleTitle(
+                                                AppString.textStatus + "*"),
                                           ),
                                           Container(
-                                            child: SizedBox(
-                                              child: Container(
-                                                  color: buildColorPriority(
-                                                      context, _dbPriority),
-                                                  padding: EdgeInsets.symmetric(
-                                                      vertical: 3.0,
-                                                      horizontal: 5.0),
-                                                  child: Text(
-                                                      _dbPriority.toString(),
-                                                      textAlign:
-                                                          TextAlign.center,
-                                                      style: TextStyle(
-                                                          fontSize: textSmall,
-                                                          color:
-                                                              Colors.white))),
+                                            padding: EdgeInsets.symmetric(
+                                                horizontal: 5, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: buildColorStatus(
+                                                  context, value.toString()),
+                                              borderRadius:
+                                                  BorderRadius.circular(15),
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Text(
+                                                  value.toString(),
+                                                  style: TextStyle(
+                                                      color: kWhiteColor),
+                                                ),
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          left: 2),
+                                                  child: Icon(
+                                                    Icons.dangerous,
+                                                    size: 15,
+                                                    color: kWhiteColor,
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           )
-                                          // ItemStatusCreated(
-                                          //     selectedRadioStatus:
-                                          //         selectedRadioStatus),
                                         ],
                                       ),
                                     ),
                             ),
-                          ],
-                        ),
+                          );
+                        },
                       ),
                       InkWell(
                         onTap: () {
-                          _buildActionAssignee(context);
+                          _buildActionPriority(
+                              context,
+                              AppString.textPriority,
+                              _buildItemPriority(
+                                  context, _priority, _colorPri));
                         },
-                        child: Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: textAssignee == '-'
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                        child: Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: _dbPriority == ''
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Padding(
-                                            padding: EdgeInsets.only(
-                                                bottom: 8.0, top: 3.0),
-                                            child: _buildStyleTitle(
-                                                AppString.textAssignee + "*")),
-                                        Container(
-                                          padding: EdgeInsets.symmetric(
-                                              vertical: 10.0),
-                                          child: _Line(context),
+                                          padding: EdgeInsets.only(
+                                              bottom: 8.0, top: 3.0),
+                                          child: _buildStyleTitle(
+                                              AppString.textPriority),
+                                        ),
+                                        Icon(
+                                          Icons.add,
+                                          size: 15,
+                                          color: k9E9E9E,
                                         )
                                       ],
-                                    )
-                                  : Container(
-                                      padding: EdgeInsets.only(bottom: 20.0),
-                                      width: MediaQuery.of(context).size.width -
-                                          100,
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding:
-                                                EdgeInsets.only(bottom: 0.0),
-                                            child: _buildStyleTitle(
-                                                AppString.textAssignee + "*"),
-                                            width: MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                0.3,
-                                          ),
-                                          SizedBox(
-                                            child: Container(
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 00.0),
-                                              child: Text('${textAssignee}',
-                                                  maxLines: 2,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                      color: kAppBar,
-                                                      fontSize: textSmall,
-                                                      fontWeight:
-                                                          FontWeight.w500)),
-                                            ),
-                                          )
-                                        ],
-                                      ),
                                     ),
-                            )
-                          ],
+                                    Padding(
+                                        padding: EdgeInsets.symmetric(
+                                            vertical: 10.0),
+                                        child: _Line(context))
+                                    // ItemStatusCreated(
+                                    //     selectedRadioStatus:
+                                    //         selectedRadioStatus),
+                                  ],
+                                )
+                              : Container(
+                                  padding: EdgeInsets.only(bottom: 20.0),
+                                  width:
+                                      MediaQuery.of(context).size.width - 100,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: EdgeInsets.only(bottom: 0.0),
+                                        child: _buildStyleTitle(
+                                            AppString.textPriority + "*"),
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.3,
+                                      ),
+                                      Container(
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(15),
+                                            color: buildColorPriority(
+                                                context, _dbPriority),
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: 3.0, horizontal: 5.0),
+                                          child: Row(
+                                            children: [
+                                              Text(_dbPriority.toString(),
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                      fontSize: textSmall,
+                                                      color: Colors.white)),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                    left: 2),
+                                                child: Icon(
+                                                  Icons.dangerous,
+                                                  size: 15,
+                                                  color: kWhiteColor,
+                                                ),
+                                              )
+                                            ],
+                                          )),
+                                      // ItemStatusCreated(
+                                      //     selectedRadioStatus:
+                                      //         selectedRadioStatus),
+                                    ],
+                                  ),
+                                ),
                         ),
                       ),
                       InkWell(
                         onTap: () {
                           _buildActionCategory(context);
                         },
-                        child: Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: _dbCategory == ''
-                                  ? Column(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                        child: Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: _dbCategory == ''
+                              ? Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Padding(
                                             padding: const EdgeInsets.only(
                                                 bottom: 8.0, top: 3.0),
                                             child: _buildStyleTitle(
                                                 AppString.textCategory)),
-                                        Container(
-                                            padding: EdgeInsets.symmetric(
-                                                vertical: 10.0),
-                                            child: _Line(context)),
+                                        Icon(
+                                          Icons.add,
+                                          size: 15,
+                                          color: k9E9E9E,
+                                        )
                                       ],
-                                    )
-                                  : Container(
-                                      padding: EdgeInsets.only(bottom: 20.0),
-                                      width: MediaQuery.of(context).size.width *
-                                          0.9,
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding:
-                                                EdgeInsets.only(bottom: 0.0),
-                                            child: _buildStyleTitle(
-                                                AppString.textCategory),
-                                            width: MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                0.3,
-                                          ),
-                                          SizedBox(
-                                            width: MediaQuery.of(context)
-                                                    .size
-                                                    .width *
-                                                0.6,
-                                            child: Container(
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 0.0),
-                                              child: Text('${_dbCategory}',
-                                                  maxLines: 10,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: textSmall,
-                                                  )),
-                                            ),
-                                          )
-                                        ],
-                                      ),
                                     ),
-                            ),
-                          ],
+                                    Container(
+                                        padding: EdgeInsets.symmetric(
+                                            vertical: 10.0),
+                                        child: _Line(context)),
+                                  ],
+                                )
+                              : Container(
+                                  padding: EdgeInsets.only(bottom: 20.0),
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.9,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      _buildStyleTitle(AppString.textCategory),
+                                      SizedBox(
+                                        height: 8,
+                                      ),
+                                      SizedBox(
+                                        width:
+                                            MediaQuery.of(context).size.width *
+                                                0.9,
+                                        child: Container(
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: 0.0),
+                                          child: Text('${_dbCategory}',
+                                              maxLines: 10,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: textSmall,
+                                              )),
+                                        ),
+                                      )
+                                    ],
+                                  ),
+                                ),
                         ),
                       ),
                       InkWell(
                         onTap: () {
                           _buildActionTag(context);
                         },
-                        child: Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: _dbTag == ''
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                        child: Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: _dbTag == ''
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Padding(
                                             padding: EdgeInsets.only(
                                                 bottom: 8.0, top: 3.0),
                                             child: _buildStyleTitle(
                                                 AppString.textTag)),
-                                        Container(
-                                            padding: EdgeInsets.symmetric(
-                                                vertical: 15.0),
-                                            child: _Line(context))
+                                        Icon(
+                                          Icons.add,
+                                          size: 15,
+                                          color: k9E9E9E,
+                                        )
                                       ],
-                                    )
-                                  : Container(
-                                      padding: EdgeInsets.only(bottom: 20.0),
-                                      width: MediaQuery.of(context).size.width -
-                                          100,
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding:
-                                                EdgeInsets.only(bottom: 0.0),
-                                            width: MediaQuery.of(context)
-                                                    .size
-                                                    .width *
+                                    ),
+                                    Container(
+                                        padding: EdgeInsets.symmetric(
+                                            vertical: 15.0),
+                                        child: _Line(context))
+                                  ],
+                                )
+                              : Container(
+                                  padding: EdgeInsets.only(bottom: 20.0),
+                                  width:
+                                      MediaQuery.of(context).size.width - 100,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: EdgeInsets.only(bottom: 0.0),
+                                        width:
+                                            MediaQuery.of(context).size.width *
                                                 0.3,
-                                            child: _buildStyleTitle(
-                                                AppString.textTag),
-                                          ),
-                                          SizedBox(
+                                        child:
+                                            _buildStyleTitle(AppString.textTag),
+                                      ),
+                                      SizedBox(
+                                        child: Container(
+                                            padding: EdgeInsets.symmetric(
+                                                vertical: 00.0),
                                             child: Container(
-                                                padding: EdgeInsets.symmetric(
-                                                    vertical: 00.0),
-                                                child: Container(
-                                                  color: Colors.red,
-                                                  padding: EdgeInsets.symmetric(
-                                                      vertical: 3.0,
-                                                      horizontal: 5.0),
-                                                  child: Text('${_dbTag}',
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                color: buildColorTag(
+                                                    context, _dbTag),
+                                              ),
+                                              padding: EdgeInsets.symmetric(
+                                                  vertical: 3.0,
+                                                  horizontal: 5.0),
+                                              child: Row(
+                                                children: [
+                                                  Text('${_dbTag}',
                                                       maxLines: 2,
                                                       overflow:
                                                           TextOverflow.ellipsis,
@@ -682,65 +750,81 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                         color: Colors.white,
                                                         fontSize: textSmall,
                                                       )),
-                                                )),
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                            )
-                          ],
+                                                  Icon(
+                                                    Icons.dangerous,
+                                                    size: 15,
+                                                    color: kWhiteColor,
+                                                  )
+                                                ],
+                                              ),
+                                            )),
+                                      )
+                                    ],
+                                  ),
+                                ),
                         ),
                       ),
                       InkWell(
                         onTap: () {
                           _buildActionLabel(context);
                         },
-                        child: Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.all(5.0),
-                              child: _dbLabel == ''
-                                  ? Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                        child: Padding(
+                          padding: const EdgeInsets.all(5.0),
+                          child: _dbLabel == ''
+                              ? Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Padding(
                                             padding: EdgeInsets.only(
                                                 bottom: 8.0, top: 3.0),
                                             child: _buildStyleTitle(
                                                 AppString.textLabel)),
-                                        Container(
-                                          padding: EdgeInsets.symmetric(
-                                              vertical: 15.0),
-                                          child: _Line(context),
+                                        Icon(
+                                          Icons.add,
+                                          size: 15,
+                                          color: k9E9E9E,
                                         )
                                       ],
+                                    ),
+                                    Container(
+                                      padding:
+                                          EdgeInsets.symmetric(vertical: 15.0),
+                                      child: _Line(context),
                                     )
-                                  : Container(
-                                      width: MediaQuery.of(context).size.width -
-                                          50,
-                                      child: Row(
-                                        children: [
-                                          Container(
-                                            padding:
-                                                EdgeInsets.only(bottom: 0.0),
-                                            child: _buildStyleTitle(
-                                                AppString.textLabel),
-                                            width: MediaQuery.of(context)
-                                                    .size
-                                                    .width *
+                                  ],
+                                )
+                              : Container(
+                                  width: MediaQuery.of(context).size.width - 50,
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        padding: EdgeInsets.only(bottom: 0.0),
+                                        child: _buildStyleTitle(
+                                            AppString.textLabel),
+                                        width:
+                                            MediaQuery.of(context).size.width *
                                                 0.3,
-                                          ),
-                                          SizedBox(
+                                      ),
+                                      SizedBox(
+                                        child: Container(
+                                            padding: EdgeInsets.symmetric(
+                                                vertical: 00.0),
                                             child: Container(
-                                                padding: EdgeInsets.symmetric(
-                                                    vertical: 00.0),
-                                                child: Container(
-                                                  color: Colors.purple,
-                                                  padding: EdgeInsets.symmetric(
-                                                      horizontal: 5.0,
-                                                      vertical: 3.0),
-                                                  child: Text('${_dbLabel}',
+                                              decoration: BoxDecoration(
+                                                borderRadius:
+                                                    BorderRadius.circular(15),
+                                                color: Colors.purple,
+                                              ),
+                                              padding: EdgeInsets.symmetric(
+                                                  horizontal: 5.0,
+                                                  vertical: 3.0),
+                                              child: Row(
+                                                children: [
+                                                  Text('${_dbLabel}',
                                                       maxLines: 2,
                                                       overflow:
                                                           TextOverflow.ellipsis,
@@ -748,13 +832,18 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                                         color: Colors.white,
                                                         fontSize: textSmall,
                                                       )),
-                                                )),
-                                          )
-                                        ],
-                                      ),
-                                    ),
-                            ),
-                          ],
+                                                  Icon(
+                                                    Icons.dangerous,
+                                                    size: 15,
+                                                    color: kWhiteColor,
+                                                  )
+                                                ],
+                                              ),
+                                            )),
+                                      )
+                                    ],
+                                  ),
+                                ),
                         ),
                       ),
                     ],
@@ -861,9 +950,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   }
 
   _buildStyleTitle(String title) => Text(title,
-      style: TextStyle(
-        fontWeight: FontWeight.bold,
-      ));
+      style: TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
 
   _buildActionRequest({
     required BuildContext context,
@@ -1649,6 +1736,22 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
     return color;
   }
 
+  buildColorTag(BuildContext context, var value) {
+    dynamic color;
+    if (value == AppString.textMidesk) {
+      color = kMideskTag;
+    } else if (value == AppString.textMiCXM) {
+      color = kMiCXMTag;
+    } else if (value == AppString.textMiPCX) {
+      color = kMiPBXTag;
+    } else if (value == AppString.textMisscall) {
+      color = kMisscallTag;
+    } else {
+      color = KOther;
+    }
+    return color;
+  }
+
   buildColorPriority(BuildContext context, String value) {
     Color color;
     if (value == AppString.textUrgent) {
@@ -1914,7 +2017,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       maxLines: 3,
                       minLines: 1,
                       decoration: const InputDecoration(
-                        hintText: AppString.textaddadescription,
+                        hintText: AppString.textenteradescription,
                         hintStyle: TextStyle(
                             fontSize: 14.0,
                             fontStyle: FontStyle.italic,

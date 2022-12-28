@@ -1015,7 +1015,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         readOnly: true,
                         decoration: const InputDecoration(
                           border: InputBorder.none,
-                          suffixIcon: Icon(Icons.edit, size: 15),
+                          suffixIcon: Icon(
+                            Icons.edit,
+                            size: 15,
+                            color: k9E9E9E,
+                          ),
                           fillColor: kF4F4F4,
                           filled: true,
                         ),
@@ -1310,7 +1314,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     : Container(
                                         height: 32,
                                         child: ElevatedButton(
-                                          child: Text(AppString.textAssign),
+                                          child: Text(
+                                              '${"+ " + AppString.textAssign}'),
                                           style: ElevatedButton.styleFrom(
                                               primary: kBlueColor),
                                           onPressed: () {
