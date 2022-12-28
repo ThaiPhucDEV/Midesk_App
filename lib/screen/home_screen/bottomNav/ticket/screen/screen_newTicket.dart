@@ -1997,7 +1997,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 top: BorderSide(color: kColorBorderLine),
               ),
             ),
-            padding: const EdgeInsets.only(left: 15.0),
+            padding: const EdgeInsets.only(left: 8.0, right: 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -2005,7 +2005,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 10.0),
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 5),
                     color: kWhiteColor,
                     child: TextFormField(
                       onChanged: (text) {
@@ -2016,12 +2015,16 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                       controller: edittingAnswer,
                       maxLines: 3,
                       minLines: 1,
-                      decoration: const InputDecoration(
+                      decoration: InputDecoration(
+                        focusedBorder: UnderlineInputBorder(
+                            borderSide:
+                                new BorderSide(color: Colors.grey[350]!)),
+                        enabledBorder: UnderlineInputBorder(
+                            borderSide:
+                                new BorderSide(color: Colors.grey[350]!)),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 10),
                         hintText: AppString.textenteradescription,
-                        hintStyle: TextStyle(
-                            fontSize: 14.0,
-                            fontStyle: FontStyle.italic,
-                            color: k9E9E9E),
+                        hintStyle: TextStyle(fontSize: 13.0, color: kD9D9D9),
                         border: InputBorder.none,
                       ),
                     ),
@@ -2236,7 +2239,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildItemsOption(BuildContext context) {
     return Container(
       color: kF4F4F4,
-      padding: const EdgeInsets.only(left: 15.0, top: 10.0),
+      padding: const EdgeInsets.only(left: 8.0, top: 10.0),
       child: Row(
         children: [
           Expanded(
