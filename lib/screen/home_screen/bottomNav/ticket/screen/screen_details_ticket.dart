@@ -223,8 +223,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 key: key,
                 body: RefreshIndicator(
                     onRefresh: () async {
-                      BlocProvider.of<TicketDetailCubit>(context)
-                          .fetchTicket(id: widget.id.toString(), refresh: true);
+                      _cubit.fetchTicket(
+                          id: widget.id.toString(), refresh: true);
+                      _cubit.getCategorysCubit(idParent: 0);
                     },
                     child: Column(
                       children: [
@@ -1034,7 +1035,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   Timer? _debounce;
   _onSearchChanged(TicketDetailState state, String value) {
     if (_debounce?.isActive ?? false) _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 3000), () {
+    _debounce = Timer(const Duration(milliseconds: 500), () {
       String valueNew = value;
       _cubit.updateTicketCubit2(data: valueNew, id: state.ticket.id);
     });
@@ -1180,6 +1181,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             context,
                                             AppString.textCategory,
                                             DialogAssignee().buildItemCategory(
+                                                context: context,
                                                 categorys: state.categorys));
                                       },
                                       icon: Icon(Icons.edit),
@@ -1357,7 +1359,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               fontSize: textSmall),
                                         ),
                                         onDeleted: () {
-                                          DialogAssignee().DialogAssigneeDetail(
+                                          DialogAssignee().dialogAssigneeDetail(
                                               state: state,
                                               context: context,
                                               editingController:
@@ -1372,7 +1374,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               primary: kBlueColor),
                                           onPressed: () {
                                             DialogAssignee()
-                                                .DialogAssigneeDetail(
+                                                .dialogAssigneeDetail(
                                                     state: state,
                                                     context: context,
                                                     editingController:
@@ -1558,7 +1560,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   buildBottom(BuildContext context, TicketDetailState state) {
     return Container(
-      margin: EdgeInsets.only(top: 15),
       color: kF4F4F4,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

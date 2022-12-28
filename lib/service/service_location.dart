@@ -15,6 +15,7 @@ class NavigationService {
   }
 
   Future<void> setupLocator() async {
+    locator.registerSingleton(() => int);
     locator.registerLazySingleton(() => NavigationService());
 
     locator.registerSingletonAsync<SharedPreferencesManager>(

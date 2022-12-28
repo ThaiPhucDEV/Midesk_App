@@ -1,3 +1,5 @@
+// ignore_for_file: sort_child_properties_last
+
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
@@ -46,7 +48,7 @@ class actionChangeStatus {
     );
   }
 
-  actionshowDialog(BuildContext context, String txt, Widget widget) {
+  dynamic actionshowDialog(BuildContext context, String txt, Widget widget) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -61,7 +63,7 @@ class actionChangeStatus {
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
                   child: DefaultTextStyle(
-                      style: TextStyle(color: Colors.black),
+                      style: const TextStyle(color: Colors.black),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [

@@ -1,4 +1,3 @@
-import 'package:midesk/injector/injector.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPreferencesManager {

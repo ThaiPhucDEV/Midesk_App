@@ -194,9 +194,9 @@ class TicketAPI {
   }
 
   Future updateTicketApi2(
-      {String? status, int? idLabel, required int id}) async {
-    var result = await _apiDioHttpProvider
-        .dioPutRequest('ticket/$id', body: {"title": status, "label": idLabel});
+      {String? status, int? idLabel, required int id, int? idCategory}) async {
+    var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id',
+        body: {"title": status, "label": idLabel, "category": idCategory});
 
     print('KET QUA' + result.toString());
     return result;
@@ -336,9 +336,9 @@ class TicketAPI {
     }
   }
 
-  Future getCategorys() async {
+  Future getCategorys({int idParent = 0}) async {
     url = 'ticketCategory';
-    Map<String, dynamic> params = {"search": "level<=>1"};
+    Map<String, dynamic> params = {"search": "parent<=>$idParent"};
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return result;

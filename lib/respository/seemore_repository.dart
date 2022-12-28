@@ -2,6 +2,8 @@ import 'package:midesk/network/app_exception.dart';
 
 import '../libs/api_provider/ticket_api.dart';
 
+var vava;
+
 class SeemoreRepository {
   TicketAPI api = TicketAPI();
 
@@ -14,9 +16,10 @@ class SeemoreRepository {
     }
   }
 
-  Future getCategorys() async {
+  Future getCategorys({int idParent = 0}) async {
     try {
-      var data = await api.getCategorys();
+      var data = await api.getCategorys(idParent: idParent);
+
       return data['data']['data'];
     } on AppException catch (e) {
       Future.error(e.toString());

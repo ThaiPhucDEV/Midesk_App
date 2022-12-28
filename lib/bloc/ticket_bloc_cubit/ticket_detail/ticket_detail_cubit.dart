@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
@@ -40,6 +41,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
     await ticketRepository.uploadImage(dataImage, id);
     emit(state.copyWith(ticketstatus: TicketDetailStatus.success, images: []));
+  }
+
+  Future loadingImage() async {
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
   }
 
   sendFileToServe(int id) async {
@@ -157,11 +162,24 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future updateTicketCubit2(
-      {String? data, required int id, int? idLabel}) async {
+      {String? data, required int id, int? idLabel, int? idCategory}) async {
     await ticketRepository.updateTicketRepo2(
-        id: id, data: data, idLabel: idLabel);
+        id: id, data: data, idLabel: idLabel, idCategory: idCategory);
 
     emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+  }
+
+  Future updateCategoryTicketCubit({required int id, int? idCategory}) async {
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
+    await ticketRepository
+        .updateTicketRepo2(id: id, idCategory: idCategory)
+        .then((value) async {
+      Ticketdetail data =
+          await ticketRepository.fetchTicketDetail(id.toString());
+
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.success, ticket: data));
+    });
   }
 
   Future updateAssignAgent({required int idAgent, required int id}) async {
@@ -187,8 +205,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   //-get category
-  Future getCategorysCubit() async {
-    var categorys = await seemoreRepo.getCategorys();
+  Future getCategorysCubit({int idParent = 0}) async {
+    var categorys = await seemoreRepo.getCategorys(idParent: idParent);
     emit(state.copyWith(
         categorys: categorys, ticketstatus: TicketDetailStatus.success));
   }
