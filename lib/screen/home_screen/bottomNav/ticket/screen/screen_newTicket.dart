@@ -293,7 +293,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           Expanded(
             child: Padding(
               padding:
-                  const EdgeInsets.symmetric(horizontal: 12.0, vertical: 5.0),
+                  const EdgeInsets.symmetric(horizontal: 15.0, vertical: 5.0),
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
@@ -1733,7 +1733,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
 
   _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
-          itemPadding: const EdgeInsets.symmetric(horizontal: 10.0),
+          itemPadding: const EdgeInsets.symmetric(horizontal: 0.0),
           iconEnabledColor: Colors.blue,
           hint: const Text(
             AppString.textPublicReply,
@@ -1775,36 +1775,31 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                 top: BorderSide(color: kColorBorderLine),
               ),
             ),
-            padding: const EdgeInsets.only(left: 8.0, right: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 15),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _offsetPopup(),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                  child: Container(
-                    color: kWhiteColor,
-                    child: TextFormField(
-                      onChanged: (text) {
-                        setState(() {
-                          edittingAnswer.text;
-                        });
-                      },
-                      controller: edittingAnswer,
-                      maxLines: 3,
-                      minLines: 1,
-                      decoration: InputDecoration(
-                        focusedBorder: UnderlineInputBorder(
-                            borderSide:
-                                new BorderSide(color: Colors.grey[350]!)),
-                        enabledBorder: UnderlineInputBorder(
-                            borderSide:
-                                new BorderSide(color: Colors.grey[350]!)),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 10),
-                        hintText: AppString.textenteradescription,
-                        hintStyle: TextStyle(fontSize: 13.0, color: kD9D9D9),
-                        border: InputBorder.none,
-                      ),
+                Container(
+                  color: kWhiteColor,
+                  child: TextFormField(
+                    onChanged: (text) {
+                      setState(() {
+                        edittingAnswer.text;
+                      });
+                    },
+                    controller: edittingAnswer,
+                    maxLines: 3,
+                    minLines: 1,
+                    decoration: InputDecoration(
+                      focusedBorder: UnderlineInputBorder(
+                          borderSide: new BorderSide(color: Colors.grey[350]!)),
+                      enabledBorder: UnderlineInputBorder(
+                          borderSide: new BorderSide(color: Colors.grey[350]!)),
+                      contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                      hintText: AppString.textenteradescription,
+                      hintStyle: TextStyle(fontSize: 13.0, color: kD9D9D9),
+                      border: InputBorder.none,
                     ),
                   ),
                 ),
@@ -2017,7 +2012,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildItemsOption(BuildContext context) {
     return Container(
       color: kF4F4F4,
-      padding: const EdgeInsets.only(left: 8.0, top: 10.0),
+      padding: const EdgeInsets.only(right: 15, left: 8),
       child: Row(
         children: [
           Expanded(
@@ -2067,7 +2062,6 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             flex: 7,
             child: Container(
               alignment: Alignment.centerRight,
-              padding: const EdgeInsets.only(right: 25.0),
               child: GestureDetector(
                   onTap: () {
                     Navigator.push(
