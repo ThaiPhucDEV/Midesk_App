@@ -15,6 +15,7 @@ class DialogAssignee {
   late TicketSeemoreCubit cubitSeemore;
   late TicketDetailCubit cubitDetails;
   var action = actionChangeStatus();
+
   actionDialogAssignee(
       {required TicketsState state,
       required BuildContext context,
@@ -328,15 +329,9 @@ class DialogAssignee {
                                   return Card(
                                     child: ListTile(
                                       onTap: () {
-                                        cubitDetails
-                                            .updateAssignAgent(
-                                                id: state.ticket.id,
-                                                idAgent: state.agents[index]
-                                                    ['id'])
-                                            .whenComplete(() => cubitDetails
-                                                .fetchTicketNoLoading(
-                                                    id: state.ticket.id
-                                                        .toString()));
+                                        cubitDetails.updateAssignAgent(
+                                            id: state.ticket.id,
+                                            idAgent: state.agents[index]['id']);
                                         Navigator.pop(context);
                                       },
                                       title: Text(
@@ -464,41 +459,33 @@ class DialogAssignee {
 
   itemCategoryLevel2({required BuildContext context, required int idparent}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    cubitDetails.getCategorysCubit(idParent: idparent);
+    cubitDetails.getCategorysLevel2Cubit(idParent: idparent);
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
       builder: (context, state) {
         return Padding(
           padding: const EdgeInsets.only(bottom: 6.0),
           child: ListView.builder(
               padding: EdgeInsets.zero,
-              itemBuilder: (context, index) {
+              itemBuilder: (contextt, index) {
                 return GestureDetector(
-                  onTap: () {
-                    // cubitDetails.getCategorysCubit(
-                    //   idParent: state.categorys[index]['id'],
-                    // );
-                    //if(state.categorys)
-                    Navigator.pop(context);
+                  onTap: () async {
+                    cubitDetails
+                        .getCategorysCubit(
+                            idParent: state.categorylv2[index]['id'])
+                        .onError((error, stackTrace) {
+                      cubitDetails.updateCategoryTicketCubit(
+                          id: state.ticket.id,
+                          idCategory: state.categorylv2[index]['id']);
+                      Navigator.pop(contextt);
+                    });
+
+                    Navigator.pop(contextt);
                     action.actionshowDialog(
-                        context,
+                        contextt,
                         AppString.textCategory,
                         DialogAssignee().itemCategoryLevel3(
-                            idparent: state.categorys[index]['id'],
-                            context: context));
-
-                    // if (state.categorys == [] ||
-                    //     state.categorys == null ||
-                    //     state.categorys.isEmpty) {
-                    //   ScaffoldMessenger.of(context)
-                    //       .showSnackBar(SnackBar(content: Text('dasdasd')));
-                    // } else {
-                    //   action.actionshowDialog(
-                    //       context,
-                    //       AppString.textCategory,
-                    //       DialogAssignee().itemCategoryLevel3(
-                    //           idparent: state.categorys[index]['id'],
-                    //           context: context));
-                    // }
+                            idparent: state.categorylv2[index]['id'],
+                            context: contextt));
                   },
                   child: Container(
                     color: Colors.white,
@@ -510,7 +497,7 @@ class DialogAssignee {
                       children: [
                         SizedBox(
                           width: 250,
-                          child: Text(state.categorys[index]['name'],
+                          child: Text(state.categorylv2[index]['name'],
                               overflow: TextOverflow.ellipsis),
                         ),
                         const Icon(Icons.arrow_right)
@@ -519,7 +506,7 @@ class DialogAssignee {
                   ),
                 );
               },
-              itemCount: state.categorys.length,
+              itemCount: state.categorylv2.length,
               shrinkWrap: true),
         );
       },
@@ -528,7 +515,7 @@ class DialogAssignee {
 
   itemCategoryLevel3({required BuildContext context, required int idparent}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    cubitDetails.getCategorysCubit(idParent: idparent);
+    cubitDetails.getCategorysLevel3Cubit(idParent: idparent);
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
       builder: (context, state) {
         return Padding(
@@ -538,10 +525,10 @@ class DialogAssignee {
               itemBuilder: (context, index) {
                 return GestureDetector(
                   onTap: () {
-                    Navigator.pop(context);
                     cubitDetails.updateCategoryTicketCubit(
                         id: state.ticket.id,
-                        idCategory: state.categorys[index]['id']);
+                        idCategory: state.categorylv3[index]['id']);
+                    Navigator.pop(context);
                   },
                   child: Container(
                     color: Colors.white,
@@ -553,7 +540,7 @@ class DialogAssignee {
                       children: [
                         SizedBox(
                           width: 250,
-                          child: Text(state.categorys[index]['name'],
+                          child: Text(state.categorylv3[index]['name'],
                               overflow: TextOverflow.ellipsis),
                         ),
                         const Icon(Icons.arrow_right)
@@ -562,7 +549,7 @@ class DialogAssignee {
                   ),
                 );
               },
-              itemCount: state.categorys.length,
+              itemCount: state.categorylv3.length,
               shrinkWrap: true),
         );
       },

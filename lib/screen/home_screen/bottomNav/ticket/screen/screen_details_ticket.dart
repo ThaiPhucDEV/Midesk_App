@@ -48,6 +48,7 @@ class DetailTicketScreen extends StatefulWidget {
 }
 
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late TicketDetailCubit _cubit;
   TextEditingController edittingAnswer = TextEditingController();
   final titleController = TextEditingController();
@@ -272,12 +273,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           content: controller.text,
                           idTicket: widget.id)
                       .whenComplete(() {
-                    // sendImage(state.ticket.id);
-                    _cubit.sendImageToServer(state.ticket.id);
+                    _cubit.sendFileToServe(state.ticket.id);
                     edittingAnswer.clear();
-                    // _cubit.fetchTicket(id: widget.id.toString());
-                  }).then((va) => _cubit.sendFileToServe(state.ticket.id));
-                  // Navigator.pop(context);
+                  });
                 },
                 icon: SvgPicture.asset(
                   'assets/icon/send_icon.svg',
@@ -1002,26 +1000,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     }
   }
 
-  // sendImage(int id) async {
-  //   if (db == null) {
-  //     print('value patch');
-  //     return;
-  //   }
-  //   print("this is data of image list" + db.toString());
-  //   await _cubit.getImages(db.map((e) => e.path).toList(), id);
-  // }
-  //_cubit.getImages(dataImage.map((e) => e.path).toList(), id);
-  // getImageFromGallery(BuildContext context) async {
-  //   final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
-  //   if (selectedImages!.isNotEmpty) {
-  //     imageFileList!.addAll(selectedImages);
-  //   }
-  //   print("Image List Length:" + imageFileList!.length.toString());
-  //   setState(() {
-  //     _image = imageFileList!;
-  //   });
-  // }
-
   removeImages(BuildContext context, int index, TicketDetailState state) {
     if (state.images.isNotEmpty) {
       state.images.removeAt(index);
@@ -1366,7 +1344,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
-                                padding: const EdgeInsets.only(bottom: 0.0),
+                                padding: EdgeInsets.only(bottom: 0.0),
                                 child: Text(
                                   AppString.textAssignee,
                                   style:
@@ -1397,7 +1375,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 color: kGreyTextColor,
                                                 fontSize: textSmall),
                                           ),
-                                          onDeleted: () {},
+                                          onDeleted: () {
+                                            DialogAssignee()
+                                                .dialogAssigneeDetail(
+                                                    state: state,
+                                                    context: context,
+                                                    editingController:
+                                                        edittingAnswer);
+                                          },
                                         ),
                                       )
                                     : Container(
