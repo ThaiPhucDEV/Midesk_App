@@ -82,7 +82,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    bool isLogin = locator<SharedPreferencesManager>().onboard;
+    // bool isLogin = locator<SharedPreferencesManager>().onboard;
     final userRepository = UserRepository();
     final ticketRepo = TicketRepository();
     final customersRepo = ContactsRepo();
@@ -127,65 +127,63 @@ class _MyAppState extends State<MyApp> {
           fontFamily: 'Rubik',
           primarySwatch: Colors.blueGrey,
         ),
-        home: isLogin
-            ? IntroPage(userRepository: userRepository)
-            : BlocBuilder<AuthenticationBloc, AuthenticationState>(
-                builder: (context, state) {
-                  if (state is AuthenticationAuthenticated) {
-                    return HomeScreen();
-                  }
-                  if (state is AuthenticationLoading) {
-                    return Scaffold(
-                      body: Container(
-                        color: Colors.white,
-                        width: MediaQuery.of(context).size.width,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const <Widget>[
-                            SizedBox(
-                              height: 25.0,
-                              width: 25.0,
-                              child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                    Color(0xFF6584f7)),
-                                strokeWidth: 4.0,
-                              ),
-                            )
-                          ],
+        home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
+          builder: (context, state) {
+            if (state is AuthenticationAuthenticated) {
+              return HomeScreen();
+            }
+            if (state is AuthenticationLoading) {
+              return Scaffold(
+                body: Container(
+                  color: Colors.white,
+                  width: MediaQuery.of(context).size.width,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const <Widget>[
+                      SizedBox(
+                        height: 25.0,
+                        width: 25.0,
+                        child: CircularProgressIndicator(
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
+                          strokeWidth: 4.0,
                         ),
-                      ),
-                    );
-                  }
-                  if (state is AuthenticationUnauthenticated) {
-                    return LoginScreen(
-                      userRepository: UserRepository(),
-                    );
-                  }
+                      )
+                    ],
+                  ),
+                ),
+              );
+            }
+            if (state is AuthenticationUnauthenticated) {
+              return LoginScreen(
+                userRepository: UserRepository(),
+              );
+            }
 
-                  return Scaffold(
-                    body: Container(
-                      color: Colors.white,
-                      width: MediaQuery.of(context).size.width,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const <Widget>[
-                          SizedBox(
-                            height: 25.0,
-                            width: 25.0,
-                            child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  Color(0xFF6584f7)),
-                              strokeWidth: 4.0,
-                            ),
-                          )
-                        ],
+            return Scaffold(
+              body: Container(
+                color: Colors.white,
+                width: MediaQuery.of(context).size.width,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const <Widget>[
+                    SizedBox(
+                      height: 25.0,
+                      width: 25.0,
+                      child: CircularProgressIndicator(
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
+                        strokeWidth: 4.0,
                       ),
-                    ),
-                  );
-                },
+                    )
+                  ],
+                ),
               ),
+            );
+          },
+        ),
       ),
     );
   }
