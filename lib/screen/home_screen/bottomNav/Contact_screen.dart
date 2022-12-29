@@ -70,6 +70,7 @@ class _ContactScreenState extends State<ContactScreen> {
         backgroundColor: kAppBar,
       ),
       floatingActionButton: FloatingActionButton(
+        backgroundColor: Colors.green,
         onPressed: () {
           Navigator.push(
               context,

@@ -1184,6 +1184,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 style:
                                                     TextStyle(fontSize: 13.0),
                                                 overflow: TextOverflow.ellipsis,
+                                                maxLines: 2,
                                               ),
                                             )
                                           : const Text('-'),
