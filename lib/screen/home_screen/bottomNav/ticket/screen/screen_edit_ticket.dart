@@ -294,7 +294,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
                   child: SvgPicture.asset(
-                    'assets/icon/send_icon.svg',
+                    'assets/icon/send_icon2.svg',
                     height: 22.0,
                     color: kWhiteColor,
                     width: 22.0,

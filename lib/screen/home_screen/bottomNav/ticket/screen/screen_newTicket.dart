@@ -672,7 +672,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               alignment: Alignment.centerRight,
               child: buildIconSend()
                   ? SvgPicture.asset(
-                      'assets/icon/send_icon.svg',
+                      'assets/icon/send_icon2.svg',
                       height: 20.0,
                       width: 20.0,
                       color: kWhiteColor,

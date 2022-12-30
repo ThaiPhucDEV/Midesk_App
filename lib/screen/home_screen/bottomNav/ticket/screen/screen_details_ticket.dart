@@ -278,7 +278,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   });
                 },
                 icon: SvgPicture.asset(
-                  'assets/icon/send_icon.svg',
+                  'assets/icon/send_icon2.svg',
                   height: 22.0,
                   width: 22.0,
                   color: kWhiteColor,
