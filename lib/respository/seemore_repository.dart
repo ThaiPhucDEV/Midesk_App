@@ -19,10 +19,13 @@ class SeemoreRepository {
   Future getCategorys({int idParent = 0}) async {
     try {
       var data = await api.getCategorys(idParent: idParent);
-
-      return data['data']['data'];
+      if (data['status'] == false) {
+        return Future.error(data.toString());
+      } else {
+        return data['data']['data'];
+      }
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e.toString());
     }
   }
 
