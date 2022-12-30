@@ -35,7 +35,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     super.initState();
     cubit = BlocProvider.of<TicketDetailCubit>(context);
     cubit.getLabelsCubit();
-    cubit.getCategorysCubit();
     cubit.getTagsCubit();
   }
 
@@ -87,41 +86,44 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   buildBody(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
         builder: (context, state) {
-      if (state.ticketstatus == TicketDetailStatus.loading) {
-        return Stack(
-          children: [
-            buidSuccess(state, context),
-            Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(20.0),
-                child: const SizedBox(
-                  height: 200,
-                  width: 200,
-                  child: Opacity(
-                    opacity: 0.8,
-                    child:
-                        ModalBarrier(dismissible: false, color: Colors.black87),
-                  ),
-                ),
-              ),
-            ),
-            Center(
-              child: ItemLoading(
-                title: AppString.textLoading,
-                colors: Colors.white,
-              ),
-            ),
-          ],
-        );
-      }
-      if (state.ticketstatus == TicketDetailStatus.success) {
-        return buidSuccess(state, context);
-      } else {
-        return ItemLoading(
-          title: AppString.textLoadingWait,
-          colors: Colors.white,
-        );
-      }
+      return Stack(
+        children: [
+          buidSuccess(state, context),
+          // Center(
+          //   child: ClipRRect(
+          //     borderRadius: BorderRadius.circular(20.0),
+          //     child: const SizedBox(
+          //       height: 200,
+          //       width: 200,
+          //       child: Opacity(
+          //         opacity: 0.8,
+          //         child:
+          //             ModalBarrier(dismissible: false, color: Colors.black87),
+          //       ),
+          //     ),
+          //   ),
+          // ),
+          // Center(
+          //   child: ItemLoading(
+          //     title: AppString.textLoading,
+          //     colors: Colors.white,
+          //   ),
+          // ),
+          if (state.ticketstatus == TicketDetailStatus.loading)
+            LoadingWidget(
+              title: AppString.textLoading,
+            )
+        ],
+      );
+
+      // if (state.ticketstatus == TicketDetailStatus.success) {
+      //   return buidSuccess(state, context);
+      // } else {
+      //   return ItemLoading(
+      //     title: AppString.textLoadingWait,
+      //     colors: Colors.white,
+      //   );
+      // }
     });
   }
 
@@ -137,36 +139,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                // _ItemRow(
-                //     text: AppString.textCategory,
-                //     widget: Row(
-                //       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                //       children: [
-                //         state.ticket.getTicketCategory.childrenLevel1.name != ''
-                //             ? Text(functionCommon.textCategory(
-                //                 state.ticket.getTicketCategory.childrenLevel1
-                //                     .name,
-                //                 state.ticket.getTicketCategory.childrenLevel2
-                //                     .name,
-                //                 state.ticket.getTicketCategory.childrenLevel3
-                //                     .name,
-                //               ))
-                //             : const Text('-'),
-                //       ],
-                //     )),
-                // IconButton(
-                //   onPressed: () {
-                //     action.actionshowDialog(
-                //         context,
-                //         AppString.textCategory,
-                //         DialogAssignee()
-                //             .buildItemCategory(categorys: state.categorys));
-                //   },
-                //   icon: Icon(Icons.edit),
-                //   iconSize: 15.0,
-                // )
-              ],
+              children: [],
             ),
             SizedBox(
               height: 10.0,
@@ -225,13 +198,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       text: AppString.textLabel,
                       widget: state.ticket.getTicketLabel.name.isNotEmpty
                           ? InputChip(
-                              // deleteIcon: Icon(
-                              //   Icons.settings_backup_restore_rounded,
-                              //   size: 20,
-                              // ),
-                              deleteIconColor: kWhiteColor,
                               padding: EdgeInsets.zero,
                               backgroundColor: kGreenColor,
+                              deleteIconColor: kWhiteColor,
                               onDeleted: () {
                                 action.actionshowDialog(
                                     context,
@@ -250,24 +219,26 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                               ))
                           : const Text('-')),
                 ),
-                IconButton(
-                    onPressed: () {
-                      action.actionshowDialog(
-                          context,
-                          AppString.textLabel,
-                          DialogAssignee().buildItemLabel(
-                            context: context,
-                            id: widget.id,
-                            tickets: state.ticket,
-                            state: state,
-                            labels: state.labels,
-                          ));
-                    },
-                    icon: Icon(
-                      Icons.add,
-                      size: 15,
-                      color: k9E9E9E,
-                    ))
+                state.ticket.getTicketLabel.name.isEmpty
+                    ? IconButton(
+                        onPressed: () {
+                          action.actionshowDialog(
+                              context,
+                              AppString.textLabel,
+                              DialogAssignee().buildItemLabel(
+                                context: context,
+                                id: widget.id,
+                                tickets: state.ticket,
+                                state: state,
+                                labels: state.labels,
+                              ));
+                        },
+                        icon: Icon(
+                          Icons.add,
+                          size: 15,
+                          color: k9E9E9E,
+                        ))
+                    : Container()
               ],
             ),
             _ItemRow(

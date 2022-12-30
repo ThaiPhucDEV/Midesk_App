@@ -74,7 +74,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.loadPosts(refresh: true);
+    _cubit.loadPosts();
     _controller = TextEditingController();
     _controller.addListener(_onSearchChange);
     setupScrollController(context);

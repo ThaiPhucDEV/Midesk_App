@@ -6,12 +6,16 @@ import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import '../accessories/style/HexColor.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../respository/seemore_repository.dart';
 import '../utils/app_string.dart';
+import 'actionStatus.dart';
 
 class DialogAssignee {
   late TicketsCubit cubitTickets;
   late TicketSeemoreCubit cubitSeemore;
   late TicketDetailCubit cubitDetails;
+  var action = actionChangeStatus();
+
   actionDialogAssignee(
       {required TicketsState state,
       required BuildContext context,
@@ -134,7 +138,7 @@ class DialogAssignee {
         });
   }
 
-  DialogAssigneeDetail(
+  dialogAssigneeDetail(
       {required TicketDetailState state,
       required BuildContext context,
       required TextEditingController editingController}) {
@@ -200,18 +204,14 @@ class DialogAssignee {
                             itemBuilder: (context, index) => Card(
                               child: ListTile(
                                 onTap: () {
-                                  cubitDetails
-                                      .fetchAgentByDepartmentsCubit(
-                                          id: state.departments[index]
-                                              ['team_id'])
-                                      .whenComplete(() {
-                                    Navigator.pop(context);
-                                    actionAgent(
-                                        id: state.departments[index]['team_id'],
-                                        context: context,
-                                        state: state,
-                                        edittingSearch: editingController);
-                                  });
+                                  // cubitDetails.fetchAgentByDepartmentsCubit(
+                                  //     id: state.departments[index]['team_id']);
+                                  Navigator.pop(context);
+                                  dialogAgent(
+                                      id: state.departments[index]['team_id'],
+                                      context: context,
+                                      // state: state,
+                                      edittingSearch: editingController);
                                 },
                                 title: Text(
                                   state.departments[index]['team_name']
@@ -253,15 +253,14 @@ class DialogAssignee {
         });
   }
 
-  actionAgent(
+  dialogAgent(
       {required BuildContext context,
-      required TicketDetailState state,
       required int id,
       required TextEditingController edittingSearch}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    // cubitDetails.fetchAgentByDepartmentsCubit(id: id);
     cubitDetails.fetchAgentByDepartmentsCubit(id: id);
-    return showGeneralDialog(
+
+    showGeneralDialog(
         context: context,
         barrierDismissible: true,
         barrierLabel:
@@ -270,92 +269,102 @@ class DialogAssignee {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.HextoColor(),
-                ),
+          return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+            builder: (context, state) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius:
+                          const BorderRadius.all(Radius.circular(15.0)),
+                      color: '#F4F4F4'.HextoColor(),
+                    ),
 
-                //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                    //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                    padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
 
-                child: DefaultTextStyle(
-                    style: const TextStyle(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Text(
-                            'Agent',
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        Card(
-                          elevation: 0,
-                          color: '#F4F4F4'.HextoColor(),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
-
-                            //    padding: const EdgeInsets.all(10.0),
-                            child: TextFormField(
-                              controller: edittingSearch,
-                              decoration: InputDecoration(
-                                  hintText: 'Search',
-                                  hintStyle:
-                                      TextStyle(color: '#CFCFCF'.HextoColor()),
-                                  suffixIcon: IconButton(
-                                    color: Colors.green,
-                                    icon: const Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
+                    child: DefaultTextStyle(
+                        style: const TextStyle(),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Container(
+                              alignment: Alignment.center,
+                              child: const Text(
+                                'Agent',
+                                style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18.0,
+                                    fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
-                        ),
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.4,
-                          child: ListView.builder(
-                            padding: EdgeInsets.symmetric(vertical: 5),
-                            itemBuilder: (context, index) {
-                              return Card(
-                                child: ListTile(
-                                  onTap: () {},
-                                  title: Text(
-                                    state.agents[index]['firstname'] ??
-                                        "null name",
-                                    style: TextStyle(
-                                      color: '#69BC86'.HextoColor(),
-                                      fontSize: 16.0,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  leading:
-                                      CircleAvatar(backgroundColor: Colors.red),
-                                  subtitle: Text(
-                                    state.agents[index]['email'] ??
-                                        "null email",
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                            Card(
+                              elevation: 0,
+                              color: '#F4F4F4'.HextoColor(),
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+
+                                //    padding: const EdgeInsets.all(10.0),
+                                child: TextFormField(
+                                  controller: edittingSearch,
+                                  decoration: InputDecoration(
+                                      hintText: 'Search',
+                                      hintStyle: TextStyle(
+                                          color: '#CFCFCF'.HextoColor()),
+                                      suffixIcon: IconButton(
+                                        color: Colors.green,
+                                        icon: const Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
                                 ),
-                              );
-                            },
-                            itemCount: state.agents.length,
-                            shrinkWrap: true,
-                          ),
-                        ),
-                      ],
-                    )),
-              ),
-            ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: MediaQuery.of(context).size.height * 0.4,
+                              child: ListView.builder(
+                                padding: EdgeInsets.symmetric(vertical: 5),
+                                itemBuilder: (context, index) {
+                                  return Card(
+                                    child: ListTile(
+                                      onTap: () {
+                                        cubitDetails.updateAssignAgent(
+                                            id: state.ticket.id,
+                                            idAgent: state.agents[index]['id']);
+                                        Navigator.pop(context);
+                                      },
+                                      title: Text(
+                                        state.agents[index]['fullname'] ??
+                                            "null name",
+                                        style: TextStyle(
+                                          color: '#69BC86'.HextoColor(),
+                                          fontSize: 16.0,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      leading: CircleAvatar(
+                                          backgroundColor: Colors.red),
+                                      subtitle: Text(
+                                        state.agents[index]['email'] ??
+                                            "null email",
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                itemCount: state.agents.length,
+                                shrinkWrap: true,
+                              ),
+                            ),
+                          ],
+                        )),
+                  ),
+                ),
+              );
+            },
           );
         });
   }
@@ -400,102 +409,151 @@ class DialogAssignee {
     );
   }
 
-  buildItemCategory({required List<dynamic> categorys}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6.0),
-      child: ListView.builder(
-          padding: EdgeInsets.zero,
-          itemBuilder: (context, index) {
-            return GestureDetector(
-              onTap: () {
-                Navigator.pop(context);
-                // Navigator.pop(context);
-                // _buildActionLabelChild(context, labels[index].toString());
-              },
-              child: Container(
-                color: Colors.white,
-                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                padding: EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SizedBox(
-                      width: 250,
-                      child: Text(categorys[index]['name'],
-                          overflow: TextOverflow.ellipsis),
+  buildItemCategory(
+      {required List<dynamic> categorys, required BuildContext context}) {
+    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+      builder: (context, state) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 6.0),
+          child: ListView.builder(
+              padding: EdgeInsets.zero,
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                    action.actionshowDialog(
+                        context,
+                        AppString.textCategory,
+                        DialogAssignee().itemCategoryLevel2(
+                            idparent: categorys[index]['id'],
+                            context: context));
+
+                    // _buildActionLabelChild(context, categorys[index].toString());
+                  },
+                  child: Container(
+                    color: Colors.white,
+                    margin:
+                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                    padding: EdgeInsets.all(10.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SizedBox(
+                          width: 250,
+                          child: Text(categorys[index]['name'],
+                              overflow: TextOverflow.ellipsis),
+                        ),
+                        const Icon(Icons.arrow_right)
+                      ],
                     ),
-                    const Icon(Icons.arrow_right)
-                  ],
-                ),
-              ),
-            );
-          },
-          itemCount: categorys.length,
-          shrinkWrap: true),
+                  ),
+                );
+              },
+              itemCount: categorys.length,
+              shrinkWrap: true),
+        );
+      },
     );
   }
 
-  _buildActionLabelChild(BuildContext context, String title) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                  child: DefaultTextStyle(
-                      style: TextStyle(color: Colors.black),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            child: Text(title.toString(),
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
-                            alignment: Alignment.center,
-                            padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 20.0),
-                            child: Card(
-                              elevation: 0,
-                              color: kEFEFEF,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.0),
-                                child: TextFormField(
-                                  // controller: edittingSearch,
-                                  decoration: InputDecoration(
-                                      hintText: AppString.textSearch,
-                                      hintStyle: TextStyle(color: kCFCFCF),
-                                      suffixIcon: IconButton(
-                                        icon: Icon(Icons.search),
-                                        onPressed: () {},
-                                      )),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Container(
-                            height: MediaQuery.of(context).size.height * 0.13,
-                            child: buildItemLabelChild(
-                                context, [], [], Container()),
-                          ),
-                        ],
-                      )),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kEFEFEF,
-                  )),
-            ),
-          );
-        });
+  itemCategoryLevel2({required BuildContext context, required int idparent}) {
+    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+    cubitDetails.getCategorysLevel2Cubit(idParent: idparent);
+    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+      builder: (context, state) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 6.0),
+          child: ListView.builder(
+              padding: EdgeInsets.zero,
+              itemBuilder: (contextt, index) {
+                return GestureDetector(
+                  onTap: () async {
+                    cubitDetails
+                        .getCategorysCubit(
+                            idParent: state.categorylv2[index]['id'])
+                        .onError((error, stackTrace) {
+                      cubitDetails.updateCategoryTicketCubit(
+                          id: state.ticket.id,
+                          idCategory: state.categorylv2[index]['id']);
+                      Navigator.pop(contextt);
+                    });
+
+                    Navigator.pop(contextt);
+                    action.actionshowDialog(
+                        contextt,
+                        AppString.textCategory,
+                        DialogAssignee().itemCategoryLevel3(
+                            idparent: state.categorylv2[index]['id'],
+                            context: contextt));
+                  },
+                  child: Container(
+                    color: Colors.white,
+                    margin:
+                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                    padding: EdgeInsets.all(10.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SizedBox(
+                          width: 250,
+                          child: Text(state.categorylv2[index]['name'],
+                              overflow: TextOverflow.ellipsis),
+                        ),
+                        const Icon(Icons.arrow_right)
+                      ],
+                    ),
+                  ),
+                );
+              },
+              itemCount: state.categorylv2.length,
+              shrinkWrap: true),
+        );
+      },
+    );
+  }
+
+  itemCategoryLevel3({required BuildContext context, required int idparent}) {
+    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+    cubitDetails.getCategorysLevel3Cubit(idParent: idparent);
+    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+      builder: (context, state) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 6.0),
+          child: ListView.builder(
+              padding: EdgeInsets.zero,
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  onTap: () {
+                    cubitDetails.updateCategoryTicketCubit(
+                        id: state.ticket.id,
+                        idCategory: state.categorylv3[index]['id']);
+                    Navigator.pop(context);
+                  },
+                  child: Container(
+                    color: Colors.white,
+                    margin:
+                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                    padding: EdgeInsets.all(10.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SizedBox(
+                          width: 250,
+                          child: Text(state.categorylv3[index]['name'],
+                              overflow: TextOverflow.ellipsis),
+                        ),
+                        const Icon(Icons.arrow_right)
+                      ],
+                    ),
+                  ),
+                );
+              },
+              itemCount: state.categorylv3.length,
+              shrinkWrap: true),
+        );
+      },
+    );
   }
 
   buildItemLabelChild(

@@ -1,6 +1,6 @@
 part of 'ticket_detail_cubit.dart';
 
-enum TicketDetailStatus { init, loading, success, failure }
+enum TicketDetailStatus { init, loading, success, failure, loadingImage }
 
 enum ClassifyComment {
   public,
@@ -23,13 +23,16 @@ class TicketDetailState {
   final String mess;
   final String department;
   final String agent;
-  final List<String> images;
+  List<XFile> images;
+  final List<String> files;
   final TicketDetailStatus ticketstatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
   final List<dynamic> tags;
   final List<dynamic> labels;
   final List<dynamic> categorys;
+  final List<dynamic> categorylv2;
+  final List<dynamic> categorylv3;
   final bool isShowOption;
   final ClassifyComment classify;
   final String category;
@@ -38,6 +41,7 @@ class TicketDetailState {
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
       this.images = const [],
+      this.files = const [],
       this.classify = ClassifyComment.internal,
       this.department = '',
       this.agent = '',
@@ -45,6 +49,8 @@ class TicketDetailState {
       this.labels = const [],
       this.category = '-',
       this.categorys = const [],
+      this.categorylv2 = const [],
+      this.categorylv3 = const [],
       this.tags = const [],
       this.departments = const [],
       this.agents = const [],
@@ -55,7 +61,8 @@ class TicketDetailState {
       TicketDetailStatus? ticketstatus,
       String? mess,
       ClassifyComment? classify,
-      final List<String>? images,
+      List<XFile>? images,
+      List<String>? files,
       String? department,
       String? agent,
       List<dynamic>? departments,
@@ -64,6 +71,8 @@ class TicketDetailState {
       List<dynamic>? tags,
       List<dynamic>? labels,
       List<dynamic>? categorys,
+      List<dynamic>? categorylv2,
+      List<dynamic>? categorylv3,
       String? tag,
       String? category,
       String? label}) {
@@ -72,9 +81,12 @@ class TicketDetailState {
         isShowOption: isShowOption ?? this.isShowOption,
         mess: mess ?? this.mess,
         images: images ?? this.images,
+        files: files ?? this.files,
         classify: classify ?? this.classify,
         labels: labels ?? this.labels,
         categorys: categorys ?? this.categorys,
+        categorylv2: categorylv2 ?? this.categorylv2,
+        categorylv3: categorylv3 ?? this.categorylv3,
         category: category ?? this.category,
         tags: tags ?? this.tags,
         department: department ?? this.department,

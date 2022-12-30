@@ -3,6 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/src/foundation/key.dart';
 import 'package:flutter/src/widgets/framework.dart';
 
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+
 class ItemLoading extends StatelessWidget {
   ItemLoading({Key? key, required this.title, this.colors}) : super(key: key);
   String title;
@@ -21,6 +25,37 @@ class ItemLoading extends StatelessWidget {
             child: Text(title),
           )
         ],
+      ),
+    );
+  }
+}
+
+class LoadingWidget extends StatelessWidget {
+  LoadingWidget({Key? key, required this.title}) : super(key: key);
+  String title;
+  @override
+  Widget build(BuildContext context) {
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
+      child: Center(
+        child: Container(
+          height: 200,
+          width: 200,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+              color: Colors.grey.withOpacity(0.5),
+              borderRadius: BorderRadius.circular(20)),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation(Colors.blueAccent),
+              ),
+              SizedBox(height: 8.0),
+              Text(title),
+            ],
+          ),
+        ),
       ),
     );
   }

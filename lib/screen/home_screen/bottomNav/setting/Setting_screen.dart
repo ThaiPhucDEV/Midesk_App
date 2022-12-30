@@ -148,8 +148,6 @@ class _SettingScreenState extends State<SettingScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      // text(data: 'Report'),
-                      text(data: AppString.btnReport),
                       text(data: AppString.btnChangePassword),
                       ElevatedButton(
                           style: ElevatedButton.styleFrom(
@@ -178,26 +176,31 @@ class _SettingScreenState extends State<SettingScreen> {
             ),
           ),
           Expanded(child: Container()),
-          Column(
-            children: [
-              Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Text(
-                      AppString.textMidesk,
-                      style: TextStyle(fontSize: textLarge, color: kGreenColor),
-                    ),
-                  )),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Row(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Text(
+                    AppString.textMidesk,
+                    style: TextStyle(
+                        fontSize: textHeader,
+                        color: kGreenColor,
+                        fontWeight: FontWeight.bold),
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Text(
+                    AppString.textPowerby,
+                    textAlign: TextAlign.start,
+                    style: TextStyle(color: k9E9E9E),
+                  ),
+                ),
+                Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      AppString.textPowerby,
-                      style: TextStyle(color: k9E9E9E),
-                    ),
                     RichText(
                         text: TextSpan(children: <TextSpan>[
                       TextSpan(
@@ -207,10 +210,34 @@ class _SettingScreenState extends State<SettingScreen> {
                           text: _packageInfo.version,
                           style: TextStyle(color: kBlackColor))
                     ])),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        TextButton(
+                            onPressed: () {},
+                            child: Text(
+                              AppString.textPrivacy,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.normal,
+                                  color: kBlueColor,
+                                  decoration: TextDecoration.underline),
+                            )),
+                        Text('|'),
+                        TextButton(
+                            onPressed: () {},
+                            child: Text(
+                              AppString.textTerms,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.normal,
+                                  color: kBlueColor,
+                                  decoration: TextDecoration.underline),
+                            ))
+                      ],
+                    )
                   ],
-                ),
-              )
-            ],
+                )
+              ],
+            ),
           )
         ],
       ),
@@ -219,7 +246,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Padding text({required String data}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Text(
         data.toString(),
         style: TextStyle(

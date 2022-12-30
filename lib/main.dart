@@ -13,11 +13,13 @@ import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/service_location.dart';
+import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
@@ -80,6 +82,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    // bool isLogin = locator<SharedPreferencesManager>().onboard;
     final userRepository = UserRepository();
     final ticketRepo = TicketRepository();
     final customersRepo = ContactsRepo();
@@ -153,7 +156,9 @@ class _MyAppState extends State<MyApp> {
               );
             }
             if (state is AuthenticationUnauthenticated) {
-              return IntroPage(userRepository: userRepository);
+              return LoginScreen(
+                userRepository: UserRepository(),
+              );
             }
 
             return Scaffold(

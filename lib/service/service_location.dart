@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 GetIt locator = GetIt.instance;
@@ -13,8 +14,13 @@ class NavigationService {
     return navigatorKey.currentState!.pushNamed(routeName);
   }
 
-  void setupLocator() {
+  Future<void> setupLocator() async {
+    locator.registerSingleton(() => int);
     locator.registerLazySingleton(() => NavigationService());
+
+    locator.registerSingletonAsync<SharedPreferencesManager>(
+      () => SharedPreferencesManager.getInstance(),
+    );
     //add route .key,pushname,class
   }
 

@@ -97,11 +97,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
   _buildItem(BuildContext contextt, var data) {
     return BlocBuilder<NotificationCubit, NotificationState>(
       builder: (context, state) {
-        if (state.state == StateNotifiCation.loading) {
-          return ItemLoading(title: AppString.textLoadingWait);
-        }
-        if (state.state == StateNotifiCation.loaded) {
-          return RefreshIndicator(
+        return Stack(children: [
+          RefreshIndicator(
             onRefresh: () async {
               notificationCubit.fetchNotifications(id: data);
             },
@@ -149,9 +146,10 @@ class _NotifiScreenState extends State<NotifiScreen> {
                 itemCount: state.notifications.length,
               ),
             ),
-          );
-        }
-        return ItemLoading(title: AppString.textLoading);
+          ),
+          if (state.state == StateNotifiCation.loading)
+            LoadingWidget(title: AppString.textLoadingWait)
+        ]);
       },
     );
   }

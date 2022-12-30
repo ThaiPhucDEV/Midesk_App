@@ -8,6 +8,7 @@ class SharedPreferencesManager {
   static const String keyRefreshToken = 'refreshToken';
   static const String keyIsLogin = 'isLogin';
   static const String keyUsername = 'username';
+  static const String keyIsFirstLaunch = 'keyIsFirstLaunch';
 
   static Future<SharedPreferencesManager> getInstance() async {
     // ignore: prefer_conditional_assignment
@@ -19,6 +20,12 @@ class SharedPreferencesManager {
       _sharedPreferences = await SharedPreferences.getInstance();
     }
     return _instance!;
+  }
+
+  bool get onboard {
+    return _sharedPreferences
+            ?.getBool(SharedPreferencesManager.keyIsFirstLaunch) ??
+        true;
   }
 
   Future<bool> putBool(String key, bool value) =>

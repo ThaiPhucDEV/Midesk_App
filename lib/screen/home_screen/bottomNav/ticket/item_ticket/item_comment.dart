@@ -99,7 +99,8 @@ class _ItemCommentState extends State<ItemComment> {
               // child: buildDetailHTML(context, widget.title)),
               child: Builder(
                 builder: (context) {
-                  return HtmlWidget(
+                  return 
+                  HtmlWidget(
                     widget.title,
                     // onTapImage: (p0) {
                     //   Navigator.push(

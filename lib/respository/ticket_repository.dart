@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
@@ -20,12 +21,32 @@ class TicketRepository {
     return result;
   }
 
-  Future<dynamic> uploadImage(List<String> filePaths, int id) async {
+  Future<dynamic> uploadFile(List<String> filePaths, int id) async {
     var data = [];
     String url = 'ticket/attachfile/$id';
     for (var filePath in filePaths) {
       var file = await MultipartFile.fromFile(filePath,
           filename: filePath.split('/').last);
+      data.add(file);
+    }
+    var reqData = FormData.fromMap({'file[]': data});
+    try {
+      var response =
+          await _apiDioHttpProvider.dioPostRequest(url, body: reqData);
+      print('-data-');
+      print(response.toString());
+      return response;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  Future<dynamic> uploadImage(List<XFile>? filePaths, int id) async {
+    var data = [];
+    String url = 'ticket/attachfile/$id';
+    for (var filePath in filePaths!) {
+      var file = await MultipartFile.fromFile(filePath.path,
+          filename: filePath.path.split('/').last);
       data.add(file);
     }
     var reqData = FormData.fromMap({'file[]': data});
@@ -94,7 +115,8 @@ class TicketRepository {
     }
   }
 
-  Future updateTicketRepo({required int id, required Ticketdetail data}) async {
+  Future updateTicketRepoStatusPriority(
+      {required int id, required Ticketdetail data}) async {
     try {
       var rs = await api.updateTicketApi(status: data, id: id);
       return rs;
@@ -104,10 +126,23 @@ class TicketRepository {
   }
 
   Future updateTicketRepo2(
-      {required int id, String? data, int? idLabel}) async {
+      {required int id, String? data, int? idLabel, int? idCategory}) async {
     try {
-      var rs =
-          await api.updateTicketApi2(id: id, status: data, idLabel: idLabel);
+      var rs = await api.updateTicketApi2(
+          id: id, status: data, idLabel: idLabel, idCategory: idCategory);
+      return rs;
+    } on Exception catch (e) {
+      print('error' + e.toString());
+    }
+  }
+
+  Future updateAssignAgentTicket(
+      {required int id, required int idAgent}) async {
+    try {
+      var rs = await api.updateAssignAgentTicket(
+        id: id,
+        idAgent: idAgent,
+      );
       return rs;
     } on Exception catch (e) {
       print('error' + e.toString());

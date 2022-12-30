@@ -41,11 +41,11 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
               onTap: () {
                 var id = widget.state.ticket.id;
                 widget.status.isNotEmpty
-                    ? cubit.updateTicketCubit(
+                    ? cubit.updateTicketCubitStatusPiority(
                         data: widget.state.ticket
                             .copyWith(status: widget.status[index].toString()),
                         id: id)
-                    : cubit.updateTicketCubit(
+                    : cubit.updateTicketCubitStatusPiority(
                         data: widget.state.ticket
                             .copyWith(priority: widget.priority[index]),
                         id: id);

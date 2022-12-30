@@ -26,6 +26,8 @@ class AppString {
   static const String textLoginbyQR = 'Login by QR Code';
   static const String textPowerby = 'Powered by MITEK';
   static const String textVersion = 'Version: ';
+  static const String textPrivacy = 'Privacy Policy';
+  static const String textTerms = 'Terms of Use';
 
   static const String btnLogin = 'LOGIN';
   static const String btnAddnew = 'Add New';
@@ -59,8 +61,12 @@ class AppString {
   static const String textNewticket = 'New Ticket';
   static const String textPriority = 'Priority';
   static const String textCancel = 'Cancel';
+  static const String textFrom = 'from';
+  static const String textConfirm = 'Confirm';
+  static const String textSubmit = 'Submit';
   static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
+  static const String textAssign = 'Assign';
   static const String textRequester = 'Requester';
   static const String textCategory = 'Category';
   static const String textTag = 'Tag';
@@ -111,6 +117,7 @@ class AppString {
   static const String textActivity = 'Activity';
   static const String textLoadingWait = 'Please wait...';
   static const String textLoading = 'Loading...';
+  static const String textUpdating = 'Updating...';
   static const String textGetAllContentTicket = 'Get all content of tickets';
   static const String textGetAllEventTicket = 'Get all events of tickets';
   static const String textDeleteSuccess = 'Delete successfully!';
@@ -125,6 +132,7 @@ class AppString {
   static const String textHide = 'Hide';
   static const String textSearchResult = 'Search Results';
   static const String textEmployeeAssignee = 'Staff in charge';
+  static const String textenteradescription = 'Enter a description';
 
   static const String textLastUpdate = 'Last update date';
   static const String textToday = 'Today';
