@@ -783,7 +783,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
             actions: [
               Padding(
-                padding: const EdgeInsets.only(bottom: 15, right: 15),
+                padding: const EdgeInsets.only(bottom: 15, right: 25),
                 child: GestureDetector(
                   onTap: () {
                     edittitleController.text = titleController.text;
@@ -799,14 +799,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(right: 20, bottom: 15),
+                padding: const EdgeInsets.only(right: 25, bottom: 15),
                 child: GestureDetector(
                   onTap: () {
                     titleController.text = edittitleController.text;
                     Navigator.pop(context);
                   },
                   child: Text(
-                    'Ok',
+                    'OK',
                     style: TextStyle(
                         color: kBlueColor,
                         fontWeight: FontWeight.bold,
@@ -1053,386 +1053,321 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         child: Column(
           children: [
             Container(
-              color: kF4F4F4,
+              decoration: const BoxDecoration(
+                color: kF4F4F4,
+                border: Border(
+                  bottom: BorderSide(
+                    color: kColorBorderLine,
+                  ),
+                ),
+              ),
               child: Column(children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: MediaQuery.of(context).size.width,
-                      padding: EdgeInsets.only(left: 10),
-                      child: TextFormField(
-                        onTap: () {
-                          _dialogtextformfield(context, state);
-                        },
-                        maxLines: 2,
-                        controller: titleController,
-                        readOnly: true,
-                        decoration: const InputDecoration(
-                          border: InputBorder.none,
-                          suffixIcon: Icon(
-                            Icons.edit,
-                            size: 15,
-                            color: k9E9E9E,
-                          ),
-                          fillColor: kF4F4F4,
-                          filled: true,
-                        ),
-                        onChanged: (value) {
-                          _onSearchChanged(state, titleController.text);
-                        },
-
-                        // initialValue: '${state.ticket.title}',
-                        style: TextStyle(
-                            fontWeight: FontWeight.w500, fontSize: 15.0),
+                Container(
+                  width: MediaQuery.of(context).size.width,
+                  padding: EdgeInsets.only(left: 3),
+                  child: TextFormField(
+                    onTap: () {
+                      _dialogtextformfield(context, state);
+                    },
+                    maxLines: 2,
+                    controller: titleController,
+                    readOnly: true,
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      suffixIcon: Icon(
+                        Icons.edit,
+                        size: 15,
+                        color: k9E9E9E,
                       ),
+                      fillColor: kF4F4F4,
+                      filled: true,
                     ),
-                  ],
+                    onChanged: (value) {
+                      _onSearchChanged(state, titleController.text);
+                    },
+
+                    // initialValue: '${state.ticket.title}',
+                    style:
+                        TextStyle(fontWeight: FontWeight.w500, fontSize: 15.0),
+                  ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(left: 15.0),
-                  child: Row(
+                  padding: const EdgeInsets.symmetric(horizontal: 15),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    // ignore: prefer_const_literals_to_create_immutables
                     children: [
-                      Expanded(
-                        flex: 6,
-                        child: Padding(
-                          padding: const EdgeInsets.only(left: 7.0),
-                          child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              // ignore: prefer_const_literals_to_create_immutables
-                              children: [
-                                RichText(
-                                    text: TextSpan(children: <TextSpan>[
-                                  TextSpan(
-                                    text: 'by ',
-                                    style: TextStyle(color: k9E9E9E),
-                                  ),
-                                  TextSpan(
-                                      text:
-                                          '${state.ticket.requesterInfo.fullname} ',
-                                      style: TextStyle(
-                                          color: kBlackColor,
-                                          overflow: TextOverflow.ellipsis,
-                                          fontSize: 13.0))
-                                ])),
-                                Container(
-                                  width:
-                                      MediaQuery.of(context).size.width * 0.9,
-                                  padding: const EdgeInsets.only(top: 0),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                          DateCommon.formatTime(
-                                              state.ticket.datecreate),
-                                          style: TextStyle(
-                                            fontSize: textTime,
-                                            color: k9E9E9E,
-                                          )),
-                                      Row(
-                                        children: [
-                                          Text(
-                                            '12h ',
-                                            style: TextStyle(
-                                                color: kGreenColor,
-                                                fontWeight: FontWeight.bold),
-                                          ),
-                                          Icon(
-                                            Icons.circle,
-                                            color: kGreenColor,
-                                            size: 15,
-                                          )
-                                        ],
-                                      )
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(
-                                  height: 10.0,
-                                ),
-                                const Text(AppString.textCategory,
-                                    style: TextStyle(
-                                        color: k9E9E9E, fontSize: 13.0)),
-                                InkWell(
+                      RichText(
+                          text: TextSpan(children: <TextSpan>[
+                        TextSpan(
+                          text: 'by ',
+                          style: TextStyle(color: k9E9E9E, fontSize: textSmall),
+                        ),
+                        TextSpan(
+                            text: '${state.ticket.requesterInfo.fullname} ',
+                            style: TextStyle(
+                                color: kBlackColor,
+                                overflow: TextOverflow.ellipsis,
+                                fontSize: 13.0))
+                      ])),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(DateCommon.formatTime(state.ticket.datecreate),
+                              style: TextStyle(
+                                fontSize: textTime,
+                                color: k9E9E9E,
+                              )),
+                          Row(
+                            children: [
+                              Text(
+                                '12h ',
+                                style: TextStyle(
+                                    color: kGreenColor,
+                                    fontWeight: FontWeight.bold),
+                              ),
+                              Icon(
+                                Icons.circle,
+                                color: kGreenColor,
+                                size: 15,
+                              )
+                            ],
+                          )
+                        ],
+                      ),
+                      const SizedBox(
+                        height: 5,
+                      ),
+                      const Text(AppString.textCategory + '*',
+                          style: TextStyle(color: k9E9E9E, fontSize: 13.0)),
+                      InkWell(
+                        onTap: () {
+                          action.actionshowDialog(
+                              context,
+                              AppString.textCategory,
+                              DialogAssignee().buildItemCategory(
+                                  categorys: state.categorys,
+                                  context: context));
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            state.ticket.getTicketCategory.childrenLevel1
+                                        .name !=
+                                    ''
+                                ? Expanded(
+                                    flex: 8,
+                                    child: Text(
+                                      functionCommon.textCategory(
+                                        state.ticket.getTicketCategory
+                                            .childrenLevel1.name,
+                                        state.ticket.getTicketCategory
+                                            .childrenLevel2.name,
+                                        state.ticket.getTicketCategory
+                                            .childrenLevel3.name,
+                                      ),
+                                      style: TextStyle(fontSize: 13.0),
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 2,
+                                    ),
+                                  )
+                                : const Text('-'),
+                            Icon(
+                              Icons.edit,
+                              color: k9E9E9E,
+                              size: 15,
+                            )
+                          ],
+                        ),
+                      ),
+                      const SizedBox(
+                        height: 8,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                AppString.textStatus + ' ',
+                                style: TextStyle(
+                                    fontSize: textSeemore, color: k9E9E9E),
+                              ),
+                              GestureDetector(
                                   onTap: () {
                                     action.actionshowDialog(
                                         context,
-                                        AppString.textCategory,
-                                        DialogAssignee().buildItemCategory(
-                                            categorys: state.categorys,
-                                            context: context));
+                                        AppString.textStatus,
+                                        ActionPriorityChange(
+                                          state: state,
+                                          status: status,
+                                          color: colorStatus,
+                                        ));
                                   },
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      state.ticket.getTicketCategory
-                                                  .childrenLevel1.name !=
-                                              ''
-                                          ? Expanded(
-                                              flex: 8,
-                                              child: Text(
-                                                functionCommon.textCategory(
-                                                  state.ticket.getTicketCategory
-                                                      .childrenLevel1.name,
-                                                  state.ticket.getTicketCategory
-                                                      .childrenLevel2.name,
-                                                  state.ticket.getTicketCategory
-                                                      .childrenLevel3.name,
-                                                ),
-                                                style:
-                                                    TextStyle(fontSize: 13.0),
-                                                overflow: TextOverflow.ellipsis,
-                                                maxLines: 2,
-                                              ),
-                                            )
-                                          : const Text('-'),
-                                      Padding(
-                                        padding:
-                                            const EdgeInsets.only(right: 15),
-                                        child: Icon(
-                                          Icons.edit,
-                                          color: k9E9E9E,
-                                          size: 15,
-                                        ),
-                                      )
-                                    ],
-                                  ),
-                                ),
-                              ]),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(top: 12, right: 15, left: 15),
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 5, bottom: 5),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: 5.0),
-                              child: Text(
-                                AppString.textStatus,
+                                  child: ConChip(state,
+                                      color: changeColorStatus(
+                                          state.ticket.status.toString()),
+                                      label: ItemStatusDetail(
+                                          selectedRadioStatus:
+                                              state.ticket.status.toString()),
+                                      icon: IconDangerous()))
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              Text(
+                                AppString.textPriority + ' ',
                                 style: TextStyle(
-                                    fontSize: textMini, color: k9E9E9E),
+                                    fontSize: textSeemore, color: k9E9E9E),
                               ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                action.actionshowDialog(
-                                    context,
-                                    AppString.textStatus,
-                                    ActionPriorityChange(
-                                      state: state,
-                                      status: status,
-                                      color: colorStatus,
-                                    ));
-                              },
-                              child: Container(
-                                margin: EdgeInsets.symmetric(horizontal: 5),
-                                padding: EdgeInsets.symmetric(horizontal: 5),
-                                height: 20,
-                                decoration: BoxDecoration(
-                                    color: changeColorStatus(
-                                        state.ticket.status.toString()),
-                                    borderRadius: BorderRadius.circular(15)),
-                                child: Row(
-                                  children: [
-                                    ItemStatusDetail(
-                                        selectedRadioStatus:
-                                            state.ticket.status.toString()),
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 2),
-                                      child: Icon(
-                                        Icons.dangerous,
-                                        size: 15,
-                                        color: kWhiteColor,
-                                      ),
-                                    )
-                                  ],
-                                ),
-                              ),
-                            )
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              AppString.textPriority,
-                              style:
-                                  TextStyle(fontSize: textMini, color: k9E9E9E),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                action.actionshowDialog(
-                                    context,
-                                    AppString.textPriority,
-                                    ActionPriorityChange(
-                                      state: state,
-                                      color: colorPriority,
-                                    ));
-                              },
-                              child: Container(
-                                margin: EdgeInsets.symmetric(horizontal: 5),
-                                padding: EdgeInsets.symmetric(horizontal: 5),
-                                height: 20,
-                                decoration: BoxDecoration(
+                              GestureDetector(
+                                onTap: () {
+                                  action.actionshowDialog(
+                                      context,
+                                      AppString.textPriority,
+                                      ActionPriorityChange(
+                                        state: state,
+                                        color: colorPriority,
+                                      ));
+                                },
+                                child: ConChip(state,
                                     color: changeColorPriority(
                                         state.ticket.priority.toString()),
-                                    borderRadius: BorderRadius.circular(15)),
-                                child: Row(
-                                  children: [
-                                    ItemPriority(
+                                    label: ItemPriority(
                                         selectedRadioPriority:
                                             state.ticket.priority.toString()),
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 2),
-                                      child: Icon(
-                                        Icons.dangerous,
-                                        size: 15,
-                                        color: kWhiteColor,
-                                      ),
-                                    )
-                                  ],
-                                ),
+                                    icon: IconDangerous()),
+                              )
+                            ],
+                          ),
+                          Row(
+                            children: [
+                              Text(
+                                AppString.textChannel + ' ',
+                                style: TextStyle(
+                                    fontSize: textSeemore, color: k9E9E9E),
                               ),
-                            )
-                          ],
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              AppString.textChannel,
-                              style:
-                                  TextStyle(fontSize: textMini, color: k9E9E9E),
-                            ),
-                            Container(
-                              margin: EdgeInsets.symmetric(horizontal: 5),
-                              padding: EdgeInsets.symmetric(horizontal: 5),
-                              height: 20,
-                              decoration: BoxDecoration(
+                              ConChip(state,
                                   color: changeColorChannel(
                                       state.ticket.channel.toString()),
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Row(
-                                children: [
-                                  ItemChannelDetail(
+                                  label: ItemChannelDetail(
                                       selectedRadioChannel:
                                           state.ticket.channel.toString()),
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    InkWell(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20.0, vertical: 2.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Padding(
-                                padding: EdgeInsets.only(bottom: 0.0),
-                                child: Text(
-                                  AppString.textAssignee,
+                                  icon: Container()),
+                            ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(
+                        height: 7,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          InkWell(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  AppString.textAssignee + '*',
                                   style:
                                       TextStyle(fontSize: 13, color: k9E9E9E),
-                                )),
-                            Row(
-                              children: [
-                                state.ticket.getTicketAssign.fullname.isNotEmpty
-                                    ? GestureDetector(
-                                        onTap: () {
-                                          DialogAssignee().dialogAssigneeDetail(
-                                              state: state,
-                                              context: context,
-                                              editingController:
-                                                  edittingAnswer);
-                                        },
-                                        child: InputChip(
-                                          deleteIconColor: kWhiteColor,
-                                          shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(5)),
-                                          labelPadding: EdgeInsets.symmetric(
-                                              horizontal: 3),
-                                          label: Text(
-                                            state.ticket.getTicketAssign
-                                                .fullname,
-                                            style: TextStyle(
-                                                color: kGreyTextColor,
-                                                fontSize: textSmall),
+                                ),
+                                Row(
+                                  children: [
+                                    state.ticket.getTicketAssign.fullname
+                                            .isNotEmpty
+                                        ? GestureDetector(
+                                            onTap: () {
+                                              DialogAssignee()
+                                                  .dialogAssigneeDetail(
+                                                      state: state,
+                                                      context: context,
+                                                      editingController:
+                                                          edittingAnswer);
+                                            },
+                                            child: Container(
+                                              height: 32,
+                                              child: InputChip(
+                                                deleteIconColor: kWhiteColor,
+                                                shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            5)),
+                                                labelPadding:
+                                                    EdgeInsets.symmetric(
+                                                        horizontal: 3),
+                                                label: Text(
+                                                  state.ticket.getTicketAssign
+                                                      .fullname,
+                                                  style: TextStyle(
+                                                      color: kGreyTextColor,
+                                                      fontSize: textSmall),
+                                                ),
+                                                onDeleted: () {
+                                                  DialogAssignee()
+                                                      .dialogAssigneeDetail(
+                                                          state: state,
+                                                          context: context,
+                                                          editingController:
+                                                              edittingAnswer);
+                                                },
+                                              ),
+                                            ),
+                                          )
+                                        : Container(
+                                            height: 32,
+                                            child: ElevatedButton(
+                                              child: Text(
+                                                  '${"+ " + AppString.textAssign}'),
+                                              style: ElevatedButton.styleFrom(
+                                                  primary: kBlueColor),
+                                              onPressed: () {
+                                                DialogAssignee()
+                                                    .dialogAssigneeDetail(
+                                                        state: state,
+                                                        context: context,
+                                                        editingController:
+                                                            edittingAnswer);
+                                              },
+                                            ),
                                           ),
-                                          onDeleted: () {
-                                            DialogAssignee()
-                                                .dialogAssigneeDetail(
-                                                    state: state,
-                                                    context: context,
-                                                    editingController:
-                                                        edittingAnswer);
-                                          },
-                                        ),
-                                      )
-                                    : Container(
-                                        height: 32,
-                                        child: ElevatedButton(
-                                          child: Text(
-                                              '${"+ " + AppString.textAssign}'),
-                                          style: ElevatedButton.styleFrom(
-                                              primary: kBlueColor),
-                                          onPressed: () {
-                                            DialogAssignee()
-                                                .dialogAssigneeDetail(
-                                                    state: state,
-                                                    context: context,
-                                                    editingController:
-                                                        edittingAnswer);
-                                          },
-                                        ),
-                                      ),
+                                  ],
+                                )
                               ],
-                            )
-                          ],
-                        ),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 15.0, top: 15.0),
-                      child: TextButton(
-                        child: Text(
-                          AppString.textSeemore,
-                          style: TextStyle(
-                              color: Colors.blue, fontSize: textSeemore),
-                        ),
-                        onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => BlocProvider.value(
-                                      value: BlocProvider.of<TicketsCubit>(
-                                          context),
-                                      child: SeemoreScreen(
-                                          id: widget.id.toString()))
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 15.0),
+                            child: GestureDetector(
+                              child: Text(
+                                AppString.textSeemore,
+                                style: TextStyle(
+                                    color: Colors.blue,
+                                    fontSize: textSeemore,
+                                    fontWeight: FontWeight.w500),
+                              ),
+                              onTap: () {
+                                Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => BlocProvider.value(
+                                            value:
+                                                BlocProvider.of<TicketsCubit>(
+                                                    context),
+                                            child: SeemoreScreen(
+                                                id: widget.id.toString()))
 
-                                  // SeemoreScreen();
-                                  ));
-                        },
+                                        // SeemoreScreen();
+                                        ));
+                              },
+                            ),
+                          )
+                        ],
                       ),
-                    )
-                  ],
+                      SizedBox(height: 5)
+                    ],
+                  ),
                 ),
               ]),
             ),
@@ -1440,7 +1375,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               visible: !isVisible,
               child: Padding(
                   padding:
-                      const EdgeInsets.only(left: 22.0, right: 22.0, top: 22.0),
+                      const EdgeInsets.only(left: 15.0, right: 15.0, top: 22.0),
                   child: ItemComment(
                       date: state.ticket.getTicketsDetail.first.dateCreate,
                       private: state.ticket.getTicketsDetail.first.private,
@@ -1550,7 +1485,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               visible: !isVisible,
               child: Padding(
                 padding: const EdgeInsets.only(
-                    left: 22.0, right: 22.0, bottom: 20.0),
+                    left: 15.0, right: 15.0, bottom: 20.0),
                 child: state.ticket.getTicketsDetail.length == 1
                     ? Container()
                     : ItemComment(
@@ -1579,6 +1514,33 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
+  Icon IconDangerous() {
+    return Icon(
+      Icons.dangerous,
+      size: 15,
+      color: kWhiteColor,
+    );
+  }
+
+  Container ConChip(TicketDetailState state,
+      {required color, required label, required icon}) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 5),
+      height: 20,
+      decoration:
+          BoxDecoration(color: color, borderRadius: BorderRadius.circular(15)),
+      child: Row(
+        children: [
+          label,
+          Padding(
+            padding: const EdgeInsets.only(left: 2),
+            child: icon,
+          )
+        ],
+      ),
+    );
+  }
+
   buildBottom(BuildContext context, TicketDetailState state) {
     return Container(
       color: kF4F4F4,
@@ -1593,13 +1555,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 15.0),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   offsetPopup(state.classify, context, state),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 15.0),
                     child: Container(
                       color: kWhiteColor,
                       child: TextFormField(
@@ -1757,9 +1718,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 )
               : const SizedBox(),
-          const SizedBox(
-            height: 10.0,
-          ),
           state.files.isEmpty
               ? Container()
               : Container(
@@ -1849,7 +1807,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _buildItemsOption(BuildContext context, TicketDetailState state) {
     return Padding(
-      padding: const EdgeInsets.only(left: 15.0, bottom: 5.0),
+      padding: const EdgeInsets.only(left: 8.0),
       child: Row(
         children: [
           Expanded(
@@ -1896,7 +1854,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             flex: 7,
             child: Container(
               alignment: Alignment.centerRight,
-              padding: const EdgeInsets.only(right: 25.0),
+              padding: const EdgeInsets.only(right: 15.0),
               child: GestureDetector(
                   onTap: () {
                     Navigator.push(
@@ -1932,7 +1890,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       DropdownButtonHideUnderline(
         child: DropdownButton2<ClassifyComment>(
           iconEnabledColor: Colors.blue,
-          itemPadding: const EdgeInsets.symmetric(horizontal: 10.0),
+          itemPadding: const EdgeInsets.symmetric(horizontal: 15.0),
           hint: const Text(
             AppString.textPublicReply,
             style: TextStyle(

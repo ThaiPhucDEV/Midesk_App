@@ -2017,45 +2017,42 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         children: [
           Expanded(
             flex: 3,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                      onTap: () {
+                        getImageFromGallery(context);
+                      },
+                      child: Image.asset(
+                        'assets/images/image_2.png',
+                        // width: 20.0,
+                        // height: 20.0,
+                      )),
+                ),
+                Expanded(
                     child: GestureDetector(
                         onTap: () {
-                          getImageFromGallery(context);
+                          getImageFromCamera(context);
                         },
                         child: Image.asset(
-                          'assets/images/image_2.png',
+                          'assets/images/camera_2.png',
                           // width: 20.0,
                           // height: 20.0,
-                        )),
-                  ),
-                  Expanded(
-                      child: GestureDetector(
-                          onTap: () {
-                            getImageFromCamera(context);
-                          },
-                          child: Image.asset(
-                            'assets/images/camera_2.png',
-                            // width: 20.0,
-                            // height: 20.0,
-                          ))),
-                  Expanded(
-                    child: GestureDetector(
-                        onTap: () async {
-                          getFile(context);
-                        },
-                        child: Image.asset(
-                          'assets/images/file_2.png',
-                          // width: 20.0,
-                          // height: 20.0,
-                        )),
-                  ),
-                ],
-              ),
+                        ))),
+                Expanded(
+                  child: GestureDetector(
+                      onTap: () async {
+                        getFile(context);
+                      },
+                      child: Image.asset(
+                        'assets/images/file_2.png',
+                        // width: 20.0,
+                        // height: 20.0,
+                      )),
+                ),
+              ],
             ),
           ),
           Expanded(
