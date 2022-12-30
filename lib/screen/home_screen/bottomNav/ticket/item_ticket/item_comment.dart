@@ -78,7 +78,7 @@ class _ItemCommentState extends State<ItemComment> {
                   children: [
                     Container(
                       width: MediaQuery.of(context).size.width * 0.5,
-                      padding: EdgeInsets.only(bottom: 5.0),
+                      padding: const EdgeInsets.only(bottom: 5.0),
                       child: Text(widget.name.toString(),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -88,7 +88,7 @@ class _ItemCommentState extends State<ItemComment> {
                           )),
                     ),
                     Text(DateCommon.formatTime(widget.date),
-                        style: TextStyle(fontSize: 13.0, color: kDateTime)),
+                        style: const TextStyle(fontSize: 13.0, color: kDateTime)),
                   ],
                 ),
               )

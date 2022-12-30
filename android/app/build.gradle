@@ -84,7 +84,7 @@ android {
         minSdkVersion 23
         targetSdkVersion 32
         versionCode flutterVersionCode.toInteger()
-        versionName "1.02.2"
+        versionName "1.02.3"
         multiDexEnabled true
 
 
@@ -100,6 +100,21 @@ android {
             keyPassword 'password'
         }
     }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "midesk-android-${project.version}.apk"
+        }
+
+       /* if (variant.buildType.name == "release") {
+            variant.getMergedFlavor().manifestPlaceholders = [mifone_address_mime_type: "vnd.android.cursor.item/vnd." + "vn.mitek.mifone" + ".provider.sip_address",
+                                                              mifone_file_provider: "vn.mitek.mifone"]
+        } else {
+            variant.getMergedFlavor().manifestPlaceholders = [mifone_address_mime_type: "vnd.android.cursor.item/vnd." + "vn.mitek.mifone" + ".provider.sip_address",
+                                                              mifone_file_provider: "vn.mitek.mifone"]
+        }*/
+    }
+
     buildTypes {
         release {
             minifyEnabled true

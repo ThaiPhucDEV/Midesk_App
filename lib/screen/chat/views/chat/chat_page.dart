@@ -500,7 +500,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 height: MediaQuery.of(context).size.width -
                     MediaQuery.of(context).size.width * 0.4,
                 child: DefaultTextStyle(
-                    style: const TextStyle(color: Colors.black),
+                    style:  TextStyle(color: Colors.black),
                     child: Column(
                       children: [
                         Align(
