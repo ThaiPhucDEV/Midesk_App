@@ -56,7 +56,7 @@ class _ItemCommentState extends State<ItemComment> {
               color: kBorderComment,
             ),
             borderRadius: const BorderRadius.all(Radius.circular(17.0))),
-        padding: const EdgeInsets.all(20.0),
+        padding: const EdgeInsets.all(10.0),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(
             children: [
@@ -83,7 +83,6 @@ class _ItemCommentState extends State<ItemComment> {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            color: kAppBar,
                             fontSize: textMedium,
                           )),
                     ),
@@ -113,6 +112,7 @@ class _ItemCommentState extends State<ItemComment> {
                           CupertinoPageRoute(
                               builder: (context) => ScreenWebView(
                                     url: p0,
+                                    title: p0,
                                   )));
                       return true;
                     },

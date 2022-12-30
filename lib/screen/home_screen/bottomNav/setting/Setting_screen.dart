@@ -7,6 +7,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info/package_info.dart';
 
@@ -214,7 +215,12 @@ class _SettingScreenState extends State<SettingScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         TextButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              _handleURLButtonPress(
+                                  context,
+                                  'https://midesk.vn/chinh-sach-bao-mat',
+                                  AppString.textPrivacy);
+                            },
                             child: Text(
                               AppString.textPrivacy,
                               style: TextStyle(
@@ -224,7 +230,12 @@ class _SettingScreenState extends State<SettingScreen> {
                             )),
                         Text('|'),
                         TextButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              _handleURLButtonPress(
+                                  context,
+                                  'https://midesk.vn/dieu-khoan-su-dung',
+                                  AppString.textTerms);
+                            },
                             child: Text(
                               AppString.textTerms,
                               style: TextStyle(
@@ -242,6 +253,16 @@ class _SettingScreenState extends State<SettingScreen> {
         ],
       ),
     );
+  }
+
+  void _handleURLButtonPress(BuildContext context, String url, String title) {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => ScreenWebView(
+                  url: url,
+                  title: title,
+                )));
   }
 
   Padding text({required String data}) {

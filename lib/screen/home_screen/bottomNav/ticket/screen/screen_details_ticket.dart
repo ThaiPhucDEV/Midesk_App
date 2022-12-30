@@ -1055,11 +1055,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Container(
               decoration: const BoxDecoration(
                 color: kF4F4F4,
-                border: Border(
-                  bottom: BorderSide(
-                    color: kColorBorderLine,
-                  ),
-                ),
+                // border: Border(
+                //   bottom: BorderSide(
+                //     color: kColorBorderLine,
+                //   ),
+                // ),
               ),
               child: Column(children: [
                 Container(
@@ -1087,8 +1087,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     },
 
                     // initialValue: '${state.ticket.title}',
-                    style:
-                        TextStyle(fontWeight: FontWeight.w500, fontSize: 15.0),
+                    style: TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15.0,
+                        color: kBlackColor),
                   ),
                 ),
                 Padding(
@@ -1166,12 +1168,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         state.ticket.getTicketCategory
                                             .childrenLevel3.name,
                                       ),
-                                      style: TextStyle(fontSize: 13.0),
+                                      style: TextStyle(fontSize: 14.0),
                                       overflow: TextOverflow.ellipsis,
                                       maxLines: 2,
                                     ),
                                   )
                                 : const Text('-'),
+                            SizedBox(width: 5),
                             Icon(
                               Icons.edit,
                               color: k9E9E9E,
@@ -1181,7 +1184,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ),
                       ),
                       const SizedBox(
-                        height: 8,
+                        height: 22,
                       ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1273,6 +1276,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   style:
                                       TextStyle(fontSize: 13, color: k9E9E9E),
                                 ),
+                                SizedBox(height: 8),
                                 Row(
                                   children: [
                                     state.ticket.getTicketAssign.fullname
@@ -1365,7 +1369,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           )
                         ],
                       ),
-                      SizedBox(height: 5)
+                      SizedBox(height: 10)
                     ],
                   ),
                 ),
@@ -1373,7 +1377,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
             Visibility(
               visible: !isVisible,
-              child: Padding(
+              child: Container(
+                  color: kWhiteColor,
                   padding:
                       const EdgeInsets.only(left: 15.0, right: 15.0, top: 22.0),
                   child: ItemComment(
@@ -1395,6 +1400,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
             state.ticket.getTicketsDetail.length > 2
                 ? Container(
+                    color: kWhiteColor,
                     padding: EdgeInsets.symmetric(
                       vertical: 0.5,
                       horizontal: MediaQuery.of(context).size.width * 0.1,
@@ -1437,6 +1443,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Visibility(
               visible: isVisible,
               child: Container(
+                color: kWhiteColor,
                 padding: const EdgeInsets.only(
                   left: 12.0,
                   right: 12.0,
@@ -1483,7 +1490,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
             Visibility(
               visible: !isVisible,
-              child: Padding(
+              child: Container(
+                color: kWhiteColor,
                 padding: const EdgeInsets.only(
                     left: 15.0, right: 15.0, bottom: 20.0),
                 child: state.ticket.getTicketsDetail.length == 1
@@ -1807,7 +1815,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _buildItemsOption(BuildContext context, TicketDetailState state) {
     return Padding(
-      padding: const EdgeInsets.only(left: 8.0),
+      padding: const EdgeInsets.only(left: 8.0, top: 12, bottom: 12),
       child: Row(
         children: [
           Expanded(
@@ -1821,9 +1829,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         LoadingImage(state.ticket.id);
                       },
                       child: Image.asset(
-                        'assets/images/image_2.png',
-                        // width: 20.0,
-                        // height: 20.0,
+                        'assets/images/gallery_4.png',
+                        width: 22.0,
+                        height: 22.0,
+                        color: kGreyTextColor,
                       )),
                 ),
                 Expanded(
@@ -1832,9 +1841,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           getImageFromCamera();
                         },
                         child: Image.asset(
-                          'assets/images/camera_2.png',
-                          // width: 20.0,
-                          // height: 20.0,
+                          'assets/images/camera_4.png',
+                          width: 22.0,
+                          height: 22.0,
+                          color: kGreyTextColor,
                         ))),
                 Expanded(
                   child: GestureDetector(
@@ -1842,9 +1852,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         getFile();
                       },
                       child: Image.asset(
-                        'assets/images/file_2.png',
-                        // width: 20.0,
-                        // height: 20.0,
+                        'assets/images/attachment_4.png',
+                        width: 28.0,
+                        height: 28.0,
+                        color: kGreyTextColor,
                       )),
                 ),
               ],

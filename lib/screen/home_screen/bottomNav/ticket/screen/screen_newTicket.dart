@@ -2012,7 +2012,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildItemsOption(BuildContext context) {
     return Container(
       color: kF4F4F4,
-      padding: const EdgeInsets.only(right: 15, left: 8),
+      padding: const EdgeInsets.only(right: 15, left: 8, top: 12, bottom: 12),
       child: Row(
         children: [
           Expanded(
@@ -2026,9 +2026,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         getImageFromGallery(context);
                       },
                       child: Image.asset(
-                        'assets/images/image_2.png',
-                        // width: 20.0,
-                        // height: 20.0,
+                        'assets/images/gallery_4.png',
+                        width: 20.0,
+                        height: 20.0,
+                        color: kGreyTextColor,
                       )),
                 ),
                 Expanded(
@@ -2037,9 +2038,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                           getImageFromCamera(context);
                         },
                         child: Image.asset(
-                          'assets/images/camera_2.png',
-                          // width: 20.0,
-                          // height: 20.0,
+                          'assets/images/camera_4.png',
+                          width: 20.0,
+                          height: 20.0,
+                          color: kGreyTextColor,
                         ))),
                 Expanded(
                   child: GestureDetector(
@@ -2047,9 +2049,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                         getFile(context);
                       },
                       child: Image.asset(
-                        'assets/images/file_2.png',
-                        // width: 20.0,
-                        // height: 20.0,
+                        'assets/images/attachment_4.png',
+                        width: 28.0,
+                        height: 28.0,
+                        color: kGreyTextColor,
                       )),
                 ),
               ],
