@@ -6,7 +6,7 @@ import 'package:midesk/respository/nofitication_repository.dart';
 part 'notification_state.dart';
 
 class NotificationCubit extends Cubit<NotificationState> {
-  NotificationCubit(this.repo) : super(NotificationState());
+  NotificationCubit(this.repo) : super(const NotificationState());
   NotificationRepo repo;
 
   fetchNotifications({required int id}) async {

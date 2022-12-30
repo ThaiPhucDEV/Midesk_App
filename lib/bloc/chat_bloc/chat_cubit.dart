@@ -26,20 +26,30 @@ class ChatCubit extends Cubit<ChatState> {
     if (refresh == true) {
       page = 1;
       emit(ChatLoading(oldChats, isFirstFetch: page == 1));
-    }
-
-    emit(ChatLoading(oldChats, isFirstFetch: page == 1));
-
-    try {
-      ChatRepository().fetchingChat(page).then((newPosts) {
-        page++;
-        final chats = (state as ChatLoading).oldChat;
-        chats.addAll(newPosts.data);
-        emit(ChatLoaded(chats));
-      });
-    } catch (e) {
-      print("Loading Failure + $e");
-      emit(ChatFailure([]));
+      try {
+        ChatRepository().fetchingChat(page).then((newPosts) {
+          page++;
+          // final chats = (state as ChatLoading).oldChat;
+          // chats.addAll(newPosts.data);
+          emit(ChatLoaded(newPosts.data));
+        });
+      } catch (e) {
+        print("Loading Failure + $e");
+        emit(ChatFailure([]));
+      }
+    } else {
+      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
+      try {
+        ChatRepository().fetchingChat(page).then((newPosts) {
+          page++;
+          final chats = (state as ChatLoading).oldChat;
+          chats.addAll(newPosts.data);
+          emit(ChatLoaded(chats));
+        });
+      } catch (e) {
+        print("Loading Failure + $e");
+        emit(ChatFailure([]));
+      }
     }
   }
 
