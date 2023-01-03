@@ -80,7 +80,8 @@ class _SettingScreenState extends State<SettingScreen> {
   Widget _buildBody(BuildContext context) {
     PreferenceUtils.init();
     var user = User.fromJson(userMap);
-    var depart = user.departments.map((e) => Text(e['name'] + ' , ')).toList();
+    var depart = user.departments
+        .reduce((before, after) => Text(before['name'] + ', ' + after['name']));
     var checkimg = user.data_user.avatar.isNotEmpty ? true : false;
 
     return Padding(
@@ -118,15 +119,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           user.data_user.fullname,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         )),
-                    depart.isNotEmpty
-                        ? info(
-                            value1: AppString.textDepartment,
-                            widget: Wrap(
-                              children: [...depart],
-                            ))
-                        : info(
-                            value1: AppString.textDepartment,
-                            widget: Text('-')),
+                    info(value1: AppString.textDepartment, widget: depart),
                     info(
                         value1: AppString.textAccountType,
                         widget: Text(user.data_user.level)),

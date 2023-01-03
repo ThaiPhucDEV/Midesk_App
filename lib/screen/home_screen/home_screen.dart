@@ -29,7 +29,6 @@ class _HomeScreenState extends State<HomeScreen> {
   late NotificationCubit notifications;
   var auth = Authorize();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-  // var userMap2 = jsonDecode(PreferenceUtils.getString("dbinput")!);
   @override
   void initState() {
     notifications = BlocProvider.of<NotificationCubit>(context);

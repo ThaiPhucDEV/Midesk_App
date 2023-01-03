@@ -19,6 +19,7 @@ enum ClassifyComment {
 }
 
 class TicketDetailState {
+  bool checkAction;
   final Ticketdetail ticket;
   final String mess;
   final String department;
@@ -40,6 +41,7 @@ class TicketDetailState {
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
+      this.checkAction = false,
       this.images = const [],
       this.files = const [],
       this.classify = ClassifyComment.internal,
@@ -60,6 +62,7 @@ class TicketDetailState {
       {Ticketdetail? ticket,
       TicketDetailStatus? ticketstatus,
       String? mess,
+      bool? checkAction,
       ClassifyComment? classify,
       List<XFile>? images,
       List<String>? files,
@@ -82,6 +85,7 @@ class TicketDetailState {
         mess: mess ?? this.mess,
         images: images ?? this.images,
         files: files ?? this.files,
+        checkAction: checkAction ?? this.checkAction,
         classify: classify ?? this.classify,
         labels: labels ?? this.labels,
         categorys: categorys ?? this.categorys,

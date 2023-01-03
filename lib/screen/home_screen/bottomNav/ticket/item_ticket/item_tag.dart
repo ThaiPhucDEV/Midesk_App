@@ -15,10 +15,12 @@ class ItemTag extends StatelessWidget {
       required this.itemtag,
       required this.index,
       required this.id,
+      required this.checkPer,
       required this.state})
       : super(key: key);
   String itemtag;
   String id;
+  bool checkPer;
   int index;
   TicketDetailState state;
   @override
@@ -58,11 +60,14 @@ class ItemTag extends StatelessWidget {
       backgroundColor: color,
       labelPadding: EdgeInsets.zero,
       onDeleted: () {
-        BlocProvider.of<TicketDetailCubit>(contextt)
-            .deleteTagCubit(idTicket: state.ticket.id, idTag: index)
-            .then((value) =>
-                contextt.read<TicketDetailCubit>().fetchTicket(id: id))
-            .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());
+        if (checkPer == true) {
+          BlocProvider.of<TicketDetailCubit>(contextt)
+              .deleteTagCubit(idTicket: state.ticket.id, idTag: index)
+              .then((value) =>
+                  contextt.read<TicketDetailCubit>().fetchTicket(id: id))
+              .then(
+                  (value) => contextt.read<TicketDetailCubit>().getTagsCubit());
+        }
 
         // .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());
       },

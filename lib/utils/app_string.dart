@@ -64,6 +64,7 @@ class AppString {
   static const String textFrom = 'from';
   static const String textConfirm = 'Confirm';
   static const String textSubmit = 'Submit';
+  static const String textSubject = 'Subject';
   static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
   static const String textAssign = 'Assign';

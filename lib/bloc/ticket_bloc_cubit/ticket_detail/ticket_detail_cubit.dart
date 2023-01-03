@@ -143,6 +143,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
   }
 
+  refeshDialog() {
+    emit(state.copyWith(categorylv2: []));
+  }
+
   Future updateCategoryTicketCubit({required int id, int? idCategory}) async {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
     await ticketRepository
@@ -186,13 +190,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     var categorys = await seemoreRepo.getCategorys(idParent: idParent);
     emit(state.copyWith(
         categorys: categorys, ticketstatus: TicketDetailStatus.success));
+    return categorys;
   }
 
   //-get category level2
-  Future getCategorysLevel2Cubit({int idParent = 0}) async {
-    var categorys = await seemoreRepo.getCategorys(idParent: idParent);
-    emit(state.copyWith(
-        categorylv2: categorys, ticketstatus: TicketDetailStatus.success));
+  Future<List<dynamic>> getCategorysLevel2Cubit({
+    int idParent = 0,
+  }) async {
+    var categorys =
+        await seemoreRepo.getCategorys(idParent: idParent, state: state);
+    return categorys;
+    // emit(state.copyWith(
+    //     categorylv2: categorys, ticketstatus: TicketDetailStatus.success));
   }
 
   //-get category level3
