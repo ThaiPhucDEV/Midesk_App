@@ -1853,8 +1853,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     },
                   ),
                 ),
-          // if (state.isShowOption)
-          _buildItemsOption(context, state)
+          SizedBox(
+            height: 12,
+          ),
+          if (state.isShowOption) _buildItemsOption(context, state)
         ],
       ),
     );
@@ -1862,7 +1864,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   _buildItemsOption(BuildContext context, TicketDetailState state) {
     return Padding(
-      padding: const EdgeInsets.only(left: 8.0, top: 12, bottom: 12),
+      padding: const EdgeInsets.only(left: 8.0, top: 0, bottom: 12),
       child: Row(
         children: [
           Expanded(
