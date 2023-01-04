@@ -170,35 +170,29 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         ),
                       ),
                     ),
-                    DefaultTabController.of(context)?.index.toString() == '1'
-                        ? IconButton(
-                            icon: SvgPicture.asset(
-                              "assets/icon/filter.svg",
-                              height: 20.0,
-                              color: kWhiteColor,
-                            ),
-                            onPressed: () {
-                              _filterdialogticket();
-                            },
-                          )
-                        : Container(),
-                    DefaultTabController.of(context)?.index.toString() == '0'
-                        ? IconButton(
-                            icon: Icon(Icons.more_vert),
-                            onPressed: () {
-                              return _popupMenuContact(context);
-                            },
-                          )
-                        : Container(),
-                    DefaultTabController.of(context)?.index.toString() == '2'
-                        ? IconButton(
-                            icon: Icon(
-                              Icons.more_vert,
-                              color: kAppBar,
-                            ),
-                            onPressed: () {},
-                          )
-                        : Container(),
+                    if (DefaultTabController.of(context)?.index == 1)
+                      IconButton(
+                        icon: SvgPicture.asset(
+                          "assets/icon/filter.svg",
+                          height: 20.0,
+                          color: kWhiteColor,
+                        ),
+                        onPressed: () {
+                          _filterdialogticket();
+                        },
+                      ),
+                    if (DefaultTabController.of(context)?.index == 0)
+                      IconButton(
+                        icon: Icon(Icons.more_vert),
+                        onPressed: () {
+                          return _popupMenuContact(context);
+                        },
+                      ),
+                    if (DefaultTabController.of(context)?.index == 2)
+                      IconButton(
+                        onPressed: null,
+                        icon: Icon(null),
+                      )
                   ],
                 ),
               ],
