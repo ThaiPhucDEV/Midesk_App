@@ -295,7 +295,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   }
 
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: Text('phai nhap hoac co hinh moi gui duoc')));
+                    content: Text(AppString.textErrorNull),
+                    behavior: SnackBarBehavior.floating,
+                  ));
                 },
                 icon: SvgPicture.asset(
                   'assets/icon/send_icon2.svg',
@@ -1178,7 +1180,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       InkWell(
                         onTap: () async {
                           if (checkPerEdit()) {
-                            var list = await this._cubit.getCategorysCubit();
+                            var list = await _cubit.getCategorysCubit();
                             showCategories(
                                 ticketId: state.ticket.id,
                                 parentId: 0,
@@ -1197,10 +1199,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       functionCommon.textCategory([
                                         state.ticket.getTicketCategory
                                             .childrenLevel1.name,
-                                        // if (state.ticket.getTicketCategory
-                                        //     .childrenLevel2.name.isNotEmpty)
-                                        state.ticket.getTicketCategory
-                                            .childrenLevel2.name,
+                                        if (state.ticket.getTicketCategory
+                                            .childrenLevel2.name.isNotEmpty)
+                                          state.ticket.getTicketCategory
+                                              .childrenLevel2.name,
                                         if (state.ticket.getTicketCategory
                                             .childrenLevel3.name.isNotEmpty)
                                           state.ticket.getTicketCategory
@@ -1988,34 +1990,48 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       context: context,
       builder: (context) {
         return SizedBox(
-          height: 400,
           child: Dialog(
             backgroundColor: Color(0xFFEFEFEF),
             shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(Radius.circular(10.0))),
             alignment: Alignment.center,
             child: Container(
-              height: 400,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+              height: 350,
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration:
                   BoxDecoration(borderRadius: BorderRadius.circular(20)),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    'Category',
-                    style:
-                        TextStyleCustom.dynamicRegularTextStyle(fontSize: 18),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12.0),
+                    child: Text(
+                      AppString.textCategory,
+                      style: TextStyleCustom.dynamicRegularTextStyle(
+                          fontSize: 18, fontWeight: FontWeight.w500),
+                    ),
                   ),
-                  TextFormField(
-                    onChanged: (value) {},
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                    child: TextFormField(
+                      decoration: InputDecoration(
+                        hintText: '\t\tSearch',
+                        suffixIcon: IconButton(
+                          onPressed: () {},
+                          icon: Icon(Icons.search),
+                        ),
+                      ),
+                      onChanged: (value) {},
+                    ),
                   ),
+                  SizedBox(height: 6.0),
                   Expanded(
                     child: ListView(
+                      padding: EdgeInsets.only(top: 5.0),
                       shrinkWrap: true,
                       children: [
                         for (var item in list)
-                          ListTile(
+                          InkWell(
                             onTap: () async {
                               if (item['childs'] == null ||
                                   item['childs'].isEmpty) {
@@ -2027,19 +2043,42 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 Navigator.of(context).pop();
                               } else {
                                 Navigator.of(context).pop();
-                                var list = await _cubit.getCategorysCubit(
+                                var list2 = await _cubit.getCategorysCubit(
                                     idParent: item['id']);
                                 showCategories(
                                     ticketId: ticketId,
                                     parentId: item['id'],
-                                    list: list);
+                                    list: list2);
                               }
                             },
-                            title: Text(item['name']),
+                            child: Container(
+                              color: Colors.white,
+                              margin: EdgeInsets.symmetric(
+                                  horizontal: 5.0, vertical: 5.0),
+                              padding: EdgeInsets.all(10.0),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  SizedBox(
+                                    width: 240,
+                                    child: Text(item['name'],
+                                        overflow: TextOverflow.ellipsis),
+                                  ),
+                                  (item['childs'] == null ||
+                                          item['childs'].isEmpty)
+                                      ? Icon(null)
+                                      : Icon(Icons.arrow_right)
+                                ],
+                              ),
+                            ),
                           )
                       ],
                     ),
                   ),
+                  SizedBox(
+                    height: 8.0,
+                  )
                 ],
               ),
             ),

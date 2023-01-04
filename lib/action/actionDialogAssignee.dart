@@ -6,7 +6,6 @@ import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import '../accessories/style/HexColor.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../respository/seemore_repository.dart';
 import '../utils/app_string.dart';
 import 'actionStatus.dart';
 
@@ -448,127 +447,6 @@ class DialogAssignee {
           },
           itemCount: categorys.length,
           shrinkWrap: true),
-    );
-  }
-
-  itemCategoryLevel2(
-      {required BuildContext context,
-      // required int idparent,
-      required List<dynamic> list,
-      required int ticketId}) {
-    // cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    // var list = await cubitDetails.getCategorysLevel2Cubit(idParent: idparent);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6.0),
-      child: ListView.builder(
-          padding: EdgeInsets.zero,
-          itemBuilder: (_, index) {
-            return GestureDetector(
-              onTap: () async {
-                // cubitDetails.getCategorysCubit(
-                //     idParent: state.categorylv2[index]['id']);
-                // // if (state.checkAction == false) {
-                // cubitDetails
-                //     .getCategorysCubit(
-                //         idParent: state.categorylv2[index]['id'])
-                //     .onError((error, stackTrace) {
-                //   cubitDetails.updateCategoryTicketCubit(
-                //       id: state.ticket.id,
-                //       idCategory: state.categorylv2[index]['id']);
-                //   Navigator.pop(context);
-                // });
-                // // }
-
-                // // if (state.checkAction == true) {
-                // Navigator.pop(context);
-                // action.actionshowDialog(
-                //     context,
-                //     AppString.textCategory,
-                //     DialogAssignee().itemCategoryLevel3(
-                //         idparent: state.categorylv2[index]['id'],
-                //         context: context));
-                // }
-
-                //
-                cubitDetails
-                    .getCategorysCubit(idParent: list[index]['id'])
-                    .then((value) {
-                  Navigator.pop(context);
-                  cubitDetails.getCategorysCubit(idParent: list[index]['id']);
-                  action.actionshowDialog(
-                      context,
-                      AppString.textCategory,
-                      DialogAssignee().itemCategoryLevel3(
-                          idparent: list[index]['id'], context: context));
-                }).onError((error, stackTrace) {
-                  Navigator.pop(context);
-                  cubitDetails.updateCategoryTicketCubit(
-                      id: ticketId, idCategory: list[index]['id']);
-                });
-              },
-              child: Container(
-                color: Colors.white,
-                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                padding: EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SizedBox(
-                      width: 250,
-                      child: Text(list[index]['name'],
-                          overflow: TextOverflow.ellipsis),
-                    ),
-                    const Icon(Icons.arrow_right)
-                  ],
-                ),
-              ),
-            );
-          },
-          itemCount: list.length,
-          shrinkWrap: true),
-    );
-  }
-
-  itemCategoryLevel3({required BuildContext context, required int idparent}) {
-    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    cubitDetails.getCategorysLevel3Cubit(idParent: idparent);
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-      builder: (context, state) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 6.0),
-          child: ListView.builder(
-              padding: EdgeInsets.zero,
-              itemBuilder: (context, index) {
-                return GestureDetector(
-                  onTap: () {
-                    cubitDetails.updateCategoryTicketCubit(
-                        id: state.ticket.id,
-                        idCategory: state.categorylv3[index]['id']);
-                    Navigator.pop(context);
-                  },
-                  child: Container(
-                    color: Colors.white,
-                    margin:
-                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                    padding: EdgeInsets.all(10.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          width: 250,
-                          child: Text(state.categorylv3[index]['name'],
-                              overflow: TextOverflow.ellipsis),
-                        ),
-                        const Icon(Icons.arrow_right)
-                      ],
-                    ),
-                  ),
-                );
-              },
-              itemCount: state.categorylv3.length,
-              shrinkWrap: true),
-        );
-      },
     );
   }
 

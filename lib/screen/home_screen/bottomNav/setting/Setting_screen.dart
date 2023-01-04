@@ -15,7 +15,7 @@ import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
 
 class SettingScreen extends StatefulWidget {
-  const SettingScreen({Key? key}) : super(key: key);
+  SettingScreen({Key? key}) : super(key: key);
 
   @override
   State<SettingScreen> createState() => _SettingScreenState();
@@ -79,9 +79,15 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Widget _buildBody(BuildContext context) {
     PreferenceUtils.init();
+    var depart;
     var user = User.fromJson(userMap);
-    var depart = user.departments
-        .reduce((before, after) => Text(before['name'] + ', ' + after['name']));
+    if (user.departments.isEmpty) {
+      depart = '-';
+    } else {
+      depart = user.departments
+          .reduce((before, after) => before['name'] + ',' + after['name']);
+    }
+
     var checkimg = user.data_user.avatar.isNotEmpty ? true : false;
 
     return Padding(
@@ -119,7 +125,12 @@ class _SettingScreenState extends State<SettingScreen> {
                           user.data_user.fullname,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         )),
-                    info(value1: AppString.textDepartment, widget: depart),
+                    if (user.departments != null || user.departments.isNotEmpty)
+                      info(
+                          value1: AppString.textDepartment,
+                          widget: (depart is String)
+                              ? Text(depart)
+                              : Text(depart['name'])),
                     info(
                         value1: AppString.textAccountType,
                         widget: Text(user.data_user.level)),

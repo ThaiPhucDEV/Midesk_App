@@ -228,7 +228,27 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                               },
                               label: Text('${state.ticket.getTicketLabel.name}',
                                   style: TextStyle(color: kWhiteColor)))
-                          : const Text('-')))
+                          : const Text('-'))),
+              IconButton(
+                  onPressed: () {
+                    if (widget.checkPer) {
+                      action.actionshowDialog(
+                          context,
+                          AppString.textLabel,
+                          DialogAssignee().buildItemLabel(
+                            id: widget.id,
+                            context: context,
+                            tickets: state.ticket,
+                            state: state,
+                            labels: state.labels,
+                          ));
+                    }
+                  },
+                  icon: const Icon(
+                    Icons.add,
+                    size: 15,
+                    color: k9E9E9E,
+                  ))
             ]),
             _ItemRow(
                 text: AppString.textEvents,

@@ -94,6 +94,7 @@ class AppString {
   static const String textTitleAlertDelete =
       'Do you want to delete this Ticket?';
   static const String btnOK = 'OK';
+  static const String textErrorNull = 'Please check data again !';
   static const String btnNoMoreTicket = 'No more ticket to load!';
   static const String btnCanel = 'Canel';
   static const String textCompany = 'Company';
