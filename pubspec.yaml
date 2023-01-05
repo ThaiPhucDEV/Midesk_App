@@ -94,6 +94,7 @@ dependencies:
   flutter_html: ^3.0.0-alpha.5
   timezone: ^0.9.0
   package_info: ^2.0.2
+  hidable: ^1.0.3
   
 
 dev_dependencies:
