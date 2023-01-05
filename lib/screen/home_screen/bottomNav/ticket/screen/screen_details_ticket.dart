@@ -2067,7 +2067,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   SizedBox(
-                                    width: 240,
                                     child: Text(item['name'],
                                         overflow: TextOverflow.ellipsis),
                                   ),
