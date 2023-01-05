@@ -395,10 +395,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     Navigator.pop(context);
                                   },
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 20),
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 20),
                                     child: Text(
-                                      'Submit',
+                                      AppString.textSubmit,
                                       style: TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w500,

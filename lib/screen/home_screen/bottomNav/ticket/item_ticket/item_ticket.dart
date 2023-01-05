@@ -13,6 +13,7 @@ import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/date_common.dart';
 
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -90,33 +91,38 @@ class _ItemTicketState extends State<ItemTicket>
                 // context.read<TicketBloc>().selected.add(widget.ticket);
                 BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
               } else {
-                context.read<TicketBloc>().selected.remove(widget.ticket);
+                // context.read<TicketBloc>().selected.remove(widget.ticket);
               }
-              context.read<TicketBloc>().add(onLoadingTicket());
+              // context.read<TicketBloc>().add(onLoadingTicket());
             },
             onTap: () {
-              //  if (context.read<TicketBloc>().selected.isEmpty) {
-              Navigator.push(_, MaterialPageRoute(builder: (context) {
-                return BlocProvider.value(
-                  value: BlocProvider.of<TicketDetailCubit>(context),
-                  // create: (context) => context.read<TicketRepository>(),
-                  child: DetailTicketScreen(
-                      id: widget.id,
-                      indexx: widget.indexx,
-                      titleTicket: widget.title),
-                );
-              }))
-                  // setState(() {
-                  //   isCount = isCount + 1;
-                  // });
-                  .then((value) => setState(() {
-                        isCount = isCount + 1;
-                        context.read<TicketsCubit>().loadTicketBack(id: id);
-                        context
-                            .read<NotificationCubit>()
-                            .fetchNotifications(id: id);
-                      }));
-              // }
+              if (context.read<TicketBloc>().selected.isEmpty) {
+                // Navigator.push(_, MaterialPageRoute(builder: (context) {
+                //   return BlocProvider.value(
+                //     value: BlocProvider.of<TicketDetailCubit>(context),
+                //     // create: (context) => context.read<TicketRepository>(),
+                //     child: DetailTicketScreen(
+                //         id: widget.id,
+                //         indexx: widget.indexx,
+                //         titleTicket: widget.title),
+                //   );
+                // }
+                Navigator.pushNamed(context, RoutePaths.sc_ticket_detail,
+                        arguments: DetailTicketArgument(
+                            index: widget.indexx,
+                            id: widget.id,
+                            titleTicket: widget.ticket))
+                    // setState(() {
+                    //   isCount = isCount + 1;
+                    // });
+                    .then((value) => setState(() {
+                          isCount = isCount + 1;
+                          context.read<TicketsCubit>().loadTicketBack(id: id);
+                          context
+                              .read<NotificationCubit>()
+                              .fetchNotifications(id: id);
+                        }));
+              }
 
               // nếu selected không chứa ticket và selected không rỗng
               if (!context

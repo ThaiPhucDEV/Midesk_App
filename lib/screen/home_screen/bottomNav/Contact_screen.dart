@@ -9,6 +9,7 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 
 import 'package:flutter/cupertino.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../utils/app_string.dart';
 import 'customer/screen_information.dart';
@@ -181,15 +182,15 @@ class _ContactScreenState extends State<ContactScreen> {
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
           onTap: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) {
-              return BlocProvider.value(
-                value: BlocProvider.of<ContactsCubit>(context),
-                child: ScreenInformation(
-                  contact: state.contact,
-                  id: state.contacts.data[index].id,
-                ),
-              );
-            }));
+            Navigator.pushNamed(context, RoutePaths.sc_information_contact,
+                arguments: ScInforContactAgrument(
+                    contact: state.contact, id: state.contacts.data[index].id));
+            // Navigator.push(context, MaterialPageRoute(builder: (context) {
+            //   return ScreenInformation(
+            //     contact: state.contact,
+            //     id: state.contacts.data[index].id,
+            //   );
+            // }));
           },
           child: ItemContact(
             name: state.contacts.data[index].fullname ?? "Null Name",
