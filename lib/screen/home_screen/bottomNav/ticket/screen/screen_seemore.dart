@@ -22,12 +22,12 @@ import '../item_ticket/item_tag.dart';
 class SeemoreScreen extends StatefulWidget {
   SeemoreScreen({
     required this.id,
-    required this.checkPer,
+    this.checkPer,
     Key? key,
   }) : super(key: key);
   // Ticketdetail ticket;
   String id;
-  bool checkPer;
+  bool? checkPer;
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
@@ -184,7 +184,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             : Text('-'))),
                 IconButton(
                     onPressed: () {
-                      if (widget.checkPer) {
+                      if (widget.checkPer!) {
                         action.actionshowDialog(
                             context,
                             AppString.textTag,
@@ -213,7 +213,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                               backgroundColor: kGreenColor,
                               deleteIconColor: kWhiteColor,
                               onDeleted: () {
-                                if (widget.checkPer) {
+                                if (widget.checkPer!) {
                                   action.actionshowDialog(
                                       context,
                                       AppString.textLabel,
@@ -231,7 +231,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                           : const Text('-'))),
               IconButton(
                   onPressed: () {
-                    if (widget.checkPer) {
+                    if (widget.checkPer!) {
                       action.actionshowDialog(
                           context,
                           AppString.textLabel,

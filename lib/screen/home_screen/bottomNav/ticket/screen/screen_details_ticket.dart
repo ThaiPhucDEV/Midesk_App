@@ -23,6 +23,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comm
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:open_file/open_file.dart';
@@ -128,9 +129,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         _cubit.changeStateIsShowOption(false);
       }
     });
-
-    // _cubit.getCategorysCubit();
-    // _cubit.fetchDepartmentsCubit();
   }
 
   Widget appbar({required String title, required Widget body}) {
@@ -953,7 +951,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
         ),
-        if (widget.indexx != null && widget.indexx! % 3 != 0)
+        if (widget.indexx != null && widget.indexx! % 2 == 0)
           const PopupMenuItem(
             value: 2,
             child: Text(
@@ -1233,8 +1231,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             children: [
                               Text(
                                 AppString.textStatus + ' ',
-                                style: TextStyle(
-                                    fontSize: textSeemore, color: k9E9E9E),
+                                style:
+                                    TextStyle(fontSize: 13.0, color: k9E9E9E),
                               ),
                               GestureDetector(
                                   onTap: () {
@@ -1262,8 +1260,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             children: [
                               Text(
                                 AppString.textPriority + ' ',
-                                style: TextStyle(
-                                    fontSize: textSeemore, color: k9E9E9E),
+                                style:
+                                    TextStyle(fontSize: 13.0, color: k9E9E9E),
                               ),
                               GestureDetector(
                                 onTap: () {
@@ -1291,8 +1289,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             children: [
                               Text(
                                 AppString.textChannel + ' ',
-                                style: TextStyle(
-                                    fontSize: textSeemore, color: k9E9E9E),
+                                style:
+                                    TextStyle(fontSize: 13.0, color: k9E9E9E),
                               ),
                               inputChip(state,
                                   color: changeColorChannel(
@@ -1300,7 +1298,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   label: ItemChannelDetail(
                                       selectedRadioChannel:
                                           state.ticket.channel.toString()),
-                                  icon: Container()),
+                                  icon: SizedBox()),
                             ],
                           ),
                         ],
@@ -1400,20 +1398,26 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     fontWeight: FontWeight.w500),
                               ),
                               onTap: () {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (_) => BlocProvider.value(
-                                            value:
-                                                BlocProvider.of<TicketsCubit>(
-                                                    context),
-                                            child: SeemoreScreen(
-                                                checkPer:
-                                                    auth.IsEdit('timeline'),
-                                                id: widget.id.toString()))
+                                SeemoreArgument argument = SeemoreArgument(
+                                    id: widget.id.toString(),
+                                    checkPer: auth.IsEdit('timeline'));
+                                Navigator.pushNamed(
+                                    context, RoutePaths.sc_ticket_seemore,
+                                    arguments: argument);
+                                // Navigator.push(
+                                //     context,
+                                //     MaterialPageRoute(
+                                //         builder: (_) => BlocProvider.value(
+                                //             value:
+                                //                 BlocProvider.of<TicketsCubit>(
+                                //                     context),
+                                //             child: SeemoreScreen(
+                                //                 checkPer:
+                                //                     auth.IsEdit('timeline'),
+                                //                 id: widget.id.toString()))
 
-                                        // SeemoreScreen();
-                                        ));
+                                //         // SeemoreScreen();
+                                //         ));
                               },
                             ),
                           )

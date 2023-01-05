@@ -178,14 +178,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           color: kWhiteColor,
                         ),
                         onPressed: () {
-                          _filterdialogticket();
+                          _filterdialogTicket();
                         },
                       ),
                     if (DefaultTabController.of(context)?.index == 0)
                       IconButton(
                         icon: Icon(Icons.more_vert),
                         onPressed: () {
-                          return _popupMenuContact(context);
+                          _popupMenuContact(context);
                         },
                       ),
                     if (DefaultTabController.of(context)?.index == 2)
@@ -218,7 +218,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
             ]);
   }
 
-  void _filterdialogticket() {
+  void _filterdialogTicket() {
     showDialog(
         context: context,
         builder: ((BuildContext context) {
@@ -391,10 +391,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     Navigator.pop(context);
                                   },
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 20),
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 20),
                                     child: Text(
-                                      'Submit',
+                                      AppString.textSubmit,
                                       style: TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w500,
