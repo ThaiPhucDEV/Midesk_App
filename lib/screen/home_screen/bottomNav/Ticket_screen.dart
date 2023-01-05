@@ -112,7 +112,22 @@ class _TicketScreenState extends State<TicketScreen> {
                     color: Colors.white,
                   ),
                 )
-              : null,
+              : FloatingActionButton(
+                  backgroundColor: Colors.green,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      CupertinoPageRoute(
+                          builder: (context) => const NewTicketScreen()),
+                    ).whenComplete(() {
+                      setState(() {});
+                    });
+                  },
+                  child: const Icon(
+                    Icons.add,
+                    color: Colors.white,
+                  ),
+                ),
           body: SafeArea(child: _buildBody(state)),
         );
       },

@@ -178,15 +178,34 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           color: kWhiteColor,
                         ),
                         onPressed: () {
-                          _filterdialogTicket();
+                          _filterdialogticket();
                         },
                       ),
                     if (DefaultTabController.of(context)?.index == 0)
-                      IconButton(
-                        icon: Icon(Icons.more_vert),
-                        onPressed: () {
-                          _popupMenuContact(context);
-                        },
+                      PopupMenuButton(
+                        offset: const Offset(-10, 50.0),
+                        itemBuilder: (BuildContext context) => [
+                          PopupMenuItem(
+                              child: Row(
+                            children: [
+                              Icon(
+                                Icons.mode_edit_outlined,
+                                color: kBlackColor,
+                              ),
+                              Text('Edit'),
+                            ],
+                          )),
+                          PopupMenuItem(
+                              child: Row(
+                            children: [
+                              Icon(
+                                Icons.delete_forever_outlined,
+                                color: kBlackColor,
+                              ),
+                              Text('Delete'),
+                            ],
+                          )),
+                        ],
                       ),
                     if (DefaultTabController.of(context)?.index == 2)
                       IconButton(
@@ -203,22 +222,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
     );
   }
 
-  _popupMenuContact(BuildContext context) {
-    return PopupMenuButton<int>(
-        itemBuilder: (context) => <PopupMenuEntry<int>>[
-              PopupMenuItem(
-                value: 2,
-                onTap: () {},
-                child: Text(AppString.textDelete),
-              ),
-              PopupMenuItem(
-                value: 2,
-                child: Text(AppString.textEdit),
-              )
-            ]);
-  }
-
-  void _filterdialogTicket() {
+  void _filterdialogticket() {
     showDialog(
         context: context,
         builder: ((BuildContext context) {

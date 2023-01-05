@@ -2,9 +2,11 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:path/path.dart';
 
 import '../../../../model/home/contacts/contacts.dart';
 import '../../../../utils/app_string.dart';
@@ -36,7 +38,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
           title.toString(),
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: Colors.black),
+          style: const TextStyle(color: kWhiteColor),
         ),
         padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
         color: color);
@@ -83,12 +85,37 @@ class _ScreenProfileState extends State<ScreenProfile> {
             backgroundImage: AssetImage('assets/images/userunknow.png'),
           ),
         ),
-        _buildItem(
-            AppString.textName + ":",
-            Text(
-              widget.contact.fullname.toString(),
-              style: TextStyle(fontWeight: FontWeight.w500),
-            )),
+        Text(
+          widget.contact.fullname,
+          style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [...itemEmail],
+        ),
+        SizedBox(height: 5),
+        InkWell(
+          onTap: () {},
+          child: Container(
+            decoration: BoxDecoration(
+                color: kDarkTurquoiseColor,
+                borderRadius: BorderRadius.circular(5)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Image.asset(
+                'assets/images/ticketplus.png',
+                height: 30,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: 15),
+        // _buildItem(
+        //     AppString.textName + ":",
+        //     Text(
+        //       widget.contact.fullname.toString(),
+        //       style: TextStyle(fontWeight: FontWeight.w500),
+        //     )),
         dataCompany.isNotEmpty
             ? _buildItem(
                 AppString.textCompany + ':',
@@ -106,6 +133,28 @@ class _ScreenProfileState extends State<ScreenProfile> {
         //     Column(
         //       children: [...itemPhone],
         //     )),
+        Container(
+          padding: const EdgeInsets.all(10.0),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(
+                flex: 1,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Text(AppString.textPhone + ' :'.toString(),
+                      style: const TextStyle(fontWeight: FontWeight.bold)),
+                )),
+            Expanded(
+                flex: 2,
+                child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                        padding: const EdgeInsets.only(left: 15.0),
+                        child: Column(
+                          children: [...itemPhone],
+                        ))))
+          ]),
+        ),
+
         Row(children: const [
           Expanded(
             child: Text(' '),
@@ -137,10 +186,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
             : _buildItem(AppString.textRelationship + ':', const Text('')),
         (widget.contact.groupTitle != "")
             ? _buildItem(
-                AppString.textGroup + 'Group:',
+                AppString.textGroup + ' :',
                 _buildItemAction('${widget.contact.groupTitle} ',
                     widget.contact.groupColor.HextoColor()))
-            : _buildItem(AppString.textGroup + 'Group:', const Text('')),
+            : _buildItem(AppString.textGroup + ' :', const Text('')),
         _buildItem(
             AppString.textTag + ':',
             Wrap(
@@ -151,6 +200,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Wrap(
               children: [...itemOwner],
             )),
+        _buildItem(
+            AppString.textCreatedTime + ' :', Text('15/02/2022 (FakeData)')),
+        _buildItem(
+            AppString.textCreatedBy + ' :', Text('Trần Văn Thành (FakeData)')),
       ]),
     );
   }
@@ -160,7 +213,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         child: Text(
           title.toString(),
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.black),
+          style: const TextStyle(color: kWhiteColor),
         ),
         padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
         color: color);
@@ -168,7 +221,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   _buildItemPhone({required String number}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3.0),
+      padding: const EdgeInsets.symmetric(vertical: 0.0),
       child: Row(
         children: [
           Expanded(
@@ -183,15 +236,16 @@ class _ScreenProfileState extends State<ScreenProfile> {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
-                  child: InkWell(
-                    child: const Icon(
-                      Icons.call_outlined,
-                      size: 20.0,
+                  child: PopupMenuButton(
+                    icon: Icon(
+                      Icons.phone,
+                      size: 20,
                     ),
-                    onTap: () {
-                      ScaffoldMessenger.of(context)
-                          .showSnackBar(SnackBar(content: Text('$number')));
-                    },
+                    offset: const Offset(-10, 50),
+                    itemBuilder: (BuildContext context) => [
+                      PopupMenuItem(child: Text(AppString.textDiDong)),
+                      PopupMenuItem(child: Text(AppString.textZalo)),
+                    ],
                   ),
                 ),
                 InkWell(
