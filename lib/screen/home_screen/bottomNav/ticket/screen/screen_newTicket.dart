@@ -672,7 +672,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
               alignment: Alignment.centerRight,
               child: buildIconSend()
                   ? SvgPicture.asset(
-                      'assets/icon/send_icon.svg',
+                      'assets/icon/send_icon2.svg',
                       height: 20.0,
                       width: 20.0,
                       color: kWhiteColor,
@@ -2012,50 +2012,50 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   _buildItemsOption(BuildContext context) {
     return Container(
       color: kF4F4F4,
-      padding: const EdgeInsets.only(right: 15, left: 8),
+      padding: const EdgeInsets.only(right: 15, left: 8, top: 12, bottom: 12),
       child: Row(
         children: [
           Expanded(
             flex: 3,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 8.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Expanded(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                      onTap: () {
+                        getImageFromGallery(context);
+                      },
+                      child: Image.asset(
+                        'assets/images/gallery_4.png',
+                        width: 20.0,
+                        height: 20.0,
+                        color: kGreyTextColor,
+                      )),
+                ),
+                Expanded(
                     child: GestureDetector(
                         onTap: () {
-                          getImageFromGallery(context);
+                          getImageFromCamera(context);
                         },
                         child: Image.asset(
-                          'assets/images/image_2.png',
-                          // width: 20.0,
-                          // height: 20.0,
-                        )),
-                  ),
-                  Expanded(
-                      child: GestureDetector(
-                          onTap: () {
-                            getImageFromCamera(context);
-                          },
-                          child: Image.asset(
-                            'assets/images/camera_2.png',
-                            // width: 20.0,
-                            // height: 20.0,
-                          ))),
-                  Expanded(
-                    child: GestureDetector(
-                        onTap: () async {
-                          getFile(context);
-                        },
-                        child: Image.asset(
-                          'assets/images/file_2.png',
-                          // width: 20.0,
-                          // height: 20.0,
-                        )),
-                  ),
-                ],
-              ),
+                          'assets/images/camera_4.png',
+                          width: 20.0,
+                          height: 20.0,
+                          color: kGreyTextColor,
+                        ))),
+                Expanded(
+                  child: GestureDetector(
+                      onTap: () async {
+                        getFile(context);
+                      },
+                      child: Image.asset(
+                        'assets/images/attachment_4.png',
+                        width: 28.0,
+                        height: 28.0,
+                        color: kGreyTextColor,
+                      )),
+                ),
+              ],
             ),
           ),
           Expanded(
