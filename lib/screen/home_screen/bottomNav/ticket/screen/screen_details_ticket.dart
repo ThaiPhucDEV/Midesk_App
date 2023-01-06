@@ -28,6 +28,7 @@ import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
+import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -35,6 +36,7 @@ import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
+import '../../../../navigation/Argument/agrument.dart';
 import 'screen_macro.dart';
 import 'screen_seemore.dart';
 import 'package:midesk/utils/funtion_common.dart';
@@ -1398,12 +1400,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     fontWeight: FontWeight.w500),
                               ),
                               onTap: () {
-                                SeemoreArgument argument = SeemoreArgument(
+                                ArgSeemore argument = ArgSeemore(
                                     id: widget.id.toString(),
                                     checkPer: auth.IsEdit('timeline'));
                                 Navigator.pushNamed(
-                                    context, RoutePaths.sc_ticket_seemore,
+                                    context, RoutePaths.screen_ticketSeemore,
                                     arguments: argument);
+
                                 // Navigator.push(
                                 //     context,
                                 //     MaterialPageRoute(
@@ -2067,6 +2070,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   SizedBox(
+                                    width: SizeExtension.maxWidth * 0.55,
                                     child: Text(item['name'],
                                         overflow: TextOverflow.ellipsis),
                                   ),

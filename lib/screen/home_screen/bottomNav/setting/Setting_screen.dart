@@ -7,12 +7,13 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info/package_info.dart';
 
 import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
+import '../../../navigation/Argument/agrument.dart';
 
 class SettingScreen extends StatefulWidget {
   SettingScreen({Key? key}) : super(key: key);
@@ -165,8 +166,8 @@ class _SettingScreenState extends State<SettingScreen> {
                                 .add(LoggedOut());
                             PreferenceUtils.remove("profile");
                           },
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 5),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 5),
                             child: Text(
                               AppString.btnLogout,
                               style: TextStyle(
@@ -222,7 +223,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             onPressed: () {
                               _handleURLButtonPress(
                                   context,
-                                  'https://midesk.vn/chinh-sach-bao-mat',
+                                  AppString.urlTextPrivacy,
                                   AppString.textPrivacy);
                             },
                             child: Text(
@@ -235,10 +236,8 @@ class _SettingScreenState extends State<SettingScreen> {
                         Text('|'),
                         TextButton(
                             onPressed: () {
-                              _handleURLButtonPress(
-                                  context,
-                                  'https://midesk.vn/dieu-khoan-su-dung',
-                                  AppString.textTerms);
+                              _handleURLButtonPress(context,
+                                  AppString.urlTextTerms, AppString.textTerms);
                             },
                             child: Text(
                               AppString.textTerms,
@@ -260,13 +259,8 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   void _handleURLButtonPress(BuildContext context, String url, String title) {
-    Navigator.push(
-        context,
-        MaterialPageRoute(
-            builder: (context) => ScreenWebView(
-                  url: url,
-                  title: title,
-                )));
+    Navigator.pushNamed(context, RoutePaths.screen_webView,
+        arguments: ArgWebView(url, title));
   }
 
   Padding text({required String data}) {

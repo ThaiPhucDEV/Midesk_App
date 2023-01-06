@@ -6,16 +6,13 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/sip_ua.dart';
-import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 
-import 'package:flutter/cupertino.dart';
 import '../../../../model/user/User.dart';
-import '../../../../respository/ticket_repository.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
-import '../ticket/screen/screen_details_ticket.dart';
+import '../../../navigation/Argument/agrument.dart';
+import '../../../navigation/router.dart';
 
 class NotifiScreen extends StatefulWidget {
   NotifiScreen({Key? key}) : super(key: key);
@@ -121,19 +118,22 @@ class _NotifiScreenState extends State<NotifiScreen> {
                               .read<NotificationCubit>()
                               .maskReadCubit(id: data, idNoti: id['id']);
                           // ignore: use_build_context_synchronously
-                          Navigator.push(context,
-                              MaterialPageRoute(builder: (context) {
-                            return RepositoryProvider(
-                              create: (context) =>
-                                  context.read<TicketRepository>(),
-                              child: DetailTicketScreen(
-                                id: id['ticket_id'],
-                                indexx: widget.indexx,
-                                titleTicket: state.notifications[index]
-                                    ['ticket_title'],
-                              ),
-                            );
-                          })).then((value) {
+                          // Navigator.push(context,
+                          //     MaterialPageRoute(builder: (context) {
+                          //   return DetailTicketScreen(
+                          //     id: id['ticket_id'],
+                          //     indexx: widget.indexx,
+                          //     titleTicket: state.notifications[index]
+                          //         ['ticket_title'],
+                          //   );
+                          // }))
+                          Navigator.pushNamed(
+                                  context, RoutePaths.screen_ticketDetail,
+                                  arguments: ArgDetailTicket(
+                                      id: id['ticket_id'],
+                                      titleTicket: state.notifications[index]
+                                          ['ticket_title']))
+                              .then((value) {
                             notificationCubit.fetchNotificationAfterBack(
                                 id: data);
                           });

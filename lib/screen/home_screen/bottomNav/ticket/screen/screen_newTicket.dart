@@ -21,14 +21,14 @@ import 'screen_macro.dart';
 
 const kGreenColor = Color(0xFF6FC859);
 
-class NewTicketScreen extends StatefulWidget {
-  const NewTicketScreen({Key? key}) : super(key: key);
+class ScreenNewTicket extends StatefulWidget {
+  const ScreenNewTicket({Key? key}) : super(key: key);
 
   @override
-  State<NewTicketScreen> createState() => _NewTicketScreenState();
+  State<ScreenNewTicket> createState() => _ScreenNewTicketState();
 }
 
-class _NewTicketScreenState extends State<NewTicketScreen> {
+class _ScreenNewTicketState extends State<ScreenNewTicket> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   // var actions = action();
   List persons = [];

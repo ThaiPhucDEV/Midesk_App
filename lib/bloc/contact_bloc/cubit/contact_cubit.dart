@@ -31,9 +31,8 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   Future searchContactsCubit({required String data}) async {
     emit(state.copyWith(status: StateStatusContact.loading));
-    Contacts res = await contactsRepo.searchContactsRepo(data).then((value) {
+    await contactsRepo.searchContactsRepo(data).then((value) {
       emit(state.copyWith(contacts: value, status: StateStatusContact.success));
-      return value;
     }).onError((error, stackTrace) {
       emit(state.copyWith(
           status: StateStatusContact.failure,

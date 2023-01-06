@@ -21,6 +21,7 @@ import '../../../action/actionDialogAssignee.dart';
 import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../libs/item_loading.dart';
 import '../../../main.dart';
+import '../../navigation/router.dart';
 import 'ticket/screen/screen_newTicket.dart';
 
 class TicketScreen extends StatefulWidget {
@@ -99,35 +100,15 @@ class _TicketScreenState extends State<TicketScreen> {
               ? FloatingActionButton(
                   backgroundColor: Colors.green,
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      CupertinoPageRoute(
-                          builder: (context) => const NewTicketScreen()),
-                    ).whenComplete(() {
-                      setState(() {});
-                    });
+                    Navigator.pushNamed(
+                        context, RoutePaths.screen_createTicket);
                   },
                   child: const Icon(
                     Icons.add,
                     color: Colors.white,
                   ),
                 )
-              : FloatingActionButton(
-                  backgroundColor: Colors.green,
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      CupertinoPageRoute(
-                          builder: (context) => const NewTicketScreen()),
-                    ).whenComplete(() {
-                      setState(() {});
-                    });
-                  },
-                  child: const Icon(
-                    Icons.add,
-                    color: Colors.white,
-                  ),
-                ),
+              : null,
           body: SafeArea(child: _buildBody(state)),
         );
       },
@@ -199,18 +180,19 @@ class _TicketScreenState extends State<TicketScreen> {
                               ),
                             ),
                           ),
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                Future.delayed(Duration.zero, () {
-                                  _bloc.fetchAgentByDepartmentsCubit(
-                                      id: state.idDepartment);
-                                  _actionAgent(context: context, state: state);
-                                });
-                              },
-                              child: (state.department == "Department")
-                                  ? const Text('')
-                                  : Row(
+                          (state.department == "Department")
+                              ? const Text('')
+                              : Expanded(
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      Future.delayed(Duration.zero, () {
+                                        _bloc.fetchAgentByDepartmentsCubit(
+                                            id: state.idDepartment);
+                                        _actionAgent(
+                                            context: context, state: state);
+                                      });
+                                    },
+                                    child: Row(
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         const Flexible(
@@ -239,8 +221,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                                 Icons.arrow_drop_down))
                                       ],
                                     ),
-                            ),
-                          )
+                                  ),
+                                )
                         ],
                       ))
                   : const SizedBox(),
