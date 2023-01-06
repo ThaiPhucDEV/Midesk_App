@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -7,6 +8,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/item_loading.dart';
+import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
@@ -14,15 +16,18 @@ import '../../../../../action/actionDialogAssignee.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../../utils/preference_utils.dart';
 import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {
   SeemoreScreen({
     required this.id,
+    this.checkPer,
     Key? key,
   }) : super(key: key);
   // Ticketdetail ticket;
   String id;
+  bool? checkPer;
   @override
   State<SeemoreScreen> createState() => _SeemoreScreenState();
 }
@@ -30,9 +35,13 @@ class SeemoreScreen extends StatefulWidget {
 class _SeemoreScreenState extends State<SeemoreScreen> {
   late final TicketDetailCubit cubit;
   var action = actionChangeStatus();
+  final auth = Authorize();
+
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void initState() {
     super.initState();
+    auth.init(userMap);
     cubit = BlocProvider.of<TicketDetailCubit>(context);
     cubit.getLabelsCubit();
     cubit.getTagsCubit();
@@ -161,6 +170,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                         padding:
                                             const EdgeInsets.only(right: 5.0),
                                         child: ItemTag(
+                                            checkPer: auth.IsEdit('timeline'),
                                             id: widget.id.toString(),
                                             state: state,
                                             index: state.ticket.tags[index].id,
@@ -174,73 +184,91 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             : Text('-'))),
                 IconButton(
                     onPressed: () {
-                      action.actionshowDialog(
-                          context,
-                          AppString.textTag,
-                          DialogAssignee().buildItemTag(
-                              context: context,
-                              id: widget.id,
-                              tags: state.tags,
-                              idTicket: state.ticket.id,
-                              color: state.tags));
+                      if (widget.checkPer!) {
+                        action.actionshowDialog(
+                            context,
+                            AppString.textTag,
+                            DialogAssignee().buildItemTag(
+                                context: context,
+                                id: widget.id,
+                                tags: state.tags,
+                                idTicket: state.ticket.id,
+                                color: state.tags));
+                      }
                     },
-                    icon: Icon(
+                    icon: const Icon(
                       Icons.add,
                       size: 15,
                       color: k9E9E9E,
                     ))
               ],
             ),
-            Row(
-              children: [
-                Expanded(
+            Row(children: [
+              Expanded(
                   child: _ItemRow(
                       text: AppString.textLabel,
                       widget: state.ticket.getTicketLabel.name.isNotEmpty
-                          ? InputChip(
-                              padding: EdgeInsets.zero,
-                              backgroundColor: kGreenColor,
-                              deleteIconColor: kWhiteColor,
-                              onDeleted: () {
-                                action.actionshowDialog(
-                                    context,
-                                    AppString.textLabel,
-                                    DialogAssignee().buildItemLabel(
-                                      id: widget.id,
-                                      context: context,
-                                      tickets: state.ticket,
-                                      state: state,
-                                      labels: state.labels,
-                                    ));
+                          ? GestureDetector(
+                              onTap: () {
+                                if (widget.checkPer!) {
+                                  action.actionshowDialog(
+                                      context,
+                                      AppString.textLabel,
+                                      DialogAssignee().buildItemLabel(
+                                        id: widget.id,
+                                        context: context,
+                                        tickets: state.ticket,
+                                        state: state,
+                                        labels: state.labels,
+                                      ));
+                                }
                               },
-                              label: Text(
-                                '${state.ticket.getTicketLabel.name}',
-                                style: TextStyle(color: kWhiteColor),
-                              ))
-                          : const Text('-')),
-                ),
-                state.ticket.getTicketLabel.name.isEmpty
-                    ? IconButton(
-                        onPressed: () {
+                              child: InputChip(
+                                  padding: EdgeInsets.zero,
+                                  backgroundColor: kGreenColor,
+                                  deleteIconColor: kWhiteColor,
+                                  onDeleted: () {
+                                    if (widget.checkPer!) {
+                                      action.actionshowDialog(
+                                          context,
+                                          AppString.textLabel,
+                                          DialogAssignee().buildItemLabel(
+                                            id: widget.id,
+                                            context: context,
+                                            tickets: state.ticket,
+                                            state: state,
+                                            labels: state.labels,
+                                          ));
+                                    }
+                                  },
+                                  label: Text(
+                                      '${state.ticket.getTicketLabel.name}',
+                                      style: TextStyle(color: kWhiteColor))),
+                            )
+                          : const Text('-'))),
+              state.ticket.getTicketLabel.name.isEmpty
+                  ? IconButton(
+                      onPressed: () {
+                        if (widget.checkPer!) {
                           action.actionshowDialog(
                               context,
                               AppString.textLabel,
                               DialogAssignee().buildItemLabel(
-                                context: context,
                                 id: widget.id,
+                                context: context,
                                 tickets: state.ticket,
                                 state: state,
                                 labels: state.labels,
                               ));
-                        },
-                        icon: Icon(
-                          Icons.add,
-                          size: 15,
-                          color: k9E9E9E,
-                        ))
-                    : Container()
-              ],
-            ),
+                        }
+                      },
+                      icon: const Icon(
+                        Icons.add,
+                        size: 15,
+                        color: k9E9E9E,
+                      ))
+                  : Container()
+            ]),
             _ItemRow(
                 text: AppString.textEvents,
                 widget: Column(

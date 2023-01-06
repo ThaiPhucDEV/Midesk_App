@@ -39,8 +39,8 @@ class LoadingWidget extends StatelessWidget {
       filter: ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
       child: Center(
         child: Container(
-          height: 200,
-          width: 200,
+          height: 150,
+          width: 150,
           alignment: Alignment.center,
           decoration: BoxDecoration(
               color: Colors.grey.withOpacity(0.5),
@@ -52,7 +52,10 @@ class LoadingWidget extends StatelessWidget {
                 valueColor: AlwaysStoppedAnimation(Colors.blueAccent),
               ),
               SizedBox(height: 8.0),
-              Text(title),
+              Text(
+                title,
+                style: TextStyle(fontSize: 12.0),
+              ),
             ],
           ),
         ),

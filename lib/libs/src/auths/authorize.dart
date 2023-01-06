@@ -14,9 +14,25 @@ class Authorize {
   // }
 
 //---end---///
+
   bool IsView(String key) {
     var temp = _permission[key];
     return temp?.any((element) => element.toLowerCase() == "view") ?? false;
+  }
+
+  bool IsAdd(String key) {
+    var temp = _permission[key];
+    return temp?.any((element) => element.toLowerCase() == "add") ?? false;
+  }
+
+  bool IsDelete(String key) {
+    var temp = _permission[key];
+    return temp?.any((element) => element.toLowerCase() == "delete") ?? false;
+  }
+
+  bool IsEdit(String key) {
+    var temp = _permission[key];
+    return temp?.any((element) => element.toLowerCase() == "edit") ?? false;
   }
 
   bool IsViewDepartment(String key) {
@@ -24,11 +40,6 @@ class Authorize {
     return temp?.any(
             (element) => element == "Admin_Mitek" || element == "Supervisor") ??
         false;
-  }
-
-  bool IsEdit(String key) {
-    var temp = _permission[key];
-    return temp?.any((element) => element.toLowerCase() == "edit") ?? false;
   }
 
   List<String> permission = <String>[

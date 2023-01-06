@@ -55,6 +55,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
       child: Scaffold(
         appBar: AppBar(
           elevation: 0,
+          centerTitle: true,
           leading: Padding(
             padding: const EdgeInsets.only(left: 8.0),
             child: IconButton(
@@ -70,6 +71,9 @@ class _ScreenInformationState extends State<ScreenInformation> {
           ),
           bottom: (auth.IsView('social'))
               ? TabBar(
+                  onTap: (value) {
+                    setState(() {});
+                  },
                   // indicator: BoxDecoration(
                   //   color: Colors.grey,
                   // ),
@@ -84,6 +88,9 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       .toList(),
                 )
               : TabBar(
+                  onTap: (value) {
+                    setState(() {});
+                  },
                   // indicator: BoxDecoration(
                   //   color: Colors.grey,
                   // ),
@@ -153,8 +160,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   children: [
                     Expanded(
                       flex: 7,
-                      child: Align(
-                        alignment: Alignment.center,
+                      child: Center(
                         child: Text(
                           state.contact.fullname,
                           style: TextStyle(
@@ -164,18 +170,48 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         ),
                       ),
                     ),
-                    Expanded(
-                        flex: 1,
-                        child: IconButton(
-                          icon: SvgPicture.asset(
-                            "assets/icon/filter.svg",
-                            height: 20.0,
-                            color: kWhiteColor,
-                          ),
-                          onPressed: () {
-                            _filterdialogticket();
-                          },
-                        ))
+                    if (DefaultTabController.of(context)?.index == 1)
+                      IconButton(
+                        icon: SvgPicture.asset(
+                          "assets/icon/filter.svg",
+                          height: 20.0,
+                          color: kWhiteColor,
+                        ),
+                        onPressed: () {
+                          _filterdialogticket();
+                        },
+                      ),
+                    if (DefaultTabController.of(context)?.index == 0)
+                      PopupMenuButton(
+                        offset: const Offset(-10, 50.0),
+                        itemBuilder: (BuildContext context) => [
+                          PopupMenuItem(
+                              child: Row(
+                            children: [
+                              Icon(
+                                Icons.mode_edit_outlined,
+                                color: kBlackColor,
+                              ),
+                              Text('Edit'),
+                            ],
+                          )),
+                          PopupMenuItem(
+                              child: Row(
+                            children: [
+                              Icon(
+                                Icons.delete_forever_outlined,
+                                color: kBlackColor,
+                              ),
+                              Text('Delete'),
+                            ],
+                          )),
+                        ],
+                      ),
+                    if (DefaultTabController.of(context)?.index == 2)
+                      IconButton(
+                        onPressed: null,
+                        icon: Icon(null),
+                      )
                   ],
                 ),
               ],
@@ -184,12 +220,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
         );
       },
     );
-  }
-
-  _popupMenuContact(BuildContext context) {
-    return PopupMenuButton(
-        itemBuilder: (context) =>
-            [PopupMenuItem(child: Text(AppString.textDelete))]);
   }
 
   void _filterdialogticket() {
@@ -365,10 +395,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     Navigator.pop(context);
                                   },
                                   child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 20),
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 20),
                                     child: Text(
-                                      'Submit',
+                                      AppString.textSubmit,
                                       style: TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w500,

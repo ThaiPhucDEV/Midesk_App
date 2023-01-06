@@ -153,14 +153,20 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                           _buildItemAction(
                               AppString.textCategory,
                               Text(
-                                  functionCommon.textCategory(
-                                    widget.ticket.getTicketCategory
+                                  functionCommon.textCategory([
+                                    // if (state.ticket.getTicketCategory
+                                    //     .childrenLevel1.name.isNotEmpty)
+                                    state.ticket.getTicketCategory
                                         .childrenLevel1.name,
-                                    widget.ticket.getTicketCategory
+                                    // if (state.ticket.getTicketCategory
+                                    //     .childrenLevel2.name.isNotEmpty)
+                                    state.ticket.getTicketCategory
                                         .childrenLevel2.name,
-                                    widget.ticket.getTicketCategory
-                                        .childrenLevel3.name,
-                                  ),
+                                    if (state.ticket.getTicketCategory
+                                        .childrenLevel3.name.isNotEmpty)
+                                      state.ticket.getTicketCategory
+                                          .childrenLevel3.name,
+                                  ]),
                                   style: TextStyle(color: Colors.grey))),
                           Padding(
                             padding: EdgeInsets.symmetric(

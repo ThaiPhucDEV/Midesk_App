@@ -6,7 +6,6 @@ import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import '../accessories/style/HexColor.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../respository/seemore_repository.dart';
 import '../utils/app_string.dart';
 import 'actionStatus.dart';
 
@@ -410,149 +409,44 @@ class DialogAssignee {
   }
 
   buildItemCategory(
-      {required List<dynamic> categorys, required BuildContext context}) {
+      {required List<dynamic> categorys, required BuildContext context}) async {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-      builder: (context, state) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 6.0),
-          child: ListView.builder(
-              padding: EdgeInsets.zero,
-              itemBuilder: (context, index) {
-                return GestureDetector(
-                  onTap: () {
-                    Navigator.pop(context);
-                    action.actionshowDialog(
-                        context,
-                        AppString.textCategory,
-                        DialogAssignee().itemCategoryLevel2(
-                            idparent: categorys[index]['id'],
-                            context: context));
-
-                    // _buildActionLabelChild(context, categorys[index].toString());
-                  },
-                  child: Container(
-                    color: Colors.white,
-                    margin:
-                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                    padding: EdgeInsets.all(10.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          width: 250,
-                          child: Text(categorys[index]['name'],
-                              overflow: TextOverflow.ellipsis),
-                        ),
-                        const Icon(Icons.arrow_right)
-                      ],
-                    ),
-                  ),
-                );
+    var list = await cubitDetails.getCategorysCubit();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6.0),
+      child: ListView.builder(
+          padding: EdgeInsets.zero,
+          itemBuilder: (context, index) {
+            return GestureDetector(
+              onTap: () {
+                Navigator.pop(context);
+                action.actionshowDialog(context, AppString.textCategory, list);
+//  await   DialogAssignee().itemCategoryLevel2(
+//                             ticketId: state.ticket.id,
+//                             idparent: categorys[index]['id'],
+//                             context: context)
+                // _buildActionLabelChild(context, categorys[index].toString());
               },
-              itemCount: categorys.length,
-              shrinkWrap: true),
-        );
-      },
-    );
-  }
-
-  itemCategoryLevel2({required BuildContext context, required int idparent}) {
-    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    cubitDetails.getCategorysLevel2Cubit(idParent: idparent);
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-      builder: (context, state) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 6.0),
-          child: ListView.builder(
-              padding: EdgeInsets.zero,
-              itemBuilder: (contextt, index) {
-                return GestureDetector(
-                  onTap: () async {
-                    cubitDetails
-                        .getCategorysCubit(
-                            idParent: state.categorylv2[index]['id'])
-                        .onError((error, stackTrace) {
-                      cubitDetails.updateCategoryTicketCubit(
-                          id: state.ticket.id,
-                          idCategory: state.categorylv2[index]['id']);
-                      Navigator.pop(contextt);
-                    });
-
-                    Navigator.pop(contextt);
-                    action.actionshowDialog(
-                        contextt,
-                        AppString.textCategory,
-                        DialogAssignee().itemCategoryLevel3(
-                            idparent: state.categorylv2[index]['id'],
-                            context: contextt));
-                  },
-                  child: Container(
-                    color: Colors.white,
-                    margin:
-                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                    padding: EdgeInsets.all(10.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          width: 250,
-                          child: Text(state.categorylv2[index]['name'],
-                              overflow: TextOverflow.ellipsis),
-                        ),
-                        const Icon(Icons.arrow_right)
-                      ],
+              child: Container(
+                color: Colors.white,
+                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                padding: EdgeInsets.all(10.0),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SizedBox(
+                      width: 250,
+                      child: Text(categorys[index]['name'],
+                          overflow: TextOverflow.ellipsis),
                     ),
-                  ),
-                );
-              },
-              itemCount: state.categorylv2.length,
-              shrinkWrap: true),
-        );
-      },
-    );
-  }
-
-  itemCategoryLevel3({required BuildContext context, required int idparent}) {
-    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    cubitDetails.getCategorysLevel3Cubit(idParent: idparent);
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-      builder: (context, state) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 6.0),
-          child: ListView.builder(
-              padding: EdgeInsets.zero,
-              itemBuilder: (context, index) {
-                return GestureDetector(
-                  onTap: () {
-                    cubitDetails.updateCategoryTicketCubit(
-                        id: state.ticket.id,
-                        idCategory: state.categorylv3[index]['id']);
-                    Navigator.pop(context);
-                  },
-                  child: Container(
-                    color: Colors.white,
-                    margin:
-                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                    padding: EdgeInsets.all(10.0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          width: 250,
-                          child: Text(state.categorylv3[index]['name'],
-                              overflow: TextOverflow.ellipsis),
-                        ),
-                        const Icon(Icons.arrow_right)
-                      ],
-                    ),
-                  ),
-                );
-              },
-              itemCount: state.categorylv3.length,
-              shrinkWrap: true),
-        );
-      },
+                    const Icon(Icons.arrow_right)
+                  ],
+                ),
+              ),
+            );
+          },
+          itemCount: categorys.length,
+          shrinkWrap: true),
     );
   }
 

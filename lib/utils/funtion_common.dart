@@ -4,17 +4,9 @@ import 'package:midesk/accessories/style/HexColor.dart';
 
 class functionCommon {
   //text
-  static String textCategory(String kq1, String kq2, String kq3) {
-    var rs = '';
-    if (kq1 == '-') {
-      return rs = '-';
-    }
-    if (kq1 != '-' && kq2 != '-' && kq3 == '-') {
-      rs = kq1 + '/$kq2';
-    } else {
-      rs = kq1 + '/$kq2' + '/$kq3';
-    }
-    return rs;
+  static String textCategory(List<String> kqs) {
+    print(kqs);
+    return kqs.reduce((value, element) => '$value/$element');
   }
 
   textSub(String data) {

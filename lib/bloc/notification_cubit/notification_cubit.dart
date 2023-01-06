@@ -6,6 +6,7 @@ import 'package:midesk/respository/nofitication_repository.dart';
 part 'notification_state.dart';
 
 class NotificationCubit extends Cubit<NotificationState> {
+  // fix lai NotificationCubit
   NotificationCubit(this.repo) : super(const NotificationState());
   NotificationRepo repo;
 

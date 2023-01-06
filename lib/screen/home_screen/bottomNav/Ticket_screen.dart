@@ -36,9 +36,11 @@ class _TicketScreenState extends State<TicketScreen> {
   late TicketsCubit _bloc;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
+  var authPermission = Authorize();
   @override
   void initState() {
     super.initState();
+    authPermission.init(userMap);
     var ticketbegin = DateFormat('dd/MM/yy').format(DateTime.now());
     var ticketend = DateFormat('dd/MM/yy').format(DateTime.now());
     var data = User.fromJson(userMap);
@@ -93,22 +95,24 @@ class _TicketScreenState extends State<TicketScreen> {
                   })
             ],
           ),
-          floatingActionButton: FloatingActionButton(
-            backgroundColor: Colors.green,
-            onPressed: () {
-              Navigator.push(
-                context,
-                CupertinoPageRoute(
-                    builder: (context) => const NewTicketScreen()),
-              ).whenComplete(() {
-                setState(() {});
-              });
-            },
-            child: const Icon(
-              Icons.add,
-              color: Colors.white,
-            ),
-          ),
+          floatingActionButton: (authPermission.IsAdd('timeline'))
+              ? FloatingActionButton(
+                  backgroundColor: Colors.green,
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      CupertinoPageRoute(
+                          builder: (context) => const NewTicketScreen()),
+                    ).whenComplete(() {
+                      setState(() {});
+                    });
+                  },
+                  child: const Icon(
+                    Icons.add,
+                    color: Colors.white,
+                  ),
+                )
+              : null,
           body: SafeArea(child: _buildBody(state)),
         );
       },

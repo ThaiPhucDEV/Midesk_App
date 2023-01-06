@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hidable/hidable.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
@@ -26,14 +27,15 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  ScrollController homecontroller = ScrollController();
   late NotificationCubit notifications;
   var auth = Authorize();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-  // var userMap2 = jsonDecode(PreferenceUtils.getString("dbinput")!);
   @override
   void initState() {
     notifications = BlocProvider.of<NotificationCubit>(context);
-    // notifications.fetchNotifications(id: data.data_user.agent_id);
+    var data = User.fromJson(userMap);
+    notifications.fetchNotifications(id: data.data_user.agent_id);
     super.initState();
   }
 
@@ -152,38 +154,37 @@ class _HomeScreenState extends State<HomeScreen> {
                         label: AppString.textNotification,
                         icon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset(
-                            'assets/images/bell_ring.png',
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6,
-                          ),
-                          //    Stack(children: [
-
-                          //   BlocBuilder<NotificationCubit, NotificationState>(
-                          //     builder: (context, state) {
-                          //       return state.total == 0
-                          //           ? SizedBox()
-                          //           : Positioned(
-                          //               left: 28.0,
-                          //               child: Container(
-                          //                 child: Text(
-                          //                   state.total.toString(),
-                          //                   style: TextStyleCustom
-                          //                       .dynamicLightTextStyle(
-                          //                           fontSize: 9.0,
-                          //                           textColor: kWhiteColor),
-                          //                   textAlign: TextAlign.center,
-                          //                 ),
-                          //                 decoration: BoxDecoration(
-                          //                     color: Colors.red,
-                          //                     borderRadius:
-                          //                         BorderRadius.circular(24)),
-                          //                 height: 12.0,
-                          //                 width: 12.0,
-                          //               ));
-                          //     },
-                          //   )
-                          // ]),
+                          child: Stack(children: [
+                            Image.asset(
+                              'assets/images/bell_ring.png',
+                              width: SizeExtension.safeBlockVertical! * 8,
+                              height: SizeExtension.safeBlockHorizontal! * 6,
+                            ),
+                            BlocBuilder<NotificationCubit, NotificationState>(
+                              builder: (context, state) {
+                                return state.total == 0
+                                    ? SizedBox()
+                                    : Positioned(
+                                        left: 28.0,
+                                        child: Container(
+                                          child: Text(
+                                            state.total.toString(),
+                                            style: TextStyleCustom
+                                                .dynamicLightTextStyle(
+                                                    fontSize: 9.0,
+                                                    textColor: kWhiteColor),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                          decoration: BoxDecoration(
+                                              color: Colors.red,
+                                              borderRadius:
+                                                  BorderRadius.circular(24)),
+                                          height: 12.0,
+                                          width: 12.0,
+                                        ));
+                              },
+                            )
+                          ]),
                         )),
                   BottomNavigationBarItem(
                       activeIcon: Padding(
@@ -235,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
       //   return const NotifiScreen();
       // }
       else if (this.selectedIndex == 2) {
-        return const SettingScreen();
+        return SettingScreen();
       } else {
         return TicketScreen();
       }
@@ -253,7 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
       } else if (this.selectedIndex == 3) {
         return NotifiScreen();
       } else if (this.selectedIndex == 4) {
-        return const SettingScreen();
+        return SettingScreen();
       } else {
         return TicketScreen();
       }

@@ -1,8 +1,9 @@
 import 'package:midesk/network/app_exception.dart';
 
+import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../libs/api_provider/ticket_api.dart';
 
-var vava;
+// bool checkAction = false;
 
 class SeemoreRepository {
   TicketAPI api = TicketAPI();
@@ -16,12 +17,14 @@ class SeemoreRepository {
     }
   }
 
-  Future getCategorys({int idParent = 0}) async {
+  Future getCategorys({int idParent = 0, TicketDetailState? state}) async {
     try {
       var data = await api.getCategorys(idParent: idParent);
       if (data['status'] == false) {
+        // state?.checkAction = false;
         return Future.error(data.toString());
       } else {
+        // state?.checkAction = true;
         return data['data']['data'];
       }
     } on AppException catch (e) {

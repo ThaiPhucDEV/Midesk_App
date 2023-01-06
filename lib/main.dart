@@ -17,6 +17,7 @@ import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/store/share_preference_manager.dart';
@@ -119,6 +120,7 @@ class _MyAppState extends State<MyApp> {
         ),
       ],
       child: MaterialApp(
+        onGenerateRoute: AppRoute().generateRoute,
         debugShowCheckedModeBanner: false,
         locale: const Locale('mn', 'MN'),
         navigatorKey: locator<NavigationService>().navigatorKey,

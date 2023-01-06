@@ -38,6 +38,9 @@ class AppString {
   static const String btnTakeme = 'Take me';
   static const String textChannel = 'Channel';
 
+  static const String textFullName = 'Full Name';
+  static const String textAdd = 'Add';
+
   static const String textNew = 'New';
   static const String textOpen = 'Open';
   static const String textPending = 'Pending';
@@ -56,6 +59,8 @@ class AppString {
       '\t\tTên không hợp lệ \nVui lòng kiểm tra lại!';
   static const String textWriteAnswer = 'Write the answer...';
   static const String textPleaseEnterTitle = 'Please enter title';
+  static const String textPleaseEnterName = 'Please enter name';
+  static const String textPleaseEnterPhone = 'Please enter phone';
   static const String textWriteSubject = 'Write a subject...';
   static const String textWriteaReply = 'Write a reply...';
   static const String textNewticket = 'New Ticket';
@@ -64,10 +69,12 @@ class AppString {
   static const String textFrom = 'from';
   static const String textConfirm = 'Confirm';
   static const String textSubmit = 'Submit';
+  static const String textSubject = 'Subject';
   static const String textAgent = 'Agent';
   static const String textAssignee = 'Assignee';
   static const String textAssign = 'Assign';
   static const String textRequester = 'Requester';
+  static const String textNewRequester = 'New Requester';
   static const String textCategory = 'Category';
   static const String textTag = 'Tag';
   static const String textLabel = 'Label';
@@ -93,6 +100,7 @@ class AppString {
   static const String textTitleAlertDelete =
       'Do you want to delete this Ticket?';
   static const String btnOK = 'OK';
+  static const String textErrorNull = 'The data is invalid!';
   static const String btnNoMoreTicket = 'No more ticket to load!';
   static const String btnCanel = 'Canel';
   static const String textCompany = 'Company';
@@ -102,6 +110,7 @@ class AppString {
   static const String textFacebook = 'Facebook';
   static const String textSearch = 'Search';
   static const String textZalo = 'Zalo';
+  static const String textDiDong = 'Di động';
   static const String textAddress = 'Address';
   static const String textRelationship = 'Relationship';
   static const String textGroup = 'Group';
@@ -142,4 +151,6 @@ class AppString {
   static const String textLastMonth = 'Last month';
   static const String textThisMonth = 'This month';
   static const String textThisWeek = 'This week';
+  static const String textCreatedTime = 'Created time';
+  static const String textCreatedBy = 'Created by';
 }

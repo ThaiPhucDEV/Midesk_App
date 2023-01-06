@@ -38,6 +38,10 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
   TextEditingController edittingAnswer = TextEditingController();
   TextEditingController edittingSearch = TextEditingController();
   TextEditingController txtQuery = TextEditingController();
+  TextEditingController NewRequesterName = TextEditingController();
+  TextEditingController NewRequesterPhone = TextEditingController();
+  TextEditingController NewRequesterEmail = TextEditingController();
+  TextEditingController NewRequesterAddress = TextEditingController();
   var action = actionChangeStatus();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
@@ -594,7 +598,7 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
         children: [
           Container(
               padding: EdgeInsets.only(bottom: 0.0),
-              width: MediaQuery.of(context).size.width * 0.3,
+              width: MediaQuery.of(context).size.width * 0.2,
               child: title),
           Container(
             padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
@@ -861,7 +865,9 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   TextButton(
-                                      onPressed: () {},
+                                      onPressed: () {
+                                        _addnewdialog();
+                                      },
                                       child: Row(
                                         children: const [
                                           CircleAvatar(
@@ -892,6 +898,134 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
             },
           );
         });
+  }
+
+  _addnewdialog() {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return StatefulBuilder(builder: (context, setStates) {
+            return Center(
+                child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Container(
+                  decoration: BoxDecoration(
+                      borderRadius:
+                          const BorderRadius.all(Radius.circular(15.0)),
+                      color: kF4F4F4),
+                  padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                  child: DefaultTextStyle(
+                      style: const TextStyle(),
+                      child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              child: Center(
+                                child: Text(
+                                  AppString.textNewRequester,
+                                  style: const TextStyle(
+                                      color: kBlackColor,
+                                      fontSize: 18.0,
+                                      fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: 20,
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 15),
+                              child: Container(
+                                height: 1,
+                                color: kBlackColor,
+                              ),
+                            ),
+                            SizedBox(height: 30),
+                            Row(
+                              children: [
+                                _buildStyleTitle(AppString.textFullName),
+                                Text('*', style: TextStyle(color: kRedColor))
+                              ],
+                            ),
+                            _TextFieldNewRequester(
+                                controller: NewRequesterName,
+                                validator1: AppString.textPleaseEnterName,
+                                validator2: null),
+                            Row(
+                              children: [
+                                _buildStyleTitle(AppString.textPhone),
+                                Text('*', style: TextStyle(color: kRedColor))
+                              ],
+                            ),
+                            _TextFieldNewRequester(
+                                controller: NewRequesterPhone,
+                                validator1: AppString.textPleaseEnterPhone,
+                                validator2: null),
+                            _buildStyleTitle(AppString.textEmail),
+                            _TextFieldNewRequester(
+                                controller: NewRequesterEmail,
+                                validator1: null,
+                                validator2: null),
+                            _buildStyleTitle(AppString.textAddress),
+                            _TextFieldNewRequester(
+                                controller: NewRequesterAddress,
+                                validator1: null,
+                                validator2: null),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Container(),
+                                TextButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                    },
+                                    child: const Text(
+                                      AppString.textAdd,
+                                      style: TextStyle(color: Colors.blue),
+                                    )),
+                              ],
+                            )
+                          ]))),
+            ));
+          });
+        });
+  }
+
+  Padding _TextFieldNewRequester(
+      {required controller, required validator1, required validator2}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: Container(
+        height: 45,
+        child: Card(
+          elevation: 0,
+          color: kF4F4F4,
+          child: TextFormField(
+              controller: controller,
+              style: TextStyle(fontWeight: FontWeight.bold),
+              validator: (value) {
+                if (value!.isEmpty) {
+                  return validator1;
+                }
+                return validator2;
+              },
+              onChanged: (_) {},
+              decoration: InputDecoration(
+                  focusedBorder: UnderlineInputBorder(
+                      borderSide: new BorderSide(color: Colors.grey[350]!)),
+                  enabledBorder: UnderlineInputBorder(
+                      borderSide: new BorderSide(color: Colors.grey[350]!)))),
+        ),
+      ),
+    );
   }
 
   _buildActionAssigneeToGroup({
@@ -2061,21 +2195,21 @@ class _NewTicketScreenState extends State<NewTicketScreen> {
           Expanded(
             flex: 7,
             child: Container(
-              alignment: Alignment.centerRight,
-              child: GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                            builder: (BuildContext context) => MacroScreen()));
-                  },
-                  child: SvgPicture.asset(
-                    'assets/icon/thunder-icon.svg',
-                    width: 20.0,
-                    height: 20.0,
-                    color: k9E9E9E,
-                  )),
-            ),
+                // alignment: Alignment.centerRight,
+                // child: GestureDetector(
+                //     onTap: () {
+                //       Navigator.push(
+                //           context,
+                //           CupertinoPageRoute(
+                //               builder: (BuildContext context) => MacroScreen()));
+                //     },
+                //     child: SvgPicture.asset(
+                //       'assets/icon/thunder-icon.svg',
+                //       width: 20.0,
+                //       height: 20.0,
+                //       color: k9E9E9E,
+                //     )),
+                ),
           )
         ],
       ),
