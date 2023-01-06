@@ -1936,23 +1936,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           Expanded(
             flex: 7,
             child: Container(
-              alignment: Alignment.centerRight,
-              padding: const EdgeInsets.only(right: 15.0),
-              child: GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                            builder: (BuildContext context) =>
-                                const MacroScreen()));
-                  },
-                  child: SvgPicture.asset(
-                    'assets/icon/thunder-icon.svg',
-                    width: 20.0,
-                    height: 20.0,
-                    color: k9E9E9E,
-                  )),
-            ),
+                // alignment: Alignment.centerRight,
+                // padding: const EdgeInsets.only(right: 15.0),
+                // child: GestureDetector(
+                //     onTap: () {
+                //       Navigator.push(
+                //           context,
+                //           CupertinoPageRoute(
+                //               builder: (BuildContext context) =>
+                //                   const MacroScreen()));
+                //     },
+                //     child: SvgPicture.asset(
+                //       'assets/icon/thunder-icon.svg',
+                //       width: 20.0,
+                //       height: 20.0,
+                //       color: k9E9E9E,
+                //     )),
+                ),
           )
         ],
       ),

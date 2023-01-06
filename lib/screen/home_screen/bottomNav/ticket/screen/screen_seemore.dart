@@ -208,11 +208,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   child: _ItemRow(
                       text: AppString.textLabel,
                       widget: state.ticket.getTicketLabel.name.isNotEmpty
-                          ? InputChip(
-                              padding: EdgeInsets.zero,
-                              backgroundColor: kGreenColor,
-                              deleteIconColor: kWhiteColor,
-                              onDeleted: () {
+                          ? GestureDetector(
+                              onTap: () {
                                 if (widget.checkPer!) {
                                   action.actionshowDialog(
                                       context,
@@ -226,29 +223,51 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                       ));
                                 }
                               },
-                              label: Text('${state.ticket.getTicketLabel.name}',
-                                  style: TextStyle(color: kWhiteColor)))
+                              child: InputChip(
+                                  padding: EdgeInsets.zero,
+                                  backgroundColor: kGreenColor,
+                                  deleteIconColor: kWhiteColor,
+                                  onDeleted: () {
+                                    if (widget.checkPer!) {
+                                      action.actionshowDialog(
+                                          context,
+                                          AppString.textLabel,
+                                          DialogAssignee().buildItemLabel(
+                                            id: widget.id,
+                                            context: context,
+                                            tickets: state.ticket,
+                                            state: state,
+                                            labels: state.labels,
+                                          ));
+                                    }
+                                  },
+                                  label: Text(
+                                      '${state.ticket.getTicketLabel.name}',
+                                      style: TextStyle(color: kWhiteColor))),
+                            )
                           : const Text('-'))),
-              IconButton(
-                  onPressed: () {
-                    if (widget.checkPer!) {
-                      action.actionshowDialog(
-                          context,
-                          AppString.textLabel,
-                          DialogAssignee().buildItemLabel(
-                            id: widget.id,
-                            context: context,
-                            tickets: state.ticket,
-                            state: state,
-                            labels: state.labels,
-                          ));
-                    }
-                  },
-                  icon: const Icon(
-                    Icons.add,
-                    size: 15,
-                    color: k9E9E9E,
-                  ))
+              state.ticket.getTicketLabel.name.isEmpty
+                  ? IconButton(
+                      onPressed: () {
+                        if (widget.checkPer!) {
+                          action.actionshowDialog(
+                              context,
+                              AppString.textLabel,
+                              DialogAssignee().buildItemLabel(
+                                id: widget.id,
+                                context: context,
+                                tickets: state.ticket,
+                                state: state,
+                                labels: state.labels,
+                              ));
+                        }
+                      },
+                      icon: const Icon(
+                        Icons.add,
+                        size: 15,
+                        color: k9E9E9E,
+                      ))
+                  : Container()
             ]),
             _ItemRow(
                 text: AppString.textEvents,
