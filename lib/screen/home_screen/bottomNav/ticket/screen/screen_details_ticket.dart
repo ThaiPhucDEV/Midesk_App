@@ -1134,19 +1134,37 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     // ignore: prefer_const_literals_to_create_immutables
                     children: [
-                      RichText(
-                          text: TextSpan(children: <TextSpan>[
-                        TextSpan(
-                          text: 'by ',
-                          style: TextStyle(color: k9E9E9E, fontSize: textSmall),
+                      SizedBox(height: 15),
+                      InkWell(
+                        onTap: () {
+                          if (checkPerEdit()) {
+                            DialogAssignee().dialogAssigneeDetail(
+                                state: state,
+                                context: context,
+                                editingController: edittingAnswer);
+                          }
+                        },
+                        child: Row(
+                          children: [
+                            RichText(
+                                text: TextSpan(children: <TextSpan>[
+                              TextSpan(
+                                text: 'by ',
+                                style: TextStyle(
+                                    color: k9E9E9E, fontSize: textSmall),
+                              ),
+                              TextSpan(
+                                  text:
+                                      '${state.ticket.requesterInfo.fullname} ',
+                                  style: TextStyle(
+                                      color: kBlackColor,
+                                      overflow: TextOverflow.ellipsis,
+                                      fontSize: 13.0))
+                            ])),
+                            Icon(Icons.edit, color: k9E9E9E, size: 15)
+                          ],
                         ),
-                        TextSpan(
-                            text: '${state.ticket.requesterInfo.fullname} ',
-                            style: TextStyle(
-                                color: kBlackColor,
-                                overflow: TextOverflow.ellipsis,
-                                fontSize: 13.0))
-                      ])),
+                      ),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -1473,6 +1491,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         child: Stack(children: [
                           Container(
                               decoration: BoxDecoration(
+                            color: kWhiteColor,
                             border: Border.all(
                                 color: Color.fromARGB(255, 168, 168, 168)),
                           )),
@@ -1920,23 +1939,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           Expanded(
             flex: 7,
             child: Container(
-              alignment: Alignment.centerRight,
-              padding: const EdgeInsets.only(right: 15.0),
-              child: GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                        context,
-                        CupertinoPageRoute(
-                            builder: (BuildContext context) =>
-                                const MacroScreen()));
-                  },
-                  child: SvgPicture.asset(
-                    'assets/icon/thunder-icon.svg',
-                    width: 20.0,
-                    height: 20.0,
-                    color: k9E9E9E,
-                  )),
-            ),
+                // alignment: Alignment.centerRight,
+                // padding: const EdgeInsets.only(right: 15.0),
+                // child: GestureDetector(
+                //     onTap: () {
+                //       Navigator.push(
+                //           context,
+                //           CupertinoPageRoute(
+                //               builder: (BuildContext context) =>
+                //                   const MacroScreen()));
+                //     },
+                //     child: SvgPicture.asset(
+                //       'assets/icon/thunder-icon.svg',
+                //       width: 20.0,
+                //       height: 20.0,
+                //       color: k9E9E9E,
+                //     )),
+                ),
           )
         ],
       ),
