@@ -8,6 +8,7 @@ import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../model/home/contacts/contacts.dart';
 import '../network/rest_api.dart';
 
 class TicketRepository {
@@ -19,6 +20,30 @@ class TicketRepository {
 
     // Total data = Total.fromJson(result['data']);
     return result;
+  }
+
+  //new Ticket - get requester
+  Future<Contacts> fetchRequester() async {
+    try {
+      var data = await api.fetchRequesterAPI();
+      var result = Contacts.fromJson(data['data']);
+      return result;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+    return const Contacts.empty();
+  }
+
+  //new ticket - post requester
+  Future createRequesterRepo(DataContacts contact) async {
+    var data = await api.createRequesterAPI(contact);
+    try {
+      print('ket qua truy van');
+      print(data .toString());
+      return data;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
   }
 
   Future<dynamic> uploadFile(List<String> filePaths, int id) async {

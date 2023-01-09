@@ -5,6 +5,7 @@ import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
+import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/libs/src/sip_ua_helper.dart';
@@ -93,6 +94,10 @@ class _MyAppState extends State<MyApp> {
     PreferenceUtils.init();
     return MultiBlocProvider(
       providers: [
+        BlocProvider<TicketNewCubit>(
+          create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
+          lazy: false,
+        ),
         BlocProvider<TicketBloc>(
           create: (context) => TicketBloc(),
           lazy: false,

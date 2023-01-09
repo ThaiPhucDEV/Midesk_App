@@ -23,20 +23,34 @@ class Contacts {
 }
 
 class DataContacts {
-  late int id;
-  int? groupid;
-  String? contactId;
-  String? honor;
-  String? firstname;
-  String? lastname;
-  String? fullname;
-  String? avatar;
-  String? phone;
+  final int id;
+  final int groupid;
+  final String contactId;
+  final String honor;
+  final String firstname;
+  final String lastname;
+  final String fullname;
+  final String avatar;
+  final String phone;
   final String email;
-  String? address;
-  int? datecreate;
-  int dateupdate;
-
+  final String address;
+  final int datecreate;
+  final int dateupdate;
+  const DataContacts.empty({
+    this.id = -1,
+    this.groupid = -1,
+    this.datecreate = -1,
+    this.dateupdate = -1,
+    this.contactId = '',
+    this.honor = '',
+    this.firstname = '',
+    this.lastname = '',
+    this.phone = '',
+    this.fullname = 'Requester',
+    this.avatar = '',
+    this.email = '',
+    this.address = '',
+  });
   DataContacts(
       {required this.id,
       required this.groupid,

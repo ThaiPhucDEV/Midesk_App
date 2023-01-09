@@ -52,9 +52,12 @@ class LoadingWidget extends StatelessWidget {
                 valueColor: AlwaysStoppedAnimation(Colors.blueAccent),
               ),
               SizedBox(height: 8.0),
-              Text(
-                title,
-                style: TextStyle(fontSize: 12.0),
+              DefaultTextStyle(
+                style: const TextStyle(color: Colors.black),
+                child: Text(
+                  title,
+                  style: TextStyle(fontSize: 12.0),
+                ),
               ),
             ],
           ),

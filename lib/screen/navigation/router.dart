@@ -33,7 +33,7 @@ class AppRoute {
         );
 
       case RoutePaths.screen_ticketSeemore:
-        return CupertinoPageRoute(
+        return MaterialPageRoute(
           settings: settings,
           builder: (context) {
             ArgSeemore seemoreArgument = settings.arguments as ArgSeemore;

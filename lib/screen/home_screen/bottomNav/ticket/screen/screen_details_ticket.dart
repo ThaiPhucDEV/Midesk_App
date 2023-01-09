@@ -56,7 +56,8 @@ class DetailTicketScreen extends StatefulWidget {
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late TicketDetailCubit _cubit;
-  TextEditingController edittingAnswer = TextEditingController();
+  TextEditingController textAnswerController = TextEditingController();
+  TextEditingController textSearchAssigneeController = TextEditingController();
   final titleController = TextEditingController();
   final edittitleController = TextEditingController();
   List<dynamic>? dataImages;
@@ -185,7 +186,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       ),
                       //   automaticallyImplyLeading: false,
                       title: _buildAppbar(
-                          context, state.ticket, state, edittingAnswer),
+                          context, state.ticket, state, textAnswerController),
                     ),
                     key: key,
                     body: RefreshIndicator(
@@ -227,7 +228,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                   //   automaticallyImplyLeading: false,
                   title: _buildAppbar(
-                      context, state.ticket, state, edittingAnswer),
+                      context, state.ticket, state, textAnswerController),
                 ),
                 key: key,
                 body: RefreshIndicator(
@@ -285,7 +286,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             idTicket: widget.id)
                         .whenComplete(() {
                       _cubit.sendFileToServe(state.ticket.id);
-                      edittingAnswer.clear();
+                      textAnswerController.clear();
                       setState(() {
                         isVisible = true;
                         unFocus();
@@ -1141,7 +1142,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             DialogAssignee().dialogAssigneeDetail(
                                 state: state,
                                 context: context,
-                                editingController: edittingAnswer);
+                                editingController:
+                                    textSearchAssigneeController);
                           }
                         },
                         child: Row(
@@ -1351,7 +1353,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         state: state,
                                                         context: context,
                                                         editingController:
-                                                            edittingAnswer);
+                                                            textSearchAssigneeController);
                                               }
                                             },
                                             child: Container(
@@ -1379,7 +1381,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                             state: state,
                                                             context: context,
                                                             editingController:
-                                                                edittingAnswer);
+                                                                textSearchAssigneeController);
                                                   }
                                                 },
                                               ),
@@ -1398,7 +1400,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         state: state,
                                                         context: context,
                                                         editingController:
-                                                            edittingAnswer);
+                                                            textSearchAssigneeController);
                                               },
                                             ),
                                           ),
@@ -1653,10 +1655,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         },
                         onChanged: (text) {
                           setState(() {
-                            edittingAnswer.text;
+                            textAnswerController.text;
                           });
                         },
-                        controller: edittingAnswer,
+                        controller: textAnswerController,
                         maxLines: 3,
                         minLines: 1,
                         decoration: InputDecoration(
