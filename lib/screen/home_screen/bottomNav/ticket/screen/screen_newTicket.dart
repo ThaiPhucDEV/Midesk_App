@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -16,7 +17,9 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:open_file/open_file.dart';
 
+import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../../utils/preference_utils.dart';
 import 'screen_macro.dart';
 
 const kGreenColor = Color(0xFF6FC859);
@@ -29,6 +32,7 @@ class ScreenNewTicket extends StatefulWidget {
 }
 
 class _ScreenNewTicketState extends State<ScreenNewTicket> {
+  var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   // var actions = action();
   List persons = [];
@@ -400,74 +404,85 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       _buildStyleTitle(AppString.textAssignee),
-                                      InputChip(
-                                          shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(3)),
-                                          deleteIconColor: kWhiteColor,
-                                          onDeleted: () {
-                                            _buildActionAssignee(context);
-                                          },
-                                          label: Text(
-                                            textAssignee,
-                                            style: TextStyle(
-                                                color: kGreyTextColor),
-                                          ))
+                                      InkWell(
+                                        onTap: () {
+                                          _buildActionAssignee(context);
+                                        },
+                                        child: InputChip(
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(3)),
+                                            deleteIconColor: kWhiteColor,
+                                            onDeleted: () {
+                                              _buildActionAssignee(context);
+                                            },
+                                            label: Container(
+                                              width: 100,
+                                              child: Text(
+                                                textAssignee,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                    color: kGreyTextColor),
+                                              ),
+                                            )),
+                                      )
                                     ],
                                   )
                           ],
                         ),
                       ),
-                      ValueListenableBuilder(
-                        valueListenable: _dbStatus,
-                        builder: (_, value, child) {
-                          return InkWell(
-                            onTap: () {
-                              action.actionshowDialog(
-                                  context,
-                                  AppString.textStatus,
-                                  action.buildItemStatus(context, _status,
-                                      _colorStatus, _dbStatus));
-                              // action.buildItemStatus(context, _status,
-                              //     _colorStatus, _dbStatus));
-                            },
-                            child: Padding(
-                                padding: const EdgeInsets.all(5.0),
-                                child: value == ''
-                                    ? ItemColumn(context,
-                                        title: Row(
-                                          children: [
-                                            _buildStyleTitle(
-                                                AppString.textStatus),
-                                            Text(
-                                              '*',
-                                              style:
-                                                  TextStyle(color: kRedColor),
-                                            )
-                                          ],
-                                        ))
-                                    : ItemRow(
-                                        context,
-                                        color: value.toString(),
-                                        title: Row(
-                                          children: [
-                                            _buildStyleTitle(
-                                                AppString.textStatus),
-                                            Text(
-                                              '*',
-                                              style:
-                                                  TextStyle(color: kRedColor),
-                                            )
-                                          ],
-                                        ),
-                                        widget: Text(
-                                          value.toString(),
-                                          style: TextStyle(color: kWhiteColor),
-                                        ),
-                                      )),
-                          );
-                        },
-                      ),
+                      // Tạm ẩn status, có thể dùng lại sau
+                      // ValueListenableBuilder(
+                      //   valueListenable: _dbStatus,
+                      //   builder: (_, value, child) {
+                      //     return InkWell(
+                      //       onTap: () {
+                      //         action.actionshowDialog(
+                      //             context,
+                      //             AppString.textStatus,
+                      //             action.buildItemStatus(context, _status,
+                      //                 _colorStatus, _dbStatus));
+                      //         // action.buildItemStatus(context, _status,
+                      //         //     _colorStatus, _dbStatus));
+                      //       },
+                      //       child:
+                      //       Padding(
+                      //           padding: const EdgeInsets.all(5.0),
+                      //           child: value == ''
+                      //               ? ItemColumn(context,
+                      //                   title: Row(
+                      //                     children: [
+                      //                       _buildStyleTitle(
+                      //                           AppString.textStatus),
+                      //                       Text(
+                      //                         '*',
+                      //                         style:
+                      //                             TextStyle(color: kRedColor),
+                      //                       )
+                      //                     ],
+                      //                   ))
+                      //               : ItemRow(
+                      //                   context,
+                      //                   color: value.toString(),
+                      //                   title: Row(
+                      //                     children: [
+                      //                       _buildStyleTitle(
+                      //                           AppString.textStatus),
+                      //                       Text(
+                      //                         '*',
+                      //                         style:
+                      //                             TextStyle(color: kRedColor),
+                      //                       )
+                      //                     ],
+                      //                   ),
+                      //                   widget: Text(
+                      //                     value.toString(),
+                      //                     style: TextStyle(color: kWhiteColor),
+                      //                   ),
+                      //                 )),
+                      //     );
+                      //   },
+                      // ),
                       InkWell(
                         onTap: () {
                           _buildActionPriority(
@@ -882,7 +897,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         ],
                                       )),
                                   TextButton(
-                                      onPressed: () {},
+                                      onPressed: () {
+                                        setState(() {
+                                          req = User.fromJson(userMap)
+                                              .data_user
+                                              .fullname;
+                                        });
+                                        Navigator.pop(context);
+                                      },
                                       child: const Text(
                                         AppString.btnTakeme,
                                         style: TextStyle(color: Colors.blue),
@@ -1009,6 +1031,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           elevation: 0,
           color: kF4F4F4,
           child: TextFormField(
+              autofocus: true,
+              textInputAction: TextInputAction.next,
               controller: controller,
               style: TextStyle(fontWeight: FontWeight.bold),
               validator: (value) {
@@ -1845,7 +1869,22 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           ),
                         ),
                         TextButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              setState(() {
+                                setState(() {
+                                  textAssignee = User.fromJson(userMap)
+                                          .departments
+                                          .reduce((before, after) =>
+                                              before['name'] +
+                                              ',' +
+                                              after['name']) +
+                                      '/' +
+                                      User.fromJson(userMap).data_user.fullname;
+                                  ;
+                                });
+                                Navigator.pop(context);
+                              });
+                            },
                             child: const Text(
                               AppString.btnTakeme,
                               style: TextStyle(color: Colors.blue),
