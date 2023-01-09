@@ -1043,6 +1043,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               },
               onChanged: (_) {},
               decoration: InputDecoration(
+                  isDense: true,
                   focusedBorder: UnderlineInputBorder(
                       borderSide: new BorderSide(color: Colors.grey[350]!)),
                   enabledBorder: UnderlineInputBorder(

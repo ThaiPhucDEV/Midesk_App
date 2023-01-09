@@ -1151,7 +1151,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               TextSpan(
                                 text: 'by ',
                                 style: TextStyle(
-                                    color: k9E9E9E, fontSize: textSmall),
+                                    color: k9E9E9E, fontSize: textSeemore),
                               ),
                               TextSpan(
                                   text:
@@ -1159,7 +1159,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   style: TextStyle(
                                       color: kBlackColor,
                                       overflow: TextOverflow.ellipsis,
-                                      fontSize: 13.0))
+                                      fontSize: textMedium))
                             ])),
                             Icon(Icons.edit, color: k9E9E9E, size: 15)
                           ],
