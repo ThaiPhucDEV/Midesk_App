@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -21,7 +22,9 @@ import 'dart:io';
 import 'package:open_file/open_file.dart';
 
 import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
+import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
+import '../../../../../utils/preference_utils.dart';
 import 'screen_macro.dart';
 
 const kGreenColor = Color(0xFF6FC859);
@@ -34,6 +37,7 @@ class ScreenNewTicket extends StatefulWidget {
 }
 
 class _ScreenNewTicketState extends State<ScreenNewTicket> {
+  var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   // var actions = action();
   late TicketNewCubit cubit;
@@ -1043,10 +1047,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           elevation: 0,
           color: kF4F4F4,
           child: TextFormField(
+              autofocus: true,
+              textInputAction: TextInputAction.next,
               controller: controller,
               style: TextStyle(fontWeight: FontWeight.bold),
               onChanged: (_) {},
               decoration: InputDecoration(
+                  isDense: true,
                   focusedBorder: UnderlineInputBorder(
                       borderSide: new BorderSide(color: Colors.grey[350]!)),
                   enabledBorder: UnderlineInputBorder(
@@ -1871,7 +1878,22 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           ),
                         ),
                         TextButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              setState(() {
+                                setState(() {
+                                  textAssignee = User.fromJson(userMap)
+                                          .departments
+                                          .reduce((before, after) =>
+                                              before['name'] +
+                                              ',' +
+                                              after['name']) +
+                                      '/' +
+                                      User.fromJson(userMap).data_user.fullname;
+                                  ;
+                                });
+                                Navigator.pop(context);
+                              });
+                            },
                             child: const Text(
                               AppString.btnTakeme,
                               style: TextStyle(color: Colors.blue),
