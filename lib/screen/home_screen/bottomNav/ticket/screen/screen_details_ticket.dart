@@ -28,6 +28,7 @@ import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
+import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -35,6 +36,7 @@ import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
+import '../../../../navigation/Argument/agrument.dart';
 import 'screen_macro.dart';
 import 'screen_seemore.dart';
 import 'package:midesk/utils/funtion_common.dart';
@@ -54,7 +56,8 @@ class DetailTicketScreen extends StatefulWidget {
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late TicketDetailCubit _cubit;
-  TextEditingController edittingAnswer = TextEditingController();
+  TextEditingController textAnswerController = TextEditingController();
+  TextEditingController textSearchAssigneeController = TextEditingController();
   final titleController = TextEditingController();
   final edittitleController = TextEditingController();
   List<dynamic>? dataImages;
@@ -183,7 +186,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       ),
                       //   automaticallyImplyLeading: false,
                       title: _buildAppbar(
-                          context, state.ticket, state, edittingAnswer),
+                          context, state.ticket, state, textAnswerController),
                     ),
                     key: key,
                     body: RefreshIndicator(
@@ -225,7 +228,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                   //   automaticallyImplyLeading: false,
                   title: _buildAppbar(
-                      context, state.ticket, state, edittingAnswer),
+                      context, state.ticket, state, textAnswerController),
                 ),
                 key: key,
                 body: RefreshIndicator(
@@ -283,7 +286,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             idTicket: widget.id)
                         .whenComplete(() {
                       _cubit.sendFileToServe(state.ticket.id);
-                      edittingAnswer.clear();
+                      textAnswerController.clear();
                       setState(() {
                         isVisible = true;
                         unFocus();
@@ -1139,7 +1142,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             DialogAssignee().dialogAssigneeDetail(
                                 state: state,
                                 context: context,
-                                editingController: edittingAnswer);
+                                editingController:
+                                    textSearchAssigneeController);
                           }
                         },
                         child: Row(
@@ -1149,7 +1153,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               TextSpan(
                                 text: 'by ',
                                 style: TextStyle(
-                                    color: k9E9E9E, fontSize: textSmall),
+                                    color: k9E9E9E, fontSize: textSeemore),
                               ),
                               TextSpan(
                                   text:
@@ -1157,7 +1161,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   style: TextStyle(
                                       color: kBlackColor,
                                       overflow: TextOverflow.ellipsis,
-                                      fontSize: 13.0))
+                                      fontSize: textMedium))
                             ])),
                             Icon(Icons.edit, color: k9E9E9E, size: 15)
                           ],
@@ -1349,7 +1353,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         state: state,
                                                         context: context,
                                                         editingController:
-                                                            edittingAnswer);
+                                                            textSearchAssigneeController);
                                               }
                                             },
                                             child: Container(
@@ -1377,7 +1381,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                             state: state,
                                                             context: context,
                                                             editingController:
-                                                                edittingAnswer);
+                                                                textSearchAssigneeController);
                                                   }
                                                 },
                                               ),
@@ -1396,7 +1400,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         state: state,
                                                         context: context,
                                                         editingController:
-                                                            edittingAnswer);
+                                                            textSearchAssigneeController);
                                               },
                                             ),
                                           ),
@@ -1416,12 +1420,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     fontWeight: FontWeight.w500),
                               ),
                               onTap: () {
-                                SeemoreArgument argument = SeemoreArgument(
+                                ArgSeemore argument = ArgSeemore(
                                     id: widget.id.toString(),
                                     checkPer: auth.IsEdit('timeline'));
                                 Navigator.pushNamed(
-                                    context, RoutePaths.sc_ticket_seemore,
+                                    context, RoutePaths.screen_ticketSeemore,
                                     arguments: argument);
+
                                 // Navigator.push(
                                 //     context,
                                 //     MaterialPageRoute(
@@ -1650,10 +1655,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         },
                         onChanged: (text) {
                           setState(() {
-                            edittingAnswer.text;
+                            textAnswerController.text;
                           });
                         },
-                        controller: edittingAnswer,
+                        controller: textAnswerController,
                         maxLines: 3,
                         minLines: 1,
                         decoration: InputDecoration(
@@ -2086,6 +2091,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   SizedBox(
+                                    width: SizeExtension.maxWidth * 0.55,
                                     child: Text(item['name'],
                                         overflow: TextOverflow.ellipsis),
                                   ),

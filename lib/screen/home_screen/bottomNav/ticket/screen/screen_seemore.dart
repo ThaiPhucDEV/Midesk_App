@@ -10,6 +10,8 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
 import '../../../../../action/actionDialogAssignee.dart';
@@ -61,7 +63,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           backgroundColor: kAppBar,
           leading: IconButton(
             icon: Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () {
+              Navigator.of(context).popUntil((router) => router.isFirst);
+            },
           ),
           title: _buildAppBar(context),
         ),

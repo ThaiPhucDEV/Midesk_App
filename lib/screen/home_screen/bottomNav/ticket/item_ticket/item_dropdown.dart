@@ -45,7 +45,7 @@ class _Item_DropDownState extends State<Item_DropDown> {
         scrollbarThickness: 6.0,
         buttonElevation: 2, itemHeight: 45.0,
         itemPadding: const EdgeInsets.only(left: 14.0, right: 14.0, top: 8.0),
-        dropdownMaxHeight: 300,
+        // dropdownMaxHeight: 300,
         dropdownWidth: 250,
         dropdownDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),

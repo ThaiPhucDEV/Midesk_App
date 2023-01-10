@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 
@@ -159,6 +160,36 @@ class TicketAPI {
     } on AppException catch (e) {
       return Future.error(e.toString());
     }
+  }
+
+// new ticket - fetch requester
+  Future fetchRequesterAPI() async {
+    var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100};
+    var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
+        params: params);
+    if (res != null) {
+      print('result api contacts');
+      print(res.toString());
+      return res;
+    }
+    return {};
+  }
+
+// new ticket - fetch requester
+  Future createRequesterAPI(DataContacts contact) async {
+    var body = {
+      'fullname': contact.fullname,
+      'phone': contact.phone,
+      'email': contact.email,
+      'address': contact.address
+    };
+    var res = await _apiDioHttpProvider.dioPostRequest('contact', body: body);
+    if (res != null) {
+      print('result api contacts');
+      print(res.toString());
+      return res;
+    }
+    return;
   }
 
   Future updateTicketApi({

@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/utils/app_string.dart';
 
 class ScreenNewContact extends StatefulWidget {
   const ScreenNewContact({Key? key}) : super(key: key);
@@ -12,6 +13,18 @@ class ScreenNewContact extends StatefulWidget {
 }
 
 class _ScreenNewContactState extends State<ScreenNewContact> {
+  TextEditingController editName = TextEditingController();
+  TextEditingController editCompany = TextEditingController();
+  TextEditingController editPosition = TextEditingController();
+  TextEditingController editPhone = TextEditingController();
+  TextEditingController editEmail = TextEditingController();
+  TextEditingController editFacebook = TextEditingController();
+  TextEditingController editZalo = TextEditingController();
+  TextEditingController editAddress = TextEditingController();
+  TextEditingController editRelationship = TextEditingController();
+  TextEditingController editGroup = TextEditingController();
+  TextEditingController editTag = TextEditingController();
+  TextEditingController editOwner = TextEditingController();
   var list = [
     'Name',
     'Company',
@@ -45,7 +58,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   _buildBody() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [_buildAvatar(context), _buildItemRows()],
+      children: [_buildAvatar(context), _buildContent(context)],
     );
   }
 
@@ -102,7 +115,10 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   onPressed: () {
                     Navigator.maybePop(context);
                   },
-                  icon: Icon(Icons.keyboard_backspace_rounded),
+                  icon: Icon(
+                    Icons.keyboard_backspace_rounded,
+                    color: kWhiteColor,
+                  ),
                 ),
               ),
               const Expanded(
@@ -111,8 +127,10 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   alignment: Alignment.center,
                   child: Text(
                     'New Contact',
-                    style:
-                        TextStyle(fontSize: 16.0, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.bold,
+                        color: kWhiteColor),
                   ),
                 ),
               ),
@@ -120,11 +138,14 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   flex: 1,
                   child: IconButton(
                     icon: SvgPicture.asset(
-                      'assets/icon/send_icon.svg',
+                      'assets/icon/send_icon2.svg',
                       height: 25.0,
                       width: 25.0,
+                      color: kWhiteColor,
                     ),
-                    onPressed: () {},
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
                   ))
             ],
           ),
@@ -189,6 +210,94 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                 ))
             .toList(),
       ),
+    );
+  }
+
+  _buildContent(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(children: [
+              _buildStyleTitle(AppString.textName),
+              Text('*', style: TextStyle(color: kRedColor))
+            ]),
+            _buildTextFormField(
+                controller: editName,
+                validator1: AppString.textPleaseEnterName,
+                validator2: null),
+            _buildStyleTitle(AppString.textCompany),
+            _buildTextFormField(
+                controller: editCompany, validator1: null, validator2: null),
+            _buildStyleTitle(AppString.textPosition),
+            _buildTextFormField(
+                controller: editPosition, validator1: null, validator2: null),
+            Row(children: [
+              _buildStyleTitle(AppString.textPhone),
+              Text('*', style: TextStyle(color: kRedColor))
+            ]),
+            _buildTextFormField(
+                controller: editPhone,
+                validator1: AppString.textPleaseEnterPhone,
+                validator2: null),
+            _buildStyleTitle(AppString.textEmail),
+            _buildTextFormField(
+                controller: editEmail, validator1: null, validator2: null),
+            _buildStyleTitle(AppString.textFacebook),
+            _buildTextFormField(
+                controller: editFacebook, validator1: null, validator2: null),
+            _buildStyleTitle(AppString.textZalo),
+            _buildTextFormField(
+                controller: editZalo, validator1: null, validator2: null),
+            _buildStyleTitle(AppString.textAddress),
+            _buildTextFormField(
+                controller: editAddress, validator1: null, validator2: null),
+            _buildStyleTitle(AppString.textRelationship),
+            _buildTextFormField(
+                controller: editRelationship,
+                validator1: null,
+                validator2: null),
+            _buildStyleTitle(AppString.textGroup),
+            _buildTextFormField(
+                controller: editGroup, validator1: null, validator2: null),
+            _buildStyleTitle(AppString.textTag),
+            _buildTextFormField(
+                controller: editTag, validator1: null, validator2: null),
+            _buildStyleTitle(AppString.textOwner),
+            _buildTextFormField(
+                controller: editOwner, validator1: null, validator2: null),
+          ],
+        ),
+      ),
+    );
+  }
+
+  _buildStyleTitle(String title) => Text(title,
+      style: TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
+  _buildTextFormField(
+      {required controller, required validator1, required validator2}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 15),
+      child: TextFormField(
+          autofocus: true,
+          textInputAction: TextInputAction.next,
+          controller: controller,
+          style: TextStyle(fontWeight: FontWeight.bold),
+          validator: (value) {
+            if (value!.isEmpty) {
+              return validator1;
+            }
+            return validator2;
+          },
+          onChanged: (_) {},
+          decoration: InputDecoration(
+              isDense: true,
+              focusedBorder: UnderlineInputBorder(
+                  borderSide: new BorderSide(color: Colors.grey[350]!)),
+              enabledBorder: UnderlineInputBorder(
+                  borderSide: new BorderSide(color: Colors.grey[350]!)))),
     );
   }
 }

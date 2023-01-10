@@ -12,6 +12,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../utils/app_string.dart';
+import '../../navigation/Argument/agrument.dart';
 import 'customer/screen_information.dart';
 import 'customer/screen_new_contact.dart';
 
@@ -182,8 +183,8 @@ class _ContactScreenState extends State<ContactScreen> {
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
           onTap: () {
-            Navigator.pushNamed(context, RoutePaths.sc_information_contact,
-                arguments: ScInforContactAgrument(
+            Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                arguments: ArgInforContact(
                     contact: state.contact, id: state.contacts.data[index].id));
             // Navigator.push(context, MaterialPageRoute(builder: (context) {
             //   return ScreenInformation(

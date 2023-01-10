@@ -8,10 +8,8 @@ import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
-
-import 'package:flutter/cupertino.dart';
-import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
-import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/app_string.dart';
 
 class ContactScreen extends StatefulWidget {
@@ -72,10 +70,11 @@ class _ContactScreenState extends State<ContactScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.green,
         onPressed: () {
-          Navigator.push(
-              context,
-              CupertinoPageRoute(
-                  builder: (context) => const ScreenNewContact()));
+          Navigator.pushNamed(context, RoutePaths.screen_NewContact);
+          // Navigator.push(
+          //     context,
+          //     CupertinoPageRoute(
+          //         builder: (context) => const ScreenNewContact()));
         },
         child: const Icon(Icons.add),
       ),
@@ -144,7 +143,7 @@ class _ContactScreenState extends State<ContactScreen> {
                       ItemLoading(title: AppString.textLoadingWait);
                     }
                     if (state.status == StateStatusContact.success) {
-                      return _buildItem(state);
+                      return _buildItemSuccess(state);
                     }
                     if (state.status == StateStatusContact.failure) {
                       return Padding(
@@ -171,7 +170,7 @@ class _ContactScreenState extends State<ContactScreen> {
     );
   }
 
-  _buildItem(ContactsState state) {
+  _buildItemSuccess(ContactsState state) {
     return Scrollbar(
       radius: const Radius.circular(10.0),
       thickness: 6.5,
@@ -181,15 +180,18 @@ class _ContactScreenState extends State<ContactScreen> {
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
           onTap: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) {
-              return BlocProvider.value(
-                value: BlocProvider.of<ContactsCubit>(context),
-                child: ScreenInformation(
-                  contact: state.contact,
-                  id: state.contacts.data[index].id,
-                ),
-              );
-            }));
+            Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                arguments: ArgInforContact(
+                    contact: state.contact, id: state.contacts.data[index].id));
+            // Navigator.push(context, MaterialPageRoute(builder: (context) {
+            //   return BlocProvider.value(
+            //     value: BlocProvider.of<ContactsCubit>(context),
+            //     child: ScreenInformation(
+            //       contact: state.contact,
+            //       id: state.contacts.data[index].id,
+            //     ),
+            //   );
+            // }));
           },
           child: ItemContact(
             name: state.contacts.data[index].fullname ?? "Null Name",
