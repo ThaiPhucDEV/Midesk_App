@@ -60,6 +60,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   TextEditingController textSearchAssigneeController = TextEditingController();
   final titleController = TextEditingController();
   final edittitleController = TextEditingController();
+  TextEditingController editRequesterController = TextEditingController();
   List<dynamic>? dataImages;
   final auth = Authorize();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
@@ -845,6 +846,78 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         });
   }
 
+  Future _dialogRequester(BuildContext context, TicketDetailState state) {
+    editRequesterController.text = state.ticket.requesterInfo.fullname;
+    return showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            backgroundColor: kF4F4F4,
+            shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(20))),
+            insetPadding:
+                const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+            title: const Text(AppString.textRequester),
+            content: TextFormField(
+              autofocus: true,
+              maxLines: 4,
+              controller: editRequesterController,
+              decoration: const InputDecoration(
+                border: InputBorder.none,
+                fillColor: kWhiteColor,
+                filled: true,
+              ),
+              // onTap: () {
+              //   _onSearchChanged(state, edittitleController.text);
+              // },
+            ),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 15, right: 25),
+                child: GestureDetector(
+                  onTap: () async {
+                    setState(() {
+                      editRequesterController.text ==
+                          state.ticket.requesterInfo.fullname;
+                    });
+
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    AppString.textCancel,
+                    style: TextStyle(
+                        color: kBlueColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: textSmall),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 25, bottom: 15),
+                child: GestureDetector(
+                  onTap: () async {
+                    setState(() {
+                      state.ticket.requesterInfo.fullname ==
+                          editRequesterController.text;
+                    });
+
+                    // _onSearchChanged(state, edittitleController.text);
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    'OK',
+                    style: TextStyle(
+                        color: kBlueColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: textSmall),
+                  ),
+                ),
+              )
+            ],
+          );
+        });
+  }
+
   checkPerEdit() {
     return auth.IsEdit('timeline');
   }
@@ -1103,10 +1176,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   width: MediaQuery.of(context).size.width,
                   padding: EdgeInsets.only(left: 3),
                   child: TextFormField(
-                    onTap: () {
-                      if (checkPerEdit()) {
-                        _dialogtextformfield(context, state);
-                      }
+                    onTap: () async => {
+                      if (checkPerEdit()) {_dialogtextformfield(context, state)}
                     },
                     maxLines: 3,
                     minLines: 1,
@@ -1137,13 +1208,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     children: [
                       SizedBox(height: 15),
                       InkWell(
-                        onTap: () {
+                        onTap: () async {
                           if (checkPerEdit()) {
-                            DialogAssignee().dialogAssigneeDetail(
-                                state: state,
-                                context: context,
-                                editingController:
-                                    textSearchAssigneeController);
+                            _dialogRequester(context, state);
                           }
                         },
                         child: Row(
@@ -1640,13 +1707,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  offsetPopup(state.classify, context, state),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15.0),
-                    child: Container(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    offsetPopup(state.classify, context, state),
+                    Container(
                       color: kWhiteColor,
                       child: TextFormField(
                         focusNode: focusNode,
@@ -1676,8 +1743,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               )),
           if (state.images.isNotEmpty) //&& _files.isEmpty
             Padding(
@@ -1882,7 +1949,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 ),
           SizedBox(
-            height: 12,
+            height: 15,
           ),
           if (state.isShowOption) _buildItemsOption(context, state)
         ],
@@ -1978,7 +2045,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       DropdownButtonHideUnderline(
         child: DropdownButton2<ClassifyComment>(
           iconEnabledColor: Colors.blue,
-          itemPadding: const EdgeInsets.symmetric(horizontal: 15.0),
+          itemPadding: const EdgeInsets.symmetric(horizontal: 0),
           hint: const Text(
             AppString.textPublicReply,
             style: TextStyle(
