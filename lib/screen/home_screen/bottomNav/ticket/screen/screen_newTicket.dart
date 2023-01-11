@@ -400,8 +400,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                       padding: EdgeInsets.zero,
                                                       backgroundColor:
                                                           Colors.grey[50],
-                                                      label:
-                                                          Text(state.request)),
+                                                      label: Container(
+                                                          width: 120,
+                                                          child: Text(
+                                                            state.request,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ))),
                                                 )
                                               ],
                                             )
@@ -433,6 +439,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 },
                                                 label: Text(
                                                   textAssignee,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                   style: TextStyle(
                                                       color: kGreyTextColor),
                                                 ))
@@ -903,7 +911,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           ],
                                         )),
                                     TextButton(
-                                        onPressed: () {},
+                                        onPressed: () {
+                                          cubit.changeRequest(
+                                              User.fromJson(userMap)
+                                                  .data_user
+                                                  .fullname);
+                                          Navigator.pop(context);
+                                        },
                                         child: const Text(
                                           AppString.btnTakeme,
                                           style: TextStyle(color: Colors.blue),
@@ -1880,17 +1894,15 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         TextButton(
                             onPressed: () {
                               setState(() {
-                                setState(() {
-                                  textAssignee = User.fromJson(userMap)
-                                          .departments
-                                          .reduce((before, after) =>
-                                              before['name'] +
-                                              ',' +
-                                              after['name']) +
-                                      '/' +
-                                      User.fromJson(userMap).data_user.fullname;
-                                  ;
-                                });
+                                textAssignee = User.fromJson(userMap)
+                                        .departments
+                                        .reduce((before, after) =>
+                                            before['name'] +
+                                            ',' +
+                                            after['name']) +
+                                    '/' +
+                                    User.fromJson(userMap).data_user.fullname;
+                                ;
                                 Navigator.pop(context);
                               });
                             },

@@ -30,7 +30,6 @@ class ScreenInformation extends StatefulWidget {
 }
 
 class _ScreenInformationState extends State<ScreenInformation> {
-  static bool Editmode = false;
   late ContactsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var auth = Authorize();
@@ -191,18 +190,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
-                    if (DefaultTabController.of(context)?.index == 0 &&
-                        Editmode == false)
+                    if (DefaultTabController.of(context)?.index == 0)
                       PopupMenuButton(
                         offset: const Offset(-10, 50.0),
                         itemBuilder: (BuildContext context) => [
                           if (checkPerEdit())
                             PopupMenuItem(
-                                onTap: () {
-                                  setState(() {
-                                    Editmode = true;
-                                  });
-                                },
+                                onTap: () {},
                                 child: Row(
                                   children: [
                                     Icon(
