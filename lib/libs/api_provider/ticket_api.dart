@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
@@ -175,13 +176,35 @@ class TicketAPI {
     return {};
   }
 
+  //ticket-details
+  Future<Ticketdetail> updateRequesterDetail(
+      {required int id, required int idTicket}) async {
+    var body = {'contact_id': id};
+    var res =
+        await _apiDioHttpProvider.dioPutRequest('ticket/$idTicket', body: body);
+    if (res != null) {
+      print('result api contacts');
+      print(res.toString());
+      return res;
+    }
+    return Ticketdetail.empty();
+  }
+
 // new ticket - fetch requester
   Future createRequesterAPI(DataContacts contact) async {
+    // var db = {
+    //   "name": contact.fullname,
+    //   "facebook_id": "",
+    //   "email": '',
+    //   "phone": contact.phone,
+    //   "zalo_id": '',
+    // };
     var body = {
       'fullname': contact.fullname,
       'phone': contact.phone,
       'email': contact.email,
-      'address': contact.address
+      'address': contact.address,
+      // "contact": db
     };
     var res = await _apiDioHttpProvider.dioPostRequest('contact', body: body);
     if (res != null) {
@@ -365,6 +388,36 @@ class TicketAPI {
     } on AppException catch (e) {
       Future.error(e.toString());
     }
+  }
+
+  Future createTicketAPI(
+      {required String title,
+      required DataContacts contact,
+      required int idAssign,
+      required String content,
+      required String idPriority,
+      required String idCategory,
+      required String idTag,
+      required String idLabel}) async {
+    url = 'ticket';
+    var formData = FormData.fromMap({
+      'title': title,
+      'content': content,
+      'label': idLabel,
+      'priority': idPriority,
+      'category': idCategory,
+      'tags': idTag,
+      'assign_agent': idAssign,
+      'contact[name]': contact.fullname,
+      'contact[phone]': contact.phone,
+      'contact[facebook_id]': '',
+      'contact[zalo_id]': '',
+      'contact[email]': '',
+      // 'file[]':
+      //     await MultipartFile.fromFile('./text.txt', filename: 'upload.txt')
+    });
+    var respone = await _apiDioHttpProvider.dioPostRequest(url, body: formData);
+    return respone;
   }
 
   Future getCategorys({int idParent = 0}) async {

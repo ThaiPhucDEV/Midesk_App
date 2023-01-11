@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 
 import '../../model/home/contacts/contacts.dart';
+import '../../network/app_exception.dart';
 import '../../respository/ticket_repository.dart';
 
 part 'ticket_new_state.dart';
@@ -10,13 +11,96 @@ part 'ticket_new_state.dart';
 class TicketNewCubit extends Cubit<TicketNewState> {
   TicketNewCubit({required this.ticketRepo}) : super(TicketNewState());
   final TicketRepository ticketRepo;
+
   Future fetchRequester() async {
     var data = await ticketRepo.fetchRequester();
+
     emit(state.copyWith(contacts: data, state: StateStatus.success));
   }
 
-  changeRequest(String data) {
-    emit(state.copyWith(request: data, state: StateStatus.success));
+  Future fetchDepartmentsCubit() async {
+    var data = await ticketRepo.fetchDepartmentsRepo();
+    emit(state.copyWith(state: StateStatus.success, departments: data));
+  }
+
+  init() async {
+    emit(state.copyWith(state: StateStatus.loading));
+
+    await Future.wait([
+      this.fetchRequester(),
+      this.fetchDepartmentsCubit(),
+      this.getCategorysCubit(),
+      this.getLabelsCubit()
+    ]).then((value) {
+      emit(state.copyWith(state: StateStatus.success));
+    }).onError((error, stackTrace) {
+      emit(state.copyWith(state: StateStatus.failure, mess: error.toString()));
+    });
+  }
+
+  //create ticket
+  Future createTicket(
+      {required String title,
+      required DataContacts contact,
+      required int idAssign,
+      required String content,
+      required String idPriority,
+      required String idCategory,
+      required String idTag,
+      required String idLabel}) async {
+    await ticketRepo.createTicketRepo(
+        title: title,
+        contact: contact,
+        idAssign: idAssign,
+        content: content,
+        idPriority: idPriority,
+        idCategory: idCategory,
+        idTag: idTag,
+        idLabel: idLabel);
+    emit(state.copyWith(state: StateStatus.success));
+  }
+
+  //aget lable
+  Future getLabelsCubit() async {
+    var labels = await ticketRepo.getLabels();
+    emit(state.copyWith(labels: labels, state: StateStatus.success));
+  }
+
+  changePriority(String data) {
+    emit(state.copyWith(dbPriority: data, state: StateStatus.success));
+  }
+
+  changeIdPriority(String data) {
+    emit(state.copyWith(dbPriorityNumber: data, state: StateStatus.success));
+  }
+
+  changeLabel({required String data, String? idLabel}) {
+    emit(state.copyWith(
+        label: data, state: StateStatus.success, idLabel: idLabel));
+  }
+
+  changeTag({required String data, String? idTag}) {
+    emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag));
+  }
+
+  changeRequest({required String data, String? phone}) {
+    emit(state.copyWith(
+        request: data, state: StateStatus.success, phone: phone));
+  }
+
+  Future changeCategory({required String data, String? idcate}) async {
+    emit(state.copyWith(
+        category: data, state: StateStatus.success, idCategory: idcate));
+  }
+
+  Future fetchAgentByDepartmentsCubit({required int id}) async {
+    var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
+    emit(state.copyWith(state: StateStatus.success, agents: data));
+  }
+
+  changeAssign({required String data, int? id}) {
+    emit(state.copyWith(
+        department: data, state: StateStatus.success, idAgent: id));
   }
 
   Future createRequester(DataContacts contact) async {
@@ -24,5 +108,12 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       var data = await ticketRepo.fetchRequester();
       emit(state.copyWith(contacts: data, state: StateStatus.success));
     });
+  }
+
+  //-get category
+  Future getCategorysCubit({int idParent = 0}) async {
+    var categorys = await ticketRepo.getCategorys(idParent: idParent);
+    emit(state.copyWith(categorys: categorys, state: StateStatus.success));
+    return categorys; // .value thi no load dc
   }
 }

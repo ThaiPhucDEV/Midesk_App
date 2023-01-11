@@ -7,6 +7,7 @@ import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
 import 'package:midesk/model/user/User.dart';
 
 import '../accessories/style/HexColor.dart';
+import '../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../utils/app_string.dart';
@@ -17,6 +18,7 @@ class DialogAssignee {
   late TicketsCubit cubitTickets;
   late TicketSeemoreCubit cubitSeemore;
   late TicketDetailCubit cubitDetails;
+  late TicketNewCubit cubitNew;
   var action = actionChangeStatus();
 
   actionDialogAssignee(
@@ -142,11 +144,10 @@ class DialogAssignee {
   }
 
   dialogAssigneeDetail(
-      {required TicketDetailState state,
-      required BuildContext context,
-      required TextEditingController editingController}) {
+      {required BuildContext context,
+      TextEditingController? editingController}) {
     var size = MediaQuery.of(context).size;
-    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+    // cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
 
     return showGeneralDialog(
         context: context,
@@ -157,109 +158,112 @@ class DialogAssignee {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: kF4F4F4,
-                ),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
-                child: DefaultTextStyle(
-                    style: const TextStyle(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Text(
-                            AppString.textAssignee,
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        Card(
-                          elevation: 0,
-                          color: kF4F4F4,
-                          child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10.0),
-                            child: TextFormField(
-                              controller: editingController,
-                              decoration: InputDecoration(
-                                  hintText: AppString.textSearch,
-                                  hintStyle: const TextStyle(color: kCFCFCF),
-                                  suffixIcon: IconButton(
-                                    icon: const Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          height: size.height * 0.4,
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero,
-                            itemBuilder: (context, index) => Card(
-                              child: ListTile(
-                                onTap: () {
-                                  // cubitDetails.fetchAgentByDepartmentsCubit(
-                                  //     id: state.departments[index]['team_id']);
-                                  Navigator.pop(context);
-                                  dialogAgent(
-                                      id: state.departments[index]['team_id'],
-                                      context: context,
-                                      // state: state,
-                                      edittingSearch: editingController);
-                                },
-                                title: Text(
-                                  state.departments[index]['team_name']
-                                      .toString(),
-                                  style: const TextStyle(
-                                    color: kAppBar,
-                                    fontSize: 16.0,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                leading: const CircleAvatar(
-                                    backgroundColor: Colors.amber),
-                                subtitle: Text(
-                                  state.departments[index]['countAgent']
-                                          .toString() +
-                                      "\tMembers",
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                //     trailing: const Icon(Icons.arrow_right_sharp),
+          return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+            builder: (context, state) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                      color: kF4F4F4,
+                    ),
+                    padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                    child: DefaultTextStyle(
+                        style: const TextStyle(),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Container(
+                              alignment: Alignment.center,
+                              child: const Text(
+                                AppString.textAssignee,
+                                style: TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18.0,
+                                    fontWeight: FontWeight.bold),
                               ),
                             ),
-                            itemCount: state.departments.length,
-                            shrinkWrap: true,
-                          ),
-                        ),
-                        TextButton(
-                            onPressed: () {},
-                            child: const Text(
-                              AppString.btnTakeme,
-                              style: TextStyle(color: Colors.blue),
-                            ))
-                      ],
-                    )),
-              ),
-            ),
+                            Card(
+                              elevation: 0,
+                              color: kF4F4F4,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10.0),
+                                child: TextFormField(
+                                  controller: editingController,
+                                  decoration: InputDecoration(
+                                      hintText: AppString.textSearch,
+                                      hintStyle:
+                                          const TextStyle(color: kCFCFCF),
+                                      suffixIcon: IconButton(
+                                        icon: const Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              height: size.height * 0.4,
+                              child: ListView.builder(
+                                padding: EdgeInsets.zero,
+                                itemBuilder: (context, index) => Card(
+                                  child: ListTile(
+                                    onTap: () {
+                                      Navigator.pop(context);
+                                      dialogAgent(
+                                        id: state.departments[index]['team_id'],
+                                        context: context,
+                                        // state: state,
+                                      );
+                                    },
+                                    title: Text(
+                                      state.departments[index]['team_name']
+                                          .toString(),
+                                      style: const TextStyle(
+                                        color: kAppBar,
+                                        fontSize: 16.0,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    leading: const CircleAvatar(
+                                        backgroundColor: Colors.amber),
+                                    subtitle: Text(
+                                      state.departments[index]['countAgent']
+                                              .toString() +
+                                          "\tMembers",
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    //     trailing: const Icon(Icons.arrow_right_sharp),
+                                  ),
+                                ),
+                                itemCount: state.departments.length,
+                                shrinkWrap: true,
+                              ),
+                            ),
+                            TextButton(
+                                onPressed: () {},
+                                child: const Text(
+                                  AppString.btnTakeme,
+                                  style: TextStyle(color: Colors.blue),
+                                ))
+                          ],
+                        )),
+                  ),
+                ),
+              );
+            },
           );
         });
   }
 
-  dialogAgent(
-      {required BuildContext context,
-      required int id,
-      required TextEditingController edittingSearch}) {
+  dialogAgent({
+    required BuildContext context,
+    required int id,
+  }) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     cubitDetails.fetchAgentByDepartmentsCubit(id: id);
 
@@ -311,7 +315,6 @@ class DialogAssignee {
 
                                 //    padding: const EdgeInsets.all(10.0),
                                 child: TextFormField(
-                                  controller: edittingSearch,
                                   decoration: InputDecoration(
                                       hintText: 'Search',
                                       hintStyle: TextStyle(

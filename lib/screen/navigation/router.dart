@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
@@ -72,7 +73,23 @@ class AppRoute {
         return CupertinoPageRoute(
           settings: settings,
           builder: (context) {
-            return const ScreenNewTicket();
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider(
+                  lazy: false,
+                  create: (BuildContext context) =>
+                      TicketNewCubit(ticketRepo: ticketRepo),
+                  // value: BlocProvider.of<TicketNewCubit>(context),
+                ),
+                BlocProvider.value(
+                  // lazy: false,
+                  // create: (BuildContext context) =>
+                  //     TicketDetailCubit(ticketRepo, seemoreRepo),
+                  value: BlocProvider.of<TicketDetailCubit>(context),
+                ),
+              ],
+              child: ScreenNewTicket(),
+            );
           },
         );
     }

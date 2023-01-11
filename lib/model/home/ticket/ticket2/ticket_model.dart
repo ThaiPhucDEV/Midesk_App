@@ -254,6 +254,16 @@ class RequesterInfo {
     data['phone'] = this.phone;
     return data;
   }
+
+  RequesterInfo copyWith({
+    String? fullname,
+    String? phone,
+  }) {
+    return RequesterInfo(
+      fullname: fullname ?? this.fullname,
+      phone: phone ?? this.phone,
+    );
+  }
 }
 
 class GetTicketCategory {

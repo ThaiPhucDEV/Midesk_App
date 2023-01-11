@@ -11,8 +11,8 @@ class Data22 extends DataContacts {
       required super.fullname,
       super.avatar = '',
       required super.phone,
-      required super.email,
-      required super.address,
+      super.email = '',
+      super.address = '',
       super.datecreate = -1,
       super.dateupdate = -1});
 }

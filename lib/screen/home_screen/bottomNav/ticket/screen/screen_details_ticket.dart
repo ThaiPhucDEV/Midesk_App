@@ -18,6 +18,7 @@ import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_category.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
@@ -121,9 +122,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.initState();
     auth.init(userMap);
     _cubit = context.read<TicketDetailCubit>();
-    _cubit.fetchTicket(id: widget.id.toString()).whenComplete(() {
-      _cubit.fetchDepartmentsCubit();
-    }).whenComplete(() => _cubit.getCategorysCubit());
+    _cubit.init(widget.id.toString());
+    // _cubit.fetchTicket(id: widget.id.toString()).whenComplete(() {
+    //   _cubit.fetchDepartmentsCubit();
+    //   _cubit.fetchRequester();
+    // }).whenComplete(() => _cubit.getCategorysCubit());
     titleController.text = widget.titleTicket;
     edittitleController.text = titleController.text;
     _cubit.changeStateIsShowOption(false);
@@ -1082,6 +1085,157 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.dispose();
   }
 
+  _buildActionRequest(
+      {required BuildContext context,
+      required String title,
+      required TicketDetailState state}) {
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                    color: kF4F4F4),
+                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                child: DefaultTextStyle(
+                    style: const TextStyle(),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          child: Text(
+                            title.toString(),
+                            style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                        Card(
+                          elevation: 0,
+                          color: kF4F4F4,
+                          child: Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            // padding: const EdgeInsets.all(10.0),
+                            child: TextFormField(
+                              onChanged: (_) {},
+                              // controller: txtQuery,
+                              decoration: InputDecoration(
+                                  hintText: AppString.textSearch,
+                                  hintStyle: TextStyle(color: kCFCFCF),
+                                  suffixIcon: IconButton(
+                                    icon: Icon(Icons.search),
+                                    onPressed: () {},
+                                  )),
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          height: 400.0,
+                          child: ListView.builder(
+                            padding: EdgeInsets.zero,
+                            itemBuilder: (context, index) {
+                              return Card(
+                                child: ListTile(
+                                  onTap: () {
+                                    // state.copyWith(request: req);
+                                    _cubit
+                                        .changeRequest(
+                                          ticket: state.ticket,
+                                          name: state
+                                              .contacts.data[index].fullname,
+                                          idAgent:
+                                              state.contacts.data[index].id,
+// idAgent: state.
+                                          // phone:
+                                          //     state.contacts.data[index].phone
+                                        )
+                                        .whenComplete(() => _cubit
+                                            .updateTicketDetailRequester(
+                                                id: state
+                                                    .contacts.data[index].id,
+                                                idTicket: state.ticket.id)
+                                            .whenComplete(() =>
+                                                _cubit.fetchTicket(
+                                                    id: widget.id.toString())));
+                                    Navigator.pop(context);
+                                  },
+                                  title: Text(
+                                    state.contacts.data[index].fullname,
+                                    style: TextStyle(
+                                      color: kAppBar,
+                                      fontSize: 16.0,
+                                    ),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  leading: CircleAvatar(
+                                    child: Text(state
+                                        .contacts.data[index].fullname[0]
+                                        .toString()),
+                                    backgroundColor: Colors.blue,
+                                  ),
+                                  subtitle: Text(
+                                    state.contacts.data[index].email,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              );
+                            },
+                            itemCount: state.contacts.data.length,
+                            shrinkWrap: true,
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TextButton(
+                                  onPressed: () {
+                                    // addnewdialog();
+                                  },
+                                  child: Row(
+                                    children: const [
+                                      CircleAvatar(
+                                        backgroundColor: Colors.blue,
+                                        radius: 10.0,
+                                        child: Icon(Icons.add, size: 14.0),
+                                      ),
+                                      Padding(
+                                        child: Text(AppString.btnAddnew),
+                                        padding: EdgeInsets.only(left: 5.0),
+                                      )
+                                    ],
+                                  )),
+                              TextButton(
+                                  onPressed: () {},
+                                  child: const Text(
+                                    AppString.btnTakeme,
+                                    style: TextStyle(color: Colors.blue),
+                                  ))
+                            ],
+                          ),
+                        )
+                      ],
+                    )),
+              ),
+            ),
+          );
+          ;
+        });
+  }
+
   buildContent(BuildContext context, TicketDetailState state) {
     return Expanded(
       child: SingleChildScrollView(
@@ -1099,35 +1253,39 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 // ),
               ),
               child: Column(children: [
-                Container(
-                  width: MediaQuery.of(context).size.width,
-                  padding: EdgeInsets.only(left: 3),
-                  child: TextFormField(
-                    onTap: () {
-                      if (checkPerEdit()) {
-                        _dialogtextformfield(context, state);
-                      }
-                    },
-                    maxLines: 3,
-                    minLines: 1,
-                    controller: titleController,
-                    readOnly: true,
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      suffixIcon: Icon(
-                        Icons.edit,
-                        size: 15,
-                        color: k9E9E9E,
+                BlocBuilder<TicketDetailCubit, TicketDetailState>(
+                  builder: (context, state1) {
+                    return Container(
+                      width: MediaQuery.of(context).size.width,
+                      padding: EdgeInsets.only(left: 3),
+                      child: TextFormField(
+                        onTap: () {
+                          if (checkPerEdit()) {
+                            _dialogtextformfield(context, state);
+                          }
+                        },
+                        maxLines: 3,
+                        minLines: 1,
+                        controller: titleController,
+                        readOnly: true,
+                        decoration: const InputDecoration(
+                          border: InputBorder.none,
+                          suffixIcon: Icon(
+                            Icons.edit,
+                            size: 15,
+                            color: k9E9E9E,
+                          ),
+                          fillColor: kF4F4F4,
+                          filled: true,
+                        ),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            overflow: TextOverflow.ellipsis,
+                            fontSize: 15.0,
+                            color: kBlackColor),
                       ),
-                      fillColor: kF4F4F4,
-                      filled: true,
-                    ),
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        overflow: TextOverflow.ellipsis,
-                        fontSize: 15.0,
-                        color: kBlackColor),
-                  ),
+                    );
+                  },
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -1139,11 +1297,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       InkWell(
                         onTap: () {
                           if (checkPerEdit()) {
-                            DialogAssignee().dialogAssigneeDetail(
-                                state: state,
-                                context: context,
-                                editingController:
-                                    textSearchAssigneeController);
+                            _buildActionRequest(
+                              state: state,
+                              context: context,
+                              title: AppString.textRequester,
+                            );
+                            // DialogAssignee().dialogAssigneeDetail(
+
+                            //     // state: state,
+                            //     context: context,
+                            //     editingController:
+                            //         textSearchAssigneeController);
                           }
                         },
                         child: Row(
@@ -1350,7 +1514,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               if (checkPerEdit()) {
                                                 DialogAssignee()
                                                     .dialogAssigneeDetail(
-                                                        state: state,
                                                         context: context,
                                                         editingController:
                                                             textSearchAssigneeController);
@@ -1378,7 +1541,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   if (checkPerEdit()) {
                                                     DialogAssignee()
                                                         .dialogAssigneeDetail(
-                                                            state: state,
+                                                            // state: state,
                                                             context: context,
                                                             editingController:
                                                                 textSearchAssigneeController);
@@ -1397,7 +1560,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               onPressed: () {
                                                 DialogAssignee()
                                                     .dialogAssigneeDetail(
-                                                        state: state,
+                                                        // state: state,
                                                         context: context,
                                                         editingController:
                                                             textSearchAssigneeController);

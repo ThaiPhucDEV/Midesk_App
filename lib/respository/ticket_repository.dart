@@ -22,6 +22,36 @@ class TicketRepository {
     return result;
   }
 
+//create ticket
+  Future createTicketRepo(
+      {required String title,
+      required DataContacts contact,
+      required int idAssign,
+      required String content,
+      required String idPriority,
+      required String idCategory,
+      required String idTag,
+      required String idLabel}) async {
+    await api.createTicketAPI(
+        title: title,
+        contact: contact,
+        idAssign: idAssign,
+        content: content,
+        idPriority: idPriority,
+        idCategory: idCategory,
+        idTag: idTag,
+        idLabel: idLabel);
+  }
+
+  Future getLabels() async {
+    try {
+      var data = await api.getLables();
+      return data['data']['data'];
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
   //new Ticket - get requester
   Future<Contacts> fetchRequester() async {
     try {
@@ -34,12 +64,20 @@ class TicketRepository {
     return const Contacts.empty();
   }
 
+  //ticket-details
+  Future<Ticketdetail> updateRequesterTicketDetail(
+      {required int id, required int idTicket}) async {
+    var data = await api.updateRequesterDetail(id: id, idTicket: idTicket);
+    print(data.toString());
+    return data;
+  }
+
   //new ticket - post requester
   Future createRequesterRepo(DataContacts contact) async {
     var data = await api.createRequesterAPI(contact);
     try {
       print('ket qua truy van');
-      print(data .toString());
+      print(data.toString());
       return data;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -246,6 +284,22 @@ class TicketRepository {
       return res['data']['data'];
     } on AppException catch (e) {
       Future.error(e.toString());
+    }
+  }
+
+  //get category
+  Future getCategorys({int idParent = 0, TicketDetailState? state}) async {
+    try {
+      var data = await api.getCategorys(idParent: idParent);
+      if (data['status'] == false) {
+        // state?.checkAction = false;
+        return Future.error(data.toString());
+      } else {
+        // state?.checkAction = true;
+        return data['data']['data'];
+      }
+    } on AppException catch (e) {
+      return Future.error(e.toString());
     }
   }
 }

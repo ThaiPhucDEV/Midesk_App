@@ -145,7 +145,7 @@ class AppString {
   static const String textHide = 'Hide';
   static const String textSearchResult = 'Search Results';
   static const String textEmployeeAssignee = 'Staff in charge';
-  static const String textenteradescription = 'Enter a description';
+  static const String textEnteradescription = 'Enter a description';
 
   static const String textLastUpdate = 'Last update date';
   static const String textToday = 'Today';
