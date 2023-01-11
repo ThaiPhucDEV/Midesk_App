@@ -6,6 +6,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:path/path.dart';
 
 import '../../../../model/home/contacts/contacts.dart';

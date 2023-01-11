@@ -30,6 +30,7 @@ class ScreenInformation extends StatefulWidget {
 }
 
 class _ScreenInformationState extends State<ScreenInformation> {
+  static bool Editmode = false;
   late ContactsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var auth = Authorize();
@@ -45,6 +46,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
     _cubit = context.read<ContactsCubit>();
     _cubit.fetchDetailContacts(id: widget.id);
     super.initState();
+    bool Editmode = false;
   }
 
   @override
@@ -142,6 +144,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
     );
   }
 
+  checkPerEdit() {
+    return auth.IsEdit('timeline');
+  }
+
+  checkPerDelete() {
+    return auth.IsDelete('timeline');
+  }
+
   _buildAppBar(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
@@ -181,30 +191,42 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
-                    if (DefaultTabController.of(context)?.index == 0)
+                    if (DefaultTabController.of(context)?.index == 0 &&
+                        Editmode == false)
                       PopupMenuButton(
                         offset: const Offset(-10, 50.0),
                         itemBuilder: (BuildContext context) => [
-                          PopupMenuItem(
-                              child: Row(
-                            children: [
-                              Icon(
-                                Icons.mode_edit_outlined,
-                                color: kBlackColor,
-                              ),
-                              Text('Edit'),
-                            ],
-                          )),
-                          PopupMenuItem(
-                              child: Row(
-                            children: [
-                              Icon(
-                                Icons.delete_forever_outlined,
-                                color: kBlackColor,
-                              ),
-                              Text('Delete'),
-                            ],
-                          )),
+                          if (checkPerEdit())
+                            PopupMenuItem(
+                                onTap: () {
+                                  setState(() {
+                                    Editmode = true;
+                                  });
+                                },
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.mode_edit_outlined,
+                                      color: kBlackColor,
+                                    ),
+                                    Text('Edit'),
+                                  ],
+                                )),
+                          if (checkPerDelete())
+                            PopupMenuItem(
+                                onTap: () {
+                                  Future.delayed(const Duration(seconds: 0),
+                                      () => _dialogDelete(context));
+                                },
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.delete_forever_outlined,
+                                      color: kBlackColor,
+                                    ),
+                                    Text('Delete'),
+                                  ],
+                                )),
                         ],
                       ),
                     if (DefaultTabController.of(context)?.index == 2)
@@ -220,6 +242,50 @@ class _ScreenInformationState extends State<ScreenInformation> {
         );
       },
     );
+  }
+
+  _dialogDelete(BuildContext context) {
+    return showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text(AppString.textAlertDeleteContract),
+            content: const Text(AppString.textContentAlertDeleteContract),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 15, right: 25),
+                child: GestureDetector(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    AppString.textCancel,
+                    style: TextStyle(
+                        color: kBlueColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: textSmall),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 25, bottom: 15),
+                child: GestureDetector(
+                  onTap: () {
+                    // _onSearchChanged(state, edittitleController.text);
+                    Navigator.pop(context);
+                  },
+                  child: Text(
+                    'OK',
+                    style: TextStyle(
+                        color: kBlueColor,
+                        fontWeight: FontWeight.bold,
+                        fontSize: textSmall),
+                  ),
+                ),
+              )
+            ],
+          );
+        });
   }
 
   void _filterdialogticket() {

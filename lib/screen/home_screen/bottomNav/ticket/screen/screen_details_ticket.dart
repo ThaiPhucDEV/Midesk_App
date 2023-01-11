@@ -876,10 +876,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 padding: const EdgeInsets.only(bottom: 15, right: 25),
                 child: GestureDetector(
                   onTap: () async {
-                    setState(() {
-                      editRequesterController.text ==
-                          state.ticket.requesterInfo.fullname;
-                    });
+                    editRequesterController.text ==
+                        state.ticket.requesterInfo.fullname;
 
                     Navigator.pop(context);
                   },
@@ -896,11 +894,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 padding: const EdgeInsets.only(right: 25, bottom: 15),
                 child: GestureDetector(
                   onTap: () async {
-                    setState(() {
-                      state.ticket.requesterInfo.fullname ==
-                          editRequesterController.text;
-                    });
-
+                    state.ticket.requesterInfo.fullname ==
+                        editRequesterController.text;
                     // _onSearchChanged(state, edittitleController.text);
                     Navigator.pop(context);
                   },
