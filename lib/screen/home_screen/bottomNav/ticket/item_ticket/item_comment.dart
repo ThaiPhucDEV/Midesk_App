@@ -50,7 +50,7 @@ class _ItemCommentState extends State<ItemComment> {
       },
       child: Container(
         decoration: BoxDecoration(
-            color: widget.private == 0 ? kColorCommentPublic : Colors.white,
+            color: widget.private == 1 ? kColorCommentPublic : Colors.white,
             border: Border.all(
               width: 0.3,
               color: kBorderComment,

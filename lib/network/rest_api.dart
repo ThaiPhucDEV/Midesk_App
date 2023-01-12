@@ -186,11 +186,14 @@ class DioHttpProvider {
 
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
-      if (e.response!.statusCode == 403) {
-        responseJson = e.response!.data;
-      } else {
-        // throw FetchDataException(message: 'No Internet connection');
-      }
+      // if (e.response!.statusCode == 403) {
+      responseJson = e.response!.data;
+      throw BadRequestException(
+          errorCode: e.response!.statusCode, message: responseJson['message']);
+
+      // } else {
+      //   // throw FetchDataException(message: 'No Internet connection');
+      // }
     }
     return responseJson;
   }

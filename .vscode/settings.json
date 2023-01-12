@@ -4,6 +4,7 @@
     "cSpell.words": [
         "showpassword"
     ],
+    "git.ignoreLimitWarning": true,
     // "dart.flutterSdkPath": ".fvm/flutter_sdk",
     // "search.exclude": {
     //     "**/.fvm": true

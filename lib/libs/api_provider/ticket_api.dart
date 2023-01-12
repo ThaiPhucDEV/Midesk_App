@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
@@ -395,11 +396,12 @@ class TicketAPI {
       required DataContacts contact,
       required int idAssign,
       required String content,
-      required String idPriority,
+      required int idPriority,
       required String idCategory,
       required String idTag,
       required String idLabel}) async {
     url = 'ticket';
+
     var formData = FormData.fromMap({
       'title': title,
       'content': content,
@@ -407,6 +409,7 @@ class TicketAPI {
       'priority': idPriority,
       'category': idCategory,
       'tags': idTag,
+      // 'assign_agent': 13,
       'assign_agent': idAssign,
       'contact[name]': contact.fullname,
       'contact[phone]': contact.phone,
@@ -416,8 +419,20 @@ class TicketAPI {
       // 'file[]':
       //     await MultipartFile.fromFile('./text.txt', filename: 'upload.txt')
     });
-    var respone = await _apiDioHttpProvider.dioPostRequest(url, body: formData);
-    return respone;
+
+    try {
+      var respone =
+          await _apiDioHttpProvider.dioPostRequest(url, body: formData);
+      print('data response');
+      print(respone.toString());
+      return respone;
+    } catch (e) {
+      return Future.error(e.toString());
+    }
+
+    // if (respone.statusCode == 422) {
+    //   return Future.error;
+    // }
   }
 
   Future getCategorys({int idParent = 0}) async {

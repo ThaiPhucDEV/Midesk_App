@@ -57,7 +57,7 @@ const Color KVoice = Color(0xFF65CC14);
 const Color KWeb = Color(0xFF78B569);
 const Color KEmail = Color(0xFFC27BA0);
 const Color KAPI = Color(0xFFDAC3F7);
-const Color KOther = Color(0xFFBCF2C5);
+const Color KOther = Color.fromARGB(255, 78, 123, 206);
 
 const Color kMideskTag = Color(0xFFBCF2C5);
 const Color kMiCXMTag = Color(0xFFB85BEA);

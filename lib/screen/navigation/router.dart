@@ -19,6 +19,8 @@ class AppRoute {
   final ticketRepo = TicketRepository();
   final seemoreRepo = SeemoreRepository();
   Route<dynamic>? generateRoute(RouteSettings settings) {
+    final TicketNewCubit cubit = TicketNewCubit(ticketRepo: ticketRepo);
+    final TicketDetailCubit cubit2 = TicketDetailCubit(ticketRepo, seemoreRepo);
     switch (settings.name) {
       case RoutePaths.screen_ticketDetail:
         return MaterialPageRoute(
@@ -70,23 +72,17 @@ class AppRoute {
           },
         );
       case RoutePaths.screen_createTicket:
-        return CupertinoPageRoute(
+        return MaterialPageRoute<String>(
           settings: settings,
           builder: (context) {
             return MultiBlocProvider(
               providers: [
-                BlocProvider(
-                  lazy: false,
-                  create: (BuildContext context) =>
-                      TicketNewCubit(ticketRepo: ticketRepo),
-                  // value: BlocProvider.of<TicketNewCubit>(context),
-                ),
                 BlocProvider.value(
-                  // lazy: false,
-                  // create: (BuildContext context) =>
-                  //     TicketDetailCubit(ticketRepo, seemoreRepo),
-                  value: BlocProvider.of<TicketDetailCubit>(context),
-                ),
+                    // create: (BuildContext context) =>
+                    //     TicketNewCubit(ticketRepo: ticketRepo),
+                    value: cubit),
+
+                // value: BlocProvider.of<TicketNewCubit>(context)),
               ],
               child: ScreenNewTicket(),
             );

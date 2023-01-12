@@ -87,7 +87,7 @@ class AppString {
   static const String textSeemore = 'See more';
   static const String textUnknow = 'Unknow';
   static const String textPublicReply = 'Public Reply';
-  static const String textInternalReply = 'Internal Reply';
+  static const String textInternalReply = 'Internal Note';
   static const String textEdit = 'Edit';
   static const String textDelete = 'Delete';
   static const String textMerge = 'Merge';

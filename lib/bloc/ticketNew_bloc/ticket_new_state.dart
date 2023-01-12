@@ -1,6 +1,6 @@
 part of 'ticket_new_cubit.dart';
 
-enum StateStatus { init, loading, success, failure }
+enum StateStatus { init, loading, success, failure, submitted }
 
 class TicketNewState {
   final StateStatus state;
@@ -11,7 +11,7 @@ class TicketNewState {
   final String phone;
   final Contacts contacts;
   final String dbPriority;
-  final String idPriority;
+  final int idPriority;
   final String tag;
   final String label;
   final String idCategory;
@@ -32,7 +32,7 @@ class TicketNewState {
       this.request = "Requester",
       this.dbPriority = "",
       this.tag = "",
-      this.idPriority = '',
+      this.idPriority = 0,
       this.idCategory = '',
       this.idLabel = '',
       this.idTag = '385',
@@ -47,9 +47,9 @@ class TicketNewState {
   TicketNewState copyWith(
       {StateStatus? state,
       Contacts? contacts,
-      String? mess,
+      String? message,
       String? dbPriority,
-      String? dbPriorityNumber,
+      int? dbPriorityNumber,
       String? department,
       String? label,
       List<dynamic>? labels,
@@ -83,6 +83,11 @@ class TicketNewState {
         tag: tag ?? this.tag,
         contacts: contacts ?? this.contacts,
         phone: phone ?? this.phone,
-        message: message);
+        message: message ?? this.message);
+  }
+
+  @override
+  String toString() {
+    return 'TicketNewState(state: $state, message: $message, request: $request, categorys: $categorys, category: $category, phone: $phone, contacts: $contacts, dbPriority: $dbPriority, idPriority: $idPriority, tag: $tag, label: $label, idCategory: $idCategory, idLabel: $idLabel, idTag: $idTag, idAgent: $idAgent, labels: $labels, departments: $departments, agents: $agents, department: $department)';
   }
 }

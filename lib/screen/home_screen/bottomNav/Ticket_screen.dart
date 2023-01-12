@@ -100,8 +100,19 @@ class _TicketScreenState extends State<TicketScreen> {
               ? FloatingActionButton(
                   backgroundColor: Colors.green,
                   onPressed: () {
-                    Navigator.pushNamed(
+                    Navigator.pushNamed<String>(
                         context, RoutePaths.screen_createTicket);
+                    //     .then((value) {
+                    //   if (value != null)
+                    //     showDialog(
+                    //       context: context,
+                    //       builder: (context) {
+                    //         return Dialog(
+                    //           child: Text(value!),
+                    //         );
+                    //       },
+                    //     );
+                    // }
                   },
                   child: const Icon(
                     Icons.add,

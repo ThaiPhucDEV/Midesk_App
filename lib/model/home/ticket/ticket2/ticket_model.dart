@@ -360,7 +360,7 @@ class GetTicketsDetail {
       {this.id = -1,
       this.content = "",
       this.type = "",
-      this.dateCreate = -1,
+      this.dateCreate = 1661223786,
       this.attaments = const [],
       this.private = -1,
       this.getTicketCreator = const GetTicketsCreator.empty()});

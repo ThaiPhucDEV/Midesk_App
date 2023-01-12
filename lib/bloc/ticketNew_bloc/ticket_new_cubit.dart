@@ -34,7 +34,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     ]).then((value) {
       emit(state.copyWith(state: StateStatus.success));
     }).onError((error, stackTrace) {
-      emit(state.copyWith(state: StateStatus.failure, mess: error.toString()));
+      emit(state.copyWith(
+          state: StateStatus.failure, message: error.toString()));
     });
   }
 
@@ -44,20 +45,27 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       required DataContacts contact,
       required int idAssign,
       required String content,
-      required String idPriority,
+      required int idPriority,
       required String idCategory,
       required String idTag,
       required String idLabel}) async {
-    await ticketRepo.createTicketRepo(
-        title: title,
-        contact: contact,
-        idAssign: idAssign,
-        content: content,
-        idPriority: idPriority,
-        idCategory: idCategory,
-        idTag: idTag,
-        idLabel: idLabel);
-    emit(state.copyWith(state: StateStatus.success));
+    await ticketRepo
+        .createTicketRepo(
+            title: title,
+            contact: contact,
+            idAssign: idAssign,
+            content: content,
+            idPriority: idPriority,
+            idCategory: idCategory,
+            idTag: idTag,
+            idLabel: idLabel)
+        .then((value) => emit(state.copyWith(state: StateStatus.submitted)))
+        .onError((error, stackTrace) {
+      print(error);
+      print(stackTrace);
+      emit(state.copyWith(
+          message: error.toString(), state: StateStatus.failure));
+    });
   }
 
   //aget lable
@@ -70,7 +78,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(dbPriority: data, state: StateStatus.success));
   }
 
-  changeIdPriority(String data) {
+  changeIdPriority(int data) {
     emit(state.copyWith(dbPriorityNumber: data, state: StateStatus.success));
   }
 
@@ -96,9 +104,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
     emit(state.copyWith(state: StateStatus.success, agents: data));
+    return data;
   }
 
   changeAssign({required String data, int? id}) {
+    print(data);
     emit(state.copyWith(
         department: data, state: StateStatus.success, idAgent: id));
   }

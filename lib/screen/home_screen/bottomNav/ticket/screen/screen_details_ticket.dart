@@ -122,11 +122,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.initState();
     auth.init(userMap);
     _cubit = context.read<TicketDetailCubit>();
-    _cubit.init(widget.id.toString());
-    // _cubit.fetchTicket(id: widget.id.toString()).whenComplete(() {
-    //   _cubit.fetchDepartmentsCubit();
-    //   _cubit.fetchRequester();
-    // }).whenComplete(() => _cubit.getCategorysCubit());
+    // _cubit.init(widget.id.toString());
+    _cubit
+        .fetchTicket(id: widget.id.toString())
+        .whenComplete(() {
+          _cubit.fetchRequester();
+        })
+        .whenComplete(() => _cubit.getCategorysCubit())
+        .whenComplete(() => _cubit.fetchDepartmentsCubit());
     titleController.text = widget.titleTicket;
     edittitleController.text = titleController.text;
     _cubit.changeStateIsShowOption(false);

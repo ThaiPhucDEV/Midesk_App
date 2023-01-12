@@ -28,19 +28,21 @@ class TicketRepository {
       required DataContacts contact,
       required int idAssign,
       required String content,
-      required String idPriority,
+      required int idPriority,
       required String idCategory,
       required String idTag,
       required String idLabel}) async {
-    await api.createTicketAPI(
-        title: title,
-        contact: contact,
-        idAssign: idAssign,
-        content: content,
-        idPriority: idPriority,
-        idCategory: idCategory,
-        idTag: idTag,
-        idLabel: idLabel);
+    await api
+        .createTicketAPI(
+            title: title,
+            contact: contact,
+            idAssign: idAssign,
+            content: content,
+            idPriority: idPriority + 1,
+            idCategory: idCategory,
+            idTag: idTag,
+            idLabel: idLabel)
+        .onError((error, stackTrace) => Future.error(error.toString()));
   }
 
   Future getLabels() async {
