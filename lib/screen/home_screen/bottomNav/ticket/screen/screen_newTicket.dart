@@ -73,7 +73,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   String textAssignee = '-';
   final List<String> items = [
     AppString.textPublicReply,
-    AppString.textInternalReply
+    AppString.textInternalNote
   ];
   String? selectedValue;
   List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
@@ -1927,7 +1927,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
-          itemPadding: const EdgeInsets.symmetric(horizontal: 0.0),
+          itemPadding: const EdgeInsets.only(left: 10),
           iconEnabledColor: Colors.blue,
           hint: const Text(
             AppString.textPublicReply,

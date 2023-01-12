@@ -221,19 +221,13 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              _buildStyleTitle(AppString.textName),
+              _buildStyleTitle(AppString.textFullName),
               Text('*', style: TextStyle(color: kRedColor))
             ]),
             _buildTextFormField(
                 controller: editName,
                 validator1: AppString.textPleaseEnterName,
                 validator2: null),
-            _buildStyleTitle(AppString.textCompany),
-            _buildTextFormField(
-                controller: editCompany, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textPosition),
-            _buildTextFormField(
-                controller: editPosition, validator1: null, validator2: null),
             Row(children: [
               _buildStyleTitle(AppString.textPhone),
               Text('*', style: TextStyle(color: kRedColor))
@@ -245,29 +239,9 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
             _buildStyleTitle(AppString.textEmail),
             _buildTextFormField(
                 controller: editEmail, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textFacebook),
-            _buildTextFormField(
-                controller: editFacebook, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textZalo),
-            _buildTextFormField(
-                controller: editZalo, validator1: null, validator2: null),
             _buildStyleTitle(AppString.textAddress),
             _buildTextFormField(
                 controller: editAddress, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textRelationship),
-            _buildTextFormField(
-                controller: editRelationship,
-                validator1: null,
-                validator2: null),
-            _buildStyleTitle(AppString.textGroup),
-            _buildTextFormField(
-                controller: editGroup, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textTag),
-            _buildTextFormField(
-                controller: editTag, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textOwner),
-            _buildTextFormField(
-                controller: editOwner, validator1: null, validator2: null),
           ],
         ),
       ),

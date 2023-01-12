@@ -11,7 +11,7 @@ enum ClassifyComment {
       case ClassifyComment.public:
         return 'Public Reply';
       case ClassifyComment.internal:
-        return 'Internal Reply';
+        return 'Internal Note';
       default:
         return 'data error comment calssify';
     }

@@ -2040,7 +2040,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       DropdownButtonHideUnderline(
         child: DropdownButton2<ClassifyComment>(
           iconEnabledColor: Colors.blue,
-          itemPadding: const EdgeInsets.symmetric(horizontal: 0),
+          itemPadding: const EdgeInsets.only(left: 10),
           hint: const Text(
             AppString.textPublicReply,
             style: TextStyle(
