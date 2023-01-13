@@ -4,7 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:midesk/respository/chat_respository.dart';
 
-import '../../../model/chat/Message.dart';
+import '../../../model/chat/MessageDetail.dart';
 
 part 'chat_page_state.dart';
 

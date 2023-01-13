@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/model/chat/Message.dart';
+import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_description.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_email.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_image.dart';

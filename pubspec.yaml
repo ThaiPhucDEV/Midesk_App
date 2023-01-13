@@ -95,6 +95,9 @@ dependencies:
   timezone: ^0.9.0
   package_info: ^2.0.2
   hidable: ^1.0.3
+  mime: ^1.0.2
+  http: ^0.13.5
+  flutter_chat_ui: ^1.6.6
   
 
 dev_dependencies:

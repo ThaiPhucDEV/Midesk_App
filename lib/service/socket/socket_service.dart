@@ -3,20 +3,20 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
-import 'package:midesk/model/chat/Message.dart';
+import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 class SocketService {
-  static late StreamController<Message> _socketResponse;
+  static late StreamController<MessageDetail> _socketResponse;
   static late StreamController<List<String>> _userResponse;
   static late io.Socket _socket;
   static String _userName = '';
 
   static String? get userId => _socket.id;
 
-  static Stream<Message> get getResponse =>
+  static Stream<MessageDetail> get getResponse =>
       _socketResponse.stream.asBroadcastStream();
   static Stream<List<String>> get userResponse =>
       _userResponse.stream.asBroadcastStream();
@@ -49,8 +49,7 @@ class SocketService {
       'user_id': user.data_user.agent_id,
       'created_by': fullname
     };
-    _socket.emit(
-        'SEND_MESSAGE_SOCIAL', params);
+    _socket.emit('SEND_MESSAGE_SOCIAL', params);
   }
 
   static void connectAndListen(ChatMessage chats) {
@@ -58,7 +57,7 @@ class SocketService {
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
     String? fullname = user.data_user.fullname;
-    _socketResponse = StreamController<Message>();
+    _socketResponse = StreamController<MessageDetail>();
     _userResponse = StreamController<List<String>>();
     _socket = io.io(serverUrl, <String, dynamic>{
       "transports": ['websocket']
@@ -84,11 +83,7 @@ class SocketService {
 
     // ====== lắng nghe message trả về
     _socket.on(
-        'NEW_MESSAGE',
-        (data) => {
-          print(data), 
-          coverToListChat(data[0])
-          });
+        'NEW_MESSAGE', (data) => {print(data), coverToListChat(data[0])});
 
     // ====== đây là các tin nhấn đang có
     _socket.on(
@@ -118,7 +113,7 @@ class SocketService {
 
   static coverToListChat(List<dynamic> data) async {
     for (var i in data) {
-      Message message = Message.fromRawJson(i);
+      MessageDetail message = MessageDetail.fromRawJson(i);
       setMessage(
           message.id,
           message.groupid,
@@ -147,7 +142,7 @@ class SocketService {
     int? reply,
     String? url,
   ) {
-    Message messageModel = Message(
+    MessageDetail messageModel = MessageDetail(
         id: id,
         groupid: grouped,
         channel: channel,

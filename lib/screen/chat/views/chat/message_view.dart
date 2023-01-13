@@ -3,14 +3,14 @@ import 'package:flutter_html/flutter_html.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/model/chat/Message.dart';
+import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'dart:convert';
 import 'package:html/dom.dart' as dom;
 
 class MessageView extends StatelessWidget {
-  final Message chat;
+  final MessageDetail chat;
   MessageView({Key? key, required this.chat}) : super(key: key);
   final f = DateFormat('hh:mm a');
 
@@ -106,7 +106,7 @@ class MessageView extends StatelessWidget {
     return false;
   }
 
-  buildContentMessage(Message chatMessage, bool isSendByUser) {
+  buildContentMessage(MessageDetail chatMessage, bool isSendByUser) {
     if (chatMessage.item == "image") {
       return ImageMessage(message: chatMessage);
     } else {
@@ -118,7 +118,7 @@ class MessageView extends StatelessWidget {
 class ImageMessage extends StatelessWidget {
   const ImageMessage({Key? key, required this.message}) : super(key: key);
 
-  final Message message;
+  final MessageDetail message;
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
@@ -151,7 +151,7 @@ class TextMessage extends StatelessWidget {
   const TextMessage({Key? key, this.message, required this.isSender})
       : super(key: key);
 
-  final Message? message;
+  final MessageDetail? message;
   final bool isSender;
   @override
   Widget build(BuildContext context) {
