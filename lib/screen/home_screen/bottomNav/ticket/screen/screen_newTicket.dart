@@ -25,6 +25,7 @@ import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionDialogAssignee.dart';
 import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../components/text_customize.dart';
+import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 
@@ -151,7 +152,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     }
   }
 
-  final formKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>();
 
   removeFile(BuildContext context, int index) async {
     if (_files.isNotEmpty) {
@@ -378,13 +379,20 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         listener: (context, state) {
           if (state.state == StateStatus.failure) {
             showDialog(
-              context: context,
-              builder: (context) {
-                return Dialog(
-                  child: Text(state.message),
-                );
-              },
-            );
+                context: context,
+                builder: (context) {
+                  return CupertinoAlertDialog(
+                    title: Text('Failed, Please try again!'),
+                    // content: Text('!'),
+                    actions: <Widget>[
+                      TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: Text('OK')),
+                    ],
+                  );
+                });
             // Navigator.of(context).pop<String>(state.message);/
           }
 
@@ -537,8 +545,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                       padding: EdgeInsets.zero,
                                                       backgroundColor:
                                                           Colors.grey[50],
-                                                      label:
-                                                          Text(state.request)),
+                                                      label: Container(
+                                                          width: 120,
+                                                          child: Text(
+                                                            state.request,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                          ))),
                                                 )
                                               ],
                                             )
@@ -1175,6 +1189,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             children: [
                               TextButton(
                                   onPressed: () {
+                                    Navigator.of(context).pop();
                                     addnewdialog();
                                   },
                                   child: Row(
@@ -1191,7 +1206,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     ],
                                   )),
                               TextButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    cubit.changeRequest(
+                                        data: User.fromJson(userMap)
+                                            .data_user
+                                            .fullname);
+                                    Navigator.pop(context);
+                                  },
                                   child: const Text(
                                     AppString.btnTakeme,
                                     style: TextStyle(color: Colors.blue),
@@ -1231,114 +1252,133 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
                     child: DefaultTextStyle(
                         style: const TextStyle(),
-                        child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                child: Center(
-                                  child: Text(
-                                    AppString.textNewRequester,
-                                    style: const TextStyle(
-                                        color: kBlackColor,
-                                        fontSize: 18.0,
-                                        fontWeight: FontWeight.bold),
+                        child: Form(
+                          key: _formKey,
+                          child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  child: Center(
+                                    child: Text(
+                                      AppString.textNewRequester,
+                                      style: const TextStyle(
+                                          color: kBlackColor,
+                                          fontSize: 18.0,
+                                          fontWeight: FontWeight.bold),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              SizedBox(
-                                height: 20,
-                              ),
-                              Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 15),
-                                child: Container(
-                                  height: 1,
-                                  color: kBlackColor,
+                                SizedBox(
+                                  height: 20,
                                 ),
-                              ),
-                              SizedBox(height: 30),
-                              Row(
-                                children: [
-                                  _buildStyleTitle(AppString.textFullName),
-                                  Text('*', style: TextStyle(color: kRedColor))
-                                ],
-                              ),
-                              _TextFieldNewRequester(
-                                  controller: NewRequesterName),
-                              Row(
-                                children: [
-                                  _buildStyleTitle(AppString.textPhone),
-                                  Text('*', style: TextStyle(color: kRedColor))
-                                ],
-                              ),
-                              _TextFieldNewRequester(
-                                  controller: NewRequesterPhone),
-                              _buildStyleTitle(AppString.textEmail),
-                              _TextFieldNewRequester(
-                                  controller: NewRequesterEmail),
-                              _buildStyleTitle(AppString.textAddress),
-                              _TextFieldNewRequester(
-                                  controller: NewRequesterAddress),
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(),
-                                  TextButton(
-                                      onPressed: () {
-                                        Data22 data = Data22(
-                                            fullname: NewRequesterName.text,
-                                            phone: NewRequesterPhone.text,
-                                            email: NewRequesterEmail.text,
-                                            address: NewRequesterAddress.text);
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 15),
+                                  child: Container(
+                                    height: 1,
+                                    color: kBlackColor,
+                                  ),
+                                ),
+                                SizedBox(height: 30),
+                                Row(
+                                  children: [
+                                    _buildStyleTitle(AppString.textFullName),
+                                    Text('*',
+                                        style: TextStyle(color: kRedColor))
+                                  ],
+                                ),
+                                _TextFieldNewRequester(
+                                    controller: NewRequesterName),
+                                Row(
+                                  children: [
+                                    _buildStyleTitle(AppString.textPhone),
+                                    Text('*',
+                                        style: TextStyle(color: kRedColor))
+                                  ],
+                                ),
+                                _TextFieldNewRequester(
+                                    type: TextInputType.number,
+                                    controller: NewRequesterPhone),
+                                _buildStyleTitle(AppString.textEmail),
+                                _TextFieldNewRequester(
+                                    controller: NewRequesterEmail),
+                                _buildStyleTitle(AppString.textAddress),
+                                _TextFieldNewRequester(
+                                    controller: NewRequesterAddress),
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Container(),
+                                    TextButton(
+                                        onPressed: () {
+                                          if (_formKey.currentState!
+                                              .validate()) {
+                                            Data22 data = Data22(
+                                                fullname: NewRequesterName.text,
+                                                phone: NewRequesterPhone.text,
+                                                email: NewRequesterEmail.text,
+                                                address:
+                                                    NewRequesterAddress.text);
 
-                                        // cubit.createRequester(data).then((va) =>
-                                        //     cubit.changeRequest(data.fullname));
-                                        cubit
-                                            .createRequester(data)
-                                            .then((value) =>
-                                                cubit.changeRequest(
-                                                    data: data.fullname))
-                                            .onError((error, stackTrace) =>
-                                                cubit.changeRequest(
-                                                    data: 'Requester'));
-                                        NewRequesterName.clear();
-                                        NewRequesterPhone.clear();
-                                        NewRequesterEmail.clear();
-                                        NewRequesterAddress.clear();
+                                            cubit
+                                                .createRequester(data)
+                                                .then((value) =>
+                                                    cubit.changeRequest(
+                                                        data: data.fullname))
+                                                .onError((error, stackTrace) =>
+                                                    cubit.changeRequest(
+                                                        data: 'Requester'));
+                                            NewRequesterName.clear();
+                                            NewRequesterPhone.clear();
+                                            NewRequesterEmail.clear();
+                                            NewRequesterAddress.clear();
 
-                                        Navigator.pop(context);
-                                        Navigator.pop(context);
-                                      },
-                                      child: const Text(
-                                        AppString.textAdd,
-                                        style: TextStyle(color: Colors.blue),
-                                      )),
-                                ],
-                              )
-                            ]))),
+                                            Navigator.pop(context);
+                                          }
+                                        },
+                                        child: const Text(
+                                          AppString.textSubmit,
+                                          style: TextStyle(color: Colors.blue),
+                                        )),
+                                  ],
+                                )
+                              ]),
+                        ))),
               ));
             },
           );
         });
   }
 
-  _TextFieldNewRequester({required controller}) {
+  _TextFieldNewRequester(
+      {required TextEditingController controller, TextInputType? type}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
-      child: Container(
+      child: SizedBox(
         height: 45,
         child: Card(
           elevation: 0,
           color: kF4F4F4,
           child: TextFormField(
-              autofocus: true,
+              keyboardType: type,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter value';
+                }
+                return null;
+              },
               textInputAction: TextInputAction.next,
               controller: controller,
               style: TextStyle(fontWeight: FontWeight.bold),
               onChanged: (_) {},
               decoration: InputDecoration(
+                  suffixIcon: IconButton(
+                      onPressed: () {
+                        controller.clear();
+                      },
+                      icon: Icon(Icons.highlight_remove_sharp)),
                   isDense: true,
                   focusedBorder: UnderlineInputBorder(
                       borderSide: new BorderSide(color: Colors.grey[350]!)),
@@ -1908,7 +1948,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
-          itemPadding: const EdgeInsets.symmetric(horizontal: 0.0),
+          itemPadding: const EdgeInsets.only(left: 10),
           iconEnabledColor: Colors.blue,
           hint: const Text(
             AppString.textPublicReply,

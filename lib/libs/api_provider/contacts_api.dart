@@ -1,3 +1,6 @@
+import 'package:midesk/model/home/contacts/contacts.dart';
+import 'package:midesk/network/app_exception.dart';
+
 import '../../network/rest_api.dart';
 
 class ContactAPI {
@@ -12,6 +15,23 @@ class ContactAPI {
       return res;
     }
     return {};
+  }
+
+  // create contact
+  Future createContactAPI({required DataContacts contact}) async {
+    String url = 'contact';
+    Map<String, dynamic> body = {
+      'fullname': contact.fullname,
+      'phone': contact.phone,
+      'email': contact.email,
+      'address': contact.address
+    };
+    try {
+      var res = await _apiDioHttpProvider.dioPostRequest(url, body: body);
+      print('data create contact API :' + res.toString());
+    } on AppException catch (e) {
+      Future.error(e.errorCode.toString());
+    }
   }
 
   Future searchContactAPI(String value) async {

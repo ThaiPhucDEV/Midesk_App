@@ -409,7 +409,6 @@ class TicketAPI {
       'priority': idPriority,
       'category': idCategory,
       'tags': idTag,
-      // 'assign_agent': 13,
       'assign_agent': idAssign,
       'contact[name]': contact.fullname,
       'contact[phone]': contact.phone,
