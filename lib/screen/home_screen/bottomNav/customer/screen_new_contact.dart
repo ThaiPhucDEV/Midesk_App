@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/utils/app_string.dart';
@@ -162,9 +164,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                             phone: editPhone.text,
                             email: editEmail.text,
                             address: editAddress.text);
-                        cubit
-                            .createContactCubit(contact: data)
-                            .then((value) => Navigator.pop(context));
+                        cubit.createContactCubit(contact: data);
                       }
                     },
                   ))
@@ -235,40 +235,71 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   }
 
   _buildContent(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-      child: SingleChildScrollView(
-        child: Form(
-          key: _formkey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(children: [
-                _buildStyleTitle(AppString.textFullName),
-                Text('*', style: TextStyle(color: kRedColor))
-              ]),
-              _buildTextFormField(
-                  controller: editName,
-                  validator1: AppString.textPleaseEnterName,
-                  validator2: null),
-              Row(children: [
-                _buildStyleTitle(AppString.textPhone),
-                Text('*', style: TextStyle(color: kRedColor))
-              ]),
-              _buildTextFormField(
-                  controller: editPhone,
-                  validator1: AppString.textPleaseEnterPhone,
-                  validator2: null),
-              _buildStyleTitle(AppString.textEmail),
-              _buildTextFormField(
-                  controller: editEmail, validator1: null, validator2: null),
-              _buildStyleTitle(AppString.textAddress),
-              _buildTextFormField(
-                  controller: editAddress, validator1: null, validator2: null),
-            ],
+    return BlocConsumer<ContactsCubit, ContactsState>(
+      listener: (context, state) {
+        if (state.status == StateStatus.failure) {
+          showDialog(
+              context: context,
+              builder: (context) {
+                return CupertinoAlertDialog(
+                  title: Text('Failed, Please try again!'),
+                  // content: Text('!'),
+                  actions: <Widget>[
+                    TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: Text('OK')),
+                  ],
+                );
+              });
+        }
+        if (state.status == StateStatusContact.submited) {
+          Navigator.of(context).pop();
+          cubit.fetchContacts();
+        }
+      },
+      builder: (context, state) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formkey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    _buildStyleTitle(AppString.textFullName),
+                    Text('*', style: TextStyle(color: kRedColor))
+                  ]),
+                  _buildTextFormField(
+                      controller: editName,
+                      validator1: AppString.textPleaseEnterName,
+                      validator2: null),
+                  Row(children: [
+                    _buildStyleTitle(AppString.textPhone),
+                    Text('*', style: TextStyle(color: kRedColor))
+                  ]),
+                  _buildTextFormField(
+                      controller: editPhone,
+                      validator1: AppString.textPleaseEnterPhone,
+                      validator2: null),
+                  _buildStyleTitle(AppString.textEmail),
+                  _buildTextFormField(
+                      controller: editEmail,
+                      validator1: null,
+                      validator2: null),
+                  _buildStyleTitle(AppString.textAddress),
+                  _buildTextFormField(
+                      controller: editAddress,
+                      validator1: null,
+                      validator2: null),
+                ],
+              ),
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
