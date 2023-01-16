@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
@@ -18,6 +19,8 @@ class AppRoute {
   final ticketRepo = TicketRepository();
   final seemoreRepo = SeemoreRepository();
   Route<dynamic>? generateRoute(RouteSettings settings) {
+    final TicketNewCubit cubit = TicketNewCubit(ticketRepo: ticketRepo);
+    final TicketDetailCubit cubit2 = TicketDetailCubit(ticketRepo, seemoreRepo);
     switch (settings.name) {
       case RoutePaths.screen_ticketDetail:
         return MaterialPageRoute(
@@ -69,10 +72,20 @@ class AppRoute {
           },
         );
       case RoutePaths.screen_createTicket:
-        return CupertinoPageRoute(
+        return MaterialPageRoute<String>(
           settings: settings,
           builder: (context) {
-            return const ScreenNewTicket();
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider.value(
+                    // create: (BuildContext context) =>
+                    //     TicketNewCubit(ticketRepo: ticketRepo),
+                    value: cubit),
+
+                // value: BlocProvider.of<TicketNewCubit>(context)),
+              ],
+              child: ScreenNewTicket(),
+            );
           },
         );
     }

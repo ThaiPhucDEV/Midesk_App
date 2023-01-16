@@ -2,14 +2,18 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:injectable/injectable.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+//import 'package:midesk/model/chat/Message.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:path/path.dart';
 
 import '../../../../model/home/contacts/contacts.dart';
 import '../../../../utils/app_string.dart';
+import '../../../navigation/router.dart';
 
 class ScreenProfile extends StatefulWidget {
   ScreenProfile({Key? key, required this.contact}) : super(key: key);
@@ -19,10 +23,36 @@ class ScreenProfile extends StatefulWidget {
 }
 
 class _ScreenProfileState extends State<ScreenProfile> {
+  TextEditingController CompanyController = TextEditingController();
+  TextEditingController PhoneController = TextEditingController();
+  TextEditingController EmailController = TextEditingController();
+  TextEditingController PositionController = TextEditingController();
+  TextEditingController FacebookController = TextEditingController();
+  TextEditingController ZaloController = TextEditingController();
+  TextEditingController AddressController = TextEditingController();
+  TextEditingController RelationshipController = TextEditingController();
+  TextEditingController GroupController = TextEditingController();
+  TextEditingController TagController = TextEditingController();
+  TextEditingController OwnerController = TextEditingController();
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    CompanyController.text =
+        widget.contact.getCustomer.map((e) => (e.fullname)).join(", ");
+    PositionController.text = widget.contact.position;
+    PhoneController.text = widget.contact.phone.join(", ");
+    EmailController.text = widget.contact.email.map((e) => (e)).join(", ");
+    FacebookController.text = widget.contact.facebookName;
+    ZaloController.text = widget.contact.zaloName;
+    AddressController.text = widget.contact.address;
+    RelationshipController.text = widget.contact.relationTitle;
+    GroupController.text = widget.contact.groupTitle;
+    TagController.text =
+        widget.contact.getAllTag.map((e) => (e.name)).join(", ");
+    OwnerController.text =
+        widget.contact.getAssginAgent.map((e) => (e.fullname)).join(", ");
   }
 
   @override
@@ -95,7 +125,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
         ),
         SizedBox(height: 5),
         InkWell(
-          onTap: () {},
+          onTap: () {
+            Navigator.pushNamed(context, RoutePaths.screen_createTicket);
+          },
           child: Container(
             decoration: BoxDecoration(
                 color: kDarkTurquoiseColor,
@@ -122,11 +154,28 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [...dataCompany],
-                ))
+                ),
+                DialogEdit(context,
+                    title: AppString.textCompany,
+                    controller: CompanyController,
+                    cancel: null,
+                    ok: null))
             : _buildItem(
-                AppString.textCompany + ':', const Text(AppString.textUnknow)),
+                AppString.textCompany + ':',
+                const Text(AppString.textUnknow),
+                DialogEdit(context,
+                    title: AppString.textCompany,
+                    controller: CompanyController,
+                    cancel: null,
+                    ok: null)),
         _buildItem(
-            AppString.textPosition + ':', Text('${widget.contact.position} ')),
+            AppString.textPosition + ':',
+            Text('${widget.contact.position} '),
+            DialogEdit(context,
+                title: AppString.textPosition,
+                controller: PositionController,
+                cancel: null,
+                ok: null)),
         // không xóa ,ẩn tạm thời icon Phone
         // _buildItem(
         //     AppString.textPhone + ':',
@@ -137,73 +186,140 @@ class _ScreenProfileState extends State<ScreenProfile> {
           padding: const EdgeInsets.all(10.0),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
-                flex: 1,
+                flex: 2,
                 child: Padding(
                   padding: const EdgeInsets.only(top: 16),
                   child: Text(AppString.textPhone + ' :'.toString(),
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 )),
             Expanded(
-                flex: 2,
-                child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Padding(
-                        padding: const EdgeInsets.only(left: 15.0),
-                        child: Column(
-                          children: [...itemPhone],
-                        ))))
+                flex: 4,
+                child: Padding(
+                    padding: const EdgeInsets.only(left: 15.0),
+                    child: Column(
+                      children: [...itemPhone],
+                    ))),
+            Expanded(
+                child: Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: DialogEdit(context,
+                        title: AppString.textPhone,
+                        controller: PhoneController,
+                        cancel: null,
+                        ok: null)))
           ]),
         ),
-
-        Row(children: const [
-          Expanded(
-            child: Text(' '),
-          ),
-        ]),
         _buildItem(
             AppString.textEmail + ':',
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [...itemEmail],
-            )),
+            ),
+            DialogEdit(context,
+                title: AppString.textEmail,
+                controller: EmailController,
+                cancel: null,
+                ok: null)),
         _buildItem(
             AppString.textFacebook + ':',
             Text(
               widget.contact.facebookName.toString(),
-            )),
+            ),
+            DialogEdit(context,
+                title: AppString.textFacebook,
+                controller: FacebookController,
+                cancel: null,
+                ok: null)),
         _buildItem(
             AppString.textZalo + ':',
             Text(
               widget.contact.zaloName.toString(),
-            )),
-        _buildItem(AppString.textAddress + ":",
-            Text(widget.contact.address.toString())),
+            ),
+            DialogEdit(context,
+                title: AppString.textZalo,
+                controller: ZaloController,
+                cancel: null,
+                ok: null)),
+        _buildItem(
+            AppString.textAddress + ":",
+            Text(widget.contact.address.toString()),
+            DialogEdit(context,
+                title: AppString.textAddress,
+                controller: AddressController,
+                cancel: null,
+                ok: null)),
         (widget.contact.relationTitle != "")
             ? _buildItem(
                 AppString.textRelationship + ':',
                 itemTags('${widget.contact.relationTitle} ',
-                    widget.contact.relationColor.HextoColor()))
-            : _buildItem(AppString.textRelationship + ':', const Text('')),
+                    widget.contact.relationColor.HextoColor()),
+                DialogEdit(context,
+                    title: AppString.textRelationship,
+                    controller: RelationshipController,
+                    cancel: null,
+                    ok: null))
+            : _buildItem(
+                AppString.textRelationship + ':',
+                const Text(''),
+                DialogEdit(context,
+                    title: AppString.textRelationship,
+                    controller: RelationshipController,
+                    cancel: null,
+                    ok: null)),
         (widget.contact.groupTitle != "")
             ? _buildItem(
                 AppString.textGroup + ' :',
                 _buildItemAction('${widget.contact.groupTitle} ',
-                    widget.contact.groupColor.HextoColor()))
-            : _buildItem(AppString.textGroup + ' :', const Text('')),
+                    widget.contact.groupColor.HextoColor()),
+                DialogEdit(context,
+                    title: AppString.textGroup,
+                    controller: GroupController,
+                    cancel: null,
+                    ok: null))
+            : _buildItem(
+                AppString.textGroup + ' :',
+                const Text(''),
+                DialogEdit(context,
+                    title: AppString.textGroup,
+                    controller: GroupController,
+                    cancel: null,
+                    ok: null)),
         _buildItem(
             AppString.textTag + ':',
             Wrap(
               children: [...itemTag],
-            )),
+            ),
+            DialogEdit(context,
+                title: AppString.textTag,
+                controller: TagController,
+                cancel: null,
+                ok: null)),
         _buildItem(
             AppString.textOwner + ':',
             Wrap(
               children: [...itemOwner],
-            )),
+            ),
+            DialogEdit(context,
+                title: AppString.textOwner,
+                controller: OwnerController,
+                cancel: null,
+                ok: null)),
         _buildItem(
-            AppString.textCreatedTime + ' :', Text('15/02/2022 (FakeData)')),
+            AppString.textCreatedTime + ' :',
+            Text('15/02/2022 (FakeData)'),
+            DialogEdit(context,
+                title: AppString.textCreatedTime,
+                controller: null,
+                cancel: null,
+                ok: null)),
         _buildItem(
-            AppString.textCreatedBy + ' :', Text('Trần Văn Thành (FakeData)')),
+            AppString.textCreatedBy + ' :',
+            Text('Trần Văn Thành (FakeData)'),
+            DialogEdit(context,
+                title: AppString.textCreatedBy,
+                controller: null,
+                cancel: null,
+                ok: null)),
       ]),
     );
   }
@@ -264,21 +380,90 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  _buildItem(String title, Widget widget) {
+  _buildItem(String title, Widget widget, Widget widget2) {
     return Container(
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
-            flex: 1,
+            flex: 2,
             child: Text(title.toString(),
                 style: const TextStyle(fontWeight: FontWeight.bold))),
         Expanded(
-            flex: 2,
+            flex: 4,
             child: Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                    padding: const EdgeInsets.only(left: 15.0), child: widget)))
+                    padding: const EdgeInsets.only(left: 15.0),
+                    child: widget))),
+        Expanded(flex: 1, child: widget2)
       ]),
+    );
+  }
+
+  DialogEdit(BuildContext context,
+      {required title, required controller, required cancel, required ok}) {
+    return GestureDetector(
+      onTap: () => showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              backgroundColor: kF4F4F4,
+              shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(20))),
+              insetPadding: const EdgeInsets.only(
+                  top: 10, bottom: 10, left: 10, right: 10),
+              title: Text(title),
+              content: TextFormField(
+                maxLines: 6,
+                controller: controller,
+                autofocus: true,
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  fillColor: kWhiteColor,
+                  filled: true,
+                ),
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 15, right: 25),
+                  child: GestureDetector(
+                    onTap: () async {
+                      cancel;
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      AppString.textCancel,
+                      style: TextStyle(
+                          color: kBlueColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSmall),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 25, bottom: 15),
+                  child: GestureDetector(
+                    onTap: () async {
+                      ok;
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      'OK',
+                      style: TextStyle(
+                          color: kBlueColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSmall),
+                    ),
+                  ),
+                )
+              ],
+            );
+          }),
+      child: Icon(
+        Icons.edit,
+        size: 15,
+        color: k9E9E9E,
+      ),
     );
   }
 }

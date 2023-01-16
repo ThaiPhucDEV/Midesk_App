@@ -1,25 +1,93 @@
 part of 'ticket_new_cubit.dart';
 
-enum StateStatus { init, loading, success, failure }
+enum StateStatus { init, loading, success, failure, submitted }
 
 class TicketNewState {
   final StateStatus state;
   final String message;
   final String request;
+  final List<dynamic> categorys;
+  final String category;
+  final String phone;
   final Contacts contacts;
+  final String dbPriority;
+  final int idPriority;
+  final String tag;
+  final String label;
+  final String idCategory;
+  final String idLabel;
+  final String idTag;
+  final int idAgent;
+  final List<dynamic> labels;
+  final List<dynamic> departments;
+  final List<dynamic> agents;
+  final String department;
 
   TicketNewState(
       {this.state = StateStatus.init,
       this.contacts = const Contacts.empty(),
+      this.labels = const [],
+      this.departments = const [],
+      this.phone = "",
       this.request = "Requester",
+      this.dbPriority = "",
+      this.tag = "",
+      this.idPriority = 0,
+      this.idCategory = '',
+      this.idLabel = '',
+      this.idTag = '385',
+      this.department = "",
+      this.idAgent = -1,
+      this.label = "",
+      this.category = "",
+      this.categorys = const [],
+      this.agents = const [],
       this.message = ''});
 
   TicketNewState copyWith(
-      {StateStatus? state, Contacts? contacts, String? mess, String? request}) {
+      {StateStatus? state,
+      Contacts? contacts,
+      String? message,
+      String? dbPriority,
+      int? dbPriorityNumber,
+      String? department,
+      String? label,
+      List<dynamic>? labels,
+      String? tag,
+      int? idAgent,
+      String? idCategory,
+      String? idTag,
+      String? idLabel,
+      String? category,
+      String? request,
+      String? phone,
+      List<dynamic>? departments,
+      List<dynamic>? agents,
+      List<dynamic>? categorys}) {
     return TicketNewState(
         state: state ?? this.state,
+        idCategory: idCategory ?? this.idCategory,
+        idLabel: idLabel ?? this.idLabel,
+        idTag: idTag ?? this.idTag,
+        dbPriority: dbPriority ?? this.dbPriority,
+        categorys: categorys ?? this.categorys,
+        category: category ?? this.category,
         request: request ?? this.request,
+        idAgent: idAgent ?? this.idAgent,
+        idPriority: dbPriorityNumber ?? this.idPriority,
+        departments: departments ?? this.departments,
+        label: label ?? this.label,
+        labels: labels ?? this.labels,
+        department: department ?? this.department,
+        agents: agents ?? this.agents,
+        tag: tag ?? this.tag,
         contacts: contacts ?? this.contacts,
-        message: message);
+        phone: phone ?? this.phone,
+        message: message ?? this.message);
+  }
+
+  @override
+  String toString() {
+    return 'TicketNewState(state: $state, message: $message, request: $request, categorys: $categorys, category: $category, phone: $phone, contacts: $contacts, dbPriority: $dbPriority, idPriority: $idPriority, tag: $tag, label: $label, idCategory: $idCategory, idLabel: $idLabel, idTag: $idTag, idAgent: $idAgent, labels: $labels, departments: $departments, agents: $agents, department: $department)';
   }
 }

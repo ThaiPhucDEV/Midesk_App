@@ -87,7 +87,7 @@ class AppString {
   static const String textSeemore = 'See more';
   static const String textUnknow = 'Unknow';
   static const String textPublicReply = 'Public Reply';
-  static const String textInternalReply = 'Internal Reply';
+  static const String textInternalReply = 'Internal Note';
   static const String textEdit = 'Edit';
   static const String textDelete = 'Delete';
   static const String textMerge = 'Merge';
@@ -103,6 +103,9 @@ class AppString {
   static const String textAlertDelete = 'Delete Ticket?';
   static const String textTitleAlertDelete =
       'Do you want to delete this Ticket?';
+  static const String textContentAlertDeleteContract =
+      'Do you want to delete this Contract? This process cannot be undone.';
+  static const String textAlertDeleteContract = 'Delete Contract?';
   static const String btnOK = 'OK';
   static const String textErrorNull = 'The data is invalid!';
   static const String btnNoMoreTicket = 'No more ticket to load!';
@@ -145,7 +148,7 @@ class AppString {
   static const String textHide = 'Hide';
   static const String textSearchResult = 'Search Results';
   static const String textEmployeeAssignee = 'Staff in charge';
-  static const String textenteradescription = 'Enter a description';
+  static const String textEnteradescription = 'Enter a description';
 
   static const String textLastUpdate = 'Last update date';
   static const String textToday = 'Today';

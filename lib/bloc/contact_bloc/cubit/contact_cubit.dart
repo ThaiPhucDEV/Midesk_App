@@ -22,6 +22,16 @@ class ContactsCubit extends Cubit<ContactsState> {
     }
   }
 
+  //create contact
+  Future createContactCubit({required DataContacts contact}) async {
+    await contactsRepo
+        .createContactRepo(contact: contact)
+        .then((value) =>
+            emit(state.copyWith(status: StateStatusContact.submited)))
+        .onError((error, stackTrace) => emit(state.copyWith(
+            status: StateStatusContact.failure, message: error.toString())));
+  }
+
   Future fetchDetailContacts({int id = 315770}) async {
     emit(state.copyWith(status: StateStatusContact.loading));
     await contactsRepo.fetchDetailContact(id).then((value) {

@@ -254,6 +254,16 @@ class RequesterInfo {
     data['phone'] = this.phone;
     return data;
   }
+
+  RequesterInfo copyWith({
+    String? fullname,
+    String? phone,
+  }) {
+    return RequesterInfo(
+      fullname: fullname ?? this.fullname,
+      phone: phone ?? this.phone,
+    );
+  }
 }
 
 class GetTicketCategory {
@@ -350,7 +360,7 @@ class GetTicketsDetail {
       {this.id = -1,
       this.content = "",
       this.type = "",
-      this.dateCreate = -1,
+      this.dateCreate = 1661223786,
       this.attaments = const [],
       this.private = -1,
       this.getTicketCreator = const GetTicketsCreator.empty()});

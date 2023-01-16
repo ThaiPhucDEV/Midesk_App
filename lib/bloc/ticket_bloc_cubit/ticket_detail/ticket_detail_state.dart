@@ -11,7 +11,7 @@ enum ClassifyComment {
       case ClassifyComment.public:
         return 'Public Reply';
       case ClassifyComment.internal:
-        return 'Internal Reply';
+        return 'Internal Note';
       default:
         return 'data error comment calssify';
     }
@@ -37,16 +37,20 @@ class TicketDetailState {
   final bool isShowOption;
   final ClassifyComment classify;
   final String category;
+  final Contacts contacts;
+  int idAgent;
 
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
       this.checkAction = false,
       this.images = const [],
+      this.contacts = const Contacts.empty(),
       this.files = const [],
       this.classify = ClassifyComment.internal,
       this.department = '',
       this.agent = '',
+      this.idAgent = 1,
       this.isShowOption = false,
       this.labels = const [],
       this.category = '-',
@@ -65,9 +69,11 @@ class TicketDetailState {
       bool? checkAction,
       ClassifyComment? classify,
       List<XFile>? images,
+      Contacts? contacts,
       List<String>? files,
       String? department,
       String? agent,
+      int? idAgent,
       List<dynamic>? departments,
       List<dynamic>? agents,
       bool? isShowOption,
@@ -81,7 +87,9 @@ class TicketDetailState {
       String? label}) {
     return TicketDetailState(
         ticket: ticket ?? this.ticket,
+        idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
+        contacts: contacts ?? this.contacts,
         mess: mess ?? this.mess,
         images: images ?? this.images,
         files: files ?? this.files,

@@ -36,7 +36,7 @@ class _ItemChannelDetailState extends State<ItemChannelDetail> {
     } else if (widget.selectedRadioChannel == 'web') {
       return item(value: 'Web', color: KWeb);
     } else if (widget.selectedRadioChannel == 'api') {
-      return item(value: 'API', color: KAPI);
+      return item(value: 'API', color: KOther);
     } else if (widget.selectedRadioChannel == 'email') {
       return item(value: 'Email', color: KEmail);
     } else {

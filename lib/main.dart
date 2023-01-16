@@ -16,6 +16,7 @@ import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
@@ -94,10 +95,6 @@ class _MyAppState extends State<MyApp> {
     PreferenceUtils.init();
     return MultiBlocProvider(
       providers: [
-        BlocProvider<TicketNewCubit>(
-          create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
-          lazy: false,
-        ),
         BlocProvider<TicketBloc>(
           create: (context) => TicketBloc(),
           lazy: false,
@@ -122,6 +119,11 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo),
+        ),
+        BlocProvider<TicketNewCubit>(
+          create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
+          child: ScreenNewTicket(),
+          lazy: false,
         ),
       ],
       child: MaterialApp(

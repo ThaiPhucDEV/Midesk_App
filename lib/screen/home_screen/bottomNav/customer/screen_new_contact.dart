@@ -1,9 +1,15 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/utils/app_string.dart';
+
+import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 
 class ScreenNewContact extends StatefulWidget {
   const ScreenNewContact({Key? key}) : super(key: key);
@@ -25,6 +31,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   TextEditingController editGroup = TextEditingController();
   TextEditingController editTag = TextEditingController();
   TextEditingController editOwner = TextEditingController();
+  late ContactsCubit cubit;
   var list = [
     'Name',
     'Company',
@@ -39,6 +46,13 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     'Tag',
     'Owner',
   ];
+  final _formkey = GlobalKey<FormState>();
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    cubit = BlocProvider.of<ContactsCubit>(context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +158,14 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                       color: kWhiteColor,
                     ),
                     onPressed: () {
-                      Navigator.pop(context);
+                      if (_formkey.currentState!.validate()) {
+                        DataContacts2 data = DataContacts2(
+                            fullname: editName.text,
+                            phone: editPhone.text,
+                            email: editEmail.text,
+                            address: editAddress.text);
+                        cubit.createContactCubit(contact: data);
+                      }
                     },
                   ))
             ],
@@ -214,63 +235,71 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   }
 
   _buildContent(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
-              _buildStyleTitle(AppString.textName),
-              Text('*', style: TextStyle(color: kRedColor))
-            ]),
-            _buildTextFormField(
-                controller: editName,
-                validator1: AppString.textPleaseEnterName,
-                validator2: null),
-            _buildStyleTitle(AppString.textCompany),
-            _buildTextFormField(
-                controller: editCompany, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textPosition),
-            _buildTextFormField(
-                controller: editPosition, validator1: null, validator2: null),
-            Row(children: [
-              _buildStyleTitle(AppString.textPhone),
-              Text('*', style: TextStyle(color: kRedColor))
-            ]),
-            _buildTextFormField(
-                controller: editPhone,
-                validator1: AppString.textPleaseEnterPhone,
-                validator2: null),
-            _buildStyleTitle(AppString.textEmail),
-            _buildTextFormField(
-                controller: editEmail, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textFacebook),
-            _buildTextFormField(
-                controller: editFacebook, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textZalo),
-            _buildTextFormField(
-                controller: editZalo, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textAddress),
-            _buildTextFormField(
-                controller: editAddress, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textRelationship),
-            _buildTextFormField(
-                controller: editRelationship,
-                validator1: null,
-                validator2: null),
-            _buildStyleTitle(AppString.textGroup),
-            _buildTextFormField(
-                controller: editGroup, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textTag),
-            _buildTextFormField(
-                controller: editTag, validator1: null, validator2: null),
-            _buildStyleTitle(AppString.textOwner),
-            _buildTextFormField(
-                controller: editOwner, validator1: null, validator2: null),
-          ],
-        ),
-      ),
+    return BlocConsumer<ContactsCubit, ContactsState>(
+      listener: (context, state) {
+        if (state.status == StateStatus.failure) {
+          showDialog(
+              context: context,
+              builder: (context) {
+                return CupertinoAlertDialog(
+                  title: Text('Failed, Please try again!'),
+                  // content: Text('!'),
+                  actions: <Widget>[
+                    TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: Text('OK')),
+                  ],
+                );
+              });
+        }
+        if (state.status == StateStatusContact.submited) {
+          Navigator.of(context).pop();
+          cubit.fetchContacts();
+        }
+      },
+      builder: (context, state) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+          child: SingleChildScrollView(
+            child: Form(
+              key: _formkey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(children: [
+                    _buildStyleTitle(AppString.textFullName),
+                    Text('*', style: TextStyle(color: kRedColor))
+                  ]),
+                  _buildTextFormField(
+                      controller: editName,
+                      validator1: AppString.textPleaseEnterName,
+                      validator2: null),
+                  Row(children: [
+                    _buildStyleTitle(AppString.textPhone),
+                    Text('*', style: TextStyle(color: kRedColor))
+                  ]),
+                  _buildTextFormField(
+                      controller: editPhone,
+                      validator1: AppString.textPleaseEnterPhone,
+                      validator2: null),
+                  _buildStyleTitle(AppString.textEmail),
+                  _buildTextFormField(
+                      controller: editEmail,
+                      validator1: null,
+                      validator2: null),
+                  _buildStyleTitle(AppString.textAddress),
+                  _buildTextFormField(
+                      controller: editAddress,
+                      validator1: null,
+                      validator2: null),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -281,15 +310,14 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextFormField(
-          autofocus: true,
           textInputAction: TextInputAction.next,
           controller: controller,
           style: TextStyle(fontWeight: FontWeight.bold),
           validator: (value) {
-            if (value!.isEmpty) {
-              return validator1;
+            if (value == null || value.isEmpty) {
+              return 'Please enter value';
             }
-            return validator2;
+            return null;
           },
           onChanged: (_) {},
           decoration: InputDecoration(

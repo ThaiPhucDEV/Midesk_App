@@ -9,6 +9,8 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
+import '../../../model/home/contacts/contacts.dart';
+
 part 'ticket_detail_state.dart';
 
 class TicketDetailCubit extends Cubit<TicketDetailState> {
@@ -21,6 +23,46 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     var data = await ticketRepository.fetchDepartmentsRepo();
     emit(state.copyWith(
         ticketstatus: TicketDetailStatus.success, departments: data));
+  }
+
+  init(String id) async {
+    await Future.wait([
+      this.fetchTicket(id: id),
+      this.fetchDepartmentsCubit(),
+      this.fetchRequester(),
+      this.getCategorysCubit(),
+    ]).then((value) {
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+    }).onError((error, stackTrace) {
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.failure, mess: error.toString()));
+    });
+  }
+
+  Future fetchRequester() async {
+    var data = await ticketRepository.fetchRequester();
+
+    emit(state.copyWith(
+        contacts: data, ticketstatus: TicketDetailStatus.success));
+  }
+
+  Future changeRequest(
+      {required Ticketdetail ticket, int? idAgent, String? name}) async {
+    emit(state.copyWith(
+        ticket: ticket.copyWith(
+            requesterInfo: ticket.requesterInfo.copyWith(fullname: name)),
+        ticketstatus: TicketDetailStatus.success,
+        idAgent: idAgent));
+  }
+
+  //ticket-detail
+  Future updateTicketDetailRequester(
+      {required int id, required int idTicket}) async {
+    var data = await ticketRepository.updateRequesterTicketDetail(
+        id: id, idTicket: idTicket);
+    emit(state.copyWith(
+      ticketstatus: TicketDetailStatus.success,
+    ));
   }
 
   @override
