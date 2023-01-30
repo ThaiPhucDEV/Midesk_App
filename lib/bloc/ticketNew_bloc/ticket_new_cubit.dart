@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 
 import '../../model/home/contacts/contacts.dart';
@@ -21,6 +22,41 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   Future fetchDepartmentsCubit() async {
     var data = await ticketRepo.fetchDepartmentsRepo();
     emit(state.copyWith(state: StateStatus.success, departments: data));
+  }
+
+  sendFileToServe(int id) async {
+    var dataImage = state.images;
+    var value = state.files;
+    emit(state.copyWith(state: StateStatus.loadingImage));
+    await ticketRepo.uploadImage(dataImage, id);
+    await ticketRepo.uploadFile(value, id);
+    emit(state.copyWith(state: StateStatus.success));
+  }
+
+  loadingImages(List<XFile> imagePatch) async {
+    var dataImage = state.images.toList();
+    dataImage.addAll(imagePatch);
+    emit(state.copyWith(images: dataImage, state: StateStatus.success));
+  }
+
+  loadingFile(List<String>? imagePatch) async {
+    var dataImage = state.files.toList();
+    dataImage.addAll(imagePatch!);
+    print(dataImage.toList());
+    emit(state.copyWith(files: dataImage, state: StateStatus.success));
+  }
+
+  loadingImageCamera({required XFile imagePatch}) async {
+    var dataImage = state.images;
+    dataImage.add(imagePatch);
+    emit(state.copyWith(images: dataImage, state: StateStatus.success));
+    print(state.images);
+  }
+
+  removeItem(int index) {
+    // emit(state.copyWith(state: StateStatus.loadingImage));
+    // state.images.removeAt(index);
+    emit(state.copyWith(state: StateStatus.success));
   }
 
   init() async {
@@ -49,12 +85,17 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       required String idCategory,
       required String idTag,
       required String idLabel}) async {
+    var dataImage = state.images;
+
+    var value = state.files;
     await ticketRepo
         .createTicketRepo(
             title: title,
             contact: contact,
             idAssign: idAssign,
             content: content,
+            file: value,
+            images: dataImage,
             idPriority: idPriority,
             idCategory: idCategory,
             idTag: idTag,

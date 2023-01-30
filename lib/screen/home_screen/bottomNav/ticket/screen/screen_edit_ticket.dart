@@ -5,7 +5,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionStatus.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/utils/funtion_common.dart';
@@ -300,7 +300,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                 alignment: Alignment.centerRight,
                 child: GestureDetector(
                   child: SvgPicture.asset(
-                    'assets/icon/send_icon2.svg',
+                    'assets/icon/send_icon.svg',
                     height: 22.0,
                     color: kWhiteColor,
                     width: 22.0,

@@ -11,7 +11,7 @@ import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:flutter/cupertino.dart';
-import '../../../../../model/home/ticket/ticket2/ticket_model.dart';
+import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 import '../screen/screen_Webview.dart';
 
 class ItemComment extends StatefulWidget {

@@ -21,14 +21,15 @@ class AppRoute {
   Route<dynamic>? generateRoute(RouteSettings settings) {
     final TicketNewCubit cubit = TicketNewCubit(ticketRepo: ticketRepo);
     final TicketDetailCubit cubit2 = TicketDetailCubit(ticketRepo, seemoreRepo);
+
     switch (settings.name) {
       case RoutePaths.screen_ticketDetail:
         return MaterialPageRoute(
           settings: settings,
           builder: (context) {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
-            return BlocProvider.value(
-              value: BlocProvider.of<TicketDetailCubit>(context),
+            return BlocProvider(
+              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo),
               child: DetailTicketScreen(
                   id: arg.id, titleTicket: arg.titleTicket, indexx: arg.index),
             );

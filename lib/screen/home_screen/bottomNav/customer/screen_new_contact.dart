@@ -152,7 +152,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   flex: 1,
                   child: IconButton(
                     icon: SvgPicture.asset(
-                      'assets/icon/send_icon2.svg',
+                      'assets/icon/send_icon.svg',
                       height: 25.0,
                       width: 25.0,
                       color: kWhiteColor,

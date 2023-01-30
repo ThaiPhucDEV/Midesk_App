@@ -3,8 +3,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
-import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -30,6 +30,8 @@ class TicketRepository {
       required String content,
       required int idPriority,
       required String idCategory,
+      List<XFile>? images,
+      List<String>? file,
       required String idTag,
       required String idLabel}) async {
     await api
@@ -38,6 +40,8 @@ class TicketRepository {
             contact: contact,
             idAssign: idAssign,
             content: content,
+            images: images,
+            file: file,
             idPriority: idPriority + 1,
             idCategory: idCategory,
             idTag: idTag,

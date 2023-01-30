@@ -17,7 +17,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_category.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
@@ -308,7 +308,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ));
                 },
                 icon: SvgPicture.asset(
-                  'assets/icon/send_icon2.svg',
+                  'assets/icon/send_icon.svg',
                   height: 22.0,
                   width: 22.0,
                   color: kWhiteColor,
@@ -1046,7 +1046,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  Future LoadingImage(int id) async {
+  Future loadingImage() async {
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
       maxWidth: 800,
@@ -2137,7 +2137,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Expanded(
                   child: GestureDetector(
                       onTap: () {
-                        LoadingImage(state.ticket.id);
+                        loadingImage();
                       },
                       child: Image.asset(
                         'assets/images/gallery_4.png',

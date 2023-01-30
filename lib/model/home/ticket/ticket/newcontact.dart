@@ -1,7 +1,7 @@
-import '../../../../../model/home/contacts/contacts.dart';
+import '../../contacts/contacts.dart';
 
-class Data22 extends DataContacts {
-  Data22(
+class NewContact extends DataContacts {
+  NewContact(
       {super.id = -1,
       super.groupid = -1,
       super.contactId = '',

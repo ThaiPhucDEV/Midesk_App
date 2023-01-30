@@ -1,7 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
-import '../../model/home/ticket/ticket2/tickets.dart';
+import '../../model/home/ticket/ticket/tickets.dart';
 part 'ticket_event.dart';
 part 'ticket_state.dart';
 
