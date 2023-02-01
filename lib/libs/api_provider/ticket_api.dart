@@ -399,13 +399,13 @@ class TicketAPI {
       required String content,
       required int idPriority,
       required String idCategory,
-      List<XFile>? images,
-      List<String>? file,
+      // List<XFile>? images,
+      List<XFile>? files,
       required String idTag,
       required String idLabel}) async {
     url = 'ticket';
     var dataImage = [];
-    for (var filePath in images!) {
+    for (var filePath in files!) {
       var file = await MultipartFile.fromFile(filePath.path,
           filename: filePath.path.split('/').last);
       dataImage.add(file);
@@ -423,8 +423,8 @@ class TicketAPI {
       'contact[facebook_id]': '',
       'contact[zalo_id]': '',
       'contact[email]': '',
-      'file[]': file,
       'file[]': dataImage,
+      // 'file[]': dataImage,
     });
 
     try {

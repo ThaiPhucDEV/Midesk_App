@@ -364,19 +364,22 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     result = extension.contains('pdf');
 
     print('extension');
-
-    //print(extension);
     if (rs != null) {
-      var p = <String>[];
-      rs.paths.map((x) {
-        return p.add(x!);
-      }).toList();
-      cubit.loadingFile(p);
-      //_files!.addAll(rs);
-      // print('length file ${_files.length}');
-      // getFile(context);
-
+      List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
+      cubit.loadingFile(files);
     }
+    //print(extension);
+    // if (rs != null) {
+    //   var p = <String>[];
+    //   rs.paths.map((x) {
+    //     return p.add(x!);
+    //   }).toList();
+    //   cubit.loadingFile(p);
+    //   //_files!.addAll(rs);
+    //   // print('length file ${_files.length}');
+    //   // getFile(context);
+
+    // }
   }
 
   @override
@@ -933,15 +936,15 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 child: Container(
                   //  padding: const EdgeInsets.only(right: 20.0),
                   alignment: Alignment.centerRight,
-                  child: buildIconSend()
+                  child: state.isSend
                       ? SvgPicture.asset(
-                          'assets/icon/unsend_icon.svg',
+                          'assets/icon/send_icon.svg',
                           height: 20.0,
                           width: 20.0,
                           color: kWhiteColor,
                         )
                       : SvgPicture.asset(
-                          'assets/icon/send_icon.svg',
+                          'assets/icon/unsend_icon.svg',
                           height: 20.0,
                           color: kWhiteColor,
                           width: 20.0,
@@ -1944,13 +1947,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     );
   }
 
-  buildIconSend() {
-    if (edittingAnswer.text.isEmpty) {
-      return true;
-    }
-    return false;
-  }
-
   _offsetPopup() => DropdownButtonHideUnderline(
         child: DropdownButton2(
           itemPadding: const EdgeInsets.only(left: 10),
@@ -2004,7 +2000,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   color: kWhiteColor,
                   child: TextFormField(
                     onChanged: (value) {
-                      edittingAnswer.text;
+                      if (value.isEmpty) {
+                        cubit.isSend(false);
+                      } else {
+                        cubit.isSend(true);
+                      }
                     },
                     controller: edittingAnswer,
                     maxLines: 3,
@@ -2166,7 +2166,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               children: [
                                 GestureDetector(
                                     onTap: () {
-                                      OpenFile.open(state.files[index]);
+                                      OpenFile.open(state.files[index].path);
                                     },
                                     child: Column(
                                       children: [

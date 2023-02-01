@@ -30,14 +30,14 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   ScrollController homecontroller = ScrollController();
-  late NotificationCubit notifications;
+  // late NotificationCubit notifications;
   var auth = Authorize();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void initState() {
-    notifications = BlocProvider.of<NotificationCubit>(context);
+    // notifications = BlocProvider.of<NotificationCubit>(context);
     var data = User.fromJson(userMap);
-    notifications.fetchNotifications(id: data.data_user.agent_id);
+    // notifications.fetchNotifications(id: data.data_user.agent_id);
     //logout();
     super.initState();
   }
@@ -56,7 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
     SizeExtension().init(context);
 
     var data = User.fromJson(userMap);
-    notifications.fetchNotifications(id: data.data_user.agent_id);
+    // notifications.fetchNotifications(id: data.data_user.agent_id);
 
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(

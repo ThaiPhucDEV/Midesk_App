@@ -39,7 +39,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(images: dataImage, state: StateStatus.success));
   }
 
-  loadingFile(List<String>? imagePatch) async {
+  loadingFile(List<XFile>? imagePatch) async {
     var dataImage = state.files.toList();
     dataImage.addAll(imagePatch!);
     print(dataImage.toList());
@@ -51,6 +51,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     dataImage.add(imagePatch);
     emit(state.copyWith(images: dataImage, state: StateStatus.success));
     print(state.images);
+  }
+
+  isSend(bool issend) {
+    emit(state.copyWith(
+        isSend: state.isSend = issend, state: StateStatus.success));
   }
 
   removeItem(int index) {
@@ -88,14 +93,18 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     var dataImage = state.images;
 
     var value = state.files;
+    var db = <XFile>[];
+    db.addAll(dataImage);
+    db.addAll(value);
+    // value.addAll(dataImage);
     await ticketRepo
         .createTicketRepo(
             title: title,
             contact: contact,
             idAssign: idAssign,
             content: content,
-            file: value,
-            images: dataImage,
+            file: db,
+            // images: dataImage,
             idPriority: idPriority,
             idCategory: idCategory,
             idTag: idTag,
@@ -107,6 +116,15 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       emit(state.copyWith(
           message: error.toString(), state: StateStatus.failure));
     });
+  }
+
+  int a = 0;
+  @override
+  void onChange(Change<TicketNewState> change) {
+    // TODO: implement onChange
+    super.onChange(change);
+    a++;
+    print('COUNT CHANGE FROM ACTION : ' + a.toString());
   }
 
   //aget lable

@@ -30,8 +30,8 @@ class TicketRepository {
       required String content,
       required int idPriority,
       required String idCategory,
-      List<XFile>? images,
-      List<String>? file,
+      // List<XFile>? images,
+      List<XFile>? file,
       required String idTag,
       required String idLabel}) async {
     await api
@@ -40,8 +40,8 @@ class TicketRepository {
             contact: contact,
             idAssign: idAssign,
             content: content,
-            images: images,
-            file: file,
+            // images: images,
+            files: file,
             idPriority: idPriority + 1,
             idCategory: idCategory,
             idTag: idTag,
@@ -90,12 +90,12 @@ class TicketRepository {
     }
   }
 
-  Future<dynamic> uploadFile(List<String> filePaths, int id) async {
+  Future<dynamic> uploadFile(List<XFile>? filePaths, int id) async {
     var data = [];
     String url = 'ticket/attachfile/$id';
-    for (var filePath in filePaths) {
-      var file = await MultipartFile.fromFile(filePath,
-          filename: filePath.split('/').last);
+    for (var filePath in filePaths!) {
+      var file = await MultipartFile.fromFile(filePath.path,
+          filename: filePath.path.split('/').last);
       data.add(file);
     }
     var reqData = FormData.fromMap({'file[]': data});
