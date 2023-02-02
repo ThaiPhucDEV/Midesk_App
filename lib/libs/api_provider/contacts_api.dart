@@ -32,7 +32,7 @@ class ContactAPI {
       print('data create contact API :' + res.toString());
     } on AppException catch (e) {
       print(e.toString());
-      Future.error(e.errorCode.toString());
+      return Future.error(e.errorCode.toString());
     }
   }
 

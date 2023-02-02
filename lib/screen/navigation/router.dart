@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
@@ -18,6 +19,7 @@ import 'Argument/agrument.dart';
 class AppRoute {
   final ticketRepo = TicketRepository();
   final seemoreRepo = SeemoreRepository();
+  final contactRepo = ContactsRepo();
   Route<dynamic>? generateRoute(RouteSettings settings) {
     final TicketNewCubit cubit = TicketNewCubit(ticketRepo: ticketRepo);
     final TicketDetailCubit cubit2 = TicketDetailCubit(ticketRepo, seemoreRepo);
@@ -57,8 +59,9 @@ class AppRoute {
         return CupertinoPageRoute(
           settings: settings,
           builder: (context) {
-            return BlocProvider.value(
-              value: BlocProvider.of<ContactsCubit>(context),
+            return BlocProvider(
+              create: (context) => ContactsCubit(contactRepo),
+              // value: BlocProvider.of<ContactsCubit>(context),
               child:
                   ScreenInformation(contact: agrument.contact, id: agrument.id),
             );

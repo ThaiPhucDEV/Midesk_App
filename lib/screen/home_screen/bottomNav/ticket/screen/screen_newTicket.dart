@@ -2142,7 +2142,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             const BoxConstraints(maxWidth: 100),
                                         child: Text(
                                           '${File(state.images[index].path).toString().split('/').last}',
-                                          style: const TextStyle(fontSize: 9.0),
+                                          style: const TextStyle(
+                                              fontSize: 9.0,
+                                              overflow: TextOverflow.ellipsis),
                                         ),
                                       ),
                                     ),
@@ -2175,7 +2177,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             ? Container()
             : Container(
                 padding: const EdgeInsets.only(left: 15.0),
-                height: MediaQuery.of(context).size.height * 0.08,
+                height: MediaQuery.of(context).size.height * 0.075,
                 child: GridView.builder(
                   scrollDirection: Axis.horizontal,
                   itemCount: state.files.length,
@@ -2216,12 +2218,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             width: 80,
                                             height: 25,
                                             child: Text(
-                                                '${File(state.files[index].toString().split('/').last)}',
+                                                '${File(state.files[index].path.split('/').last)}',
                                                 style: const TextStyle(
                                                     overflow:
                                                         TextOverflow.ellipsis,
                                                     fontSize: 8.0),
-                                                maxLines: 3),
+                                                maxLines: 2),
                                           ),
                                         )
                                       ],
@@ -2248,9 +2250,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   },
                 ),
               ),
-        SizedBox(
-          height: 15,
-        ),
+         
         _buildItemsOption(context, state),
       ],
     );
