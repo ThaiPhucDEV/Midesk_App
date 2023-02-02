@@ -194,7 +194,7 @@ class _ContactScreenState extends State<ContactScreen> {
             // }));
           },
           child: ItemContact(
-            name: state.contacts.data[index].fullname ?? "Null Name",
+            name: state.contacts.data[index].fullname,
             email: state.contacts.data[index].email == ""
                 ? "No Email"
                 : state.contacts.data[index].email,

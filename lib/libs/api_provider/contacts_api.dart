@@ -29,9 +29,9 @@ class ContactAPI {
     try {
       var res = await _apiDioHttpProvider.dioPostRequest(url, body: body);
       print('data create contact API');
-      print('data create contact API ');
-      print('data create contact API :' + res);
+      print('data create contact API :' + res.toString());
     } on AppException catch (e) {
+      print(e.toString());
       Future.error(e.errorCode.toString());
     }
   }

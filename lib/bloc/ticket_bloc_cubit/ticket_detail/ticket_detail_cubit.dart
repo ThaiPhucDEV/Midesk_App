@@ -100,7 +100,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         images: dataImage, ticketstatus: TicketDetailStatus.success));
   }
 
-  loadingFile(List<String>? imagePatch) async {
+  loadingFile(List<XFile>? imagePatch) async {
     var dataImage = state.files.toList();
     dataImage.addAll(imagePatch!);
     print(dataImage.toList());

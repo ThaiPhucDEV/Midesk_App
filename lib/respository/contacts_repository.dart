@@ -24,9 +24,11 @@ class ContactsRepo {
 
   //create contact
   Future createContactRepo({required DataContacts contact}) async {
-    await api
-        .createContactAPI(contact: contact)
-        .onError((error, stackTrace) => Future.error(error.toString()));
+    await api.createContactAPI(contact: contact).onError((error, stackTrace) {
+      Future.error(error.toString());
+      print(error.toString());
+      print(stackTrace.toString());
+    });
   }
 
   Future searchContactsRepo(String data) async {

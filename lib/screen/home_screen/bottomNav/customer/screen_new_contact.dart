@@ -62,17 +62,13 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
         _buildAppBar(context),
         Expanded(
           child: SingleChildScrollView(
-            child: _buildBody(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [_buildAvatar(context), _buildContent(context)],
+            ),
           ),
         )
       ])),
-    );
-  }
-
-  _buildBody() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [_buildAvatar(context), _buildContent(context)],
     );
   }
 
@@ -237,7 +233,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   _buildContent(BuildContext context) {
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
-        if (state.status == StateStatus.failure) {
+        if (state.status == StateStatusContact.failure) {
           showDialog(
               context: context,
               builder: (context) {

@@ -3,6 +3,7 @@ part of 'ticket_new_cubit.dart';
 enum StateStatus { init, loading, success, failure, submitted, loadingImage }
 
 class TicketNewState {
+  bool isSend;
   final StateStatus state;
   final String message;
   final String request;
@@ -23,11 +24,12 @@ class TicketNewState {
   final List<dynamic> agents;
   final String department;
   List<XFile> images;
-  final List<String> files;
+  List<XFile> files;
 
   TicketNewState(
       {this.state = StateStatus.init,
       this.images = const [],
+      this.isSend = false,
       this.files = const [],
       this.contacts = const Contacts.empty(),
       this.labels = const [],
@@ -50,8 +52,9 @@ class TicketNewState {
 
   TicketNewState copyWith(
       {StateStatus? state,
-      List<String>? files,
+      List<XFile>? files,
       List<XFile>? images,
+      bool? isSend,
       Contacts? contacts,
       String? message,
       String? dbPriority,
@@ -74,6 +77,7 @@ class TicketNewState {
         state: state ?? this.state,
         images: images ?? this.images,
         files: files ?? this.files,
+        isSend: isSend ?? this.isSend,
         idCategory: idCategory ?? this.idCategory,
         idLabel: idLabel ?? this.idLabel,
         idTag: idTag ?? this.idTag,
