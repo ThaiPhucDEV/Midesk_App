@@ -42,7 +42,7 @@ class ChatCard extends StatelessWidget {
                   children: [
                     PreviewCardImage(
                         url: chats.avatar!,
-                        errorImage: AssetImage('assets/images/no_image.png')),
+                        errorImage: AssetImage('assets/images/error_ava3.png')),
                     Positioned(
                       right: 0,
                       bottom: 0,
