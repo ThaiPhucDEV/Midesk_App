@@ -556,7 +556,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                     backgroundColor:
                                                         Colors.grey[50],
                                                     label: Container(
-                                                        width: 120,
+                                                        width: 135,
                                                         child: Text(
                                                           state.request,
                                                           overflow: TextOverflow
@@ -581,25 +581,47 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     : Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
                                         children: [
                                           _buildStyleTitle(
                                               AppString.textAssignee),
-                                          InputChip(
-                                              shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(3)),
-                                              deleteIconColor: kWhiteColor,
-                                              onDeleted: () {
-                                                // _buildActionAssignee(context);
-                                                dialogAssigneeCreate(
-                                                    state: state,
-                                                    contextt: context);
-                                              },
-                                              label: Text(
-                                                state.department,
-                                                style: TextStyle(
-                                                    color: kGreyTextColor),
-                                              ))
+                                          GestureDetector(
+                                            onTap: () {
+                                              dialogAssigneeCreate(
+                                                  state: state,
+                                                  contextt: context);
+                                            },
+                                            child: SizedBox(
+                                              width: 135,
+                                              child: Align(
+                                                alignment: Alignment.topLeft,
+                                                child: InputChip(
+                                                    shape:
+                                                        RoundedRectangleBorder(
+                                                            borderRadius:
+                                                                BorderRadius
+                                                                    .circular(
+                                                                        3)),
+                                                    deleteIconColor:
+                                                        kWhiteColor,
+                                                    onDeleted: () {
+                                                      // _buildActionAssignee(context);
+                                                      dialogAssigneeCreate(
+                                                          state: state,
+                                                          contextt: context);
+                                                    },
+                                                    label: Text(
+                                                      state.department,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: TextStyle(
+                                                          color:
+                                                              kGreyTextColor),
+                                                    )),
+                                              ),
+                                            ),
+                                          )
                                         ],
                                       )
                               ],
@@ -814,7 +836,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           ),
                         ),
                         TextButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              cubit.changeAssign(
+                                  data: User.fromJson(userMap)
+                                      .data_user
+                                      .fullname);
+                              Navigator.pop(context);
+                            },
                             child: const Text(
                               AppString.btnTakeme,
                               style: TextStyle(color: Colors.blue),
