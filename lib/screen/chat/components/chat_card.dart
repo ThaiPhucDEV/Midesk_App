@@ -42,7 +42,7 @@ class ChatCard extends StatelessWidget {
                   children: [
                     PreviewCardImage(
                         url: chats.avatar!,
-                        errorImage: AssetImage('assets/images/user_2.png')),
+                        errorImage: AssetImage('assets/images/no_image.png')),
                     Positioned(
                       right: 0,
                       bottom: 0,
@@ -262,7 +262,7 @@ class PreviewCardImage extends StatelessWidget {
         width: 50,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(25),
-          color: Colors.black,
+          color: Colors.white,
           image: DecorationImage(
             image: imageProvider,
             fit: BoxFit.fill,
@@ -275,7 +275,7 @@ class PreviewCardImage extends StatelessWidget {
         width: 50,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(25),
-          color: Colors.black,
+          color: Colors.white,
           image: DecorationImage(
             image: errorImage,
             fit: BoxFit.fill,
