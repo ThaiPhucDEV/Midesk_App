@@ -31,11 +31,11 @@ class ChatCard extends StatelessWidget {
     return InkWell(
       onTap: press,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.4),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
         child: Column(
           children: <Widget>[
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Stack(
                   children: [
@@ -65,8 +65,7 @@ class ChatCard extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: kDefaultPadding),
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -85,7 +84,7 @@ class ChatCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(
-                          height: 8,
+                          height: 0,
                         ),
                         chats.tag!.isEmpty
                             ? (const SizedBox(
@@ -109,7 +108,9 @@ class ChatCard extends StatelessWidget {
                                                 tag,
                                                 style: TextStyle(
                                                     color: Colors.white,
-                                                    fontSize: SizeExtension.textSize(10.0)),
+                                                    fontSize:
+                                                        SizeExtension.textSize(
+                                                            10.0)),
                                               ),
                                             )),
                                       );
