@@ -74,6 +74,7 @@ class _TicketScreenState extends State<TicketScreen> {
     if (controller.position.extentAfter < 500) {
       _bloc.loadTickets(id: id);
     }
+    // ===========
   }
 
   @override
