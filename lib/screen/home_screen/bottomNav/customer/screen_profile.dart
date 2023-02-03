@@ -63,15 +63,29 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   itemTags(String title, var color) {
-    return Container(
-        child: Text(
-          title.toString(),
-          textAlign: TextAlign.center,
-          overflow: TextOverflow.ellipsis,
-          style: const TextStyle(color: kWhiteColor),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-        color: color);
+    return IntrinsicWidth(
+      child: GestureDetector(
+        onTap: () {
+          print('tapped');
+        },
+        child: Container(
+            child: Row(
+              children: [
+                Text(
+                  title.toString(),
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: kWhiteColor),
+                ),
+                SizedBox(width: 5),
+                Icon(Icons.dangerous, size: 15, color: kWhiteColor)
+              ],
+            ),
+            padding:
+                const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+            color: color),
+      ),
+    );
   }
 
   _buildBody(BuildContext context) {
@@ -253,57 +267,59 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 AppString.textRelationship + ':',
                 itemTags('${widget.contact.relationTitle} ',
                     widget.contact.relationColor.HextoColor()),
-                DialogEdit(context,
-                    title: AppString.textRelationship,
-                    controller: RelationshipController,
-                    cancel: null,
-                    ok: null))
+                Container()
+                // DialogEdit(context,
+                //     title: AppString.textRelationship,
+                //     controller: RelationshipController,
+                //     cancel: null,
+                //     ok: null)
+                )
             : _buildItem(
-                AppString.textRelationship + ':',
-                const Text(''),
-                DialogEdit(context,
-                    title: AppString.textRelationship,
-                    controller: RelationshipController,
-                    cancel: null,
-                    ok: null)),
+                AppString.textRelationship + ':', const Text(''), Container()
+                // DialogEdit(context,
+                //     title: AppString.textRelationship,
+                //     controller: RelationshipController,
+                //     cancel: null,
+                //     ok: null)
+                ),
         (widget.contact.groupTitle != "")
             ? _buildItem(
                 AppString.textGroup + ' :',
                 _buildItemAction('${widget.contact.groupTitle} ',
                     widget.contact.groupColor.HextoColor()),
-                DialogEdit(context,
-                    title: AppString.textGroup,
-                    controller: GroupController,
-                    cancel: null,
-                    ok: null))
-            : _buildItem(
-                AppString.textGroup + ' :',
-                const Text(''),
-                DialogEdit(context,
-                    title: AppString.textGroup,
-                    controller: GroupController,
-                    cancel: null,
-                    ok: null)),
+                Container()
+                // DialogEdit(context,
+                //     title: AppString.textGroup,
+                //     controller: GroupController,
+                //     cancel: null,
+                //     ok: null)
+                )
+            : _buildItem(AppString.textGroup + ' :', const Text(''), Container()
+                // DialogEdit(context,
+                //     title: AppString.textGroup,
+                //     controller: GroupController,
+                //     cancel: null,
+                //     ok: null)
+                ),
         _buildItem(
             AppString.textTag + ':',
             Wrap(
               children: [...itemTag],
             ),
-            DialogEdit(context,
-                title: AppString.textTag,
-                controller: TagController,
-                cancel: null,
-                ok: null)),
-        _buildItem(
-            AppString.textOwner + ':',
-            Wrap(
-              children: [...itemOwner],
+            Container()
+            // DialogEdit(context,
+            //     title: AppString.textTag,
+            //     controller: TagController,
+            //     cancel: null,
+            //     ok: null)
             ),
-            DialogEdit(context,
-                title: AppString.textOwner,
-                controller: OwnerController,
-                cancel: null,
-                ok: null)),
+        _buildItem(
+          AppString.textOwner + ':',
+          Wrap(
+            children: [...itemOwner],
+          ),
+          Container(),
+        ),
         _buildItem(
             AppString.textCreatedTime + ' :',
             Text('15/02/2022 (FakeData)'),
@@ -325,14 +341,28 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   _buildItemAction(dynamic title, var color) {
-    return Container(
-        child: Text(
-          title.toString(),
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: kWhiteColor),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-        color: color);
+    return IntrinsicWidth(
+      child: GestureDetector(
+        onTap: () {
+          print('tapped');
+        },
+        child: Container(
+            child: Row(
+              children: [
+                Text(
+                  title.toString(),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: kWhiteColor),
+                ),
+                SizedBox(width: 5),
+                Icon(Icons.dangerous, size: 15, color: kWhiteColor)
+              ],
+            ),
+            padding:
+                const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+            color: color),
+      ),
+    );
   }
 
   _buildItemPhone({required String number}) {

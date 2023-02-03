@@ -1,10 +1,10 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/date_common.dart';
-import '../../../constants.dart';
 
 class ChatCard extends StatelessWidget {
   const ChatCard({
@@ -31,18 +31,17 @@ class ChatCard extends StatelessWidget {
     return InkWell(
       onTap: press,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-            horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.4),
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
         child: Column(
           children: <Widget>[
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Stack(
                   children: [
-                    CircleAvatar(
-                      radius: 24,
-                      backgroundImage: NetworkImage(chats.avatar!),
-                    ),
+                    PreviewCardImage(
+                        url: chats.avatar!,
+                        errorImage: const AssetImage('assets/images/error_ava3.png')),
                     Positioned(
                       right: 0,
                       bottom: 0,
@@ -65,8 +64,7 @@ class ChatCard extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: kDefaultPadding),
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -85,7 +83,7 @@ class ChatCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(
-                          height: 8,
+                          height: 0,
                         ),
                         chats.tag!.isEmpty
                             ? (const SizedBox(
@@ -109,7 +107,9 @@ class ChatCard extends StatelessWidget {
                                                 tag,
                                                 style: TextStyle(
                                                     color: Colors.white,
-                                                    fontSize: SizeExtension.textSize(10.0)),
+                                                    fontSize:
+                                                        SizeExtension.textSize(
+                                                            10.0)),
                                               ),
                                             )),
                                       );
@@ -180,7 +180,12 @@ class ChatCard extends StatelessWidget {
                 ),
               ),
             ),
-            Divider(color: Colors.grey[400])
+            Row(
+              children: [
+                const Expanded(flex: 1, child: SizedBox()),
+                Expanded(flex: 5, child: Divider(color: Colors.grey[400])),
+              ],
+            )
           ],
         ),
       ),
@@ -236,6 +241,48 @@ class NetworkImageHandlerViewer extends StatefulWidget {
   @override
   _NetworkImageHandlerViewerState createState() =>
       _NetworkImageHandlerViewerState();
+}
+
+class PreviewCardImage extends StatelessWidget {
+  final String url;
+  final AssetImage errorImage;
+  const PreviewCardImage({
+    Key? key,
+    required this.url,
+    required this.errorImage,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return CachedNetworkImage(
+      imageUrl: url,
+      imageBuilder: (context, imageProvider) => Container(
+        height: 50,
+        width: 50,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(25),
+          color: Colors.white,
+          image: DecorationImage(
+            image: imageProvider,
+            fit: BoxFit.fill,
+          ),
+        ),
+      ),
+      placeholder: (context, url) => const CircularProgressIndicator(),
+      errorWidget: (context, url, error) => Container(
+        height: 50,
+        width: 50,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(25),
+          color: Colors.white,
+          image: DecorationImage(
+            image: errorImage,
+            fit: BoxFit.fill,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {

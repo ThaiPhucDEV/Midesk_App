@@ -157,6 +157,8 @@ class DioHttpProvider {
 
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
+      print('status codeee' + e.response!.statusCode.toString());
+
       if (e.response!.statusCode == 403) {
         responseJson = e.response!.data;
       } else {
@@ -183,9 +185,13 @@ class DioHttpProvider {
       );
 
       print("POST RESPONSE ${res.statusCode}");
-
+      if (res.statusCode == 401) {
+        throw BadRequestException();
+      }
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
+      print('status codeee ' + e.response!.statusCode.toString());
+
       // if (e.response!.statusCode == 403) {
       // responseJson = e.response!.data;
       // throw BadRequestException(

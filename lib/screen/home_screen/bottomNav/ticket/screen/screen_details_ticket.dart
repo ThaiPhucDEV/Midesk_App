@@ -17,7 +17,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_category.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
@@ -308,7 +308,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ));
                 },
                 icon: SvgPicture.asset(
-                  'assets/icon/send_icon2.svg',
+                  'assets/icon/send_icon.svg',
                   height: 22.0,
                   width: 22.0,
                   color: kWhiteColor,
@@ -1046,7 +1046,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  Future LoadingImage(int id) async {
+  Future loadingImage() async {
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
       maxHeight: 800,
       maxWidth: 800,
@@ -1090,24 +1090,29 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         allowMultiple: true,
         type: FileType.custom,
         allowedExtensions: ['docx', 'pdf']);
+
     var path = rs.toString();
     final extension = p.extension(path);
     result = extension.contains('pdf');
 
     print('extension');
-
-    //print(extension);
     if (rs != null) {
-      var p = <String>[];
-      rs.paths.map((x) {
-        return p.add(x!);
-      }).toList();
-      _cubit.loadingFile(p);
-      //_files!.addAll(rs);
-      // print('length file ${_files.length}');
-      // getFile(context);
-
+      List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
+      _cubit.loadingFile(files);
     }
+    //print(extension);
+    // if (rs != null) {
+    //   var p = <XFile>[];
+    //   rs.files.map((x) {
+    //     return p.add(x);
+    //   }).toList();
+
+    //   _cubit.loadingFile(p);
+    //   //_files!.addAll(rs);
+    //   // print('length file ${_files.length}');
+    //   // getFile(context);
+
+    // }
   }
 
   removeImages(BuildContext context, int index, TicketDetailState state) {
@@ -2061,7 +2066,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 children: [
                                   GestureDetector(
                                       onTap: () {
-                                        OpenFile.open(state.files[index]);
+                                        OpenFile.open(state.files[index].path);
                                       },
                                       child: Column(
                                         children: [
@@ -2137,7 +2142,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 Expanded(
                   child: GestureDetector(
                       onTap: () {
-                        LoadingImage(state.ticket.id);
+                        loadingImage();
                       },
                       child: Image.asset(
                         'assets/images/gallery_4.png',

@@ -148,20 +148,20 @@ class _ContactScreenState extends State<ContactScreen> {
                     if (state.status == StateStatusContact.success) {
                       return _buildItem(state);
                     }
-                    if (state.status == StateStatusContact.failure) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: Center(
-                          child: Text(
-                            state.message,
-                            style: TextStyleCustom.dynamicLightTextStyle(
-                                fontStyle: FontStyle.italic,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w300),
-                          ),
-                        ),
-                      );
-                    }
+                    // if (state.status == StateStatusContact.failure) {
+                    //   return Padding(
+                    //     padding: const EdgeInsets.symmetric(vertical: 8.0),
+                    //     child: Center(
+                    //       child: Text(
+                    //         state.message,
+                    //         style: TextStyleCustom.dynamicLightTextStyle(
+                    //             fontStyle: FontStyle.italic,
+                    //             fontSize: 13,
+                    //             fontWeight: FontWeight.w300),
+                    //       ),
+                    //     ),
+                    //   );
+                    // }
                     return ItemLoading(title: AppString.textLoading);
                   },
                 ),

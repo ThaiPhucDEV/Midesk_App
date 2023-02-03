@@ -4,7 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
@@ -100,7 +100,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         images: dataImage, ticketstatus: TicketDetailStatus.success));
   }
 
-  loadingFile(List<String>? imagePatch) async {
+  loadingFile(List<XFile>? imagePatch) async {
     var dataImage = state.files.toList();
     dataImage.addAll(imagePatch!);
     print(dataImage.toList());
@@ -183,10 +183,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         id: id, data: data, idLabel: idLabel, idCategory: idCategory);
 
     emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
-  }
-
-  refeshDialog() {
-    emit(state.copyWith(categorylv2: []));
   }
 
   Future updateCategoryTicketCubit({required int id, int? idCategory}) async {

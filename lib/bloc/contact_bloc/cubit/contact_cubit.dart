@@ -12,6 +12,8 @@ part 'contact_state.dart';
 class ContactsCubit extends Cubit<ContactsState> {
   ContactsCubit(this.contactsRepo) : super(ContactsState());
   late ContactsRepo contactsRepo;
+
+  get error => null;
   // list contacts
   Future fetchContacts() async {
     emit(state.copyWith(
@@ -28,8 +30,10 @@ class ContactsCubit extends Cubit<ContactsState> {
         .createContactRepo(contact: contact)
         .then((value) =>
             emit(state.copyWith(status: StateStatusContact.submited)))
-        .onError((error, stackTrace) => emit(state.copyWith(
-            status: StateStatusContact.failure, message: error.toString())));
+        .onError((error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.failure, message: error.toString()));
+    });
   }
 
   Future fetchDetailContacts({int id = 315770}) async {

@@ -1,5 +1,5 @@
 import 'package:bloc/bloc.dart';
-import 'package:midesk/model/home/ticket/ticket2/ticket_model.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 
 import '../../../respository/seemore_repository.dart';

@@ -25,7 +25,7 @@ class TicketDetailState {
   final String department;
   final String agent;
   List<XFile> images;
-  final List<String> files;
+  final List<XFile> files;
   final TicketDetailStatus ticketstatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
@@ -70,7 +70,7 @@ class TicketDetailState {
       ClassifyComment? classify,
       List<XFile>? images,
       Contacts? contacts,
-      List<String>? files,
+      List<XFile>? files,
       String? department,
       String? agent,
       int? idAgent,

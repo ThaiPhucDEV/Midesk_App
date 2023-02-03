@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
-import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
+import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../../utils/preference_utils.dart';

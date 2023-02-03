@@ -1,14 +1,15 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
-import 'package:midesk/model/home/ticket/ticket2/tickets.dart';
+import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../model/home/ticket/ticket2/ticket_model.dart';
+import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../network/rest_api.dart';
 
 class TicketAPI {
@@ -398,10 +399,17 @@ class TicketAPI {
       required String content,
       required int idPriority,
       required String idCategory,
+      // List<XFile>? images,
+      List<XFile>? files,
       required String idTag,
       required String idLabel}) async {
     url = 'ticket';
-
+    var dataImage = [];
+    for (var filePath in files!) {
+      var file = await MultipartFile.fromFile(filePath.path,
+          filename: filePath.path.split('/').last);
+      dataImage.add(file);
+    }
     var formData = FormData.fromMap({
       'title': title,
       'content': content,
@@ -415,13 +423,13 @@ class TicketAPI {
       'contact[facebook_id]': '',
       'contact[zalo_id]': '',
       'contact[email]': '',
-      // 'file[]':
-      //     await MultipartFile.fromFile('./text.txt', filename: 'upload.txt')
+      'file[]': dataImage,
+      // 'file[]': dataImage,
     });
 
     try {
       var respone =
-          await _apiDioHttpProvider.dioPostRequest(url, body: formData);
+          await _apiDioHttpProvider.dioPostRequestWithV2(url, body: formData);
       print('data response');
       print(respone.toString());
       return respone;

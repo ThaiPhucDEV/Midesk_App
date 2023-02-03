@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
-import '../../../../../model/home/ticket/ticket2/tickets.dart';
+import '../../../../../model/home/ticket/ticket/tickets.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/preference_utils.dart';
 
@@ -46,7 +46,7 @@ class _Item_DropDownState extends State<Item_DropDown> {
         buttonElevation: 2, itemHeight: 45.0,
         itemPadding: const EdgeInsets.only(left: 14.0, right: 14.0, top: 8.0),
         // dropdownMaxHeight: 300,
-        dropdownWidth: 250,
+        // dropdownWidth: 250,
         dropdownDecoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color: kThemeApp,
