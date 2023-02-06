@@ -71,11 +71,10 @@ class TicketRepository {
   }
 
   //ticket-details
-  Future<Ticketdetail> updateRequesterTicketDetail(
+  Future<bool> updateRequesterTicketDetail(
       {required int id, required int idTicket}) async {
-    var data = await api.updateRequesterDetail(id: id, idTicket: idTicket);
-    print(data.toString());
-    return data;
+    var updated = await api.updateRequesterDetail(id: id, idTicket: idTicket);
+    return updated;
   }
 
   //new ticket - post requester

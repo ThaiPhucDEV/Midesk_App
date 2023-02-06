@@ -68,6 +68,7 @@ class AppString {
   static const String textWriteSubject = 'Write a subject...';
   static const String textWriteaReply = 'Write a reply...';
   static const String textNewticket = 'New Ticket';
+  static const String textNewcontact = 'New Contact';
   static const String textPriority = 'Priority';
   static const String textCancel = 'Cancel';
   static const String textFrom = 'from';

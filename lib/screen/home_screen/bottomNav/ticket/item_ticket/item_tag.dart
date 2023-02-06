@@ -35,18 +35,18 @@ class ItemTag extends StatelessWidget {
           ),
         )
       ] else if (itemtag == AppString.textMidesk) ...[
-        item(value: AppString.textMidesk, color: kMideskTag, contextt: context)
+        item(value: AppString.textMidesk, color: kMideskTag, context: context)
       ] else if (itemtag == AppString.textMiCXM) ...[
-        item(value: AppString.textMiCXM, color: kMiCXMTag, contextt: context)
+        item(value: AppString.textMiCXM, color: kMiCXMTag, context: context)
       ] else if (itemtag == AppString.textMiPCX) ...[
-        item(value: AppString.textMiPCX, color: kMiPBXTag, contextt: context)
+        item(value: AppString.textMiPCX, color: kMiPBXTag, context: context)
       ] else if (itemtag == AppString.textMisscall) ...[
         item(
             value: AppString.textMisscall,
             color: kMisscallTag,
-            contextt: context)
+            context: context)
       ] else ...[
-        item(value: itemtag, color: Colors.blue, contextt: context)
+        item(value: itemtag, color: Colors.blue, context: context)
       ]
     ]);
   }
@@ -54,19 +54,19 @@ class ItemTag extends StatelessWidget {
   Widget item(
       {required String value,
       required Color color,
-      required BuildContext contextt}) {
+      required BuildContext context}) {
     return InputChip(
       deleteIconColor: kWhiteColor,
       backgroundColor: color,
       labelPadding: EdgeInsets.zero,
       onDeleted: () {
         if (checkPer == true) {
-          BlocProvider.of<TicketDetailCubit>(contextt)
+          BlocProvider.of<TicketDetailCubit>(context)
               .deleteTagCubit(idTicket: state.ticket.id, idTag: index)
               .then((value) =>
-                  contextt.read<TicketDetailCubit>().fetchTicket(id: id))
+                  context.read<TicketDetailCubit>().fetchTicket(id: id))
               .then(
-                  (value) => contextt.read<TicketDetailCubit>().getTagsCubit());
+                  (value) => context.read<TicketDetailCubit>().getTagsCubit());
         }
 
         // .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());

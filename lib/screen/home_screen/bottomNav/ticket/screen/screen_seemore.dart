@@ -45,8 +45,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     super.initState();
     auth.init(userMap);
     cubit = BlocProvider.of<TicketDetailCubit>(context);
-    cubit.getLabelsCubit();
-    cubit.getTagsCubit();
+    cubit.initSeemore(widget.id.toString()); // or cái ở dưới
+    // cubit.fetchTicket(id: widget.id.toString()).then((value) =>
+    //     cubit.getLabelsCubit().then((value) => cubit.getTagsCubit()));
   }
 
   @override
@@ -64,7 +65,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           leading: IconButton(
             icon: Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
             onPressed: () {
-              Navigator.of(context).popUntil((router) => router.isFirst);
+              Navigator.pop(context);
             },
           ),
           title: _buildAppBar(context),
@@ -149,10 +150,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           children: [
             SizedBox(
               height: 10.0,
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [],
             ),
             SizedBox(
               height: 10.0,

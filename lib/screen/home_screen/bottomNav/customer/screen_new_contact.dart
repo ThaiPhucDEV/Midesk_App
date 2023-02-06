@@ -9,6 +9,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/utils/app_string.dart';
 
+import '../../../../accessories/size/size.dart';
 import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 
 class ScreenNewContact extends StatefulWidget {
@@ -57,18 +58,42 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-          child: Column(children: [
-        _buildAppBar(context),
-        Expanded(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [_buildAvatar(context), _buildContent(context)],
-            ),
+      appBar: AppBar(
+        leading: IconButton(
+          icon: Icon(
+            Icons.keyboard_backspace_rounded,
           ),
-        )
-      ])),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        centerTitle: true,
+        title: Text(AppString.textNewcontact,
+            style:
+                TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold)),
+        backgroundColor: kAppBar,
+        actions: [
+          IconButton(
+              onPressed: () {
+                if (_formkey.currentState!.validate()) {
+                  DataContacts2 data = DataContacts2(
+                      fullname: editName.text,
+                      phone: editPhone.text,
+                      email: editEmail.text,
+                      address: editAddress.text);
+                  cubit.createContactCubit(contact: data);
+                }
+              },
+              icon: SvgPicture.asset(
+                'assets/icon/send_icon.svg',
+                height: 20.0,
+                width: 20.0,
+                color: kWhiteColor,
+              ))
+        ],
+      ),
+      body: ListView(
+        padding: EdgeInsets.zero,
+        children: [_buildAvatar(context), _buildContent(context)],
+      ),
     );
   }
 
@@ -105,76 +130,6 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
           )
         ]),
       ),
-    );
-  }
-
-  _buildAppBar(BuildContext context) {
-    var size = MediaQuery.of(context).size;
-    return Column(
-      children: [
-        Container(
-          color: kAppBar,
-          width: size.width,
-          height: size.height * 0.07,
-          child: Row(
-            children: [
-              Expanded(
-                flex: 1,
-                child: IconButton(
-                  alignment: Alignment.centerLeft,
-                  onPressed: () {
-                    Navigator.maybePop(context);
-                  },
-                  icon: Icon(
-                    Icons.keyboard_backspace_rounded,
-                    color: kWhiteColor,
-                  ),
-                ),
-              ),
-              const Expanded(
-                flex: 7,
-                child: Align(
-                  alignment: Alignment.center,
-                  child: Text(
-                    'New Contact',
-                    style: TextStyle(
-                        fontSize: 16.0,
-                        fontWeight: FontWeight.bold,
-                        color: kWhiteColor),
-                  ),
-                ),
-              ),
-              Expanded(
-                  flex: 1,
-                  child: IconButton(
-                    icon: SvgPicture.asset(
-                      'assets/icon/send_icon.svg',
-                      height: 25.0,
-                      width: 25.0,
-                      color: kWhiteColor,
-                    ),
-                    onPressed: () {
-                      if (_formkey.currentState!.validate()) {
-                        DataContacts2 data = DataContacts2(
-                            fullname: editName.text,
-                            phone: editPhone.text,
-                            email: editEmail.text,
-                            address: editAddress.text);
-                        cubit.createContactCubit(contact: data);
-                      }
-                    },
-                  ))
-            ],
-          ),
-        ),
-        // Padding(
-        //   padding: EdgeInsets.symmetric(horizontal: 10.0),
-        //   child: Container(
-        //       decoration: BoxDecoration(
-        //     border: Border.all(color: Color.fromARGB(255, 223, 223, 223)),
-        //   )),
-        // )
-      ],
     );
   }
 

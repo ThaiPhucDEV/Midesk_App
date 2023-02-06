@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../utils/app_string.dart';
 
 class ActionPriorityChange extends StatefulWidget {
   ActionPriorityChange({
     super.key,
-    required this.state,
+    required this.ticket,
     this.status = const [],
     required this.color,
   });
 
   List<Color> color;
-  TicketDetailState state;
+  Ticketdetail ticket;
 
   List<String> status;
   List<int> priority = [1, 2, 3, 4];
@@ -21,7 +22,7 @@ class ActionPriorityChange extends StatefulWidget {
 }
 
 class _ActionPriorityChangeState extends State<ActionPriorityChange> {
-  late final TicketDetailCubit cubit;
+  late TicketDetailCubit cubit;
   @override
   void initState() {
     super.initState();
@@ -39,16 +40,20 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
           itemBuilder: (context, index) {
             return GestureDetector(
               onTap: () {
-                var id = widget.state.ticket.id;
+                var id = widget.ticket.id;
                 widget.status.isNotEmpty
-                    ? cubit.updateTicketCubitStatusPiority(
-                        data: widget.state.ticket
-                            .copyWith(status: widget.status[index].toString()),
-                        id: id)
-                    : cubit.updateTicketCubitStatusPiority(
-                        data: widget.state.ticket
-                            .copyWith(priority: widget.priority[index]),
-                        id: id);
+                    ? cubit
+                        .updateTicketCubitStatusPriority(
+                            data: widget.ticket.copyWith(
+                                status: widget.status[index].toString()),
+                            id: id)
+                        .whenComplete(() => cubit.isSend(valueNew: true))
+                    : cubit
+                        .updateTicketCubitStatusPriority(
+                            data: widget.ticket
+                                .copyWith(priority: widget.priority[index]),
+                            id: id)
+                        .whenComplete(() => cubit.isSend(valueNew: true));
 
                 Navigator.pop(context);
               },
