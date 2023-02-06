@@ -222,6 +222,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 ),
                 title: "Loading...");
           }
+          if (state.ticketstatus == TicketDetailStatus.failure) {
+            return appbar(
+                body: Center(
+                  child: Text('Please check the connection Internet/Wifi/3G!'),
+                ),
+                title: "FAILURE!");
+          }
           if (state.ticketstatus == TicketDetailStatus.success) {
             return Scaffold(
                 appBar: AppBar(
@@ -2369,8 +2376,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 Navigator.of(context).pop();
                               } else {
                                 Navigator.of(context).pop();
-                                var list2 = await _cubit.getCategorysCubit(
-                                    idParent: item['id']).whenComplete(() => _cubit.isSend(valueNew: true));
+                                var list2 = await _cubit
+                                    .getCategorysCubit(idParent: item['id'])
+                                    .whenComplete(
+                                        () => _cubit.isSend(valueNew: true));
                                 showCategories(
                                     ticketId: ticketId,
                                     parentId: item['id'],

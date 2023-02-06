@@ -66,18 +66,22 @@ class _TicketScreenState extends State<TicketScreen> {
     controller.removeListener(_scrollListener);
   }
 
-// ignore: prefer_typing_uninitialized_variables
+// ignore: prefer_typing_uninitialized_variables\
+
   void _scrollListener() {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     print(controller.position.extentAfter);
     if (controller.position.extentAfter < 500) {
-      _bloc.loadTickets(id: id);
+      _bloc.loadTicketsLoadMore(id: id);
     }
+    // ===========
   }
 
   @override
   Widget build(BuildContext context) {
+    var data = User.fromJson(userMap);
+    var id = data.data_user.agent_id;
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         return Scaffold(
@@ -101,18 +105,8 @@ class _TicketScreenState extends State<TicketScreen> {
                   backgroundColor: Colors.green,
                   onPressed: () {
                     Navigator.pushNamed<String>(
-                        context, RoutePaths.screen_createTicket);
-                    //     .then((value) {
-                    //   if (value != null)
-                    //     showDialog(
-                    //       context: context,
-                    //       builder: (context) {
-                    //         return Dialog(
-                    //           child: Text(value!),
-                    //         );
-                    //       },
-                    //     );
-                    // }
+                            context, RoutePaths.screen_createTicket)
+                        .whenComplete(() => _bloc.loadTickets(id: id));
                   },
                   child: const Icon(
                     Icons.add,
@@ -134,6 +128,9 @@ class _TicketScreenState extends State<TicketScreen> {
       );
     }
     if (state.status == StateStatus.success) {
+      return Item_DropDown(value: state.filter, value2: state.dataTotal);
+    }
+    if (state.status == StateStatus.failure) {
       return Item_DropDown(value: state.filter, value2: state.dataTotal);
     }
   }
@@ -241,7 +238,8 @@ class _TicketScreenState extends State<TicketScreen> {
                 child: RefreshIndicator(
                   onRefresh: () async {
                     BlocProvider.of<TicketsCubit>(context)
-                        .loadTickets(refresh: true, id: id);
+                        .loadTickets(refresh: true, id: id)
+                        .whenComplete(() => _bloc.getTotalTicketcubit());
                   },
                   child: BlocBuilder<TicketsCubit, TicketsState>(
                     builder: (context, state) {
@@ -249,7 +247,7 @@ class _TicketScreenState extends State<TicketScreen> {
                         // return _buildTicketsError(data: state.message);
                         return const Center(
                           child: Text(
-                              'Mất kết nối với internet\n   Xin hãy kiểm tra lại!'),
+                              'Please check the connection Internet/Wifi/3G!'),
                         );
                       }
                       // if (state.status == StateStatus.success) {

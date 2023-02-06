@@ -59,6 +59,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        elevation: 0,
         leading: IconButton(
           icon: Icon(
             Icons.keyboard_backspace_rounded,
@@ -193,7 +194,9 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
               context: context,
               builder: (context) {
                 return CupertinoAlertDialog(
-                  title: Text('Failed, Please try again!'),
+                  title: Text('Duplicates!'),
+                  content: Text(
+                      'The value was already entered. All Items must be unique. Please try another one!'),
                   // content: Text('!'),
                   actions: <Widget>[
                     TextButton(
@@ -206,8 +209,11 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
               });
         }
         if (state.status == StateStatusContact.submited) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text(AppString.textSuccessfully),
+            behavior: SnackBarBehavior.floating,
+          ));
           Navigator.of(context).pop();
-          cubit.fetchContacts();
         }
       },
       builder: (context, state) {

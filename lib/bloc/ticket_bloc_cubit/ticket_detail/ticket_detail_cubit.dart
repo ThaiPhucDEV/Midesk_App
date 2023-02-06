@@ -38,6 +38,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           ticketstatus: TicketDetailStatus.failure, mess: error.toString()));
     });
   }
+  /*
+  _cubit
+    //     .fetchTicket(id: widget.id.toString())
+    //     .whenComplete(() {
+    //       _cubit.fetchRequester();
+    //     })
+    //     .whenComplete(() => _cubit.getCategorysCubit())
+    //     .whenComplete(() => _cubit.fetchDepartmentsCubit());
+    // titleController.text = widget.titleTicket;
+    // edittitleController.text = titleController.text;
+    // _cubit.changeStateIsShowOption(false);
+  */
 
   initSeemore(String id) async {
     await Future.wait([
@@ -145,13 +157,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
-    try {
-      var db = await ticketRepository.fetchTicketDetail(id);
-      emit(
-          state.copyWith(ticketstatus: TicketDetailStatus.success, ticket: db));
-    } on AppException catch (e) {
-      Future.error(e.toString());
-    }
+
+    var db = await ticketRepository
+        .fetchTicketDetail(id)
+        .then((value) => emit(state.copyWith(
+            ticketstatus: TicketDetailStatus.success, ticket: value)))
+        .onError((error, stackTrace) =>
+            emit(state.copyWith(ticketstatus: TicketDetailStatus.failure)));
   }
 
   Future fetchTicketSeemore({required String id, bool refresh = false}) async {

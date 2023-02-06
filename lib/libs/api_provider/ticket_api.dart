@@ -284,9 +284,13 @@ class TicketAPI {
   }
 
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
-    url = 'ticket/$id';
-    var res = await _apiDioHttpProvider.dioGetRequestWithV2(url);
-    return res;
+    try {
+      url = 'ticket/$id';
+      var res = await _apiDioHttpProvider.dioGetRequestWithV2(url);
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
   }
 
 //{{url}}api/v2/total/ticket
