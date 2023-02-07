@@ -71,11 +71,10 @@ class TicketRepository {
   }
 
   //ticket-details
-  Future<Ticketdetail> updateRequesterTicketDetail(
+  Future<bool> updateRequesterTicketDetail(
       {required int id, required int idTicket}) async {
-    var data = await api.updateRequesterDetail(id: id, idTicket: idTicket);
-    print(data.toString());
-    return data;
+    var updated = await api.updateRequesterDetail(id: id, idTicket: idTicket);
+    return updated;
   }
 
   //new ticket - post requester
@@ -131,15 +130,15 @@ class TicketRepository {
   }
 
   Future fetchTicketDetail(String id) async {
+    var rs = await api.getTicketDetail(id);
     try {
-      var rs = await api.getTicketDetail(id);
-      var datas =
+      var tickets =
           TicketDetails.fromJson(rs).ticketdetail; //.data; .ticketdetail
-      print('bodyy fetchTicketDetail');
-      print(datas.toString());
-      return datas;
+      print('data TicketDetail');
+      print(tickets.toString());
+      return tickets;
     } on Exception catch (e) {
-      return Future.error(e);
+      return Future.error(e.toString());
     }
   }
 
@@ -151,13 +150,11 @@ class TicketRepository {
       ListTicket data;
       var result = await api.filterTicket(filter: filter, id: id, limit: limit);
       data = ListTicket.fromRawJson(result['data']);
-
       return ListTicket(data: data.data);
     } on AppException catch (e) {
-      // Future.error(e.toString());
       print(e.toString());
+      return Future.error(e.toString());
     }
-    return const ListTicket.empty();
   }
 
   Future classComment(

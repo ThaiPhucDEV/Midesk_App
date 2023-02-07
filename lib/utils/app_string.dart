@@ -58,6 +58,7 @@ class AppString {
 
   static const String textMarkasread = 'Mark all as read';
   static const String textMarkSuccess = 'Mark Success';
+  static const String textSuccessfully = 'Successfully!';
 
   static const String textcheckNameContact =
       '\t\tTên không hợp lệ \nVui lòng kiểm tra lại!';
@@ -68,6 +69,7 @@ class AppString {
   static const String textWriteSubject = 'Write a subject...';
   static const String textWriteaReply = 'Write a reply...';
   static const String textNewticket = 'New Ticket';
+  static const String textNewcontact = 'New Contact';
   static const String textPriority = 'Priority';
   static const String textCancel = 'Cancel';
   static const String textFrom = 'from';

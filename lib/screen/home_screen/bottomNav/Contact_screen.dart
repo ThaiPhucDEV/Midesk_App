@@ -75,9 +75,10 @@ class _ContactScreenState extends State<ContactScreen> {
         backgroundColor: Colors.green,
         onPressed: () {
           Navigator.push(
-              context,
-              CupertinoPageRoute(
-                  builder: (context) => const ScreenNewContact()));
+                  context,
+                  CupertinoPageRoute(
+                      builder: (context) => const ScreenNewContact()))
+              .whenComplete(() => _bloc.fetchContacts());
         },
         child: const Icon(Icons.add),
       ),

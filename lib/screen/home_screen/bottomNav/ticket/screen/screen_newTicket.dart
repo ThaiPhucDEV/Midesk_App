@@ -411,6 +411,349 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           Navigator.of(context).pop();
         }
       }, builder: (context, state) {
+        if (state.state == StateStatus.loadingImage) {
+          return Stack(
+            children: [
+              Scaffold(
+                  appBar: AppBar(
+                    elevation: 0,
+                    title: _buildAppBar(context),
+                    backgroundColor: kAppBar,
+                    leading: IconButton(
+                      icon: Icon(
+                        Icons.keyboard_backspace_rounded,
+                      ),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  key: _scaffoldKey,
+                  body: Column(children: [
+                    Container(
+                      color: Colors.grey[50],
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12.0, horizontal: 15.0),
+                      child: TextFormField(
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                        controller: edittingTitle,
+                        onChanged: (value) {
+                          edittingTitle.text;
+                        },
+                        minLines: 1,
+                        maxLines: 2,
+                        validator: (value) {
+                          if (value!.isEmpty) {
+                            return AppString.textPleaseEnterTitle;
+                          }
+                          return null;
+                        },
+                        decoration: InputDecoration(
+                          focusedBorder: UnderlineInputBorder(
+                              borderSide:
+                                  new BorderSide(color: Colors.grey[350]!)),
+                          enabledBorder: UnderlineInputBorder(
+                              borderSide:
+                                  new BorderSide(color: Colors.grey[350]!)),
+                          hintText: AppString.textWriteSubject,
+                          fillColor: Colors.grey[50],
+                          filled: true,
+                          hintStyle: TextStyle(
+                              fontSize: textSmall,
+                              fontStyle: FontStyle.italic,
+                              fontWeight: FontWeight.normal),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15.0, vertical: 5.0),
+                        child: SingleChildScrollView(
+                          keyboardDismissBehavior:
+                              ScrollViewKeyboardDismissBehavior.onDrag,
+                          child: Form(
+                            key: _key,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(5.0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      state.request == AppString.textRequester
+                                          ? GestureDetector(
+                                              onTap: () {
+                                                _buildActionRequest(
+                                                  state: state,
+                                                  context: context,
+                                                  title:
+                                                      AppString.textRequester,
+                                                );
+                                              },
+                                              child: Row(
+                                                children: [
+                                                  const CircleAvatar(
+                                                    minRadius: 3.0,
+                                                    backgroundColor:
+                                                        Colors.blue,
+                                                    child: Icon(
+                                                      Icons.add,
+                                                      color: Colors.white,
+                                                    ),
+                                                  ),
+                                                  Container(
+                                                    width: 5,
+                                                  ),
+                                                  RichText(
+                                                      text: TextSpan(
+                                                          children: <TextSpan>[
+                                                        TextSpan(
+                                                            text: state.request,
+                                                            style: TextStyle(
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis,
+                                                                color:
+                                                                    kBlackColor,
+                                                                fontSize:
+                                                                    textMedium,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w500)),
+                                                        TextSpan(
+                                                            text: '*',
+                                                            style: TextStyle(
+                                                                color:
+                                                                    kRedColor,
+                                                                fontSize:
+                                                                    textMedium,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w500))
+                                                      ]))
+                                                ],
+                                              ),
+                                            )
+                                          : Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Row(
+                                                  children: [
+                                                    _buildStyleTitle(AppString
+                                                        .textRequester),
+                                                    const Text(
+                                                      '*',
+                                                      style: TextStyle(
+                                                          color: kRedColor),
+                                                    )
+                                                  ],
+                                                ),
+                                                Row(
+                                                  children: [
+                                                    _buildStyleTitle(
+                                                        AppString.textFrom),
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        _buildActionRequest(
+                                                          state: state,
+                                                          context: context,
+                                                          title: AppString
+                                                              .textRequester,
+                                                        );
+                                                      },
+                                                      child: Chip(
+                                                          padding:
+                                                              EdgeInsets.zero,
+                                                          backgroundColor:
+                                                              Colors.grey[50],
+                                                          label: Container(
+                                                              width: 135,
+                                                              child: Text(
+                                                                state.request,
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis,
+                                                              ))),
+                                                    )
+                                                  ],
+                                                )
+                                              ],
+                                            ),
+                                      state.department.isEmpty
+                                          ? ElevatedButton(
+                                              onPressed: () {
+                                                // _buildActionAssignee(context);
+                                                dialogAssigneeCreate(
+                                                    state: state,
+                                                    contextt: context);
+                                              },
+                                              child: Text(AppString.textAssign),
+                                              style: ElevatedButton.styleFrom(
+                                                  primary: kBlueColor),
+                                            )
+                                          : Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                              children: [
+                                                _buildStyleTitle(
+                                                    AppString.textAssignee),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    dialogAssigneeCreate(
+                                                        state: state,
+                                                        contextt: context);
+                                                  },
+                                                  child: SizedBox(
+                                                    width: 135,
+                                                    child: Align(
+                                                      alignment:
+                                                          Alignment.topLeft,
+                                                      child: InputChip(
+                                                          shape: RoundedRectangleBorder(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                          3)),
+                                                          deleteIconColor:
+                                                              kWhiteColor,
+                                                          onDeleted: () {
+                                                            // _buildActionAssignee(context);
+                                                            dialogAssigneeCreate(
+                                                                state: state,
+                                                                contextt:
+                                                                    context);
+                                                          },
+                                                          label: Text(
+                                                            state.department,
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style: TextStyle(
+                                                                color:
+                                                                    kGreyTextColor),
+                                                          )),
+                                                    ),
+                                                  ),
+                                                )
+                                              ],
+                                            )
+                                    ],
+                                  ),
+                                ),
+                                InkWell(
+                                  onTap: () {
+                                    _buildActionPriority(
+                                        context,
+                                        AppString.textPriority,
+                                        _buildItemPriority(
+                                            context, _priority, _colorPri));
+                                  },
+                                  child: Padding(
+                                      padding: const EdgeInsets.all(5.0),
+                                      child: state.dbPriority == ''
+                                          ? ItemColumn(context,
+                                              title: _buildStyleTitle(
+                                                  AppString.textPriority))
+                                          : ItemRow(context,
+                                              title: _buildStyleTitle(
+                                                  AppString.textPriority),
+                                              widget: Text(
+                                                  state.dbPriority.toString(),
+                                                  textAlign: TextAlign.center,
+                                                  style: TextStyle(
+                                                      fontSize: textSmall,
+                                                      color: Colors.white)),
+                                              color: state.dbPriority)),
+                                ),
+                                InkWell(
+                                  onTap: () async {
+                                    // _buildActionCategory(context);
+
+                                    var list = await cubit.getCategorysCubit();
+                                    showCategories(parentId: 0, list: list);
+                                  },
+                                  child: Padding(
+                                      padding: const EdgeInsets.all(5.0),
+                                      child: state.category == ""
+                                          ? ItemColumn(context,
+                                              title: _buildStyleTitle(
+                                                  AppString.textCategory))
+                                          : ItemLine(
+                                              context,
+                                              title: _buildStyleTitle(
+                                                  AppString.textCategory),
+                                              widget: Text(state.category,
+                                                  maxLines: 10,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: textSmall,
+                                                  )),
+                                            )),
+                                ),
+                                InkWell(
+                                  onTap: () {
+                                    _buildActionTag(context, state);
+                                  },
+                                  child: Padding(
+                                      padding: const EdgeInsets.all(5.0),
+                                      child: state.tag == ''
+                                          ? ItemColumn(context,
+                                              title: _buildStyleTitle(
+                                                  AppString.textTag))
+                                          : ItemRow(context,
+                                              title: _buildStyleTitle(
+                                                  AppString.textTag),
+                                              widget: Text(state.tag,
+                                                  maxLines: 2,
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: textSmall,
+                                                  )),
+                                              color: state.tag)),
+                                ),
+                                InkWell(
+                                  onTap: () {
+                                    _buildActionLabel(context, state);
+                                  },
+                                  child: Padding(
+                                      padding: const EdgeInsets.all(5.0),
+                                      child: state.label == ''
+                                          ? ItemColumn(context,
+                                              title: _buildStyleTitle(
+                                                  AppString.textLabel))
+                                          : ItemRow(context,
+                                              title: _buildStyleTitle(
+                                                  AppString.textLabel),
+                                              widget: Text(state.label,
+                                                  maxLines: 2,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: textSmall,
+                                                  )),
+                                              color: state.label)),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    _buildBottom(context, state)
+                  ])),
+              Scaffold(
+                body: LoadingWidget(title: AppString.textUpdating),
+                backgroundColor: Colors.transparent,
+              )
+            ],
+          );
+        }
         print('state.department');
         print(state.department);
 
@@ -2250,7 +2593,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   },
                 ),
               ),
-         
         _buildItemsOption(context, state),
       ],
     );

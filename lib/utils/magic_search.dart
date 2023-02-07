@@ -96,17 +96,17 @@ class MagicSearch extends SearchDelegate<String> {
                               }));
                               showResults(context);
                             }),
-                            leading: Icon(Icons.person),
+                            leading: const Icon(Icons.person),
                             title: RichText(
                               text: TextSpan(
                                   text: suggestionList2[index]
-                                      .fullname!
+                                      .fullname
                                       .substring(0, query.length),
-                                  style: TextStyle(color: Colors.black),
+                                  style: const TextStyle(color: Colors.black),
                                   children: [
                                     TextSpan(
                                         text: suggestionList2[index]
-                                            .fullname!
+                                            .fullname
                                             .toLowerCase()
                                             .substring(query.length),
                                         style:
@@ -153,20 +153,20 @@ class MagicSearch extends SearchDelegate<String> {
                         }));
                         showResults(context);
                       }),
-                      leading: Icon(Icons.person),
+                      leading: const Icon(Icons.person),
                       title: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           RichText(
                             text: TextSpan(
                                 text: suggestionList2[index]
-                                    .fullname!
+                                    .fullname
                                     .substring(0, query.length),
-                                style: TextStyle(color: Colors.black),
+                                style: const TextStyle(color: Colors.black),
                                 children: [
                                   TextSpan(
                                       text: suggestionList2[index]
-                                          .fullname!
+                                          .fullname
                                           .toLowerCase()
                                           .substring(query.length),
                                       style: TextStyle(color: Colors.grey[600]))

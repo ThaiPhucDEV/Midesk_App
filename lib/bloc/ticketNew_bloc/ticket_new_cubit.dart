@@ -96,6 +96,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     var db = <XFile>[];
     db.addAll(dataImage);
     db.addAll(value);
+    emit(state.copyWith(state: StateStatus.loadingImage));
     // value.addAll(dataImage);
     await ticketRepo
         .createTicketRepo(

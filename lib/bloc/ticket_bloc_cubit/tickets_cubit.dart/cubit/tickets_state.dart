@@ -162,7 +162,7 @@ class TicketsState {
       this.tickets = const ListTicket.empty()});
 
   TicketsState copyWith(
-      {StateStatus? status,
+      {StateStatus? state,
       TicketsFilter? filter,
       List<dynamic>? dataTotal,
       String? department,
@@ -179,7 +179,7 @@ class TicketsState {
     return TicketsState(
       filterTimeTicketContact:
           filterTimeTicketContact ?? this.filterTimeTicketContact,
-      status: status ?? this.status,
+      status: state ?? this.status,
       idAgent: idAgent ?? this.idAgent,
       departments: departments ?? this.departments,
       contacts: contacts ?? this.contacts,

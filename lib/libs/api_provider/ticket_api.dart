@@ -135,8 +135,11 @@ class TicketAPI {
         break;
       case TicketsFilter.closed:
         params2 = {
+          //{{url}}api/v2/getall/ticket?page=1&limit=5&order_by=id:desc,groupid:desc&field=tag,createby&search_or=status<like>closed
           'order_by': 'id:DESC',
-          'search': 'assign_agent<=>$id,status<like>closed'
+          // 'search': 'assign_agent<=>$id,status<like>closed',
+          'search_or': 'status<like>closed',
+          'groupid': 'desc&field=tag,createby'
         };
         url;
         params.addAll(params2);
@@ -179,17 +182,15 @@ class TicketAPI {
   }
 
   //ticket-details
-  Future<Ticketdetail> updateRequesterDetail(
+  Future<bool> updateRequesterDetail(
       {required int id, required int idTicket}) async {
-    var body = {'contact_id': id};
-    var res =
-        await _apiDioHttpProvider.dioPutRequest('ticket/$idTicket', body: body);
-    if (res != null) {
-      print('result api contacts');
-      print(res.toString());
-      return res;
+    try {
+      var body = {'contact_id': id};
+      await _apiDioHttpProvider.dioPutRequest('ticket/$idTicket', body: body);
+      return true;
+    } on AppException catch (e) {
+      return false;
     }
-    return Ticketdetail.empty();
   }
 
 // new ticket - fetch requester
@@ -283,9 +284,13 @@ class TicketAPI {
   }
 
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
-    url = 'ticket/$id';
-    var res = await _apiDioHttpProvider.dioGetRequestWithV2(url);
-    return res;
+    try {
+      url = 'ticket/$id';
+      var res = await _apiDioHttpProvider.dioGetRequestWithV2(url);
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
   }
 
 //{{url}}api/v2/total/ticket

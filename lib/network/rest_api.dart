@@ -157,13 +157,8 @@ class DioHttpProvider {
 
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
-      print('status codeee' + e.response!.statusCode.toString());
-
-      if (e.response!.statusCode == 403) {
-        responseJson = e.response!.data;
-      } else {
-        throw FetchDataException(message: 'No Internet connection');
-      }
+      print('status code' + e.response!.statusCode.toString());
+      throw FetchDataException(message: 'No Internet connection');
     }
     return responseJson;
   }
@@ -190,7 +185,7 @@ class DioHttpProvider {
       }
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
-      print('status codeee ' + e.response!.statusCode.toString());
+      print('status code ' + e.response!.statusCode.toString());
 
       // if (e.response!.statusCode == 403) {
       // responseJson = e.response!.data;

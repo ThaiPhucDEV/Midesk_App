@@ -19,6 +19,7 @@ enum ClassifyComment {
 }
 
 class TicketDetailState {
+  bool checkChangeValue;
   bool checkAction;
   final Ticketdetail ticket;
   final String mess;
@@ -43,6 +44,7 @@ class TicketDetailState {
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
+      this.checkChangeValue = false,
       this.checkAction = false,
       this.images = const [],
       this.contacts = const Contacts.empty(),
@@ -69,6 +71,7 @@ class TicketDetailState {
       bool? checkAction,
       ClassifyComment? classify,
       List<XFile>? images,
+      bool? checkChangeValue,
       Contacts? contacts,
       List<XFile>? files,
       String? department,
@@ -91,6 +94,7 @@ class TicketDetailState {
         isShowOption: isShowOption ?? this.isShowOption,
         contacts: contacts ?? this.contacts,
         mess: mess ?? this.mess,
+        checkChangeValue: checkChangeValue ?? this.checkChangeValue,
         images: images ?? this.images,
         files: files ?? this.files,
         checkAction: checkAction ?? this.checkAction,
@@ -106,5 +110,10 @@ class TicketDetailState {
         departments: departments ?? this.departments,
         agents: agents ?? this.agents,
         ticketstatus: ticketstatus ?? this.ticketstatus);
+  }
+
+  @override
+  String toString() {
+    return 'TicketDetailState(ticket: $ticket  )';
   }
 }
