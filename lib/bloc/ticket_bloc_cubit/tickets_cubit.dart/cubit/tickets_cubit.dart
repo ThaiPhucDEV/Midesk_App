@@ -20,7 +20,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
 /*-----tickets------*/
-  getTotalTicketcubit() async {
+
+  Future getTotalTicketcubit() async {
     var rs = await repository.getTotalTicketRepo();
     if (rs != null) {
       emit(state.copyWith(
@@ -28,6 +29,14 @@ class TicketsCubit extends Cubit<TicketsState> {
     } else {
       print('DAY LA LOI CUBIT');
     }
+  }
+
+  init(int id) async {
+    await Future.wait([
+      this.loadTickets(id: id, refresh: true),
+      this.getTotalTicketcubit(),
+      this.fetchDepartmentsCubit()
+    ]);
   }
 
   changeTicketFilter(TicketsFilter filters, int? id) async {

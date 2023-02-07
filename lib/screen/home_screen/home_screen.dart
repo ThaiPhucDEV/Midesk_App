@@ -244,7 +244,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return TicketScreen();
       }
     } else {
-      int index = selectedIndex + 1;
+      // int index = selectedIndex + 1;
       final SIPUAHelper _helper = SIPUAHelper();
       if (selectedIndex == 0) {
         return TicketScreen();
@@ -257,7 +257,7 @@ class _HomeScreenState extends State<HomeScreen> {
       } else if (this.selectedIndex == 3) {
         return NotifiScreen();
       } else if (this.selectedIndex == 4) {
-        return SettingScreen();
+        return const SettingScreen();
       } else {
         return TicketScreen();
       }

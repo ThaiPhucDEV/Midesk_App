@@ -16,7 +16,7 @@ import '../../../../utils/app_string.dart';
 import '../../../navigation/Argument/agrument.dart';
 
 class SettingScreen extends StatefulWidget {
-  SettingScreen({Key? key}) : super(key: key);
+  const SettingScreen({Key? key}) : super(key: key);
 
   @override
   State<SettingScreen> createState() => _SettingScreenState();
@@ -131,7 +131,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           value1: AppString.textDepartment,
                           widget: (depart is String)
                               ? Text(depart)
-                              : Text(depart['name'])),
+                              : Wrap(children: [Text(depart)])),
                     info(
                         value1: AppString.textAccountType,
                         widget: Text(user.data_user.level)),

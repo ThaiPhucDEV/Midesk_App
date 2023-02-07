@@ -81,11 +81,9 @@ class TicketRepository {
   Future createRequesterRepo(DataContacts contact) async {
     var data = await api.createRequesterAPI(contact);
     try {
-      print('ket qua truy van');
-      print(data.toString());
       return data;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e.toString());
     }
   }
 

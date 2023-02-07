@@ -5,7 +5,6 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
@@ -21,6 +20,7 @@ import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:open_file/open_file.dart';
 
+import 'package:midesk/accessories/style/HexColor.dart';
 import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionDialogAssignee.dart';
 import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
@@ -224,9 +224,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     super.initState();
     cubit = BlocProvider.of<TicketNewCubit>(context);
     cubit.init();
-    cubit
-        .fetchDepartmentsCubit()
-        .whenComplete(() => cubitDetails.fetchDepartmentsCubit());
+
     selectedRadioStatus = '-';
     visibility = true;
     selectedRadioPriority = '-';
@@ -297,6 +295,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 Navigator.of(context).pop();
                                 var list2 = await cubit.getCategorysCubit(
                                     idParent: item['id']);
+                                cubit.changeCategory1(
+                                  data: item['name'].toString(),
+                                );
                                 showCategories(
                                     ticketId: ticketId,
                                     parentId: item['id'],
@@ -393,7 +394,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               context: context,
               builder: (context) {
                 return CupertinoAlertDialog(
-                  title: Text('Failed, Please try again!'),
+                  title: Text('Duplicates!'),
+                  content: Text(
+                      'The value was already entered. All Items must be unique. Please try another one!'),
                   // content: Text('!'),
                   actions: <Widget>[
                     TextButton(
@@ -404,6 +407,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   ],
                 );
               });
+
           // Navigator.of(context).pop<String>(state.message);/
         }
 
@@ -1012,7 +1016,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         context,
                                         title: _buildStyleTitle(
                                             AppString.textCategory),
-                                        widget: Text(state.category,
+                                        widget: Text(
+                                            state.category1 +
+                                                '/' +
+                                                state.category,
                                             maxLines: 10,
                                             overflow: TextOverflow.ellipsis,
                                             style: TextStyle(
@@ -1680,10 +1687,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     type: TextInputType.number,
                                     controller: NewRequesterPhone),
                                 _buildStyleTitle(AppString.textEmail),
-                                _TextFieldNewRequester(
+                                _TextFieldNoCondition(
                                     controller: NewRequesterEmail),
                                 _buildStyleTitle(AppString.textAddress),
-                                _TextFieldNewRequester(
+                                _TextFieldNoCondition(
                                     controller: NewRequesterAddress),
                                 Row(
                                   mainAxisAlignment:
@@ -1703,18 +1710,16 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
                                             cubit
                                                 .createRequester(data)
-                                                .then((value) =>
-                                                    cubit.changeRequest(
-                                                        data: data.fullname))
-                                                .onError((error, stackTrace) =>
-                                                    cubit.changeRequest(
-                                                        data: 'Requester'));
-                                            NewRequesterName.clear();
-                                            NewRequesterPhone.clear();
-                                            NewRequesterEmail.clear();
-                                            NewRequesterAddress.clear();
+                                                .then((value) {
+                                              // cubit.changeRequest(
+                                              //     data: data.fullname);
 
-                                            Navigator.pop(context);
+                                              NewRequesterName.clear();
+                                              NewRequesterPhone.clear();
+                                              NewRequesterEmail.clear();
+                                              NewRequesterAddress.clear();
+                                              Navigator.pop(context);
+                                            });
                                           }
                                         },
                                         child: const Text(
@@ -1733,37 +1738,60 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   _TextFieldNewRequester(
       {required TextEditingController controller, TextInputType? type}) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 15),
-      child: SizedBox(
-        height: 45,
-        child: Card(
-          elevation: 0,
-          color: kF4F4F4,
-          child: TextFormField(
-              keyboardType: type,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter value';
-                }
-                return null;
-              },
-              textInputAction: TextInputAction.next,
-              controller: controller,
-              style: TextStyle(fontWeight: FontWeight.bold),
-              onChanged: (_) {},
-              decoration: InputDecoration(
-                  suffixIcon: IconButton(
-                      onPressed: () {
-                        controller.clear();
-                      },
-                      icon: Icon(Icons.highlight_remove_sharp)),
-                  isDense: true,
-                  focusedBorder: UnderlineInputBorder(
-                      borderSide: new BorderSide(color: Colors.grey[350]!)),
-                  enabledBorder: UnderlineInputBorder(
-                      borderSide: new BorderSide(color: Colors.grey[350]!)))),
-        ),
+    return SizedBox(
+      child: Card(
+        elevation: 0,
+        color: kF4F4F4,
+        child: TextFormField(
+            keyboardType: type,
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Please enter value';
+              }
+              return null;
+            },
+            textInputAction: TextInputAction.next,
+            controller: controller,
+            style: TextStyle(fontWeight: FontWeight.bold),
+            onChanged: (_) {},
+            decoration: InputDecoration(
+                suffixIcon: IconButton(
+                    onPressed: () {
+                      controller.clear();
+                    },
+                    icon: Icon(Icons.highlight_remove_sharp)),
+                isDense: true,
+                focusedBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)),
+                enabledBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)))),
+      ),
+    );
+  }
+
+  _TextFieldNoCondition(
+      {required TextEditingController controller, TextInputType? type}) {
+    return SizedBox(
+      child: Card(
+        elevation: 0,
+        color: kF4F4F4,
+        child: TextFormField(
+            keyboardType: type,
+            textInputAction: TextInputAction.next,
+            controller: controller,
+            style: TextStyle(fontWeight: FontWeight.bold),
+            onChanged: (_) {},
+            decoration: InputDecoration(
+                suffixIcon: IconButton(
+                    onPressed: () {
+                      controller.clear();
+                    },
+                    icon: Icon(Icons.highlight_remove_sharp)),
+                isDense: true,
+                focusedBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)),
+                enabledBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)))),
       ),
     );
   }
@@ -1978,58 +2006,61 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                  child: DefaultTextStyle(
-                      style: TextStyle(color: Colors.black),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            child: Text(AppString.textTag,
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
-                            alignment: Alignment.center,
-                            padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
-                          ),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 20.0),
-                            child: Card(
-                              elevation: 0,
-                              color: kF4F4F4,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.0),
-                                child: TextFormField(
-                                  controller: edittingSearch,
-                                  decoration: InputDecoration(
-                                      hintText: AppString.textSearch,
-                                      hintStyle: TextStyle(color: kCFCFCF),
-                                      suffixIcon: IconButton(
-                                        icon: Icon(Icons.search),
-                                        onPressed: () {},
-                                      )),
+          return Container(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.0),
+                child: Container(
+                    child: DefaultTextStyle(
+                        style: TextStyle(color: Colors.black),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              child: Text(AppString.textTag,
+                                  style: TextStyle(
+                                      fontSize: 16.0,
+                                      fontWeight: FontWeight.bold)),
+                              alignment: Alignment.center,
+                              padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
+                            ),
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 20.0),
+                              child: Card(
+                                elevation: 0,
+                                color: kF4F4F4,
+                                child: Container(
+                                  padding:
+                                      EdgeInsets.symmetric(horizontal: 10.0),
+                                  child: TextFormField(
+                                    controller: edittingSearch,
+                                    decoration: InputDecoration(
+                                        hintText: AppString.textSearch,
+                                        hintStyle: TextStyle(color: kCFCFCF),
+                                        suffixIcon: IconButton(
+                                          icon: Icon(Icons.search),
+                                          onPressed: () {},
+                                        )),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                          SizedBox(
-                            // height: MediaQuery.of(context).size.height * 0.267,
-                            child: Padding(
-                              padding: EdgeInsets.only(bottom: 15.0),
-                              child: _buildItemTag(
-                                  context, _tag, _colorTag, state),
-                            ),
-                          )
-                        ],
-                      )),
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kF4F4F4,
-                  )),
+                            SizedBox(
+                              // height: MediaQuery.of(context).size.height * 0.267,
+                              child: Padding(
+                                padding: EdgeInsets.only(bottom: 15.0),
+                                child: _buildItemTag(
+                                    context, _tag, _colorTag, state),
+                              ),
+                            )
+                          ],
+                        )),
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                      color: kF4F4F4,
+                    )),
+              ),
             ),
           );
         });
@@ -2246,37 +2277,66 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   _buildItemTag(BuildContext context, List<dynamic> status, dynamic color,
       TicketNewState state) {
-    return SizedBox(
-        child: ListView.builder(
-            padding: EdgeInsets.zero,
-            itemBuilder: (context, index) {
-              return GestureDetector(
-                onTap: () {
-                  cubit.changeTag(
-                    data: status[index].toString(),
-                  );
-                  Navigator.pop(context);
-                },
-                child: Container(
-                    color: Colors.white,
-                    margin:
-                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                    padding: EdgeInsets.all(10.0),
-                    child: Row(
-                      children: [
-                        Text(status[index].toString()),
-                        Container(
-                          color: color[index],
-                          height: 20.0,
-                          width: 20.0,
-                        )
-                      ],
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    )),
-              );
+    return ListView(
+      padding: EdgeInsets.zero,
+      shrinkWrap: true,
+      children: [
+        for (final item in state.tags)
+          GestureDetector(
+            onTap: () {
+              cubit.changeTag(
+                  data: item['name'].toString(), idTag: item['id'].toString());
+              Navigator.pop(context);
             },
-            itemCount: status.length,
-            shrinkWrap: true));
+            child: Container(
+                color: Colors.white,
+                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                padding: EdgeInsets.all(10.0),
+                child: Row(
+                  children: [
+                    Text(item['name'].toString()),
+                    Container(
+                      color: item['color'].toString().HextoColor(),
+                      height: 20.0,
+                      width: 20.0,
+                    )
+                  ],
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                )),
+          ),
+      ],
+    );
+    // return SizedBox(
+    //     child: ListView.builder(
+    //         padding: EdgeInsets.zero,
+    //         itemBuilder: (context, index) {
+    //           return GestureDetector(
+    //             onTap: () {
+    //               cubit.changeTag(
+    //                 data: state.tags[index]['name'].toString(),
+    //               );
+    //               Navigator.pop(context);
+    //             },
+    //             child: Container(
+    //                 color: Colors.white,
+    //                 margin:
+    //                     EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+    //                 padding: EdgeInsets.all(10.0),
+    //                 child: Row(
+    //                   children: [
+    //                     Text(state.tags[index]['name'].toString()),
+    //                     Container(
+    //                       color: color[index],
+    //                       height: 20.0,
+    //                       width: 20.0,
+    //                     )
+    //                   ],
+    //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    //                 )),
+    //           );
+    //         },
+    //         itemCount: state.tags.length,
+    //         shrinkWrap: true));
   }
 
   _buildItemPriority(

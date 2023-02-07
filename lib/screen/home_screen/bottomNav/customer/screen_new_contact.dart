@@ -33,20 +33,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   TextEditingController editTag = TextEditingController();
   TextEditingController editOwner = TextEditingController();
   late ContactsCubit cubit;
-  var list = [
-    'Name',
-    'Company',
-    'Position',
-    'Phone',
-    'Email',
-    'Facebook',
-    'Zalo',
-    'Address',
-    'Relationship',
-    'Group',
-    'Tag',
-    'Owner',
-  ];
+
   final _formkey = GlobalKey<FormState>();
   @override
   void initState() {
@@ -159,33 +146,6 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     );
   }
 
-  _buildItemRows() {
-    return Padding(
-      padding: const EdgeInsets.only(top: 15.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: list
-            .map((e) => Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20.0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 15.0),
-                        child: Text(e,
-                            style: TextStyle(fontWeight: FontWeight.w500)),
-                      ),
-                      Divider()
-                    ],
-                  ),
-                ))
-            .toList(),
-      ),
-    );
-  }
-
   _buildContent(BuildContext context) {
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
@@ -242,12 +202,12 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                       validator1: AppString.textPleaseEnterPhone,
                       validator2: null),
                   _buildStyleTitle(AppString.textEmail),
-                  _buildTextFormField(
+                  _buildTextFormNoCondition(
                       controller: editEmail,
                       validator1: null,
                       validator2: null),
                   _buildStyleTitle(AppString.textAddress),
-                  _buildTextFormField(
+                  _buildTextFormNoCondition(
                       controller: editAddress,
                       validator1: null,
                       validator2: null),
@@ -285,4 +245,22 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   borderSide: new BorderSide(color: Colors.grey[350]!)))),
     );
   }
+}
+
+_buildTextFormNoCondition(
+    {required controller, required validator1, required validator2}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 15),
+    child: TextFormField(
+        textInputAction: TextInputAction.next,
+        controller: controller,
+        style: TextStyle(fontWeight: FontWeight.bold),
+        onChanged: (_) {},
+        decoration: InputDecoration(
+            isDense: true,
+            focusedBorder: UnderlineInputBorder(
+                borderSide: new BorderSide(color: Colors.grey[350]!)),
+            enabledBorder: UnderlineInputBorder(
+                borderSide: new BorderSide(color: Colors.grey[350]!)))),
+  );
 }

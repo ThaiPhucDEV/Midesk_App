@@ -154,13 +154,12 @@ class _ItemCommentState extends State<ItemComment> {
                             children: [
                               functionCommon()
                                   .iconFile(widget.file?[index].fileExtension),
-                              SizedBox(
-                                height: 5.0,
-                              ),
                               Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 0.0),
+                                padding: EdgeInsets.symmetric(horizontal: 4.0),
                                 child: Text(
-                                    widget.file?[index].fileName.toString() ??
+                                    widget.file?[index].fileOriginal
+                                            .toString() ??
+                                        // widget.file?[index].fileOriginal.toString() ??
                                         "",
                                     maxLines: 2,
                                     style: TextStyle(fontSize: textMiniSmall),

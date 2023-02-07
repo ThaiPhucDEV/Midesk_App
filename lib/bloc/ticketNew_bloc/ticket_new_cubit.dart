@@ -71,7 +71,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       this.fetchRequester(),
       this.fetchDepartmentsCubit(),
       this.getCategorysCubit(),
-      this.getLabelsCubit()
+      this.getLabelsCubit(),
+      this.getTags()
     ]).then((value) {
       emit(state.copyWith(state: StateStatus.success));
     }).onError((error, stackTrace) {
@@ -148,6 +149,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   changeTag({required String data, String? idTag}) {
+    print(idTag.toString());
     emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag));
   }
 
@@ -159,6 +161,15 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   Future changeCategory({required String data, String? idcate}) async {
     emit(state.copyWith(
         category: data, state: StateStatus.success, idCategory: idcate));
+  }
+
+  Future changeCategory1({required String data, String? idcate}) async {
+    emit(state.copyWith(category1: data, state: StateStatus.success));
+  }
+
+  Future getTags() async {
+    await ticketRepo.getTagsRepo().then((value) =>
+        emit(state.copyWith(state: StateStatus.success, tags: value)));
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
@@ -176,7 +187,12 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   Future createRequester(DataContacts contact) async {
     await ticketRepo.createRequesterRepo(contact).then((value) async {
       var data = await ticketRepo.fetchRequester();
-      emit(state.copyWith(contacts: data, state: StateStatus.success));
+      emit(state.copyWith(
+          contacts: data,
+          state: StateStatus.success,
+          request: contact.fullname));
+    }).onError((error, stackTrace) {
+      emit(state.copyWith(state: StateStatus.failure));
     });
   }
 
