@@ -77,33 +77,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   ];
   String? selectedValue;
   // List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
-  final List _email = [
-    'mitek@mail.com',
-    'mitek@mail.com',
-    'mitek@mail.com',
-    'mitek@mail.com',
-    'mitek@mail.com'
-  ];
-  final _category = [
-    'Tư vấn bán hàng',
-    'Chăm sóc khách hàng',
-    'Giải quyết sự cố',
-    'Hỗ Trợ kỹ thuật',
-    'Thông báo và thu nhăc cước '
-  ];
-  final _label = [
-    'Bảo hành',
-    'Khiếu nại',
-    'Hỏi đáp sản phẩm',
-    'Tư vấn',
-  ];
-  final _labelChild = ['Hết thời gian bảo hành', 'Còn thời gian bảo hành'];
-  final _categorychild = [
-    'Giải đáp thắc mắc',
-    'Khảo sát chăm sóc khách hàng và yêu cầu nhân viên gọi hỗ trợ để đăng ký gói cước',
-    'Hỗ trợ xuất hóa đơn',
-    'Giải quyết khiếu nại'
-  ];
+
   final _status = [
     "New",
     "Open",
@@ -359,7 +333,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         allowMultiple: true,
         type: FileType.custom,
-        allowedExtensions: ['docx', 'pdf']);
+        allowedExtensions: ['docx', 'pdf', 'xlsx']);
     var path = rs.toString();
     final extension = p.extension(path);
     result = extension.contains('pdf');
@@ -1332,15 +1306,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   // if (buildIconSend() == false) {
                   NewContact newContact =
                       NewContact(fullname: state.request, phone: state.phone);
-                  cubit.createTicket(
-                      contact: newContact,
-                      content: edittingAnswer.text,
-                      idAssign: state.idAgent,
-                      idCategory: state.idCategory,
-                      idLabel: state.idLabel,
-                      idPriority: state.idPriority,
-                      idTag: state.idTag,
-                      title: edittingTitle.text);
+                  if (edittingAnswer.text.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('The data is invalid!')));
+                  } else {
+                    cubit.createTicket(
+                        contact: newContact,
+                        content: edittingAnswer.text,
+                        idAssign: state.idAgent,
+                        idCategory: state.idCategory,
+                        idLabel: state.idLabel,
+                        idPriority: state.idPriority,
+                        idTag: state.idTag,
+                        title: edittingTitle.text);
+                  }
+
                   // } else {
                   //   return;
                   // }
@@ -1861,141 +1841,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         });
   }
 
-  _buildActionCategory(BuildContext context) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                  child: DefaultTextStyle(
-                      style: const TextStyle(color: Colors.black),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            child: Text(AppString.textCategory,
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
-                            alignment: Alignment.center,
-                            padding:
-                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
-                          ),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 20.0),
-                            child: Card(
-                              elevation: 0,
-                              color: kF4F4F4,
-                              child: Container(
-                                padding:
-                                    EdgeInsets.fromLTRB(10.0, 0.0, 10.0, 0),
-                                child: TextFormField(
-                                  controller: edittingSearch,
-                                  decoration: InputDecoration(
-                                      hintText: AppString.textSearch,
-                                      hintStyle: TextStyle(color: kCFCFCF),
-                                      suffixIcon: IconButton(
-                                        icon: Icon(Icons.search),
-                                        onPressed: () {},
-                                      )),
-                                ),
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            height: MediaQuery.of(context).size.height * 0.3,
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 18.0),
-                              child: _buildItemCategory(context, _category),
-                            ),
-                          )
-                        ],
-                      )),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kF4F4F4,
-                  )),
-            ),
-          );
-        });
-  }
-
-  _buildActionCategoryChild(BuildContext context, String title) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                  child: DefaultTextStyle(
-                      style: TextStyle(color: Colors.black),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            child: Text(title.toString(),
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
-                            alignment: Alignment.center,
-                            padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
-                          ),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 20.0),
-                            child: Card(
-                              elevation: 0,
-                              color: kF4F4F4,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.0),
-                                child: TextFormField(
-                                  controller: edittingSearch,
-                                  decoration: InputDecoration(
-                                      hintText: AppString.textSearch,
-                                      hintStyle: TextStyle(color: kCFCFCF),
-                                      suffixIcon: IconButton(
-                                        icon: Icon(Icons.search),
-                                        onPressed: () {},
-                                      )),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 15.0),
-                            child: _buildItemCategoryChild(
-                              context,
-                              _categorychild,
-                              _categorychild,
-                            ),
-                          ),
-                        ],
-                      )),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kF4F4F4,
-                  )),
-            ),
-          );
-        });
-  }
-
   _buildActionTag(BuildContext context, TicketNewState state) {
     return showGeneralDialog(
         context: context,
@@ -2113,37 +1958,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         });
   }
 
-  _buildItemCategory(
-    BuildContext context,
-    List title,
-  ) {
-    return ListView.builder(
-        padding: EdgeInsets.zero,
-        itemBuilder: (context, index) {
-          return GestureDetector(
-            onTap: () {
-              Navigator.pop(context);
-              _buildActionCategoryChild(context, title[index].toString());
-              // Navigator.pop(context);
-            },
-            child: Container(
-              color: Colors.white,
-              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-              padding: EdgeInsets.all(10.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(title[index].toString()),
-                  Icon(Icons.arrow_right)
-                ],
-              ),
-            ),
-          );
-        },
-        itemCount: title.length,
-        shrinkWrap: true);
-  }
-
   _buildItemLabel(BuildContext context, dynamic title, List<dynamic> length,
       TicketNewState state, Widget widget) {
     return ListView.builder(
@@ -2163,49 +1977,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [Text(title[index]['name']), widget],
-              ),
-            ),
-          );
-        },
-        itemCount: length.length,
-        shrinkWrap: true);
-  }
-
-  _buildItemCategoryChild(
-      BuildContext context, List<dynamic> title, List<dynamic> length) {
-    return ListView.builder(
-        padding: EdgeInsets.zero,
-        itemBuilder: (context, index) {
-          return GestureDetector(
-            onTap: () {
-              // ScaffoldMessenger.of(context).showSnackBar(
-              //     SnackBar(content: Text(_categorychild[index].toString())));
-              setState(() {
-                _dbCategory = _category[index].toString() +
-                    ' / ' +
-                    _categorychild[index].toString();
-              });
-              Navigator.pop(context);
-              // Navigator.pop(context);
-            },
-            child: SizedBox(
-              child: Container(
-                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                color: Colors.white,
-                padding: EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      width: MediaQuery.of(context).size.width * 0.7,
-                      child: Text(
-                        title[index].toString(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    )
-                  ],
-                ),
               ),
             ),
           );
@@ -2544,6 +2315,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         constraints:
                                             const BoxConstraints(maxWidth: 100),
                                         child: Text(
+                                          maxLines: 1,
                                           '${File(state.images[index].path).toString().split('/').last}',
                                           style: const TextStyle(
                                               fontSize: 9.0,
@@ -2579,6 +2351,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         state.files.isEmpty
             ? Container()
             : Container(
+                color: kF4F4F4,
                 padding: const EdgeInsets.only(left: 15.0),
                 height: MediaQuery.of(context).size.height * 0.075,
                 child: GridView.builder(
@@ -2617,9 +2390,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         Padding(
                                           padding:
                                               const EdgeInsets.only(left: 5.0),
-                                          child: Container(
-                                            width: 80,
-                                            height: 25,
+                                          child: ConstrainedBox(
+                                            constraints: BoxConstraints(
+                                              maxWidth: 120,
+                                              maxHeight: 25,
+                                            ),
                                             child: Text(
                                                 '${File(state.files[index].path.split('/').last)}',
                                                 style: const TextStyle(

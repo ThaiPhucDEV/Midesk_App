@@ -2,6 +2,32 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+class Department {
+  final int id;
+  final String name;
+  const Department.empty({this.id = -1, this.name = ''});
+  Department({required this.id, required this.name});
+
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+    };
+  }
+
+  factory Department.fromJson(Map<String, dynamic> map) {
+    return Department(
+      id: map['id'] ?? 0,
+      name: map['name'] ?? '',
+    );
+  }
+
+  String toJsonString() => json.encode(toJson());
+
+  @override
+  String toString() => 'Department(id: $id, name: $name)';
+}
+
 class User {
   final String access_token;
   final String token_type;
@@ -9,7 +35,7 @@ class User {
   final DataUser data_user;
   final Roles roles;
   final dynamic permissionUser;
-  final List<dynamic> departments;
+  final List<Department> departments;
 
   User({
     required this.departments,
@@ -33,7 +59,11 @@ class User {
       roles: jsonData['roles'] != null
           ? Roles.fromJson(jsonData['roles'])
           : Roles.empty(),
-      departments: jsonData['department'] ?? [],
+      departments: jsonData['department'] != null
+          ? (jsonData['department'] as List)
+              .map((e) => Department.fromJson(e))
+              .toList()
+          : [],
     );
   }
   Map<String, dynamic> toJson() {

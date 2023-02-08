@@ -1341,7 +1341,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   buildContent(BuildContext context) {
     return Expanded(
-      child: Container(color:kWhiteColor,
+      child: Container(
+        color: kWhiteColor,
         child: ListView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: [
@@ -1410,7 +1411,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       title: AppString.textRequester,
                                     );
                                     // DialogAssignee().dialogAssigneeDetail(
-      
+
                                     //     // state: state,
                                     //     context: context,
                                     //     editingController:
@@ -1440,7 +1441,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 ),
                               ),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                       DateCommon.formatTime(
@@ -1470,8 +1472,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 height: 5,
                               ),
                               const Text(AppString.textCategory + '*',
-                                  style:
-                                      TextStyle(color: k9E9E9E, fontSize: 13.0)),
+                                  style: TextStyle(
+                                      color: k9E9E9E, fontSize: 13.0)),
                               InkWell(
                                 onTap: () async {
                                   if (checkPerEdit()) {
@@ -1486,8 +1488,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   mainAxisAlignment:
                                       MainAxisAlignment.spaceBetween,
                                   children: [
-                                    state.ticket.getTicketCategory.childrenLevel1
-                                                .name !=
+                                    state.ticket.getTicketCategory
+                                                .childrenLevel1.name !=
                                             ''
                                         ? Expanded(
                                             flex: 8,
@@ -1531,7 +1533,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 height: 22,
                               ),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Row(
                                     children: [
@@ -1554,8 +1557,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             }
                                           },
                                           child: inputChip(state,
-                                              color: changeColorStatus(
-                                                  state.ticket.status.toString()),
+                                              color: changeColorStatus(state
+                                                  .ticket.status
+                                                  .toString()),
                                               label: ItemStatusDetail(
                                                   selectedRadioStatus: state
                                                       .ticket.status
@@ -1583,8 +1587,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           }
                                         },
                                         child: inputChip(state,
-                                            color: changeColorPriority(
-                                                state.ticket.priority.toString()),
+                                            color: changeColorPriority(state
+                                                .ticket.priority
+                                                .toString()),
                                             label: ItemPriority(
                                                 selectedRadioPriority: state
                                                     .ticket.priority
@@ -1616,7 +1621,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 height: 7,
                               ),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   InkWell(
                                     child: Column(
@@ -1631,14 +1637,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         SizedBox(height: 8),
                                         Row(
                                           children: [
-                                            state.ticket.getTicketAssign.fullname
-                                                    .isNotEmpty
+                                            state.ticket.getTicketAssign
+                                                    .fullname.isNotEmpty
                                                 ? GestureDetector(
                                                     onTap: () {
                                                       if (checkPerEdit()) {
                                                         DialogAssignee()
                                                             .dialogAssigneeDetail(
-                                                                context: context,
+                                                                idTicket: widget
+                                                                    .id
+                                                                    .toString(),
+                                                                context:
+                                                                    context,
                                                                 state: state,
                                                                 editingController:
                                                                     textSearchAssigneeController);
@@ -1655,8 +1665,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     BorderRadius
                                                                         .circular(
                                                                             5)),
-                                                        labelPadding:
-                                                            EdgeInsets.symmetric(
+                                                        labelPadding: EdgeInsets
+                                                            .symmetric(
                                                                 horizontal: 3),
                                                         label: Text(
                                                           state
@@ -1671,13 +1681,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         ),
                                                         onDeleted: () {
                                                           if (checkPerEdit()) {
-                                                            DialogAssignee()
-                                                                .dialogAssigneeDetail(
-                                                                    state: state,
-                                                                    context:
-                                                                        context,
-                                                                    editingController:
-                                                                        textSearchAssigneeController);
+                                                           
+                                                                  DialogAssignee()
+                                                            .dialogAssigneeDetail(
+                                                                state: state,
+                                                                idTicket: widget
+                                                                    .id
+                                                                    .toString(),
+                                                                context:
+                                                                    context,
+                                                                editingController:
+                                                                    textSearchAssigneeController );
                                                           }
                                                         },
                                                       ),
@@ -1695,8 +1709,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       onPressed: () {
                                                         DialogAssignee()
                                                             .dialogAssigneeDetail(
+                                                                idTicket: widget
+                                                                    .id
+                                                                    .toString(),
                                                                 state: state,
-                                                                context: context,
+                                                                context:
+                                                                    context,
                                                                 editingController:
                                                                     textSearchAssigneeController);
                                                       },
@@ -1724,7 +1742,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         Navigator.pushNamed(context,
                                             RoutePaths.screen_ticketSeemore,
                                             arguments: argument);
-      
+
                                         // Navigator.push(
                                         //     context,
                                         //     MaterialPageRoute(
@@ -1736,7 +1754,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         //                 checkPer:
                                         //                     auth.IsEdit('timeline'),
                                         //                 id: widget.id.toString()))
-      
+
                                         //         // SeemoreScreen();
                                         //         ));
                                       },
@@ -1759,11 +1777,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           child: ItemComment(
                               date: state
                                   .ticket.getTicketsDetail.first.dateCreate,
-                              private: state
-                                  .ticket.getTicketsDetail.first.private,
+                              private:
+                                  state.ticket.getTicketsDetail.first.private,
                               states: state.ticket,
-                              image: state.ticket
-                                          .getTicketsDetail.first.getTicketCreator !=
+                              image: state.ticket.getTicketsDetail.first
+                                          .getTicketCreator !=
                                       null
                                   ? state.ticket.getTicketsDetail.first
                                       .getTicketCreator.path
@@ -1771,7 +1789,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               name: state.ticket.getTicketsDetail.first
                                   .getTicketCreator.fullname
                                   .toString(),
-                              file: state.ticket.getTicketsDetail.first.attaments,
+                              file:
+                                  state.ticket.getTicketsDetail.first.attaments,
                               title: state.ticket.getTicketsDetail.first.content
                                   .toString())),
                     ),
@@ -1780,7 +1799,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             color: kWhiteColor,
                             padding: EdgeInsets.symmetric(
                               vertical: 0.5,
-                              horizontal: MediaQuery.of(context).size.width * 0.1,
+                              horizontal:
+                                  MediaQuery.of(context).size.width * 0.1,
                             ),
                             child: Visibility(
                               visible: !isVisible,
@@ -1807,7 +1827,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       child: Text(
                                         '${state.ticket.getTicketsDetail.length - 2}',
                                         style: const TextStyle(
-                                            fontSize: 13.0, color: Colors.black),
+                                            fontSize: 13.0,
+                                            color: Colors.black),
                                       ),
                                     ),
                                   )
@@ -1841,16 +1862,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   ItemComment(
                                       date: state.ticket.getTicketsDetail[index]
                                           .dateCreate,
-                                      private: state
-                                          .ticket.getTicketsDetail[index].private,
+                                      private: state.ticket
+                                          .getTicketsDetail[index].private,
                                       states: state.ticket,
                                       name: state.ticket.getTicketsDetail[index]
                                           .getTicketCreator.fullname
                                           .toString(),
-                                      title: state
-                                          .ticket.getTicketsDetail[index].content
+                                      title: state.ticket
+                                          .getTicketsDetail[index].content
                                           .toString(),
-                                      image: state.ticket.getTicketsDetail[index]
+                                      image: state
+                                                  .ticket
+                                                  .getTicketsDetail[index]
                                                   .getTicketCreator !=
                                               null
                                           ? state.ticket.getTicketsDetail[index]
@@ -1876,8 +1899,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         child: state.ticket.getTicketsDetail.length == 1
                             ? Container()
                             : ItemComment(
-                                date:
-                                    state.ticket.getTicketsDetail.last.dateCreate,
+                                date: state
+                                    .ticket.getTicketsDetail.last.dateCreate,
                                 private:
                                     state.ticket.getTicketsDetail.last.private,
                                 states: state.ticket,
@@ -1891,9 +1914,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 name: state.ticket.getTicketsDetail.last
                                     .getTicketCreator.fullname
                                     .toString(),
-                                file:
-                                    state.ticket.getTicketsDetail.last.attaments,
-                                title: state.ticket.getTicketsDetail.last.content
+                                file: state
+                                    .ticket.getTicketsDetail.last.attaments,
+                                title: state
+                                    .ticket.getTicketsDetail.last.content
                                     .toString(),
                               ),
                       ),
