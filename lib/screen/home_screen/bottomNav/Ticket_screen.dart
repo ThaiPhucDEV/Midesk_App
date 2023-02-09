@@ -236,7 +236,14 @@ class _TicketScreenState extends State<TicketScreen> {
                         .loadTickets(refresh: true, id: id)
                         .whenComplete(() => _bloc.getTotalTicketcubit());
                   },
-                  child: BlocBuilder<TicketsCubit, TicketsState>(
+                  child: BlocConsumer<TicketsCubit, TicketsState>(
+                    listener: (context, state) {
+                      if (state.status == StateStatus.failureToken) {
+                        // return _buildTicketsError(data: state.message);
+                        ScaffoldMessenger.of(context)
+                            .showSnackBar(SnackBar(content: Text('dtasd')));
+                      }
+                    },
                     builder: (context, state) {
                       if (state.status == StateStatus.failure) {
                         // return _buildTicketsError(data: state.message);
@@ -244,6 +251,10 @@ class _TicketScreenState extends State<TicketScreen> {
                           child: Text(
                               'Please check the connection Internet/Wifi/3G!'),
                         );
+                      }
+                      if (state.status == StateStatus.failureToken) {
+                        // return _buildTicketsError(data: state.message);
+                        return Text(' token');
                       }
                       // if (state.status == StateStatus.success) {
                       // final post = state.tickets;

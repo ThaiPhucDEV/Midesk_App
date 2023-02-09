@@ -149,20 +149,20 @@ class _ContactScreenState extends State<ContactScreen> {
                     if (state.status == StateStatusContact.success) {
                       return _buildItem(state);
                     }
-                    // if (state.status == StateStatusContact.failure) {
-                    //   return Padding(
-                    //     padding: const EdgeInsets.symmetric(vertical: 8.0),
-                    //     child: Center(
-                    //       child: Text(
-                    //         state.message,
-                    //         style: TextStyleCustom.dynamicLightTextStyle(
-                    //             fontStyle: FontStyle.italic,
-                    //             fontSize: 13,
-                    //             fontWeight: FontWeight.w300),
-                    //       ),
-                    //     ),
-                    //   );
-                    // }
+                    if (state.status == StateStatusContact.failure) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Center(
+                          child: Text(
+                            state.message,
+                            style: TextStyleCustom.dynamicLightTextStyle(
+                                fontStyle: FontStyle.italic,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w300),
+                          ),
+                        ),
+                      );
+                    }
                     return ItemLoading(title: AppString.textLoading);
                   },
                 ),
@@ -182,26 +182,23 @@ class _ContactScreenState extends State<ContactScreen> {
       child: ListView.builder(
         padding: const EdgeInsets.only(top: 10.0),
         shrinkWrap: true,
-        itemBuilder: (context, index) => InkWell(
-          onTap: () {
-            Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                arguments: ArgInforContact(
-                    contact: state.contact, id: state.contacts.data[index].id));
-            // Navigator.push(context, MaterialPageRoute(builder: (context) {
-            //   return ScreenInformation(
-            //     contact: state.contact,
-            //     id: state.contacts.data[index].id,
-            //   );
-            // }));
-          },
-          child: ItemContact(
-            name: state.contacts.data[index].fullname ?? "Null Name",
-            email: state.contacts.data[index].email == ""
-                ? "No Email"
-                : state.contacts.data[index].email,
-            date: state.contacts.data[index].dateupdate,
-          ),
-        ),
+        itemBuilder: (context, index) {
+          return InkWell(
+            onTap: () {
+              Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                  arguments: ArgInforContact(
+                      contact: state.contact,
+                      id: state.contacts.data[index].id));
+            },
+            child: ItemContact(
+              name: state.contacts.data[index].fullname,
+              email: state.contacts.data[index].email == ""
+                  ? "No Email"
+                  : state.contacts.data[index].email,
+              date: state.contacts.data[index].dateupdate,
+            ),
+          );
+        },
         itemCount: state.contacts.data.length,
       ),
     );

@@ -348,7 +348,7 @@ class _ItemTicketState extends State<ItemTicket>
                                             vertical: 3.0, horizontal: 6.0),
                                         child: Text(
                                             overflow: TextOverflow.ellipsis,
-                                            "${widget.status.toUpperCase()}",
+                                            "${widget.status == 'Closed' ? 'SOLVED' : widget.status.toUpperCase()}",
                                             style: const TextStyle(
                                                 color: Colors.white,
                                                 fontSize: 10.0))),
@@ -504,7 +504,7 @@ class _ItemTicketState extends State<ItemTicket>
     var value = widget.status.toString();
     if (value == 'Open') {
       color = kOpenStatus;
-    } else if (value == 'Solved') {
+    } else if (value == 'Closed') {
       color = kSolvedStatus;
     } else if (value == 'New') {
       color = kNewStatus;

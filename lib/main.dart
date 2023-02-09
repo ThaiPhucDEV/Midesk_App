@@ -66,6 +66,8 @@ Future main() async {
   );
 }
 
+final userRepository = UserRepository();
+
 class MyApp extends StatefulWidget {
   MyApp({
     Key? key,
@@ -196,4 +198,32 @@ class _MyAppState extends State<MyApp> {
       ),
     );
   }
+}
+
+void showMyDialog({String message = ''}) {
+  if (locator<NavigationService>().navigatorKey.currentContext != null)
+    showDialog(
+        context: locator<NavigationService>().navigatorKey.currentContext!,
+        barrierDismissible: true,
+        builder: (context) => AlertDialog(
+              title: Text('LOGIN'),
+              actions: [
+                ElevatedButton(
+                    onPressed: () {
+                      BlocProvider.of<AuthenticationBloc>(context)
+                          .add(LoggedOut());
+                      PreferenceUtils.remove("profile");
+                      Navigator.pushAndRemoveUntil(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              LoginScreen(userRepository: userRepository),
+                        ),
+                        ModalRoute.withName(RoutePaths.screen_signIn),
+                      );
+                    },
+                    child: Text('OK'))
+              ],
+              content: Text(message),
+            ));
 }
