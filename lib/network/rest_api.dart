@@ -40,19 +40,17 @@ class DioHttpProvider {
         return handler.next(options);
       },
       onError: (DioError error, handler) async {
-        // print("onError DioHTTPProvider:: $error");
-        // if ((error.response?.statusCode == 401)) {
-        //   // if (await refreshToken()) {
-        //   //   return handler.resolve(await _retry(error.requestOptions));
-        //   // }
-        //   // throw TimeOutException();//con cai onReponse nua
+        print("onError DioHTTPProvider:: $error");
+        if ((error.response?.statusCode == 401)) {
+          if (await refreshToken()) {
+            return handler.resolve(await _retry(error.requestOptions));
+          }
+          throw TimeOutException();
 
-        //   //reject là ngung request tiep theo
+          //   showMyDialog(message: error.message.toString());
 
-        //   showMyDialog(message: error.message.toString());
-
-        //   return handler.reject(error);
-        // }
+          //   return handler.reject(error);
+        }
         // if (error.type == DioErrorType.receiveTimeout) {
         //   print(error.type.toString());
         //   print(" Timeout Exception receiveTimeout");
@@ -60,8 +58,8 @@ class DioHttpProvider {
         //       message: error.message.toString());
         //   return handler.reject(error);
         // }
-        showMyDialog(message: "Version has expired, please login again!");
-        return handler.reject(error);
+        // showMyDialog(message: "Version has expired, please login again!");
+        // return handler.reject(error);
       },
     ));
   }
