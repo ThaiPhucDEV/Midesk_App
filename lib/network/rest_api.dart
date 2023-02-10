@@ -1,12 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:midesk/main.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/timeoutException.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import '../bloc/auth_bloc/auth_bloc.dart';
+import '../bloc/auth_bloc/auth_event.dart';
 import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -29,39 +31,28 @@ class DioHttpProvider {
       // // will not throw errors
       // validateStatus: (status) => true,
     ));
-    dio!.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        token = await _storage.read(key: 'token');
-        if (token != null && token != '') {
-          options.headers['Authorization'] = 'Bearer $token';
-          // options.headers['Authorization'] =
-          //     'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjc1ODQyMDk2LCJleHAiOjE2NzU4NjAwOTYsIm5iZiI6MTY3NTg0MjA5NiwianRpIjoiSUR6MDdJZW5KclFRelZBWCIsInN1YiI6MTAxNywicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.1oblrRB13hzchxemSj0nRyydabFywp-98QfeY47OQcc';
-        }
-        return handler.next(options);
-      },
-      onError: (DioError error, handler) async {
-        print("onError DioHTTPProvider:: $error");
-        if ((error.response?.statusCode == 401)) {
-          if (await refreshToken()) {
-            return handler.resolve(await _retry(error.requestOptions));
-          }
-          throw TimeOutException();
+    dio!.interceptors
+        .add(InterceptorsWrapper(onRequest: (options, handler) async {
+      token = await _storage.read(key: 'token');
+      if (token != null && token != '') {
+        options.headers['Authorization'] = 'Bearer $token';
+      }
+      return handler.next(options);
+    }, onError: (DioError error, handler) async {
+      print("onError DioHTTPProvider:: $error");
+      if ((error.response?.statusCode == 401)) {
+        if (await refreshToken()) {
+          return handler.resolve(await _retry(error.requestOptions));
+        } //   showMyDialog(message: error.message.toString());
 
-          //   showMyDialog(message: error.message.toString());
-
-          //   return handler.reject(error);
-        }
-        // if (error.type == DioErrorType.receiveTimeout) {
-        //   print(error.type.toString());
-        //   print(" Timeout Exception receiveTimeout");
-        //   showMyDialog(
-        //       message: error.message.toString());
         //   return handler.reject(error);
-        // }
-        // showMyDialog(message: "Version has expired, please login again!");
-        // return handler.reject(error);
-      },
-    ));
+      }
+      if (error.type == DioErrorType.receiveTimeout) {
+        print(error.type.toString());
+        print(" Timeout Exception receiveTimeout");
+      }
+      return handler.next(error);
+    }));
   }
 
   Future<dynamic> dioPutRequest(
@@ -273,10 +264,8 @@ class DioHttpProvider {
               errorCode: 400, message: response.data.toString());
           break;
         case 401:
-          throw UnauthorisedException(
-              //BadRequestException
-              errorCode: 401,
-              message: response.data.toString());
+          throw BadRequestException(
+              errorCode: 401, message: response.data.toString());
           break;
         case 403:
           throw UnauthorisedException(
@@ -326,9 +315,16 @@ class DioHttpProvider {
           key: 'token', value: jsonInput['data']['original']['access_token']);
       return true;
     } else {
-      _storage.deleteAll();
+      logout();
       return false;
     }
+  }
+
+  void logout() {
+    BlocProvider.of<AuthenticationBloc>(
+            NavigationService().navigatorKey.currentContext!)
+        .add(LoggedOut());
+    PreferenceUtils.remove("profile");
   }
 
   dynamic _decodeErrorResponse(dynamic e) {

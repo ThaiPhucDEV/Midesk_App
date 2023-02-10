@@ -190,10 +190,18 @@ class TicketRepository {
   }
 
   Future updateTicketRepo2(
-      {required int id, String? data, int? idLabel, int? idCategory}) async {
+      {required int id,
+      String? data,
+      int? idLabel,
+      int? idCategory,
+      int? idRequester}) async {
     try {
       var rs = await api.updateTicketApi2(
-          id: id, status: data, idLabel: idLabel, idCategory: idCategory);
+          id: id,
+          status: data,
+          idLabel: idLabel,
+          idCategory: idCategory,
+          idRequester: idRequester);
       return rs;
     } on Exception catch (e) {
       print('error' + e.toString());

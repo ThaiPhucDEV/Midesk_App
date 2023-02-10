@@ -35,6 +35,7 @@ import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
+import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
@@ -303,7 +304,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 content: controller.text,
                                 idTicket: widget.id)
                             .whenComplete(() {
-                          _cubit.sendFileToServe(state.ticket.id);
+                          _cubit
+                              .sendFileToServe(state.ticket.id)
+                              .whenComplete(() {
+                            titleController.text = edittitleController.text;
+                            _cubit.updateTicketCubit2(
+                                data: edittitleController.text,
+                                idRequester: state.idRequester,
+                                id: state.ticket.id);
+                          });
                           textAnswerController.clear();
                           setState(() {
                             isVisible = true;
@@ -860,8 +869,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   onTap: () {
                     titleController.text = edittitleController.text;
                     // _onSearchChanged(state, edittitleController.text);
-                    _cubit.updateTicketCubit2(
-                        data: edittitleController.text, id: state.ticket.id);
+                    // _cubit.updateTicketCubit2(
+                    //     data: edittitleController.text, id: state.ticket.id);
                     Navigator.pop(context);
                   },
                   child: Text(
@@ -1191,6 +1200,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       {required BuildContext context,
       required String title,
       required TicketDetailState state}) {
+    var user = User.fromJson(userMap!);
+    var id = user.data_user.agent_id;
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1323,7 +1334,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     ],
                                   )),
                               TextButton(
-                                  onPressed: () {},
+                                  onPressed: () {
+                                    _cubit.changeIdRequester(idRequest: id);
+                                    _cubit.changeNameRequester(
+                                        ticket: state
+                                            .ticket );
+                                    // _cubit.changeIdRequester(idRequest: id);
+                                    Navigator.pop(context);
+                                  },
                                   child: const Text(
                                     AppString.btnTakeme,
                                     style: TextStyle(color: Colors.blue),
@@ -1344,6 +1362,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       child: Container(
         color: kWhiteColor,
         child: ListView(
+          shrinkWrap: true,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: [
             BlocConsumer<TicketDetailCubit, TicketDetailState>(
@@ -1681,9 +1700,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         ),
                                                         onDeleted: () {
                                                           if (checkPerEdit()) {
-                                                           
-                                                                  DialogAssignee()
-                                                            .dialogAssigneeDetail(
+                                                            DialogAssignee().dialogAssigneeDetail(
                                                                 state: state,
                                                                 idTicket: widget
                                                                     .id
@@ -1691,7 +1708,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                 context:
                                                                     context,
                                                                 editingController:
-                                                                    textSearchAssigneeController );
+                                                                    textSearchAssigneeController);
                                                           }
                                                         },
                                                       ),

@@ -497,4 +497,14 @@ class GetTicketAssign {
     data['fullname'] = this.fullname;
     return data;
   }
+
+  GetTicketAssign copyWith({
+    int? id,
+    String? fullname,
+  }) {
+    return GetTicketAssign(
+      id: id ?? this.id,
+      fullname: fullname ?? this.fullname,
+    );
+  }
 }

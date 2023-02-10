@@ -40,6 +40,7 @@ class TicketDetailState {
   final String category;
   final Contacts contacts;
   int idAgent;
+  int idRequester;
 
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
@@ -53,6 +54,7 @@ class TicketDetailState {
       this.department = '',
       this.agent = '',
       this.idAgent = 1,
+      this.idRequester = 1,
       this.isShowOption = false,
       this.labels = const [],
       this.category = '-',
@@ -77,6 +79,7 @@ class TicketDetailState {
       String? department,
       String? agent,
       int? idAgent,
+      int? idRequester,
       List<dynamic>? departments,
       List<dynamic>? agents,
       bool? isShowOption,
@@ -107,6 +110,7 @@ class TicketDetailState {
         tags: tags ?? this.tags,
         department: department ?? this.department,
         agent: agent ?? this.agent,
+        idRequester: idRequester ?? this.idRequester,
         departments: departments ?? this.departments,
         agents: agents ?? this.agents,
         ticketstatus: ticketstatus ?? this.ticketstatus);

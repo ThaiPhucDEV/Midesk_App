@@ -91,6 +91,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
+  changeIdRequester({int idRequest = 0}) {
+    emit(state.copyWith(idRequester: idRequest));
+  }
+
+  changeNameRequester({Ticketdetail? ticket}) {
+    emit(state.copyWith(ticket: ticket));
+  }
+
   changeClassifyComment(ClassifyComment classifys) async {
     print('------------classity data------------');
     print(classifys.toString());
@@ -100,7 +108,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     ));
   }
 
-  sendFileToServe(int id) async {
+  Future sendFileToServe(int id) async {
     var dataImage = state.images;
     var value = state.files;
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
@@ -220,9 +228,17 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future updateTicketCubit2(
-      {String? data, required int id, int? idLabel, int? idCategory}) async {
+      {String? data,
+      required int id,
+      int? idLabel,
+      int? idCategory,
+      int? idRequester}) async {
     await ticketRepository.updateTicketRepo2(
-        id: id, data: data, idLabel: idLabel, idCategory: idCategory);
+        id: id,
+        data: data,
+        idLabel: idLabel,
+        idCategory: idCategory,
+        idRequester: idRequester);
 
     emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
   }

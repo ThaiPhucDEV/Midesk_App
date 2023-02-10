@@ -249,9 +249,17 @@ class TicketAPI {
   }
 
   Future updateTicketApi2(
-      {String? status, int? idLabel, required int id, int? idCategory}) async {
-    var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id',
-        body: {"title": status, "label": idLabel, "category": idCategory});
+      {String? status,
+      int? idLabel,
+      required int id,
+      int? idCategory,
+      int? idRequester}) async {
+    var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
+      "title": status,
+      "label": idLabel,
+      "category": idCategory,
+      "user_id": idRequester
+    });
 
     print('KET QUA' + result.toString());
     return result;
