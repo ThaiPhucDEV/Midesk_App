@@ -25,6 +25,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:rflutter_alert/rflutter_alert.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc/ticket_bloc.dart';
@@ -67,6 +68,8 @@ Future main() async {
     ),
   );
 }
+
+final userRepository = UserRepository();
 
 class MyApp extends StatefulWidget {
   MyApp({
@@ -197,5 +200,32 @@ class _MyAppState extends State<MyApp> {
         ),
       ),
     );
+  }
+}
+
+void showMyDialog({String message = ''}) {
+  if (locator<NavigationService>().navigatorKey.currentContext != null) {
+    showDialog(
+        context: locator<NavigationService>().navigatorKey.currentContext!,
+        barrierColor: Colors.transparent,
+        barrierDismissible: true,
+        builder: (context) {
+          Future.delayed(const Duration(seconds: 3), () {
+            BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
+            PreferenceUtils.remove("profile");
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    LoginScreen(userRepository: userRepository),
+              ),
+              ModalRoute.withName(RoutePaths.screen_signIn),
+            );
+          });
+          return AlertDialog(
+            title: const Text('Failed'),
+            content: Text(message),
+          );
+        });
   }
 }

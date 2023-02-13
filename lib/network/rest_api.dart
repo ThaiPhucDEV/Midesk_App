@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:midesk/main.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/timeoutException.dart';
 import 'package:midesk/screen/assistant/login_form.dart';
@@ -15,6 +16,7 @@ import '../bloc/auth_bloc/auth_bloc.dart';
 import '../bloc/auth_bloc/auth_event.dart';
 import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../main.dart';
 
 class DioHttpProvider {
   String url = dotenv.get('DEV_URL_V3');
@@ -268,8 +270,10 @@ class DioHttpProvider {
               errorCode: 400, message: response.data.toString());
           break;
         case 401:
-          throw BadRequestException(
-              errorCode: 401, message: response.data.toString());
+          throw UnauthorisedException(
+              //BadRequestException
+              errorCode: 401,
+              message: response.data.toString());
           break;
         case 403:
           throw UnauthorisedException(
@@ -319,16 +323,9 @@ class DioHttpProvider {
           key: 'token', value: jsonInput['data']['original']['access_token']);
       return true;
     } else {
-      logout();
+      showMyDialog(message: "Login expired! Please log in again");
       return false;
     }
-  }
-
-  void logout() {
-    BlocProvider.of<AuthenticationBloc>(
-            NavigationService().navigatorKey.currentContext!)
-        .add(LoggedOut());
-    PreferenceUtils.remove("profile");
   }
 
   dynamic _decodeErrorResponse(dynamic e) {

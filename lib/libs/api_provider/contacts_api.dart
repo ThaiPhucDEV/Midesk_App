@@ -44,8 +44,8 @@ class ContactAPI {
           await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
 
       return res;
-    } on Exception catch (e) {
-      return Future.error(e);
+    } on AppException catch (e) {
+      return Future.error(e.toString());
     }
   }
 

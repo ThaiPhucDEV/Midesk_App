@@ -5,6 +5,7 @@ enum StateStatus {
   loading,
   success,
   failure,
+  failureToken,
 }
 
 enum FilterTimeTicketContact {

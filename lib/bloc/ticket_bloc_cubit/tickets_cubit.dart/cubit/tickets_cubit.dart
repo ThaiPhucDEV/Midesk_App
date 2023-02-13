@@ -152,7 +152,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         .then((value) {
       if (value.data.isEmpty || value.data == []) {
         canLoadmore = false;
-        emit(state.copyWith(state: StateStatus.success, tickets: value));
+        emit(state.copyWith(state: StateStatus.success));
         return;
       } else {
         canLoadmore = true;
@@ -160,7 +160,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         emit(state.copyWith(
             tickets: value, state: StateStatus.success, filter: state.filter));
       }
-      if (value.data.length < 10) {
+      if (value.data.length < 10 || value.data.length <= 0) {
         canLoadmore = false;
         emit(state.copyWith(state: StateStatus.success));
         return;

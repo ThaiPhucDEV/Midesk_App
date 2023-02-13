@@ -37,7 +37,7 @@ class ContactsRepo {
       var res = Contacts.fromJson(rs['data']);
       return res;
     } on AppException catch (e) {
-      Future.error(e);
+      return Future.error(e.toString());
     }
   }
 

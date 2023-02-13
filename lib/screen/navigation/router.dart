@@ -6,6 +6,8 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
@@ -18,6 +20,7 @@ import 'Argument/agrument.dart';
 
 class AppRoute {
   final ticketRepo = TicketRepository();
+  final userRepo = UserRepository();
   final seemoreRepo = SeemoreRepository();
   final contactRepo = ContactsRepo();
   Route<dynamic>? generateRoute(RouteSettings settings) {
@@ -73,6 +76,16 @@ class AppRoute {
           settings: settings,
           builder: (context) {
             return ScreenWebView(title: agrument.title, url: agrument.url);
+          },
+        );
+      case RoutePaths.screen_signIn:
+        // ArgWebView agrument = settings.arguments as ArgWebView;
+        return CupertinoPageRoute(
+          settings: settings,
+          builder: (context) {
+            return LoginScreen(
+              userRepository: userRepo,
+            );
           },
         );
       case RoutePaths.screen_createTicket:

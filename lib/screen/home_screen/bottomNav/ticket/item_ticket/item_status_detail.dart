@@ -33,7 +33,7 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
       return item(value: 'Open', color: kOpenStatus);
     } else if (widget.selectedRadioStatus == 'Pending') {
       return item(value: 'Pending', color: kPendingStatus);
-    } else if (widget.selectedRadioStatus == 'Solved') {
+    } else if (widget.selectedRadioStatus == 'Closed') {
       return item(value: 'Solved', color: kSolvedStatus);
     } else {
       return item(
