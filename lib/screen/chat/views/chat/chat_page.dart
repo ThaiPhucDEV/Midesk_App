@@ -341,7 +341,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
           Icons.keyboard_backspace_rounded,
         ),
         onPressed: () => {
-         Navigator.pop(context),
+          Navigator.pop(context),
         },
       ),
       title: Row(
