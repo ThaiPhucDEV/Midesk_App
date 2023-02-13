@@ -418,6 +418,48 @@ class TicketAPI {
     }
   }
 
+  Future createTicketAPI2(
+      {required String title,
+      required String idAgent,
+      required int idAssign,
+      required String content,
+      required int idPriority,
+      required String idCategory,
+      // List<XFile>? images,
+      List<XFile>? files,
+      required String idTag,
+      required String idLabel}) async {
+    url = 'ticket';
+    var dataImage = [];
+    for (var filePath in files!) {
+      var file = await MultipartFile.fromFile(filePath.path,
+          filename: filePath.path.split('/').last);
+      dataImage.add(file);
+    }
+    var formData = FormData.fromMap({
+      'title': title,
+      'content': content,
+      'label': idLabel,
+      'priority': idPriority,
+      'category': idCategory,
+      'tags': idTag,
+      'assign_agent': idAssign,
+      'user_id': idAgent,
+      'file[]': dataImage
+      // 'file[]': dataImage,
+    });
+
+    try {
+      var respone =
+          await _apiDioHttpProvider.dioPostRequestWithV2(url, body: formData);
+      print('data response');
+      print(respone.toString());
+      return respone;
+    } catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
   Future createTicketAPI(
       {required String title,
       required DataContacts contact,
@@ -462,10 +504,6 @@ class TicketAPI {
     } catch (e) {
       return Future.error(e.toString());
     }
-
-    // if (respone.statusCode == 422) {
-    //   return Future.error;
-    // }
   }
 
   Future getCategorys({int idParent = 0}) async {

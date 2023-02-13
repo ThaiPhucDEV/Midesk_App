@@ -81,6 +81,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     });
   }
 
+  changeKindSend({required bool value}) {
+    emit(state.copyWith(checkKindSend: value));
+  }
+
   //create ticket
   Future createTicket(
       {required String title,
@@ -103,6 +107,44 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         .createTicketRepo(
             title: title,
             contact: contact,
+            idAssign: idAssign,
+            content: content,
+            file: db,
+            // images: dataImage,
+            idPriority: idPriority,
+            idCategory: idCategory,
+            idTag: idTag,
+            idLabel: idLabel)
+        .then((value) => emit(state.copyWith(state: StateStatus.submitted)))
+        .onError((error, stackTrace) {
+      print(error);
+      print(stackTrace);
+      emit(state.copyWith(
+          message: error.toString(), state: StateStatus.failure));
+    });
+  }
+
+  Future createTicket2(
+      {required String title,
+      required String idAgent,
+      required int idAssign,
+      required String content,
+      required int idPriority,
+      required String idCategory,
+      required String idTag,
+      required String idLabel}) async {
+    var dataImage = state.images;
+
+    var value = state.files;
+    var db = <XFile>[];
+    db.addAll(dataImage);
+    db.addAll(value);
+    emit(state.copyWith(state: StateStatus.loadingImage));
+    // value.addAll(dataImage);
+    await ticketRepo
+        .createTicketRepo2(
+            title: title,
+            idAgent: idAgent,
             idAssign: idAssign,
             content: content,
             file: db,
@@ -182,6 +224,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     print(data);
     emit(state.copyWith(
         department: data, state: StateStatus.success, idAgent: id));
+  }
+
+  changeIdRequester({required int idRequest}) {
+    emit(state.copyWith(idRequester: idRequest));
   }
 
   Future createRequester(DataContacts contact) async {

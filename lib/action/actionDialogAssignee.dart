@@ -149,8 +149,11 @@ class DialogAssignee {
       required TicketDetailState state,
       TextEditingController? editingController}) {
     var size = MediaQuery.of(context).size;
-    // cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
+    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
 
+    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap!);
+    var id = user.data_user.agent_id;
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -245,7 +248,17 @@ class DialogAssignee {
                           ),
                         ),
                         TextButton(
-                            onPressed: () {},
+                            onPressed: () {
+                              cubitDetails
+                                  .changeName(
+                                      ticket: state.ticket,
+                                      name: user.data_user.fullname)
+                                  .then((value) {
+                                cubitDetails.updateAssignAgent(
+                                    id: int.parse(idTicket), idAgent: id);
+                              });
+                              Navigator.pop(context);
+                            },
                             child: const Text(
                               AppString.btnTakeme,
                               style: TextStyle(color: Colors.blue),
@@ -507,7 +520,7 @@ class DialogAssignee {
                           idTag: tags[index]['id'], idTicket: idTicket)
                       .whenComplete(() => cubitDetails.getTagsCubit())
                       .whenComplete(
-                          () => cubitDetails.fetchTicketSeemore(id: id));
+                          () => cubitDetails.fetchTicketNoLoading(id: id));
                   Navigator.pop(context);
                 },
                 child: Container(

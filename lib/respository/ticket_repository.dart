@@ -49,6 +49,32 @@ class TicketRepository {
         .onError((error, stackTrace) => Future.error(error.toString()));
   }
 
+  Future createTicketRepo2(
+      {required String title,
+      required String idAgent,
+      required int idAssign,
+      required String content,
+      required int idPriority,
+      required String idCategory,
+      // List<XFile>? images,
+      List<XFile>? file,
+      required String idTag,
+      required String idLabel}) async {
+    await api
+        .createTicketAPI2(
+            title: title,
+            idAgent: idAgent,
+            idAssign: idAssign,
+            content: content,
+            // images: images,
+            files: file,
+            idPriority: idPriority + 1,
+            idCategory: idCategory,
+            idTag: idTag,
+            idLabel: idLabel)
+        .onError((error, stackTrace) => Future.error(error.toString()));
+  }
+
   Future getLabels() async {
     try {
       var data = await api.getLables();

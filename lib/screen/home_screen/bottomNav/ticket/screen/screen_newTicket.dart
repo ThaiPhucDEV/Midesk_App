@@ -1061,7 +1061,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       required TicketNewState state,
       TextEditingController? editingController}) {
     var size = MediaQuery.of(context).size;
-
+    var user = User.fromJson(userMap);
+    int idContact = user.data_user.contactId;
+    int idAgent = user.data_user.agent_id;
     return showGeneralDialog(
         context: contextt,
         barrierDismissible: true,
@@ -1162,9 +1164,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         TextButton(
                             onPressed: () {
                               cubit.changeAssign(
+                                  id: idAgent,
                                   data: User.fromJson(userMap)
                                       .data_user
-                                      .fullname);
+                                      .fullname); //assign dung agent_id
+
                               Navigator.pop(context);
                             },
                             child: const Text(
@@ -1269,6 +1273,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   _buildAppBar(BuildContext context) {
+    var user = User.fromJson(userMap);
+    String idAgent = user.data_user.agent_id.toString();
     return BlocBuilder<TicketNewCubit, TicketNewState>(
       builder: (context, state) {
         return Row(
@@ -1303,13 +1309,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         ),
                 ),
                 onTap: () {
-                  // if (buildIconSend() == false) {
-                  NewContact newContact =
-                      NewContact(fullname: state.request, phone: state.phone);
                   if (edittingAnswer.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('The data is invalid!')));
-                  } else {
+                  }
+                  NewContact newContact =
+                      NewContact(fullname: state.request, phone: state.phone);
+                  if (state.checkKindSend == false) {
                     cubit.createTicket(
                         contact: newContact,
                         content: edittingAnswer.text,
@@ -1320,6 +1326,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         idTag: state.idTag,
                         title: edittingTitle.text);
                   }
+                  if (state.checkKindSend == true) {
+                    cubit.createTicket2(
+                        idAgent: idAgent,
+                        content: edittingAnswer.text,
+                        idAssign: state.idAgent,
+                        idCategory: state.idCategory,
+                        idLabel: state.idLabel,
+                        idPriority: state.idPriority,
+                        idTag: state.idTag,
+                        title: edittingTitle.text);
+                  }
+
+                  //  else {
+
+                  // }
 
                   // } else {
                   //   return;
@@ -1455,6 +1476,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       {required BuildContext context,
       required String title,
       required TicketNewState state}) {
+    var user = User.fromJson(userMap);
+    int idContact = user.data_user.contactId;
+    int idAgent = user.data_user.agent_id;
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1514,6 +1538,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: ListTile(
                                   onTap: () {
                                     // state.copyWith(request: req);
+                                    cubit.changeKindSend(value: false);
                                     cubit.changeRequest(
                                         data:
                                             state.contacts.data[index].fullname,
@@ -1577,6 +1602,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         data: User.fromJson(userMap)
                                             .data_user
                                             .fullname);
+                                    cubit.changeIdRequester(idRequest: idAgent);
+                                    cubit.changeKindSend(value: true);
                                     Navigator.pop(context);
                                   },
                                   child: const Text(

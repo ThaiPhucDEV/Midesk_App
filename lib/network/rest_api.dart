@@ -41,9 +41,10 @@ class DioHttpProvider {
     }, onError: (DioError error, handler) async {
       print("onError DioHTTPProvider:: $error");
       if ((error.response?.statusCode == 401)) {
+        // showMyDialog(message: error.message.toString());
         if (await refreshToken()) {
           return handler.resolve(await _retry(error.requestOptions));
-        } //   showMyDialog(message: error.message.toString());
+        } //
 
         //   return handler.reject(error);
       }

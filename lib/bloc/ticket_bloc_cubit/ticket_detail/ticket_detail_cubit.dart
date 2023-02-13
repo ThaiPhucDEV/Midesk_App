@@ -95,17 +95,17 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(idRequester: idRequest));
   }
 
-  changeNameRequester({Ticketdetail? ticket}) {
-    emit(state.copyWith(ticket: ticket));
+  Future changeName({required Ticketdetail ticket, String name = ''}) async {
+    emit(state.copyWith(
+        ticket: ticket.copyWith(
+            getTicketAssign: ticket.getTicketAssign.copyWith(fullname: name))));
   }
 
   changeClassifyComment(ClassifyComment classifys) async {
     print('------------classity data------------');
     print(classifys.toString());
     emit(state.copyWith(
-      classify: classifys,
-      ticketstatus: TicketDetailStatus.success,
-    ));
+        classify: classifys, ticketstatus: TicketDetailStatus.success));
   }
 
   Future sendFileToServe(int id) async {
@@ -174,7 +174,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             emit(state.copyWith(ticketstatus: TicketDetailStatus.failure)));
   }
 
-  Future fetchTicketSeemore({required String id, bool refresh = false}) async {
+  Future fetchTicketNoLoading(
+      {required String id, bool refresh = false}) async {
     //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
     try {
       var db = await ticketRepository.fetchTicketDetail(id);
@@ -193,6 +194,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   isSend({bool valueNew = false}) {
     emit(state.copyWith(checkChangeValue: valueNew));
+  }
+
+  changeVisible({bool payload = false}) {
+    emit(state.copyWith(isVisible: payload));
   }
 
   removeItem(int index) {
@@ -239,8 +244,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         idLabel: idLabel,
         idCategory: idCategory,
         idRequester: idRequester);
-
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+    fetchTicketNoLoading(id: id.toString());
+    // emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
   }
 
   Future updateCategoryTicketCubit({required int id, int? idCategory}) async {
