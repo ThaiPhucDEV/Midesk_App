@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "97211370032",
+    "project_id": "midesk-10bfb",
+    "storage_bucket": "midesk-10bfb.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:97211370032:android:745ee2fe630c0bfd82fbf5",
+        "android_client_info": {
+          "package_name": "com.example.midesk"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "97211370032-n0tacqv621qtknk2blg242c52kouvrl3.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCuBT3cp_M861LLY9cV8_n_DL9g1Msifk4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "97211370032-n0tacqv621qtknk2blg242c52kouvrl3.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

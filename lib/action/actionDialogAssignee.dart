@@ -145,6 +145,7 @@ class DialogAssignee {
 
   dialogAssigneeDetail(
       {required BuildContext context,
+      required String idTicket,
       required TicketDetailState state,
       TextEditingController? editingController}) {
     var size = MediaQuery.of(context).size;
@@ -159,9 +160,11 @@ class DialogAssignee {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          return Padding(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 20.0, vertical: 150.0),
+            child: BlocProvider.value(
+              value: BlocProvider.of<TicketDetailCubit>(context),
               child: Container(
                 decoration: const BoxDecoration(
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
@@ -211,10 +214,9 @@ class DialogAssignee {
                                 onTap: () {
                                   Navigator.pop(context);
                                   dialogAgent(
-                                    id: state.departments[index]['team_id'],
-                                    context: context,
-                                    // state: state,
-                                  );
+                                      idTicket: idTicket,
+                                      id: state.departments[index]['team_id'],
+                                      context: context);
                                 },
                                 title: Text(
                                   state.departments[index]['team_name']
@@ -256,10 +258,10 @@ class DialogAssignee {
         });
   }
 
-  dialogAgent({
-    required BuildContext context,
-    required int id,
-  }) {
+  dialogAgent(
+      {required BuildContext context,
+      required int id,
+      required String idTicket}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     cubitDetails.fetchAgentByDepartmentsCubit(id: id);
 
@@ -272,11 +274,13 @@ class DialogAssignee {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-            builder: (context, state) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          return BlocProvider.value(
+            value: BlocProvider.of<TicketDetailCubit>(context),
+            child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+              builder: (context, state) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0, vertical: 150.0),
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius:
@@ -333,7 +337,7 @@ class DialogAssignee {
                                       onTap: () {
                                         cubitDetails
                                             .updateAssignAgent(
-                                                id: state.ticket.id,
+                                                id: int.parse(idTicket),
                                                 idAgent: state.agents[index]
                                                     ['id'])
                                             .whenComplete(() => cubitDetails
@@ -368,9 +372,9 @@ class DialogAssignee {
                           ],
                         )),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           );
         });
   }

@@ -1,10 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/timeoutException.dart';
+import 'package:midesk/screen/assistant/login_form.dart';
+import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../bloc/auth_bloc/auth_bloc.dart';
@@ -13,7 +17,6 @@ import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class DioHttpProvider {
-  
   String url = dotenv.get('DEV_URL_V3');
   String baseV2 = dotenv.get('DEV_URL_V2');
   Dio? dio;
@@ -32,6 +35,8 @@ class DioHttpProvider {
       // // will not throw errors
       // validateStatus: (status) => true,
     ));
+    // var kakakak =
+    //     "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjc1ODQyMDk2LCJleHAiOjE2NzU4NjAwOTYsIm5iZiI6MTY3NTg0MjA5NiwianRpIjoiSUR6MDdJZW5KclFRelZBWCIsInN1YiI6MTAxNywicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.1oblrRB13hzchxemSj0nRyydabFywp-98QfeY47OQcc";
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
       token = await _storage.read(key: 'token');
@@ -320,7 +325,9 @@ class DioHttpProvider {
   }
 
   void logout() {
-    BlocProvider.of<AuthenticationBloc>(NavigationService().navigatorKey.currentContext!).add(LoggedOut());
+    BlocProvider.of<AuthenticationBloc>(
+            NavigationService().navigatorKey.currentContext!)
+        .add(LoggedOut());
     PreferenceUtils.remove("profile");
   }
 

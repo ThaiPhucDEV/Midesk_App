@@ -209,13 +209,11 @@ class TicketAPI {
       'address': contact.address,
       // "contact": db
     };
-    var res = await _apiDioHttpProvider.dioPostRequest('contact', body: body);
-    if (res != null) {
-      print('result api contacts');
-      print(res.toString());
-      return res;
+    try {
+      await _apiDioHttpProvider.dioPostRequest('contact', body: body);
+    } on AppException catch (e) {
+      return Future.error(e.toString());
     }
-    return;
   }
 
   Future updateTicketApi({
@@ -335,15 +333,29 @@ class TicketAPI {
     return;
   }
 
+  ///-Get Tags
+  Future<Tags> fetchTags() async {
+    url = 'tag';
+    var param = {
+      'order_by': 'id:asc,groupid:desc',
+      'search': 'type<like>ticket'
+    };
+    try {
+      var data = await _apiDioHttpProvider.dioGetRequest(url, params: param);
+      return Tags.fromJson(data['data']);
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
   ///--- Get Agent by id Department--
   Future fetchAgentByDepartmentApi({required int id}) async {
     url = 'team/agent/$id';
-
     try {
       var response = await _apiDioHttpProvider.dioGetRequest(url);
       return response;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e.toString());
     }
   }
 
@@ -355,7 +367,8 @@ class TicketAPI {
       "page": 1,
       "limit": 20,
       "order_by": "id:desc,groupid:desc",
-      "search": "assign_agent<=>$idAgent,assign_team<like>$idDepartment"
+      // "search": "assign_agent<=>$idAgent,assign_team<like>$idDepartment"
+      "search": "assign_team<like>$idDepartment"
     };
     params.addAll(subfield);
 

@@ -37,6 +37,12 @@ class functionCommon {
         height: 25.0,
         width: 25.0,
       );
+    } else if (files == 'xlsx') {
+      type = SvgPicture.asset(
+        'assets/icon/excel.svg',
+        height: 25.0,
+        width: 25.0,
+      );
     }
     return type ??
         SvgPicture.asset(

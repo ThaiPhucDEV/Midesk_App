@@ -20,6 +20,10 @@ import '../../utils/preference_utils.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:rflutter_alert/rflutter_alert.dart';
+
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -39,8 +43,41 @@ class _HomeScreenState extends State<HomeScreen> {
     var data = User.fromJson(userMap);
     // notifications.fetchNotifications(id: data.data_user.agent_id);
     //logout();
+    init();
     super.initState();
   }
+
+  init() async {
+    String deviceToken = await getDeviceToken();
+    print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
+    print(deviceToken);
+    print("############################################################");
+
+    // listen for user to click on notification 
+    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage remoteMessage) {
+      String? title = remoteMessage.notification!.title;
+      String? description = remoteMessage.notification!.body;
+
+      //im gonna have an alertdialog when clicking from push notification
+      Alert(
+        context: context,
+        type: AlertType.error,
+        title: title, // title from push notification data
+        desc: description, // description from push notifcation data
+        buttons: [
+          DialogButton(
+            child: Text(
+              "COOL",
+              style: TextStyle(color: Colors.white, fontSize: 20),
+            ),
+            onPressed: () => Navigator.pop(context),
+            width: 120,
+          )
+        ],
+      ).show();
+    });
+  }
+
 
   void logout() {
     BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
@@ -104,26 +141,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  if (auth.IsView('social'))
-                    BottomNavigationBarItem(
-                        activeIcon: Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset(
-                            'assets/images/chatt.png',
-                            color: kBlueColor,
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6,
-                          ),
-                        ),
-                        label: AppString.textMessage,
-                        icon: Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset(
-                            'assets/images/chatt.png',
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6,
-                          ),
-                        )),
+                  // if (auth.IsView('social'))
+                  //   BottomNavigationBarItem(
+                  //       activeIcon: Padding(
+                  //         padding: const EdgeInsets.only(bottom: 5),
+                  //         child: Image.asset(
+                  //           'assets/images/chatt.png',
+                  //           color: kBlueColor,
+                  //           width: SizeExtension.safeBlockVertical! * 8,
+                  //           height: SizeExtension.safeBlockHorizontal! * 6,
+                  //         ),
+                  //       ),
+                  //       label: AppString.textMessage,
+                  //       icon: Padding(
+                  //         padding: const EdgeInsets.only(bottom: 5),
+                  //         child: Image.asset(
+                  //           'assets/images/chatt.png',
+                  //           width: SizeExtension.safeBlockVertical! * 8,
+                  //           height: SizeExtension.safeBlockHorizontal! * 6,
+                  //         ),
+                  //       )),
                   BottomNavigationBarItem(
                       activeIcon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
@@ -221,6 +258,16 @@ class _HomeScreenState extends State<HomeScreen> {
         ));
   }
 
+  //get device token to use for push notification
+  Future getDeviceToken() async {
+    //request user permission for push notification 
+    FirebaseMessaging.instance.requestPermission();
+    FirebaseMessaging _firebaseMessage = FirebaseMessaging.instance;
+    String? deviceToken = await _firebaseMessage.getToken();
+    return (deviceToken == null) ? "" : deviceToken;
+  }
+
+
   _buildBody() {
     bool isCheckMess = (auth.IsView('social'));
     if (isCheckMess == false) {
@@ -244,20 +291,21 @@ class _HomeScreenState extends State<HomeScreen> {
         return TicketScreen();
       }
     } else {
-      int index = selectedIndex + 1;
+      // int index = selectedIndex + 1;
       final SIPUAHelper _helper = SIPUAHelper();
       if (selectedIndex == 0) {
         return TicketScreen();
       }
-      if (selectedIndex == 1) {
+      //if (selectedIndex == 1) {
         // return ChatsScreen(_helper);
-        return ChatsScreen();
-      } else if (this.selectedIndex == 2) {
+        //return ChatsScreen();
+      //} 
+      else if (this.selectedIndex == 1) {
         return const ContactScreen();
-      } else if (this.selectedIndex == 3) {
+      } else if (this.selectedIndex == 2) {
         return NotifiScreen();
-      } else if (this.selectedIndex == 4) {
-        return SettingScreen();
+      } else if (this.selectedIndex == 3) {
+        return const SettingScreen();
       } else {
         return TicketScreen();
       }

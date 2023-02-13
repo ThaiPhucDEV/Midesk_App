@@ -98,6 +98,9 @@ dependencies:
   mime: ^1.0.2
   http: ^0.13.5
   flutter_chat_ui: ^1.6.6
+  firebase_core: ^2.5.0
+  firebase_messaging: ^14.2.2
+  rflutter_alert: ^2.0.4
 
 dev_dependencies:
   flutter_test:

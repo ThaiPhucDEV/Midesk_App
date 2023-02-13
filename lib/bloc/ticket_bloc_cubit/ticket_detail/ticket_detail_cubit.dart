@@ -25,19 +25,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         ticketstatus: TicketDetailStatus.success, departments: data));
   }
 
-  init(String id) async {
-    await Future.wait([
-      this.fetchTicket(id: id),
-      this.fetchDepartmentsCubit(),
-      this.fetchRequester(),
-      this.getCategorysCubit(),
-    ]).then((value) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
-    }).onError((error, stackTrace) {
-      emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.failure, mess: error.toString()));
-    });
-  }
+  // init(String id) async {
+  //   await Future.wait([
+  //     this.fetchTicket(id: id),
+  //     this.fetchDepartmentsCubit(),
+  //     this.fetchRequester(),
+  //     this.getCategorysCubit(),
+  //   ]).then((value) {
+  //     emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+  //   }).onError((error, stackTrace) {
+  //     emit(state.copyWith(
+  //         ticketstatus: TicketDetailStatus.failure, mess: error.toString()));
+  //   });
+  // }
   /*
   _cubit
     //     .fetchTicket(id: widget.id.toString())
@@ -158,7 +158,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
 
-    var db = await ticketRepository
+    await ticketRepository
         .fetchTicketDetail(id)
         .then((value) => emit(state.copyWith(
             ticketstatus: TicketDetailStatus.success, ticket: value)))
@@ -241,7 +241,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future updateAssignAgent({required int idAgent, required int id}) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
+    // emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
 
     await ticketRepository.updateAssignAgentTicket(idAgent: idAgent, id: id);
     var db = await ticketRepository.fetchTicketDetail(id.toString());

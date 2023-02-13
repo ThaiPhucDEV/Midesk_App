@@ -32,6 +32,7 @@ import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 Future main() async {
   debugPaintSizeEnabled = false;
@@ -39,6 +40,7 @@ Future main() async {
   NavigationService().setupLocator();
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
+  await Firebase.initializeApp();
 
   runApp(
     MultiRepositoryProvider(

@@ -16,7 +16,7 @@ import '../../../../utils/app_string.dart';
 import '../../../navigation/Argument/agrument.dart';
 
 class SettingScreen extends StatefulWidget {
-  SettingScreen({Key? key}) : super(key: key);
+  const SettingScreen({Key? key}) : super(key: key);
 
   @override
   State<SettingScreen> createState() => _SettingScreenState();
@@ -65,7 +65,7 @@ class _SettingScreenState extends State<SettingScreen> {
         children: [
           Expanded(
             child: Text(
-              '${value1}',
+              value1,
               style: TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
@@ -80,15 +80,9 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Widget _buildBody(BuildContext context) {
     PreferenceUtils.init();
-    var depart;
     var user = User.fromJson(userMap);
-    if (user.departments.isEmpty) {
-      depart = '-';
-    } else {
-      depart = user.departments
-          .reduce((before, after) => before['name'] + ',' + after['name']);
-    }
-
+    var dataDepart = user.departments.map((e) => e.name).toList();
+    var value = dataDepart.reduce((value, element) => value + ',' + element);
     var checkimg = user.data_user.avatar.isNotEmpty ? true : false;
 
     return Padding(
@@ -126,12 +120,18 @@ class _SettingScreenState extends State<SettingScreen> {
                           user.data_user.fullname,
                           style: TextStyle(fontWeight: FontWeight.bold),
                         )),
-                    if (user.departments != null || user.departments.isNotEmpty)
-                      info(
-                          value1: AppString.textDepartment,
-                          widget: (depart is String)
-                              ? Text(depart)
-                              : Text(depart['name'])),
+                    // user.departments.length == 1 || user.departments.isEmpty
+                    // info(
+                    //     value1: AppString.textDepartment,
+                    //     widget: Wrap(children: [
+                    //       for (var item in dataDepartment) Text(item)
+                    //     ])),
+                    info(
+                        value1: AppString.textDepartment,
+                        widget: Wrap(children: [Text(value)])),
+                    // : info(
+                    //     value1: AppString.textDepartment,
+                    //     widget: Wrap(children: [Text(depart)])),
                     info(
                         value1: AppString.textAccountType,
                         widget: Text(user.data_user.level)),

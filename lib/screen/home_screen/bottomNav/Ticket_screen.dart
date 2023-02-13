@@ -42,8 +42,6 @@ class _TicketScreenState extends State<TicketScreen> {
   void initState() {
     super.initState();
     authPermission.init(userMap);
-    var ticketbegin = DateFormat('dd/MM/yy').format(DateTime.now());
-    var ticketend = DateFormat('dd/MM/yy').format(DateTime.now());
     var data = User.fromJson(userMap);
     print('data of Shared');
     print(data.toString());
@@ -51,9 +49,7 @@ class _TicketScreenState extends State<TicketScreen> {
 
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
-    _bloc.loadTickets(id: id, refresh: true);
-    _bloc.getTotalTicketcubit();
-    _bloc.fetchDepartmentsCubit();
+    _bloc.init(id);
 
     _bloc = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
@@ -75,7 +71,6 @@ class _TicketScreenState extends State<TicketScreen> {
     if (controller.position.extentAfter < 500) {
       _bloc.loadTicketsLoadMore(id: id);
     }
-    // ===========
   }
 
   @override

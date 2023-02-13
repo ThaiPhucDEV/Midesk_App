@@ -9,6 +9,7 @@ class TicketNewState {
   final String request;
   final List<dynamic> categorys;
   final String category;
+  final String category1;
   final String phone;
   final Contacts contacts;
   final String dbPriority;
@@ -22,6 +23,7 @@ class TicketNewState {
   final List<dynamic> labels;
   final List<dynamic> departments;
   final List<dynamic> agents;
+  final List<dynamic> tags;
   final String department;
   List<XFile> images;
   List<XFile> files;
@@ -29,6 +31,7 @@ class TicketNewState {
   TicketNewState(
       {this.state = StateStatus.init,
       this.images = const [],
+      this.tags = const [],
       this.isSend = false,
       this.files = const [],
       this.contacts = const Contacts.empty(),
@@ -41,11 +44,12 @@ class TicketNewState {
       this.idPriority = 0,
       this.idCategory = '',
       this.idLabel = '',
-      this.idTag = '385',
+      this.idTag = '',
       this.department = "",
       this.idAgent = -1,
       this.label = "",
       this.category = "",
+      this.category1 = "",
       this.categorys = const [],
       this.agents = const [],
       this.message = ''});
@@ -68,10 +72,12 @@ class TicketNewState {
       String? idTag,
       String? idLabel,
       String? category,
+      String? category1,
       String? request,
       String? phone,
       List<dynamic>? departments,
       List<dynamic>? agents,
+      List<dynamic>? tags,
       List<dynamic>? categorys}) {
     return TicketNewState(
         state: state ?? this.state,
@@ -83,6 +89,7 @@ class TicketNewState {
         idTag: idTag ?? this.idTag,
         dbPriority: dbPriority ?? this.dbPriority,
         categorys: categorys ?? this.categorys,
+        category1: category1 ?? this.category1,
         category: category ?? this.category,
         request: request ?? this.request,
         idAgent: idAgent ?? this.idAgent,
@@ -93,6 +100,7 @@ class TicketNewState {
         department: department ?? this.department,
         agents: agents ?? this.agents,
         tag: tag ?? this.tag,
+        tags: tags ?? this.tags,
         contacts: contacts ?? this.contacts,
         phone: phone ?? this.phone,
         message: message ?? this.message);

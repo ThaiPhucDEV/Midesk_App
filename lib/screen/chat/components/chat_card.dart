@@ -39,9 +39,9 @@ class ChatCard extends StatelessWidget {
               children: [
                 Stack(
                   children: [
-                    const PreviewCardImage(
-                        url: 'https://khoinguonsangtao.vn/wp-content/uploads/2022/07/avatar-cute-2.jpg',
-                        errorImage: AssetImage('assets/images/error_ava3.png')),
+                     PreviewCardImage(
+                        url: chats.avatar!,
+                        errorImage: const AssetImage('assets/images/error_ava3.png')),
                     Positioned(
                       right: 0,
                       bottom: 0,

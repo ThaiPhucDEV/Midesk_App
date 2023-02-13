@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_init_to_null
+
 import 'dart:convert';
 
 class ResponseMessage {
@@ -5,7 +7,7 @@ class ResponseMessage {
 
   ResponseMessage({required this.data});
 
-  //const ResponseMessage.empty({this.data = const Data.empty()});
+  // ResponseMessage.empty({this.data = const Data.empty()});
 
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
     return ResponseMessage(data: Data.fromRawJson(jsonData['data']));
@@ -25,7 +27,9 @@ class Data {
   //const Data.empty({this.users = const []});
 
   Data({this.chatContact, this.responseDataMessage});
-
+  // const Data.empty(
+  //     {this.chatContact = const ChatContact.empty(),
+  //     this.responseDataMessage = const ResponseDataMessage.empty()});
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
     return Data(
         // users: jsonData['user'] == []
@@ -94,7 +98,9 @@ class ChatContact {
       required this.relation,
       required this.tag_list,
       required this.owner});
-
+  // const ChatContact.empty(
+  //     {this.chatContact = const ChatContact.empty(),
+  //     this.responseDataMessage = const ResponseDataMessage.empty()});
   factory ChatContact.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatContact(
         id: jsonData['id'] == null ? 0 : (jsonData['id']),
