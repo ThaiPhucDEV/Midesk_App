@@ -56,11 +56,8 @@ class DioHttpProvider {
     }));
   }
 
-  Future<dynamic> dioPutRequest(
-    String? constantBase, {
-    body,
-    Map<String, dynamic>? params,
-  }) async {
+  Future<dynamic> dioPutRequest(String? constantBase,
+      {body, Map<String, dynamic>? params}) async {
     // var responseJson;
     var responseJson;
     try {
@@ -75,10 +72,10 @@ class DioHttpProvider {
         responseJson = _returnResponse(res);
       }
       return responseJson;
-    } catch (_) {
-      print("No internet");
+    } on DioError catch (e) {
+      throw FetchDataException(
+          message: 'No Internet connection', errorCode: e.response?.statusCode);
     }
-    return responseJson;
   }
 
   Future<dynamic> dioPatchRequest(
@@ -163,8 +160,9 @@ class DioHttpProvider {
 
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
-      print('status code' + e.response!.statusCode.toString());
-      throw FetchDataException(message: 'No Internet connection');
+      print('status code ' + e.response!.statusCode.toString());
+      throw FetchDataException(
+          message: 'No Internet connection', errorCode: e.response?.statusCode);
     }
     return responseJson;
   }
@@ -279,6 +277,9 @@ class DioHttpProvider {
         case 406:
           throw BadRequestException(
               errorCode: 406, message: response.data.toString());
+        case 422:
+          throw BadRequestException(
+              errorCode: 422, message: response.data.toString());
           break;
         case 500:
           print('ERROR 500');

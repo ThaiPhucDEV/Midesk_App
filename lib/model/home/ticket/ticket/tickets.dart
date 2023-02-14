@@ -1,3 +1,5 @@
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+
 class Total {
   final List<DataTotal> data;
 
@@ -134,8 +136,10 @@ class Tickets {
   String channel;
   int datecreate;
   int dateupdate;
-  GetTicketsAssign? getTicketsAssign;
-  GetTicketsComment? getTicketsComment;
+  RequesterInfo requesterInfo;
+
+  GetTicketsAssign getTicketsAssign;
+  GetTicketsComment getTicketsComment;
   GetTicketContact getTicketContact;
   Tickets(
       {required this.id,
@@ -148,6 +152,7 @@ class Tickets {
       required this.assignTeam,
       required this.channel,
       required this.datecreate,
+      required this.requesterInfo,
       required this.dateupdate,
       required this.getTicketsAssign,
       required this.getTicketsComment,
@@ -165,6 +170,7 @@ class Tickets {
       this.datecreate = 0,
       this.dateupdate = 0,
       this.getTicketsAssign = const GetTicketsAssign.empty(),
+      this.requesterInfo = const RequesterInfo.empty(),
       this.getTicketsComment = const GetTicketsComment.empty(),
       this.getTicketContact = const GetTicketContact.empty()});
 
@@ -174,6 +180,9 @@ class Tickets {
         ticketId: json['ticket_id'] ?? "",
         type: json['type'] ?? "",
         title: json['title'] ?? "",
+        requesterInfo: (json['requester_info'] != null)
+            ? RequesterInfo.fromJson(json['requester_info'])
+            : const RequesterInfo.empty(),
         priority: json['priority'] ?? 0,
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
@@ -207,6 +216,9 @@ class Tickets {
 
     if (this.getTicketContact != null) {
       data['get_ticket_contact'] = this.getTicketContact.toJson();
+    }
+    if (this.requesterInfo != null) {
+      data['requester_info'] = this.requesterInfo.toJson();
     }
 
     return data;

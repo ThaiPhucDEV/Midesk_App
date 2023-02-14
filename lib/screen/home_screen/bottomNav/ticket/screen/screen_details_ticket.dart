@@ -169,6 +169,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         onTap: () => unFocus(),
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
             listener: (context, state) {
+          if (state.ticketstatus == TicketDetailStatus.failure) {
+            showDialog(
+                context: context,
+                builder: (context) {
+                  return CupertinoAlertDialog(
+                    title: Text('Update Failed!'),
+                    content: Text(state.mess),
+                    actions: <Widget>[
+                      TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: Text('OK')),
+                    ],
+                  );
+                });
+          }
           print(state.ticket.status);
         }, builder: (context, state) {
           // if (state.ticketstatus == TicketDetailStatus.failure) {
@@ -196,18 +213,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           context, state.ticket, state, textAnswerController),
                     ),
                     key: key,
-                    body: RefreshIndicator(
-                        onRefresh: () async {
-                          BlocProvider.of<TicketDetailCubit>(context)
-                              .fetchTicket(
-                                  id: widget.id.toString(), refresh: true);
-                        },
-                        child: Column(
-                          children: [
-                            buildContent(context),
-                            buildBottom(context, state),
-                          ],
-                        ))),
+                    body: Column(
+                      children: [
+                        buildContent(context),
+                        buildBottom(context, state),
+                      ],
+                    )),
                 Scaffold(
                   body: LoadingWidget(title: AppString.textUpdating),
                   backgroundColor: Colors.transparent,
@@ -250,6 +261,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       _cubit.fetchTicket(
                           id: widget.id.toString(), refresh: true);
                       _cubit.getCategorysCubit(idParent: 0);
+                      _cubit.isSend(valueNew: state.isChangeValue = false);
                     },
                     child: Column(
                       // padding: EdgeInsets.zero,
@@ -314,13 +326,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 idRequester: state.idRequester,
                                 id: state.ticket.id);
                           });
-                          textAnswerController.clear();
+                       
+                        });   textAnswerController.clear();
                           // setState(() {
                           //   isVisible = true;
                           //   unFocus();
                           // });
                           _cubit.changeVisible(payload: true);
-                        });
                       }
 
                       //   return;
@@ -1796,32 +1808,34 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ),
                       ]),
                     ),
-                   if(state.ticket.getTicketsDetail.isNotEmpty) Visibility(
-                      visible: !state.isVisible,
-                      child: Container(
-                          color: kWhiteColor,
-                          padding: const EdgeInsets.only(
-                              left: 15.0, right: 15.0, top: 22.0),
-                          child: ItemComment(
-                              date: state
-                                  .ticket.getTicketsDetail.first.dateCreate,
-                              private:
-                                  state.ticket.getTicketsDetail.first.private,
-                              ticket: state.ticket,
-                              image: state.ticket.getTicketsDetail.first
-                                          .getTicketCreator !=
-                                      null
-                                  ? state.ticket.getTicketsDetail.first
-                                      .getTicketCreator.path
-                                  : "",
-                              name: state.ticket.getTicketsDetail.first
-                                  .getTicketCreator.fullname
-                                  .toString(),
-                              file:
-                                  state.ticket.getTicketsDetail.first.attaments,
-                              title: state.ticket.getTicketsDetail.first.content
-                                  .toString())),
-                    ),
+                    if (state.ticket.getTicketsDetail.isNotEmpty)
+                      Visibility(
+                        visible: !state.isVisible,
+                        child: Container(
+                            color: kWhiteColor,
+                            padding: const EdgeInsets.only(
+                                left: 15.0, right: 15.0, top: 22.0),
+                            child: ItemComment(
+                                date: state
+                                    .ticket.getTicketsDetail.first.dateCreate,
+                                private: state
+                                    .ticket.getTicketsDetail.first.private,
+                                ticket: state.ticket,
+                                image: state.ticket
+                                            .getTicketsDetail.first.getTicketCreator !=
+                                        null
+                                    ? state.ticket.getTicketsDetail.first
+                                        .getTicketCreator.path
+                                    : "",
+                                name: state.ticket.getTicketsDetail.first
+                                    .getTicketCreator.fullname
+                                    .toString(),
+                                file: state
+                                    .ticket.getTicketsDetail.first.attaments,
+                                title: state
+                                    .ticket.getTicketsDetail.first.content
+                                    .toString())),
+                      ),
                     state.ticket.getTicketsDetail.length > 2
                         ? Container(
                             color: kWhiteColor,
@@ -1870,88 +1884,96 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             color: kWhiteColor,
                             height: 15.0,
                           ),
-                 if(state.ticket.getTicketsDetail.isNotEmpty) Visibility(
-                      visible: state.isVisible,
-                      child: Container(
-                        color: kWhiteColor,
-                        padding: const EdgeInsets.only(
-                          left: 12.0,
-                          right: 12.0,
-                          bottom: 12.0,
-                        ),
-                        child: ListView.builder(
-                          reverse: true,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemBuilder: (context, index) {
-                            return Container(
-                              padding: const EdgeInsets.only(
-                                  top: 10.0, left: 10.0, right: 10.0),
-                              child: Column(
-                                children: [
-                                  ItemComment(
-                                      date: state.ticket.getTicketsDetail[index]
-                                          .dateCreate,
-                                      private: state.ticket
-                                          .getTicketsDetail[index].private,
-                                      ticket: state.ticket,
-                                      name: state.ticket.getTicketsDetail[index]
-                                          .getTicketCreator.fullname
-                                          .toString(),
-                                      title: state.ticket
-                                          .getTicketsDetail[index].content
-                                          .toString(),
-                                      image: state
-                                                  .ticket
-                                                  .getTicketsDetail[index]
-                                                  .getTicketCreator !=
-                                              null
-                                          ? state.ticket.getTicketsDetail[index]
-                                              .getTicketCreator.path
-                                              .toString()
-                                          : "",
-                                      file: state.ticket.getTicketsDetail[index]
-                                          .attaments),
-                                ],
-                              ),
-                            );
-                          },
-                          itemCount: state.ticket.getTicketsDetail.length,
+                    if (state.ticket.getTicketsDetail.isNotEmpty)
+                      Visibility(
+                        visible: state.isVisible,
+                        child: Container(
+                          color: kWhiteColor,
+                          padding: const EdgeInsets.only(
+                            left: 12.0,
+                            right: 12.0,
+                            bottom: 12.0,
+                          ),
+                          child: ListView.builder(
+                            reverse: true,
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemBuilder: (context, index) {
+                              return Container(
+                                padding: const EdgeInsets.only(
+                                    top: 10.0, left: 10.0, right: 10.0),
+                                child: Column(
+                                  children: [
+                                    ItemComment(
+                                        date: state.ticket
+                                            .getTicketsDetail[index].dateCreate,
+                                        private: state.ticket
+                                            .getTicketsDetail[index].private,
+                                        ticket: state.ticket,
+                                        name: state
+                                            .ticket
+                                            .getTicketsDetail[index]
+                                            .getTicketCreator
+                                            .fullname
+                                            .toString(),
+                                        title: state.ticket
+                                            .getTicketsDetail[index].content
+                                            .toString(),
+                                        image: state
+                                                    .ticket
+                                                    .getTicketsDetail[index]
+                                                    .getTicketCreator !=
+                                                null
+                                            ? state
+                                                .ticket
+                                                .getTicketsDetail[index]
+                                                .getTicketCreator
+                                                .path
+                                                .toString()
+                                            : "",
+                                        file: state.ticket
+                                            .getTicketsDetail[index].attaments),
+                                  ],
+                                ),
+                              );
+                            },
+                            itemCount: state.ticket.getTicketsDetail.length,
+                          ),
                         ),
                       ),
-                    ),
-              if(state.ticket.getTicketsDetail.isNotEmpty) Visibility(
-                      visible: !state.isVisible,
-                      child: Container(
-                        color: kWhiteColor,
-                        padding: const EdgeInsets.only(
-                            left: 15.0, right: 15.0, bottom: 20.0),
-                        child: state.ticket.getTicketsDetail.length == 1
-                            ? Container()
-                            : ItemComment(
-                                date: state
-                                    .ticket.getTicketsDetail.last.dateCreate,
-                                private:
-                                    state.ticket.getTicketsDetail.last.private,
-                                ticket: state.ticket,
-                                image: state.ticket.getTicketsDetail.last
-                                            .getTicketCreator !=
-                                        null
-                                    ? state.ticket.getTicketsDetail.last
-                                        .getTicketCreator.path
-                                        .toString()
-                                    : "",
-                                name: state.ticket.getTicketsDetail.last
-                                    .getTicketCreator.fullname
-                                    .toString(),
-                                file: state
-                                    .ticket.getTicketsDetail.last.attaments,
-                                title: state
-                                    .ticket.getTicketsDetail.last.content
-                                    .toString(),
-                              ),
-                      ),
-                    )
+                    if (state.ticket.getTicketsDetail.isNotEmpty)
+                      Visibility(
+                        visible: !state.isVisible,
+                        child: Container(
+                          color: kWhiteColor,
+                          padding: const EdgeInsets.only(
+                              left: 15.0, right: 15.0, bottom: 20.0),
+                          child: state.ticket.getTicketsDetail.length == 1
+                              ? Container()
+                              : ItemComment(
+                                  date: state
+                                      .ticket.getTicketsDetail.last.dateCreate,
+                                  private: state
+                                      .ticket.getTicketsDetail.last.private,
+                                  ticket: state.ticket,
+                                  image: state.ticket.getTicketsDetail.last
+                                              .getTicketCreator !=
+                                          null
+                                      ? state.ticket.getTicketsDetail.last
+                                          .getTicketCreator.path
+                                          .toString()
+                                      : "",
+                                  name: state.ticket.getTicketsDetail.last
+                                      .getTicketCreator.fullname
+                                      .toString(),
+                                  file: state
+                                      .ticket.getTicketsDetail.last.attaments,
+                                  title: state
+                                      .ticket.getTicketsDetail.last.content
+                                      .toString(),
+                                ),
+                        ),
+                      )
                   ],
                 );
               },

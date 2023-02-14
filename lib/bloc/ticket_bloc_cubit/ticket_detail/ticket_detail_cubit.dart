@@ -83,10 +83,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     await ticketRepository
         .updateRequesterTicketDetail(id: id, idTicket: idTicket)
         .then((value) {
-      if (value) {
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+    }).onError((AppException error, stackTrace) {
+      if (error.errorCode == 404) {
         emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.success,
-        ));
+            ticketstatus: TicketDetailStatus.failure,
+            mess: 'Please check data!'));
       }
     });
   }
@@ -264,7 +266,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future updateAssignAgent({required int idAgent, required int id}) async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
 
-    await ticketRepository.updateAssignAgentTicket(idAgent: idAgent, id: id);
+    await ticketRepository
+        .updateAssignAgentTicket(idAgent: idAgent, id: id)
+        .onError((AppException error, stackTrace) {
+      if (error.errorCode == 403) {
+        emit(state.copyWith(
+            ticketstatus: TicketDetailStatus.failure,
+            mess: 'Please check data!'));
+      }
+    });
     var db = await ticketRepository.fetchTicketDetail(id.toString());
     emit(state.copyWith(ticket: db, ticketstatus: TicketDetailStatus.success));
   }

@@ -50,7 +50,7 @@ class TicketAPI {
         break;
     }
     try {
-      if (content == '') {
+      if (content.isEmpty) {
         return content = "Dữ liệu rỗng";
       }
       content;
@@ -184,13 +184,16 @@ class TicketAPI {
   //ticket-details
   Future<bool> updateRequesterDetail(
       {required int id, required int idTicket}) async {
+    bool? db;
     try {
       var body = {'contact_id': id};
       await _apiDioHttpProvider.dioPutRequest('ticket/$idTicket', body: body);
-      return true;
+      db = true;
     } on AppException catch (e) {
-      return false;
+      db = false;
+      return Future.error(e);
     }
+    return db;
   }
 
 // new ticket - fetch requester
@@ -236,15 +239,19 @@ class TicketAPI {
     required int idAgent,
     required int id,
   }) async {
-    var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
-      // jsonEncode({
-      "assign_agent": idAgent,
+    try {
+      var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
+        // jsonEncode({
+        "assign_agent": idAgent,
+        // })
+      }); //body: json.encode(object.toJson)
 
-      // })
-    }); //body: json.encode(object.toJson)
+      print('KET QUA' + result.toString());
+      return result;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
 
-    print('KET QUA' + result.toString());
-    return result;
     // params: {'status': status},
   }
 
@@ -418,7 +425,7 @@ class TicketAPI {
     }
   }
 
-  Future createTicketAPI2(
+  Future createTicketTakeMeAPI(
       {required String title,
       required String idAgent,
       required int idAssign,
@@ -455,8 +462,9 @@ class TicketAPI {
       print('data response');
       print(respone.toString());
       return respone;
-    } catch (e) {
-      return Future.error(e.toString());
+    } on AppException catch (e) {
+      print('day la status code ' + e.errorCode.toString());
+      return Future.error(e);
     }
   }
 
@@ -501,8 +509,8 @@ class TicketAPI {
       print('data response');
       print(respone.toString());
       return respone;
-    } catch (e) {
-      return Future.error(e.toString());
+    } on AppException catch (error) {
+      return Future.error(error);
     }
   }
 

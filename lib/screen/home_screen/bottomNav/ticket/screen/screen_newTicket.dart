@@ -368,10 +368,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               context: context,
               builder: (context) {
                 return CupertinoAlertDialog(
-                  title: Text('Duplicates!'),
-                  content: Text(
-                      'The value was already entered. All Items must be unique. Please try another one!'),
-                  // content: Text('!'),
+                  title: Text('New Creation Failed!'),
+                  content: Text(state.message),
                   actions: <Widget>[
                     TextButton(
                         onPressed: () {
@@ -1312,30 +1310,31 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   if (edittingAnswer.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(content: Text('The data is invalid!')));
-                  }
-                  NewContact newContact =
-                      NewContact(fullname: state.request, phone: state.phone);
-                  if (state.checkKindSend == false) {
-                    cubit.createTicket(
-                        contact: newContact,
-                        content: edittingAnswer.text,
-                        idAssign: state.idAgent,
-                        idCategory: state.idCategory,
-                        idLabel: state.idLabel,
-                        idPriority: state.idPriority,
-                        idTag: state.idTag,
-                        title: edittingTitle.text);
-                  }
-                  if (state.checkKindSend == true) {
-                    cubit.createTicket2(
-                        idAgent: idAgent,
-                        content: edittingAnswer.text,
-                        idAssign: state.idAgent,
-                        idCategory: state.idCategory,
-                        idLabel: state.idLabel,
-                        idPriority: state.idPriority,
-                        idTag: state.idTag,
-                        title: edittingTitle.text);
+                  } else {
+                    NewContact newContact =
+                        NewContact(fullname: state.request, phone: state.phone);
+                    if (state.checkKindSend == false) {
+                      cubit.createTicket(
+                          contact: newContact,
+                          content: edittingAnswer.text,
+                          idAssign: state.idAgent,
+                          idCategory: state.idCategory,
+                          idLabel: state.idLabel,
+                          idPriority: state.idPriority,
+                          idTag: state.idTag,
+                          title: edittingTitle.text);
+                    }
+                    if (state.checkKindSend == true) {
+                      cubit.createTicketTakeMe(
+                          idAgent: idAgent,
+                          content: edittingAnswer.text,
+                          idAssign: state.idAgent,
+                          idCategory: state.idCategory,
+                          idLabel: state.idLabel,
+                          idPriority: state.idPriority,
+                          idTag: state.idTag,
+                          title: edittingTitle.text);
+                    }
                   }
 
                   //  else {

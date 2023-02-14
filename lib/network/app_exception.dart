@@ -5,23 +5,27 @@ class AppException implements Exception {
 
   AppException([this.errorCode, this.message, this.prefix]);
 
-  String toString(){
+  String toString() {
     return "$errorCode  $prefix   $message";
   }
 }
 
 class FetchDataException extends AppException {
-  FetchDataException({int errorCode = 0, String? message}) : super(errorCode, message, "Error During Communication: ");
+  FetchDataException({int? errorCode, String? message})
+      : super(errorCode, message, "Error During Communication: ");
 }
 
 class BadRequestException extends AppException {
-  BadRequestException({int? errorCode,String? message}) : super(errorCode, message, "Invalid Request: ");
+  BadRequestException({int? errorCode, String? message})
+      : super(errorCode, message, "Invalid Request: ");
 }
 
 class UnauthorisedException extends AppException {
-  UnauthorisedException({int? errorCode, message}): super(errorCode, message, "Unauthorised: ");
+  UnauthorisedException({int? errorCode, message})
+      : super(errorCode, message, "Unauthorised: ");
 }
 
 class InvalidInputException extends AppException {
-  InvalidInputException({int? errorCode, String? message}): super(errorCode, message, "Invalid Input: ");
+  InvalidInputException({int? errorCode, String? message})
+      : super(errorCode, message, "Invalid Input: ");
 }

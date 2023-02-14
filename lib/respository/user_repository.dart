@@ -11,7 +11,7 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:midesk/network/rest_api.dart';
 
 class UserRepository {
-  static String mainUrl = "https://app-api.midesk.vn/api/v3";
+  static String mainUrl = "https://api-dev2021.midesk.vn/api/v3";
   var loginUrl = '$mainUrl/auth/login';
   bool isLogin = false;
   final FlutterSecureStorage storage = const FlutterSecureStorage();
