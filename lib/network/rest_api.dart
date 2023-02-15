@@ -5,7 +5,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:midesk/main.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/timeoutException.dart';
 import 'package:midesk/screen/assistant/login_form.dart';
@@ -14,13 +13,18 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../bloc/auth_bloc/auth_bloc.dart';
 import '../bloc/auth_bloc/auth_event.dart';
+import '../utils/app_env.dart';
 import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../main.dart';
 
 class DioHttpProvider {
-  String url = dotenv.get('DEV_URL_V3');
-  String baseV2 = dotenv.get('DEV_URL_V2');
+  String url = AppEnvironment(version: 'v3').getApiURL();
+  String baseV2 = AppEnvironment(version: 'v2').getApiURL();
+
+  // PRD
+  String url_prd = dotenv.get('PRD_URL_V3');
+  String base_prd_v2 = dotenv.get('PRD_URL_V2');
   Dio? dio;
   final _storage = const FlutterSecureStorage();
   final NavigationService navigationService = locator<NavigationService>();
@@ -270,10 +274,8 @@ class DioHttpProvider {
               errorCode: 400, message: response.data.toString());
           break;
         case 401:
-          throw UnauthorisedException(
-              //BadRequestException
-              errorCode: 401,
-              message: response.data.toString());
+          throw BadRequestException(
+              errorCode: 401, message: response.data.toString());
           break;
         case 403:
           throw UnauthorisedException(
@@ -326,6 +328,13 @@ class DioHttpProvider {
       showMyDialog(message: "Login expired! Please log in again");
       return false;
     }
+  }
+
+  void logout() {
+    BlocProvider.of<AuthenticationBloc>(
+            NavigationService().navigatorKey.currentContext!)
+        .add(LoggedOut());
+    PreferenceUtils.remove("profile");
   }
 
   dynamic _decodeErrorResponse(dynamic e) {

@@ -15,6 +15,7 @@ import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import '../../bloc/auth_bloc/auth_bloc.dart';
 import '../../bloc/auth_bloc/auth_event.dart';
 import '../../model/user/User.dart';
+import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
@@ -51,6 +52,8 @@ class _HomeScreenState extends State<HomeScreen> {
     String deviceToken = await getDeviceToken();
     print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
     print(deviceToken);
+    String api_url = AppEnvironment(version: 'v3').getApiURL();
+    print("API Env $api_url");
     print("############################################################");
 
     // listen for user to click on notification 

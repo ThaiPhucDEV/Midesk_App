@@ -10,9 +10,12 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:midesk/network/rest_api.dart';
 
+import '../utils/app_env.dart';
+
 class UserRepository {
-  static String mainUrl = "https://app-api.midesk.vn/api/v3";
-  var loginUrl = '$mainUrl/auth/login';
+  static String mainUrl = AppEnvironment(version: 'v3').getApiURL();
+  
+  var loginUrl = '$mainUrl' 'auth/login';
   bool isLogin = false;
   final FlutterSecureStorage storage = const FlutterSecureStorage();
   final Dio _dio = Dio();
@@ -41,6 +44,7 @@ class UserRepository {
 
   Future<String> login(String username, String password) async {
     PreferenceUtils.init();
+    print(loginUrl);
     Response response = await _dio.post(loginUrl, data: {
       "email": username,
       "password": password,

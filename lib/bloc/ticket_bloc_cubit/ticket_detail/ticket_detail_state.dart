@@ -19,7 +19,8 @@ enum ClassifyComment {
 }
 
 class TicketDetailState {
-  bool checkChangeValue;
+  bool isChangeValue;
+  bool isVisible;
   bool checkAction;
   final Ticketdetail ticket;
   final String mess;
@@ -40,11 +41,13 @@ class TicketDetailState {
   final String category;
   final Contacts contacts;
   int idAgent;
+  int idRequester;
 
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
-      this.checkChangeValue = false,
+      this.isChangeValue = false,
+      this.isVisible = false,
       this.checkAction = false,
       this.images = const [],
       this.contacts = const Contacts.empty(),
@@ -53,6 +56,7 @@ class TicketDetailState {
       this.department = '',
       this.agent = '',
       this.idAgent = 1,
+      this.idRequester = 1,
       this.isShowOption = false,
       this.labels = const [],
       this.category = '-',
@@ -69,6 +73,7 @@ class TicketDetailState {
       TicketDetailStatus? ticketstatus,
       String? mess,
       bool? checkAction,
+      bool? isVisible,
       ClassifyComment? classify,
       List<XFile>? images,
       bool? checkChangeValue,
@@ -77,6 +82,7 @@ class TicketDetailState {
       String? department,
       String? agent,
       int? idAgent,
+      int? idRequester,
       List<dynamic>? departments,
       List<dynamic>? agents,
       bool? isShowOption,
@@ -93,8 +99,9 @@ class TicketDetailState {
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
         contacts: contacts ?? this.contacts,
+        isVisible: isVisible ?? this.isVisible,
         mess: mess ?? this.mess,
-        checkChangeValue: checkChangeValue ?? this.checkChangeValue,
+        isChangeValue: checkChangeValue ?? this.isChangeValue,
         images: images ?? this.images,
         files: files ?? this.files,
         checkAction: checkAction ?? this.checkAction,
@@ -107,6 +114,7 @@ class TicketDetailState {
         tags: tags ?? this.tags,
         department: department ?? this.department,
         agent: agent ?? this.agent,
+        idRequester: idRequester ?? this.idRequester,
         departments: departments ?? this.departments,
         agents: agents ?? this.agents,
         ticketstatus: ticketstatus ?? this.ticketstatus);

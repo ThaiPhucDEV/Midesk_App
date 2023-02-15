@@ -16,7 +16,9 @@ const kDefaultPaddingScale = 5.0;
 
 const appName = 'Midesk Chat';
 const serverUrl = 'https://socket-dev-2022.midesk.vn/';
-const apiUrl = 'https://app-api.midesk.vn/api/v3/';
-const ApiUrl = 'https://app-api.midesk.vn/api/v2/';
+// const apiUrl = 'https://api-dev2022.midesk.vn/api/v3/';
+// const ApiUrl = 'https://api-dev2022.midesk.vn/api/v2/';
+// const apiPRDUrl = 'https://api-dev2022.midesk.vn/api/v3/';
+// const ApiPRDUrl = 'https://api-dev2022.midesk.vn/api/v2/';
 const uri_server_image = 'https://cskh.midesk.vn/upload/facebook_image_2021/';
 const path = 'https://dev2022.midesk.vn/upload/images/userthumb/';

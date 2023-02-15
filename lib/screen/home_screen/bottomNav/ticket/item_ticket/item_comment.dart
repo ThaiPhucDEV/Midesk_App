@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:open_file/open_file.dart';
@@ -19,7 +21,7 @@ class ItemComment extends StatefulWidget {
       {Key? key,
       required this.name,
       required this.title,
-      required this.states,
+      required this.ticket,
       required this.date,
       this.file,
       required this.private,
@@ -28,25 +30,28 @@ class ItemComment extends StatefulWidget {
   dynamic name, title, date, image;
   int private;
   List<Attaments>? file;
-  Ticketdetail states;
+  Ticketdetail ticket;
   @override
   State<ItemComment> createState() => _ItemCommentState();
 }
 
-late bool isVisible = false;
-
 class _ItemCommentState extends State<ItemComment> {
+  late TicketDetailCubit cubit;
   @override
-  Widget build(BuildContext context) {
-    return _buildBody(context);
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    cubit = context.read<TicketDetailCubit>();
   }
 
-  _buildBody(BuildContext context) {
+  @override
+  Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        setState(() {
-          isVisible = !isVisible;
-        });
+        cubit.changeVisible(payload: true);
+        // setState(() {
+        //   isVisible = !isVisible;
+        // });
       },
       child: Container(
         decoration: BoxDecoration(

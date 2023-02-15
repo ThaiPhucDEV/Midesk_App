@@ -35,6 +35,7 @@ import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
+import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
@@ -69,7 +70,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   late List<XFile> _image = [];
   late List<XFile>? _files = [];
   List<XFile>? imageFileList = [];
-  late bool isVisible = false;
   final ImagePicker imagePicker = ImagePicker();
   Object? selectedRadioStatus;
   XFile? provider;
@@ -294,8 +294,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 IconButton(
                     alignment: Alignment.centerLeft,
                     onPressed: () {
-                      if (state.images.isNotEmpty ||
-                          controller.text.isNotEmpty) {
+                      // if (state.images.isNotEmpty ||
+                      //     controller.text.isNotEmpty) {
+
+                      if (state.isChangeValue == true) {
                         _cubit
                             .classifyCommentCubit(
                                 id: widget.id.toString(),
@@ -303,20 +305,31 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 content: controller.text,
                                 idTicket: widget.id)
                             .whenComplete(() {
-                          _cubit.sendFileToServe(state.ticket.id);
-                          textAnswerController.clear();
-                          setState(() {
-                            isVisible = true;
-                            unFocus();
+                          _cubit
+                              .sendFileToServe(state.ticket.id)
+                              .whenComplete(() {
+                            titleController.text = edittitleController.text;
+                            _cubit.updateTicketCubit2(
+                                data: edittitleController.text,
+                                idRequester: state.idRequester,
+                                id: state.ticket.id);
                           });
+                          textAnswerController.clear();
+                          // setState(() {
+                          //   isVisible = true;
+                          //   unFocus();
+                          // });
+                          _cubit.changeVisible(payload: true);
                         });
-                        return;
                       }
 
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                        content: Text(AppString.textErrorNull),
-                        behavior: SnackBarBehavior.floating,
-                      ));
+                      //   return;
+                      // }
+
+                      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                      //   content: Text(AppString.textErrorNull),
+                      //   behavior: SnackBarBehavior.floating,
+                      // ));
                     },
                     icon: SvgPicture.asset(
                       'assets/icon/send_icon.svg',
@@ -324,7 +337,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       width: 22.0,
                       color: kWhiteColor,
                     )),
-                if (state.checkChangeValue == true)
+                if (state.isChangeValue == true)
                   Positioned(
                     top: 12.0,
                     left: 18.0,
@@ -860,8 +873,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   onTap: () {
                     titleController.text = edittitleController.text;
                     // _onSearchChanged(state, edittitleController.text);
-                    _cubit.updateTicketCubit2(
-                        data: edittitleController.text, id: state.ticket.id);
+                    // _cubit.updateTicketCubit2(
+                    //     data: edittitleController.text, id: state.ticket.id);
                     Navigator.pop(context);
                   },
                   child: Text(
@@ -1191,6 +1204,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       {required BuildContext context,
       required String title,
       required TicketDetailState state}) {
+    var user = User.fromJson(userMap!);
+    var id = user.data_user.agent_id;
+    var idContact = user.data_user.contactId;
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1266,7 +1282,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     .contacts.data[index].id,
                                                 idTicket: state.ticket.id)
                                             .then((value) =>
-                                                _cubit.fetchTicketSeemore(
+                                                _cubit.fetchTicketNoLoading(
                                                     id: widget.id.toString())));
                                     Navigator.pop(context);
                                   },
@@ -1323,7 +1339,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     ],
                                   )),
                               TextButton(
-                                  onPressed: () {},
+                                  onPressed: () async {
+                                    _cubit.changeIdRequester(idRequest: id);
+                                    _cubit.changeRequest(
+                                        name: user.data_user.fullname,
+                                        ticket: state.ticket);
+
+                                    _cubit.updateTicketDetailRequester(
+                                        id: idContact,
+                                        idTicket: state.ticket.id);
+
+                                    _cubit.isSend(valueNew: true);
+                                    //  _cubit.changeIdRequester(idRequest: id);
+                                    Navigator.pop(context);
+                                  },
                                   child: const Text(
                                     AppString.btnTakeme,
                                     style: TextStyle(color: Colors.blue),
@@ -1344,6 +1373,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       child: Container(
         color: kWhiteColor,
         child: ListView(
+          shrinkWrap: true,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           children: [
             BlocConsumer<TicketDetailCubit, TicketDetailState>(
@@ -1681,9 +1711,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                         ),
                                                         onDeleted: () {
                                                           if (checkPerEdit()) {
-                                                           
-                                                                  DialogAssignee()
-                                                            .dialogAssigneeDetail(
+                                                            DialogAssignee().dialogAssigneeDetail(
                                                                 state: state,
                                                                 idTicket: widget
                                                                     .id
@@ -1691,7 +1719,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                 context:
                                                                     context,
                                                                 editingController:
-                                                                    textSearchAssigneeController );
+                                                                    textSearchAssigneeController);
                                                           }
                                                         },
                                                       ),
@@ -1768,8 +1796,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ),
                       ]),
                     ),
-                    Visibility(
-                      visible: !isVisible,
+                   if(state.ticket.getTicketsDetail.isNotEmpty) Visibility(
+                      visible: !state.isVisible,
                       child: Container(
                           color: kWhiteColor,
                           padding: const EdgeInsets.only(
@@ -1779,7 +1807,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   .ticket.getTicketsDetail.first.dateCreate,
                               private:
                                   state.ticket.getTicketsDetail.first.private,
-                              states: state.ticket,
+                              ticket: state.ticket,
                               image: state.ticket.getTicketsDetail.first
                                           .getTicketCreator !=
                                       null
@@ -1803,12 +1831,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   MediaQuery.of(context).size.width * 0.1,
                             ),
                             child: Visibility(
-                              visible: !isVisible,
+                              visible: !state.isVisible,
                               child: InkWell(
                                 onTap: () {
-                                  setState(() {
-                                    isVisible = !isVisible;
-                                  });
+                                  // setState(() {
+                                  //   isVisible = !isVisible;
+                                  // });
+                                  _cubit.changeVisible(
+                                      payload: !state.isVisible);
                                 },
                                 child: Stack(children: [
                                   Container(
@@ -1840,8 +1870,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             color: kWhiteColor,
                             height: 15.0,
                           ),
-                    Visibility(
-                      visible: isVisible,
+                 if(state.ticket.getTicketsDetail.isNotEmpty) Visibility(
+                      visible: state.isVisible,
                       child: Container(
                         color: kWhiteColor,
                         padding: const EdgeInsets.only(
@@ -1864,7 +1894,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           .dateCreate,
                                       private: state.ticket
                                           .getTicketsDetail[index].private,
-                                      states: state.ticket,
+                                      ticket: state.ticket,
                                       name: state.ticket.getTicketsDetail[index]
                                           .getTicketCreator.fullname
                                           .toString(),
@@ -1890,8 +1920,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         ),
                       ),
                     ),
-                    Visibility(
-                      visible: !isVisible,
+              if(state.ticket.getTicketsDetail.isNotEmpty) Visibility(
+                      visible: !state.isVisible,
                       child: Container(
                         color: kWhiteColor,
                         padding: const EdgeInsets.only(
@@ -1903,7 +1933,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     .ticket.getTicketsDetail.last.dateCreate,
                                 private:
                                     state.ticket.getTicketsDetail.last.private,
-                                states: state.ticket,
+                                ticket: state.ticket,
                                 image: state.ticket.getTicketsDetail.last
                                             .getTicketCreator !=
                                         null
@@ -2134,84 +2164,82 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                 )
               : const SizedBox(),
-          state.files.isEmpty
-              ? Container()
-              : Container(
-                  padding: const EdgeInsets.only(left: 15.0),
-                  height: MediaQuery.of(context).size.height * 0.08,
-                  child: GridView.builder(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: state.files.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 1,
-                    ),
-                    itemBuilder: (BuildContext contexts, int index) {
-                      // provider = XFile(state.images![index].path);
-
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 5.0, top: 5.0),
-                        child: Stack(
-                          children: [
-                            Center(
-                              child: Column(
-                                children: [
-                                  GestureDetector(
-                                      onTap: () {
-                                        OpenFile.open(state.files[index].path);
-                                      },
-                                      child: Column(
-                                        children: [
-                                          result == true
-                                              ? SvgPicture.asset(
-                                                  'assets/icon/pdf-icon.svg',
-                                                  height: 30.0,
-                                                  width: 30.0,
-                                                )
-                                              : SvgPicture.asset(
-                                                  'assets/icon/docx-icon.svg',
-                                                  height: 30.0,
-                                                  width: 30.0,
-                                                ),
-                                          Padding(
-                                            padding: const EdgeInsets.only(
-                                                left: 5.0),
-                                            child: Container(
-                                              width: 80,
-                                              height: 25,
-                                              child: Text(
-                                                  '${File(state.files[index].path.split('/').last)}',
-                                                  style: const TextStyle(
-                                                      overflow:
-                                                          TextOverflow.ellipsis,
-                                                      fontSize: 8.0),
-                                                  maxLines: 3),
-                                            ),
-                                          )
-                                        ],
-                                      )),
-                                ],
-                              ),
-                            ),
-                            Positioned(
-                              right: 4.0,
-                              child: GestureDetector(
-                                onTap: () {
-                                  removeFile(contexts, index, state);
-                                },
-                                child: const Icon(
-                                  size: 18.0,
-                                  Icons.remove_circle,
-                                  color: Colors.red,
-                                ),
-                              ),
-                            )
-                          ],
-                        ),
-                      );
-                    },
-                  ),
+          if (state.files.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.only(left: 15.0),
+              height: MediaQuery.of(context).size.height * 0.08,
+              child: GridView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: state.files.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 1,
                 ),
+                itemBuilder: (BuildContext contexts, int index) {
+                  // provider = XFile(state.images![index].path);
+
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 5.0, top: 5.0),
+                    child: Stack(
+                      children: [
+                        Center(
+                          child: Column(
+                            children: [
+                              GestureDetector(
+                                  onTap: () {
+                                    OpenFile.open(state.files[index].path);
+                                  },
+                                  child: Column(
+                                    children: [
+                                      result == true
+                                          ? SvgPicture.asset(
+                                              'assets/icon/pdf-icon.svg',
+                                              height: 30.0,
+                                              width: 30.0,
+                                            )
+                                          : SvgPicture.asset(
+                                              'assets/icon/docx-icon.svg',
+                                              height: 30.0,
+                                              width: 30.0,
+                                            ),
+                                      Padding(
+                                        padding:
+                                            const EdgeInsets.only(left: 5.0),
+                                        child: Container(
+                                          width: 80,
+                                          height: 25,
+                                          child: Text(
+                                              '${File(state.files[index].path.split('/').last)}',
+                                              style: const TextStyle(
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  fontSize: 8.0),
+                                              maxLines: 3),
+                                        ),
+                                      )
+                                    ],
+                                  )),
+                            ],
+                          ),
+                        ),
+                        Positioned(
+                          right: 4.0,
+                          child: GestureDetector(
+                            onTap: () {
+                              removeFile(contexts, index, state);
+                            },
+                            child: const Icon(
+                              size: 18.0,
+                              Icons.remove_circle,
+                              color: Colors.red,
+                            ),
+                          ),
+                        )
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
           SizedBox(
             height: 15,
           ),

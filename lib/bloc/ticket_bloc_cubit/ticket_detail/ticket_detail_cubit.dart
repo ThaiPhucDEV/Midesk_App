@@ -91,16 +91,24 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
+  changeIdRequester({int idRequest = 0}) {
+    emit(state.copyWith(idRequester: idRequest));
+  }
+
+  Future changeName({required Ticketdetail ticket, String name = ''}) async {
+    emit(state.copyWith(
+        ticket: ticket.copyWith(
+            getTicketAssign: ticket.getTicketAssign.copyWith(fullname: name))));
+  }
+
   changeClassifyComment(ClassifyComment classifys) async {
     print('------------classity data------------');
     print(classifys.toString());
     emit(state.copyWith(
-      classify: classifys,
-      ticketstatus: TicketDetailStatus.success,
-    ));
+        classify: classifys, ticketstatus: TicketDetailStatus.success));
   }
 
-  sendFileToServe(int id) async {
+  Future sendFileToServe(int id) async {
     var dataImage = state.images;
     var value = state.files;
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
@@ -166,7 +174,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             emit(state.copyWith(ticketstatus: TicketDetailStatus.failure)));
   }
 
-  Future fetchTicketSeemore({required String id, bool refresh = false}) async {
+  Future fetchTicketNoLoading(
+      {required String id, bool refresh = false}) async {
     //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
     try {
       var db = await ticketRepository.fetchTicketDetail(id);
@@ -185,6 +194,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   isSend({bool valueNew = false}) {
     emit(state.copyWith(checkChangeValue: valueNew));
+  }
+
+  changeVisible({bool payload = false}) {
+    emit(state.copyWith(isVisible: payload));
   }
 
   removeItem(int index) {
@@ -220,11 +233,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future updateTicketCubit2(
-      {String? data, required int id, int? idLabel, int? idCategory}) async {
+      {String? data,
+      required int id,
+      int? idLabel,
+      int? idCategory,
+      int? idRequester}) async {
     await ticketRepository.updateTicketRepo2(
-        id: id, data: data, idLabel: idLabel, idCategory: idCategory);
-
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+        id: id,
+        data: data,
+        idLabel: idLabel,
+        idCategory: idCategory,
+        idRequester: idRequester);
+    fetchTicketNoLoading(id: id.toString());
+    // emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
   }
 
   Future updateCategoryTicketCubit({required int id, int? idCategory}) async {

@@ -14,6 +14,7 @@ class TicketNewState {
   final Contacts contacts;
   final String dbPriority;
   final int idPriority;
+  final int idRequester;
   final String tag;
   final String label;
   final String idCategory;
@@ -25,6 +26,7 @@ class TicketNewState {
   final List<dynamic> agents;
   final List<dynamic> tags;
   final String department;
+  bool checkKindSend;
   List<XFile> images;
   List<XFile> files;
 
@@ -32,6 +34,7 @@ class TicketNewState {
       {this.state = StateStatus.init,
       this.images = const [],
       this.tags = const [],
+      this.checkKindSend = false,
       this.isSend = false,
       this.files = const [],
       this.contacts = const Contacts.empty(),
@@ -47,6 +50,7 @@ class TicketNewState {
       this.idTag = '',
       this.department = "",
       this.idAgent = -1,
+      this.idRequester = -1,
       this.label = "",
       this.category = "",
       this.category1 = "",
@@ -59,6 +63,7 @@ class TicketNewState {
       List<XFile>? files,
       List<XFile>? images,
       bool? isSend,
+      bool? checkKindSend,
       Contacts? contacts,
       String? message,
       String? dbPriority,
@@ -68,6 +73,7 @@ class TicketNewState {
       List<dynamic>? labels,
       String? tag,
       int? idAgent,
+      int? idRequester,
       String? idCategory,
       String? idTag,
       String? idLabel,
@@ -84,6 +90,7 @@ class TicketNewState {
         images: images ?? this.images,
         files: files ?? this.files,
         isSend: isSend ?? this.isSend,
+        checkKindSend: checkKindSend ?? this.checkKindSend,
         idCategory: idCategory ?? this.idCategory,
         idLabel: idLabel ?? this.idLabel,
         idTag: idTag ?? this.idTag,
@@ -92,6 +99,7 @@ class TicketNewState {
         category1: category1 ?? this.category1,
         category: category ?? this.category,
         request: request ?? this.request,
+        idRequester: idRequester ?? this.idRequester,
         idAgent: idAgent ?? this.idAgent,
         idPriority: dbPriorityNumber ?? this.idPriority,
         departments: departments ?? this.departments,
