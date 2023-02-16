@@ -22,6 +22,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
+import 'package:midesk/service/local_notification_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -48,7 +49,7 @@ Future main() async {
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
-
+  await LocalNotificationService().intialize();
   FirebaseMessaging messaging = FirebaseMessaging.instance;
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
@@ -79,11 +80,19 @@ Future main() async {
 
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
     print('Got a message whilst in the foreground!');
-    print('Message data: ${message.data}');
-
+    //print('Message data: ${message.notification!.title}');
+    LocalNotificationService().showNotification(
+        id: 123,
+        title: message.notification!.title!,
+        body: message.notification!.body!);
     if (message.notification != null) {
       print('Message also contained a notification: ${message.notification}');
     }
+  });
+
+  FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) async {
+    // doing background
+    print("onMessageOpenedApp: $message");
   });
 }
 

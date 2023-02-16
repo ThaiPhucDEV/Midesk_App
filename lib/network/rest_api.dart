@@ -22,9 +22,6 @@ class DioHttpProvider {
   String url = AppEnvironment(version: 'v3').getApiURL();
   String baseV2 = AppEnvironment(version: 'v2').getApiURL();
 
-  // PRD
-  String url_prd = dotenv.get('PRD_URL_V3');
-  String base_prd_v2 = dotenv.get('PRD_URL_V2');
   Dio? dio;
   final _storage = const FlutterSecureStorage();
   final NavigationService navigationService = locator<NavigationService>();
@@ -37,12 +34,7 @@ class DioHttpProvider {
         'Content-Type': 'application/json'
       },
       baseUrl: url,
-      // followRedirects: false,
-      // // will not throw errors
-      // validateStatus: (status) => true,
     ));
-    // var kakakak =
-    //     "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjc1ODQyMDk2LCJleHAiOjE2NzU4NjAwOTYsIm5iZiI6MTY3NTg0MjA5NiwianRpIjoiSUR6MDdJZW5KclFRelZBWCIsInN1YiI6MTAxNywicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.1oblrRB13hzchxemSj0nRyydabFywp-98QfeY47OQcc";
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
       token = await _storage.read(key: 'token');

@@ -15,6 +15,7 @@ import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import '../../bloc/auth_bloc/auth_bloc.dart';
 import '../../bloc/auth_bloc/auth_event.dart';
 import '../../model/user/User.dart';
+import '../../service/local_notification_service.dart';
 import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
@@ -35,6 +36,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   ScrollController homecontroller = ScrollController();
+  late final LocalNotificationService service;
   // late NotificationCubit notifications;
   var auth = Authorize();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
@@ -55,30 +57,8 @@ class _HomeScreenState extends State<HomeScreen> {
     String api_url = AppEnvironment(version: 'v3').getApiURL();
     print("API Env $api_url");
     print("############################################################");
-
-    // listen for user to click on notification 
-    FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage remoteMessage) {
-      String? title = remoteMessage.notification!.title;
-      String? description = remoteMessage.notification!.body;
-
-      //im gonna have an alertdialog when clicking from push notification
-      Alert(
-        context: context,
-        type: AlertType.error,
-        title: title, // title from push notification data
-        desc: description, // description from push notifcation data
-        buttons: [
-          DialogButton(
-            child: Text(
-              "COOL",
-              style: TextStyle(color: Colors.white, fontSize: 20),
-            ),
-            onPressed: () => Navigator.pop(context),
-            width: 120,
-          )
-        ],
-      ).show();
-    });
+    LocalNotificationService().intialize();
+    LocalNotificationService().onSelectNotificationsSelected();
   }
 
 

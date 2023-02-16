@@ -1,7 +1,27 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:rxdart/subjects.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
+
+const String navigationActionId = 'id_3';
+
+final StreamController<String?> selectNotificationStream =
+    StreamController<String?>.broadcast();
+
+@pragma('vm:entry-point')
+void notificationTapBackground(NotificationResponse notificationResponse) {
+  // ignore: avoid_print
+  print('notification(${notificationResponse.id}) action tapped: '
+      '${notificationResponse.actionId} with'
+      ' payload: ${notificationResponse.payload}');
+  if (notificationResponse.input?.isNotEmpty ?? false) {
+    // ignore: avoid_print
+    print(
+        'notification action tapped with input: ${notificationResponse.input}');
+  }
+}
 
 class LocalNotificationService {
   LocalNotificationService();
@@ -13,7 +33,7 @@ class LocalNotificationService {
   Future<void> intialize() async {
     tz.initializeTimeZones();
     const AndroidInitializationSettings androidInitializationSettings =
-        AndroidInitializationSettings('@drawable/ic_stat_android');
+        AndroidInitializationSettings('@drawable/ic_launcher.png');
 
     DarwinInitializationSettings iosInitializationSettings =
         DarwinInitializationSettings(
@@ -30,11 +50,22 @@ class LocalNotificationService {
 
     await _localNotificationService.initialize(
       settings,
-      onDidReceiveNotificationResponse: (details) {
-        // Click on Notification
-        onSelectNotification;
+      onDidReceiveNotificationResponse:
+          (NotificationResponse notificationResponse) async {
+        print("Handless Notification ${notificationResponse.payload}");
+        switch (notificationResponse.notificationResponseType) {
+          case NotificationResponseType.selectedNotification:
+            print('[Local Push Notification 1]  ${notificationResponse.payload}');
+            selectNotificationStream.add(notificationResponse.payload);
+            break;
+          case NotificationResponseType.selectedNotificationAction:
+            if (notificationResponse.actionId == navigationActionId) {
+              print('[Local Push Notification 2]  ${notificationResponse.payload}');
+            }
+            break;
+        }
       },
-      //onSelectNotification: onSelectNotification,
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
   }
 
@@ -101,9 +132,15 @@ class LocalNotificationService {
   }
 
   void onSelectNotification(String? payload) {
-    print('payload $payload');
+    print('Message Data $payload');
     if (payload != null && payload.isNotEmpty) {
       onNotificationClick.add(payload);
     }
+  }
+
+  Future<void> onSelectNotificationsSelected() async {
+    selectNotificationStream.stream.listen((String? payload) async {
+      print('Stream check data payload:   ${payload}');
+    });
   }
 }

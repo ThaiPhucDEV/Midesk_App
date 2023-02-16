@@ -11,7 +11,7 @@ class AppEnvironment {
 
   // PRD
   String url_prd = dotenv.get('PRD_URL_V3');
-  String base_prd_v2 = dotenv.get('PRD_URL_V2');  
+  String base_prd_v2 = dotenv.get('PRD_URL_V2');
 
   String getApiURL() {
     if (kReleaseMode) {
