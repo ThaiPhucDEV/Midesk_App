@@ -117,7 +117,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     kPendingStatus,
     kSolvedStatus
   ];
-
+  final _formKey = GlobalKey<FormState>();
   @override
   void initState() {
     super.initState();
@@ -261,7 +261,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       _cubit.fetchTicket(
                           id: widget.id.toString(), refresh: true);
                       _cubit.getCategorysCubit(idParent: 0);
-                      _cubit.isSend(valueNew: state.isChangeValue = false);
+                      _cubit.isSend(valueNew: state.isSend = false);
                     },
                     child: Column(
                       // padding: EdgeInsets.zero,
@@ -279,8 +279,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
   }
 
-  _buildAppbar(BuildContext context, Ticketdetail states,
-      TicketDetailState state, TextEditingController controller) {
+  _buildAppbar(
+    BuildContext context,
+    Ticketdetail states,
+    TicketDetailState state,
+    TextEditingController controller,
+  ) {
     return Container(
       color: kAppBar,
       height: MediaQuery.of(context).size.height * 0.07,
@@ -308,31 +312,33 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     onPressed: () {
                       // if (state.images.isNotEmpty ||
                       //     controller.text.isNotEmpty) {
-
-                      if (state.isChangeValue == true) {
-                        _cubit
-                            .classifyCommentCubit(
-                                id: widget.id.toString(),
-                                classifyComment: state.classify,
-                                content: controller.text,
-                                idTicket: widget.id)
-                            .whenComplete(() {
+                      if (_formKey.currentState!.validate()) {
+                        if (state.isSend == true) {
                           _cubit
-                              .sendFileToServe(state.ticket.id)
+                              .classifyCommentCubit(
+                                  id: widget.id.toString(),
+                                  classifyComment: state.classify,
+                                  content: controller.text,
+                                  idTicket: widget.id)
                               .whenComplete(() {
-                            titleController.text = edittitleController.text;
-                            _cubit.updateTicketCubit2(
-                                data: edittitleController.text,
-                                idRequester: state.idRequester,
-                                id: state.ticket.id);
+                            _cubit
+                                .sendFileToServe(state.ticket.id)
+                                .whenComplete(() {
+                              titleController.text = edittitleController.text;
+                              _cubit.updateTicketCubit2(
+                                  data: edittitleController.text,
+                                  idRequester: state.idRequester,
+                                  id: state.ticket.id);
+                            });
                           });
-                       
-                        });   textAnswerController.clear();
+                          textAnswerController.clear();
                           // setState(() {
                           //   isVisible = true;
                           //   unFocus();
                           // });
                           _cubit.changeVisible(payload: true);
+                        }
+                        // _formKey.currentState!.save();
                       }
 
                       //   return;
@@ -349,7 +355,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       width: 22.0,
                       color: kWhiteColor,
                     )),
-                if (state.isChangeValue == true)
+                if (state.isSend == true)
                   Positioned(
                     top: 12.0,
                     left: 18.0,
@@ -849,9 +855,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
             title: const Text(AppString.textSubject),
             content: TextFormField(
-              onChanged: (value) => _cubit.isSend(valueNew: true),
+              onChanged: (value) {
+                _cubit.isSend(valueNew: true);
+              },
               autofocus: true,
               maxLines: 4,
+
               controller: edittitleController,
               decoration: const InputDecoration(
                 border: InputBorder.none,
@@ -1140,7 +1149,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         allowMultiple: true,
         type: FileType.custom,
-        allowedExtensions: ['docx', 'pdf', 'xlsx']);
+        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx']);
 
     var path = rs.toString();
     final extension = p.extension(path);
@@ -1409,32 +1418,41 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         Container(
                           width: MediaQuery.of(context).size.width,
                           padding: EdgeInsets.only(left: 3),
-                          child: TextFormField(
-                            onTap: () {
-                              if (checkPerEdit()) {
-                                _dialogtextformfield(context, state);
-                              }
-                              // _cubit.changeStateCheckValue(valueNew: true);
-                            },
-                            maxLines: 3,
-                            minLines: 1,
-                            controller: titleController,
-                            readOnly: true,
-                            decoration: const InputDecoration(
-                              border: InputBorder.none,
-                              suffixIcon: Icon(
-                                Icons.edit,
-                                size: 15,
-                                color: k9E9E9E,
+                          child: Form(
+                            key: _formKey,
+                            child: TextFormField(
+                              onTap: () {
+                                if (checkPerEdit()) {
+                                  _dialogtextformfield(context, state);
+                                }
+                                // _cubit.changeStateCheckValue(valueNew: true);
+                              },
+                              maxLines: 3,
+                              minLines: 1,
+                              validator: (value) {
+                                if (value == null || value.isEmpty) {
+                                  _cubit.isSend(valueNew: false);
+                                  return 'Please enter title';
+                                }
+                              },
+                              controller: titleController,
+                              readOnly: true,
+                              decoration: const InputDecoration(
+                                border: InputBorder.none,
+                                suffixIcon: Icon(
+                                  Icons.edit,
+                                  size: 15,
+                                  color: k9E9E9E,
+                                ),
+                                fillColor: kF4F4F4,
+                                filled: true,
                               ),
-                              fillColor: kF4F4F4,
-                              filled: true,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  overflow: TextOverflow.ellipsis,
+                                  fontSize: 15.0,
+                                  color: kBlackColor),
                             ),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.w900,
-                                overflow: TextOverflow.ellipsis,
-                                fontSize: 15.0,
-                                color: kBlackColor),
                           ),
                         ),
                         Padding(
@@ -1986,7 +2004,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   iconDangerous() {
     return const Icon(
-      Icons.dangerous,
+      Icons.highlight_remove,
       size: 15,
       color: kWhiteColor,
     );

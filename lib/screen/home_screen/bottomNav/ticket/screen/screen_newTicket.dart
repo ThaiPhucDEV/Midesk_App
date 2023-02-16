@@ -44,7 +44,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   // var actions = action();
   late TicketNewCubit cubit;
   late TicketDetailCubit cubitDetails;
-
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   List persons = [];
   List original = [];
   TextEditingController edittingTitle = TextEditingController();
@@ -134,8 +134,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       state.images.removeAt(index);
     }
   }
-
-  final _formKey = GlobalKey<FormState>();
 
   removeFile(BuildContext context, int index, TicketNewState state) async {
     if (state.files.isNotEmpty) {
@@ -333,7 +331,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         allowMultiple: true,
         type: FileType.custom,
-        allowedExtensions: ['docx', 'pdf', 'xlsx']);
+        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx']);
     var path = rs.toString();
     final extension = p.extension(path);
     result = extension.contains('pdf');
@@ -408,34 +406,39 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       color: Colors.grey[50],
                       padding: const EdgeInsets.symmetric(
                           vertical: 12.0, horizontal: 15.0),
-                      child: TextFormField(
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                        controller: edittingTitle,
-                        onChanged: (value) {
-                          edittingTitle.text;
-                        },
-                        minLines: 1,
-                        maxLines: 2,
-                        validator: (value) {
-                          if (value!.isEmpty) {
-                            return AppString.textPleaseEnterTitle;
-                          }
-                          return null;
-                        },
-                        decoration: InputDecoration(
-                          focusedBorder: UnderlineInputBorder(
-                              borderSide:
-                                  new BorderSide(color: Colors.grey[350]!)),
-                          enabledBorder: UnderlineInputBorder(
-                              borderSide:
-                                  new BorderSide(color: Colors.grey[350]!)),
-                          hintText: AppString.textWriteSubject,
-                          fillColor: Colors.grey[50],
-                          filled: true,
-                          hintStyle: TextStyle(
-                              fontSize: textSmall,
-                              fontStyle: FontStyle.italic,
-                              fontWeight: FontWeight.normal),
+                      child: Form(
+                        key: _formKey,
+                        child: TextFormField(
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                          controller: edittingTitle,
+                          onChanged: (value) {
+                            edittingTitle.text;
+                          },
+                          minLines: 1,
+                          maxLines: 2,
+                          validator: (value) {
+                            // if (_formKey.currentState!.validate()) {
+                            if (value == null || value.isEmpty) {
+                              return AppString.textPleaseEnterSubject;
+                            }
+                            return null;
+                            // }
+                          },
+                          decoration: InputDecoration(
+                            focusedBorder: UnderlineInputBorder(
+                                borderSide:
+                                    new BorderSide(color: Colors.grey[350]!)),
+                            enabledBorder: UnderlineInputBorder(
+                                borderSide:
+                                    new BorderSide(color: Colors.grey[350]!)),
+                            hintText: AppString.textWriteSubject,
+                            fillColor: Colors.grey[50],
+                            filled: true,
+                            hintStyle: TextStyle(
+                                fontSize: textSmall,
+                                fontStyle: FontStyle.italic,
+                                fontWeight: FontWeight.normal),
+                          ),
                         ),
                       ),
                     ),
@@ -751,32 +754,34 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 color: Colors.grey[50],
                 padding: const EdgeInsets.symmetric(
                     vertical: 12.0, horizontal: 15.0),
-                child: TextFormField(
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                  controller: edittingTitle,
-                  onChanged: (value) {
-                    edittingTitle.text;
-                  },
-                  minLines: 1,
-                  maxLines: 2,
-                  validator: (value) {
-                    if (value!.isEmpty) {
-                      return AppString.textPleaseEnterTitle;
-                    }
-                    return null;
-                  },
-                  decoration: InputDecoration(
-                    focusedBorder: UnderlineInputBorder(
-                        borderSide: new BorderSide(color: Colors.grey[350]!)),
-                    enabledBorder: UnderlineInputBorder(
-                        borderSide: new BorderSide(color: Colors.grey[350]!)),
-                    hintText: AppString.textWriteSubject,
-                    fillColor: Colors.grey[50],
-                    filled: true,
-                    hintStyle: TextStyle(
-                        fontSize: textSmall,
-                        fontStyle: FontStyle.italic,
-                        fontWeight: FontWeight.normal),
+                child: Form(
+                  key: _formKey,
+                  child: TextFormField(
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                    controller: edittingTitle,
+                    onChanged: (value) {
+                      edittingTitle.text;
+                    },
+                    minLines: 1,
+                    maxLines: 2,
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return AppString.textPleaseEnterSubject;
+                      }
+                    },
+                    decoration: InputDecoration(
+                      focusedBorder: UnderlineInputBorder(
+                          borderSide: new BorderSide(color: Colors.grey[350]!)),
+                      enabledBorder: UnderlineInputBorder(
+                          borderSide: new BorderSide(color: Colors.grey[350]!)),
+                      hintText: AppString.textWriteSubject,
+                      fillColor: Colors.grey[50],
+                      filled: true,
+                      hintStyle: TextStyle(
+                          fontSize: textSmall,
+                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.normal),
+                    ),
                   ),
                 ),
               ),
@@ -1313,27 +1318,31 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   } else {
                     NewContact newContact =
                         NewContact(fullname: state.request, phone: state.phone);
-                    if (state.checkKindSend == false) {
-                      cubit.createTicket(
-                          contact: newContact,
-                          content: edittingAnswer.text,
-                          idAssign: state.idAgent,
-                          idCategory: state.idCategory,
-                          idLabel: state.idLabel,
-                          idPriority: state.idPriority,
-                          idTag: state.idTag,
-                          title: edittingTitle.text);
+                    if (_formKey.currentState!.validate()) {
+                      if (state.checkKindSend == false) {
+                        cubit.createTicket(
+                            contact: newContact,
+                            content: edittingAnswer.text,
+                            idAssign: state.idAgent,
+                            idCategory: state.idCategory,
+                            idLabel: state.idLabel,
+                            idPriority: state.idPriority,
+                            idTag: state.idTag,
+                            title: edittingTitle.text);
+                      }
                     }
-                    if (state.checkKindSend == true) {
-                      cubit.createTicketTakeMe(
-                          idAgent: idAgent,
-                          content: edittingAnswer.text,
-                          idAssign: state.idAgent,
-                          idCategory: state.idCategory,
-                          idLabel: state.idLabel,
-                          idPriority: state.idPriority,
-                          idTag: state.idTag,
-                          title: edittingTitle.text);
+                    if (_formKey.currentState!.validate()) {
+                      if (state.checkKindSend == true) {
+                        cubit.createTicketTakeMe(
+                            idAgent: idAgent,
+                            content: edittingAnswer.text,
+                            idAssign: state.idAgent,
+                            idCategory: state.idCategory,
+                            idLabel: state.idLabel,
+                            idPriority: state.idPriority,
+                            idTag: state.idTag,
+                            title: edittingTitle.text);
+                      }
                     }
                   }
 

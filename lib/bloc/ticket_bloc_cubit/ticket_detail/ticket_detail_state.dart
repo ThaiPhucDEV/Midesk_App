@@ -19,7 +19,7 @@ enum ClassifyComment {
 }
 
 class TicketDetailState {
-  bool isChangeValue;
+  bool isSend;
   bool isVisible;
   bool checkAction;
   final Ticketdetail ticket;
@@ -46,7 +46,7 @@ class TicketDetailState {
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
-      this.isChangeValue = false,
+      this.isSend = false,
       this.isVisible = false,
       this.checkAction = false,
       this.images = const [],
@@ -76,7 +76,7 @@ class TicketDetailState {
       bool? isVisible,
       ClassifyComment? classify,
       List<XFile>? images,
-      bool? checkChangeValue,
+      bool? isSend,
       Contacts? contacts,
       List<XFile>? files,
       String? department,
@@ -101,7 +101,7 @@ class TicketDetailState {
         contacts: contacts ?? this.contacts,
         isVisible: isVisible ?? this.isVisible,
         mess: mess ?? this.mess,
-        isChangeValue: checkChangeValue ?? this.isChangeValue,
+        isSend: isSend ?? this.isSend,
         images: images ?? this.images,
         files: files ?? this.files,
         checkAction: checkAction ?? this.checkAction,

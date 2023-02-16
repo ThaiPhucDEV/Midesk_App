@@ -39,7 +39,7 @@ class ItemTicket extends StatefulWidget {
     required this.datecreate,
   }) : super(key: key);
   final String ticket;
-  final String fullnameContact, title, content, contentSystem, type;
+  String fullnameContact, title, content, contentSystem, type;
   final String status, channel, fullnameAssign;
   final int datecreate, priority, id;
 
@@ -511,7 +511,7 @@ class _ItemTicketState extends State<ItemTicket>
     } else if (value == 'Pending') {
       color = kPendingStatus;
     } else {
-      color = Colors.green;
+      color = kSolvedStatus;
     }
     return color;
   }

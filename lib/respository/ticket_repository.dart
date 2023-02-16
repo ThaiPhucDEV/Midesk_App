@@ -162,17 +162,28 @@ class TicketRepository {
   }
 
   Future fetchTicketDetail(String id) async {
-    var rs = await api.getTicketDetail(id);
     try {
-      var tickets =
-          TicketDetails.fromJson(rs).ticketdetail; //.data; .ticketdetail
+      var rs = await api.getTicketDetail(id);
+
+      print(rs['data']);
+
+      print(rs['data']);
+      print(rs['data']);
+      print(rs['data']);
+      print(rs['data']);
+      print(rs['data']);
+      print(rs['data']);
+
+      var tickets = Ticketdetail.fromJson(rs['data']);
       print('data TicketDetail');
       print(tickets.toString());
       return tickets;
     } on Exception catch (e) {
-      return Future.error(e.toString());
+      print(e.toString());
+
+      return Future.error(e);
     }
-  }
+  } //xem biến rs thì có key data,t truy cập vào thì nó ko nhận ,tại màn hình chi tiết ticket
 
   Future fetchTickets(
       {required int limit,

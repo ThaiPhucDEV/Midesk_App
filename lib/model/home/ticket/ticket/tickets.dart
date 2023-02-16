@@ -182,7 +182,7 @@ class Tickets {
         title: json['title'] ?? "",
         requesterInfo: (json['requester_info'] != null)
             ? RequesterInfo.fromJson(json['requester_info'])
-            : const RequesterInfo.empty(),
+            : RequesterInfo.empty(),
         priority: json['priority'] ?? 0,
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
@@ -226,7 +226,7 @@ class Tickets {
 
   @override
   String toString() {
-    return 'Tickets(id: $id, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
+    return 'Tickets(id: $id,requester: $requesterInfo, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
   }
 }
 

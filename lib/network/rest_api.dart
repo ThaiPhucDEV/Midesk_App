@@ -13,8 +13,8 @@ import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class DioHttpProvider {
-  String url = dotenv.get('DEV_URL_V3');
   String baseV2 = dotenv.get('DEV_URL_V2');
+  String baseV3 = dotenv.get('DEV_URL_V3');
   Dio? dio;
   final _storage = const FlutterSecureStorage();
   final NavigationService navigationService = locator<NavigationService>();
@@ -26,7 +26,7 @@ class DioHttpProvider {
         'Accept': 'application/json',
         'Content-Type': 'application/json'
       },
-      baseUrl: url,
+      baseUrl: baseV3,
       // followRedirects: false,
       // // will not throw errors
       // validateStatus: (status) => true,
@@ -61,7 +61,7 @@ class DioHttpProvider {
     // var responseJson;
     var responseJson;
     try {
-      Response res = await dio!.put(baseV2 + constantBase!,
+      Response res = await dio!.put(baseV3 + constantBase!,
           data: body,
           options: Options(headers: {
             HttpHeaders.contentTypeHeader: "application/json",
@@ -129,11 +129,11 @@ class DioHttpProvider {
 
   Future<dynamic> dioGetRequest(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    print("dioGetRequest $url");
+    print("dioGetRequest $baseV3");
     var responseJson;
     try {
       var res = await dio!.get(
-        url + constantBase!,
+        baseV3 + constantBase!,
         queryParameters: params,
       );
       if (res != null) {
@@ -169,7 +169,7 @@ class DioHttpProvider {
 
   Future<dynamic> dioPostRequest(String? constantBase,
       {body, Map<String, dynamic>? params}) async {
-    print("dioPostRequest $url");
+    print("dioPostRequest $baseV3");
     var responseJson;
     Map<String, String> headers = {
       'Content-type': 'application/json',
@@ -177,7 +177,7 @@ class DioHttpProvider {
     };
     try {
       Response res = await dio!.post(
-        url + constantBase!,
+        baseV3 + constantBase!,
         data: body,
         queryParameters: params,
         // options: Options(contentType: 'multipart/form-data')
@@ -205,10 +205,10 @@ class DioHttpProvider {
 
   Future<dynamic> dioPostRequestUploadServer(String? constantBase,
       {body}) async {
-    print("dioPostRequest $url");
+    print("dioPostRequest $baseV3");
     var responseJson;
     try {
-      Response res = await dio!.post(url + constantBase!,
+      Response res = await dio!.post(baseV3 + constantBase!,
           data: body,
           options: Options(headers: {"Content-Type": "multipart/form-data"}));
       print("POST RESPONSE ${res.statusCode}");
@@ -228,7 +228,7 @@ class DioHttpProvider {
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
     Response res = await dio!.delete(
-      url + constantBase,
+      baseV3 + constantBase,
       data: body,
       queryParameters: params,
     );

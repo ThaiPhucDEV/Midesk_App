@@ -50,7 +50,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     }).onError((error, stackTrace) {
       emit(state.copyWith(
           status: StateStatusContact.failure,
-          message: AppString.textcheckNameContact));
+          message: AppString.textSearchFailNameContact));
     });
   }
 }

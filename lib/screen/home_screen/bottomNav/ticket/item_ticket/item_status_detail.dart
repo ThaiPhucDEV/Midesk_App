@@ -37,7 +37,7 @@ class _ItemStatusDetailState extends State<ItemStatusDetail> {
       return item(value: 'Solved', color: kSolvedStatus);
     } else {
       return item(
-          value: widget.selectedRadioStatus.toString(), color: Colors.blue);
+          value: widget.selectedRadioStatus.toString(), color: kSolvedStatus);
     }
   }
 

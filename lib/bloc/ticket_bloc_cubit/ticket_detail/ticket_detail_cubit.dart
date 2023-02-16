@@ -129,8 +129,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   loadingImages(List<XFile> imagePatch) async {
     var dataImage = state.images.toList();
     dataImage.addAll(imagePatch);
+
     emit(state.copyWith(
-        images: dataImage, ticketstatus: TicketDetailStatus.success));
+        images: dataImage,
+        ticketstatus: TicketDetailStatus.success,
+        isSend: true));
   }
 
   loadingFile(List<XFile>? imagePatch) async {
@@ -138,7 +141,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     dataImage.addAll(imagePatch!);
     print(dataImage.toList());
     emit(state.copyWith(
-        files: dataImage, ticketstatus: TicketDetailStatus.success));
+        files: dataImage,
+        ticketstatus: TicketDetailStatus.success,
+        isSend: true));
   }
 
   loadingImageCamera({required XFile imagePatch}) async {
@@ -195,7 +200,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   isSend({bool valueNew = false}) {
-    emit(state.copyWith(checkChangeValue: valueNew));
+    emit(state.copyWith(isSend: valueNew));
   }
 
   changeVisible({bool payload = false}) {
