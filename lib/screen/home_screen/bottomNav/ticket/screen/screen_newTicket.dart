@@ -431,7 +431,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             enabledBorder: UnderlineInputBorder(
                                 borderSide:
                                     new BorderSide(color: Colors.grey[350]!)),
-                            hintText: AppString.textWriteSubject,
+                            // hintText: AppString.textWriteSubject,
                             fillColor: Colors.grey[50],
                             filled: true,
                             hintStyle: TextStyle(

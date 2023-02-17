@@ -103,24 +103,27 @@ class _ItemCommentState extends State<ItemComment> {
               // child: buildDetailHTML(context, widget.title)),
               child: Builder(
                 builder: (context) {
-                  return HtmlWidget(
-                    widget.title,
-                    // onTapImage: (p0) {
-                    //   Navigator.push(
-                    //       context,
-                    //       CupertinoPageRoute(
-                    //           builder: (context) => ImageMore(src: '$p0')));y
-                    // },
-                    onTapUrl: (p0) {
-                      Navigator.push(
-                          context,
-                          CupertinoPageRoute(
-                              builder: (context) => ScreenWebView(
-                                    url: p0,
-                                    title: p0,
-                                  )));
-                      return true;
-                    },
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(),
+                    child: HtmlWidget(
+                      widget.title,
+                      // onTapImage: (p0) {
+                      //   Navigator.push(
+                      //       context,
+                      //       CupertinoPageRoute(
+                      //           builder: (context) => ImageMore(src: '$p0')));y
+                      // },
+                      onTapUrl: (p0) {
+                        Navigator.push(
+                            context,
+                            CupertinoPageRoute(
+                                builder: (context) => ScreenWebView(
+                                      url: p0,
+                                      title: p0,
+                                    )));
+                        return true;
+                      },
+                    ),
                   );
                 },
               )),

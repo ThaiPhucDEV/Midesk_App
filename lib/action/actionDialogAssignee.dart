@@ -407,7 +407,7 @@ class DialogAssignee {
             return GestureDetector(
               onTap: () {
                 cubitDetails
-                    .updateTicketCubit2(
+                    .updateTicketCubit(
                         idLabel: labels[index]['id'], id: state.ticket.id)
                     .whenComplete(() => cubitDetails.fetchTicket(id: id));
 

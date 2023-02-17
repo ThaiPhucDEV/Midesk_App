@@ -58,10 +58,10 @@ class DetailTicketScreen extends StatefulWidget {
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late TicketDetailCubit _cubit;
-  TextEditingController textAnswerController = TextEditingController();
+  TextEditingController textWriteAReply = TextEditingController();
   TextEditingController textSearchAssigneeController = TextEditingController();
   final titleController = TextEditingController();
-  final edittitleController = TextEditingController();
+  final title2Controller = TextEditingController();
   TextEditingController editRequesterController = TextEditingController();
   List<dynamic>? dataImages;
   final auth = Authorize();
@@ -132,7 +132,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         .whenComplete(() => _cubit.getCategorysCubit())
         .whenComplete(() => _cubit.fetchDepartmentsCubit());
     titleController.text = widget.titleTicket;
-    edittitleController.text = titleController.text;
+    title2Controller.text = titleController.text;
     _cubit.changeStateIsShowOption(false);
     focusNode.addListener(() {
       if (!focusNode.hasFocus) {
@@ -210,7 +210,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       ),
                       //   automaticallyImplyLeading: false,
                       title: _buildAppbar(
-                          context, state.ticket, state, textAnswerController),
+                          context, state.ticket, state, textWriteAReply),
                     ),
                     key: key,
                     body: Column(
@@ -253,7 +253,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                   //   automaticallyImplyLeading: false,
                   title: _buildAppbar(
-                      context, state.ticket, state, textAnswerController),
+                      context, state.ticket, state, textWriteAReply),
                 ),
                 key: key,
                 body: RefreshIndicator(
@@ -313,30 +313,28 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       // if (state.images.isNotEmpty ||
                       //     controller.text.isNotEmpty) {
                       if (_formKey.currentState!.validate()) {
+                        // _cubit.changeUpdate(isComment: true);
                         if (state.isSend == true) {
-                          _cubit
-                              .classifyCommentCubit(
-                                  id: widget.id.toString(),
-                                  classifyComment: state.classify,
-                                  content: controller.text,
-                                  idTicket: widget.id)
-                              .whenComplete(() {
-                            _cubit
-                                .sendFileToServe(state.ticket.id)
-                                .whenComplete(() {
-                              titleController.text = edittitleController.text;
-                              _cubit.updateTicketCubit2(
-                                  data: edittitleController.text,
-                                  idRequester: state.idRequester,
-                                  id: state.ticket.id);
-                            });
-                          });
-                          textAnswerController.clear();
-                          // setState(() {
-                          //   isVisible = true;
-                          //   unFocus();
-                          // });
+                          if (state.isComment == true) {
+                            _cubit.classifyCommentCubit(
+                                id: widget.id.toString(),
+                                classifyComment: state.classify,
+                                content: controller.text, //textreply
+                                idTicket: widget.id);
+                          }
+                          if (state.isSendFile == true) {
+                            titleController.text = title2Controller.text;
+                            _cubit.sendFileToServe(widget.id);
+                          }
+                          if (state.isUpdateTitle == true) {
+                            _cubit.updateTicketCubit(
+                                id: state.ticket.id,
+                                title: title2Controller.text);
+                          }
+
+                          textWriteAReply.clear();
                           _cubit.changeVisible(payload: true);
+                            _cubit.fetchTicketNoLoading(id: widget.id.toString());
                         }
                         // _formKey.currentState!.save();
                       }
@@ -856,12 +854,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             title: const Text(AppString.textSubject),
             content: TextFormField(
               onChanged: (value) {
-                _cubit.isSend(valueNew: true);
+                if (value.isEmpty) {
+                  _cubit.isSend(valueNew: false);
+                  _cubit.changeUpdate(isUpdateTitle: false);
+                } else {
+                  _cubit.isSend(valueNew: true);
+                  _cubit.changeUpdate(isUpdateTitle: true);
+                }
               },
               autofocus: true,
               maxLines: 4,
 
-              controller: edittitleController,
+              controller: title2Controller,
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 fillColor: kWhiteColor,
@@ -876,7 +880,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 padding: const EdgeInsets.only(bottom: 15, right: 25),
                 child: GestureDetector(
                   onTap: () {
-                    edittitleController.text = titleController.text;
+                    title2Controller.text = titleController.text;
                     Navigator.pop(context);
                   },
                   child: Text(
@@ -892,7 +896,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 padding: const EdgeInsets.only(right: 25, bottom: 15),
                 child: GestureDetector(
                   onTap: () {
-                    titleController.text = edittitleController.text;
+                    titleController.text = title2Controller.text;
                     // _onSearchChanged(state, edittitleController.text);
                     // _cubit.updateTicketCubit2(
                     //     data: edittitleController.text, id: state.ticket.id);
@@ -1205,14 +1209,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Timer? _debounce;
-  _onSearchChanged(TicketDetailState state, String value) {
-    // if (_debounce?.isActive ?? false) _debounce?.cancel();
-    // _debounce = Timer(const Duration(milliseconds: 500), () {
-    // });
-
-    String valueNew = value;
-    _cubit.updateTicketCubit2(data: valueNew, id: state.ticket.id);
-  }
 
   @override
   void dispose() {
@@ -2057,9 +2053,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           _cubit.changeStateIsShowOption(true);
                         },
                         onChanged: (text) {
-                          _cubit.isSend(valueNew: true);
+                          if (text.isEmpty) {
+                            _cubit.isSend(valueNew: false);
+                            _cubit.changeUpdate(isComment: false);
+                          } else {
+                            _cubit.isSend(valueNew: true);
+                            _cubit.changeUpdate(isComment: true);
+                          }
                         },
-                        controller: textAnswerController,
+                        controller: textWriteAReply,
                         maxLines: 3,
                         minLines: 1,
                         decoration: InputDecoration(

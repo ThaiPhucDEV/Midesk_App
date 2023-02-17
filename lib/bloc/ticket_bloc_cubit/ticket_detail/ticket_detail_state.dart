@@ -21,7 +21,9 @@ enum ClassifyComment {
 class TicketDetailState {
   bool isSend;
   bool isVisible;
-  bool checkAction;
+  bool isComment;
+  bool isSendFile;
+  bool isUpdateTitle;
   final Ticketdetail ticket;
   final String mess;
   final String department;
@@ -34,8 +36,6 @@ class TicketDetailState {
   final List<dynamic> tags;
   final List<dynamic> labels;
   final List<dynamic> categorys;
-  final List<dynamic> categorylv2;
-  final List<dynamic> categorylv3;
   final bool isShowOption;
   final ClassifyComment classify;
   final String category;
@@ -47,8 +47,10 @@ class TicketDetailState {
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
       this.isSend = false,
+      this.isComment = false,
+      this.isSendFile = false,
+      this.isUpdateTitle = false,
       this.isVisible = false,
-      this.checkAction = false,
       this.images = const [],
       this.contacts = const Contacts.empty(),
       this.files = const [],
@@ -61,8 +63,6 @@ class TicketDetailState {
       this.labels = const [],
       this.category = '-',
       this.categorys = const [],
-      this.categorylv2 = const [],
-      this.categorylv3 = const [],
       this.tags = const [],
       this.departments = const [],
       this.agents = const [],
@@ -72,8 +72,10 @@ class TicketDetailState {
       {Ticketdetail? ticket,
       TicketDetailStatus? ticketstatus,
       String? mess,
-      bool? checkAction,
       bool? isVisible,
+      bool? isComment,
+      bool? isSendFile,
+      bool? isUpdateTitle,
       ClassifyComment? classify,
       List<XFile>? images,
       bool? isSend,
@@ -89,8 +91,6 @@ class TicketDetailState {
       List<dynamic>? tags,
       List<dynamic>? labels,
       List<dynamic>? categorys,
-      List<dynamic>? categorylv2,
-      List<dynamic>? categorylv3,
       String? tag,
       String? category,
       String? label}) {
@@ -104,14 +104,14 @@ class TicketDetailState {
         isSend: isSend ?? this.isSend,
         images: images ?? this.images,
         files: files ?? this.files,
-        checkAction: checkAction ?? this.checkAction,
         classify: classify ?? this.classify,
         labels: labels ?? this.labels,
         categorys: categorys ?? this.categorys,
-        categorylv2: categorylv2 ?? this.categorylv2,
-        categorylv3: categorylv3 ?? this.categorylv3,
         category: category ?? this.category,
         tags: tags ?? this.tags,
+        isComment: isComment ?? this.isComment,
+        isSendFile: isSendFile ?? this.isSendFile,
+        isUpdateTitle: isUpdateTitle ?? this.isUpdateTitle,
         department: department ?? this.department,
         agent: agent ?? this.agent,
         idRequester: idRequester ?? this.idRequester,

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -46,11 +47,9 @@ class _TicketScreenState extends State<TicketScreen> {
     print('data of Shared');
     print(data.toString());
     var id = data.data_user.agent_id;
-
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.init(id);
-
     _bloc = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
   }

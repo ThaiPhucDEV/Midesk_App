@@ -137,7 +137,7 @@ class TicketRepository {
       print(response.toString());
       return response;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 
@@ -157,7 +157,7 @@ class TicketRepository {
       print(response.toString());
       return response;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 
@@ -165,22 +165,12 @@ class TicketRepository {
     try {
       var rs = await api.getTicketDetail(id);
 
-      print(rs['data']);
-
-      print(rs['data']);
-      print(rs['data']);
-      print(rs['data']);
-      print(rs['data']);
-      print(rs['data']);
-      print(rs['data']);
-
       var tickets = Ticketdetail.fromJson(rs['data']);
       print('data TicketDetail');
       print(tickets.toString());
       return tickets;
-    } on Exception catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
-
       return Future.error(e);
     }
   } //xem biến rs thì có key data,t truy cập vào thì nó ko nhận ,tại màn hình chi tiết ticket
@@ -234,7 +224,7 @@ class TicketRepository {
     }
   }
 
-  Future updateTicketRepo2(
+  Future updateTicketRepo(
       {required int id,
       String? data,
       int? idLabel,
