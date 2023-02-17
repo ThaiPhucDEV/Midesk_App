@@ -201,7 +201,8 @@ class _MyAppState extends State<MyApp> {
 }
 
 void showMyDialog({String message = ''}) {
-  if (locator<NavigationService>().navigatorKey.currentContext != null)
+  if (locator<NavigationService>().navigatorKey.currentContext != null) {
+    // add culybit 
     showDialog(
         context: locator<NavigationService>().navigatorKey.currentContext!,
         barrierDismissible: true,
@@ -226,4 +227,5 @@ void showMyDialog({String message = ''}) {
               ],
               content: Text(message),
             ));
+  }
 }
