@@ -1,18 +1,31 @@
 import '../network/rest_api.dart';
 
 class FirebaseTokenRepository {
-  Future insertToken(String token, String platform, String deviceId) async {
+  Future insertToken(String token, String platform, String deviceId, String deviceName, int? userId) async {
     final apiDioHttpProvider = DioHttpProvider();
-    // Map<String, dynamic>? params = {
-    //   "page": '$page',
-    //   "limit": 10,
-    //   "search": "name<like>$searched",
-    //   "orderby": "id:DESC",
-    // };
+    Map<String, dynamic>? params = {
+      "deviceId": deviceId,
+      "userId": userId,
+      "deviceName": deviceName,
+      "token": token,
+      "extension": 3000,
+      "platform": platform
+    };
 
-    // final response =
-    //     await apiDioHttpProvider.dioGetRequest('chat', params: params);
-    // return DataMessage?.fromRawJson(
-    //     response?['data'] == null ? [] : (response['data']));
+    final response =
+        await apiDioHttpProvider.dioPostRequest('Device', params: params);
+    return response;
+  }
+
+  Future deleteToken(String deviceId, int? userId) async {
+    final apiDioHttpProvider = DioHttpProvider();
+    Map<String, dynamic>? params = {
+      "deviceId": deviceId,
+      "userId": userId,
+    };
+
+    final response =
+        await apiDioHttpProvider.dioDeleteRequest('Device/delete', params: params);
+    return response;
   }
 }

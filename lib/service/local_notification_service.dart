@@ -1,27 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:rxdart/subjects.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
-
-const String navigationActionId = 'id_3';
-
-final StreamController<String?> selectNotificationStream =
-    StreamController<String?>.broadcast();
-
-@pragma('vm:entry-point')
-void notificationTapBackground(NotificationResponse notificationResponse) {
-  // ignore: avoid_print
-  print('notification(${notificationResponse.id}) action tapped: '
-      '${notificationResponse.actionId} with'
-      ' payload: ${notificationResponse.payload}');
-  if (notificationResponse.input?.isNotEmpty ?? false) {
-    // ignore: avoid_print
-    print(
-        'notification action tapped with input: ${notificationResponse.input}');
-  }
-}
 
 class LocalNotificationService {
   LocalNotificationService();
@@ -32,11 +15,14 @@ class LocalNotificationService {
 
   Future<void> intialize() async {
     tz.initializeTimeZones();
+    final NotificationAppLaunchDetails? notificationAppLaunchDetails =
+        await _localNotificationService.getNotificationAppLaunchDetails();
+
     const AndroidInitializationSettings androidInitializationSettings =
         AndroidInitializationSettings('@drawable/ic_launcher.png');
 
-    DarwinInitializationSettings iosInitializationSettings =
-        DarwinInitializationSettings(
+    IOSInitializationSettings iosInitializationSettings =
+        IOSInitializationSettings(
       requestAlertPermission: true,
       requestBadgePermission: true,
       requestSoundPermission: true,
@@ -48,24 +34,21 @@ class LocalNotificationService {
       iOS: iosInitializationSettings,
     );
 
+    final didNotificationLaunchApp =
+        notificationAppLaunchDetails?.didNotificationLaunchApp ?? false;
+    // if (didNotificationLaunchApp) {
+    //   var payload = notificationAppLaunchDetails!.notificationResponse!.payload;
+    //   onSelectNotification(payload);
+    // } else {
+    //   await _localNotificationService.initialize(
+    //     settings,
+    //     onDidReceiveNotificationResponse: onSelectNotificationForeground,
+    //   );
+    // }
+
     await _localNotificationService.initialize(
       settings,
-      onDidReceiveNotificationResponse:
-          (NotificationResponse notificationResponse) async {
-        print("Handless Notification ${notificationResponse.payload}");
-        switch (notificationResponse.notificationResponseType) {
-          case NotificationResponseType.selectedNotification:
-            print('[Local Push Notification 1]  ${notificationResponse.payload}');
-            selectNotificationStream.add(notificationResponse.payload);
-            break;
-          case NotificationResponseType.selectedNotificationAction:
-            if (notificationResponse.actionId == navigationActionId) {
-              print('[Local Push Notification 2]  ${notificationResponse.payload}');
-            }
-            break;
-        }
-      },
-      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
+      onSelectNotification: onSelectNotification,
     );
   }
 
@@ -77,8 +60,8 @@ class LocalNotificationService {
             priority: Priority.max,
             playSound: true);
 
-    const DarwinNotificationDetails iosNotificationDetails =
-        DarwinNotificationDetails();
+    const IOSNotificationDetails iosNotificationDetails =
+        IOSNotificationDetails();
 
     return const NotificationDetails(
       android: androidNotificationDetails,
@@ -132,15 +115,9 @@ class LocalNotificationService {
   }
 
   void onSelectNotification(String? payload) {
-    print('Message Data $payload');
+    print('payload $payload');
     if (payload != null && payload.isNotEmpty) {
       onNotificationClick.add(payload);
     }
-  }
-
-  Future<void> onSelectNotificationsSelected() async {
-    selectNotificationStream.stream.listen((String? payload) async {
-      print('Stream check data payload:   ${payload}');
-    });
   }
 }

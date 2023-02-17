@@ -89,10 +89,10 @@ dependencies:
   grouped_list: ^5.1.2
   # firebase_core: ^2.1.1
   # firebase_messaging: ^14.0.4
-  flutter_local_notifications: ^12.0.3
+  flutter_local_notifications: ^9.4.0
   universal_io: ^2.0.4
   flutter_html: ^3.0.0-alpha.5
-  timezone: ^0.9.0
+  timezone: ^0.8.0
   package_info: ^2.0.2
   hidable: ^1.0.3
   mime: ^1.0.2
@@ -101,6 +101,8 @@ dependencies:
   firebase_core: ^2.5.0
   firebase_messaging: ^14.2.2
   rflutter_alert: ^2.0.4
+  device_info_plus: ^3.2.3
+
 
 dev_dependencies:
   flutter_test:
