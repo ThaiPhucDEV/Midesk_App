@@ -1,20 +1,27 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/timeoutException.dart';
+import 'package:midesk/screen/assistant/login_form.dart';
+import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../bloc/auth_bloc/auth_bloc.dart';
 import '../bloc/auth_bloc/auth_event.dart';
+import '../utils/app_env.dart';
 import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../main.dart';
 
 class DioHttpProvider {
-  String baseV2 = dotenv.get('DEV_URL_V2');
-  String baseV3 = dotenv.get('DEV_URL_V3');
+  String url = AppEnvironment(version: 'v3').getApiURL();
+  String baseV2 = AppEnvironment(version: 'v2').getApiURL();
+
   Dio? dio;
   final _storage = const FlutterSecureStorage();
   final NavigationService navigationService = locator<NavigationService>();
@@ -26,10 +33,7 @@ class DioHttpProvider {
         'Accept': 'application/json',
         'Content-Type': 'application/json'
       },
-      baseUrl: baseV3,
-      // followRedirects: false,
-      // // will not throw errors
-      // validateStatus: (status) => true,
+      baseUrl: url,
     ));
     dio!.interceptors
         .add(InterceptorsWrapper(onRequest: (options, handler) async {
@@ -41,12 +45,9 @@ class DioHttpProvider {
     }, onError: (DioError error, handler) async {
       print("onError DioHTTPProvider:: $error");
       if ((error.response?.statusCode == 401)) {
-        // showMyDialog(message: error.message.toString());
         if (await refreshToken()) {
           return handler.resolve(await _retry(error.requestOptions));
-        } //
-
-        //   return handler.reject(error);
+        }
       }
       if (error.type == DioErrorType.receiveTimeout) {
         print(error.type.toString());
@@ -61,7 +62,7 @@ class DioHttpProvider {
     // var responseJson;
     var responseJson;
     try {
-      Response res = await dio!.put(baseV3 + constantBase!,
+      Response res = await dio!.put(baseV2 + constantBase!,
           data: body,
           options: Options(headers: {
             HttpHeaders.contentTypeHeader: "application/json",
@@ -129,11 +130,11 @@ class DioHttpProvider {
 
   Future<dynamic> dioGetRequest(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    print("dioGetRequest $baseV3");
+    print("dioGetRequest $baseV2");
     var responseJson;
     try {
       var res = await dio!.get(
-        baseV3 + constantBase!,
+        baseV2 + constantBase!,
         queryParameters: params,
       );
       if (res != null) {
@@ -169,7 +170,7 @@ class DioHttpProvider {
 
   Future<dynamic> dioPostRequest(String? constantBase,
       {body, Map<String, dynamic>? params}) async {
-    print("dioPostRequest $baseV3");
+    print("dioPostRequest $baseV2");
     var responseJson;
     Map<String, String> headers = {
       'Content-type': 'application/json',
@@ -177,7 +178,7 @@ class DioHttpProvider {
     };
     try {
       Response res = await dio!.post(
-        baseV3 + constantBase!,
+        baseV2 + constantBase!,
         data: body,
         queryParameters: params,
         // options: Options(contentType: 'multipart/form-data')
@@ -205,10 +206,10 @@ class DioHttpProvider {
 
   Future<dynamic> dioPostRequestUploadServer(String? constantBase,
       {body}) async {
-    print("dioPostRequest $baseV3");
+    print("dioPostRequest $baseV2");
     var responseJson;
     try {
-      Response res = await dio!.post(baseV3 + constantBase!,
+      Response res = await dio!.post(baseV2 + constantBase!,
           data: body,
           options: Options(headers: {"Content-Type": "multipart/form-data"}));
       print("POST RESPONSE ${res.statusCode}");
@@ -228,7 +229,7 @@ class DioHttpProvider {
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
     Response res = await dio!.delete(
-      baseV3 + constantBase,
+      baseV2 + constantBase,
       data: body,
       queryParameters: params,
     );
@@ -317,7 +318,7 @@ class DioHttpProvider {
           key: 'token', value: jsonInput['data']['original']['access_token']);
       return true;
     } else {
-      logout();
+      showMyDialog(message: "Login expired! Please log in again");
       return false;
     }
   }

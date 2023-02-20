@@ -1,43 +1,41 @@
 {
   "project_info": {
-    "project_number": "531346644683",
-    "firebase_url": "https://fir-eb873-default-rtdb.firebaseio.com",
-    "project_id": "fir-eb873",
-    "storage_bucket": "fir-eb873.appspot.com"
+    "project_number": "97211370032",
+    "project_id": "midesk-10bfb",
+    "storage_bucket": "midesk-10bfb.appspot.com"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:531346644683:android:917b441ffdd4ea0e95c54e",
+        "mobilesdk_app_id": "1:97211370032:android:aee74ae94f4f58ce82fbf5",
         "android_client_info": {
-          "package_name": "com.example.midesk"
+          "package_name": "mitek.midesk.omi.build"
         }
       },
       "oauth_client": [
         {
-          "client_id": "531346644683-3u8rp59pekjlr25m7i2li6f89i8qhd81.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.example.midesk",
-            "certificate_hash": "f352cb500762c91d56cdef760c2ebe63728c6419"
-          }
-        },
-        {
-          "client_id": "531346644683-q5df2vm4k25l25ojg43g4na046cs4k90.apps.googleusercontent.com",
+          "client_id": "97211370032-n0tacqv621qtknk2blg242c52kouvrl3.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyBDz_n8TepQd4ouuPxjODDCaWuHXImhD24"
+          "current_key": "AIzaSyCuBT3cp_M861LLY9cV8_n_DL9g1Msifk4"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "531346644683-q5df2vm4k25l25ojg43g4na046cs4k90.apps.googleusercontent.com",
+              "client_id": "97211370032-n0tacqv621qtknk2blg242c52kouvrl3.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "97211370032-jk72uh92qu10dhh0000nc3vo93kg3o77.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "mitek.midesk.omi.build"
+              }
             }
           ]
         }

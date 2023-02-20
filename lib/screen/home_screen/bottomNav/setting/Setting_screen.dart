@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -7,6 +9,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:package_info/package_info.dart';
@@ -42,6 +45,34 @@ class _SettingScreenState extends State<SettingScreen> {
     setState(() {
       _packageInfo = info;
     });
+  }
+
+  void removeToken() async {
+    var data = User.fromJson(userMap);
+    String? deviceId = await _getId();
+    FirebaseTokenRepository()
+        .deleteToken(deviceId!, data.data_user.agent_id)
+        .then((value) => {
+              print("###### PRINT SUCCSESSFULLY DELETE TOKEN TO SERVER ######"),
+              print(value),
+              BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut()),
+              PreferenceUtils.remove("profile"),
+              print(
+                  "############################################################")
+            });
+  }
+
+  // get UniqueDevice
+  Future<String?> _getId() async {
+    var deviceInfo = DeviceInfoPlugin();
+    if (Platform.isIOS) {
+      // import 'dart:io'
+      IosDeviceInfo iosDeviceInfo = await deviceInfo.iosInfo;
+      return iosDeviceInfo.identifierForVendor; // unique ID on iOS
+    } else if (Platform.isAndroid) {
+      AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
+      return androidDeviceInfo.androidId; // unique ID on Android
+    }
   }
 
   @override
@@ -162,9 +193,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             primary: kGreenColor,
                           ),
                           onPressed: () {
-                            BlocProvider.of<AuthenticationBloc>(context)
-                                .add(LoggedOut());
-                            PreferenceUtils.remove("profile");
+                            removeToken();
                           },
                           child: const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 5),

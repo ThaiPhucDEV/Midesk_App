@@ -5,7 +5,6 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/date_common.dart';
-import '../../../constants.dart';
 
 class ChatCard extends StatelessWidget {
   const ChatCard({
@@ -40,9 +39,9 @@ class ChatCard extends StatelessWidget {
               children: [
                 Stack(
                   children: [
-                    PreviewCardImage(
+                     PreviewCardImage(
                         url: chats.avatar!,
-                        errorImage: AssetImage('assets/images/error_ava3.png')),
+                        errorImage: const AssetImage('assets/images/error_ava3.png')),
                     Positioned(
                       right: 0,
                       bottom: 0,
@@ -183,7 +182,7 @@ class ChatCard extends StatelessWidget {
             ),
             Row(
               children: [
-                Expanded(flex: 1, child: SizedBox()),
+                const Expanded(flex: 1, child: SizedBox()),
                 Expanded(flex: 5, child: Divider(color: Colors.grey[400])),
               ],
             )

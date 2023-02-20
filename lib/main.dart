@@ -1,3 +1,6 @@
+import 'dart:math';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,10 +24,12 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
+import 'package:midesk/service/local_notification_service.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:rflutter_alert/rflutter_alert.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc/ticket_bloc.dart';
@@ -32,6 +37,18 @@ import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
+import 'package:firebase_core/firebase_core.dart';
+
+// 1 check backgroundless
+Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  print("Handling a background message: ${message}");
+}
+
+//declare messaging 1
+FirebaseMessaging messaging = FirebaseMessaging.instance;
+
+//declare local notiservice 2
+var _localNotiService = LocalNotificationService();
 
 Future main() async {
   debugPaintSizeEnabled = false;
@@ -39,6 +56,52 @@ Future main() async {
   NavigationService().setupLocator();
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
+  await Firebase.initializeApp();
+
+  //Khoi tao _localNotiService 3
+  await _localNotiService.intialize();
+
+//Get device token 4
+  var token = await FirebaseMessaging.instance.getToken();
+  if (token != null) {
+    print('this is tokent device');
+    print(token.toString());
+  }
+
+//Hien thi noti khi chua chay app 5
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+
+//Lay message khi mo app 6//kill
+  var initital = await messaging.getInitialMessage();
+
+  if (initital != null) {
+    print(initital.toMap());
+    var route = initital.data['screen'];
+    print('GOT A ROUTE');
+    print(route);
+    if (route != null) {
+      locator<NavigationService>().navigatorKey.currentState?.pushNamed(route);
+    }
+  }
+
+//Hien thi va action khi dang mo app khac
+  FirebaseMessaging.onMessageOpenedApp.listen((remote) {
+    var route = remote.data['screen'];
+    print('GOT A ROUTE');
+    print(route);
+    if (route != null)
+      locator<NavigationService>().navigatorKey.currentState?.pushNamed(route);
+  });
+
+//Hien noti khi app dang chay
+  FirebaseMessaging.onMessage.listen((event) {
+    var noti = event.notification!;
+    _localNotiService.showNotificationWithPayload(
+        id: 123 ?? 1,
+        title: noti.title ?? '',
+        body: noti.body ?? '',
+        payload: event.data['screen'] ?? '');
+  });
 
   runApp(
     MultiRepositoryProvider(
@@ -82,7 +145,46 @@ class _MyAppState extends State<MyApp> {
 
   @override
   void initState() {
+    init();
     super.initState();
+  }
+
+  init() async {
+    // await LocalNotificationService().intialize();
+    // listenToNotification();
+
+    ///gives you the message on which user taps
+    ///and it opened the app from terminated state
+    // FirebaseMessaging.instance.getInitialMessage().then((message) {
+    //   if (message != null) {
+    //     print("[FCM] getInitialMessage  ${message}");
+    //     // final routeFromMessage = message.data["route"];
+
+    //     // Navigator.of(context).pushNamed(routeFromMessage);
+    //   }
+    // });
+
+    // foreground
+    // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+    //   print('Got a message whilst in the foreground!');
+    //   //print('Message data: ${message.notification!.title}');
+    //   LocalNotificationService().showNotification(
+    //       id: message.notification.hashCode,
+    //       title: message.notification!.title!,
+    //       body: message.notification!.body!);
+    //   if (message.notification != null) {
+    //     print('Message also contained a notification: ${message.notification}');
+    //   }
+    // });
+
+    ///When the app is in background but opened and user taps
+    ///on the notification
+    // FirebaseMessaging.onMessageOpenedApp.listen((message) {
+    //   print('Background Tapped Notification  ${message}');
+    //   // final routeFromMessage = message.data["route"];
+
+    //   // Navigator.of(context).pushNamed(routeFromMessage);
+    // });
   }
 
   @override
@@ -133,7 +235,7 @@ class _MyAppState extends State<MyApp> {
         debugShowCheckedModeBanner: false,
         locale: const Locale('mn', 'MN'),
         navigatorKey: locator<NavigationService>().navigatorKey,
-        //onGenerateRoute: generateRoute,
+        // onGenerateRoute: generateRoute,
         theme: ThemeData(
           fontFamily: 'Rubik',
           primarySwatch: Colors.blueGrey,
@@ -198,34 +300,42 @@ class _MyAppState extends State<MyApp> {
       ),
     );
   }
+
+  // void listenToNotification() => LocalNotificationService()
+  //     .onNotificationClick
+  //     .stream
+  //     .listen(onNoticationListener);
+
+  // void onNoticationListener(String? payload) {
+  //   if (payload != null && payload.isNotEmpty) {
+  //     print('payload $payload');
+  //   }
+  // }
 }
 
 void showMyDialog({String message = ''}) {
   if (locator<NavigationService>().navigatorKey.currentContext != null) {
-    // add culybit 
     showDialog(
         context: locator<NavigationService>().navigatorKey.currentContext!,
+        barrierColor: Colors.transparent,
         barrierDismissible: true,
-        builder: (context) => AlertDialog(
-              title: Text('LOGIN'),
-              actions: [
-                ElevatedButton(
-                    onPressed: () {
-                      BlocProvider.of<AuthenticationBloc>(context)
-                          .add(LoggedOut());
-                      PreferenceUtils.remove("profile");
-                      Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              LoginScreen(userRepository: userRepository),
-                        ),
-                        ModalRoute.withName(RoutePaths.screen_signIn),
-                      );
-                    },
-                    child: Text('OK'))
-              ],
-              content: Text(message),
-            ));
+        builder: (context) {
+          Future.delayed(const Duration(seconds: 3), () {
+            BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
+            PreferenceUtils.remove("profile");
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (context) =>
+                    LoginScreen(userRepository: userRepository),
+              ),
+              ModalRoute.withName(RoutePaths.screen_signIn),
+            );
+          });
+          return AlertDialog(
+            title: const Text('Failed'),
+            content: Text(message),
+          );
+        });
   }
 }

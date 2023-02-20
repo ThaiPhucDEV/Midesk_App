@@ -116,7 +116,7 @@ class _TicketScreenState extends State<TicketScreen> {
 
   _buildAppBar(TicketsState state) {
     if (state.status == StateStatus.loading) {
-      return Text(
+      return const Text(
         AppString.textLoading,
         style: TextStyle(fontSize: 15.0, color: kWhiteColor),
       );
@@ -369,9 +369,9 @@ class _TicketScreenState extends State<TicketScreen> {
                           controller: txtdate,
                           decoration: InputDecoration(
                               suffixIcon: Transform.translate(
-                                  offset: Offset(0, 0),
-                                  child: Icon(Icons.arrow_drop_down)),
-                              contentPadding: EdgeInsets.only(
+                                  offset: const Offset(0, 0),
+                                  child: const Icon(Icons.arrow_drop_down)),
+                              contentPadding: const EdgeInsets.only(
                                   top: 8, left: 10, right: 10, bottom: 0),
                               border: InputBorder.none,
                               hintText: 'Fillter by created time',
@@ -401,7 +401,7 @@ class _TicketScreenState extends State<TicketScreen> {
                           decoration: InputDecoration(
                             isCollapsed: true,
                             isDense: true,
-                            contentPadding: EdgeInsets.only(
+                            contentPadding: const EdgeInsets.only(
                                 left: 15, right: 15, top: 0, bottom: 8),
                             border: InputBorder.none,
                             suffix: GestureDetector(
@@ -410,7 +410,7 @@ class _TicketScreenState extends State<TicketScreen> {
                               },
                               child: Transform.translate(
                                 offset: const Offset(0.0, 10.0),
-                                child: Icon(
+                                child: const Icon(
                                   Icons.highlight_remove,
                                   color: Colors.green,
                                 ),
@@ -1008,9 +1008,9 @@ class _TicketScreenState extends State<TicketScreen> {
                                 Navigator.pop(context);
                               });
                             },
-                            child: Padding(
+                            child: const Padding(
                               padding:
-                                  const EdgeInsets.symmetric(horizontal: 5),
+                                  EdgeInsets.symmetric(horizontal: 5),
                               child: Text(
                                 'Confirm',
                                 style: TextStyle(
@@ -1019,7 +1019,7 @@ class _TicketScreenState extends State<TicketScreen> {
                               ),
                             ),
                             style: ElevatedButton.styleFrom(
-                                shape: StadiumBorder(),
+                                shape: const StadiumBorder(),
                                 primary: Colors.green[400]),
                           ),
                         ),
@@ -1036,13 +1036,13 @@ class _TicketScreenState extends State<TicketScreen> {
   _dialog({required color, required height, required width, required widget}) {
     return Dialog(
         backgroundColor: color,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(20))),
-        insetPadding: EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+        insetPadding: const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
         child: Container(
           height: MediaQuery.of(context).size.height * height,
           width: MediaQuery.of(context).size.width * width,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
               borderRadius: BorderRadius.all(Radius.circular(15))),
           child: widget,
         ));
@@ -1086,7 +1086,7 @@ class _TicketScreenState extends State<TicketScreen> {
         ),
       ),
       style: ElevatedButton.styleFrom(
-        shape: StadiumBorder(),
+        shape: const StadiumBorder(),
         // side: BorderSide(color: Colors.black, width: 0.6),
         primary: colorbutton,
       ),

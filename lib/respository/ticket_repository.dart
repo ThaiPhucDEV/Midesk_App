@@ -182,8 +182,13 @@ class TicketRepository {
     try {
       ListTicket data;
       var result = await api.filterTicket(filter: filter, id: id, limit: limit);
-      data = ListTicket.fromRawJson(result['data']);
-      return ListTicket(data: data.data);
+
+      if (result == null) {
+        return const ListTicket.empty();
+      } else {
+        data = ListTicket.fromRawJson(result['data']);
+        return ListTicket(data: data.data);
+      }
     } on AppException catch (e) {
       print(e.toString());
       return Future.error(e.toString());
@@ -313,7 +318,6 @@ class TicketRepository {
       var data = ListTicket.fromRawJson(response['data']);
       return ListTicket(data: data.data);
       // return response['data']['data'];
-
     } on AppException catch (e) {
       Future.error(e.toString());
     }

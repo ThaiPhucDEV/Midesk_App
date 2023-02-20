@@ -1,3 +1,5 @@
+// ignore_for_file: avoid_init_to_null
+
 import 'dart:convert';
 
 class ResponseMessage {
@@ -5,7 +7,7 @@ class ResponseMessage {
 
   ResponseMessage({required this.data});
 
-  //const ResponseMessage.empty({this.data = const Data.empty()});
+  // ResponseMessage.empty({this.data = const Data.empty()});
 
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
     return ResponseMessage(data: Data.fromRawJson(jsonData['data']));
@@ -25,7 +27,9 @@ class Data {
   //const Data.empty({this.users = const []});
 
   Data({this.chatContact, this.responseDataMessage});
-
+  // const Data.empty(
+  //     {this.chatContact = const ChatContact.empty(),
+  //     this.responseDataMessage = const ResponseDataMessage.empty()});
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
     return Data(
         // users: jsonData['user'] == []
@@ -94,7 +98,9 @@ class ChatContact {
       required this.relation,
       required this.tag_list,
       required this.owner});
-
+  // const ChatContact.empty(
+  //     {this.chatContact = const ChatContact.empty(),
+  //     this.responseDataMessage = const ResponseDataMessage.empty()});
   factory ChatContact.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatContact(
         id: jsonData['id'] == null ? 0 : (jsonData['id']),
@@ -164,7 +170,7 @@ class ChatContact {
 
 class ResponseDataMessage {
   final int current_page;
-  final List<Message> data;
+  final List<MessageDetail> data;
 
   const ResponseDataMessage({
     required this.current_page,
@@ -173,7 +179,7 @@ class ResponseDataMessage {
 
   ResponseDataMessage copyWith({
     int? current_page,
-    List<Message>? data,
+    List<MessageDetail>? data,
   }) {
     return ResponseDataMessage(
       current_page: current_page ?? this.current_page,
@@ -185,7 +191,7 @@ class ResponseDataMessage {
     return const ResponseDataMessage(current_page: 1, data: []);
   }
 
-  set data(List<Message> newData) {
+  set data(List<MessageDetail> newData) {
     data.addAll(newData);
   }
 
@@ -195,7 +201,7 @@ class ResponseDataMessage {
             jsonData['current_page'] == null ? 0 : (jsonData['current_page']),
         data:
             ((jsonData['data'] == [] ? [] : jsonData['data']) as List<dynamic>)
-                .map((e) => Message.fromRawJson(e))
+                .map((e) => MessageDetail.fromRawJson(e))
                 .toList());
   }
   Map<String, dynamic> toJson() {
@@ -206,7 +212,7 @@ class ResponseDataMessage {
   }
 }
 
-class Message {
+class MessageDetail {
   final int? id;
   final int? groupid;
   final String? channel;
@@ -219,7 +225,7 @@ class Message {
   final int? reply;
   final String? url;
 
-  Message({
+  MessageDetail({
     this.id,
     this.groupid,
     this.channel,
@@ -233,7 +239,7 @@ class Message {
     this.url,
   });
 
-  Message copyWith({
+  MessageDetail copyWith({
     int? id,
     int? groupid,
     String? channel,
@@ -246,7 +252,7 @@ class Message {
     int? reply,
     String? url,
   }) {
-    return Message(
+    return MessageDetail(
       id: this.id,
       groupid: this.groupid,
       channel: this.channel,
@@ -260,8 +266,8 @@ class Message {
     );
   }
 
-  factory Message.fromRawJson(Map<dynamic, dynamic> jsonData) {
-    return Message(
+  factory MessageDetail.fromRawJson(Map<dynamic, dynamic> jsonData) {
+    return MessageDetail(
         id: jsonData['id'],
         groupid: jsonData['groupid'],
         channel: jsonData['channel'],

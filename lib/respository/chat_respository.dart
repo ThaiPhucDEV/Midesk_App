@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
-import 'package:midesk/model/chat/Message.dart';
+import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/chat/QuickChat.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/rest_api.dart';

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_chat_ui/flutter_chat_ui.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -17,7 +18,7 @@ import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
 import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/service/socket/socket_service.dart';
-import 'package:midesk/model/chat/Message.dart';
+import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/utils/dialog_untils.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -40,6 +41,8 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../../../model/chat/QuickChat.dart';
+import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
+
 
 class ChatPage extends StatefulWidget {
   //final SIPUAHelper? _helper;
@@ -56,10 +59,15 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   //SIPUAHelper? get helper => widget._helper;
   late final ChatPageCubit _cubit;
   static late io.Socket _socket;
-  static var messageChat = <Message>[];
+  static var messageChat = <MessageDetail>[];
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
+
+  //
+  final List<types.Message> _messages = [];
+
+
   @override
   void initState() {
     _cubit = context.read<ChatPageCubit>();
@@ -78,6 +86,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     _socket.close();
     _socket.disconnect();
     super.dispose();
+  }
+
+  void _addMessage(types.Message message) {
+    setState(() {
+      _messages.insert(0, message);
+    });
   }
 
   void connectAndListen(ChatMessage chats) {
@@ -129,7 +143,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
 
   coverToListChat(List<dynamic> data) async {
     for (var i in data) {
-      Message message = Message.fromRawJson(i);
+      MessageDetail message = MessageDetail.fromRawJson(i);
       setMessage(
           message.id,
           message.groupid,
@@ -158,7 +172,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     int? reply,
     String? url,
   ) {
-    Message messageModel = Message(
+    MessageDetail messageModel = MessageDetail(
         id: id,
         groupid: grouped,
         channel: channel,
@@ -246,6 +260,18 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     return index >= messageChat.length
                         ? BottomLoader()
                         : MessageView(chat: messageChat[index]);
+                    // return index >= messageChat.length
+                    //     ? BottomLoader()
+                    //     : Chat(
+                    //         messages: _messages,
+                    //         onAttachmentPressed: _handleAttachmentPressed,
+                    //         onMessageTap: _handleMessageTap,
+                    //         onPreviewDataFetched: _handlePreviewDataFetched,
+                    //         onSendPressed: _handleSendPressed,
+                    //         showUserAvatars: true,
+                    //         showUserNames: true,
+                    //         user: _user,
+                    //       );
                   } else {
                     scrollController
                         .jumpTo(scrollController.position.maxScrollExtent);
@@ -500,7 +526,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 height: MediaQuery.of(context).size.width -
                     MediaQuery.of(context).size.width * 0.4,
                 child: DefaultTextStyle(
-                    style: const TextStyle(color: Colors.black),
+                    style: TextStyle(color: Colors.black),
                     child: Column(
                       children: [
                         Align(

@@ -74,10 +74,8 @@ class _ContactScreenState extends State<ContactScreen> {
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.green,
         onPressed: () {
-          Navigator.push(
-                  context,
-                  CupertinoPageRoute(
-                      builder: (context) => const ScreenNewContact()))
+          Navigator.of(context)
+              .pushNamed(RoutePaths.screen_NewContact)
               .whenComplete(() => _bloc.fetchContacts());
         },
         child: const Icon(Icons.add),

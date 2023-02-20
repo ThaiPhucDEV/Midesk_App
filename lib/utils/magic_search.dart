@@ -153,7 +153,7 @@ class MagicSearch extends SearchDelegate<String> {
                         }));
                         showResults(context);
                       }),
-                      leading: Icon(Icons.person),
+                      leading: const Icon(Icons.person),
                       title: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -162,7 +162,7 @@ class MagicSearch extends SearchDelegate<String> {
                                 text: suggestionList2[index]
                                     .fullname
                                     .substring(0, query.length),
-                                style: TextStyle(color: Colors.black),
+                                style: const TextStyle(color: Colors.black),
                                 children: [
                                   TextSpan(
                                       text: suggestionList2[index]
