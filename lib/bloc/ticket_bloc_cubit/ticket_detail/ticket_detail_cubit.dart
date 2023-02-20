@@ -83,10 +83,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     await ticketRepository
         .updateRequesterTicketDetail(id: id, idTicket: idTicket)
         .then((value) {
-      if (value) {
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+    }).onError((AppException error, stackTrace) {
+      if (error.errorCode == 404) {
         emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.success,
-        ));
+            ticketstatus: TicketDetailStatus.failure,
+            mess: 'Please check data!'));
       }
     });
   }
@@ -127,8 +129,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   loadingImages(List<XFile> imagePatch) async {
     var dataImage = state.images.toList();
     dataImage.addAll(imagePatch);
+
     emit(state.copyWith(
-        images: dataImage, ticketstatus: TicketDetailStatus.success));
+        images: dataImage,
+        ticketstatus: TicketDetailStatus.success,
+        isSend: true));
   }
 
   loadingFile(List<XFile>? imagePatch) async {
@@ -136,7 +141,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     dataImage.addAll(imagePatch!);
     print(dataImage.toList());
     emit(state.copyWith(
-        files: dataImage, ticketstatus: TicketDetailStatus.success));
+        files: dataImage,
+        ticketstatus: TicketDetailStatus.success,
+        isSend: true));
   }
 
   loadingImageCamera({required XFile imagePatch}) async {
@@ -193,7 +200,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   isSend({bool valueNew = false}) {
-    emit(state.copyWith(checkChangeValue: valueNew));
+    emit(state.copyWith(isSend: valueNew));
   }
 
   changeVisible({bool payload = false}) {
@@ -264,7 +271,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future updateAssignAgent({required int idAgent, required int id}) async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
 
-    await ticketRepository.updateAssignAgentTicket(idAgent: idAgent, id: id);
+    await ticketRepository
+        .updateAssignAgentTicket(idAgent: idAgent, id: id)
+        .onError((AppException error, stackTrace) {
+      if (error.errorCode == 403) {
+        emit(state.copyWith(
+            ticketstatus: TicketDetailStatus.failure,
+            mess: 'Please check data!'));
+      }
+    });
     var db = await ticketRepository.fetchTicketDetail(id.toString());
     emit(state.copyWith(ticket: db, ticketstatus: TicketDetailStatus.success));
   }

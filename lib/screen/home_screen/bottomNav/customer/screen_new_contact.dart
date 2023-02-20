@@ -121,31 +121,6 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     );
   }
 
-  _buildItemRow({required String title, required dynamic txt}) {
-    return Padding(
-      padding:
-          const EdgeInsets.only(left: 0.0, top: 0.0, right: 0.0, bottom: 0.0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            child: Text(
-              title.toString(),
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0),
-            child: SizedBox(
-              width: MediaQuery.of(context).size.width - 40,
-              child: txt,
-            ),
-          )
-        ],
-      ),
-    );
-  }
-
   _buildContent(BuildContext context) {
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {

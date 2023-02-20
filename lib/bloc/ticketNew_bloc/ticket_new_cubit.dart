@@ -116,15 +116,20 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idTag: idTag,
             idLabel: idLabel)
         .then((value) => emit(state.copyWith(state: StateStatus.submitted)))
-        .onError((error, stackTrace) {
-      print(error);
-      print(stackTrace);
-      emit(state.copyWith(
-          message: error.toString(), state: StateStatus.failure));
+        .onError((AppException error, stackTrace) {
+      if (error.errorCode == 422) {
+        print(error.errorCode.toString() + '402');
+        emit(state.copyWith(
+            message: 'New creation failed, please try again!',
+            state: StateStatus.failure));
+      }
+      if (error.errorCode == 500 || error.errorCode == 403) {
+        emit(state.copyWith(message: '403!', state: StateStatus.failure));
+      }
     });
   }
 
-  Future createTicket2(
+  Future createTicketTakeMe(
       {required String title,
       required String idAgent,
       required int idAssign,
@@ -142,7 +147,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(state: StateStatus.loadingImage));
     // value.addAll(dataImage);
     await ticketRepo
-        .createTicketRepo2(
+        .createTicketTakeMeRepo(
             title: title,
             idAgent: idAgent,
             idAssign: idAssign,
@@ -154,11 +159,16 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idTag: idTag,
             idLabel: idLabel)
         .then((value) => emit(state.copyWith(state: StateStatus.submitted)))
-        .onError((error, stackTrace) {
-      print(error);
-      print(stackTrace);
-      emit(state.copyWith(
-          message: error.toString(), state: StateStatus.failure));
+        .onError((AppException error, stackTrace) {
+      if (error.errorCode == 422 || error.errorCode == 500) {
+        print(error.errorCode.toString() + '402');
+        emit(state.copyWith(
+            message: 'New creation failed, please try again!',
+            state: StateStatus.failure));
+      }
+      // if (error.errorCode == 500) {
+      //   emit(state.copyWith(message: '500!', state: StateStatus.failure));
+      // }
     });
   }
 

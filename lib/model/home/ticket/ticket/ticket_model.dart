@@ -9,7 +9,7 @@ class TicketDetails {
   factory TicketDetails.fromJson(Map<String, dynamic> json) {
     return TicketDetails(
         message: json['message'],
-        ticketdetail: json['data'] != null
+        ticketdetail: (json['data'] != null)
             ? Ticketdetail.fromJson(json['data'])
             : Ticketdetail.empty());
   }
@@ -242,10 +242,10 @@ class RequesterInfo {
   final String phone;
 
   RequesterInfo({required this.fullname, required this.phone});
-  const RequesterInfo.empty({this.fullname = 'Unknow', this.phone = 'Unknow'});
+  const RequesterInfo.empty({this.fullname = "Unknow", this.phone = ""});
   factory RequesterInfo.fromJson(Map<String, dynamic> json) {
     return RequesterInfo(
-        fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
+        fullname: json['fullname'] ?? "", phone: json['phone'] ?? "");
   }
 
   Map<String, dynamic> toJson() {
@@ -264,6 +264,9 @@ class RequesterInfo {
       phone: phone ?? this.phone,
     );
   }
+
+  @override
+  String toString() => 'RequesterInfo(fullname: $fullname, phone: $phone)';
 }
 
 class GetTicketCategory {

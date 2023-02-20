@@ -102,6 +102,7 @@ class _MyAppState extends State<MyApp> {
   init() async {
     await LocalNotificationService().intialize();
     listenToNotification();
+
     ///gives you the message on which user taps
     ///and it opened the app from terminated state
     FirebaseMessaging.instance.getInitialMessage().then((message) {
@@ -120,7 +121,8 @@ class _MyAppState extends State<MyApp> {
       LocalNotificationService().showNotification(
           id: message.notification.hashCode,
           title: message.notification!.title!,
-          body: message.notification!.body!);
+          body: message.notification!.body!,
+          payload: message.data.toString());
       if (message.notification != null) {
         print('Message also contained a notification: ${message.notification}');
       }

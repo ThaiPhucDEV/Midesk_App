@@ -46,10 +46,12 @@ class TicketRepository {
             idCategory: idCategory,
             idTag: idTag,
             idLabel: idLabel)
-        .onError((error, stackTrace) => Future.error(error.toString()));
+        .onError((AppException error, stackTrace) {
+      return Future.error(error);
+    });
   }
 
-  Future createTicketRepo2(
+  Future createTicketTakeMeRepo(
       {required String title,
       required String idAgent,
       required int idAssign,
@@ -61,7 +63,7 @@ class TicketRepository {
       required String idTag,
       required String idLabel}) async {
     await api
-        .createTicketAPI2(
+        .createTicketTakeMeAPI(
             title: title,
             idAgent: idAgent,
             idAssign: idAssign,
@@ -72,7 +74,9 @@ class TicketRepository {
             idCategory: idCategory,
             idTag: idTag,
             idLabel: idLabel)
-        .onError((error, stackTrace) => Future.error(error.toString()));
+        .onError((AppException error, stackTrace) {
+      return Future.error(error);
+    });
   }
 
   Future getLabels() async {
@@ -99,7 +103,11 @@ class TicketRepository {
   //ticket-details
   Future<bool> updateRequesterTicketDetail(
       {required int id, required int idTicket}) async {
-    var updated = await api.updateRequesterDetail(id: id, idTicket: idTicket);
+    var updated = await api
+        .updateRequesterDetail(id: id, idTicket: idTicket)
+        .onError((AppException error, stackTrace) {
+      return Future.error(error);
+    });
     return updated;
   }
 
@@ -154,17 +162,28 @@ class TicketRepository {
   }
 
   Future fetchTicketDetail(String id) async {
-    var rs = await api.getTicketDetail(id);
     try {
-      var tickets =
-          TicketDetails.fromJson(rs).ticketdetail; //.data; .ticketdetail
+      var rs = await api.getTicketDetail(id);
+
+      print(rs['data']);
+
+      print(rs['data']);
+      print(rs['data']);
+      print(rs['data']);
+      print(rs['data']);
+      print(rs['data']);
+      print(rs['data']);
+
+      var tickets = Ticketdetail.fromJson(rs['data']);
       print('data TicketDetail');
       print(tickets.toString());
       return tickets;
     } on Exception catch (e) {
-      return Future.error(e.toString());
+      print(e.toString());
+
+      return Future.error(e);
     }
-  }
+  } //xem biến rs thì có key data,t truy cập vào thì nó ko nhận ,tại màn hình chi tiết ticket
 
   Future fetchTickets(
       {required int limit,
@@ -241,15 +260,13 @@ class TicketRepository {
 
   Future updateAssignAgentTicket(
       {required int id, required int idAgent}) async {
-    try {
-      var rs = await api.updateAssignAgentTicket(
-        id: id,
-        idAgent: idAgent,
-      );
-      return rs;
-    } on Exception catch (e) {
+    var rs = await api
+        .updateAssignAgentTicket(id: id, idAgent: idAgent)
+        .onError((AppException e, stackTrace) {
       print('error' + e.toString());
-    }
+      return Future.error(e);
+    });
+    return rs;
   }
 
   Future<Datas1> fetchTicketContacts(

@@ -60,10 +60,11 @@ class AppString {
   static const String textMarkSuccess = 'Mark Success';
   static const String textSuccessfully = 'Successfully!';
 
-  static const String textcheckNameContact =
-      '\t\tTên không hợp lệ \nVui lòng kiểm tra lại!';
+  static const String textSearchFailNameContact =
+      '\t\t Data don\'t exists, please check again!!';
   static const String textWriteAnswer = 'Write the answer...';
   static const String textPleaseEnterTitle = 'Please enter title';
+  static const String textPleaseEnterSubject = 'Please enter subject';
   static const String textPleaseEnterName = 'Please enter name';
   static const String textPleaseEnterPhone = 'Please enter phone';
   static const String textWriteSubject = 'Write a subject...';
