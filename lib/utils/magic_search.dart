@@ -64,7 +64,7 @@ class MagicSearch extends SearchDelegate<String> {
     List<DataContacts> suggestionList2 = query.isEmpty
         ? recentCity
         : data.where((element) {
-            return element.fullname
+            return element.fullname!
                 .toLowerCase()
                 .startsWith(query.toLowerCase());
           }).toList();
@@ -131,7 +131,7 @@ class MagicSearch extends SearchDelegate<String> {
     List<DataContacts> suggestionList2 = query.isEmpty
         ? recentCity
         : data.where((element) {
-            return element.fullname
+            return element.fullname!
                 .toLowerCase()
                 .startsWith(query.toLowerCase());
           }).toList();
@@ -160,13 +160,13 @@ class MagicSearch extends SearchDelegate<String> {
                           RichText(
                             text: TextSpan(
                                 text: suggestionList2[index]
-                                    .fullname
+                                    .fullname!
                                     .substring(0, query.length),
                                 style: const TextStyle(color: Colors.black),
                                 children: [
                                   TextSpan(
                                       text: suggestionList2[index]
-                                          .fullname
+                                          .fullname!
                                           .toLowerCase()
                                           .substring(query.length),
                                       style: TextStyle(color: Colors.grey[600]))
