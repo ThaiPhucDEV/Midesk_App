@@ -1009,8 +1009,7 @@ class _TicketScreenState extends State<TicketScreen> {
                               });
                             },
                             child: const Padding(
-                              padding:
-                                  EdgeInsets.symmetric(horizontal: 5),
+                              padding: EdgeInsets.symmetric(horizontal: 5),
                               child: Text(
                                 'Confirm',
                                 style: TextStyle(
@@ -1038,7 +1037,8 @@ class _TicketScreenState extends State<TicketScreen> {
         backgroundColor: color,
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(20))),
-        insetPadding: const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+        insetPadding:
+            const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
         child: Container(
           height: MediaQuery.of(context).size.height * height,
           width: MediaQuery.of(context).size.width * width,

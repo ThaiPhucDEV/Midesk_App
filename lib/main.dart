@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -44,12 +42,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   print("Handling a background message: ${message}");
 }
 
-//declare messaging 1
-FirebaseMessaging messaging = FirebaseMessaging.instance;
-
-//declare local notiservice 2
-var _localNotiService = LocalNotificationService();
-
 Future main() async {
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
@@ -58,50 +50,8 @@ Future main() async {
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
 
-  //Khoi tao _localNotiService 3
-  await _localNotiService.intialize();
-
-//Get device token 4
-  var token = await FirebaseMessaging.instance.getToken();
-  if (token != null) {
-    print('this is tokent device');
-    print(token.toString());
-  }
-
-//Hien thi noti khi chua chay app 5
+  FirebaseMessaging messaging = FirebaseMessaging.instance;
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-
-//Lay message khi mo app 6//kill
-  var initital = await messaging.getInitialMessage();
-
-  if (initital != null) {
-    print(initital.toMap());
-    var route = initital.data['screen'];
-    print('GOT A ROUTE');
-    print(route);
-    if (route != null) {
-      locator<NavigationService>().navigatorKey.currentState?.pushNamed(route);
-    }
-  }
-
-//Hien thi va action khi dang mo app khac
-  FirebaseMessaging.onMessageOpenedApp.listen((remote) {
-    var route = remote.data['screen'];
-    print('GOT A ROUTE');
-    print(route);
-    if (route != null)
-      locator<NavigationService>().navigatorKey.currentState?.pushNamed(route);
-  });
-
-//Hien noti khi app dang chay
-  FirebaseMessaging.onMessage.listen((event) {
-    var noti = event.notification!;
-    _localNotiService.showNotificationWithPayload(
-        id: 123 ?? 1,
-        title: noti.title ?? '',
-        body: noti.body ?? '',
-        payload: event.data['screen'] ?? '');
-  });
 
   runApp(
     MultiRepositoryProvider(
@@ -150,41 +100,43 @@ class _MyAppState extends State<MyApp> {
   }
 
   init() async {
-    // await LocalNotificationService().intialize();
+    await LocalNotificationService().intialize();
     // listenToNotification();
+    // LocalNotificationService().onNotificationClick.listen((value) {});
 
     ///gives you the message on which user taps
     ///and it opened the app from terminated state
-    // FirebaseMessaging.instance.getInitialMessage().then((message) {
-    //   if (message != null) {
-    //     print("[FCM] getInitialMessage  ${message}");
-    //     // final routeFromMessage = message.data["route"];
+    FirebaseMessaging.instance.getInitialMessage().then((message) {
+      if (message != null) {
+        print("[FCM] getInitialMessage  ${message}");
+        // final routeFromMessage = message.data["route"];
 
-    //     // Navigator.of(context).pushNamed(routeFromMessage);
-    //   }
-    // });
+        // Navigator.of(context).pushNamed(routeFromMessage);
+      }
+    });
 
     // foreground
-    // FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-    //   print('Got a message whilst in the foreground!');
-    //   //print('Message data: ${message.notification!.title}');
-    //   LocalNotificationService().showNotification(
-    //       id: message.notification.hashCode,
-    //       title: message.notification!.title!,
-    //       body: message.notification!.body!);
-    //   if (message.notification != null) {
-    //     print('Message also contained a notification: ${message.notification}');
-    //   }
-    // });
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print('Got a message whilst in the foreground!');
+      //print('Message data: ${message.notification!.title}');
+      LocalNotificationService().showNotification(
+          id: message.notification.hashCode,
+          title: message.notification!.title!,
+          body: message.notification!.body!,
+          payload: message.data.toString());
+      if (message.notification != null) {
+        print('Message also contained a notification: ${message.notification}');
+      }
+    });
 
     ///When the app is in background but opened and user taps
     ///on the notification
-    // FirebaseMessaging.onMessageOpenedApp.listen((message) {
-    //   print('Background Tapped Notification  ${message}');
-    //   // final routeFromMessage = message.data["route"];
+    FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      print('Background Tapped Notification  ${message}');
+      // final routeFromMessage = message.data["route"];
 
-    //   // Navigator.of(context).pushNamed(routeFromMessage);
-    // });
+      // Navigator.of(context).pushNamed(routeFromMessage);
+    });
   }
 
   @override
@@ -235,7 +187,7 @@ class _MyAppState extends State<MyApp> {
         debugShowCheckedModeBanner: false,
         locale: const Locale('mn', 'MN'),
         navigatorKey: locator<NavigationService>().navigatorKey,
-        // onGenerateRoute: generateRoute,
+        //onGenerateRoute: generateRoute,
         theme: ThemeData(
           fontFamily: 'Rubik',
           primarySwatch: Colors.blueGrey,
@@ -301,16 +253,16 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  // void listenToNotification() => LocalNotificationService()
-  //     .onNotificationClick
-  //     .stream
-  //     .listen(onNoticationListener);
+  void listenToNotification() => LocalNotificationService()
+      .onNotificationClick
+      .stream
+      .listen(onNoticationListener);
 
-  // void onNoticationListener(String? payload) {
-  //   if (payload != null && payload.isNotEmpty) {
-  //     print('payload $payload');
-  //   }
-  // }
+  void onNoticationListener(String? payload) {
+    if (payload != null && payload.isNotEmpty) {
+      print('payload $payload');
+    }
+  }
 }
 
 void showMyDialog({String message = ''}) {

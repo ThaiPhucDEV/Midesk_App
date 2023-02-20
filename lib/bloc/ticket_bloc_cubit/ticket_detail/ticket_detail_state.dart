@@ -1,6 +1,12 @@
 part of 'ticket_detail_cubit.dart';
 
-enum TicketDetailStatus { init, loading, success, failure, loadingImage }
+enum TicketDetailStatus {
+  init,
+  loading,
+  success,
+  failure,
+  loadingImage,
+}
 
 enum ClassifyComment {
   public,

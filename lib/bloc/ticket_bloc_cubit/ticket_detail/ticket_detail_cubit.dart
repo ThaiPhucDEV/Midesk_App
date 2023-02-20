@@ -14,15 +14,23 @@ import '../../../model/home/contacts/contacts.dart';
 part 'ticket_detail_state.dart';
 
 class TicketDetailCubit extends Cubit<TicketDetailState> {
-  final TicketRepository ticketRepository;
+  final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
-  TicketDetailCubit(this.ticketRepository, this.seemoreRepo)
+  TicketDetailCubit(this.ticketRepo, this.seemoreRepo)
       : super(TicketDetailState());
 
   Future fetchDepartmentsCubit() async {
-    var data = await ticketRepository.fetchDepartmentsRepo();
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    var data = await ticketRepo.fetchDepartmentsRepo();
     emit(state.copyWith(
         ticketstatus: TicketDetailStatus.success, departments: data));
+  }
+
+  Future fetchRequester() async {
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    var data = await ticketRepo.fetchRequester();
+    emit(state.copyWith(
+        contacts: data, ticketstatus: TicketDetailStatus.success));
   }
 
   init(String id) async {
@@ -61,13 +69,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
-  Future fetchRequester() async {
-    var data = await ticketRepository.fetchRequester();
-
-    emit(state.copyWith(
-        contacts: data, ticketstatus: TicketDetailStatus.success));
-  }
-
   Future changeRequest(
       {required Ticketdetail ticket, int? idAgent, String? name}) async {
     emit(state.copyWith(
@@ -80,7 +81,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   //ticket-detail
   Future updateTicketDetailRequester(
       {required int id, required int idTicket}) async {
-    await ticketRepository
+    await ticketRepo
         .updateRequesterTicketDetail(id: id, idTicket: idTicket)
         .then((value) {
       emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
@@ -118,14 +119,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       images: [],
       files: [],
     ));
-    await ticketRepository.uploadImage(dataImage, id).whenComplete(() async {
+    await ticketRepo.uploadImage(dataImage, id).whenComplete(() async {
       print('POST IMAGE');
-      return await ticketRepository
-          .uploadFile(value, id)
-          .whenComplete(() async {
+      return await ticketRepo.uploadFile(value, id).whenComplete(() async {
         emit(state.copyWith(isSendFile: false));
-        Ticketdetail data =
-            await ticketRepository.fetchTicketDetail(id.toString());
+        Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
         emit(state.copyWith(
             images: [],
             files: [],
@@ -171,7 +169,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
-    var data = await ticketRepository.fetchAgentByDepartmentRepo(id: id);
+    var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
     emit(
         state.copyWith(ticketstatus: TicketDetailStatus.success, agents: data));
   }
@@ -183,7 +181,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
 
-    await ticketRepository
+    await ticketRepo
         .fetchTicketDetail(id)
         .then((value) => emit(state.copyWith(
             ticketstatus: TicketDetailStatus.success, ticket: value)))
@@ -198,7 +196,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       {required String id, bool refresh = false}) async {
     //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
 
-    await ticketRepository
+    await ticketRepo
         .fetchTicketDetail(id)
         .then((value) => emit(state.copyWith(
             ticketstatus: TicketDetailStatus.success, ticket: value)))
@@ -232,7 +230,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future deleteTicket({required int id}) async {
-    await ticketRepository.deleteTicketRepo(id: id);
+    await ticketRepo.deleteTicketRepo(id: id);
     // emit(state.copyWith(
     //     mess: state.mess, ticketstatus: TicketDetailStatus.success));
   }
@@ -244,7 +242,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       required String id,
       required int idTicket}) async {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
-    await ticketRepository
+    await ticketRepo
         .classComment(
             classifyComment: classifyComment,
             content: content,
@@ -256,9 +254,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future updateTicketCubitStatusPriority(
       {required Ticketdetail data, required int id}) async {
-    await ticketRepository
-        .updateTicketRepoStatusPriority(id: id, data: data)
-        .then((value) => emit(state.copyWith(
+    await ticketRepo.updateTicketRepoStatusPriority(id: id, data: data).then(
+        (value) => emit(state.copyWith(
             ticket: data, ticketstatus: TicketDetailStatus.success)));
   }
 
@@ -266,7 +263,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       {String? title, required int id, int? idLabel, int? idRequester}) async {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
 
-    await ticketRepository
+    await ticketRepo
         .updateTicketRepo(
             id: id, data: title, idLabel: idLabel, idRequester: idRequester)
         .then((value) {
@@ -281,11 +278,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future updateCategoryTicketCubit({required int id, int? idCategory}) async {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
-    await ticketRepository
+    await ticketRepo
         .updateTicketRepo(id: id, idCategory: idCategory)
         .then((value) async {
-      Ticketdetail data =
-          await ticketRepository.fetchTicketDetail(id.toString());
+      Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
 
       emit(state.copyWith(
           ticketstatus: TicketDetailStatus.success, ticket: data));
@@ -295,7 +291,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future updateAssignAgent({required int idAgent, required int id}) async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
 
-    await ticketRepository
+    await ticketRepo
         .updateAssignAgentTicket(idAgent: idAgent, id: id)
         .onError((AppException error, stackTrace) {
       if (error.errorCode == 403) {
@@ -304,14 +300,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             mess: 'Please check data!'));
       }
     });
-    var db = await ticketRepository.fetchTicketDetail(id.toString());
+    var db = await ticketRepo.fetchTicketDetail(id.toString());
     emit(state.copyWith(ticket: db, ticketstatus: TicketDetailStatus.success));
   }
   //seemor
 
   Future getTagsCubit() async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-    var tags = await ticketRepository.getTagsRepo();
+    var tags = await ticketRepo.getTagsRepo();
 
     // db.add(tags['id']);
     print('===============id=============');
@@ -327,20 +323,20 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   //-get category
   Future getCategorysCubit({int idParent = 0}) async {
-    var categorys = await seemoreRepo.getCategorys(idParent: idParent);
+    var categorys = await ticketRepo.getCategorys(idParent: idParent);
     emit(state.copyWith(
         categorys: categorys, ticketstatus: TicketDetailStatus.success));
     return categorys;
   }
 
-  //-get category level2
-  Future<List<dynamic>> getCategorysLevel2Cubit({
-    int idParent = 0,
-  }) async {
-    var categorys =
-        await seemoreRepo.getCategorys(idParent: idParent, state: state);
-    return categorys;
-  }
+  // //-get category level2
+  // Future<List<dynamic>> getCategorysLevel2Cubit({
+  //   int idParent = 0,
+  // }) async {
+  //   var categorys =
+  //       await ticketRepository.getCategorys(idParent: idParent, state: state);
+  //   return categorys;
+  // }
 
   //change update
   changeUpdate({bool? isComment, bool? isSend, bool? isUpdateTitle}) {

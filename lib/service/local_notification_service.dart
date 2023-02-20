@@ -71,14 +71,14 @@ class LocalNotificationService {
     );
   }
 
-  Future<void> showNotification({
-    required int id,
-    required String title,
-    required String body,
-    String? route,
-  }) async {
+  Future<void> showNotification(
+      {required int id,
+      required String title,
+      required String body,
+      required String payload}) async {
     final details = await _notificationDetails();
-    await _localNotificationService.show(id, title, body, details);
+    await _localNotificationService.show(id, title, body, details,
+        payload: payload);
   }
 
   Future<void> showScheduledNotification(

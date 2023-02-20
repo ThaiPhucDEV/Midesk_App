@@ -57,12 +57,15 @@ class DioHttpProvider {
     }));
   }
 
-  Future<dynamic> dioPutRequest(String? constantBase,
-      {body, Map<String, dynamic>? params}) async {
+  Future<dynamic> dioPutRequest(
+    String? constantBase, {
+    body,
+    Map<String, dynamic>? params,
+  }) async {
     // var responseJson;
     var responseJson;
     try {
-      Response res = await dio!.put(baseV2 + constantBase!,
+      Response res = await dio!.put(url + constantBase!,
           data: body,
           options: Options(headers: {
             HttpHeaders.contentTypeHeader: "application/json",
@@ -73,10 +76,10 @@ class DioHttpProvider {
         responseJson = _returnResponse(res);
       }
       return responseJson;
-    } on DioError catch (e) {
-      throw FetchDataException(
-          message: 'No Internet connection', errorCode: e.response?.statusCode);
+    } catch (_) {
+      print("No internet");
     }
+    return responseJson;
   }
 
   Future<dynamic> dioPatchRequest(
@@ -130,11 +133,11 @@ class DioHttpProvider {
 
   Future<dynamic> dioGetRequest(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    print("dioGetRequest $baseV2");
+    print("dioGetRequest $url");
     var responseJson;
     try {
       var res = await dio!.get(
-        baseV2 + constantBase!,
+        url + constantBase!,
         queryParameters: params,
       );
       if (res != null) {
@@ -161,16 +164,15 @@ class DioHttpProvider {
 
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
-      print('status code ' + e.response!.statusCode.toString());
-      throw FetchDataException(
-          message: 'No Internet connection', errorCode: e.response?.statusCode);
+      print('status code' + e.response!.statusCode.toString());
+      throw FetchDataException(message: 'No Internet connection');
     }
     return responseJson;
   }
 
   Future<dynamic> dioPostRequest(String? constantBase,
       {body, Map<String, dynamic>? params}) async {
-    print("dioPostRequest $baseV2");
+    print("dioPostRequest $url");
     var responseJson;
     Map<String, String> headers = {
       'Content-type': 'application/json',
@@ -178,7 +180,7 @@ class DioHttpProvider {
     };
     try {
       Response res = await dio!.post(
-        baseV2 + constantBase!,
+        url + constantBase!,
         data: body,
         queryParameters: params,
         // options: Options(contentType: 'multipart/form-data')
@@ -206,10 +208,10 @@ class DioHttpProvider {
 
   Future<dynamic> dioPostRequestUploadServer(String? constantBase,
       {body}) async {
-    print("dioPostRequest $baseV2");
+    print("dioPostRequest $url");
     var responseJson;
     try {
-      Response res = await dio!.post(baseV2 + constantBase!,
+      Response res = await dio!.post(url + constantBase!,
           data: body,
           options: Options(headers: {"Content-Type": "multipart/form-data"}));
       print("POST RESPONSE ${res.statusCode}");
@@ -229,7 +231,7 @@ class DioHttpProvider {
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
     Response res = await dio!.delete(
-      baseV2 + constantBase,
+      url + constantBase,
       data: body,
       queryParameters: params,
     );
@@ -278,9 +280,6 @@ class DioHttpProvider {
         case 406:
           throw BadRequestException(
               errorCode: 406, message: response.data.toString());
-        case 422:
-          throw BadRequestException(
-              errorCode: 422, message: response.data.toString());
           break;
         case 500:
           print('ERROR 500');
