@@ -173,7 +173,7 @@ class _LoginFormState extends State<LoginForm> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(8.0, 0, 0, 0),
                     child: Image.asset(
-                      kh1,
+                      logoMideskLogin,
                       width: MediaQuery.of(context).size.width / 5,
                     ),
                   ),
@@ -286,38 +286,38 @@ class _LoginFormState extends State<LoginForm> {
                           const Text(AppString.checkboxRename)
                         ],
                       ),
-                      TextButton(
-                          onPressed: () {},
-                          child: const Text(AppString.textForgotpassword))
+                      // TextButton(
+                      //     onPressed: () {},
+                      //     child: const Text(AppString.textForgotpassword))
                     ],
                   ),
-                  const Padding(
-                    padding: EdgeInsets.all(8.0),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Center(child: Text(AppString.textQrcode)),
-                    ),
-                  ),
-                  SizedBox(
-                      width: double.infinity,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            unnamed,
-                            width: 30,
-                            height: 30,
-                          ),
-                          TextButton(
-                              onPressed: () {
-                                Navigator.push(
-                                    context,
-                                    CupertinoPageRoute(
-                                        builder: (context) => CameraQRCode()));
-                              },
-                              child: const Text(AppString.textLoginbyQR))
-                        ],
-                      )),
+                  // const Padding(
+                  //   padding: EdgeInsets.all(8.0),
+                  //   child: SizedBox(
+                  //     width: double.infinity,
+                  //     child: Center(child: Text(AppString.textQrcode)),
+                  //   ),
+                  // ),
+                  // SizedBox(
+                  //     width: double.infinity,
+                  //     child: Row(
+                  //       mainAxisAlignment: MainAxisAlignment.center,
+                  //       children: [
+                  //         Image.asset(
+                  //           unnamed,
+                  //           width: 30,
+                  //           height: 30,
+                  //         ),
+                  //         TextButton(
+                  //             onPressed: () {
+                  //               Navigator.push(
+                  //                   context,
+                  //                   CupertinoPageRoute(
+                  //                       builder: (context) => CameraQRCode()));
+                  //             },
+                  //             child: const Text(AppString.textLoginbyQR))
+                  //       ],
+                  //     )),
                 ],
               ),
             )),

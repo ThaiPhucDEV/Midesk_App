@@ -55,6 +55,7 @@ class ChatCard extends StatelessWidget {
                                 color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
+                              // Chỗ này 1 
                               child: Padding(
                                   padding: const EdgeInsets.all(2.0),
                                   child: _icons(chats.channel ?? "")))),

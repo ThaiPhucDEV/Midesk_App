@@ -21,6 +21,8 @@ import '../../service/local_notification_service.dart';
 import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
+import '../navigation/Argument/agrument.dart';
+import '../navigation/router.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
@@ -48,7 +50,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   init() async {
-    
     var data = User.fromJson(userMap);
     String deviceToken = await getDeviceToken();
     print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
@@ -68,8 +69,6 @@ class _HomeScreenState extends State<HomeScreen> {
               print(
                   "############################################################")
             });
-    
-    //listenToNotification();
   }
 
   void logout() {
@@ -344,13 +343,17 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void listenToNotification() =>
-      LocalNotificationService().onNotificationClick.stream.listen(onNoticationListener);
-
   void onNoticationListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {
-      print('payload $payload');
-
+      var jsonPayload = jsonDecode(payload);
+      print('String Payload::  $payload');
+      Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+              arguments:
+                  ArgDetailTicket(index: 1, id: 6520, titleTicket: "James"))
+          // setState(() {
+          //   isCount = isCount + 1;
+          // });
+          .then((value) => print('ok'));
     }
   }
 }

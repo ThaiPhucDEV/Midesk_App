@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -20,6 +22,7 @@ import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/local_notification_service.dart';
@@ -118,13 +121,14 @@ class _MyAppState extends State<MyApp> {
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print('Got a message whilst in the foreground!');
       //print('Message data: ${message.notification!.title}');
-      LocalNotificationService().showNotification(
+      
+      if (message.notification != null) {
+        print('Message also contained a notification: ${message.notification}');
+        LocalNotificationService().showNotification(
           id: message.notification.hashCode,
           title: message.notification!.title!,
           body: message.notification!.body!,
           payload: message.data.toString());
-      if (message.notification != null) {
-        print('Message also contained a notification: ${message.notification}');
       }
     });
 
@@ -259,7 +263,7 @@ class _MyAppState extends State<MyApp> {
 
   void onNoticationListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {
-      print('payload $payload');
+      print('String Payload:::: $payload');
     }
   }
 }
@@ -290,3 +294,14 @@ void showMyDialog({String message = ''}) {
         });
   }
 }
+
+// void onNoticationListener(String? payload) {
+//   var jsonPayload = jsonDecode(payload!);
+//     print('String Payload::  $payload');
+//     Navigator.pushNamed(
+//             locator<NavigationService>().navigatorKey.currentContext!,
+//             RoutePaths.screen_ticketDetail,
+//             arguments:
+//                 ArgDetailTicket(index: 1, id: 6520, titleTicket: "James"))
+//         .then((value) => print('ok'));
+// }

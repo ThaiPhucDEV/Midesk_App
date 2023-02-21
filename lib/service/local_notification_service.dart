@@ -1,10 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:rxdart/subjects.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
+
+import '../main.dart';
+import '../screen/navigation/Argument/agrument.dart';
+import '../screen/navigation/router.dart';
 
 class LocalNotificationService {
   LocalNotificationService();
@@ -19,7 +25,7 @@ class LocalNotificationService {
         await _localNotificationService.getNotificationAppLaunchDetails();
 
     const AndroidInitializationSettings androidInitializationSettings =
-        AndroidInitializationSettings('@drawable/ic_launcher.png');
+        AndroidInitializationSettings('@mipmap/ic_launcher');
 
     IOSInitializationSettings iosInitializationSettings =
         IOSInitializationSettings(
@@ -36,15 +42,6 @@ class LocalNotificationService {
 
     final didNotificationLaunchApp =
         notificationAppLaunchDetails?.didNotificationLaunchApp ?? false;
-    // if (didNotificationLaunchApp) {
-    //   var payload = notificationAppLaunchDetails!.notificationResponse!.payload;
-    //   onSelectNotification(payload);
-    // } else {
-    //   await _localNotificationService.initialize(
-    //     settings,
-    //     onDidReceiveNotificationResponse: onSelectNotificationForeground,
-    //   );
-    // }
 
     await _localNotificationService.initialize(
       settings,
@@ -69,14 +66,14 @@ class LocalNotificationService {
     );
   }
 
-  Future<void> showNotification({
-    required int id,
-    required String title,
-    required String body,
-    required String payload
-  }) async {
+  Future<void> showNotification(
+      {required int id,
+      required String title,
+      required String body,
+      required String payload}) async {
     final details = await _notificationDetails();
-    await _localNotificationService.show(id, title, body, details, payload: payload);
+    await _localNotificationService.show(id, title, body, details,
+        payload: payload);
   }
 
   Future<void> showScheduledNotification(
@@ -118,7 +115,15 @@ class LocalNotificationService {
   void onSelectNotification(String? payload) {
     print('payload $payload');
     if (payload != null && payload.isNotEmpty) {
-      onNotificationClick.add(payload);
+       onNotificationClick.add(payload);
+      // var jsonPayload = jsonDecode(payload);
+      // print('String Payload::  $payload');
+      // Navigator.pushNamed(
+      //         NavigationService().navigatorKey.currentContext!,
+      //         RoutePaths.screen_ticketDetail,
+      //         arguments:
+      //             ArgDetailTicket(index: 1, id: 6520, titleTicket: "James"))
+      //     .then((value) => print('ok'));
     }
   }
 }
