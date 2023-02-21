@@ -114,6 +114,7 @@ class DioHttpProvider {
         baseV2 + constantBase!,
         queryParameters: params,
       );
+      print('dioGetRequest1 ' + res.toString());
       if (res != null) {
         responseJson = _returnResponse(res);
       }
@@ -185,7 +186,8 @@ class DioHttpProvider {
         queryParameters: params,
         // options: Options(contentType: 'multipart/form-data')
       );
-
+      print('Data of Respone:');
+      print(res.toString());
       print("POST RESPONSE ${res.statusCode}");
       if (res.statusCode == 401) {
         throw BadRequestException();

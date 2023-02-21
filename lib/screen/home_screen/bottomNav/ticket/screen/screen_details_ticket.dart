@@ -123,11 +123,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.initState();
     auth.init(userMap);
     _cubit = context.read<TicketDetailCubit>();
-    // _cubit.init(widget.id.toString());
-    _cubit
-        .fetchTicket(id: widget.id.toString())
-        .whenComplete(() => _cubit.getCategorysCubit());
-    // .whenComplete(() => _cubit.fetchDepartmentsCubit());
+    _cubit.fetchTicket(id: widget.id.toString());
     titleController.text = widget.titleTicket;
     title2Controller.text = titleController.text;
     _cubit.changeStateIsShowOption(false);
@@ -328,6 +324,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 id: state.ticket.id,
                                 title: title2Controller.text);
                           }
+                          _cubit.changeUpdate(isSend: false);
 
                           textWriteAReply.clear();
                           _cubit.changeVisible(payload: true);
@@ -1093,34 +1090,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     if (rs != null) {
       List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
       _cubit.loadingFile(files);
-    }
-    //print(extension);
-    // if (rs != null) {
-    //   var p = <XFile>[];
-    //   rs.files.map((x) {
-    //     return p.add(x);
-    //   }).toList();
-
-    //   _cubit.loadingFile(p);
-    //   //_files!.addAll(rs);
-    //   // print('length file ${_files.length}');
-    //   // getFile(context);
-
-    // }
-  }
-
-  removeImages(BuildContext context, int index, TicketDetailState state) {
-    if (state.images.isNotEmpty) {
-      state.images.removeAt(index);
-    }
-  }
-
-  removeFile(BuildContext context, int index, TicketDetailState state) async {
-    if (state.files.isNotEmpty) {
-      state.files.removeAt(index);
-      setState(() {
-        _files;
-      });
     }
   }
 
@@ -1950,8 +1919,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   left: 95.0,
                                   child: GestureDetector(
                                     onTap: () {
-                                      removeImages(contexts, index, state);
-                                      _cubit.removeItem(index);
+                                      // removeImages(contexts, index, state);
+                                      _cubit.removeImage(index);
                                     },
                                     child: const Icon(
                                       Icons.remove_circle,
@@ -2029,7 +1998,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           right: 4.0,
                           child: GestureDetector(
                             onTap: () {
-                              removeFile(contexts, index, state);
+                              _cubit.removeFiles(index);
                             },
                             child: const Icon(
                               size: 18.0,
@@ -2193,10 +2162,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       {required int ticketId,
       required int parentId,
       required List<dynamic> list}) {
+    _cubit = context.read<TicketDetailCubit>();
+    bool loading = true;
+    _cubit.getCategorysCubit().then((value) => loading = false);
+
     showDialog(
       context: context,
       builder: (context) {
-        return SizedBox(
+        return BlocProvider.value(
+          value: _cubit,
           child: Dialog(
             backgroundColor: Color(0xFFEFEFEF),
             shape: const RoundedRectangleBorder(
@@ -2231,59 +2205,73 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       onChanged: (value) {},
                     ),
                   ),
-                  SizedBox(height: 6.0),
-                  Expanded(
-                    child: ListView(
-                      padding: EdgeInsets.only(top: 5.0),
-                      shrinkWrap: true,
-                      children: [
-                        for (var item in list)
-                          InkWell(
-                            onTap: () async {
-                              if (item['childs'] == null ||
-                                  item['childs'].isEmpty) {
-                                _cubit.updateCategoryTicketCubit(
-                                  id: ticketId,
-                                  idCategory: item['id'],
-                                );
-
-                                Navigator.of(context).pop();
-                              } else {
-                                Navigator.of(context).pop();
-                                var list2 = await _cubit
-                                    .getCategorysCubit(idParent: item['id'])
-                                    .whenComplete(
-                                        () => _cubit.isSend(valueNew: true));
-                                showCategories(
-                                    ticketId: ticketId,
-                                    parentId: item['id'],
-                                    list: list2);
-                              }
-                            },
-                            child: Container(
-                              color: Colors.white,
-                              margin: EdgeInsets.symmetric(
-                                  horizontal: 5.0, vertical: 5.0),
-                              padding: EdgeInsets.all(10.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                  const SizedBox(height: 6.0),
+                  BlocBuilder<TicketDetailCubit, TicketDetailState>(
+                    builder: (context, state) {
+                      return !loading
+                          ? Expanded(
+                              child: ListView(
+                                padding: EdgeInsets.only(top: 5.0),
+                                shrinkWrap: true,
                                 children: [
-                                  SizedBox(
-                                    width: SizeExtension.maxWidth * 0.55,
-                                    child: Text(item['name'],
-                                        overflow: TextOverflow.ellipsis),
-                                  ),
-                                  (item['childs'] == null ||
-                                          item['childs'].isEmpty)
-                                      ? Icon(null)
-                                      : Icon(Icons.arrow_right)
+                                  for (var item in list)
+                                    InkWell(
+                                      onTap: () async {
+                                        if (item['childs'] == null ||
+                                            item['childs'].isEmpty) {
+                                          _cubit.updateCategoryTicketCubit(
+                                            id: ticketId,
+                                            idCategory: item['id'],
+                                          );
+
+                                          Navigator.of(context).pop();
+                                        } else {
+                                          Navigator.of(context).pop();
+                                          var list2 = await _cubit
+                                              .getCategorysCubit(
+                                                  idParent: item['id'])
+                                              .whenComplete(() => _cubit.isSend(
+                                                  valueNew: true));
+                                          showCategories(
+                                              ticketId: ticketId,
+                                              parentId: item['id'],
+                                              list: list2);
+                                        }
+                                      },
+                                      child: Container(
+                                        color: Colors.white,
+                                        margin: EdgeInsets.symmetric(
+                                            horizontal: 5.0, vertical: 5.0),
+                                        padding: EdgeInsets.all(10.0),
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            SizedBox(
+                                              width:
+                                                  SizeExtension.maxWidth * 0.55,
+                                              child: Text(item['name'],
+                                                  overflow:
+                                                      TextOverflow.ellipsis),
+                                            ),
+                                            (item['childs'] == null ||
+                                                    item['childs'].isEmpty)
+                                                ? Icon(null)
+                                                : Icon(Icons.arrow_right)
+                                          ],
+                                        ),
+                                      ),
+                                    )
                                 ],
                               ),
-                            ),
-                          )
-                      ],
-                    ),
+                            )
+                          : Container(
+                              height: 200,
+                              child: Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                            );
+                    },
                   ),
                   SizedBox(
                     height: 8.0,

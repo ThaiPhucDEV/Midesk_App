@@ -20,14 +20,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       : super(TicketDetailState());
 
   Future fetchDepartmentsCubit() async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data = await ticketRepo.fetchDepartmentsRepo();
     emit(state.copyWith(
         ticketstatus: TicketDetailStatus.success, departments: data));
   }
 
   Future fetchRequester() async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data = await ticketRepo.fetchRequester();
     emit(state.copyWith(
         contacts: data, ticketstatus: TicketDetailStatus.success));
@@ -112,25 +112,24 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future sendFileToServe(int id) async {
-    var dataImage = state.images;
-    var value = state.files;
+    List<XFile> value = state.files.toList();
+    List<XFile> images = state.images;
+    value.addAll(images);
+
     emit(state.copyWith(
-      ticketstatus: TicketDetailStatus.loadingImage,
-      images: [],
-      files: [],
-    ));
-    await ticketRepo.uploadImage(dataImage, id).whenComplete(() async {
-      print('POST IMAGE');
-      return await ticketRepo.uploadFile(value, id).whenComplete(() async {
-        emit(state.copyWith(isSendFile: false));
-        Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
-        emit(state.copyWith(
-            images: [],
-            files: [],
-            ticketstatus: TicketDetailStatus.success,
-            ticket: data));
-      });
+        ticketstatus: TicketDetailStatus.loadingImage, images: [], files: []));
+    // await ticketRepo.uploadImage(dataImage, id).whenComplete(() async {
+    print('POST IMAGE');
+    return await ticketRepo.uploadFile(value, id).whenComplete(() async {
+      emit(state.copyWith(isSendFile: false));
+      Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
+      emit(state.copyWith(
+          images: [],
+          files: [],
+          ticketstatus: TicketDetailStatus.success,
+          ticket: data));
     });
+    // });
   }
 
   loadingImages(List<XFile> imagePatch) async {
@@ -221,12 +220,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(isVisible: payload));
   }
 
-  removeItem(int index) {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
-    // state.images.removeAt(index);
-    emit(state.copyWith(
-      ticketstatus: TicketDetailStatus.success,
-    ));
+  removeImage(int index) {
+    if (state.images.isNotEmpty) {
+      state.images.removeAt(index);
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+    }
+  }
+
+  removeFiles(int index) {
+    if (state.files.isNotEmpty) {
+      state.files.removeAt(index);
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+    }
   }
 
   Future deleteTicket({required int id}) async {

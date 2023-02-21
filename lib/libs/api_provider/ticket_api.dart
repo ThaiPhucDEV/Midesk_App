@@ -57,11 +57,11 @@ class TicketAPI {
       var data2 = {"content": content, "private": data};
       var res = await _apiDioHttpProvider.dioPostRequest(main, body: data2);
       if (res == null) {
-        return print('Error Null line 52.Ticket api');
+        print('Error Null  Ticket api');
       }
       return res;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e.toString());
     }
   }
 

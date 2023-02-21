@@ -121,10 +121,10 @@ class TicketRepository {
     }
   }
 
-  Future<dynamic> uploadFile(List<XFile>? filePaths, int id) async {
+  Future<dynamic> uploadFile(List<XFile> filePaths, int id) async {
     var data = [];
     String url = 'ticket/attachfile/$id';
-    for (var filePath in filePaths!) {
+    for (var filePath in filePaths) {
       var file = await MultipartFile.fromFile(filePath.path,
           filename: filePath.path.split('/').last);
       data.add(file);

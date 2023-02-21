@@ -96,7 +96,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       required String idTag,
       required String idLabel}) async {
     var dataImage = state.images;
-
     var value = state.files;
     var db = <XFile>[];
     db.addAll(dataImage);

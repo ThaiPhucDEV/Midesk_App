@@ -2,11 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:rxdart/subjects.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
+
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:rxdart/subjects.dart';
-import 'package:timezone/timezone.dart' as tz;
-import 'package:timezone/data/latest.dart' as tz;
+
+import '../screen/navigation/Argument/agrument.dart';
 
 class LocalNotificationService {
   LocalNotificationService();
@@ -71,16 +74,6 @@ class LocalNotificationService {
     );
   }
 
-  Future<void> showNotification(
-      {required int id,
-      required String title,
-      required String body,
-      required String payload}) async {
-    final details = await _notificationDetails();
-    await _localNotificationService.show(id, title, body, details,
-        payload: payload);
-  }
-
   Future<void> showScheduledNotification(
       {required int id,
       required String title,
@@ -112,6 +105,16 @@ class LocalNotificationService {
         payload: payload);
   }
 
+  Future<void> showNotification(
+      {required int id,
+      required String title,
+      required String body,
+      required String payload}) async {
+    final details = await _notificationDetails();
+    await _localNotificationService.show(id, title, body, details,
+        payload: payload);
+  }
+
   void onDidReceiveLocalNotification(
       int id, String? title, String? body, String? payload) {
     print('id $id');
@@ -120,11 +123,15 @@ class LocalNotificationService {
   void onSelectNotification(String? payload) {
     print('payload $payload');
 
+    // var db = DataParam.fromJson(payload);
+    var data = jsonDecode(payload!);
+
 //SHow screen when have payload
     if (payload != null && payload.isNotEmpty) {
       var naviKey = locator<NavigationService>().navigatorKey;
-
-      naviKey.currentState!.pushNamed(payload);
+      naviKey.currentState!.pushNamed(data['name_router'],
+          arguments: ArgDetailTicket(
+              index: 2, id: data['id'], titleTicket: data['title']));
     }
   }
 }
