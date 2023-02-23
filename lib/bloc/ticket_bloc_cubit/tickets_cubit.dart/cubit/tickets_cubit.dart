@@ -39,6 +39,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     ]);
   }
 
+  dispore() {}
+
   changeTicketFilter(TicketsFilter filters, int? id) async {
     emit(state.copyWith(filter: filters, state: StateStatus.success));
     await loadTickets(refresh: true, filter: filters, id: id);

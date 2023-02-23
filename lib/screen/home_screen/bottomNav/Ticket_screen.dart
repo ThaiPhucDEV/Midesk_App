@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -46,11 +47,9 @@ class _TicketScreenState extends State<TicketScreen> {
     print('data of Shared');
     print(data.toString());
     var id = data.data_user.agent_id;
-
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.init(id);
-
     _bloc = context.read<TicketsCubit>();
     controller = ScrollController()..addListener(_scrollListener);
   }
@@ -288,7 +287,6 @@ class _TicketScreenState extends State<TicketScreen> {
         children: [
           Expanded(
             child: ListView.builder(
-              // physics: BouncingScrollPhysics(),
               padding: const EdgeInsets.only(top: 10.0),
               controller: controller,
               itemBuilder: (context, index) {
@@ -1010,8 +1008,7 @@ class _TicketScreenState extends State<TicketScreen> {
                               });
                             },
                             child: const Padding(
-                              padding:
-                                  EdgeInsets.symmetric(horizontal: 5),
+                              padding: EdgeInsets.symmetric(horizontal: 5),
                               child: Text(
                                 'Confirm',
                                 style: TextStyle(
@@ -1039,7 +1036,8 @@ class _TicketScreenState extends State<TicketScreen> {
         backgroundColor: color,
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.all(Radius.circular(20))),
-        insetPadding: const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
+        insetPadding:
+            const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
         child: Container(
           height: MediaQuery.of(context).size.height * height,
           width: MediaQuery.of(context).size.width * width,

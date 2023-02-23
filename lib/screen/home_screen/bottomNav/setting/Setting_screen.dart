@@ -57,8 +57,7 @@ class _SettingScreenState extends State<SettingScreen> {
               print(value),
               BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut()),
               PreferenceUtils.remove("profile"),
-              print(
-                  "############################################################")
+              print("#########################################")
             });
   }
 

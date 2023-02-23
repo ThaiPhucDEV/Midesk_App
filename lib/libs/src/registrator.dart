@@ -24,6 +24,23 @@ class UnHandledResponse {
 }
 
 class Registrator {
+  UA? _ua;
+  Transport? _transport;
+  URI? _registrar;
+  int? _expires;
+  String? _call_id;
+  late int _cseq;
+  URI? _to_uri;
+  Timer? _registrationTimer;
+  late bool _registering;
+  bool? _registered;
+  late String _contact;
+  List<String>? _extraHeaders;
+  late String _extraContactParams;
+
+  bool? get registered => _registered;
+
+  Transport? get transport => _transport;
   Registrator(UA ua, [Transport? transport]) {
     int reg_id = 1; // Force reg_id to 1.
 
@@ -62,31 +79,12 @@ class Registrator {
     // Custom Contact URI params for REGISTER and un-REGISTER.
     setExtraContactUriParams(
         ua.configuration!.register_extra_contact_uri_params);
-
     if (reg_id != null) {
       _contact += ';reg-id=$reg_id';
       _contact +=
           ';+sip.instance="<urn:uuid:${_ua!.configuration!.instance_id}>"';
     }
   }
-
-  UA? _ua;
-  Transport? _transport;
-  URI? _registrar;
-  int? _expires;
-  String? _call_id;
-  late int _cseq;
-  URI? _to_uri;
-  Timer? _registrationTimer;
-  late bool _registering;
-  bool? _registered;
-  late String _contact;
-  List<String>? _extraHeaders;
-  late String _extraContactParams;
-
-  bool? get registered => _registered;
-
-  Transport? get transport => _transport;
 
   void setExtraHeaders(List<String>? extraHeaders) {
     _extraHeaders = extraHeaders ?? <String>[];

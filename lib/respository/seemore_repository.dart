@@ -17,20 +17,20 @@ class SeemoreRepository {
     }
   }
 
-  Future getCategorys({int idParent = 0, TicketDetailState? state}) async {
-    try {
-      var data = await api.getCategorys(idParent: idParent);
-      if (data['status'] == false) {
-        // state?.checkAction = false;
-        return Future.error(data.toString());
-      } else {
-        // state?.checkAction = true;
-        return data['data']['data'];
-      }
-    } on AppException catch (e) {
-      return Future.error(e.toString());
-    }
-  }
+  // Future getCategorys({int idParent = 0, TicketDetailState? state}) async {
+  //   try {
+  //     var data = await api.getCategorys(idParent: idParent);
+  //     if (data['status'] == false) {
+  //       // state?.checkAction = false;
+  //       return Future.error(data.toString());
+  //     } else {
+  //       // state?.checkAction = true;
+  //       return data['data']['data'];
+  //     }
+  //   } on AppException catch (e) {
+  //     return Future.error(e.toString());
+  //   }
+  // }
 
   //delete label
 

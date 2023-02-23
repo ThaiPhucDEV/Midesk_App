@@ -92,7 +92,8 @@ class _ItemCommentState extends State<ItemComment> {
                           )),
                     ),
                     Text(DateCommon.formatTime(widget.date),
-                        style: const TextStyle(fontSize: 13.0, color: kDateTime)),
+                        style:
+                            const TextStyle(fontSize: 13.0, color: kDateTime)),
                   ],
                 ),
               )
@@ -103,8 +104,7 @@ class _ItemCommentState extends State<ItemComment> {
               // child: buildDetailHTML(context, widget.title)),
               child: Builder(
                 builder: (context) {
-                  return 
-                  HtmlWidget(
+                  return HtmlWidget(
                     widget.title,
                     // onTapImage: (p0) {
                     //   Navigator.push(

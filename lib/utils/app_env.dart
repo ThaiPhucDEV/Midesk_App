@@ -6,12 +6,12 @@ class AppEnvironment {
 
   String? version;
   //DEV
-  String url = dotenv.get('DEV_URL_V3');
-  String baseV2 = dotenv.get('DEV_URL_V2');
+  String url = dotenv.get('DEV_URL_V3', fallback: '');
+  String baseV2 = dotenv.get('DEV_URL_V2', fallback: '');
 
   // PRD
-  String url_prd = dotenv.get('PRD_URL_V3');
-  String base_prd_v2 = dotenv.get('PRD_URL_V2');
+  String url_prd = dotenv.get('PRD_URL_V3', fallback: '');
+  String base_prd_v2 = dotenv.get('PRD_URL_V2', fallback: '');
 
   String getApiURL() {
     if (kReleaseMode) {

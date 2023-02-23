@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
+
+import '../../network/rest_api.dart';
 
 class SocketService {
   static late StreamController<MessageDetail> _socketResponse;
@@ -25,34 +28,84 @@ class SocketService {
     _userName = name;
   }
 
-  static void sendMessage(ChatMessage chats, String? message) {
+  static void sendMessage(ChatMessage chats, String? message, List<XFile> _image) {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
+    var _files;
+    var params;
     String? fullname = user.data_user.fullname;
-    var params = {
-      'channel': chats.channel,
-      'group_id': chats.groupid,
-      'message': '$message',
-      'page_id': chats.id_page,
-      'link_images': [
-        {
-          "urlImage":
-              "https://app-api.midesk.vn/storage/I6qwB24dtxgp8pDY5CyjiBC6UzHafO7svO0FTSyB.jpg"
-        },
-        {
-          "urlImage":
-              "https://app-api.midesk.vn/storage/I6qwB24dtxgp8pDY5CyjiBC6UzHafO7svO0FTSyB.jpg"
-        }
-      ],
-      'key_id': chats.id_key,
-      'user_id': user.data_user.agent_id,
-      'created_by': fullname
-    };
-    _socket.emit('SEND_MESSAGE_SOCIAL', params);
+    if (_image.isNotEmpty) {
+      try {
+        convertFile(_image).then((value) => {
+              params = {
+                'channel': chats.channel,
+                'group_id': chats.groupid,
+                'message': '$message',
+                'page_id': chats.id_page,
+                'link_images': value,
+                'key_id': chats.id_key,
+                'user_id': user.data_user.agent_id,
+                'created_by': fullname
+              },
+              print("=============== sendMessage ==================="),
+              print(params),
+              _socket.emit('SEND_MESSAGE_SOCIAL', params),
+              _image = [],
+            });
+            //removeAllImages();
+      } catch (e) {
+        print('=============== Error Message ===================');
+        print(e);
+      }
+    } else {
+      params = {
+        'channel': chats.channel,
+        'group_id': chats.groupid,
+        'message': '$message',
+        'page_id': chats.id_page,
+        'link_images': [],
+        'key_id': chats.id_key,
+        'user_id': user.data_user.agent_id,
+        'created_by': fullname
+      };
+      try {
+        _socket.emit('SEND_MESSAGE_SOCIAL', params);
+      } catch (e) {
+        print("========================== ERROR =============================");
+        print(e);
+      }
+    }
   }
 
-  static void connectAndListen(ChatMessage chats) {
+  static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
+    var pathFile;
+    List<String> data = [];
+    xFile.forEach((element) {
+      pathFile = element.path;
+      data.add(pathFile);
+    });
+    var dataRes = fileUpload(data);
+    return dataRes;
+  }
+
+  static Future<List<dynamic>> fileUpload(List<String> filepath) async {
+    List uploadList = [];
+    var formData = FormData();
+    for (var file in filepath) {
+      formData.files.addAll([
+        MapEntry("file[]", await MultipartFile.fromFile(file)),
+      ]);
+    }
+    final res = await DioHttpProvider()
+        .dioPostRequestUploadServer('upload', body: formData);
+    print(
+        '===================================== **** OBJECT **** =====================================');
+    print(res['data']);
+    return res['data'] ?? [];
+  }
+
+  static void connectAndListen(ChatMessage chats, String serverUrl) {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
@@ -70,7 +123,7 @@ class SocketService {
               _socket.emit('room', {
                 'room': "room_2",
                 'fullname': fullname,
-                'level': user.data_user.level,
+                'level': "amin",
                 'accountid': 1999,
                 'array_agent': "",
                 'array_team': "",

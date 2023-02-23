@@ -9,6 +9,7 @@ import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
@@ -105,6 +106,13 @@ class AppRoute {
             );
           },
         );
+      case RoutePaths.screen_NewContact:
+        return MaterialPageRoute<String>(
+          settings: settings,
+          builder: (context) {
+            return ScreenNewContact();
+          },
+        );
     }
     return null;
   }
@@ -113,7 +121,7 @@ class AppRoute {
 class RoutePaths {
   static const String screen_sigUp = '/sign-up';
   static const String screen_signIn = '/sign-in';
-  static const String screen_home = '/home';
+  static const String screen_home = '/';
   static const String screen_ticketDetail = '/ticket_detail';
   static const String screen_ticketSeemore = '/ticket_seemore';
   static const String screen_messenger = '/messenger';

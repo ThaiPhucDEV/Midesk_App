@@ -11,6 +11,7 @@ import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/core/observe.dart';
+import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/libs/src/sip_ua_helper.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
@@ -85,6 +86,7 @@ Future main() async {
 final userRepository = UserRepository();
 
 class MyApp extends StatefulWidget {
+  
   MyApp({
     Key? key,
   }) : super(key: key);
@@ -103,42 +105,43 @@ class _MyAppState extends State<MyApp> {
   }
 
   init() async {
+    //run when kill
     await LocalNotificationService().intialize();
-    listenToNotification();
-
-    ///gives you the message on which user taps
-    ///and it opened the app from terminated state
     FirebaseMessaging.instance.getInitialMessage().then((message) {
+      //print('[FCM] Tab in run when kill:  ${message!.data}');
       if (message != null) {
-        print("[FCM] getInitialMessage  ${message}");
-        // final routeFromMessage = message.data["route"];
-
-        // Navigator.of(context).pushNamed(routeFromMessage);
+        var route = message.data['screen'];
+        var dataid = message.data["id"];
+        var datatitle = message.data["title"];
+        print('123123' + dataid.toString());
+        if (route != null) {
+          locator<NavigationService>().navigatorKey.currentState?.pushNamed(
+              route,
+              arguments: ArgDetailTicket(
+                  index: 2, id: int.parse(dataid), titleTicket: datatitle));
+        }
       }
     });
+    //get token
+    var token = FirebaseMessaging.instance.getToken();
+    print('getToken Device:' + token.toString());
 
     // foreground
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      print('Got a message whilst in the foreground!');
-      //print('Message data: ${message.notification!.title}');
-      
-      if (message.notification != null) {
-        print('Message also contained a notification: ${message.notification}');
-        LocalNotificationService().showNotification(
-          id: message.notification.hashCode,
-          title: message.notification!.title!,
-          body: message.notification!.body!,
-          payload: message.data.toString());
-      }
+      var data = message.notification!;
+      LocalNotificationService().showNotification(
+          id: data.hashCode,
+          title: data.title ?? "",
+          body: data.body ?? "",
+          payload: message.data['payload']);
     });
 
     ///When the app is in background but opened and user taps
     ///on the notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      print('[FCM] Tab in Background:  ${message.data}');
+      LocalNotificationService().onSelectNotification(message.data['payload']);
       print('Background Tapped Notification  ${message}');
-      // final routeFromMessage = message.data["route"];
-
-      // Navigator.of(context).pushNamed(routeFromMessage);
     });
   }
 
