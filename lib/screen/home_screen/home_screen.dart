@@ -48,7 +48,6 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   init() async {
-    
     var data = User.fromJson(userMap);
     String deviceToken = await getDeviceToken();
     print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
@@ -68,7 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
               print(
                   "############################################################")
             });
-    
+
     //listenToNotification();
   }
 
@@ -344,13 +343,14 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  void listenToNotification() =>
-      LocalNotificationService().onNotificationClick.stream.listen(onNoticationListener);
+  void listenToNotification() => LocalNotificationService()
+      .onNotificationClick
+      .stream
+      .listen(onNoticationListener);
 
   void onNoticationListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {
       print('payload $payload');
-
     }
   }
 }

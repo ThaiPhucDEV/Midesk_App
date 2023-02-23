@@ -1266,9 +1266,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   if (checkPerEdit()) {
                                     var list = await _cubit.getCategorysCubit();
                                     showCategories(
-                                        ticketId: state.ticket.id,
-                                        parentId: 0,
-                                        list: list);
+                                      ticketId: state.ticket.id,
+                                      parentId: 0,
+                                      list: list,
+                                    );
                                   }
                                 },
                                 child: Row(
@@ -2163,12 +2164,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       required int parentId,
       required List<dynamic> list}) {
     _cubit = context.read<TicketDetailCubit>();
-    bool loading = true;
-    _cubit.getCategorysCubit().then((value) => loading = false);
+    // bool loading = true;
 
-    showDialog(
+    // _cubit.getCategorysCubit().then((value) => loading = false);
+
+    showGeneralDialog(
       context: context,
-      builder: (context) {
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black45,
+      transitionDuration: const Duration(milliseconds: 200),
+      pageBuilder: (BuildContext buildContext, Animation animation,
+          Animation secondaryAnimation) {
         return BlocProvider.value(
           value: _cubit,
           child: Dialog(
@@ -2208,8 +2215,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   const SizedBox(height: 6.0),
                   BlocBuilder<TicketDetailCubit, TicketDetailState>(
                     builder: (context, state) {
-                      return !loading
-                          ? Expanded(
+                      return// !loading
+                      //     ?
+                           Expanded(
                               child: ListView(
                                 padding: EdgeInsets.only(top: 5.0),
                                 shrinkWrap: true,
@@ -2264,13 +2272,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     )
                                 ],
                               ),
-                            )
-                          : Container(
-                              height: 200,
-                              child: Center(
-                                child: CircularProgressIndicator(),
-                              ),
                             );
+                          // : Container(
+                          //     height: 200,
+                          //     child: Center(
+                          //       child: CircularProgressIndicator(),
+                          //     ),
+                          //   );
                     },
                   ),
                   SizedBox(

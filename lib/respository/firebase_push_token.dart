@@ -12,7 +12,7 @@ class FirebaseTokenRepository {
       "extension": 3000,
       "platform": platform
     };
-
+    print('dioPost Method insertToken');
     final response =
         await apiDioHttpProvider.dioPostRequest('Device', params: params);
     return response;

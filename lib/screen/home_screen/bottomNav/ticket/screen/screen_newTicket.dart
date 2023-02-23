@@ -202,115 +202,189 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     selectedRadioPriority = '-';
   }
 
-  void showCategories(
+  showCategories(
       {int? ticketId, required int parentId, required List<dynamic> list}) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return SizedBox(
-          child: Dialog(
-            backgroundColor: Color(0xFFEFEFEF),
-            shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(10.0))),
-            alignment: Alignment.center,
-            child: Container(
-              height: 350,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration:
-                  BoxDecoration(borderRadius: BorderRadius.circular(20)),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12.0),
-                    child: Text(
-                      AppString.textCategory,
-                      style: TextStyleCustom.dynamicRegularTextStyle(
-                          fontSize: 18, fontWeight: FontWeight.w500),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: TextFormField(
-                      decoration: InputDecoration(
-                        hintText: '\t\tSearch',
-                        suffixIcon: IconButton(
-                          onPressed: () {},
-                          icon: Icon(Icons.search),
-                        ),
-                      ),
-                      onChanged: (value) {},
-                    ),
-                  ),
-                  SizedBox(height: 6.0),
-                  Expanded(
-                    child: ListView(
-                      padding: EdgeInsets.only(top: 5.0),
-                      shrinkWrap: true,
-                      children: [
-                        for (var item in list)
-                          InkWell(
-                            onTap: () async {
-                              if (item['childs'] == null ||
-                                  item['childs'].isEmpty) {
-                                // cubit.updateCategoryTicketCubit(
-                                //   id: ticketId,
-                                //   idCategory: item['id'],
-                                // );
-                                cubit
-                                    .changeCategory(
-                                        data: item['name'].toString(),
-                                        idcate: item['id'].toString())
-                                    .whenComplete(
-                                        () => Navigator.of(context).pop());
-                              } else {
-                                Navigator.of(context).pop();
-                                var list2 = await cubit.getCategorysCubit(
-                                    idParent: item['id']);
-                                cubit.changeCategory1(
-                                  data: item['name'].toString(),
-                                );
-                                showCategories(
-                                    ticketId: ticketId,
-                                    parentId: item['id'],
-                                    list: list2);
-                              }
-                            },
-                            child: Container(
-                              color: Colors.white,
-                              margin: EdgeInsets.symmetric(
-                                  horizontal: 5.0, vertical: 5.0),
-                              padding: EdgeInsets.all(10.0),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  SizedBox(
-                                    width: SizeExtension.maxWidth * 0.55,
-                                    child: Text(item['name'],
-                                        overflow: TextOverflow.ellipsis),
-                                  ),
-                                  (item['childs'] == null ||
-                                          item['childs'].isEmpty)
-                                      ? Icon(null)
-                                      : Icon(Icons.arrow_right)
-                                ],
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        transitionDuration: const Duration(milliseconds: 200),
+        pageBuilder: (BuildContext buildContext, Animation animation,
+            Animation secondaryAnimation) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: Text(AppString.textCategory,
+                                style: TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding:
+                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
+                          ),
+                          Container(
+                            margin: EdgeInsets.symmetric(horizontal: 30.0),
+                            child: Card(
+                              elevation: 0,
+                              color: kEFEFEF,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+                                child: TextFormField(
+                                  controller: edittingSearch,
+                                  decoration: InputDecoration(
+                                      hintText: AppString.textSearch,
+                                      hintStyle: TextStyle(color: kCFCFCF),
+                                      suffixIcon: IconButton(
+                                        icon: Icon(Icons.search),
+                                        onPressed: () {},
+                                      )),
+                                ),
                               ),
                             ),
+                          ),
+                          Container(
+                            height: MediaQuery.of(context).size.height * 0.286,
+                            padding: EdgeInsets.only(bottom: 15.0),
+                            child: ListView(
+                              padding: EdgeInsets.only(top: 5.0),
+                              shrinkWrap: true,
+                              children: [
+                                for (var item in list)
+                                  Padding(
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 20.0),
+                                    child: Card(
+                                      child: InkWell(
+                                        onTap: () async {
+                                          if (item['childs'] == null ||
+                                              item['childs'].isEmpty) {
+                                            cubit
+                                                .changeCategory(
+                                                    data:
+                                                        item['name'].toString(),
+                                                    idcate:
+                                                        item['id'].toString())
+                                                .whenComplete(() =>
+                                                    Navigator.of(context)
+                                                        .pop());
+                                          } else {
+                                            Navigator.of(context).pop();
+                                            var list2 =
+                                                await cubit.getCategorysCubit(
+                                                    idParent: item['id']);
+                                            cubit.changeCategory1(
+                                              data: item['name'].toString(),
+                                            );
+                                            showCategories(
+                                                ticketId: ticketId,
+                                                parentId: item['id'],
+                                                list: list2);
+                                          }
+                                        },
+                                        child: Container(
+                                          color: Colors.white,
+                                          margin: EdgeInsets.symmetric(
+                                              horizontal: 5.0, vertical: 5.0),
+                                          padding: EdgeInsets.all(10.0),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              SizedBox(
+                                                width: SizeExtension.maxWidth *
+                                                    0.55,
+                                                child: Text(item['name'],
+                                                    overflow:
+                                                        TextOverflow.ellipsis),
+                                              ),
+                                              (item['childs'] == null ||
+                                                      item['childs'].isEmpty)
+                                                  ? Icon(null)
+                                                  : Icon(Icons.arrow_right)
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                              ],
+                            ),
                           )
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    height: 8.0,
-                  )
-                ],
-              ),
+                        ],
+                      )),
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                    color: kEFEFEF,
+                  )),
             ),
-          ),
-        );
-      },
-    );
+          );
+        });
+
+    // child: ListView(
+    //   padding: EdgeInsets.only(top: 5.0),
+    //   shrinkWrap: true,
+    //   children: [
+    //     for (var item in list)
+    //       InkWell(
+    //         onTap: () async {
+    //           if (item['childs'] == null ||
+    //               item['childs'].isEmpty) {
+    //             // cubit.updateCategoryTicketCubit(
+    //             //   id: ticketId,
+    //             //   idCategory: item['id'],
+    //             // );
+    //             cubit
+    //                 .changeCategory(
+    //                     data: item['name'].toString(),
+    //                     idcate: item['id'].toString())
+    //                 .whenComplete(
+    //                     () => Navigator.of(context).pop());
+    //           } else {
+    //             Navigator.of(context).pop();
+    //             var list2 = await cubit.getCategorysCubit(
+    //                 idParent: item['id']);
+    //             cubit.changeCategory1(
+    //               data: item['name'].toString(),
+    //             );
+    //             showCategories(
+    //                 ticketId: ticketId,
+    //                 parentId: item['id'],
+    //                 list: list2);
+    //           }
+    //         },
+    //         child: Container(
+    //           color: Colors.white,
+    //           margin: EdgeInsets.symmetric(
+    //               horizontal: 5.0, vertical: 5.0),
+    //           padding: EdgeInsets.all(10.0),
+    //           child: Row(
+    //             mainAxisAlignment:
+    //                 MainAxisAlignment.spaceBetween,
+    //             children: [
+    //               SizedBox(
+    //                 width: SizeExtension.maxWidth * 0.55,
+    //                 child: Text(item['name'],
+    //                     overflow: TextOverflow.ellipsis),
+    //               ),
+    //               (item['childs'] == null ||
+    //                       item['childs'].isEmpty)
+    //                   ? Icon(null)
+    //                   : Icon(Icons.arrow_right)
+    //             ],
+    //           ),
+    //         ),
+    //       )
+    //   ],
+    // ),
   }
 
   setSelectedRadioTitle(Object val) {
@@ -1626,7 +1700,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               ),
             ),
           );
-          ;
         });
   }
 

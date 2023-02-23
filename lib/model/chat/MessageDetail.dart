@@ -22,15 +22,28 @@ class ResponseMessage {
 class Data {
   //Users? users;
   ChatContact? chatContact;
-  ResponseDataMessage? responseDataMessage;
+  ChatData? chatData;
 
   //const Data.empty({this.users = const []});
 
-  Data({this.chatContact, this.responseDataMessage});
+  Data({this.chatContact, this.chatData});
   // const Data.empty(
   //     {this.chatContact = const ChatContact.empty(),
   //     this.responseDataMessage = const ResponseDataMessage.empty()});
+
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
+    print(jsonData['chat_data']);
+    // List<List<dynamic>> chatDat = jsonData['chat_data'] == null
+    //     ? []
+    //     : jsonData['chat_data'] as List<List>;
+
+    // print(chatDat);
+
+    // var chatDatResult = chatDat.reduce((value, element) {
+    //   value.addAll(element);
+    //   return value;
+    // });
+
     return Data(
         // users: jsonData['user'] == []
         //     ? null
@@ -38,15 +51,13 @@ class Data {
         chatContact: jsonData['chat_contact'] != null
             ? ChatContact.fromRawJson(jsonData['chat_contact'])
             : null,
-        responseDataMessage: jsonData['chat_data'] == null
-            ? null
-            : (ResponseDataMessage.fromRawJson(jsonData['chat_data'])));
+        chatData: ChatData.fromRawJson(jsonData['chat_data']));
   }
   Map<String, dynamic> toJson() {
     return {
       //"user": users,
       "chat_contact": chatContact,
-      "chat_data": responseDataMessage,
+      "chat_data": chatData,
     };
   }
 }
@@ -168,41 +179,46 @@ class ChatContact {
   }
 }
 
-class ResponseDataMessage {
+class ChatData {
   final int current_page;
   final List<MessageDetail> data;
 
-  const ResponseDataMessage({
+  const ChatData({
     required this.current_page,
     required this.data,
   });
 
-  ResponseDataMessage copyWith({
+  ChatData copyWith({
     int? current_page,
     List<MessageDetail>? data,
   }) {
-    return ResponseDataMessage(
+    return ChatData(
       current_page: current_page ?? this.current_page,
       data: data ?? this.data,
     );
   }
 
-  factory ResponseDataMessage.init() {
-    return const ResponseDataMessage(current_page: 1, data: []);
+  factory ChatData.init() {
+    return const ChatData(current_page: 1, data: []);
   }
 
   set data(List<MessageDetail> newData) {
     data.addAll(newData);
   }
 
-  factory ResponseDataMessage.fromRawJson(Map<String, dynamic> jsonData) {
-    return ResponseDataMessage(
-        current_page:
-            jsonData['current_page'] == null ? 0 : (jsonData['current_page']),
-        data:
-            ((jsonData['data'] == [] ? [] : jsonData['data']) as List<dynamic>)
-                .map((e) => MessageDetail.fromRawJson(e))
-                .toList());
+  factory ChatData.fromRawJson(dynamic jsonData) {
+    jsonData as List<dynamic>;
+    List<MessageDetail> data = [];
+
+    jsonData.forEach((e) {
+      e as List;
+      print(e);
+      final messages = e.map((e) => MessageDetail.fromRawJson(e)).toList();
+
+      data.addAll(messages);
+    });
+
+    return ChatData(current_page: 0, data: data);
   }
   Map<String, dynamic> toJson() {
     return {
@@ -219,7 +235,7 @@ class MessageDetail {
   final String? name;
   final String? item;
   final String? message;
-  final int? datecreate;
+  final int datecreate;
   final String? type;
   final String? status;
   final int? reply;
@@ -232,7 +248,7 @@ class MessageDetail {
     this.name,
     this.item,
     this.message,
-    this.datecreate,
+    this.datecreate = 0,
     this.type,
     this.status,
     this.reply,
@@ -274,7 +290,9 @@ class MessageDetail {
         name: jsonData['name'],
         item: jsonData['item'],
         message: jsonData['message'],
-        datecreate: jsonData['datecreate'],
+        datecreate: DateTime.tryParse(jsonData['datecreate'] ?? '')
+                ?.microsecondsSinceEpoch ??
+            8640000000000000 - 100,
         type: jsonData['type'],
         status: jsonData['status'],
         reply: jsonData['reply'],

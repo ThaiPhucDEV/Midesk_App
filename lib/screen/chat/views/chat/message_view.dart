@@ -48,7 +48,9 @@ class MessageView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 15.0),
             child: Text(
-              DateCommon.convertTimeStampToHumanDate(chat.datecreate!),
+              DateCommon.convertTimeStampToHumanDate(
+                  // chat.datecreate,
+                  0),
               style: const TextStyle(fontSize: 10),
             ),
           ),
@@ -79,7 +81,7 @@ class MessageView extends StatelessWidget {
                           child: const CircleAvatar(
                             radius: 20,
                             backgroundImage:
-                                AssetImage("assets/images/user_2.png"),
+                                AssetImage("assets/images/user_4.png"),
                           ),
                         ),
                       buildContentMessage(chat, isSendByUser),
@@ -125,9 +127,9 @@ class ImageMessage extends StatelessWidget {
     String? uriImage;
     var parseImageToUri = '';
     var parseString;
-    var day = DateCommon.convertTimeStampToDay(message.datecreate!);
-    var month = DateCommon.convertTimeStampToMonth(message.datecreate!);
-    var year = DateCommon.convertTimeStampToYears(message.datecreate!);
+    var day = DateCommon.convertTimeStampToDay(message.datecreate);
+    var month = DateCommon.convertTimeStampToMonth(message.datecreate);
+    var year = DateCommon.convertTimeStampToYears(message.datecreate);
     if (message.channel == 'facebook') {
       parseString = message.url!;
     } else {

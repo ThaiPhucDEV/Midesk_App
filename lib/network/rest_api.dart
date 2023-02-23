@@ -65,6 +65,7 @@ class DioHttpProvider {
     // var responseJson;
     var responseJson;
     try {
+      print('dioPutRequest');
       Response res = await dio!.put(url + constantBase!,
           data: body,
           options: Options(headers: {
@@ -114,7 +115,7 @@ class DioHttpProvider {
         baseV2 + constantBase!,
         queryParameters: params,
       );
-      print('dioGetRequest1 ' + res.toString());
+      print('dioGetRequestWithV2 ' + res.toString());
       if (res != null) {
         responseJson = _returnResponse(res);
       }
@@ -165,7 +166,10 @@ class DioHttpProvider {
 
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
+      print(e.response?.data.toString());
+      responseJson = e.response!.data;
       print('status code' + e.response!.statusCode.toString());
+
       throw FetchDataException(message: 'No Internet connection');
     }
     return responseJson;

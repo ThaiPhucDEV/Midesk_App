@@ -6,26 +6,28 @@ import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:rxdart/rxdart.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 class SocketService {
-  static late StreamController<MessageDetail> _socketResponse;
-  static late StreamController<List<String>> _userResponse;
+  late BehaviorSubject<MessageDetail> socketResponse =
+      BehaviorSubject<MessageDetail>();
+  late BehaviorSubject<List<String>> _userResponse =
+      BehaviorSubject<List<String>>();
   static late io.Socket _socket;
   static String _userName = '';
 
   static String? get userId => _socket.id;
 
-  static Stream<MessageDetail> get getResponse =>
-      _socketResponse.stream.asBroadcastStream();
-  static Stream<List<String>> get userResponse =>
-      _userResponse.stream.asBroadcastStream();
+  Stream<MessageDetail> get getResponse => // nhận được data api->
+      socketResponse.stream;
+  Stream<List<String>> get userResponse => _userResponse.stream;
 
   static void setUserName(String name) {
     _userName = name;
   }
 
-  static void sendMessage(ChatMessage chats, String? message) {
+  void sendMessage(ChatMessage chats, String? message) {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
@@ -52,15 +54,15 @@ class SocketService {
     _socket.emit('SEND_MESSAGE_SOCIAL', params);
   }
 
-  static void connectAndListen(ChatMessage chats) {
+  void connectAndListen(ChatMessage chats) {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
     String? fullname = user.data_user.fullname;
-    _socketResponse = StreamController<MessageDetail>();
-    _userResponse = StreamController<List<String>>();
+    socketResponse = BehaviorSubject<MessageDetail>();
+    _userResponse = BehaviorSubject<List<String>>();
     _socket = io.io(serverUrl, <String, dynamic>{
-      "transports": ['websocket']
+      "transports": ['polling']
     });
     _socket.connect();
 
@@ -102,16 +104,16 @@ class SocketService {
         (data) => {print('RESPONSE_SEND_MESSAGE_SOCIAL'), print(data)});
   }
 
-  static void dispose() {
+  void dispose() {
     _socket.dispose();
     _socket.destroy();
     _socket.close();
     _socket.disconnect();
-    _socketResponse.close();
+    socketResponse.close();
     _userResponse.close();
   }
 
-  static coverToListChat(List<dynamic> data) async {
+  coverToListChat(List<dynamic> data) async {
     for (var i in data) {
       MessageDetail message = MessageDetail.fromRawJson(i);
       setMessage(
@@ -129,7 +131,7 @@ class SocketService {
     }
   }
 
-  static setMessage(
+  setMessage(
     int? id,
     int? grouped,
     String? channel,
@@ -149,11 +151,11 @@ class SocketService {
         name: name,
         item: item,
         message: message,
-        datecreate: datecreate,
+        datecreate: datecreate ?? 0,
         type: type,
         status: status,
         reply: reply,
         url: url);
-    _socketResponse.sink.add(messageModel);
+    socketResponse.sink.add(messageModel); //
   }
 }

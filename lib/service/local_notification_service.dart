@@ -59,9 +59,10 @@ class LocalNotificationService {
 
   Future<NotificationDetails> _notificationDetails() async {
     const AndroidNotificationDetails androidNotificationDetails =
-        AndroidNotificationDetails('channel_id', 'channel_name',
+        AndroidNotificationDetails('channel_id3', 'channel_name',
             channelDescription: 'description',
             importance: Importance.max,
+            sound: RawResourceAndroidNotificationSound('notification'),
             priority: Priority.max,
             playSound: true);
 

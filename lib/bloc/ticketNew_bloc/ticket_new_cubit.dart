@@ -116,14 +116,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idLabel: idLabel)
         .then((value) => emit(state.copyWith(state: StateStatus.submitted)))
         .onError((AppException error, stackTrace) {
-      if (error.errorCode == 422) {
-        print(error.errorCode.toString() + '402');
+      if (error.errorCode != 200) {
+        print('status code2 ' + error.errorCode.toString());
         emit(state.copyWith(
             message: 'New creation failed, please try again!',
             state: StateStatus.failure));
-      }
-      if (error.errorCode == 500 || error.errorCode == 403) {
-        emit(state.copyWith(message: '403!', state: StateStatus.failure));
       }
     });
   }
