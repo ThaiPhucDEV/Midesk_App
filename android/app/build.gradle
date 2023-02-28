@@ -84,7 +84,7 @@ android {
         minSdkVersion 23
         targetSdkVersion 32
         versionCode 184
-        versionName "1.03.8"
+        versionName "1.03.10"
         // PRD 1.0.0
         multiDexEnabled true
 
