@@ -44,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     var data = User.fromJson(userMap);
-    //logout();
+    //getEnv();
     init();
     super.initState();
   }
@@ -78,6 +78,11 @@ class _HomeScreenState extends State<HomeScreen> {
     PreferenceUtils.remove("profile");
   }
 
+  // getEnv() async {
+  //   final env = await AppEnvironment(version: 'v3').parseStringToMap(assetsFileName: '.env');
+  //   print("Day la gia tri version khi chia ENV:  ${env}");
+  // }
+
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
   int bottomSelectedIndex = 0;
@@ -88,7 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     var data = User.fromJson(userMap);
     // notifications.fetchNotifications(id: data.data_user.agent_id);
-
+    
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
         onWillPop: () async {
@@ -155,6 +160,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   //           height: SizeExtension.safeBlockHorizontal! * 6,
                   //         ),
                   //       )),
+                  // ANCAMS
                   BottomNavigationBarItem(
                       activeIcon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
@@ -342,20 +348,6 @@ class _HomeScreenState extends State<HomeScreen> {
       } else {
         return TicketScreen();
       }
-    }
-  }
-
-  void onNoticationListener(String? payload) {
-    if (payload != null && payload.isNotEmpty) {
-      var jsonPayload = jsonDecode(payload);
-      print('String Payload::  $payload');
-      Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-              arguments:
-                  ArgDetailTicket(index: 1, id: 6520, titleTicket: "James"))
-          // setState(() {
-          //   isCount = isCount + 1;
-          // });
-          .then((value) => print('ok'));
     }
   }
 }

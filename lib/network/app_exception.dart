@@ -1,6 +1,6 @@
 class AppException implements Exception {
   final message;
-  int? errorCode;
+  final errorCode;
   final prefix;
 
   AppException([this.errorCode, this.message, this.prefix]);

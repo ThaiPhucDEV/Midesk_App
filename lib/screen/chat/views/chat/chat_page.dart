@@ -23,6 +23,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/utils/dialog_untils.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:pull_to_refresh/pull_to_refresh.dart';
+import 'package:rxdart/rxdart.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
@@ -43,7 +44,6 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../../../model/chat/QuickChat.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
-
 class ChatPage extends StatefulWidget {
   //final SIPUAHelper? _helper;
   ChatPage({Key? key, required this.chats}) : super(key: key);
@@ -63,10 +63,9 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
-
+  SocketService? socketService;
   //
   final List<types.Message> _messages = [];
-
 
   @override
   void initState() {
@@ -76,8 +75,17 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     //_bindEventListeners();
     connectAndListen(widget.chats);
     //_loadQuick();
+    //socketService = BehaviorSubject() as SocketService?;
+    // loadPost();
     super.initState();
   }
+
+  // loadPost() {
+  //   _cubit.fetchData(id: widget.chats.id!).then((value) {
+  //     socketService?.socketResponse.sink.add(value);
+  //     return value;
+  //   });
+  // }
 
   @override
   void dispose() {
@@ -151,7 +159,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
           message.name,
           message.item,
           message.message,
-          message.datecreate,
+          0,
+          // message.datecreate,
           message.type,
           message.status,
           message.reply,
@@ -179,7 +188,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         name: name,
         item: item,
         message: message,
-        datecreate: datecreate,
+        datecreate: datecreate ?? 0,
         type: type,
         status: status,
         reply: reply,
@@ -242,7 +251,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         isLoading = true;
       }
       if (state is ChatPageLoaded) {
-        messageChat = state.responseMessage.responseDataMessage!.data;
+        // messageChat = state.responseMessage.responseDataMessage!.data;
+        messageChat = state.responseMessage.chatData!.data;
         contact = state.responseMessage.chatContact;
       }
 

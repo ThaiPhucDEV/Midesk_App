@@ -509,8 +509,8 @@ class TicketAPI {
       print('data response');
       print(respone.toString());
       return respone;
-    } on AppException catch (error) {
-      return Future.error(error);
+    } on AppException catch (e) {
+      return Future.error(e);
     }
   }
 

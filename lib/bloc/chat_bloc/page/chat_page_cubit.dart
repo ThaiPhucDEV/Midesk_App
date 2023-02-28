@@ -13,12 +13,12 @@ class ChatPageCubit extends Cubit<ChatPageState> {
   ChatPageCubit(this._chatPageRepository) : super(ChatPageInitial());
   int page = 1;
   int limit = 20;
-  fetchData({required int id, bool refresh = false}) async {
+  Future fetchData({required int id, bool refresh = false}) async {
     // if (refresh == true) {
     //   emit(ChatPageLoading(isFirstFetch: page == 1));
     // }
     emit(ChatPageLoading(isFirstFetch: page == 1));
-    
+
     await _chatPageRepository.fetchingMessage(page, limit, id)!.then((value) {
       page++;
       if (value != null) {

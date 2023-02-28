@@ -28,7 +28,8 @@ class SocketService {
     _userName = name;
   }
 
-  static void sendMessage(ChatMessage chats, String? message, List<XFile> _image) {
+  static void sendMessage(
+      ChatMessage chats, String? message, List<XFile> _image) {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
@@ -53,7 +54,7 @@ class SocketService {
               _socket.emit('SEND_MESSAGE_SOCIAL', params),
               _image = [],
             });
-            //removeAllImages();
+        //removeAllImages();
       } catch (e) {
         print('=============== Error Message ===================');
         print(e);
@@ -202,7 +203,7 @@ class SocketService {
         name: name,
         item: item,
         message: message,
-        datecreate: datecreate,
+        datecreate: datecreate ?? 0,
         type: type,
         status: status,
         reply: reply,

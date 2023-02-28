@@ -64,7 +64,7 @@ class MagicSearch extends SearchDelegate<String> {
     List<DataContacts> suggestionList2 = query.isEmpty
         ? recentCity
         : data.where((element) {
-            return element.fullname!
+            return element.fullname
                 .toLowerCase()
                 .startsWith(query.toLowerCase());
           }).toList();

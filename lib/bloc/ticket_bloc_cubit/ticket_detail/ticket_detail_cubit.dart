@@ -274,7 +274,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         .then((value) {
       emit(state.copyWith(isUpdateTitle: false));
       print('updateTitle Cubit');
-      fetchTicketNoLoading(id: id.toString());
+      // fetchTicket(id: id.toString(), refresh: true);
       emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
     });
 

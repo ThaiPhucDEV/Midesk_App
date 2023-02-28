@@ -44,13 +44,14 @@ class _TicketScreenState extends State<TicketScreen> {
     super.initState();
     authPermission.init(userMap);
     var data = User.fromJson(userMap);
+    _bloc = context.read<TicketsCubit>();
     print('data of Shared');
     print(data.toString());
     var id = data.data_user.agent_id;
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.init(id);
-    _bloc = context.read<TicketsCubit>();
+
     controller = ScrollController()..addListener(_scrollListener);
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AppEnvironment {
@@ -16,15 +17,10 @@ class AppEnvironment {
   String getApiURL() {
     if (kReleaseMode) {
       // PRD URL
-      // if (version == "v3") {
-      //   return url_prd;
-      // } else {
-      //   return base_prd_v2;
-      // }
       if (version == "v3") {
-        return url;
+        return url_prd;
       } else {
-        return baseV2;
+        return base_prd_v2;
       }
     } else {
       // Dev URL
@@ -35,4 +31,20 @@ class AppEnvironment {
       }
     }
   }
+
+  Future<Map<String, String>> parseStringToMap({String assetsFileName = '.env'}) async {
+  final lines = await rootBundle.loadString(assetsFileName);
+  Map<String, String> environment = {};
+  for (String line in lines.split('\n')) {
+    line = line.trim();
+    if (line.contains('=') //Set Key Value Pairs on lines separated by =
+        &&
+        !line.startsWith(RegExp(r'=|#'))) {
+      //No need to add emty keys and remove comments
+      List<String> contents = line.split('=');
+      environment[contents[0]] = contents.sublist(1).join('=');
+    }
+  }
+  return environment;
+}
 }
