@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -6,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
@@ -40,11 +42,12 @@ class ScreenNewTicket extends StatefulWidget {
 
 class _ScreenNewTicketState extends State<ScreenNewTicket> {
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   // var actions = action();
   late TicketNewCubit cubit;
   late TicketDetailCubit cubitDetails;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> _formKey2 = GlobalKey<FormState>();
   List persons = [];
   List original = [];
   TextEditingController edittingTitle = TextEditingController();
@@ -99,9 +102,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   ];
   final _tag = ['Midesk', 'MiCXM', 'MiPBX', 'miscall'];
   List<Color> _colorTag = [kMideskTag, kMiCXMTag, kMiPBXTag, kMisscallTag];
-  // var dataAssignee = Ticket.fakeDataAssignee;
-  final dataFake = Ticket.fakeData;
-
+  // var dataAssignee = Ticket.fakeDataAssignee
+  Timer? _debounceTimer;
   bool visibility = true;
   Future loadingImage() async {
     List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
@@ -153,42 +155,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     }
   }
 
-  void loadData() {
-    var db = [];
-    var maps = {};
-    dataFake.forEach((element) {
-      maps = {
-        "id": element.id,
-        "createby": element.createby,
-      };
-      db.add(maps);
-    });
-    print(db.toList());
-    //
-    original = db;
-    persons = db;
-    setState(() {});
-  }
-
-  void search(String query) {
-    if (query.isEmpty) {
-      persons = original;
-      setState(() {});
-      return;
-    }
-    query = query.toLowerCase();
-    print(query);
-    List results = [];
-    persons.forEach((p) {
-      var names = p["createby"].toString().toLowerCase();
-      if (names.contains(query)) {
-        results.add(p);
-      }
-    });
-    persons = results;
-    setState(() {});
-  }
-
   @override
   void initState() {
     // TODO: implement initState
@@ -196,7 +162,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     super.initState();
     cubit = BlocProvider.of<TicketNewCubit>(context);
     cubit.init();
-
     selectedRadioStatus = '-';
     visibility = true;
     selectedRadioPriority = '-';
@@ -405,7 +370,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         allowMultiple: true,
         type: FileType.custom,
-        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx']);
+        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
     var path = rs.toString();
     final extension = p.extension(path);
     result = extension.contains('pdf');
@@ -427,6 +392,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     //   // getFile(context);
 
     // }
+  }
+
+  @override
+  void dispose() {
+    txtQuery.removeListener(_onSearchChange);
+    _debounceTimer?.cancel();
+    super.dispose();
   }
 
   @override
@@ -474,14 +446,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ),
-                  key: _scaffoldKey,
                   body: Column(children: [
                     Container(
                       color: Colors.grey[50],
                       padding: const EdgeInsets.symmetric(
                           vertical: 12.0, horizontal: 15.0),
                       child: Form(
-                        key: _formKey,
+                        // key: _formKey,
                         child: TextFormField(
                           style: TextStyle(fontWeight: FontWeight.bold),
                           controller: edittingTitle,
@@ -829,7 +800,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 padding: const EdgeInsets.symmetric(
                     vertical: 12.0, horizontal: 15.0),
                 child: Form(
-                  key: _formKey,
+                  key: _formKey2,
                   child: TextFormField(
                     style: TextStyle(fontWeight: FontWeight.bold),
                     controller: edittingTitle,
@@ -972,7 +943,17 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           dialogAssigneeCreate(
                                               state: state, contextt: context);
                                         },
-                                        child: Text(AppString.textAssign),
+                                        child: RichText(
+                                            text: TextSpan(children: [
+                                          TextSpan(
+                                            text: AppString.textAssign,
+                                          ),
+                                          // TextSpan(
+                                          //     text: "*",
+                                          //     style: TextStyle(
+                                          //       color: kRedColor,
+                                          //     ))
+                                        ])),
                                         style: ElevatedButton.styleFrom(
                                             primary: kBlueColor),
                                       )
@@ -1222,7 +1203,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                leading: const CircleAvatar(
+                                leading: CircleAvatar(
+                                    child: Text(state.departments[index]
+                                            ['team_name']
+                                        .toString()[0]),
                                     backgroundColor: Colors.amber),
                                 subtitle: Text(
                                   state.departments[index]['countAgent']
@@ -1392,7 +1376,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   } else {
                     NewContact newContact =
                         NewContact(fullname: state.request, phone: state.phone);
-                    if (_formKey.currentState!.validate()) {
+                    if (_formKey2.currentState!.validate()) {
                       if (state.checkKindSend == false) {
                         cubit.createTicket(
                             contact: newContact,
@@ -1405,7 +1389,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             title: edittingTitle.text);
                       }
                     }
-                    if (_formKey.currentState!.validate()) {
+                    if (_formKey2.currentState!.validate()) {
                       if (state.checkKindSend == true) {
                         cubit.createTicketTakeMe(
                             idAgent: idAgent,
@@ -1529,8 +1513,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  leading:
-                                      CircleAvatar(backgroundColor: Colors.red),
+                                  leading: CircleAvatar(
+                                      backgroundColor: Colors.red,
+                                      child: Text(data[index]['fullname']
+                                          .toString()[0])),
                                   subtitle: Text(
                                     data[index]['email'] ?? "null email",
                                     maxLines: 2,
@@ -1559,8 +1545,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       required String title,
       required TicketNewState state}) {
     var user = User.fromJson(userMap);
-    int idContact = user.data_user.contactId;
+
+    final GlobalKey<ScaffoldState> _scafoldKey = new GlobalKey<ScaffoldState>();
     int idAgent = user.data_user.agent_id;
+
+    bool loading = true;
+    cubit = context.read<TicketNewCubit>();
+    cubit.fetchRequester().then((value) => loading = false);
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1570,170 +1561,253 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                    color: kF4F4F4),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                child: DefaultTextStyle(
-                    style: const TextStyle(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          child: Text(
-                            title.toString(),
-                            style: const TextStyle(
-                                color: Colors.black,
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        Card(
-                          elevation: 0,
-                          color: kF4F4F4,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
-                            // padding: const EdgeInsets.all(10.0),
-                            child: TextFormField(
-                              onChanged: (_) {},
-                              controller: txtQuery,
-                              decoration: InputDecoration(
-                                  hintText: AppString.textSearch,
-                                  hintStyle: TextStyle(color: kCFCFCF),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          height: 400.0,
-                          child: ListView.builder(
-                            padding: EdgeInsets.zero,
-                            itemBuilder: (context, index) {
-                              return Card(
-                                child: ListTile(
-                                  onTap: () {
-                                    // state.copyWith(request: req);
-                                    cubit.changeKindSend(value: false);
-                                    cubit.changeRequest(
-                                        data:
-                                            state.contacts.data[index].fullname,
-                                        phone:
-                                            state.contacts.data[index].phone);
-                                    Navigator.pop(context);
-                                  },
-                                  title: Text(
-                                    state.contacts.data[index].fullname,
-                                    style: TextStyle(
-                                      color: kAppBar,
-                                      fontSize: 16.0,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  leading: CircleAvatar(
-                                    child: Text(state
-                                        .contacts.data[index].fullname[0]
-                                        .toString()),
-                                    backgroundColor: Colors.blue,
-                                  ),
-                                  subtitle: Text(
-                                    state.contacts.data[index].email,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
+          return BlocProvider.value(
+            value: cubit,
+            child: BlocBuilder<TicketNewCubit, TicketNewState>(
+              builder: (context, state) {
+                return Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                          borderRadius:
+                              const BorderRadius.all(Radius.circular(15.0)),
+                          color: kF4F4F4),
+                      padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                      child: DefaultTextStyle(
+                          style: const TextStyle(),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                child: Text(
+                                  title.toString(),
+                                  style: const TextStyle(
+                                      color: Colors.black,
+                                      fontSize: 18.0,
+                                      fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              Card(
+                                elevation: 0,
+                                color: kF4F4F4,
+                                child: Container(
+                                  padding:
+                                      EdgeInsets.symmetric(horizontal: 10.0),
+                                  // padding: const EdgeInsets.all(10.0),
+                                  child: TextFormField(
+                                    onChanged: (_) {
+                                      _onSearchChange();
+                                    },
+                                    controller: txtQuery,
+                                    decoration: InputDecoration(
+                                        hintText: AppString.textSearch,
+                                        hintStyle: TextStyle(color: kCFCFCF),
+                                        suffixIcon: IconButton(
+                                          icon: Icon(
+                                              Icons.highlight_remove_sharp),
+                                          onPressed: () {
+                                            txtQuery.clear();
+                                          },
+                                        )),
                                   ),
                                 ),
-                              );
-                            },
-                            itemCount: state.contacts.data.length,
-                            shrinkWrap: true,
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              TextButton(
-                                  onPressed: () {
-                                    Navigator.of(context).pop();
-                                    addnewdialog();
-                                  },
-                                  child: Row(
-                                    children: const [
-                                      CircleAvatar(
-                                        backgroundColor: Colors.blue,
-                                        radius: 10.0,
-                                        child: Icon(Icons.add, size: 14.0),
+                              ),
+                              BlocBuilder<TicketNewCubit, TicketNewState>(
+                                builder: (context, state) {
+                                  if (state.state ==
+                                      StateStatus.loadingDepartment) {
+                                    return SizedBox(
+                                        child: Center(
+                                            child: CircularProgressIndicator()),
+                                        height: 400.0);
+                                  }
+                                  if (state.state == StateStatus.success) {
+                                    return SizedBox(
+                                      height: 400.0,
+                                      child: loading
+                                          ? Center(
+                                              child:
+                                                  CircularProgressIndicator())
+                                          : ListView.builder(
+                                              padding: EdgeInsets.zero,
+                                              itemBuilder: (context, index) {
+                                                return Card(
+                                                  child: ListTile(
+                                                    onTap: () {
+                                                      // state.copyWith(request: req);
+                                                      cubit.changeKindSend(
+                                                          value: false);
+                                                      cubit.changeRequest(
+                                                          data: state
+                                                              .contacts
+                                                              .data[index]
+                                                              .fullname,
+                                                          phone: state
+                                                              .contacts
+                                                              .data[index]
+                                                              .phone);
+                                                      txtQuery.clear();
+
+                                                      Navigator.pop(context);
+                                                    },
+                                                    title: Text(
+                                                      state.contacts.data[index]
+                                                          .fullname,
+                                                      style: TextStyle(
+                                                        color: kAppBar,
+                                                        fontSize: 16.0,
+                                                      ),
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                    leading: CircleAvatar(
+                                                      child: Text(state
+                                                          .contacts
+                                                          .data[index]
+                                                          .fullname[0]
+                                                          .toString()),
+                                                      backgroundColor:
+                                                          Colors.blue,
+                                                    ),
+                                                    subtitle: Text(
+                                                      state.contacts.data[index]
+                                                          .email,
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                              itemCount:
+                                                  state.contacts.data.length,
+                                              shrinkWrap: true,
+                                            ),
+                                    );
+                                  }
+                                  if (state.state ==
+                                      StateStatus.loadDepartmentFailed) {
+                                    return Container(
+                                      height: 400,
+                                      child: Center(
+                                        child: Text(
+                                          AppString.textSearchFailNameContact,
+                                          style: TextStyleCustom
+                                              .dynamicLightTextStyle(
+                                                  fontStyle: FontStyle.italic,
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w300),
+                                        ),
                                       ),
-                                      Padding(
-                                        child: Text(AppString.btnAddnew),
-                                        padding: EdgeInsets.only(left: 5.0),
-                                      )
-                                    ],
-                                  )),
-                              TextButton(
-                                  onPressed: () {
-                                    cubit.changeRequest(
-                                        data: User.fromJson(userMap)
-                                            .data_user
-                                            .fullname);
-                                    cubit.changeIdRequester(idRequest: idAgent);
-                                    cubit.changeKindSend(value: true);
-                                    Navigator.pop(context);
-                                  },
-                                  child: const Text(
-                                    AppString.btnTakeme,
-                                    style: TextStyle(color: Colors.blue),
-                                  ))
+                                    );
+                                  }
+                                  return SizedBox(
+                                      child: Center(
+                                          child: CircularProgressIndicator()),
+                                      height: 400.0);
+                                },
+                              ),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 8.0),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    TextButton(
+                                        onPressed: () {
+                                          Navigator.of(context).pop();
+                                          addnewdialog();
+                                        },
+                                        child: Row(
+                                          children: const [
+                                            CircleAvatar(
+                                              backgroundColor: Colors.blue,
+                                              radius: 10.0,
+                                              child:
+                                                  Icon(Icons.add, size: 14.0),
+                                            ),
+                                            Padding(
+                                              child: Text(AppString.btnAddnew),
+                                              padding:
+                                                  EdgeInsets.only(left: 5.0),
+                                            )
+                                          ],
+                                        )),
+                                    TextButton(
+                                        onPressed: () {
+                                          cubit.changeRequest(
+                                              data: User.fromJson(userMap)
+                                                  .data_user
+                                                  .fullname);
+                                          cubit.changeIdRequester(
+                                              idRequest: idAgent);
+                                          cubit.changeKindSend(value: true);
+                                          Navigator.pop(context);
+                                        },
+                                        child: const Text(
+                                          AppString.btnTakeme,
+                                          style: TextStyle(color: Colors.blue),
+                                        ))
+                                  ],
+                                ),
+                              )
                             ],
-                          ),
-                        )
-                      ],
-                    )),
-              ),
+                          )),
+                    ),
+                  ),
+                );
+              },
             ),
           );
-        });
+        }).whenComplete(() {
+      txtQuery.clear();
+    });
+  }
+
+  void debouncing({required Function() function, int waitForMs = 1000}) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(Duration(milliseconds: waitForMs), function);
+  }
+
+  void _onSearchChange() {
+    debouncing(
+      function: () {
+        print('get search from keyword: ${txtQuery.text}');
+        cubit.searchContactsCubit(data: txtQuery.text);
+      },
+    );
   }
 
   addnewdialog() {
-    return showGeneralDialog(
+    return showDialog(
         context: context,
         barrierDismissible: true,
         barrierLabel:
             MaterialLocalizations.of(context).modalBarrierDismissLabel,
         barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
+        builder: (context) {
           return BlocBuilder<TicketNewCubit, TicketNewState>(
             builder: (context, state) {
-              return Center(
+              return Dialog(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                  backgroundColor: kF4F4F4,
                   child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Container(
-                    decoration: BoxDecoration(
-                        borderRadius:
-                            const BorderRadius.all(Radius.circular(15.0)),
-                        color: kF4F4F4),
-                    padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                    padding: const EdgeInsets.all(15),
                     child: DefaultTextStyle(
                         style: const TextStyle(),
                         child: Form(
                           key: _formKey,
-                          child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  child: Center(
+                          child: SingleChildScrollView(
+                            child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    alignment: Alignment.center,
                                     child: Text(
                                       AppString.textNewRequester,
                                       style: const TextStyle(
@@ -1742,83 +1816,81 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           fontWeight: FontWeight.bold),
                                     ),
                                   ),
-                                ),
-                                SizedBox(
-                                  height: 20,
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 15),
-                                  child: Container(
-                                    height: 1,
-                                    color: kBlackColor,
+                                  Padding(
+                                    padding:
+                                        const EdgeInsets.only(bottom: 12.0),
+                                    child: Divider(
+                                      color: kBlackColor,
+                                      thickness: 2,
+                                    ),
                                   ),
-                                ),
-                                SizedBox(height: 30),
-                                Row(
-                                  children: [
-                                    _buildStyleTitle(AppString.textFullName),
-                                    Text('*',
-                                        style: TextStyle(color: kRedColor))
-                                  ],
-                                ),
-                                _TextFieldNewRequester(
-                                    controller: NewRequesterName),
-                                Row(
-                                  children: [
-                                    _buildStyleTitle(AppString.textPhone),
-                                    Text('*',
-                                        style: TextStyle(color: kRedColor))
-                                  ],
-                                ),
-                                _TextFieldNewRequester(
-                                    type: TextInputType.number,
-                                    controller: NewRequesterPhone),
-                                _buildStyleTitle(AppString.textEmail),
-                                _TextFieldNoCondition(
-                                    controller: NewRequesterEmail),
-                                _buildStyleTitle(AppString.textAddress),
-                                _TextFieldNoCondition(
-                                    controller: NewRequesterAddress),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Container(),
-                                    TextButton(
-                                        onPressed: () {
-                                          if (_formKey.currentState!
-                                              .validate()) {
-                                            NewContact data = NewContact(
-                                                fullname: NewRequesterName.text,
-                                                phone: NewRequesterPhone.text,
-                                                email: NewRequesterEmail.text,
-                                                address:
-                                                    NewRequesterAddress.text);
+                                  Row(
+                                    children: [
+                                      _buildStyleTitle(AppString.textFullName),
+                                      Text('*',
+                                          style: TextStyle(color: kRedColor))
+                                    ],
+                                  ),
+                                  _TextFieldNewRequester(
+                                      controller: NewRequesterName),
+                                  Row(
+                                    children: [
+                                      _buildStyleTitle(AppString.textPhone),
+                                      Text('*',
+                                          style: TextStyle(color: kRedColor))
+                                    ],
+                                  ),
+                                  _TextFieldNewRequester(
+                                      type: TextInputType.number,
+                                      controller: NewRequesterPhone),
+                                  _buildStyleTitle(AppString.textEmail),
+                                  _TextFieldNoCondition(
+                                      controller: NewRequesterEmail),
+                                  _buildStyleTitle(AppString.textAddress),
+                                  _TextFieldNoCondition(
+                                      controller: NewRequesterAddress),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Container(),
+                                      TextButton(
+                                          onPressed: () {
+                                            if (_formKey.currentState!
+                                                .validate()) {
+                                              NewContact data = NewContact(
+                                                  fullname:
+                                                      NewRequesterName.text,
+                                                  phone: NewRequesterPhone.text,
+                                                  email: NewRequesterEmail.text,
+                                                  address:
+                                                      NewRequesterAddress.text);
 
-                                            cubit
-                                                .createRequester(data)
-                                                .then((value) {
-                                              // cubit.changeRequest(
-                                              //     data: data.fullname);
+                                              cubit
+                                                  .createRequester(data)
+                                                  .then((value) {
+                                                // cubit.changeRequest(
+                                                //     data: data.fullname);
 
-                                              NewRequesterName.clear();
-                                              NewRequesterPhone.clear();
-                                              NewRequesterEmail.clear();
-                                              NewRequesterAddress.clear();
-                                              Navigator.pop(context);
-                                            });
-                                          }
-                                        },
-                                        child: const Text(
-                                          AppString.textSubmit,
-                                          style: TextStyle(color: Colors.blue),
-                                        )),
-                                  ],
-                                )
-                              ]),
-                        ))),
-              ));
+                                                NewRequesterName.clear();
+                                                NewRequesterPhone.clear();
+                                                NewRequesterEmail.clear();
+                                                NewRequesterAddress.clear();
+                                                Navigator.pop(context);
+                                              });
+                                            }
+                                          },
+                                          child: const Text(
+                                            AppString.textSubmit,
+                                            style:
+                                                TextStyle(color: Colors.blue),
+                                          )),
+                                    ],
+                                  )
+                                ]),
+                          ),
+                        )),
+                  ));
             },
           );
         });

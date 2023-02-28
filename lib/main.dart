@@ -108,14 +108,18 @@ class _MyAppState extends State<MyApp> {
     FirebaseMessaging.instance.getInitialMessage().then((message) {
       if (message != null) {
         var route = message.data['screen'];
-        var dataid = message.data["id"];
+        var dataid = message.data["code"];
         var datatitle = message.data["title"];
         print('123123' + dataid.toString());
         if (route != null) {
-          locator<NavigationService>().navigatorKey.currentState?.pushNamed(
-              route,
-              arguments: ArgDetailTicket(
-                  index: 2, id: int.parse(dataid), titleTicket: datatitle));
+          locator<NavigationService>()
+              .navigatorKey
+              .currentState
+              ?.pushNamed('/$route',
+                  arguments: ArgDetailTicket(
+                    index: 2,
+                    id: int.parse(dataid),
+                  ));
         }
         // print("[FCM] getInitialMessage  ${message}");
 
@@ -149,13 +153,18 @@ class _MyAppState extends State<MyApp> {
     ///on the notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       var route = message.data['screen'];
-      var dataid = message.data["id"];
+      var dataid = message.data["code"];
       var datatitle = message.data["title"];
       print('123123' + dataid.toString());
       if (route != null) {
-        locator<NavigationService>().navigatorKey.currentState?.pushNamed(route,
-            arguments: ArgDetailTicket(
-                index: 2, id: int.parse(dataid), titleTicket: datatitle));
+        locator<NavigationService>()
+            .navigatorKey
+            .currentState
+            ?.pushNamed('/$route',
+                arguments: ArgDetailTicket(
+                  index: 2,
+                  id: int.parse(dataid),
+                ));
       }
 
       print('Background Tapped Notification  ${message}');

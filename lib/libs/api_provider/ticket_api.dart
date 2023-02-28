@@ -425,6 +425,19 @@ class TicketAPI {
     }
   }
 
+  Future searchContactAPI(String value) async {
+    try {
+      String url = 'contact';
+      var params = {"search": "fullname<like>$value"};
+      var res =
+          await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
+
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
   Future createTicketTakeMeAPI(
       {required String title,
       required String idAgent,

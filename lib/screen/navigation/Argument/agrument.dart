@@ -23,8 +23,7 @@ class ArgSeemore {
 
 class ArgDetailTicket {
   final int id;
-  final String titleTicket;
   final int index;
 
-  ArgDetailTicket({this.id = 0, this.titleTicket = '', this.index = -1});
+  ArgDetailTicket({this.id = 0, this.index = -1});
 }

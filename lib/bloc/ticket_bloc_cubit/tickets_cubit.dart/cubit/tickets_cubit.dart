@@ -5,6 +5,7 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
+import '../../../../model/user/User.dart';
 import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
@@ -20,6 +21,21 @@ class TicketsCubit extends Cubit<TicketsState> {
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
 /*-----tickets------*/
+  getTicket() {
+    var data = User.fromJson(userMap);
+    var idUser = data.data_user.agent_id;
+    if (state.department != null) {
+      // khong chon department
+      final id = state.selectedDepartment;
+
+      getTicketByDepartmentCubit(id: id);
+    } else {
+      // da chon department
+      final id = idUser;
+      final filter = state.filter;
+      loadTickets(id: id, refresh: false, filter: filter);
+    }
+  }
 
   Future getTotalTicketcubit() async {
     var rs = await repository.getTotalTicketRepo();

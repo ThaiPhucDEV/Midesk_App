@@ -51,6 +51,16 @@ class TicketRepository {
     });
   }
 
+  Future searchContactsRepo(String data) async {
+    try {
+      var rs = await api.searchContactAPI(data);
+      var res = Contacts.fromJson(rs['data']);
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
   Future createTicketTakeMeRepo(
       {required String title,
       required String idAgent,
@@ -87,6 +97,7 @@ class TicketRepository {
       Future.error(e.toString());
     }
   }
+  //search Requester
 
   //new Ticket - get requester
   Future<Contacts> fetchRequester() async {

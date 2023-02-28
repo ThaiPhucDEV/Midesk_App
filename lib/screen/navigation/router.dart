@@ -36,8 +36,7 @@ class AppRoute {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo),
-              child: DetailTicketScreen(
-                  id: arg.id, titleTicket: arg.titleTicket, indexx: arg.index),
+              child: DetailTicketScreen(id: arg.id, indexx: arg.index),
             );
           },
         );
@@ -121,7 +120,7 @@ class AppRoute {
 class RoutePaths {
   static const String screen_sigUp = '/sign-up';
   static const String screen_signIn = '/sign-in';
-  static const String screen_home = '/';
+  static const String screen_home = '/home';
   static const String screen_ticketDetail = '/ticket_detail';
   static const String screen_ticketSeemore = '/ticket_seemore';
   static const String screen_messenger = '/messenger';

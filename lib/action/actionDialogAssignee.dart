@@ -437,7 +437,9 @@ class DialogAssignee {
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),
-                                    leading: const CircleAvatar(
+                                    leading: CircleAvatar(
+                                        child: Text(state.departments[index]
+                                            ['team_name'][0]),
                                         backgroundColor: Colors.amber),
                                     subtitle: Text(
                                       state.departments[index]['countAgent']
@@ -484,7 +486,10 @@ class DialogAssignee {
       required int id,
       required String idTicket}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    cubitDetails.fetchAgentByDepartmentsCubit(id: id);
+    bool check = true;
+    cubitDetails
+        .fetchAgentByDepartmentsCubit(id: id)
+        .then((value) => check = false);
 
     showGeneralDialog(
         context: context,
@@ -550,45 +555,53 @@ class DialogAssignee {
                             ),
                             SizedBox(
                               height: MediaQuery.of(context).size.height * 0.4,
-                              child: ListView.builder(
-                                padding: EdgeInsets.symmetric(vertical: 5),
-                                itemBuilder: (context, index) {
-                                  return Card(
-                                    child: ListTile(
-                                      onTap: () {
-                                        cubitDetails
-                                            .updateAssignAgent(
-                                                id: int.parse(idTicket),
-                                                idAgent: state.agents[index]
-                                                    ['id'])
-                                            .whenComplete(() => cubitDetails
-                                                .isSend(valueNew: true));
-                                        Navigator.pop(context);
+                              child: check == true
+                                  ? Center(
+                                      child: CircularProgressIndicator(),
+                                    )
+                                  : ListView.builder(
+                                      padding:
+                                          EdgeInsets.symmetric(vertical: 5),
+                                      itemBuilder: (context, index) {
+                                        return Card(
+                                          child: ListTile(
+                                            onTap: () {
+                                              cubitDetails
+                                                  .updateAssignAgent(
+                                                      id: int.parse(idTicket),
+                                                      idAgent: state
+                                                          .agents[index]['id'])
+                                                  .whenComplete(() =>
+                                                      cubitDetails.isSend(
+                                                          valueNew: true));
+                                              Navigator.pop(context);
+                                            },
+                                            title: Text(
+                                              state.agents[index]['fullname'] ??
+                                                  "null name",
+                                              style: TextStyle(
+                                                color: '#69BC86'.HextoColor(),
+                                                fontSize: 16.0,
+                                              ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                            leading: CircleAvatar(
+                                                child: Text(state.agents[index]
+                                                    ['fullname'][0]),
+                                                backgroundColor: Colors.red),
+                                            subtitle: Text(
+                                              state.agents[index]['email'] ??
+                                                  "null email",
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                          ),
+                                        );
                                       },
-                                      title: Text(
-                                        state.agents[index]['fullname'] ??
-                                            "null name",
-                                        style: TextStyle(
-                                          color: '#69BC86'.HextoColor(),
-                                          fontSize: 16.0,
-                                        ),
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      leading: CircleAvatar(
-                                          backgroundColor: Colors.red),
-                                      subtitle: Text(
-                                        state.agents[index]['email'] ??
-                                            "null email",
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                      itemCount: state.agents.length,
+                                      shrinkWrap: true,
                                     ),
-                                  );
-                                },
-                                itemCount: state.agents.length,
-                                shrinkWrap: true,
-                              ),
                             ),
                           ],
                         )),
