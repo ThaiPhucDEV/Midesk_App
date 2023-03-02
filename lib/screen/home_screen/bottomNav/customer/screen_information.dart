@@ -36,10 +36,9 @@ class _ScreenInformationState extends State<ScreenInformation> {
   final _dbTab1 = [
     AppString.textProfile,
     AppString.textTicket,
-    AppString.textActivity
+    // AppString.textActivity
   ];
   final _dbTab2 = [AppString.textProfile, AppString.textTicket];
-  var ticket = Ticket.fakeData.first;
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
@@ -52,7 +51,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
   Widget build(BuildContext context) {
     auth.init(userMap);
     return DefaultTabController(
-      length: (auth.IsView('social')) ? 3 : 2,
+      // length: (auth.IsView('social')) ? 3 : 2,
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           elevation: 0,
@@ -128,10 +128,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       filterTicketStatus: FilterTicketStatus.statusDefault,
                       filterTimeTicketContact: FilterTimeTicketContact.home,
                     ),
-                    if ((auth.IsView('social')))
-                      ScreenActivity(
-                        ticket: state.contact,
-                      )
+                    // if ((auth.IsView('social')))
+                    //   ScreenActivity(
+                    //     ticket: state.contact,
+                    //   )
                   ],
                 ),
               );
@@ -224,7 +224,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         ],
                       ),
                     if (DefaultTabController.of(context)?.index == 2)
-                      IconButton(
+                      const IconButton(
                         onPressed: null,
                         icon: Icon(null),
                       )
@@ -481,3 +481,5 @@ class _ScreenInformationState extends State<ScreenInformation> {
         }));
   }
 }
+
+// all change

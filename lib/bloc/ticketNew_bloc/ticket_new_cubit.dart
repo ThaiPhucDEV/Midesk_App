@@ -6,6 +6,7 @@ import 'package:midesk/model/home/contacts/contact.dart';
 import '../../model/home/contacts/contacts.dart';
 import '../../network/app_exception.dart';
 import '../../respository/ticket_repository.dart';
+import '../../utils/app_string.dart';
 
 part 'ticket_new_state.dart';
 
@@ -68,7 +69,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(state: StateStatus.loading));
 
     await Future.wait([
-      this.fetchRequester(),
+      // this.fetchRequester(),
       this.fetchDepartmentsCubit(),
       this.getCategorysCubit(),
       this.getLabelsCubit(),
@@ -165,6 +166,17 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       // if (error.errorCode == 500) {
       //   emit(state.copyWith(message: '500!', state: StateStatus.failure));
       // }
+    });
+  }
+
+  Future searchContactsCubit({required String data}) async {
+    emit(state.copyWith(state: StateStatus.loadingDepartment));
+    await ticketRepo.searchContactsRepo(data).then((value) {
+      emit(state.copyWith(contacts: value, state: StateStatus.success));
+    }).onError((error, stackTrace) {
+      emit(state.copyWith(
+          state: StateStatus.loadDepartmentFailed,
+          message: AppString.textSearchFailNameContact));
     });
   }
 

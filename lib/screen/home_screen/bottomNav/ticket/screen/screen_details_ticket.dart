@@ -44,11 +44,12 @@ import 'screen_seemore.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
 class DetailTicketScreen extends StatefulWidget {
-  DetailTicketScreen(
-      {Key? key, this.indexx, required this.id, required this.titleTicket})
-      : super(key: key);
+  DetailTicketScreen({
+    Key? key,
+    this.indexx,
+    required this.id,
+  }) : super(key: key);
   int? indexx;
-  String titleTicket;
   int id;
 
   @override
@@ -60,8 +61,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   late TicketDetailCubit _cubit;
   TextEditingController textWriteAReply = TextEditingController();
   TextEditingController textSearchAssigneeController = TextEditingController();
-  final titleController = TextEditingController();
-  final title2Controller = TextEditingController();
+  // final titleController = TextEditingController();
   TextEditingController editRequesterController = TextEditingController();
   List<dynamic>? dataImages;
   final auth = Authorize();
@@ -124,8 +124,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     auth.init(userMap);
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString());
-    titleController.text = widget.titleTicket;
-    title2Controller.text = titleController.text;
+    // titleController.text;/
     _cubit.changeStateIsShowOption(false);
     focusNode.addListener(() {
       if (!focusNode.hasFocus) {
@@ -316,19 +315,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 idTicket: widget.id);
                           }
                           if (state.isSendFile == true) {
-                            titleController.text = title2Controller.text;
+                            state.ticket.title;
                             _cubit.sendFileToServe(widget.id);
                           }
                           if (state.isUpdateTitle == true) {
                             _cubit.updateTicketCubit(
-                                id: state.ticket.id,
-                                title: title2Controller.text);
-                          }
+                                id: state.ticket.id, title: state.ticket.title);
+                          }_cubit.fetchTicketNoLoading(id: widget.id.toString());
                           _cubit.changeUpdate(isSend: false);
 
+                          
                           textWriteAReply.clear();
                           _cubit.changeVisible(payload: true);
-                          _cubit.fetchTicketNoLoading(id: widget.id.toString());
                         }
                         // _formKey.currentState!.save();
                       }
@@ -362,37 +360,37 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ],
             ),
           ),
-          Expanded(
-              flex: 2,
-              child: Stack(
-                children: [
-                  IconButton(
-                    icon: SvgPicture.asset(
-                      'assets/icon/share-icon.svg',
-                      color: kWhiteColor,
-                      height: 15.0,
-                      width: 15.0,
-                    ),
-                    onPressed: () {
-                      _buildActionCon(context);
-                    },
-                  ),
-                  Positioned(
-                    left: 20.0,
-                    top: 6.0,
-                    child: CircleAvatar(
-                        backgroundColor: Colors.red,
-                        radius: 6.9,
-                        child: Center(
-                            child: index != null && index! % 3 == 0
-                                ? Text('1',
-                                    style: TextStyle(fontSize: textMiniSmall))
-                                : Text('3',
-                                    style:
-                                        TextStyle(fontSize: textMiniSmall)))),
-                  ),
-                ],
-              )),
+          // Expanded(
+          //     flex: 2,
+          //     child: Stack(
+          //       children: [
+          //         IconButton(
+          //           icon: SvgPicture.asset(
+          //             'assets/icon/share-icon.svg',
+          //             color: kWhiteColor,
+          //             height: 15.0,
+          //             width: 15.0,
+          //           ),
+          //           onPressed: () {
+          //             _buildActionCon(context);
+          //           },
+          //         ),
+          //         Positioned(
+          //           left: 20.0,
+          //           top: 6.0,
+          //           child: CircleAvatar(
+          //               backgroundColor: Colors.red,
+          //               radius: 6.9,
+          //               child: Center(
+          //                   child: index != null && index! % 3 == 0
+          //                       ? Text('1',
+          //                           style: TextStyle(fontSize: textMiniSmall))
+          //                       : Text('3',
+          //                           style:
+          //                               TextStyle(fontSize: textMiniSmall)))),
+          //         ),
+          //       ],
+          //     )),
           Expanded(flex: 2, child: _popupMenu(context, states, state)),
         ],
       ),
@@ -854,12 +852,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 } else {
                   _cubit.isSend(valueNew: true);
                   _cubit.changeUpdate(isUpdateTitle: true);
+                  _cubit.changeTitle(value);
                 }
               },
               autofocus: true,
               maxLines: 4,
-
-              controller: title2Controller,
+              initialValue: state.ticket.title,
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 fillColor: kWhiteColor,
@@ -874,7 +872,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 padding: const EdgeInsets.only(bottom: 15, right: 25),
                 child: GestureDetector(
                   onTap: () {
-                    title2Controller.text = titleController.text;
+                    _cubit.changeTitle(state.ticket.title);
                     Navigator.pop(context);
                   },
                   child: Text(
@@ -890,7 +888,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 padding: const EdgeInsets.only(right: 25, bottom: 15),
                 child: GestureDetector(
                   onTap: () {
-                    titleController.text = title2Controller.text;
                     // _onSearchChanged(state, edittitleController.text);
                     // _cubit.updateTicketCubit2(
                     //     data: edittitleController.text, id: state.ticket.id);
@@ -921,6 +918,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   _popupMenu(
       BuildContext context, Ticketdetail states, TicketDetailState state) {
     return PopupMenuButton<int>(
+      enabled: false,
       itemBuilder: (context) => [
         if (checkPerDelete())
           PopupMenuItem(
@@ -1080,7 +1078,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     FilePickerResult? rs = await FilePicker.platform.pickFiles(
         allowMultiple: true,
         type: FileType.custom,
-        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx']);
+        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
 
     var path = rs.toString();
     final extension = p.extension(path);
@@ -1148,6 +1146,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           child: Form(
                             key: _formKey,
                             child: TextFormField(
+                              key: UniqueKey(),
                               onTap: () {
                                 if (checkPerEdit()) {
                                   _dialogtextformfield(context, state);
@@ -1162,7 +1161,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   return 'Please enter title';
                                 }
                               },
-                              controller: titleController,
+                              initialValue: state.ticket.title,
                               readOnly: true,
                               decoration: const InputDecoration(
                                 border: InputBorder.none,
@@ -2215,70 +2214,67 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   const SizedBox(height: 6.0),
                   BlocBuilder<TicketDetailCubit, TicketDetailState>(
                     builder: (context, state) {
-                      return// !loading
-                      //     ?
-                           Expanded(
-                              child: ListView(
-                                padding: EdgeInsets.only(top: 5.0),
-                                shrinkWrap: true,
-                                children: [
-                                  for (var item in list)
-                                    InkWell(
-                                      onTap: () async {
-                                        if (item['childs'] == null ||
-                                            item['childs'].isEmpty) {
-                                          _cubit.updateCategoryTicketCubit(
-                                            id: ticketId,
-                                            idCategory: item['id'],
-                                          );
+                      return // !loading
+                          //     ?
+                          Expanded(
+                        child: ListView(
+                          padding: EdgeInsets.only(top: 5.0),
+                          shrinkWrap: true,
+                          children: [
+                            for (var item in list)
+                              InkWell(
+                                onTap: () async {
+                                  if (item['childs'] == null ||
+                                      item['childs'].isEmpty) {
+                                    _cubit.updateCategoryTicketCubit(
+                                      id: ticketId,
+                                      idCategory: item['id'],
+                                    );
 
-                                          Navigator.of(context).pop();
-                                        } else {
-                                          Navigator.of(context).pop();
-                                          var list2 = await _cubit
-                                              .getCategorysCubit(
-                                                  idParent: item['id'])
-                                              .whenComplete(() => _cubit.isSend(
-                                                  valueNew: true));
-                                          showCategories(
-                                              ticketId: ticketId,
-                                              parentId: item['id'],
-                                              list: list2);
-                                        }
-                                      },
-                                      child: Container(
-                                        color: Colors.white,
-                                        margin: EdgeInsets.symmetric(
-                                            horizontal: 5.0, vertical: 5.0),
-                                        padding: EdgeInsets.all(10.0),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            SizedBox(
-                                              width:
-                                                  SizeExtension.maxWidth * 0.55,
-                                              child: Text(item['name'],
-                                                  overflow:
-                                                      TextOverflow.ellipsis),
-                                            ),
-                                            (item['childs'] == null ||
-                                                    item['childs'].isEmpty)
-                                                ? Icon(null)
-                                                : Icon(Icons.arrow_right)
-                                          ],
-                                        ),
+                                    Navigator.of(context).pop();
+                                  } else {
+                                    Navigator.of(context).pop();
+                                    var list2 = await _cubit
+                                        .getCategorysCubit(idParent: item['id'])
+                                        .whenComplete(() =>
+                                            _cubit.isSend(valueNew: true));
+                                    showCategories(
+                                        ticketId: ticketId,
+                                        parentId: item['id'],
+                                        list: list2);
+                                  }
+                                },
+                                child: Container(
+                                  color: Colors.white,
+                                  margin: EdgeInsets.symmetric(
+                                      horizontal: 5.0, vertical: 5.0),
+                                  padding: EdgeInsets.all(10.0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      SizedBox(
+                                        width: SizeExtension.maxWidth * 0.55,
+                                        child: Text(item['name'],
+                                            overflow: TextOverflow.ellipsis),
                                       ),
-                                    )
-                                ],
-                              ),
-                            );
-                          // : Container(
-                          //     height: 200,
-                          //     child: Center(
-                          //       child: CircularProgressIndicator(),
-                          //     ),
-                          //   );
+                                      (item['childs'] == null ||
+                                              item['childs'].isEmpty)
+                                          ? Icon(null)
+                                          : Icon(Icons.arrow_right)
+                                    ],
+                                  ),
+                                ),
+                              )
+                          ],
+                        ),
+                      );
+                      // : Container(
+                      //     height: 200,
+                      //     child: Center(
+                      //       child: CircularProgressIndicator(),
+                      //     ),
+                      //   );
                     },
                   ),
                   SizedBox(

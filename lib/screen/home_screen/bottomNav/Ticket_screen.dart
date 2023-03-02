@@ -70,6 +70,7 @@ class _TicketScreenState extends State<TicketScreen> {
     print(controller.position.extentAfter);
     if (controller.position.extentAfter < 500) {
       _bloc.loadTicketsLoadMore(id: id);
+      // _bloc.getTicket();
     }
   }
 
@@ -86,13 +87,13 @@ class _TicketScreenState extends State<TicketScreen> {
             title: _buildAppBar(state),
             backgroundColor: kAppBar,
             actions: [
-              IconButton(
-                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
-                  icon: const Icon(Icons.filter_alt),
-                  onPressed: () {
-                    return _showdialog(context);
-                    // ticketDropdownKey.currentContext.callTap();
-                  })
+              // IconButton(
+              //     padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
+              //     icon: const Icon(Icons.filter_alt),
+              //     onPressed: () {
+              //       return _showdialog(context);
+              //       // ticketDropdownKey.currentContext.callTap();
+              //     })
             ],
           ),
           floatingActionButton: (authPermission.IsAdd('timeline'))
@@ -169,7 +170,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 4.0),
                                       child: Text(
-                                        state.department,
+                                        state.department ?? "Department",
                                         style: TextStyle(
                                             fontSize: textMini,
                                             overflow: TextOverflow.ellipsis),
@@ -183,7 +184,7 @@ class _TicketScreenState extends State<TicketScreen> {
                               ),
                             ),
                           ),
-                          (state.department == "Department")
+                          (state.department == null)
                               ? const Text('')
                               : Expanded(
                                   child: GestureDetector(
@@ -288,6 +289,7 @@ class _TicketScreenState extends State<TicketScreen> {
         children: [
           Expanded(
             child: ListView.builder(
+              // physics: BouncingScrollPhysics(),
               padding: const EdgeInsets.only(top: 10.0),
               controller: controller,
               itemBuilder: (context, index) {

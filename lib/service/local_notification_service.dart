@@ -122,17 +122,35 @@ class LocalNotificationService {
   }
 
   void onSelectNotification(String? payload) {
-    print('[PAYLOAD] $payload');
-
+    print('payload $payload');
     // var db = DataParam.fromJson(payload);
     var data = jsonDecode(payload!);
 
-    //SHow screen when have payload
+//SHow screen when have payload
+    var dataTitle = data['title'].toString().split('-');
+    var dataTitle2 = dataTitle.last.trim();
     if (payload != null && payload.isNotEmpty) {
       var naviKey = locator<NavigationService>().navigatorKey;
-      naviKey.currentState!.pushNamed(data['name_router'],
+      naviKey.currentState!.pushNamed('/' + data['name_router'],
           arguments: ArgDetailTicket(
-              index: 2, id: data['id'], titleTicket: data['title']));
+            index: 2,
+            id: data['code'],
+          ));
     }
   }
+
+  // void onSelectNotification(String? payload) {
+  //   print('[PAYLOAD] $payload');
+
+  //   // var db = DataParam.fromJson(payload);
+  //   var data = jsonDecode(payload!);
+
+  //   //SHow screen when have payload
+  //   if (payload != null && payload.isNotEmpty) {
+  //     var naviKey = locator<NavigationService>().navigatorKey;
+  //     naviKey.currentState!.pushNamed(data['name_router'],
+  //         arguments: ArgDetailTicket(
+  //             index: 2, id: data['id'], titleTicket: data['title']));
+  //   }
+  // }
 }

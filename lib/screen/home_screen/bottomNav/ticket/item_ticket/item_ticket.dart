@@ -104,20 +104,16 @@ class _ItemTicketState extends State<ItemTicket>
                 //   );
                 // }
                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                        arguments: ArgDetailTicket(
-                            index: widget.indexx,
-                            id: widget.id,
-                            titleTicket: widget.ticket))
-                    // setState(() {
-                    //   isCount = isCount + 1;
-                    // });
-                    .then((value) => setState(() {
-                          isCount = isCount + 1;
-                          context.read<TicketsCubit>().loadTicketBack(id: id);
-                          context
-                              .read<NotificationCubit>()
-                              .fetchNotifications(id: id);
-                        }));
+                    arguments: ArgDetailTicket(
+                      index: widget.indexx,
+                      id: widget.id,
+                    )).then((value) => setState(() {
+                      isCount = isCount + 1;
+                      context.read<TicketsCubit>().loadTicketBack(id: id);
+                      // context
+                      //     .read<NotificationCubit>()
+                      //     .fetchNotifications(id: id);
+                    }));
               }
 
               // nếu selected không chứa ticket và selected không rỗng

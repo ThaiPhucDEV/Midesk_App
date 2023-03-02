@@ -129,10 +129,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                           // }))
                           Navigator.pushNamed(
                                   context, RoutePaths.screen_ticketDetail,
-                                  arguments: ArgDetailTicket(
-                                      id: id['ticket_id'],
-                                      titleTicket: state.notifications[index]
-                                          ['ticket_title']))
+                                  arguments:
+                                      ArgDetailTicket(id: id['ticket_id']))
                               .then((value) {
                             notificationCubit.fetchNotificationAfterBack(
                                 id: data);

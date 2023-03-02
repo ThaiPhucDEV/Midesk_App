@@ -194,7 +194,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future fetchTicketNoLoading(
       {required String id, bool refresh = false}) async {
     //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
-
+    // emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
     await ticketRepo
         .fetchTicketDetail(id)
         .then((value) => emit(state.copyWith(
@@ -240,6 +240,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     //     mess: state.mess, ticketstatus: TicketDetailStatus.success));
   }
 
+  Future changeTitle(String title) async {
+    emit(
+      state.copyWith(
+        ticket: state.ticket.copyWith(title: title),
+      ),
+    );
+  }
+
   //classify comment
   Future classifyCommentCubit(
       {required ClassifyComment classifyComment,
@@ -272,8 +280,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         .updateTicketRepo(
             id: id, data: title, idLabel: idLabel, idRequester: idRequester)
         .then((value) {
+      print('updateTitle Cubit ' + value.toString());
       emit(state.copyWith(isUpdateTitle: false));
-      print('updateTitle Cubit');
       // fetchTicket(id: id.toString(), refresh: true);
       emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
     });

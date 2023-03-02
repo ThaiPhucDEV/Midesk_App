@@ -45,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     var data = User.fromJson(userMap);
     //getEnv();
+    //logout();
     init();
     super.initState();
   }

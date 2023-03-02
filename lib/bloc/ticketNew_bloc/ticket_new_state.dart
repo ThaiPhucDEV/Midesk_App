@@ -1,9 +1,19 @@
 part of 'ticket_new_cubit.dart';
 
-enum StateStatus { init, loading, success, failure, submitted, loadingImage }
+enum StateStatus {
+  init,
+  loading,
+  success,
+  failure,
+  loadDepartmentFailed,
+  submitted,
+  loadingImage,
+  loadingDepartment
+}
 
 class TicketNewState {
   bool isSend;
+
   final StateStatus state;
   final String message;
   final String request;
