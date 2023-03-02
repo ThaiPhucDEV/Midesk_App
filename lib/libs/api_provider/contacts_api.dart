@@ -39,7 +39,10 @@ class ContactAPI {
   Future searchContactAPI(String value) async {
     try {
       String url = 'contact';
-      var params = {"search": "fullname<like>$value"};
+      var params = {
+        "search_all": "$value",
+        "order_by": "id:asc,contact_id:desc"
+      };
       var res =
           await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
 

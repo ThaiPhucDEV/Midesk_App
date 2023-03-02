@@ -231,23 +231,31 @@ class DialogAssignee {
                                           // state.copyWith(request: req);
                                           cubitDetails
                                               .changeRequest(
-                                                ticket: state.ticket,
-                                                name: state.contacts.data[index]
-                                                    .fullname,
-                                                idAgent: state
-                                                    .contacts.data[index].id,
-                                              )
-                                              .whenComplete(() => cubitDetails
-                                                  .isSend(valueNew: true))
-                                              .whenComplete(() => cubitDetails
-                                                  .updateTicketDetailRequester(
-                                                      id: state.contacts
-                                                          .data[index].id,
-                                                      idTicket: state.ticket.id)
-                                                  .then((value) => cubitDetails
-                                                      .fetchTicketNoLoading(
-                                                          id: state.ticket.id
-                                                              .toString())));
+                                            ticket: state.ticket,
+                                            name: state
+                                                .contacts.data[index].fullname,
+                                            idAgent:
+                                                state.contacts.data[index].id,
+                                          )
+                                              .whenComplete(() {
+                                            cubitDetails.changeIdRequester(
+                                                idRequest: state
+                                                    .contacts.data[index].id);
+
+                                            return cubitDetails.isSend(
+                                                valueNew: true,
+                                                isRequester: true);
+                                          });
+
+                                          // .whenComplete(() => cubitDetails
+                                          //     .updateTicketDetailRequester(
+                                          //         id: state.contacts
+                                          //             .data[index].id,
+                                          //         idTicket: state.ticket.id)
+                                          //     .then((value) => cubitDetails
+                                          //         .fetchTicketNoLoading(
+                                          //             id: state.ticket.id
+                                          //                 .toString())));
                                           Navigator.pop(context);
                                         },
                                         title:
@@ -566,14 +574,28 @@ class DialogAssignee {
                                         return Card(
                                           child: ListTile(
                                             onTap: () {
-                                              cubitDetails
-                                                  .updateAssignAgent(
-                                                      id: int.parse(idTicket),
-                                                      idAgent: state
-                                                          .agents[index]['id'])
-                                                  .whenComplete(() =>
-                                                      cubitDetails.isSend(
-                                                          valueNew: true));
+                                              // cubitDetails
+                                              //     .updateAssignAgent(
+                                              //         id: int.parse(idTicket),
+                                              //         idAgent: state
+                                              //             .agents[index]['id'])
+                                              // .whenComplete(() =>
+                                              cubitDetails.changeRequest(
+                                                ticket: state.ticket,
+                                                idAgent: state.agents[index]
+                                                    ['id'],
+                                              );
+                                              cubitDetails.changeName(
+                                                  ticket: state.ticket,
+                                                  name: state.agents[index]
+                                                      ['fullname']);
+
+                                              cubitDetails.isSend(
+                                                  valueNew: true);
+                                              cubitDetails.isAssigne(
+                                                  payload: true);
+
+                                              // );
                                               Navigator.pop(context);
                                             },
                                             title: Text(
@@ -622,34 +644,45 @@ class DialogAssignee {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     return Padding(
       padding: EdgeInsets.only(bottom: 6.0),
-      child: ListView.builder(
-          padding: EdgeInsets.zero,
-          itemBuilder: (context, index) {
-            return GestureDetector(
-              onTap: () {
-                cubitDetails
-                    .updateTicketCubit(
-                        idLabel: labels[index]['id'], id: state.ticket.id)
-                    .whenComplete(() => cubitDetails.fetchTicket(id: id));
+      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+        builder: (context, state) {
+          if (state.ticketstatus == TicketDetailStatus.loading) {
+            return ItemLoading(title: 'title');
+          }
+          if (state.ticketstatus == TicketDetailStatus.success) {
+            return ListView.builder(
+                padding: EdgeInsets.zero,
+                itemBuilder: (context, index) {
+                  return GestureDetector(
+                    onTap: () {
+                      cubitDetails
+                          .updateTicketCubit(
+                              idLabel: labels[index]['id'], id: state.ticket.id)
+                          .whenComplete(() => cubitDetails.fetchTicket(id: id));
 
-                Navigator.pop(context);
-              },
-              child: Container(
-                color: Colors.white,
-                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                padding: EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(labels[index]['name'].toString()),
-                    Icon(Icons.arrow_right)
-                  ],
-                ),
-              ),
-            );
-          },
-          itemCount: labels.length,
-          shrinkWrap: true),
+                      Navigator.pop(context);
+                    },
+                    child: Container(
+                      color: Colors.white,
+                      margin:
+                          EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                      padding: EdgeInsets.all(10.0),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(labels[index]['name'].toString()),
+                          Icon(Icons.arrow_right)
+                        ],
+                      ),
+                    ),
+                  );
+                },
+                itemCount: labels.length,
+                shrinkWrap: true);
+          }
+          return ItemLoading(title: 'title');
+        },
+      ),
     );
   }
 
@@ -657,41 +690,45 @@ class DialogAssignee {
       {required List<dynamic> categorys, required BuildContext context}) async {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     var list = await cubitDetails.getCategorysCubit();
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6.0),
-      child: ListView.builder(
-          padding: EdgeInsets.zero,
-          itemBuilder: (context, index) {
-            return GestureDetector(
-              onTap: () {
-                Navigator.pop(context);
-                action.actionshowDialog(context, AppString.textCategory, list);
-//  await   DialogAssignee().itemCategoryLevel2(
-//                             ticketId: state.ticket.id,
-//                             idparent: categorys[index]['id'],
-//                             context: context)
-                // _buildActionLabelChild(context, categorys[index].toString());
-              },
-              child: Container(
-                color: Colors.white,
-                margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                padding: EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    SizedBox(
-                      width: 250,
-                      child: Text(categorys[index]['name'],
-                          overflow: TextOverflow.ellipsis),
-                    ),
-                    const Icon(Icons.arrow_right)
-                  ],
+    return BlocProvider.value(
+      value: cubitDetails,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 6.0),
+        child: ListView.builder(
+            padding: EdgeInsets.zero,
+            itemBuilder: (context, index) {
+              return GestureDetector(
+                onTap: () {
+                  Navigator.pop(context);
+                  action.actionshowDialog(
+                      context, AppString.textCategory, list);
+                  //  await   DialogAssignee().itemCategoryLevel2(
+                  //                             ticketId: state.ticket.id,
+                  //                             idparent: categorys[index]['id'],
+                  //                             context: context)
+                  // _buildActionLabelChild(context, categorys[index].toString());
+                },
+                child: Container(
+                  color: Colors.white,
+                  margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                  padding: EdgeInsets.all(10.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      SizedBox(
+                        width: 250,
+                        child: Text(categorys[index]['name'],
+                            overflow: TextOverflow.ellipsis),
+                      ),
+                      const Icon(Icons.arrow_right)
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
-          itemCount: categorys.length,
-          shrinkWrap: true),
+              );
+            },
+            itemCount: categorys.length,
+            shrinkWrap: true),
+      ),
     );
   }
 

@@ -308,6 +308,18 @@ class GetTicketCategory {
     }
     return data;
   }
+
+  GetTicketCategory copyWith({
+    ChildrenLevel? childrenLevel1,
+    ChildrenLevel? childrenLevel2,
+    ChildrenLevel? childrenLevel3,
+  }) {
+    return GetTicketCategory(
+      childrenLevel1: childrenLevel1 ?? this.childrenLevel1,
+      childrenLevel2: childrenLevel2 ?? this.childrenLevel2,
+      childrenLevel3: childrenLevel3 ?? this.childrenLevel3,
+    );
+  }
 }
 
 class ChildrenLevel {
@@ -330,6 +342,18 @@ class ChildrenLevel {
     data['name'] = this.name;
     data['parent'] = this.parent;
     return data;
+  }
+
+  ChildrenLevel copyWith({
+    int? id,
+    String? name,
+    int? parent,
+  }) {
+    return ChildrenLevel(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      parent: parent ?? this.parent,
+    );
   }
 }
 

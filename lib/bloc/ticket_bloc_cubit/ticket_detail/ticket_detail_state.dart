@@ -6,6 +6,8 @@ enum TicketDetailStatus {
   success,
   failure,
   loadingImage,
+  loadingLabel,
+  loadingTag
 }
 
 enum ClassifyComment {
@@ -28,8 +30,14 @@ class TicketDetailState {
   bool isSend;
   bool isVisible;
   bool isComment;
+  bool isSendRequester;
   bool isSendFile;
   bool isUpdateTitle;
+  bool isPriority;
+  bool isStatus;
+  bool isAssigne;
+  String dataStatus;
+  int dataPriority;
   final Ticketdetail ticket;
   final String mess;
   final String department;
@@ -48,11 +56,18 @@ class TicketDetailState {
   final Contacts contacts;
   int idAgent;
   int idRequester;
+  int idParentCategory;
 
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
+      this.dataStatus = '',
+      this.dataPriority = -1,
+      this.isPriority = false,
       this.isSend = false,
+      this.isAssigne = false,
+      this.isStatus = false,
+      this.isSendRequester = false,
       this.isComment = false,
       this.isSendFile = false,
       this.isUpdateTitle = false,
@@ -64,6 +79,7 @@ class TicketDetailState {
       this.department = '',
       this.agent = '',
       this.idAgent = 1,
+      this.idParentCategory = 0,
       this.idRequester = 1,
       this.isShowOption = false,
       this.labels = const [],
@@ -80,20 +96,27 @@ class TicketDetailState {
       String? mess,
       bool? isVisible,
       bool? isComment,
+      bool? isSendRequester,
       bool? isSendFile,
       bool? isUpdateTitle,
       ClassifyComment? classify,
       List<XFile>? images,
       bool? isSend,
+      bool? isStatus,
+      bool? isPriority,
       Contacts? contacts,
       List<XFile>? files,
       String? department,
       String? agent,
+      String? dataStatus,
+      int? dataPriority,
+      int? idParentCategory,
       int? idAgent,
       int? idRequester,
       List<dynamic>? departments,
       List<dynamic>? agents,
       bool? isShowOption,
+      bool? isAssigne,
       List<dynamic>? tags,
       List<dynamic>? labels,
       List<dynamic>? categorys,
@@ -102,11 +125,18 @@ class TicketDetailState {
       String? label}) {
     return TicketDetailState(
         ticket: ticket ?? this.ticket,
+        idParentCategory: idParentCategory ?? this.idParentCategory,
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
         contacts: contacts ?? this.contacts,
+        isAssigne: isAssigne ?? this.isAssigne,
         isVisible: isVisible ?? this.isVisible,
         mess: mess ?? this.mess,
+        isStatus: isStatus ?? this.isStatus,
+        dataStatus: dataStatus ?? this.dataStatus,
+        dataPriority: dataPriority ?? this.dataPriority,
+        isPriority: isPriority ?? this.isPriority,
+        isSendRequester: isSendRequester ?? this.isSendRequester,
         isSend: isSend ?? this.isSend,
         images: images ?? this.images,
         files: files ?? this.files,

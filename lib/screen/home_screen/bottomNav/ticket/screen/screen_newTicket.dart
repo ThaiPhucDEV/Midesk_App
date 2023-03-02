@@ -1546,7 +1546,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       required TicketNewState state}) {
     var user = User.fromJson(userMap);
 
-    final GlobalKey<ScaffoldState> _scafoldKey = new GlobalKey<ScaffoldState>();
     int idAgent = user.data_user.agent_id;
 
     bool loading = true;

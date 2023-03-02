@@ -186,15 +186,16 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 IconButton(
                     onPressed: () {
                       if (widget.checkPer!) {
-                        action.actionshowDialog(
-                            context,
-                            AppString.textTag,
-                            DialogAssignee().buildItemTag(
-                                context: context,
-                                id: widget.id,
-                                tags: state.tags,
-                                idTicket: state.ticket.id,
-                                color: state.tags));
+                        action.actionshowDialogTag(context, AppString.textTag);
+                        // action.actionshowDialog(
+                        //     context,
+                        //     AppString.textTag,
+                        //     DialogAssignee().buildItemTag(
+                        //         context: context,
+                        //         id: widget.id,
+                        //         tags: state.tags,
+                        //         idTicket: state.ticket.id,
+                        //         color: state.tags));
                       }
                     },
                     icon: const Icon(
@@ -212,15 +213,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                           ? GestureDetector(
                               onTap: () {
                                 if (widget.checkPer!) {
-                                  action.actionshowDialog(
-                                      context,
-                                      AppString.textLabel,
-                                      DialogAssignee().buildItemLabel(
-                                        id: widget.id,
-                                        context: context,
-                                        tickets: state.ticket,
-                                        state: state,
-                                        labels: state.labels,
+                                  BlocProvider.value(
+                                      value: cubit,
+                                      child: action.actionshowDialogLabel(
+                                        context,
+                                        AppString.textLabel,
                                       ));
                                 }
                               },
@@ -230,16 +227,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                   deleteIconColor: kWhiteColor,
                                   onDeleted: () {
                                     if (widget.checkPer!) {
-                                      action.actionshowDialog(
-                                          context,
-                                          AppString.textLabel,
-                                          DialogAssignee().buildItemLabel(
-                                            id: widget.id,
-                                            context: context,
-                                            tickets: state.ticket,
-                                            state: state,
-                                            labels: state.labels,
-                                          ));
+                                      action.actionshowDialogLabel(
+                                        context,
+                                        AppString.textLabel,
+                                      );
                                     }
                                   },
                                   label: Text(
@@ -251,16 +242,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   ? IconButton(
                       onPressed: () {
                         if (widget.checkPer!) {
-                          action.actionshowDialog(
-                              context,
-                              AppString.textLabel,
-                              DialogAssignee().buildItemLabel(
-                                id: widget.id,
-                                context: context,
-                                tickets: state.ticket,
-                                state: state,
-                                labels: state.labels,
-                              ));
+                          action.actionshowDialogLabel(
+                            context,
+                            AppString.textLabel,
+                          );
                         }
                       },
                       icon: const Icon(

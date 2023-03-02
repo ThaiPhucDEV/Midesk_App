@@ -18,6 +18,8 @@ class TicketSeemoreCubit extends Cubit<TicketSeemoreState> {
     emit(state.copyWith(tag: tag));
   }
 
+  searchLabelCubit(String data) {}
+
 // get tags
   // Future getTagsCubit() async {
   //   emit(state.copyWith(status: StateStatus.loading));
