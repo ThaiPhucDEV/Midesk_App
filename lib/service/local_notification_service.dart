@@ -138,4 +138,19 @@ class LocalNotificationService {
           ));
     }
   }
+
+  // void onSelectNotification(String? payload) {
+  //   print('[PAYLOAD] $payload');
+
+  //   // var db = DataParam.fromJson(payload);
+  //   var data = jsonDecode(payload!);
+
+  //   //SHow screen when have payload
+  //   if (payload != null && payload.isNotEmpty) {
+  //     var naviKey = locator<NavigationService>().navigatorKey;
+  //     naviKey.currentState!.pushNamed(data['name_router'],
+  //         arguments: ArgDetailTicket(
+  //             index: 2, id: data['id'], titleTicket: data['title']));
+  //   }
+  // }
 }

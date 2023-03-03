@@ -9,7 +9,7 @@ class UserListView extends StatelessWidget {
     return SizedBox(
       height: 50,
       child: StreamBuilder(
-        stream: SocketService().userResponse,
+        stream: SocketService.userResponse,
         builder: (BuildContext context, AsyncSnapshot<List<String>> snapshot) {
           if (snapshot.connectionState == ConnectionState.none) {
             return const Center(child: LinearProgressIndicator());

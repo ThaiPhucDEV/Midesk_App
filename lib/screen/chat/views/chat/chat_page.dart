@@ -75,7 +75,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     //_bindEventListeners();
     connectAndListen(widget.chats);
     //_loadQuick();
-    socketService?.socketResponse = BehaviorSubject();
+    //socketService = BehaviorSubject() as SocketService?;
     // loadPost();
     super.initState();
   }

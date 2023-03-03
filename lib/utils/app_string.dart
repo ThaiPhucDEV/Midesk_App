@@ -144,7 +144,7 @@ class AppString {
   static const String textAttachedFiles = 'Attached Files';
   static const String textLoginFailed = 'Login failed.';
   static const String textHello = 'Hello';
-  static const String textWelcomeMidesk = 'Welcome Midesk';
+  static const String textWelcomeMidesk = 'Welcome MiDesk';
   static const String textUsername = 'Username';
   static const String textPassword = 'Password';
   static const String textShow = 'Show';

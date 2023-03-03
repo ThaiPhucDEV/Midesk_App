@@ -115,7 +115,7 @@ class DioHttpProvider {
         baseV2 + constantBase!,
         queryParameters: params,
       );
-      print('dioGetRequestWithV2 ' + res.toString());
+      //print('dioGetRequestWithV2 ' + res.toString());
       if (res != null) {
         responseJson = _returnResponse(res);
       }

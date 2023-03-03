@@ -21,6 +21,8 @@ import '../../service/local_notification_service.dart';
 import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
+import '../navigation/Argument/agrument.dart';
+import '../navigation/router.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
@@ -42,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     var data = User.fromJson(userMap);
+    //getEnv();
     //logout();
     init();
     super.initState();
@@ -68,13 +71,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   "############################################################")
             });
 
-    //listenToNotification();
+            
   }
 
   void logout() {
     BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
     PreferenceUtils.remove("profile");
   }
+
+  // getEnv() async {
+  //   final env = await AppEnvironment(version: 'v3').parseStringToMap(assetsFileName: '.env');
+  //   print("Day la gia tri version khi chia ENV:  ${env}");
+  // }
 
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();
@@ -86,7 +94,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     var data = User.fromJson(userMap);
     // notifications.fetchNotifications(id: data.data_user.agent_id);
-
+    
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
         onWillPop: () async {
@@ -153,6 +161,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   //           height: SizeExtension.safeBlockHorizontal! * 6,
                   //         ),
                   //       )),
+                  // ANCAMS
                   BottomNavigationBarItem(
                       activeIcon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
@@ -340,17 +349,6 @@ class _HomeScreenState extends State<HomeScreen> {
       } else {
         return TicketScreen();
       }
-    }
-  }
-
-  void listenToNotification() => LocalNotificationService()
-      .onNotificationClick
-      .stream
-      .listen(onNoticationListener);
-
-  void onNoticationListener(String? payload) {
-    if (payload != null && payload.isNotEmpty) {
-      print('payload $payload');
     }
   }
 }

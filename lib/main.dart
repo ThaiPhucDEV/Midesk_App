@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -85,6 +87,7 @@ Future main() async {
 final userRepository = UserRepository();
 
 class MyApp extends StatefulWidget {
+  
   MyApp({
     Key? key,
   }) : super(key: key);
@@ -106,6 +109,7 @@ class _MyAppState extends State<MyApp> {
     //run when kill
     await LocalNotificationService().intialize();
     FirebaseMessaging.instance.getInitialMessage().then((message) {
+      //print('[FCM] Tab in run when kill:  ${message!.data}');
       if (message != null) {
         var route = message.data['screen'];
         var dataid = message.data["code"];
@@ -121,18 +125,6 @@ class _MyAppState extends State<MyApp> {
                     id: int.parse(dataid),
                   ));
         }
-        // print("[FCM] getInitialMessage  ${message}");
-
-        // var route = message.data['screen'];
-        // if (route != null) {
-        //   locator<NavigationService>()
-        //       .navigatorKey
-        //       .currentState
-        //       ?.pushNamed(route);
-        // }
-        // final routeFromMessage = message.data["route"];
-
-        // Navigator.of(context).pushNamed(routeFromMessage);
       }
     });
     //get token
@@ -152,20 +144,22 @@ class _MyAppState extends State<MyApp> {
     ///When the app is in background but opened and user taps
     ///on the notification
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      var route = message.data['screen'];
-      var dataid = message.data["code"];
-      var datatitle = message.data["title"];
-      print('123123' + dataid.toString());
-      if (route != null) {
-        locator<NavigationService>()
-            .navigatorKey
-            .currentState
-            ?.pushNamed('/$route',
-                arguments: ArgDetailTicket(
-                  index: 2,
-                  id: int.parse(dataid),
-                ));
-      }
+      print('[FCM] Tab in Background:  ${message.data}');
+      LocalNotificationService().onSelectNotification(message.data['payload']);
+      // var route = message.data['screen'];
+      // var dataid = message.data["code"];
+      // var datatitle = message.data["title"];
+      // print('123123' + dataid.toString());
+      // if (route != null) {
+      //   locator<NavigationService>()
+      //       .navigatorKey
+      //       .currentState
+      //       ?.pushNamed('/$route',
+      //           arguments: ArgDetailTicket(
+      //             index: 2,
+      //             id: int.parse(dataid),
+      //           ));
+      // }
 
       print('Background Tapped Notification  ${message}');
     });
@@ -292,7 +286,7 @@ class _MyAppState extends State<MyApp> {
 
   void onNoticationListener(String? payload) {
     if (payload != null && payload.isNotEmpty) {
-      print('payload $payload');
+      print('String Payload:::: $payload');
     }
   }
 }
@@ -323,3 +317,14 @@ void showMyDialog({String message = ''}) {
         });
   }
 }
+
+// void onNoticationListener(String? payload) {
+//   var jsonPayload = jsonDecode(payload!);
+//     print('String Payload::  $payload');
+//     Navigator.pushNamed(
+//             locator<NavigationService>().navigatorKey.currentContext!,
+//             RoutePaths.screen_ticketDetail,
+//             arguments:
+//                 ArgDetailTicket(index: 1, id: 6520, titleTicket: "James"))
+//         .then((value) => print('ok'));
+// }
