@@ -261,9 +261,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   //-get category
-  Future getCategorysCubit({int idParent = 0}) async {
+  Future getCategorysCubit({int idParent = 0, String data = ''}) async {
     var categorys = await ticketRepo.getCategorys(idParent: idParent);
     emit(state.copyWith(categorys: categorys, state: StateStatus.success));
-    return categorys; // .value thi no load dc
+    return categorys;
   }
 }

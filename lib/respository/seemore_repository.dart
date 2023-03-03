@@ -17,6 +17,24 @@ class SeemoreRepository {
     }
   }
 
+  Future searchLabelsRepo(String value) async {
+    try {
+      var data = await api.searchLablesAPI(value);
+      return data['data']['data'];
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
+  Future searchTagRepo(String value) async {
+    try {
+      var data = await api.searchTagAPI(value);
+      return data['data']['data'];
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
   // Future getCategorys({int idParent = 0, TicketDetailState? state}) async {
   //   try {
   //     var data = await api.getCategorys(idParent: idParent);

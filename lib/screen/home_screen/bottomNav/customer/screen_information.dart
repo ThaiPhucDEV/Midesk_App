@@ -213,8 +213,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                       () => _dialogDelete(context));
                                 },
                                 child: Row(
-                                  children: [
-                                    Icon(
+                                  children: const [
+                                     Icon(
                                       Icons.delete_forever_outlined,
                                       color: kBlackColor,
                                     ),

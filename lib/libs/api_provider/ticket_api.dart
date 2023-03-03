@@ -425,6 +425,37 @@ class TicketAPI {
     }
   }
 
+  Future searchLablesAPI(String data) async {
+    url = 'label';
+    Map<String, dynamic> params = {
+      "page": 1,
+      "limit": 13,
+      "search": "name<like>$data"
+    };
+    try {
+      var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
+      return result;
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
+  Future searchTagAPI(String data) async {
+    url = 'tag';
+    Map<String, dynamic> params = {
+      "page": 1,
+      "limit": 13,
+      "order_by": "id:asc,groupid:desc",
+      "search": "type<like>ticket,name<like>$data",
+    };
+    try {
+      var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
+      return result;
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
   Future searchContactAPI(String value) async {
     try {
       String url = 'contact';
@@ -527,9 +558,11 @@ class TicketAPI {
     }
   }
 
-  Future getCategorys({int idParent = 0}) async {
+  Future getCategorys({int idParent = 0, String name = ''}) async {
     url = 'ticketCategory';
-    Map<String, dynamic> params = {"search": "parent<=>$idParent"};
+    Map<String, dynamic> params = {
+      "search": "parent<=>$idParent,name<like>$name"
+    };
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return result;

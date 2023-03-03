@@ -33,54 +33,63 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
-    return SizedBox(
-      height: size.height * 0.25,
-      child: ListView.builder(
-          padding: EdgeInsets.zero,
-          itemBuilder: (context, index) {
-            return GestureDetector(
-              onTap: () {
-                var id = widget.ticket.id;
-                widget.status.isNotEmpty
-                    ? cubit
-                        .updateTicketCubitStatusPriority(
-                            data: widget.ticket.copyWith(
-                                status: widget.status[index].toString()),
-                            id: id)
-                        .whenComplete(() => cubit.isSend(valueNew: true))
-                    : cubit
-                        .updateTicketCubitStatusPriority(
-                            data: widget.ticket
-                                .copyWith(priority: widget.priority[index]),
-                            id: id)
-                        .whenComplete(() => cubit.isSend(valueNew: true));
+    cubit = BlocProvider.of<TicketDetailCubit>(context);
+    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+      builder: (context, state) {
+        return SizedBox(
+          height: size.height * 0.25,
+          child: ListView.builder(
+              padding: EdgeInsets.zero,
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  onTap: () {
+                    if (widget.status.isNotEmpty) {
+                      cubit.updateStatusPriority(
+                          status: true,
+                          dataStatus: widget.status[index].toString());
+                      cubit.changeStatus();
+                      cubit.isSend(valueNew: true);
+                      // cubit
+                      //     .updateTicketCubitStatusPriority(
+                      //         data: widget.ticket.copyWith(
+                      //             status: widget.status[index].toString()),
+                      //         id: id)
+                      //     .whenComplete(() => cubit.isSend(valueNew: true));
+                    } else {
+                      cubit.updateStatusPriority(
+                          priority: true, dataPriority: widget.priority[index]);
+                      cubit.changePriority();
+                      cubit.isSend(valueNew: true);
+                    }
 
-                Navigator.pop(context);
+                    Navigator.pop(context);
+                  },
+                  child: Container(
+                      color: Colors.white,
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 20.0, vertical: 5.0),
+                      padding: const EdgeInsets.all(10.0),
+                      child: Row(
+                        children: [
+                          widget.status.isNotEmpty
+                              ? Text('${widget.status[index]}')
+                              : convert('${widget.priority[index]}'),
+                          Container(
+                            color: widget.color[index],
+                            height: 20.0,
+                            width: 20.0,
+                          )
+                        ],
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      )),
+                );
               },
-              child: Container(
-                  color: Colors.white,
-                  margin: const EdgeInsets.symmetric(
-                      horizontal: 20.0, vertical: 5.0),
-                  padding: const EdgeInsets.all(10.0),
-                  child: Row(
-                    children: [
-                      widget.status.isNotEmpty
-                          ? Text('${widget.status[index]}')
-                          : convert('${widget.priority[index]}'),
-                      Container(
-                        color: widget.color[index],
-                        height: 20.0,
-                        width: 20.0,
-                      )
-                    ],
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  )),
-            );
-          },
-          itemCount: widget.status.isNotEmpty
-              ? widget.status.length
-              : widget.priority.length,
-          shrinkWrap: true),
+              itemCount: widget.status.isNotEmpty
+                  ? widget.status.length
+                  : widget.priority.length,
+              shrinkWrap: true),
+        );
+      },
     );
   }
 
