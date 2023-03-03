@@ -259,6 +259,34 @@ class TicketRepository {
     }
   }
 
+  Future updateTicket(
+      {required String title,
+      required String content,
+      required int priority,
+      required String status,
+      // int? category,
+      // List<XFile>? files,
+      required int idRequester,
+      required int idAgent,
+      required int idTicket}) async {
+    try {
+      var rs = await api.updateTicketAPI(
+          // category: category!,
+          // files: files,
+          content: content,
+          idAgent: idAgent,
+          idRequester: idRequester,
+          idTicket: idTicket,
+          priority: priority,
+          status: status,
+          title: title);
+      return rs;
+    } on Exception catch (e) {
+      print('error' + e.toString());
+      return Future.error(e);
+    }
+  }
+
   Future updateAssignAgentTicket(
       {required int id, required int idAgent}) async {
     var rs = await api

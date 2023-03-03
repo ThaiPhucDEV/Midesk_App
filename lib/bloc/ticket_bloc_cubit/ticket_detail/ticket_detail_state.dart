@@ -37,7 +37,8 @@ class TicketDetailState {
   bool isStatus;
   bool isAssigne;
   String dataStatus;
-  int dataPriority;
+  int? dataPriority;
+  int? idCategory;
   final Ticketdetail ticket;
   final String mess;
   final String department;
@@ -54,15 +55,16 @@ class TicketDetailState {
   final ClassifyComment classify;
   final String category;
   final Contacts contacts;
-  int idAgent;
-  int idRequester;
+  int? idAgent;
+  int? idRequester;
   int idParentCategory;
 
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
       this.dataStatus = '',
-      this.dataPriority = -1,
+      this.dataPriority,
+      this.idCategory,
       this.isPriority = false,
       this.isSend = false,
       this.isAssigne = false,
@@ -78,9 +80,9 @@ class TicketDetailState {
       this.classify = ClassifyComment.internal,
       this.department = '',
       this.agent = '',
-      this.idAgent = 1,
+      this.idAgent,
       this.idParentCategory = 0,
-      this.idRequester = 1,
+      this.idRequester,
       this.isShowOption = false,
       this.labels = const [],
       this.category = '-',
@@ -111,6 +113,7 @@ class TicketDetailState {
       String? dataStatus,
       int? dataPriority,
       int? idParentCategory,
+      int? idCategory,
       int? idAgent,
       int? idRequester,
       List<dynamic>? departments,
@@ -133,6 +136,7 @@ class TicketDetailState {
         isVisible: isVisible ?? this.isVisible,
         mess: mess ?? this.mess,
         isStatus: isStatus ?? this.isStatus,
+        idCategory: idCategory ?? this.idCategory,
         dataStatus: dataStatus ?? this.dataStatus,
         dataPriority: dataPriority ?? this.dataPriority,
         isPriority: isPriority ?? this.isPriority,

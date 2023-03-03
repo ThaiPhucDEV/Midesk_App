@@ -76,6 +76,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         idAgent: idAgent));
   }
 
+  Future changeIdAgent({int? idAgent}) async {
+    emit(state.copyWith(
+        ticketstatus: TicketDetailStatus.success, idAgent: idAgent));
+  }
+
   //ticket-detail
   Future updateTicketDetailRequester(
       {required int id, required int idTicket}) async {
@@ -307,18 +312,20 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         ticket: state.ticket.copyWith(priority: state.dataPriority)));
   }
 
-  updateStatusPriority(
-      {bool status = false,
-      bool priority = false,
-      String dataStatus = '',
-      int dataPriority = -1}) {
+  updateStatusPriority({String? dataStatus, int? dataPriority}) {
     emit(state.copyWith(
-        isStatus: status,
-        isPriority: priority,
-        dataStatus: dataStatus,
-        dataPriority: dataPriority));
+        dataStatus: dataStatus ?? state.dataStatus,
+        dataPriority: dataPriority ?? state.dataPriority));
   }
 
+  updateTicket(
+      {required String title,
+      required String content,
+      required int priority,
+      required String status,
+      required int category,
+      required int idRequester,
+      required int idAgent}) {}
   Future updateTicketCubit(
       {String? title, required int id, int? idLabel, int? idRequester}) async {
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
@@ -347,6 +354,46 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         .updateTicketRepo(id: id, idCategory: idCategory)
         .then((value) async {
       Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.success,
+          ticket: data,
+          idCategory: idCategory));
+    }).onError((AppException error, stackTrace) {
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.failure,
+          mess: 'error UpdateCategory'));
+    });
+  }
+
+  Future updateTicketAll(
+      {String? title,
+      required String content,
+      int? priority,
+      String? status,
+      // int? category,
+      int? idRequester,
+      int? idAgent,
+      required int idTicket}) async {
+    var dataImage = state.images;
+    var value = state.files;
+    var db = <XFile>[];
+    db.addAll(dataImage);
+    db.addAll(value);
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
+    await ticketRepo
+        .updateTicket(
+            // files: db,
+            // category: category ?? state.ticket.category,
+            content: content,
+            idAgent: idAgent ?? state.ticket.assignAgent,
+            idRequester: idRequester ?? state.ticket.requester,
+            idTicket: idTicket,
+            priority: priority ?? state.ticket.priority,
+            status: status ?? state.ticket.status,
+            title: title ?? "")
+        .then((value) async {
+      Ticketdetail data =
+          await ticketRepo.fetchTicketDetail(idTicket.toString());
       emit(state.copyWith(
           ticketstatus: TicketDetailStatus.success, ticket: data));
     }).onError((AppException error, stackTrace) {

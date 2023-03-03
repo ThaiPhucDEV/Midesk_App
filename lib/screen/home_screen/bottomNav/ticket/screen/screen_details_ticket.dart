@@ -310,49 +310,58 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       if (_formKey.currentState!.validate()) {
                         // _cubit.changeUpdate(isComment: true);
                         if (state.isSend == true) {
-                          if (state.isComment == true) {
-                            _cubit.classifyCommentCubit(
-                                id: widget.id.toString(),
-                                classifyComment: state.classify,
-                                content: controller.text, //textreply
-                                idTicket: widget.id);
-                          }
-                          if(state.isAssigne==true){ 
-                          _cubit.updateAssignAgent(idAgent: state.idAgent, id: state.ticket.id);
-                          }
-                          if (state.isSendFile == true) {
-                            _cubit.sendFileToServe(widget.id);
-                          }
-                          if (state.isStatus == true) {
-                            _cubit.updateStatusTicketCubit(
-                                data: state.ticket, id: state.ticket.id);
-                          }
-                          if (state.isPriority == true) {
-                            _cubit.updatePriorityTicketCubit(
-                                data: state.ticket, id: state.ticket.id);
-                          }
-                          if (state.isSendRequester == true) {
-                            _cubit.updateTicketDetailRequester(
-                                id: state.idRequester,
-                                idTicket: state.ticket.id);
-                          }
-                          if (state.isUpdateTitle == true) {
-                            _cubit.updateTicketCubit(
-                                id: state.ticket.id, title: state.ticket.title);
-                          }
+                          // if (state.isComment == true) {
+                          //   // _cubit.classifyCommentCubit(
+                          //   //     id: widget.id.toString(),
+                          //   //     classifyComment: state.classify,
+                          //   //     content: controller.text, //textreply
+                          //   //     idTicket: widget.id);
+                          // }
+                          // if (state.isSendFile == true) {
+                          //   // _cubit.sendFileToServe(widget.id);
+                          // }
+                          // if (state.isStatus == true) {
+                          //   // _cubit.updateStatusTicketCubit(
+                          //   //     data: state.ticket, id: state.ticket.id);
+                          // }
+                          // if (state.isAssigne == true) {
+                          //   // _cubit.updateAssignAgent(
+                          //   //     idAgent: state.idAgent, id: state.ticket.id);
+                          // }
+                          // if (state.isPriority == true) {
+                          //   // _cubit.updatePriorityTicketCubit(
+                          //   //     data: state.ticket, id: state.ticket.id);
+                          // }
+                          // if (state.isSendRequester == true) {
+                          //   // _cubit.updateTicketDetailRequester(
+                          //   //     id: state.idRequester,
+                          //   //     idTicket: state.ticket.id);
+                          // }
+                          // if (state.isUpdateTitle == true) {
+                          //   // _cubit.updateTicketCubit(
+                          //   //     id: state.ticket.id, title: state.ticket.title);
+                          // }
+                          // if (state.isComment == true &&
+                          //     state.isStatus == true &&
+                          //     state.isAssigne == true &&
+                          //     state.isPriority == true &&
+                          //     state.isSendRequester == true &&
+                          //     state.isUpdateTitle == true) {
+                          _cubit.updateTicketAll(
+                              // category: state.idCategory,
+                              content: controller.text,
+                              idAgent: state.idAgent,
+                              idRequester: state.idRequester,
+                              idTicket: state.ticket.id,
+                              priority: state.dataPriority,
+                              status: state.dataStatus,
+                              title: state.ticket.title);
+                          // }
                           _cubit.changeUpdate(isSend: false);
                           txtWriteReplyController.clear();
                           _cubit.changeVisible(payload: true);
                         }
                       }
-
-                      //   return;
-                      // }
-
-                      // ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      //   content: Text(AppString.textErrorNull),
-                      //   behavior: SnackBarBehavior.floating,
-                      // ));
                     },
                     icon: SvgPicture.asset(
                       'assets/icon/send_icon.svg',
@@ -1936,8 +1945,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     onTap: () {
                                       // removeImages(contexts, index, state);
                                       _cubit.removeImage(index);
-                                      if(state.images.isEmpty){
-                                         _cubit.isSend(valueNew: false);
+                                      if (state.images.isEmpty) {
+                                        _cubit.isSend(valueNew: false);
                                       }
                                     },
                                     child: const Icon(
@@ -2016,10 +2025,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           right: 4.0,
                           child: GestureDetector(
                             onTap: () {
-                              _cubit.removeFiles(index); 
-                                      if(state.files.isEmpty){
-                                         _cubit.isSend(valueNew: false);
-                                      }
+                              _cubit.removeFiles(index);
+                              if (state.files.isEmpty) {
+                                _cubit.isSend(valueNew: false);
+                              }
                             },
                             child: const Icon(
                               size: 18.0,

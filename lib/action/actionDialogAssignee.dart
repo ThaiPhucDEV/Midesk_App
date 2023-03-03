@@ -580,8 +580,7 @@ class DialogAssignee {
                                               //         idAgent: state
                                               //             .agents[index]['id'])
                                               // .whenComplete(() =>
-                                              cubitDetails.changeRequest(
-                                                ticket: state.ticket,
+                                              cubitDetails.changeIdAgent(
                                                 idAgent: state.agents[index]
                                                     ['id'],
                                               );

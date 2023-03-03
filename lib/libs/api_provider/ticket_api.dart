@@ -273,6 +273,53 @@ class TicketAPI {
     // params: {'status': status},
   }
 
+  Future updateTicketAPI(
+      {required String title,
+      required String content,
+      required int priority,
+      required String status,
+      // required int category,
+      required int idRequester,
+      required int idAgent,
+      required int idTicket}) async {
+    // var dataImage = [];
+    // for (var filePath in files!) {
+    //   var file = await MultipartFile.fromFile(filePath.path,
+    //       filename: filePath.path.split('/').last);
+    //   dataImage.add(file);
+    // }
+    // var formData = FormData.fromMap({
+    //   'title': title,
+    //   'content': content,
+    //   'label': idLabel,
+    //   'priority': idPriority,
+    //   'category': idCategory,
+    //   'tags': idTag,
+    //   'assign_agent': idAssign,
+    //   'user_id': idAgent,
+    //   'file[]': dataImage
+    //   // 'file[]': dataImage,
+    // });
+    var result =
+        await _apiDioHttpProvider.dioPutRequest('ticket/$idTicket', body: {
+      "title": title,
+      "content": content,
+      "priority": priority,      "status": status,
+      // "category": category,
+      "contact_id": idRequester,
+      "assign_agent": idAgent
+      //     	"title":"Phiếu khiếu nại 2",
+      // "content": "Nội dung phiếu số 1",
+      // "priority": 3,
+      // "category": 223,
+      //   "status":"open",
+      //     "contact_id":315342
+      //   ,"assign_agent":1034
+    });
+    print('KET QUA' + result.toString());
+    return result;
+  }
+
 //{{url}}api/v3/ticket/5770
   Future deleteTicketApi({required int id}) async {
     var result = await _apiDioHttpProvider.dioDeleteRequestWithV2('ticket/$id');
