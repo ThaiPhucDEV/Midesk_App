@@ -344,6 +344,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
   }
 
+  changeIdCategory(int category) {
+    emit(state.copyWith(idCategory: category));
+  }
+
   Future updateCategoryTicketCubit({
     required int id,
     int? idCategory,
@@ -361,16 +365,27 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }).onError((AppException error, stackTrace) {
       emit(state.copyWith(
           ticketstatus: TicketDetailStatus.failure,
-          mess: 'error UpdateCategory'));
+          mess: 'Please check data!'));
     });
   }
+
+  // changeCategory(String name) {
+  //   emit(
+  //     state.copyWith(
+  //         ticket: state.ticket.copyWith(
+  //             getTicketCategory: state.ticket.getTicketCategory.copyWith(
+  //                 childrenLevel1: state.ticket.getTicketCategory.childrenLevel1
+  //                     .copyWith(name: name))),
+  //         ticketstatus: TicketDetailStatus.success),
+  //   );
+  // }
 
   Future updateTicketAll(
       {String? title,
       required String content,
       int? priority,
       String? status,
-      // int? category,
+      int? category,
       int? idRequester,
       int? idAgent,
       required int idTicket}) async {
@@ -383,10 +398,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     await ticketRepo
         .updateTicket(
             // files: db,
-            // category: category ?? state.ticket.category,
+            category: category ?? state.ticket.category,
             content: content,
-            idAgent: idAgent ?? state.ticket.assignAgent,
-            idRequester: idRequester ?? state.ticket.requester,
+            idAgent: idAgent ?? state.ticket.assignAgent!,
+            idRequester: idRequester ?? state.ticket.requester!,
             idTicket: idTicket,
             priority: priority ?? state.ticket.priority,
             status: status ?? state.ticket.status,
@@ -397,9 +412,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(
           ticketstatus: TicketDetailStatus.success, ticket: data));
     }).onError((AppException error, stackTrace) {
-      emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.failure,
-          mess: 'error UpdateCategory'));
+      if (error.errorCode != 200) {
+        emit(state.copyWith(
+            ticketstatus: TicketDetailStatus.failure,
+            mess: 'error UpdateCategory'));
+      }
     });
   }
 
@@ -464,20 +481,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         await ticketRepo.getCategorys(idParent: idParent, name: name);
     emit(state.copyWith(
         idParentCategory: idParent,
-        categorys: categorys,
+        // categorys: categorys,
         ticketstatus: TicketDetailStatus.success));
 
     return categorys;
   }
 
-  Future searchCategoryCubit({String name = ''}) async {
-    var categorys = await ticketRepo.getCategorys(
-        idParent: state.idParentCategory, name: name);
-    emit(state.copyWith(
-        categorys: categorys, ticketstatus: TicketDetailStatus.success));
+  Future searchCategoryCubit({String name = '', int? level}) async {
+    var categorys = await ticketRepo.searchCategorys(name: name, level: level);
     return categorys;
   }
-
   // //-get category level2
   // Future<List<dynamic>> getCategorysLevel2Cubit({
   //   int idParent = 0,
@@ -508,5 +521,17 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         await seemoreRepo.deleteTagRepo(idTicket: idTicket, idTag: idTag);
     emit(state.copyWith(
         tags: data['data'], ticketstatus: TicketDetailStatus.success));
+  }
+
+  selectCategory(String category) {
+    var selectedCategories = state.selectedCategories.toList();
+    if (!selectedCategories.contains(category)) {
+      selectedCategories.add(category);
+      emit(state.copyWith(selectedCategories: selectedCategories));
+    }
+  }
+
+  removeSelectedCategories() {
+    emit(state.copyWith(selectedCategories: []));
   }
 }

@@ -278,7 +278,7 @@ class TicketAPI {
       required String content,
       required int priority,
       required String status,
-      // required int category,
+      required int category,
       required int idRequester,
       required int idAgent,
       required int idTicket}) async {
@@ -304,8 +304,8 @@ class TicketAPI {
         await _apiDioHttpProvider.dioPutRequest('ticket/$idTicket', body: {
       "title": title,
       "content": content,
-      "priority": priority,      "status": status,
-      // "category": category,
+      "priority": priority, "status": status,
+      "category": category,
       "contact_id": idRequester,
       "assign_agent": idAgent
       //     	"title":"Phiếu khiếu nại 2",
@@ -605,11 +605,22 @@ class TicketAPI {
     }
   }
 
-  Future getCategorys({int idParent = 0, String name = ''}) async {
+  Future getCategorys({int idParent = 0, String name = '', int? level}) async {
     url = 'ticketCategory';
     Map<String, dynamic> params = {
-      "search": "parent<=>$idParent,name<like>$name"
+      "search": "parent<=>$idParent,name<like>$name,level<=>$level"
     };
+    try {
+      var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
+      return result;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  Future searchCategorys({String name = '', int? level}) async {
+    url = 'ticketCategory';
+    Map<String, dynamic> params = {"search": " name<like>$name,level<=>$level"};
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return result;

@@ -166,7 +166,7 @@ class _ScreenEditTicketState extends State<ScreenEditTicket> {
                                         .childrenLevel3.name.isNotEmpty)
                                       state.ticket.getTicketCategory
                                           .childrenLevel3.name,
-                                  ]),
+                                  ],state),
                                   style: TextStyle(color: Colors.grey))),
                           Padding(
                             padding: EdgeInsets.symmetric(

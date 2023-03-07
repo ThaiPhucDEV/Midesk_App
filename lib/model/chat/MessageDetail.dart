@@ -207,13 +207,15 @@ class ChatData {
   }
 
   factory ChatData.fromRawJson(dynamic jsonData) {
+    //List<List> jsonData
     jsonData as List<dynamic>;
     List<MessageDetail> data = [];
 
     jsonData.forEach((e) {
       e as List;
       print(e);
-      final messages = e.map((e) => MessageDetail.fromRawJson(e)).toList();
+      final messages =
+          e.map((data) => MessageDetail.fromRawJson(data)).toList();
 
       data.addAll(messages);
     });

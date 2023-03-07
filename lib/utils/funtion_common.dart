@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 
 class functionCommon {
   //text
-  static String textCategory(List<String> kqs) {
-    print(kqs);
-    return kqs.reduce((value, element) => '$value/$element');
+  static String textCategory(List<String> list, TicketDetailState state) {
+    print(list);
+    if (list.isEmpty) {
+      return ''; // kh pai
+    }
+    return list.reduce((value, element) => '$value/$element');
   }
 
   textSub(String data) {
@@ -52,5 +56,4 @@ class functionCommon {
         );
   }
   //File , get image from stogae,pdf,...
-
 }

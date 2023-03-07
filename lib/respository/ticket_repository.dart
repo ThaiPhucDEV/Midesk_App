@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -264,14 +266,14 @@ class TicketRepository {
       required String content,
       required int priority,
       required String status,
-      // int? category,
+      int? category,
       // List<XFile>? files,
       required int idRequester,
       required int idAgent,
       required int idTicket}) async {
     try {
       var rs = await api.updateTicketAPI(
-          // category: category!,
+          category: category!,
           // files: files,
           content: content,
           idAgent: idAgent,
@@ -376,6 +378,21 @@ class TicketRepository {
   Future getCategorys({int idParent = 0, String name = ''}) async {
     try {
       var data = await api.getCategorys(idParent: idParent, name: name);
+      if (data['status'] == false) {
+        // state?.checkAction = false;
+        return Future.error(data.toString());
+      } else {
+        // state?.checkAction = true;
+        return data['data']['data'];
+      }
+    } on AppException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
+  Future searchCategorys({int? level, String name = ''}) async {
+    try {
+      var data = await api.searchCategorys(name: name, level: level);
       if (data['status'] == false) {
         // state?.checkAction = false;
         return Future.error(data.toString());

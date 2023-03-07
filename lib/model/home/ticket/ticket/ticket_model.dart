@@ -31,13 +31,13 @@ class Ticketdetail {
   final int eventId;
   final int priority;
   final String status;
-  final int assignAgent;
+  final int? assignAgent;
   final int assignTeam;
   final int category;
   final int label;
   final String channel;
   final int labelCreby;
-  final int requester;
+  final int? requester;
   final String requesterType;
   final int datecreate;
   final int dateupdate;
@@ -81,13 +81,13 @@ class Ticketdetail {
       this.eventId = -1,
       this.priority = -1,
       this.status = '',
-      this.assignAgent = -1,
+      this.assignAgent,
       this.assignTeam = -1,
       this.category = -1,
       this.label = -1,
       this.channel = '',
       this.labelCreby = -1,
-      this.requester = -1,
+      this.requester,
       this.requesterType = '',
       this.datecreate = -1,
       this.dateupdate = -1,

@@ -103,7 +103,6 @@ dependencies:
   rflutter_alert: ^2.0.4
   device_info_plus: ^3.2.3
 
-
 dev_dependencies:
   flutter_test:
     sdk: flutter

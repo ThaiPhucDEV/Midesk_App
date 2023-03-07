@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:ui';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
@@ -317,9 +318,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           //   //     content: controller.text, //textreply
                           //   //     idTicket: widget.id);
                           // }
-                          // if (state.isSendFile == true) {
-                          //   // _cubit.sendFileToServe(widget.id);
-                          // }
+                          if (state.isSendFile == true) {
+                            _cubit.sendFileToServe(widget.id);
+                          }
                           // if (state.isStatus == true) {
                           //   // _cubit.updateStatusTicketCubit(
                           //   //     data: state.ticket, id: state.ticket.id);
@@ -348,7 +349,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           //     state.isSendRequester == true &&
                           //     state.isUpdateTitle == true) {
                           _cubit.updateTicketAll(
-                              // category: state.idCategory,
+                              category: state.idCategory,
                               content: controller.text,
                               idAgent: state.idAgent,
                               idRequester: state.idRequester,
@@ -1111,6 +1112,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     print('extension');
     if (rs != null) {
       List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
+
       _cubit.loadingFile(files);
     }
   }
@@ -1287,6 +1289,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               InkWell(
                                 onTap: () async {
                                   if (checkPerEdit()) {
+                                    if (state.selectedCategories.isNotEmpty) {
+                                      _cubit.removeSelectedCategories();
+                                    }
                                     var list = await _cubit.getCategorysCubit();
                                     showCategories(
                                       ticketId: state.ticket.id,
@@ -1306,25 +1311,39 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             flex: 8,
                                             child: Text(
                                               functionCommon.textCategory([
-                                                state.ticket.getTicketCategory
-                                                    .childrenLevel1.name,
-                                                if (state
-                                                    .ticket
-                                                    .getTicketCategory
-                                                    .childrenLevel2
-                                                    .name
+                                                //hien thi ne.
+                                                if (state.selectedCategories
                                                     .isNotEmpty)
+                                                  for (var category in state
+                                                      .selectedCategories)
+                                                    category
+                                                else ...[
                                                   state.ticket.getTicketCategory
-                                                      .childrenLevel2.name,
-                                                if (state
-                                                    .ticket
-                                                    .getTicketCategory
-                                                    .childrenLevel3
-                                                    .name
-                                                    .isNotEmpty)
-                                                  state.ticket.getTicketCategory
-                                                      .childrenLevel3.name,
-                                              ]),
+                                                      .childrenLevel1.name,
+                                                  if (state
+                                                      .ticket
+                                                      .getTicketCategory
+                                                      .childrenLevel2
+                                                      .name
+                                                      .isNotEmpty)
+                                                    state
+                                                        .ticket
+                                                        .getTicketCategory
+                                                        .childrenLevel2
+                                                        .name,
+                                                  if (state
+                                                      .ticket
+                                                      .getTicketCategory
+                                                      .childrenLevel3
+                                                      .name
+                                                      .isNotEmpty)
+                                                    state
+                                                        .ticket
+                                                        .getTicketCategory
+                                                        .childrenLevel3
+                                                        .name,
+                                                ]
+                                              ], state),
                                               style: TextStyle(fontSize: 14.0),
                                               overflow: TextOverflow.ellipsis,
                                               maxLines: 2,
@@ -2187,9 +2206,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           itemHeight: 30,
         ),
       );
-  void debouncing({required Function() function, int waitForMs = 1000}) {
+  void debouncing({required Function() function}) {
     timer?.cancel();
-    timer = Timer(Duration(milliseconds: waitForMs), function);
+    timer = Timer(Duration(milliseconds: 1000), function);
   }
 
   _onSearchChange() {
@@ -2201,7 +2220,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  void showCategories(
+  void showCategoriesSearch(
       {required int ticketId,
       required int parentId,
       required List<dynamic> list}) {
@@ -2219,7 +2238,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       pageBuilder: (BuildContext buildContext, Animation animation,
           Animation secondaryAnimation) {
         return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-          builder: (context, state) {
+          builder: (contextt, state) {
             return BlocProvider.value(
               value: _cubit,
               child: Dialog(
@@ -2251,13 +2270,22 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           decoration: InputDecoration(
                             hintText: '\t\tSearch',
                             suffixIcon: IconButton(
-                              onPressed: () {},
+                              onPressed: () async {
+                                // var ss = await _cubit.searchCategoryCubit(
+                                //     name: txtSearchCategory.text);
+                                // if (contextt != null) {
+                                //   // ignore: use_build_context_synchronously
+                                //   Navigator.of(context).pop();
+                                // }
+                                // showCategories3(
+                                //     list: ss,
+                                //     parentId: state.idParentCategory,
+                                //     ticketId: state.ticket.id);
+                              },
                               icon: Icon(Icons.search),
                             ),
                           ),
-                          onChanged: (_) {
-                            _onSearchChange();
-                          },
+                          onChanged: (_) async {},
                         ),
                       ),
                       Expanded(
@@ -2270,11 +2298,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 onTap: () async {
                                   if (item['childs'] == null ||
                                       item['childs'].isEmpty) {
-                                    _cubit.updateCategoryTicketCubit(
-                                        id: ticketId,
-                                        idCategory: item['id'],
-                                        ticket: state.ticket);
-
+                                    _cubit.changeIdCategory(item['id']);
+                                    _cubit.selectCategory(item['name']);
                                     Navigator.of(context).pop();
                                   } else {
                                     Navigator.of(context).pop();
@@ -2283,6 +2308,144 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         .whenComplete(() {
                                       return _cubit.isSend(valueNew: true);
                                     });
+                                    _cubit.selectCategory(item['name']);
+
+                                    showCategories(
+                                        ticketId: ticketId,
+                                        parentId: item['id'],
+                                        list: list2);
+                                  }
+                                },
+                                child: Container(
+                                  color: Colors.white,
+                                  margin: EdgeInsets.symmetric(
+                                      horizontal: 5.0, vertical: 5.0),
+                                  padding: EdgeInsets.all(10.0),
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      SizedBox(
+                                        width: SizeExtension.maxWidth * 0.55,
+                                        child: Text(item['name'],
+                                            overflow: TextOverflow.ellipsis),
+                                      ),
+                                      (item['childs'] == null ||
+                                              item['childs'].isEmpty)
+                                          ? Icon(null)
+                                          : Icon(Icons.arrow_right)
+                                    ],
+                                  ),
+                                ),
+                              )
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 6.0),
+                      SizedBox(
+                        height: 8.0,
+                      )
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void showCategories(
+      {required int ticketId,
+      required int parentId,
+      required List<dynamic> list}) {
+    _cubit = context.read<TicketDetailCubit>();
+    // bool loading = true;
+
+    // _cubit.getCategorysCubit();
+
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
+      barrierColor: Colors.black45,
+      transitionDuration: const Duration(milliseconds: 200),
+      pageBuilder: (BuildContext buildContext, Animation animation,
+          Animation secondaryAnimation) {
+        return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+          builder: (contextt, state) {
+            return BlocProvider.value(
+              value: _cubit,
+              child: Dialog(
+                backgroundColor: Color(0xFFEFEFEF),
+                shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(10.0))),
+                alignment: Alignment.center,
+                child: Container(
+                  height: 350,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration:
+                      BoxDecoration(borderRadius: BorderRadius.circular(20)),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12.0),
+                        child: Text(
+                          AppString.textCategory,
+                          style: TextStyleCustom.dynamicRegularTextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w500),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: TextFormField(
+                          controller: txtSearchCategory,
+                          decoration: InputDecoration(
+                            hintText: '\t\tSearch',
+                            suffixIcon: IconButton(
+                              onPressed: () async {
+                                // var ss = await _cubit.searchCategoryCubit(
+                                //     name: txtSearchCategory.text);
+                                // if (contextt != null) {
+                                //   // ignore: use_build_context_synchronously
+                                //   Navigator.of(context).pop();
+                                // }
+                                // showCategoriesSearch(
+                                //     list: ss,
+                                //     parentId: state.idParentCategory,
+                                //     ticketId: state.ticket.id);
+                              },
+                              icon: Icon(Icons.search),
+                            ),
+                          ),
+                          onChanged: (_) async {},
+                        ),
+                      ),
+                      Expanded(
+                        child: ListView(
+                          padding: EdgeInsets.only(top: 5.0),
+                          shrinkWrap: true,
+                          children: [
+                            for (var item in list)
+                              InkWell(
+                                onTap: () async {
+                                  if (item['childs'] == null ||
+                                      item['childs'].isEmpty) {
+                                    _cubit.changeIdCategory(item['id']);
+                                    _cubit.selectCategory(item['name']);
+                                    Navigator.of(context).pop();
+                                  } else {
+                                    Navigator.of(context).pop();
+                                    var list2 = await _cubit
+                                        .getCategorysCubit(idParent: item['id'])
+                                        .whenComplete(() {
+                                      return _cubit.isSend(valueNew: true);
+                                    });
+                                    _cubit.selectCategory(item['name']);
+
                                     showCategories(
                                         ticketId: ticketId,
                                         parentId: item['id'],

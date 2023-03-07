@@ -4,6 +4,7 @@ enum TicketDetailStatus {
   init,
   loading,
   success,
+  success2,
   failure,
   loadingImage,
   loadingLabel,
@@ -38,7 +39,7 @@ class TicketDetailState {
   bool isAssigne;
   String dataStatus;
   int? dataPriority;
-  int? idCategory;
+  int idCategory = 0;
   final Ticketdetail ticket;
   final String mess;
   final String department;
@@ -58,13 +59,17 @@ class TicketDetailState {
   int? idAgent;
   int? idRequester;
   int idParentCategory;
+  int countTabCategory = 0;
+
+  List<String> selectedCategories;
 
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
       this.dataStatus = '',
       this.dataPriority,
-      this.idCategory,
+      this.selectedCategories = const [],
+      this.idCategory = 0,
       this.isPriority = false,
       this.isSend = false,
       this.isAssigne = false,
@@ -82,6 +87,7 @@ class TicketDetailState {
       this.agent = '',
       this.idAgent,
       this.idParentCategory = 0,
+      this.countTabCategory = 0,
       this.idRequester,
       this.isShowOption = false,
       this.labels = const [],
@@ -95,6 +101,7 @@ class TicketDetailState {
   TicketDetailState copyWith(
       {Ticketdetail? ticket,
       TicketDetailStatus? ticketstatus,
+      List<String>? selectedCategories,
       String? mess,
       bool? isVisible,
       bool? isComment,
@@ -115,6 +122,7 @@ class TicketDetailState {
       int? idParentCategory,
       int? idCategory,
       int? idAgent,
+      int? countTabCategory,
       int? idRequester,
       List<dynamic>? departments,
       List<dynamic>? agents,
@@ -131,9 +139,11 @@ class TicketDetailState {
         idParentCategory: idParentCategory ?? this.idParentCategory,
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
+        countTabCategory: countTabCategory ?? this.countTabCategory,
         contacts: contacts ?? this.contacts,
         isAssigne: isAssigne ?? this.isAssigne,
         isVisible: isVisible ?? this.isVisible,
+        selectedCategories: selectedCategories ?? this.selectedCategories,
         mess: mess ?? this.mess,
         isStatus: isStatus ?? this.isStatus,
         idCategory: idCategory ?? this.idCategory,
