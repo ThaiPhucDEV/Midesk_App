@@ -96,26 +96,26 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
             child: Image.asset('assets/images/kh1.png'),
             // maxRadius: 70.0,
           ),
-          Positioned(
-            top: 65.0,
-            left: 60.0,
-            child: Container(
-              width: 35.0,
-              height: 35.0,
-              decoration: BoxDecoration(
-                  color: Color.fromARGB(255, 223, 219, 219),
-                  borderRadius: BorderRadius.all(Radius.circular(15.0))),
-              child: IconButton(
-                icon: Icon(Icons.camera_alt_rounded, size: 20),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text('Upload image!'),
-                    behavior: SnackBarBehavior.floating,
-                  ));
-                },
-              ),
-            ),
-          )
+          // Positioned(
+          //   top: 65.0,
+          //   left: 60.0,
+          //   child: Container(
+          //     width: 35.0,
+          //     height: 35.0,
+          //     decoration: BoxDecoration(
+          //         color: Color.fromARGB(255, 223, 219, 219),
+          //         borderRadius: BorderRadius.all(Radius.circular(15.0))),
+          //     child: IconButton(
+          //       icon: Icon(Icons.camera_alt_rounded, size: 20),
+          //       onPressed: () {
+          //         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          //           content: Text('Upload image!'),
+          //           behavior: SnackBarBehavior.floating,
+          //         ));
+          //       },
+          //     ),
+          //   ),
+          // )
         ]),
       ),
     );

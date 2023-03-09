@@ -241,8 +241,8 @@ class _TicketScreenState extends State<TicketScreen> {
                     listener: (context, state) {
                       if (state.status == StateStatus.failureToken) {
                         // return _buildTicketsError(data: state.message);
-                        ScaffoldMessenger.of(context)
-                            .showSnackBar(SnackBar(content: Text('dtasd')));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Failure Token')));
                       }
                     },
                     builder: (context, state) {
@@ -252,25 +252,17 @@ class _TicketScreenState extends State<TicketScreen> {
                           child: Text(
                               'Please check the connection Internet/Wifi/3G!'),
                         );
-                      }
-                      if (state.status == StateStatus.failureToken) {
+                      } else if (state.status == StateStatus.failureToken) {
                         // return _buildTicketsError(data: state.message);
                         return Text(' token');
                       }
-                      // if (state.status == StateStatus.success) {
-                      // final post = state.tickets;
-                      // final listtickets = (state as TicketsLoaded).tickets;
-                      // ListTicket listtickets = (state as TicketsLoaded).tickets;
-                      return Stack(
-                        children: [
+                      if (state.status == StateStatus.loading) {
+                        return Stack(children: [
                           _buildTicketsLoaded(state),
-                          if (state.status == StateStatus.loading)
-                            LoadingWidget(
-                              title: AppString.textLoadingWait,
-                            )
-                        ],
-                      );
-                      // }
+                          LoadingWidget(title: AppString.textLoadingWait),
+                        ]);
+                      }
+                      return _buildTicketsLoaded(state);
                     },
                   ),
                 ),

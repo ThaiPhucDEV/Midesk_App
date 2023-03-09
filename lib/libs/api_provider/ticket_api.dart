@@ -10,11 +10,14 @@ import 'package:midesk/network/app_exception.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
+import '../../model/user/User.dart';
 import '../../network/rest_api.dart';
+import '../../utils/preference_utils.dart';
 
 class TicketAPI {
   final _apiDioHttpProvider = DioHttpProvider();
   String url = '';
+
   Future<dynamic> filterTicketsContactApi(
       {FilterTimeTicketContact filterTimeFilter = FilterTimeTicketContact.home,
       required int limit,
@@ -282,42 +285,31 @@ class TicketAPI {
       required int idRequester,
       required int idAgent,
       required int idTicket}) async {
-    // var dataImage = [];
-    // for (var filePath in files!) {
-    //   var file = await MultipartFile.fromFile(filePath.path,
-    //       filename: filePath.path.split('/').last);
-    //   dataImage.add(file);
-    // }
-    // var formData = FormData.fromMap({
-    //   'title': title,
-    //   'content': content,
-    //   'label': idLabel,
-    //   'priority': idPriority,
-    //   'category': idCategory,
-    //   'tags': idTag,
-    //   'assign_agent': idAssign,
-    //   'user_id': idAgent,
-    //   'file[]': dataImage
-    //   // 'file[]': dataImage,
-    // });
-    var result =
-        await _apiDioHttpProvider.dioPutRequest('ticket/$idTicket', body: {
-      "title": title,
-      "content": content,
-      "priority": priority, "status": status,
-      "category": category,
-      "contact_id": idRequester,
-      "assign_agent": idAgent
-      //     	"title":"Phiếu khiếu nại 2",
-      // "content": "Nội dung phiếu số 1",
-      // "priority": 3,
-      // "category": 223,
-      //   "status":"open",
-      //     "contact_id":315342
-      //   ,"assign_agent":1034
-    });
-    print('KET QUA' + result.toString());
-    return result;
+    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap);
+    var id = user.data_user.agent_id;
+    try {
+      String data = '';
+      if (id == idRequester) {
+        data = 'user_id';
+      } else {
+        data = 'contact_id';
+      }
+      var result =
+          await _apiDioHttpProvider.dioPutRequest('ticket/$idTicket', body: {
+        "title": title,
+        "content": content,
+        "priority": priority,
+        "status": status,
+        "category": category,
+        "$data": idRequester,
+        "assign_agent": idAgent
+      });
+      print('KET QUA' + result.toString());
+      return result;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
   }
 
 //{{url}}api/v3/ticket/5770

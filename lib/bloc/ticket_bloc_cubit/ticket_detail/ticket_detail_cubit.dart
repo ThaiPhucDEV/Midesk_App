@@ -481,15 +481,29 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         await ticketRepo.getCategorys(idParent: idParent, name: name);
     emit(state.copyWith(
         idParentCategory: idParent,
-        // categorys: categorys,
+        categorys: categorys,
         ticketstatus: TicketDetailStatus.success));
 
     return categorys;
   }
 
-  Future searchCategoryCubit({String name = '', int? level}) async {
-    var categorys = await ticketRepo.searchCategorys(name: name, level: level);
-    return categorys;
+  Future searchCategoryCubit({String name = ''}) async {
+    emit(state.copyWith(loadingCategory: true));
+    var categorys =
+        await ticketRepo.searchCategorys(name: name, level: state.tabLevel);
+    print('state.tabLevel.toString()');
+    print(state.tabLevel.toString());
+
+    emit(state.copyWith(searchedCategories: categorys, loadingCategory: false));
+    print('state.searchedCategories');
+    print(
+      state.searchedCategories,
+    );
+    //  categorys;
+  }
+
+  clearSearchCategory() {
+    emit(state.copyWith(searchedCategories: []));
   }
   // //-get category level2
   // Future<List<dynamic>> getCategorysLevel2Cubit({
@@ -531,7 +545,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
   }
 
+  plusLevel() {
+    emit(state.copyWith(tabLevel: state.tabLevel + 1));
+    print(state.tabLevel.toString());
+    print(state.tabLevel.toString());
+  }
+
   removeSelectedCategories() {
-    emit(state.copyWith(selectedCategories: []));
+    emit(state.copyWith(selectedCategories: [], tabLevel: 1));
   }
 }

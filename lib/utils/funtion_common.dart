@@ -5,7 +5,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 
 class functionCommon {
   //text
-  static String textCategory(List<String> list, TicketDetailState state) {
+  static String textCategory(List<String> list) {
     print(list);
     if (list.isEmpty) {
       return ''; // kh pai

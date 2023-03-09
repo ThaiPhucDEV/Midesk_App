@@ -2171,8 +2171,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         itemBuilder: (context, index) {
           return GestureDetector(
             onTap: () {
-              //ScaffoldMessenger.of(context).showSnackBar(
-              //   SnackBar(content: Text(_categorychild[index].toString())));
               setState(() {
                 _dbLabel = title[index].toString();
               });

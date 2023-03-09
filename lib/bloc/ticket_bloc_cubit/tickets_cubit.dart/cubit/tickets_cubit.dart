@@ -49,7 +49,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   init(int id) async {
     await Future.wait([
-      this.loadTickets(id: id, refresh: true),
+      this.loadTickets(id: id),
       this.getTotalTicketcubit(),
       this.fetchDepartmentsCubit()
     ]);
@@ -149,6 +149,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     }).onError((error, stackTrace) {
       print("This Bug Fetchticket" + error.toString());
       // emit(state.copyWith(status: StateStatus.failure));
+      canLoadmore = false;
       print(stackTrace);
       emit(state.copyWith(state: StateStatus.failure));
     });

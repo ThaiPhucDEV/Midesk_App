@@ -87,7 +87,6 @@ Future main() async {
 final userRepository = UserRepository();
 
 class MyApp extends StatefulWidget {
-  
   MyApp({
     Key? key,
   }) : super(key: key);

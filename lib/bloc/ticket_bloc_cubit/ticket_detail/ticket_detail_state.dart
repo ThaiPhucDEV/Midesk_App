@@ -4,7 +4,6 @@ enum TicketDetailStatus {
   init,
   loading,
   success,
-  success2,
   failure,
   loadingImage,
   loadingLabel,
@@ -37,6 +36,7 @@ class TicketDetailState {
   bool isPriority;
   bool isStatus;
   bool isAssigne;
+  bool loadingCategory;
   String dataStatus;
   int? dataPriority;
   int idCategory = 0;
@@ -59,18 +59,21 @@ class TicketDetailState {
   int? idAgent;
   int? idRequester;
   int idParentCategory;
-  int countTabCategory = 0;
+  int tabLevel = 1;
 
-  List<String> selectedCategories;
+  final List<String> selectedCategories;
+  final List<dynamic> searchedCategories;
 
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
       this.dataStatus = '',
       this.dataPriority,
+      this.searchedCategories = const [],
       this.selectedCategories = const [],
       this.idCategory = 0,
       this.isPriority = false,
+      this.loadingCategory = false,
       this.isSend = false,
       this.isAssigne = false,
       this.isStatus = false,
@@ -87,7 +90,7 @@ class TicketDetailState {
       this.agent = '',
       this.idAgent,
       this.idParentCategory = 0,
-      this.countTabCategory = 0,
+      this.tabLevel = 1,
       this.idRequester,
       this.isShowOption = false,
       this.labels = const [],
@@ -102,12 +105,14 @@ class TicketDetailState {
       {Ticketdetail? ticket,
       TicketDetailStatus? ticketstatus,
       List<String>? selectedCategories,
+      List<dynamic>? searchedCategories,
       String? mess,
       bool? isVisible,
       bool? isComment,
       bool? isSendRequester,
       bool? isSendFile,
       bool? isUpdateTitle,
+      bool? loadingCategory,
       ClassifyComment? classify,
       List<XFile>? images,
       bool? isSend,
@@ -122,7 +127,7 @@ class TicketDetailState {
       int? idParentCategory,
       int? idCategory,
       int? idAgent,
-      int? countTabCategory,
+      int? tabLevel,
       int? idRequester,
       List<dynamic>? departments,
       List<dynamic>? agents,
@@ -139,12 +144,14 @@ class TicketDetailState {
         idParentCategory: idParentCategory ?? this.idParentCategory,
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
-        countTabCategory: countTabCategory ?? this.countTabCategory,
+        tabLevel: tabLevel ?? this.tabLevel,
         contacts: contacts ?? this.contacts,
         isAssigne: isAssigne ?? this.isAssigne,
         isVisible: isVisible ?? this.isVisible,
+        loadingCategory: loadingCategory ?? this.loadingCategory,
         selectedCategories: selectedCategories ?? this.selectedCategories,
         mess: mess ?? this.mess,
+        searchedCategories: searchedCategories ?? this.searchedCategories,
         isStatus: isStatus ?? this.isStatus,
         idCategory: idCategory ?? this.idCategory,
         dataStatus: dataStatus ?? this.dataStatus,

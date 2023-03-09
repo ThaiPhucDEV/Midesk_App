@@ -186,7 +186,7 @@ class TicketRepository {
       print(e.toString());
       return Future.error(e);
     }
-  } //xem biến rs thì có key data,t truy cập vào thì nó ko nhận ,tại màn hình chi tiết ticket
+  }
 
   Future fetchTickets(
       {required int limit,
