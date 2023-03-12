@@ -29,3 +29,8 @@ class InvalidInputException extends AppException {
   InvalidInputException({int? errorCode, String? message})
       : super(errorCode, message, "Invalid Input: ");
 }
+
+
+class NowifiException extends AppException {
+  NowifiException():super(600, "No Wifi");
+}

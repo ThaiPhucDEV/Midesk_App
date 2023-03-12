@@ -1,6 +1,7 @@
 import 'package:midesk/libs/api_provider/contacts_api.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/rest_api.dart';
+import 'package:midesk/network/timeoutException.dart';
 
 import '../model/home/contacts/contact.dart';
 import '../model/home/contacts/contacts.dart';
@@ -14,10 +15,11 @@ class ContactsRepo {
     try {
       var rs = await api.getRawFetchcontacts();
       var data = Contacts.fromJson(rs['data']); //.data!;
+
       print('data get from api Contacts');
       print(data.toString());
       return Contacts(data: data.data);
-    } on Exception catch (e) {
+    } on AppException catch (e) {
       return Future.error(e);
     }
   }

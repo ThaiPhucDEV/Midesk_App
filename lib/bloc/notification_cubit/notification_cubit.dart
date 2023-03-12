@@ -16,8 +16,7 @@ class NotificationCubit extends Cubit<NotificationState> {
       emit(state.copyWith(
           state: StateNotifiCation.success,
           notifications: value['data'],
-          total: value['countUnread'] ?? 0));
-    })
+          total: value['countUnread'] ?? 0)); })
         // } on AppException catch (e) {
         //   if (e.errorCode != 200) {
         //     emit(state.copyWith(
@@ -29,12 +28,9 @@ class NotificationCubit extends Cubit<NotificationState> {
         //       state: StateNotifiCation.failure,
         //       message: 'Load Fail,Check interner!'));
         // }
-        .onError((e, stackTrace) {
+        .onError((e, stackTrace) { 
       emit(state.copyWith(
-          state: StateNotifiCation.failure, message: 'Load Fail1'));
-    }).onError((AppException e, stackTrace) {
-      emit(state.copyWith(
-          state: StateNotifiCation.failure, message: 'Load Fail2'));
+          state: StateNotifiCation.failure, message: e.toString()));
     });
   }
 

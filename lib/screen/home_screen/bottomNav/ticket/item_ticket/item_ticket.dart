@@ -139,7 +139,7 @@ class _ItemTicketState extends State<ItemTicket>
 
   splitString(String text) {
     final splitted = text.split(' ');
-    var kq = splitted.last;
+    var kq = splitted.first;
     if (kq.contains("(")) {
       return kq = "U";
     }

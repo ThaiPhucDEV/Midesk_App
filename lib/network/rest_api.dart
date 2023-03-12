@@ -54,7 +54,10 @@ class DioHttpProvider {
         print(" Timeout Exception receiveTimeout");
       }
       return handler.next(error);
-    }));
+    },
+    onResponse: (e, handler) {
+      return handler.next(e);
+    },));
   }
 
   Future<dynamic> dioPutRequest(
@@ -297,11 +300,15 @@ class DioHttpProvider {
           throw BadRequestException(
               errorCode: 406, message: response.data.toString());
           break;
+          //  case 429:
+          // throw BadRequestException(
+          //     errorCode: 429, message: response.data.toString());
+          break;
         case 500:
           print('ERROR 500');
           break;
         default:
-          print("status cade null");
+          print("status code null");
           throw FetchDataException(
               message: 'Eror occured while Communication with Server');
       }
