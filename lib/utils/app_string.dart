@@ -63,6 +63,8 @@ class AppString {
   static const String textSearchFailNameContact =
       '\t\t Data don\'t exists, please check again!!';
   static const String textWriteAnswer = 'Write the answer...';
+  static const String textInternetFail =
+      'Please check the connection Internet/Wifi/3G!';
   static const String textPleaseEnterTitle = 'Please enter title';
   static const String textPleaseEnterSubject = 'Please enter subject';
   static const String textPleaseEnterName = 'Please enter name';

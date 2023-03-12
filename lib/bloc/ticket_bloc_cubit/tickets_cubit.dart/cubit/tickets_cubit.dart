@@ -11,8 +11,9 @@ import '../../../../utils/preference_utils.dart';
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
-  TicketsCubit(this.repository) : super(const TicketsState());
+  TicketsCubit(this.repository) : super(TicketsState());
   final TicketRepository repository;
+
   // var a = PreferenceUtils.init();
 
   int limit = 10;
@@ -92,6 +93,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
   }
 
+  //change Read & unRead
+  changeIsCount() {
+    emit(state.copyWith(isCount: state.isCount + 1));
+  }
+
   // get ticket by agent //assign_agent<=>26,assign_team<like>79
   Future getTicketByAgentCubit(
       {required int idAgent, required int idDepartment}) async {
@@ -127,7 +133,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     if (canLoadmore == false) {
       return;
     }
-
+    // emit(state.copyWith(state: StateStatus.loading));
     await repository
         .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter)
         .then((value) {

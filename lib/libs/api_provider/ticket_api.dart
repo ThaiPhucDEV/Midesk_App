@@ -460,7 +460,7 @@ class TicketAPI {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return result;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e.toString());
     }
   }
 

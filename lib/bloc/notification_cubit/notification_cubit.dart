@@ -1,6 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:midesk/model/home/notification/notification.dart';
+import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 
 part 'notification_state.dart';
@@ -11,11 +12,30 @@ class NotificationCubit extends Cubit<NotificationState> {
 
   fetchNotifications({required int id}) async {
     emit(state.copyWith(state: StateNotifiCation.loading));
-    var data = await repo.fetchNotifications(id: id);
-    emit(state.copyWith(
-        state: StateNotifiCation.success,
-        notifications: data['data'],
-        total: data['countUnread'] ?? 0));
+    await repo.fetchNotifications(id: id).then((value) {
+      emit(state.copyWith(
+          state: StateNotifiCation.success,
+          notifications: value['data'],
+          total: value['countUnread'] ?? 0));
+    })
+        // } on AppException catch (e) {
+        //   if (e.errorCode != 200) {
+        //     emit(state.copyWith(
+        //         state: StateNotifiCation.failure,
+        //         message: e.errorCode.toString() + "111"));
+        //   }
+        // } catch (e) {
+        //   emit(state.copyWith(
+        //       state: StateNotifiCation.failure,
+        //       message: 'Load Fail,Check interner!'));
+        // }
+        .onError((e, stackTrace) {
+      emit(state.copyWith(
+          state: StateNotifiCation.failure, message: 'Load Fail1'));
+    }).onError((AppException e, stackTrace) {
+      emit(state.copyWith(
+          state: StateNotifiCation.failure, message: 'Load Fail2'));
+    });
   }
 
   fetchNotificationAfterBack({required int id}) async {

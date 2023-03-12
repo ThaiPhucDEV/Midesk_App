@@ -142,15 +142,17 @@ class TicketsState {
   final String? department;
   final List<dynamic> departments;
   final int selectedDepartment;
+  int isCount = 0;
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
   final TicketsFilter filter;
   final Datas1 contacts;
   final FilterTicketStatus filterTicketStatus;
-  const TicketsState(
+  TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
       this.department,
+      this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
       this.selectedDepartment = -1,
@@ -176,6 +178,7 @@ class TicketsState {
       int? idDepartment,
       List<dynamic>? agents,
       String? message,
+      int? isCount,
       FilterTimeTicketContact? filterTimeTicketContact,
       ListTicket? tickets,
       Datas1? contacts,
@@ -187,6 +190,7 @@ class TicketsState {
       idAgent: idAgent ?? this.idAgent,
       departments: departments ?? this.departments,
       contacts: contacts ?? this.contacts,
+      isCount: isCount ?? this.isCount,
       agent: agent ?? this.agent,
       selectedDepartment: selectedDepartment ?? this.selectedDepartment,
       idDepartment: idDepartment ?? this.idDepartment,

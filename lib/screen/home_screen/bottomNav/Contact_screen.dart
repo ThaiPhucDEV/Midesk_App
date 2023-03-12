@@ -141,18 +141,12 @@ class _ContactScreenState extends State<ContactScreen> {
               Expanded(
                 child: BlocBuilder<ContactsCubit, ContactsState>(
                   builder: (context, state) {
-                    if (state.status == StateStatusContact.loading) {
-                      ItemLoading(title: AppString.textLoadingWait);
-                    }
-                    if (state.status == StateStatusContact.success) {
-                      return _buildItem(state);
-                    }
                     if (state.status == StateStatusContact.failure) {
                       return Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Center(
                           child: Text(
-                            state.message,
+                            AppString.textInternetFail,
                             style: TextStyleCustom.dynamicLightTextStyle(
                                 fontStyle: FontStyle.italic,
                                 fontSize: 13,
@@ -161,7 +155,10 @@ class _ContactScreenState extends State<ContactScreen> {
                         ),
                       );
                     }
-                    return ItemLoading(title: AppString.textLoading);
+                    if (state.status == StateStatusContact.loadingSearch) {
+                      return ItemLoading(title: AppString.textLoadingWait);
+                    }
+                    return _buildItem();
                   },
                 ),
               )
@@ -172,33 +169,47 @@ class _ContactScreenState extends State<ContactScreen> {
     );
   }
 
-  _buildItem(ContactsState state) {
-    return Scrollbar(
-      radius: const Radius.circular(10.0),
-      thickness: 6.5,
-      thumbVisibility: true,
-      child: ListView.builder(
-        padding: const EdgeInsets.only(top: 10.0),
-        shrinkWrap: true,
-        itemBuilder: (context, index) {
-          return InkWell(
-            onTap: () {
-              Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                  arguments: ArgInforContact(
-                      contact: state.contact,
-                      id: state.contacts.data[index].id));
+  _buildItem() {
+    return BlocBuilder<ContactsCubit, ContactsState>(
+      builder: (context, state) {
+        return Stack(children: [
+          RefreshIndicator(
+            onRefresh: () async {
+              _bloc.fetchContacts();
             },
-            child: ItemContact(
-              name: state.contacts.data[index].fullname,
-              email: state.contacts.data[index].email == ""
-                  ? "No Email"
-                  : state.contacts.data[index].email,
-              date: state.contacts.data[index].dateupdate,
+            child: Scrollbar(
+              radius: const Radius.circular(10.0),
+              thickness: 6.5,
+              thumbVisibility: true,
+              child: ListView.builder(
+                padding: const EdgeInsets.only(top: 10.0),
+                shrinkWrap: true,
+                itemBuilder: (context, index) {
+                  return InkWell(
+                    onTap: () {
+                      Navigator.pushNamed(
+                          context, RoutePaths.screen_inforContact,
+                          arguments: ArgInforContact(
+                              contact: state.contact,
+                              id: state.contacts.data[index].id));
+                    },
+                    child: ItemContact(
+                      name: state.contacts.data[index].fullname,
+                      email: state.contacts.data[index].email == ""
+                          ? "No Email"
+                          : state.contacts.data[index].email,
+                      date: state.contacts.data[index].dateupdate,
+                    ),
+                  );
+                },
+                itemCount: state.contacts.data.length,
+              ),
             ),
-          );
-        },
-        itemCount: state.contacts.data.length,
-      ),
+          ),
+          if (state.status == StateStatusContact.loading)
+            LoadingWidget(title: AppString.textLoadingWait)
+        ]);
+      },
     );
   }
 }

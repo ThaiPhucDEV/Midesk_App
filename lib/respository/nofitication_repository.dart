@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:midesk/libs/api_provider/nofitication_api.dart';
 import 'package:midesk/model/home/notification/notification.dart';
 import 'package:midesk/network/app_exception.dart';
@@ -8,17 +9,20 @@ class NotificationRepo {
   Future fetchNotifications({required int id}) async {
     try {
       var rs = await api.fetchNotificationsAPI(id: id);
-
       // return Notification.fromJson(rs['data']);
       return rs['data'];
-    } on Exception catch (e) {
-      print('error' + e.toString());
+    } on AppException catch (e) {
+      if (e.errorCode != 200) {
+        return Future.error(e);
+      }
+    } catch (e) {
+      return e;
     }
   }
 
   Future maskReadAllRepo({required int id}) async {
     try {
-      return await api.maskReadAll(id: id);
+      await api.maskReadAll(id: id);
     } catch (e) {
       throw (e);
     }

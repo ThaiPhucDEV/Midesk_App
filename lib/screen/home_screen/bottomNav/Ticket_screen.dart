@@ -249,8 +249,7 @@ class _TicketScreenState extends State<TicketScreen> {
                       if (state.status == StateStatus.failure) {
                         // return _buildTicketsError(data: state.message);
                         return const Center(
-                          child: Text(
-                              'Please check the connection Internet/Wifi/3G!'),
+                          child: Text(AppString.textInternetFail),
                         );
                       } else if (state.status == StateStatus.failureToken) {
                         // return _buildTicketsError(data: state.message);

@@ -77,6 +77,7 @@ class _ItemTicketState extends State<ItemTicket>
   Widget build(BuildContext context) {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
+    var _cubit = context.read<TicketsCubit>();
     return ValueListenableBuilder<bool>(
         valueListenable: isVisible,
         builder: (_, value, child) => InkWell(
@@ -107,9 +108,9 @@ class _ItemTicketState extends State<ItemTicket>
                     arguments: ArgDetailTicket(
                       index: widget.indexx,
                       id: widget.id,
-                    )).then((value) => setState(() {
+                    )).then((e) => setState(() {
                       isCount = isCount + 1;
-                      context.read<TicketsCubit>().loadTicketBack(id: id);
+                      _cubit.loadTicketBack(id: id);
                       // context
                       //     .read<NotificationCubit>()
                       //     .fetchNotifications(id: id);

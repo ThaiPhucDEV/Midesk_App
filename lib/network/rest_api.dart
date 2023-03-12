@@ -113,6 +113,12 @@ class DioHttpProvider {
     try {
       var res = await dio!.get(
         baseV2 + constantBase!,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        ),
         queryParameters: params,
       );
       //print('dioGetRequestWithV2 ' + res.toString());

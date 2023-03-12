@@ -7,12 +7,13 @@ class NotificationAPI {
 
   Future<dynamic> fetchNotificationsAPI({required int id}) async {
     var param = {'order_by': 'id:desc', 'limit': 40};
-    var res = await _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
-        params: param);
-    if (res != null) {
+    try {
+      var res = await _apiDioHttpProvider
+          .dioGetRequestWithV2('notification/$id', params: param);
       return res;
+    } on AppException catch (e) {
+      return Future.error(e);
     }
-    return {};
   }
 
   Future maskReadAll({required int id}) async {

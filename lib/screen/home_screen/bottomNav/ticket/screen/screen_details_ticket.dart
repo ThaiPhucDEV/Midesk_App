@@ -232,7 +232,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           if (state.ticketstatus == TicketDetailStatus.failure) {
             return appbar(
                 body: Center(
-                  child: Text('Please check the connection Internet/Wifi/3G!'),
+                  child: Text(AppString.textInternetFail),
                 ),
                 title: "FAILURE!");
           }
@@ -1316,6 +1316,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               category
                                           else ...[
                                             if (state.ticket.getTicketCategory
+                                                    .childrenLevel1.name ==
+                                                '')
+                                              '-',
+                                            if (state.ticket.getTicketCategory
                                                 .childrenLevel1.name.isNotEmpty)
                                               state.ticket.getTicketCategory
                                                   .childrenLevel1.name,
@@ -1326,7 +1330,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             if (state.ticket.getTicketCategory
                                                 .childrenLevel3.name.isNotEmpty)
                                               state.ticket.getTicketCategory
-                                                  .childrenLevel3.name,
+                                                  .childrenLevel3.name
                                           ]
                                         ]),
                                         style: TextStyle(fontSize: 14.0),
