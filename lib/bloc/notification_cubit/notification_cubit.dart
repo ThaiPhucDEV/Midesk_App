@@ -4,6 +4,8 @@ import 'package:midesk/model/home/notification/notification.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 
+import '../../utils/app_string.dart';
+
 part 'notification_state.dart';
 
 class NotificationCubit extends Cubit<NotificationState> {
@@ -17,23 +19,27 @@ class NotificationCubit extends Cubit<NotificationState> {
           state: StateNotifiCation.success,
           notifications: value['data'],
           total: value['countUnread'] ?? 0));
-    }).onError((TimeOutException e, stackTrace) {
+    }).onError((TimeOutException error, stackTrace) {
       emit(state.copyWith(
-          state: StateNotifiCation.failure, message: e.toString()));
+          state: StateNotifiCation.failure,
+          message: AppString.textInternetFail));
     }).onError((AppException error, stackTrace) {
       if (error.errorCode == 429) {
         emit(state.copyWith(
             state: StateNotifiCation.failure,
-            message: 'Quá nhiều request gửi đến Server\t' +
-                error.errorCode.toString()));
-      } else {
+            message:
+                'Too many request to Server\t' + error.errorCode.toString()));
+      }
+      if (error.errorCode == 404) {
         emit(state.copyWith(
             state: StateNotifiCation.failure,
-            message: '404 Page Not Found\t' + error.errorCode.toString()));
+            message: 'Page Not Found\t' + error.errorCode.toString()));
+      } else {
+        print(error.errorCode.toString());
+        emit(state.copyWith(
+            state: StateNotifiCation.failure,
+            message: 'messenger from server:\t' + error.message));
       }
-    }).onError((error, stackTrace) {
-      emit(state.copyWith(
-          state: StateNotifiCation.failure, message: error.toString()));
     });
   }
 

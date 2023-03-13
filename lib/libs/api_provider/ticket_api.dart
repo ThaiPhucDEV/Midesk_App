@@ -166,8 +166,10 @@ class TicketAPI {
       return res;
       // }
       // return {};
+    } on TimeOutException catch (e) {
+      return Future.error(e);
     } on AppException catch (e) {
-      return Future.error(e.toString());
+      return Future.error(e);
     }
   }
 
