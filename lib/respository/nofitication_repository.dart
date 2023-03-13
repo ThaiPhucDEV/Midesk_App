@@ -14,8 +14,6 @@ class NotificationRepo {
       var rs = await api.fetchNotificationsAPI(id: id);
       // return Notification.fromJson(rs['data']);
       return rs['data'];
-    } on TimeOutException catch (e) {
-      return Future.error(AppString.textInternetFail);
     } on AppException catch (e) {
       return Future.error(e);
     }
