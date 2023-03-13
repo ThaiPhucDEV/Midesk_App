@@ -146,7 +146,7 @@ class _ContactScreenState extends State<ContactScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 8.0),
                         child: Center(
                           child: Text(
-                            AppString.textInternetFail,
+                            state.message,
                             style: TextStyleCustom.dynamicLightTextStyle(
                                 fontStyle: FontStyle.italic,
                                 fontSize: 13,

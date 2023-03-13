@@ -27,12 +27,10 @@ class ContactAPI {
       'address': contact.address
     };
     try {
-      var res = await _apiDioHttpProvider.dioPostRequest(url, body: body);
-      print('data create contact API');
-      print('data create contact API :' + res.toString());
-    } on AppException catch (e) {
+      await _apiDioHttpProvider.dioPostRequest(url, body: body);
+    } on BadRequestException catch (e) {
       print(e.toString());
-      return Future.error(e.errorCode.toString());
+      return Future.error(e);
     }
   }
 

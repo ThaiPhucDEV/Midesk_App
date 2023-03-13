@@ -324,7 +324,9 @@ class _TicketScreenState extends State<TicketScreen> {
                     datecreate: item.getTicketsComment.datecreate);
               },
               shrinkWrap: true,
-              itemCount: state.tickets.data.length + 1,
+              itemCount: (state.status == StateStatus.loading)
+                  ? state.tickets.data.length
+                  : state.tickets.data.length + 1,
             ),
           )
         ],

@@ -17,21 +17,23 @@ class NotificationCubit extends Cubit<NotificationState> {
           state: StateNotifiCation.success,
           notifications: value['data'],
           total: value['countUnread'] ?? 0));
+    }).onError((TimeOutException e, stackTrace) {
+      emit(state.copyWith(
+          state: StateNotifiCation.failure, message: e.toString()));
     }).onError((AppException error, stackTrace) {
       if (error.errorCode == 429) {
         emit(state.copyWith(
             state: StateNotifiCation.failure,
-            message: 'Quá nhiều request gửi đến Server' +
+            message: 'Quá nhiều request gửi đến Server\t' +
                 error.errorCode.toString()));
       } else {
         emit(state.copyWith(
             state: StateNotifiCation.failure,
-            message: 'Không tìm thấy URL ' + error.errorCode.toString()));
+            message: '404 Page Not Found\t' + error.errorCode.toString()));
       }
-    }).onError((e, stackTrace) {
+    }).onError((error, stackTrace) {
       emit(state.copyWith(
-          state: StateNotifiCation.failure,
-          message: e.toString() + "\tNO internet in Cubit"));
+          state: StateNotifiCation.failure, message: error.toString()));
     });
   }
 

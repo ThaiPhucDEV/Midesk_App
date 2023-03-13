@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:midesk/libs/api_provider/contacts_api.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/rest_api.dart';
@@ -5,6 +6,7 @@ import 'package:midesk/network/timeoutException.dart';
 
 import '../model/home/contacts/contact.dart';
 import '../model/home/contacts/contacts.dart';
+import '../utils/app_string.dart';
 
 class ContactsRepo {
   ContactAPI api = ContactAPI();
@@ -15,10 +17,14 @@ class ContactsRepo {
     try {
       var rs = await api.getRawFetchcontacts();
       var data = Contacts.fromJson(rs['data']); //.data!;
-
+      if (data == null) {
+        throw TimeOutException();
+      }
       print('data get from api Contacts');
       print(data.toString());
       return Contacts(data: data.data);
+    } on TimeOutException catch (e) {
+      return Future.error(AppString.textInternetFail);
     } on AppException catch (e) {
       return Future.error(e);
     }
@@ -26,11 +32,17 @@ class ContactsRepo {
 
   //create contact
   Future createContactRepo({required DataContacts contact}) async {
-    await api.createContactAPI(contact: contact).onError((error, stackTrace) {
-      print(error.toString());
-      print(stackTrace.toString());
-      return Future.error(error.toString());
-    });
+    try {
+      var data = await api.createContactAPI(contact: contact);
+      return data;
+    } on BadRequestException catch (e) {
+      return Future.error(e);
+    }
+    // .onError((error, stackTrace) {
+    //     print(error.toString());
+    //     print(stackTrace.toString());
+    //     return Future.error(error.toString());
+    //   });
   }
 
   Future searchContactsRepo(String data) async {

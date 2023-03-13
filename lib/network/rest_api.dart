@@ -132,11 +132,15 @@ class DioHttpProvider {
       }
       return responseJson;
     } on DioError catch (e) {
+      if (e.response == null) {
+        throw TimeOutException();
+      }
       print(e.error);
       if (e.type == DioErrorType.receiveTimeout ||
           e.type == DioErrorType.connectTimeout) {
         print('Exception connecttimout or timeout');
-        throw TimeOutException(message: "mat ket noi");
+        throw TimeOutException(
+            message: "No internet!!! connectimeout or timeout");
       }
       responseJson = e.response?.data;
       print('value responseJson');
@@ -214,14 +218,21 @@ class DioHttpProvider {
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
       print('status code ' + e.response!.statusCode.toString());
-
+      if (e.response!.statusCode == 400) {
+        throw BadRequestException(
+            message: e.message, errorCode: e.response!.statusCode);
+      }
+      if (e.response!.statusCode == 422) {
+        throw BadRequestException(
+            message: e.message, errorCode: e.response!.statusCode);
+      }
       // if (e.response!.statusCode == 403) {
       // responseJson = e.response!.data;
       // throw BadRequestException(
       //     errorCode: e.response!.statusCode, message: responseJson['message']);
 
       // } else {
-      throw FetchDataException(message: 'No Internet connection');
+      throw FetchDataException(message: e.message);
       // }
     }
     return responseJson;

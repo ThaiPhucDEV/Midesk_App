@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
+import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 
 import '../../../libs/src/ua.dart';
@@ -23,8 +24,22 @@ class ContactsCubit extends Cubit<ContactsState> {
         emit(state.copyWith(
             status: StateStatusContact.success, contacts: value));
       }
+    }).onError((AppException error, stackTrace) {
+      if (error.errorCode == 429) {
+        emit(state.copyWith(
+            status: StateStatusContact.failure,
+            message: 'Quá nhiều yêu cầu gửi đến server' +
+                error.errorCode.toString()));
+      }
+      if (error.errorCode == 404 || error.errorCode == 403) {
+        emit(state.copyWith(
+            status: StateStatusContact.failure,
+            message: 'Page Not Found\t' + error.errorCode.toString()));
+      }
     }).onError((error, stackTrace) {
-      emit(state.copyWith(status: StateStatusContact.failure));
+      emit(state.copyWith(
+          status: StateStatusContact.failure,
+          message: AppString.textInternetFail));
     });
   }
 
@@ -34,9 +49,15 @@ class ContactsCubit extends Cubit<ContactsState> {
         .createContactRepo(contact: contact)
         .then((value) =>
             emit(state.copyWith(status: StateStatusContact.submited)))
-        .onError((error, stackTrace) {
-      emit(state.copyWith(
-          status: StateStatusContact.failure, message: error.toString()));
+        .onError((BadRequestException error, stackTrace) {
+      if (error.errorCode == 422) {
+        emit(state.copyWith(
+            status: StateStatusContact.failure, message: 'Error code : 422'));
+      }
+      if (error.errorCode == 400) {
+        emit(state.copyWith(
+            status: StateStatusContact.failure, message: 'Error code : 400'));
+      }
     });
   }
 
