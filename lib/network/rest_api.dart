@@ -35,29 +35,31 @@ class DioHttpProvider {
       },
       baseUrl: url,
     ));
-    dio!.interceptors
-        .add(InterceptorsWrapper(onRequest: (options, handler) async {
-      token = await _storage.read(key: 'token');
-      if (token != null && token != '') {
-        options.headers['Authorization'] = 'Bearer $token';
-      }
-      return handler.next(options);
-    }, onError: (DioError error, handler) async {
-      print("onError DioHTTPProvider:: $error");
-      if ((error.response?.statusCode == 401)) {
-        if (await refreshToken()) {
-          return handler.resolve(await _retry(error.requestOptions));
+    dio!.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        token = await _storage.read(key: 'token');
+        if (token != null && token != '') {
+          options.headers['Authorization'] = 'Bearer $token';
         }
-      }
-      if (error.type == DioErrorType.receiveTimeout) {
-        print(error.type.toString());
-        print(" Timeout Exception receiveTimeout");
-      }
-      return handler.next(error);
-    },
-    onResponse: (e, handler) {
-      return handler.next(e);
-    },));
+        return handler.next(options);
+      },
+      onError: (DioError error, handler) async {
+        print("onError DioHTTPProvider:: $error");
+        if ((error.response?.statusCode == 401)) {
+          if (await refreshToken()) {
+            return handler.resolve(await _retry(error.requestOptions));
+          }
+        }
+        if (error.type == DioErrorType.receiveTimeout) {
+          print(error.type.toString());
+          print(" Timeout Exception receiveTimeout");
+        }
+        return handler.next(error);
+      },
+      onResponse: (response, handler) {
+        return handler.next(response);
+      },
+    ));
   }
 
   Future<dynamic> dioPutRequest(
@@ -300,9 +302,9 @@ class DioHttpProvider {
           throw BadRequestException(
               errorCode: 406, message: response.data.toString());
           break;
-          //  case 429:
-          // throw BadRequestException(
-          //     errorCode: 429, message: response.data.toString());
+        case 429:
+          throw BadRequestException(
+              errorCode: 429, message: response.data.toString());
           break;
         case 500:
           print('ERROR 500');

@@ -30,7 +30,7 @@ class InvalidInputException extends AppException {
       : super(errorCode, message, "Invalid Input: ");
 }
 
-
-class NowifiException extends AppException {
-  NowifiException():super(600, "No Wifi");
+class TimeOutException extends AppException {
+  TimeOutException({int errorCode = 0, String message = ''})
+      : super(errorCode, message, 'Connection');
 }

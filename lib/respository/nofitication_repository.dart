@@ -12,13 +12,13 @@ class NotificationRepo {
       var rs = await api.fetchNotificationsAPI(id: id);
       // return Notification.fromJson(rs['data']);
       if (rs == null) {
-        throw TimeOutException(message: 'asdasd');
+        throw TimeOutException();
       }
       return rs['data'];
     } on TimeOutException catch (e) {
       return Future.error("Khong the ket noi");
     } on AppException catch (e) {
-      return Future.error(e.toString() + '1111');
+      return Future.error(e);
     }
   }
 

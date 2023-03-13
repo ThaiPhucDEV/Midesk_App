@@ -16,21 +16,22 @@ class NotificationCubit extends Cubit<NotificationState> {
       emit(state.copyWith(
           state: StateNotifiCation.success,
           notifications: value['data'],
-          total: value['countUnread'] ?? 0)); })
-        // } on AppException catch (e) {
-        //   if (e.errorCode != 200) {
-        //     emit(state.copyWith(
-        //         state: StateNotifiCation.failure,
-        //         message: e.errorCode.toString() + "111"));
-        //   }
-        // } catch (e) {
-        //   emit(state.copyWith(
-        //       state: StateNotifiCation.failure,
-        //       message: 'Load Fail,Check interner!'));
-        // }
-        .onError((e, stackTrace) { 
+          total: value['countUnread'] ?? 0));
+    }).onError((AppException error, stackTrace) {
+      if (error.errorCode == 429) {
+        emit(state.copyWith(
+            state: StateNotifiCation.failure,
+            message: 'Quá nhiều request gửi đến Server' +
+                error.errorCode.toString()));
+      } else {
+        emit(state.copyWith(
+            state: StateNotifiCation.failure,
+            message: 'Không tìm thấy URL ' + error.errorCode.toString()));
+      }
+    }).onError((e, stackTrace) {
       emit(state.copyWith(
-          state: StateNotifiCation.failure, message: e.toString()));
+          state: StateNotifiCation.failure,
+          message: e.toString() + "\tNO internet in Cubit"));
     });
   }
 
