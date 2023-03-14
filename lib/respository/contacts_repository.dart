@@ -16,17 +16,16 @@ class ContactsRepo {
   Future<Contacts> fetchContacts() async {
     try {
       var rs = await api.getRawFetchcontacts();
-      var data = Contacts.fromJson(rs['data']); //.data!;
-      if (data == null) {
-        throw TimeOutException();
-      }
-      print('data get from api Contacts');
-      print(data.toString());
+      var data = Contacts.fromJson(rs['data']);
       return Contacts(data: data.data);
     } on TimeOutException catch (e) {
-      return Future.error(AppString.textInternetFail);
-    } on AppException catch (e) {
+      return Future.error(e.message);
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
       return Future.error(e);
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
     }
   }
 
@@ -35,14 +34,17 @@ class ContactsRepo {
     try {
       var data = await api.createContactAPI(contact: contact);
       return data;
-    } on BadRequestException catch (e) {
+    } on TimeOutException catch (e) {
       return Future.error(e);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException catch (e) {
+      return Future.error("Page not found");
+    } on SyntaxRequestException catch (e) {
+      return Future.error('Character length error!');
     }
-    // .onError((error, stackTrace) {
-    //     print(error.toString());
-    //     print(stackTrace.toString());
-    //     return Future.error(error.toString());
-    //   });
   }
 
   Future searchContactsRepo(String data) async {

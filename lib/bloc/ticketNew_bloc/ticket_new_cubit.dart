@@ -223,8 +223,20 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         category: data, state: StateStatus.success, idCategory: idcate));
   }
 
+  Future onTapCategoryCubit(String data) async {
+    List<String> select = state.onTapCategory.toList();
+    if (!select.contains(data)) {
+      select.add(data);
+    }
+    emit(state.copyWith(onTapCategory: select));
+  }
+
   Future changeCategory1({required String data, String? idcate}) async {
     emit(state.copyWith(category1: data, state: StateStatus.success));
+  }
+
+  removeSelectedCategories() {
+    emit(state.copyWith(onTapCategory: []));
   }
 
   Future getTags() async {

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:jwt_decode/jwt_decode.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -46,7 +45,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   Color colors = const Color.fromARGB(255, 223, 221, 221);
   //SIPUAHelper? get helper => widget._helper;
   late RegistrationState _registerState;
-  final _storage = const FlutterSecureStorage();
   final scrollController = ScrollController();
   final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
@@ -336,7 +334,7 @@ class _ChatsScreenState extends State<ChatsScreen>
               });
 
               return _loadingIndicator();
-            } 
+            }
           },
           itemCount: posts.length + (isLoading ? 1 : 0),
         );

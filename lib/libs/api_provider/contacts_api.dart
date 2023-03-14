@@ -6,15 +6,14 @@ import '../../network/rest_api.dart';
 class ContactAPI {
   final _apiDioHttpProvider = DioHttpProvider();
   Future<Map<dynamic, dynamic>> getRawFetchcontacts() async {
-    var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100};
-    var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
-        params: params);
-    if (res != null) {
-      print('result api customers');
-      print(res.toString());
+    try {
+      var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100};
+      var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
+          params: params);
       return res;
+    } on AppException catch (e) {
+      return Future.error(e);
     }
-    return {};
   }
 
   // create contact
@@ -28,7 +27,7 @@ class ContactAPI {
     };
     try {
       await _apiDioHttpProvider.dioPostRequest(url, body: body);
-    } on BadRequestException catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
       return Future.error(e);
     }

@@ -14,6 +14,7 @@ import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/action/actionStatus.dart';
 import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
+import 'package:midesk/utils/funtion_common.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -168,7 +169,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   showCategories(
-      {int? ticketId, required int parentId, required List<dynamic> list}) {
+      {int? ticketId,
+      required int parentId,
+      required List<dynamic> list,
+      required BuildContext context}) {
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -232,6 +236,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         onTap: () async {
                                           if (item['childs'] == null ||
                                               item['childs'].isEmpty) {
+                                            cubit.onTapCategoryCubit(
+                                              item['name'].toString(),
+                                            );
                                             cubit
                                                 .changeCategory(
                                                     data:
@@ -241,15 +248,19 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 .whenComplete(() =>
                                                     Navigator.of(context)
                                                         .pop());
+                                            cubit.onTapCategoryCubit(
+                                              item['name'].toString(),
+                                            );
                                           } else {
                                             Navigator.of(context).pop();
                                             var list2 =
                                                 await cubit.getCategorysCubit(
                                                     idParent: item['id']);
-                                            cubit.changeCategory1(
-                                              data: item['name'].toString(),
+                                            cubit.onTapCategoryCubit(
+                                              item['name'].toString(),
                                             );
                                             showCategories(
+                                                context: context,
                                                 ticketId: ticketId,
                                                 parentId: item['id'],
                                                 list: list2);
@@ -293,63 +304,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             ),
           );
         });
-
-    // child: ListView(
-    //   padding: EdgeInsets.only(top: 5.0),
-    //   shrinkWrap: true,
-    //   children: [
-    //     for (var item in list)
-    //       InkWell(
-    //         onTap: () async {
-    //           if (item['childs'] == null ||
-    //               item['childs'].isEmpty) {
-    //             // cubit.updateCategoryTicketCubit(
-    //             //   id: ticketId,
-    //             //   idCategory: item['id'],
-    //             // );
-    //             cubit
-    //                 .changeCategory(
-    //                     data: item['name'].toString(),
-    //                     idcate: item['id'].toString())
-    //                 .whenComplete(
-    //                     () => Navigator.of(context).pop());
-    //           } else {
-    //             Navigator.of(context).pop();
-    //             var list2 = await cubit.getCategorysCubit(
-    //                 idParent: item['id']);
-    //             cubit.changeCategory1(
-    //               data: item['name'].toString(),
-    //             );
-    //             showCategories(
-    //                 ticketId: ticketId,
-    //                 parentId: item['id'],
-    //                 list: list2);
-    //           }
-    //         },
-    //         child: Container(
-    //           color: Colors.white,
-    //           margin: EdgeInsets.symmetric(
-    //               horizontal: 5.0, vertical: 5.0),
-    //           padding: EdgeInsets.all(10.0),
-    //           child: Row(
-    //             mainAxisAlignment:
-    //                 MainAxisAlignment.spaceBetween,
-    //             children: [
-    //               SizedBox(
-    //                 width: SizeExtension.maxWidth * 0.55,
-    //                 child: Text(item['name'],
-    //                     overflow: TextOverflow.ellipsis),
-    //               ),
-    //               (item['childs'] == null ||
-    //                       item['childs'].isEmpty)
-    //                   ? Icon(null)
-    //                   : Icon(Icons.arrow_right)
-    //             ],
-    //           ),
-    //         ),
-    //       )
-    //   ],
-    // ),
   }
 
   setSelectedRadioTitle(Object val) {
@@ -694,31 +648,29 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               color: state.dbPriority)),
                                 ),
                                 InkWell(
-                                  onTap: () async {
-                                    // _buildActionCategory(context);
+                                    onTap: () async {
+                                      // _buildActionCategory(context);
 
-                                    var list = await cubit.getCategorysCubit();
-                                    showCategories(parentId: 0, list: list);
-                                  },
-                                  child: Padding(
-                                      padding: const EdgeInsets.all(5.0),
-                                      child: state.category == ""
-                                          ? ItemColumn(context,
-                                              title: _buildStyleTitle(
-                                                  AppString.textCategory))
-                                          : ItemLine(
-                                              context,
-                                              title: _buildStyleTitle(
-                                                  AppString.textCategory),
-                                              widget: Text(state.category,
-                                                  maxLines: 10,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: textSmall,
-                                                  )),
-                                            )),
-                                ),
+                                      var list =
+                                          await cubit.getCategorysCubit();
+                                      showCategories(
+                                          parentId: 0,
+                                          list: list,
+                                          context: context);
+                                    },
+                                    child: Padding(
+                                        padding: const EdgeInsets.all(5.0),
+                                        child: state.onTapCategory.isEmpty
+                                            ? ItemColumn(context,
+                                                title: _buildStyleTitle(
+                                                    AppString.textCategory))
+                                            : Text(functionCommon.textCategory([
+                                                if (state
+                                                    .onTapCategory.isNotEmpty)
+                                                  for (var item
+                                                      in state.onTapCategory)
+                                                    item
+                                              ])))),
                                 InkWell(
                                   onTap: () {
                                     _buildActionTag(context, state);
@@ -1036,11 +988,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               // _buildActionCategory(context);
 
                               var list = await cubit.getCategorysCubit();
-                              showCategories(parentId: 0, list: list);
+                              showCategories(
+                                  parentId: 0, list: list, context: context);
+
+                              cubit.removeSelectedCategories();
                             },
                             child: Padding(
                                 padding: const EdgeInsets.all(5.0),
-                                child: state.category == ""
+                                child: state.onTapCategory.isEmpty
                                     ? ItemColumn(context,
                                         title: _buildStyleTitle(
                                             AppString.textCategory))
@@ -1048,15 +1003,17 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         context,
                                         title: _buildStyleTitle(
                                             AppString.textCategory),
-                                        widget: Text(
-                                            state.category1 +
-                                                '/' +
-                                                state.category,
-                                            maxLines: 10,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              fontSize: textSmall,
-                                            )),
+                                        widget: Wrap(children: [
+                                          for (var i
+                                              in state.onTapCategory) ...[
+                                            Text(i,
+                                                maxLines: 10,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  fontSize: textSmall,
+                                                ))
+                                          ]
+                                        ]),
                                       )),
                           ),
                           InkWell(
@@ -1257,8 +1214,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           ),
           SizedBox(
             width: MediaQuery.of(context).size.width * 0.9,
-            child: Container(
-                padding: EdgeInsets.symmetric(vertical: 0.0), child: widget),
+            child: Container(child: widget),
           )
         ],
       ),

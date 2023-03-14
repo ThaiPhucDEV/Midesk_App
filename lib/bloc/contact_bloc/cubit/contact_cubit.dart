@@ -24,22 +24,8 @@ class ContactsCubit extends Cubit<ContactsState> {
         emit(state.copyWith(
             status: StateStatusContact.success, contacts: value));
       }
-    }).onError((AppException error, stackTrace) {
-      if (error.errorCode == 429) {
-        emit(state.copyWith(
-            status: StateStatusContact.failure,
-            message: 'Quá nhiều yêu cầu gửi đến server' +
-                error.errorCode.toString()));
-      }
-      if (error.errorCode == 404 || error.errorCode == 403) {
-        emit(state.copyWith(
-            status: StateStatusContact.failure,
-            message: 'Page Not Found\t' + error.errorCode.toString()));
-      }
-    }).onError((error, stackTrace) {
-      emit(state.copyWith(
-          status: StateStatusContact.failure,
-          message: AppString.textInternetFail));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatusContact.failure, message: error));
     });
   }
 
@@ -49,15 +35,8 @@ class ContactsCubit extends Cubit<ContactsState> {
         .createContactRepo(contact: contact)
         .then((value) =>
             emit(state.copyWith(status: StateStatusContact.submited)))
-        .onError((BadRequestException error, stackTrace) {
-      if (error.errorCode == 422) {
-        emit(state.copyWith(
-            status: StateStatusContact.failure, message: 'Error code : 422'));
-      }
-      if (error.errorCode == 400) {
-        emit(state.copyWith(
-            status: StateStatusContact.failure, message: 'Error code : 400'));
-      }
+        .onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatusContact.failure, message: error));
     });
   }
 
