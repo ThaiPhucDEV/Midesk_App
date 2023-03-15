@@ -19,8 +19,27 @@ class NotificationCubit extends Cubit<NotificationState> {
           state: StateNotifiCation.success,
           notifications: value['data'],
           total: value['countUnread'] ?? 0));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(state: StateNotifiCation.failure, message: error));
+    }).onError((TimeOutException error, stackTrace) {
+      emit(state.copyWith(
+          state: StateNotifiCation.failure,
+          message: AppString.textInternetFail));
+    }).onError((AppException error, stackTrace) {
+      if (error.errorCode == 429) {
+        emit(state.copyWith(
+            state: StateNotifiCation.failure,
+            message:
+                'Too many request to Server\t' + error.errorCode.toString()));
+      }
+      if (error.errorCode == 404) {
+        emit(state.copyWith(
+            state: StateNotifiCation.failure,
+            message: 'Page Not Found\t' + error.errorCode.toString()));
+      } else {
+        print(error.errorCode.toString());
+        emit(state.copyWith(
+            state: StateNotifiCation.failure,
+            message: 'messenger from server:\t' + error.message));
+      }
     });
   }
 

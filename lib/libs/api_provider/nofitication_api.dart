@@ -9,7 +9,7 @@ class NotificationAPI {
   Future<dynamic> fetchNotificationsAPI({required int id}) async {
     var param = {'order_by': 'id:desc', 'limit': 40};
     try {
-      return _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
+      var data = _apiDioHttpProvider.dioGetRequestWithV2('notifications/$id',
           params: param);
     } on AppException catch (e) {
       return Future.error(e.toString());
