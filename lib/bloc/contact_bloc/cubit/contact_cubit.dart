@@ -51,10 +51,10 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(status: StateStatusContact.loadingSearch));
     await contactsRepo.searchContactsRepo(data).then((value) {
       emit(state.copyWith(contacts: value, status: StateStatusContact.success));
-    }).onError((error, stackTrace) {
+    }).onError((String error, stackTrace) {
       emit(state.copyWith(
           status: StateStatusContact.failure,
-          message: AppString.textSearchFailNameContact));
+          message: error));
     });
   }
 }

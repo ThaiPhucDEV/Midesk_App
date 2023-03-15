@@ -79,6 +79,8 @@ class TicketAPI {
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
+    print('page.toInt()');
+    print(page.toInt());
 
     Map<String, dynamic> params2;
     url = 'ticket';

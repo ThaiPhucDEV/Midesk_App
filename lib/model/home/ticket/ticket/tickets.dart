@@ -91,17 +91,20 @@ class DataTotal {
 
 class ListTicket {
   final List<Tickets> data;
+  final int to;
   ListTicket({
     required this.data,
+    required this.to,
   });
 
-  const ListTicket.empty({this.data = const []});
+  const ListTicket.empty({this.data = const [], this.to = 0});
 
   ListTicket copyWith({
-    String? message,
+    int? to,
     List<Tickets>? data,
   }) {
     return ListTicket(
+      to: to ?? this.to,
       data: data ?? this.data,
     );
   }
@@ -111,12 +114,14 @@ class ListTicket {
     return ListTicket(
         data: map['data'] != null
             ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList()
-            : []);
+            : [],
+        to: map['total'] != null ? map['to'] : 0);
   }
 
   Map<String, dynamic> toJson() {
     Map<String, dynamic> map = Map<String, dynamic>();
     map['data'] = this.data;
+    map['to'] = this.to;
     return map;
   }
 

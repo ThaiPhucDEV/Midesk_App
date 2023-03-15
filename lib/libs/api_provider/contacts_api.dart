@@ -42,11 +42,10 @@ class ContactAPI {
       };
       var res =
           await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
-
       print('data search contact ' + res.toString());
       return res;
     } on AppException catch (e) {
-      return Future.error(e.toString());
+      return Future.error(e);
     }
   }
 

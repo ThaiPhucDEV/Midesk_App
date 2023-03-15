@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:midesk/libs/api_provider/contacts_api.dart';
 import 'package:midesk/network/app_exception.dart';
@@ -23,7 +25,7 @@ class ContactsRepo {
     } on PageNotFoundException catch (e) {
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {
-      return Future.error(e);
+      return Future.error('Many requester to Server');
     } on BadRequestException catch (e) {
       return Future.error("Bad Request");
     }
@@ -35,7 +37,7 @@ class ContactsRepo {
       var data = await api.createContactAPI(contact: contact);
       return data;
     } on TimeOutException catch (e) {
-      return Future.error(e);
+      return Future.error('Cannot communication to Server');
     } on BadRequestException catch (e) {
       return Future.error('Data already exists!');
     } on ManyRequestException catch (e) {
@@ -52,7 +54,15 @@ class ContactsRepo {
       var rs = await api.searchContactAPI(data);
       var res = Contacts.fromJson(rs['data']);
       return res;
-    } on AppException catch (e) {
+    } on TimeoutException catch (e) {
+      return Future.error('Cannot communication to Server');
+    } on BadRequestException catch (e) {
+      return Future.error('Page not found');
+    } on PageNotFoundException catch (e) {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException catch (e) {
+      return Future.error('Check character!');
+    } on UnauthorisedException catch (e) {
       return Future.error(e.toString());
     }
   }

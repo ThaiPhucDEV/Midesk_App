@@ -292,7 +292,7 @@ class DioHttpProvider {
     if (response == null) {
       //throw FetchDataException(message: "FETCH DATA TIME OUT");
       throw TimeOutException(
-          errorCode: 0, message: "Cannot comunicate to server");
+          errorCode: 0, message: "Cannot communication to server");
     } else {
       switch (response.statusCode) {
         case 200:

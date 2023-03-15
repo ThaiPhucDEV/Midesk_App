@@ -191,16 +191,18 @@ class TicketRepository {
   Future fetchTickets(
       {required int limit,
       required TicketsFilter filter,
+      required int page,
       required int id}) async {
     try {
       ListTicket data;
-      var result = await api.filterTicket(filter: filter, id: id, limit: limit);
+      var result = await api.filterTicket(
+          filter: filter, id: id, limit: limit, page: page);
 
       if (result == null) {
         return const ListTicket.empty();
       } else {
         data = ListTicket.fromRawJson(result['data']);
-        return ListTicket(data: data.data);
+        return data;
       }
     } on AppException catch (e) {
       print(e.toString());
@@ -346,7 +348,7 @@ class TicketRepository {
       var res = await api.fetchTicketAgent(
           idAgent: idAgent, idDepartment: idDepartment);
       var data = ListTicket.fromRawJson(res['data']);
-      return ListTicket(data: data.data);
+      return ListTicket(data: data.data, to: data.to);
     } on AppException catch (e) {
       Future.error(e.toString());
     }
@@ -357,7 +359,7 @@ class TicketRepository {
     try {
       var response = await api.getTicketByDepartment(id: id);
       var data = ListTicket.fromRawJson(response['data']);
-      return ListTicket(data: data.data);
+      return ListTicket(data: data.data, to: data.to);
       // return response['data']['data'];
     } on AppException catch (e) {
       Future.error(e.toString());
