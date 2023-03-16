@@ -179,7 +179,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         ),
                       ),
                     ),
-                    if (DefaultTabController.of(context)?.index == 1)
+                    if (DefaultTabController.of(context).index == 1)
                       IconButton(
                         icon: SvgPicture.asset(
                           "assets/icon/filter.svg",

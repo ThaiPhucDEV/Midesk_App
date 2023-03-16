@@ -26,6 +26,7 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
+  late AuthenticationBloc _authBloc;
   PackageInfo _packageInfo = PackageInfo(
     appName: 'Unknown',
     packageName: 'Unknown',
@@ -38,6 +39,8 @@ class _SettingScreenState extends State<SettingScreen> {
     // TODO: implement initState
     super.initState();
     _initPackageInfo();
+
+    _authBloc = context.read<AuthenticationBloc>();
   }
 
   Future<void> _initPackageInfo() async {
@@ -59,6 +62,8 @@ class _SettingScreenState extends State<SettingScreen> {
               PreferenceUtils.remove("profile"),
               print("#########################################")
             });
+
+    _authBloc.add(LoggedOut());
   }
 
   // get UniqueDevice

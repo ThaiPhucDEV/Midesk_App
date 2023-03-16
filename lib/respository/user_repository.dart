@@ -22,7 +22,7 @@ class UserRepository {
   final Authorize authorize = Authorize();
   Future<bool> hasToken() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    var value = await prefs.getString('token');
+    var value = prefs.getString('token');
     if (value != null) {
       return true;
     } else {
@@ -40,11 +40,6 @@ class UserRepository {
     prefs.remove('token');
   }
 
-  Future<void> getToken() async {
-    SharedPreferences prefs = await SharedPreferences.getInstance();
-    await prefs.getString('token');
-  }
-
   Future<String> login(String username, String password) async {
     PreferenceUtils.init();
     print(loginUrl);
@@ -56,7 +51,6 @@ class UserRepository {
 
     Map<String, dynamic> jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
-
     PreferenceUtils.setString("profile", user);
     print('------USER-------');
     print(user.toString());

@@ -70,14 +70,12 @@ class _HomeScreenState extends State<HomeScreen> {
               print(
                   "############################################################")
             });
-
-            
   }
 
-  void logout() {
-    BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
-    PreferenceUtils.remove("profile");
-  }
+  // void logout() {
+  //   // BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
+  //   PreferenceUtils.remove("profile");
+  // }
 
   // getEnv() async {
   //   final env = await AppEnvironment(version: 'v3').parseStringToMap(assetsFileName: '.env');
@@ -94,7 +92,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     var data = User.fromJson(userMap);
     // notifications.fetchNotifications(id: data.data_user.agent_id);
-    
+
     print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
         onWillPop: () async {
@@ -319,13 +317,13 @@ class _HomeScreenState extends State<HomeScreen> {
       // if (selectedIndex == 1) {
       //   return ChatsScreen(_helper);
       // }
-      else if (this.selectedIndex == 1) {
+      else if (selectedIndex == 1) {
         return const ContactScreen();
       }
       //  else if (this.selectedIndex == 2) {
       //   return const NotifiScreen();
       // }
-      else if (this.selectedIndex == 2) {
+      else if (selectedIndex == 2) {
         return SettingScreen();
       } else {
         return TicketScreen();
@@ -340,11 +338,11 @@ class _HomeScreenState extends State<HomeScreen> {
       // return ChatsScreen(_helper);
       //return ChatsScreen();
       //}
-      else if (this.selectedIndex == 1) {
+      else if (selectedIndex == 1) {
         return const ContactScreen();
-      } else if (this.selectedIndex == 2) {
+      } else if (selectedIndex == 2) {
         return NotifiScreen();
-      } else if (this.selectedIndex == 3) {
+      } else if (selectedIndex == 3) {
         return const SettingScreen();
       } else {
         return TicketScreen();

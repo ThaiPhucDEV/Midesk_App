@@ -79,7 +79,7 @@ Future main() async {
           create: (context) {
             return AuthenticationBloc(
                 userRepository: context.read<UserRepository>())
-              ..add(isLoggedIn());
+              ..add(AuthenticationInited());
           },
           child: MyApp()),
     ),
@@ -102,21 +102,12 @@ class _MyAppState extends State<MyApp> {
   final _firebase = ServiceFireBase();
   @override
   void initState() {
-    getData();
     _firebase.init();
     super.initState();
   }
 
-  bool? db;
-  Future getData() async {
-    SharedPreferences storage = await SharedPreferences.getInstance();
-    db = storage.getBool('keyIsFirstLaunch') ?? false;
-    return db;
-  }
-
   @override
   Widget build(BuildContext context) {
-    // bool isLogin = locator<SharedPreferencesManager>().onboard;
     final userRepository = UserRepository();
     final ticketRepo = TicketRepository();
     final customersRepo = ContactsRepo();
@@ -168,67 +159,20 @@ class _MyAppState extends State<MyApp> {
           fontFamily: 'Rubik',
           primarySwatch: Colors.blueGrey,
         ),
-        home:
-            // db == false || db == null
-            //     ? IntroPage(
-            //         userRepository: userRepository,
-            //       )
-            //     :
-            BlocBuilder<AuthenticationBloc, AuthenticationState>(
+        home: BlocBuilder<AuthenticationBloc, AuthenticationState>(
           builder: (context, state) {
-            if (state is AuthenticationAuthenticated) {
-              return HomeScreen();
+            switch (state.page) {
+              case AuthenticationPage.intro:
+                return IntroPage(
+                  userRepository: userRepository,
+                );
+              case AuthenticationPage.login:
+                return LoginScreen(
+                  userRepository: userRepository,
+                );
+              case AuthenticationPage.main:
+                return const HomeScreen();
             }
-            if (state is AuthenticationLoading) {
-              return Scaffold(
-                body: Container(
-                  color: Colors.white,
-                  width: MediaQuery.of(context).size.width,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: const <Widget>[
-                      SizedBox(
-                        height: 25.0,
-                        width: 25.0,
-                        child: CircularProgressIndicator(
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
-                          strokeWidth: 4.0,
-                        ),
-                      )
-                    ],
-                  ),
-                ),
-              );
-            }
-            if (state is AuthenticationUnauthenticated) {
-              return LoginScreen(
-                userRepository: UserRepository(),
-              );
-            }
-
-            return Scaffold(
-              body: Container(
-                color: Colors.white,
-                width: MediaQuery.of(context).size.width,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: const <Widget>[
-                    SizedBox(
-                      height: 25.0,
-                      width: 25.0,
-                      child: CircularProgressIndicator(
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
-                        strokeWidth: 4.0,
-                      ),
-                    )
-                  ],
-                ),
-              ),
-            );
           },
         ),
       ),
@@ -273,14 +217,3 @@ void showMyDialog({String message = ''}) {
         });
   }
 }
-
-// void onNoticationListener(String? payload) {
-//   var jsonPayload = jsonDecode(payload!);
-//     print('String Payload::  $payload');
-//     Navigator.pushNamed(
-//             locator<NavigationService>().navigatorKey.currentContext!,
-//             RoutePaths.screen_ticketDetail,
-//             arguments:
-//                 ArgDetailTicket(index: 1, id: 6520, titleTicket: "James"))
-//         .then((value) => print('ok'));
-// }
