@@ -44,6 +44,16 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
       padding: EdgeInsets.symmetric(horizontal: 5.0, vertical: 10.0),
       child: BlocBuilder<TicketsCubit, TicketsState>(
         builder: (context, state) {
+          if (state.status == StateStatus.failure) {
+            return Center(
+                child: Text(
+              state.message,
+              style: TextStyleCustom.dynamicLightTextStyle(
+                  fontStyle: FontStyle.italic,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w300),
+            ));
+          }
           if (state.status == StateStatus.success) {
             return state.contacts.data.isNotEmpty
                 ? ListView.builder(

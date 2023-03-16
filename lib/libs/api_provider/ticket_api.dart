@@ -23,18 +23,21 @@ class TicketAPI {
       required int limit,
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
-    var param = {
-      'page': '1',
-      'limit': 20,
-      'datetime': filterTimeFilter.time,
-      'search_or': 'status<like>${filterTicketStatus.status}'
-    };
-    var res = await _apiDioHttpProvider
-        .dioGetRequestWithV2('contact/ticket/$id', params: param);
-    if (res != null) {
-      return res;
+    try {
+      var param = {
+        'page': '1',
+        'limit': 20,
+        'datetime': filterTimeFilter.time,
+        'search_or': 'status<like>${filterTicketStatus.status}'
+      };
+      var res = await _apiDioHttpProvider
+          .dioGetRequestWithV2('contact/ticket/$id', params: param);
+      if (res != null) {
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
     }
-    return {};
   }
 
   Future classifyCommentApi(

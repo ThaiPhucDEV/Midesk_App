@@ -112,7 +112,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
             if (state.status == StateStatusContact.loading) {
-              return Text('');
+              return ItemLoading(title: AppString.textLoadingWait);
             }
             if (state.status == StateStatusContact.success) {
               return Center(
@@ -190,7 +190,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
-                    if (DefaultTabController.of(context)?.index == 0)
+                    if (DefaultTabController.of(context).index == 0)
                       PopupMenuButton(
                         offset: const Offset(-10, 50.0),
                         itemBuilder: (BuildContext context) => [
@@ -214,7 +214,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                 },
                                 child: Row(
                                   children: const [
-                                     Icon(
+                                    Icon(
                                       Icons.delete_forever_outlined,
                                       color: kBlackColor,
                                     ),

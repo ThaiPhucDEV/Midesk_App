@@ -14,8 +14,14 @@ class NotificationRepo {
       var rs = await api.fetchNotificationsAPI(id: id);
       // return Notification.fromJson(rs['data']);
       return rs['data'];
-    } on AppException catch (e) {
-      return Future.error(e);
+    } on TimeOutException catch (e) {
+      return Future.error('Cannot communication to server');
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
     }
   }
 

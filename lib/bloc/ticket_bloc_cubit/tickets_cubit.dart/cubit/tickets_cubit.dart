@@ -234,17 +234,21 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(
           status: StateStatus.loading, message: "loading status"));
     }
-    var rs = await repository.fetchTicketContacts(
-        limit: limit,
-        id: id!,
-        filter: filter,
-        filterTicketStatus: filterTicketStatus);
-
-    emit(state.copyWith(
-        contacts: rs,
-        status: StateStatus.success,
-        filterTimeTicketContact: filter,
-        filterTicketStatus: filterTicketStatus));
+    await repository
+        .fetchTicketContacts(
+            limit: limit,
+            id: id!,
+            filter: filter,
+            filterTicketStatus: filterTicketStatus)
+        .then((value) {
+      emit(state.copyWith(
+          contacts: value,
+          status: StateStatus.success,
+          filterTimeTicketContact: filter,
+          filterTicketStatus: filterTicketStatus));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    });
     // print('data from servec' + repository.filerPhysic().toString());
   }
 }

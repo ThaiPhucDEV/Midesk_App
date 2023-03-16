@@ -23,7 +23,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     try {
       final token = await userRepository.login(event.username, event.password);
       emit(LoginSuccess(token: token));
-      //authenticationBloc.add(LoggedIn(token: token));
+      authenticationBloc.add(LoggedIn(token: token));
       // emit(LoginInitial());
     } catch (error) {
       print("LoginFailureToken " + error.toString());

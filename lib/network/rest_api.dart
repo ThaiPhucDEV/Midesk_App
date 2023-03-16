@@ -320,9 +320,12 @@ class DioHttpProvider {
         case 429:
           throw ManyRequestException(
               errorCode: 429, message: response.data.toString());
+
         case 500:
           print('ERROR SERVER 500');
-          break;
+          throw TimeOutException(
+              errorCode: 500, message: response.data.toString());
+
         default:
           print("status code: " + response.data.toString());
           throw FetchDataException(

@@ -315,10 +315,15 @@ class TicketRepository {
           filterTicketStatus: filterTicketStatus);
       var data = Datas1.fromJson(response['data']);
       return data;
-    } catch (e) {
-      e.toString();
+    } on TimeOutException catch (e) {
+      return Future.error('Cannot communication to server');
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
     }
-    return const Datas1.empty();
   }
 
 //-- fetch list department --//

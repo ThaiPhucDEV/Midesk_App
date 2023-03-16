@@ -28,6 +28,7 @@ import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/local_notification_service.dart';
+import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -78,7 +79,7 @@ Future main() async {
           create: (context) {
             return AuthenticationBloc(
                 userRepository: context.read<UserRepository>())
-              ..add(AppStarted());
+              ..add(isLoggedIn());
           },
           child: MyApp()),
     ),
@@ -98,83 +99,23 @@ class MyApp extends StatefulWidget {
 
 class _MyAppState extends State<MyApp> {
   DioHttpProvider api = DioHttpProvider();
-
+  final _firebase = ServiceFireBase();
   @override
   void initState() {
-    init();
+    getData();
+    _firebase.init();
     super.initState();
-  }
-
-  init() async {
-    //run when kill
-    await LocalNotificationService().intialize();
-    FirebaseMessaging.instance.getInitialMessage().then((message) {
-      //print('[FCM] Tab in run when kill:  ${message!.data}');
-      if (message != null) {
-        var route = message.data['screen'];
-        var dataid = message.data["code"];
-        var datatitle = message.data["title"];
-        print('123123' + dataid.toString());
-        if (route != null) {
-          locator<NavigationService>()
-              .navigatorKey
-              .currentState
-              ?.pushNamed('/$route',
-                  arguments: ArgDetailTicket(
-                    index: 2,
-                    id: int.parse(dataid),
-                  ));
-        }
-      }
-    });
-    //get token
-    var token = FirebaseMessaging.instance.getToken();
-    print('getToken Device:' + token.toString());
-
-    // foreground
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      var data = message.notification!;
-      LocalNotificationService().showNotification(
-          id: data.hashCode,
-          title: data.title ?? "",
-          body: data.body ?? "",
-          payload: message.data['payload']);
-    });
-
-    ///When the app is in background but opened and user taps
-    ///on the notification
-    FirebaseMessaging.onMessageOpenedApp.listen((message) {
-      print('[FCM] Tab in Background:  ${message.data}');
-      LocalNotificationService().onSelectNotification(message.data['payload']);
-      // var route = message.data['screen'];
-      // var dataid = message.data["code"];
-      // var datatitle = message.data["title"];
-      // print('123123' + dataid.toString());
-      // if (route != null) {
-      //   locator<NavigationService>()
-      //       .navigatorKey
-      //       .currentState
-      //       ?.pushNamed('/$route',
-      //           arguments: ArgDetailTicket(
-      //             index: 2,
-      //             id: int.parse(dataid),
-      //           ));
-      // }
-
-      print('Background Tapped Notification  ${message}');
-    });
   }
 
   bool? db;
   Future getData() async {
     SharedPreferences storage = await SharedPreferences.getInstance();
-    db = storage.getBool(SharedPreferencesManager.keyIsFirstLaunch);
+    db = storage.getBool('keyIsFirstLaunch') ?? false;
     return db;
   }
 
   @override
   Widget build(BuildContext context) {
-    getData();
     // bool isLogin = locator<SharedPreferencesManager>().onboard;
     final userRepository = UserRepository();
     final ticketRepo = TicketRepository();
@@ -227,67 +168,69 @@ class _MyAppState extends State<MyApp> {
           fontFamily: 'Rubik',
           primarySwatch: Colors.blueGrey,
         ),
-        home: db == false
-            ? IntroPage(
-                userRepository: userRepository,
-              )
-            : BlocBuilder<AuthenticationBloc, AuthenticationState>(
-                builder: (context, state) {
-                  if (state is AuthenticationAuthenticated) {
-                    return HomeScreen();
-                  }
-                  if (state is AuthenticationLoading) {
-                    return Scaffold(
-                      body: Container(
-                        color: Colors.white,
-                        width: MediaQuery.of(context).size.width,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: const <Widget>[
-                            SizedBox(
-                              height: 25.0,
-                              width: 25.0,
-                              child: CircularProgressIndicator(
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                    Color(0xFF6584f7)),
-                                strokeWidth: 4.0,
-                              ),
-                            )
-                          ],
+        home:
+            // db == false || db == null
+            //     ? IntroPage(
+            //         userRepository: userRepository,
+            //       )
+            //     :
+            BlocBuilder<AuthenticationBloc, AuthenticationState>(
+          builder: (context, state) {
+            if (state is AuthenticationAuthenticated) {
+              return HomeScreen();
+            }
+            if (state is AuthenticationLoading) {
+              return Scaffold(
+                body: Container(
+                  color: Colors.white,
+                  width: MediaQuery.of(context).size.width,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: const <Widget>[
+                      SizedBox(
+                        height: 25.0,
+                        width: 25.0,
+                        child: CircularProgressIndicator(
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
+                          strokeWidth: 4.0,
                         ),
-                      ),
-                    );
-                  }
-                  if (state is AuthenticationUnauthenticated) {
-                    return LoginScreen(
-                      userRepository: UserRepository(),
-                    );
-                  }
+                      )
+                    ],
+                  ),
+                ),
+              );
+            }
+            if (state is AuthenticationUnauthenticated) {
+              return LoginScreen(
+                userRepository: UserRepository(),
+              );
+            }
 
-                  return Scaffold(
-                    body: Container(
-                      color: Colors.white,
-                      width: MediaQuery.of(context).size.width,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: const <Widget>[
-                          SizedBox(
-                            height: 25.0,
-                            width: 25.0,
-                            child: CircularProgressIndicator(
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                  Color(0xFF6584f7)),
-                              strokeWidth: 4.0,
-                            ),
-                          )
-                        ],
+            return Scaffold(
+              body: Container(
+                color: Colors.white,
+                width: MediaQuery.of(context).size.width,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: const <Widget>[
+                    SizedBox(
+                      height: 25.0,
+                      width: 25.0,
+                      child: CircularProgressIndicator(
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(Color(0xFF6584f7)),
+                        strokeWidth: 4.0,
                       ),
-                    ),
-                  );
-                },
+                    )
+                  ],
+                ),
               ),
+            );
+          },
+        ),
       ),
     );
   }

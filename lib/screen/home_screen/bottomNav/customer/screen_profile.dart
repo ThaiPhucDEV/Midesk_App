@@ -169,7 +169,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [...dataCompany],
                 ),
-                DialogEdit(context,
+                dialogEdit(context,
                     title: AppString.textCompany,
                     controller: CompanyController,
                     cancel: null,
@@ -177,7 +177,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             : _buildItem(
                 AppString.textCompany + ':',
                 const Text(AppString.textUnknow),
-                DialogEdit(context,
+                dialogEdit(context,
                     title: AppString.textCompany,
                     controller: CompanyController,
                     cancel: null,
@@ -185,7 +185,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         _buildItem(
             AppString.textPosition + ':',
             Text('${widget.contact.position} '),
-            DialogEdit(context,
+            dialogEdit(context,
                 title: AppString.textPosition,
                 controller: PositionController,
                 cancel: null,
@@ -216,12 +216,16 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Expanded(
                 child: Padding(
                     padding: const EdgeInsets.only(top: 16),
-                    child: DialogEdit(context,
+                    child: dialogEdit(context,
                         title: AppString.textPhone,
                         controller: PhoneController,
                         cancel: null,
                         ok: null)))
           ]),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [...itemEmail],
         ),
         _buildItem(
             AppString.textEmail + ':',
@@ -229,7 +233,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [...itemEmail],
             ),
-            DialogEdit(context,
+            dialogEdit(context,
                 title: AppString.textEmail,
                 controller: EmailController,
                 cancel: null,
@@ -239,7 +243,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Text(
               widget.contact.facebookName.toString(),
             ),
-            DialogEdit(context,
+            dialogEdit(context,
                 title: AppString.textFacebook,
                 controller: FacebookController,
                 cancel: null,
@@ -249,7 +253,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Text(
               widget.contact.zaloName.toString(),
             ),
-            DialogEdit(context,
+            dialogEdit(context,
                 title: AppString.textZalo,
                 controller: ZaloController,
                 cancel: null,
@@ -257,7 +261,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         _buildItem(
             AppString.textAddress + ":",
             Text(widget.contact.address.toString()),
-            DialogEdit(context,
+            dialogEdit(context,
                 title: AppString.textAddress,
                 controller: AddressController,
                 cancel: null,
@@ -323,7 +327,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         _buildItem(
             AppString.textCreatedTime + ' :',
             Text('15/02/2022 (FakeData)'),
-            DialogEdit(context,
+            dialogEdit(context,
                 title: AppString.textCreatedTime,
                 controller: null,
                 cancel: null,
@@ -331,7 +335,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
         _buildItem(
             AppString.textCreatedBy + ' :',
             Text('Trần Văn Thành (FakeData)'),
-            DialogEdit(context,
+            dialogEdit(context,
                 title: AppString.textCreatedBy,
                 controller: null,
                 cancel: null,
@@ -430,7 +434,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  DialogEdit(BuildContext context,
+  dialogEdit(BuildContext context,
       {required title, required controller, required cancel, required ok}) {
     return GestureDetector(
       onTap: () => showDialog(

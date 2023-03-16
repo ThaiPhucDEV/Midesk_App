@@ -10,11 +10,11 @@ class AuthenticationBloc
 
   AuthenticationBloc({required this.userRepository})
       : super(AuthenticationLoading()) {
-    on<AppStarted>(appStarted);
+    on<isLoggedIn>(isloggedIn);
     on<LoggedIn>(loggedIn);
     on<LoggedOut>(loggedOut);
   }
-  void appStarted(AppStarted event, Emitter<AuthenticationState> emit) async {
+  void isloggedIn(isLoggedIn event, Emitter<AuthenticationState> emit) async {
     final bool hasToken = await userRepository.hasToken();
     if (hasToken) {
       emit(AuthenticationAuthenticated());
