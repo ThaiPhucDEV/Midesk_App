@@ -46,8 +46,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           ticketstatus: TicketDetailStatus.failure, mess: error.toString()));
     });
   }
-  /*
-  _cubit
+  
+    //_cubit
     //     .fetchTicket(id: widget.id.toString())
     //     .whenComplete(() {
     //       _cubit.fetchRequester();
@@ -57,7 +57,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     // titleController.text = widget.titleTicket;
     // edittitleController.text = titleController.text;
     // _cubit.changeStateIsShowOption(false);
-  */
 
   initSeemore(String id) async {
     await Future.wait([

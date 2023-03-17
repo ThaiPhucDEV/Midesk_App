@@ -123,7 +123,7 @@ class DioHttpProvider {
     } on DioError catch (e) {
       print(e.error);
       if (e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.connectTimeout) {
+          e.type == DioErrorType.connectionTimeout) {
         print('Exception connecttimout or timeout');
         throw TimeOutException(message: "mat ket noi");
       }
@@ -342,7 +342,7 @@ class DioHttpProvider {
   dynamic _decodeErrorResponse(dynamic e) {
     dynamic data = {"statusCode": -1, "message": "Unknown Error"};
     if (e is DioError) {
-      if (e.type == DioErrorType.response) {
+      if (e.type == DioErrorType.badResponse) {
         final response = e.response;
         try {
           if (response != null && response.data != null) {
@@ -354,7 +354,7 @@ class DioHttpProvider {
         } catch (e) {
           data["message"] = "Internal Error Catch";
         }
-      } else if (e.type == DioErrorType.connectTimeout ||
+      } else if (e.type == DioErrorType.connectionTimeout ||
           e.type == DioErrorType.receiveTimeout ||
           e.type == DioErrorType.sendTimeout) {
         data["message"] = "Request timeout";
