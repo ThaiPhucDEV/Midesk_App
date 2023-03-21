@@ -44,6 +44,8 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(status: StateStatusContact.loading));
     await contactsRepo.fetchDetailContact(id).then((value) {
       emit(state.copyWith(status: StateStatusContact.success, contact: value));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatusContact.failure, message: error));
     });
   }
 
@@ -52,9 +54,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     await contactsRepo.searchContactsRepo(data).then((value) {
       emit(state.copyWith(contacts: value, status: StateStatusContact.success));
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(
-          status: StateStatusContact.failure,
-          message: error));
+      emit(state.copyWith(status: StateStatusContact.failure, message: error));
     });
   }
 }

@@ -60,7 +60,6 @@ class TicketDetailState {
   int? idRequester;
   int idParentCategory;
   int tabLevel = 1;
-
   final List<String> selectedCategories;
   final List<dynamic> searchedCategories;
 

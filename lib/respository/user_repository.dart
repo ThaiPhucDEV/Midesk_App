@@ -54,7 +54,6 @@ class UserRepository {
     PreferenceUtils.setString("profile", user);
     print('------USER-------');
     print(user.toString());
-
     return jsonInput['data']['access_token'];
   }
 }

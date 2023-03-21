@@ -8,6 +8,7 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
+import 'package:midesk/utils/app_string.dart';
 
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
@@ -182,9 +183,14 @@ class TicketRepository {
       print('data TicketDetail');
       print(tickets.toString());
       return tickets;
-    } on AppException catch (e) {
-      print(e.toString());
-      return Future.error(e);
+    } on TimeOutException catch (e) {
+      return Future.error(e.message);
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
     }
   }
 
@@ -269,14 +275,20 @@ class TicketRepository {
       required int priority,
       required String status,
       int? category,
-      // List<XFile>? files,
+      required List<XFile> files,
       required int idRequester,
       required int idAgent,
       required int idTicket}) async {
     try {
+      var data = [];
+      for (var filePath in files) {
+        var file = await MultipartFile.fromFile(filePath.path,
+            filename: filePath.path.split('/').last);
+        data.add(file);
+      }
       var rs = await api.updateTicketAPI(
           category: category!,
-          // files: files,
+          files: data,
           content: content,
           idAgent: idAgent,
           idRequester: idRequester,
@@ -285,9 +297,16 @@ class TicketRepository {
           status: status,
           title: title);
       return rs;
-    } on Exception catch (e) {
-      print('error' + e.toString());
-      return Future.error(e);
+    } on TimeOutException catch (e) {
+      return Future.error(e.message);
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
+    } catch (e) {
+      return Future.error(AppString.textInternetFail);
     }
   }
 

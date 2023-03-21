@@ -141,7 +141,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   loadingImages(List<XFile> imagePatch) async {
     var dataImage = state.images.toList();
     dataImage.addAll(imagePatch);
-    emit(state.copyWith(isSendFile: true));
+    emit(state.copyWith(isSend: true));
     emit(state.copyWith(
         images: dataImage,
         ticketstatus: TicketDetailStatus.success,
@@ -190,10 +190,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         .fetchTicketDetail(id)
         .then((value) => emit(state.copyWith(
             ticketstatus: TicketDetailStatus.success, ticket: value)))
-        .onError((AppException error, stackTrace) {
-      if (error.errorCode == 500) {
-        emit(state.copyWith(ticketstatus: TicketDetailStatus.failure));
-      }
+        .onError((String error, stackTrace) {
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.failure, mess: error));
     });
   }
 
@@ -205,12 +204,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         .fetchTicketDetail(id)
         .then((value) => emit(state.copyWith(
             ticketstatus: TicketDetailStatus.success, ticket: value)))
-        .onError((AppException e, stackTrace) {
-      if (e.errorCode == 500 || e.errorCode == 429) {
-        emit(state.copyWith(
-            ticketstatus: TicketDetailStatus.failure, mess: e.toString()));
-        return Future.error(e);
-      }
+        .onError((String e, stackTrace) {
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.failure, mess: e));
     });
   }
 
@@ -389,15 +384,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       int? idRequester,
       int? idAgent,
       required int idTicket}) async {
-    var dataImage = state.images;
+    var dataImage = state.images.toList();
     var value = state.files;
     var db = <XFile>[];
-    db.addAll(dataImage);
-    db.addAll(value);
+
+    dataImage.addAll(value);
+    db = dataImage;
     emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
     await ticketRepo
         .updateTicket(
-            // files: db,
+            files: db,
             category: category ?? state.ticket.category,
             content: content,
             idAgent: idAgent ?? state.ticket.assignAgent!,
@@ -407,16 +403,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             status: status ?? state.ticket.status,
             title: title ?? "")
         .then((value) async {
+      emit(state.copyWith(
+        images: [],
+        files: [],
+        ticketstatus: TicketDetailStatus.success,
+      ));
       Ticketdetail data =
           await ticketRepo.fetchTicketDetail(idTicket.toString());
       emit(state.copyWith(
           ticketstatus: TicketDetailStatus.success, ticket: data));
-    }).onError((AppException error, stackTrace) {
-      if (error.errorCode != 200) {
-        emit(state.copyWith(
-            ticketstatus: TicketDetailStatus.failure,
-            mess: 'error UpdateCategory'));
-      }
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.failure, mess: error));
     });
   }
 

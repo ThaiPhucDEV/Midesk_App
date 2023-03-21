@@ -26,7 +26,7 @@ class NavigationService {
 
   void backToLogin() {
     BlocProvider.of<AuthenticationBloc>(navigatorKey.currentState!.context)
-        .add(LoggedOut());
+        .add(AuthenticationLoggedOut());
     PreferenceUtils.remove("profile");
   }
 

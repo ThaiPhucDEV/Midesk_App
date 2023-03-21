@@ -11,6 +11,7 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../components/text_customize.dart';
 import '../../../../libs/src/auths/authorize.dart';
 import '../../../../model/home/contacts/contact.dart';
 import '../../../../utils/app_string.dart';
@@ -113,6 +114,17 @@ class _ScreenInformationState extends State<ScreenInformation> {
           builder: (context, state) {
             if (state.status == StateStatusContact.loading) {
               return ItemLoading(title: AppString.textLoadingWait);
+            }
+            if (state.status == StateStatusContact.failure) {
+              return Center(
+                child: Text(
+                  state.message,
+                  style: TextStyleCustom.dynamicLightTextStyle(
+                      fontStyle: FontStyle.italic,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w300),
+                ),
+              );
             }
             if (state.status == StateStatusContact.success) {
               return Center(

@@ -37,7 +37,7 @@ class DioHttpProvider {
     dio!.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
         SharedPreferences storage = await SharedPreferences.getInstance();
-        token = await storage.getString('token');
+        token = storage.getString('token');
         if (token != null && token != '') {
           options.headers['Authorization'] = 'Bearer $token';
         }
@@ -72,6 +72,32 @@ class DioHttpProvider {
     try {
       print('dioPutRequest ' + url);
       Response res = await dio!.put(url + constantBase!,
+          data: body,
+          options: Options(headers: {
+            HttpHeaders.contentTypeHeader: "application/json",
+          }),
+          queryParameters: params);
+      print('HTTP STATUS CODE ' + res.statusCode.toString());
+      if (res != null) {
+        responseJson = _returnResponse(res);
+      }
+      return responseJson;
+    } catch (_) {
+      print("No internet");
+    }
+    return responseJson;
+  }
+
+  Future<dynamic> dioPutRequestWithV2(
+    String? constantBase, {
+    body,
+    Map<String, dynamic>? params,
+  }) async {
+    // var responseJson;
+    var responseJson;
+    try {
+      print('dioPutRequest ' + baseV2);
+      Response res = await dio!.put(baseV2 + constantBase!,
           data: body,
           options: Options(headers: {
             HttpHeaders.contentTypeHeader: "application/json",
@@ -222,22 +248,7 @@ class DioHttpProvider {
       }
       responseJson = _returnResponse(e.response);
       print('status code ' + e.response!.statusCode.toString());
-      // if (e.response!.statusCode == 400) {
-      //   throw BadRequestException(
-      //       message: e.message, errorCode: e.response!.statusCode);
-      // }
-      // if (e.response!.statusCode == 422) {
-      //   throw BadRequestException(
-      //       message: e.message, errorCode: e.response!.statusCode);
-      // }
-      // if (e.response!.statusCode == 403) {
-      // responseJson = e.response!.data;
-      // throw BadRequestException(
-      //     errorCode: e.response!.statusCode, message: responseJson['message']);
-
-      // } else {
       throw FetchDataException(message: e.message);
-      // }
     }
     return responseJson;
   }
@@ -350,8 +361,8 @@ class DioHttpProvider {
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
     var id = user.data_user.agent_id;
-    Response response = await dio!.post('auth/refresh/' + '$id', data: null);
-    Map jsonInput = jsonDecode(response.toString());
+    Response response = await dio!.post('auth/refresh/' + ' $id');
+    var jsonInput = jsonDecode(response.toString());
 
     print(response.toString());
     if (response.statusCode == 200) {
@@ -363,39 +374,5 @@ class DioHttpProvider {
       showMyDialog(message: "Login expired! Please log in again");
       return false;
     }
-  }
-
-  void logout() {
-    BlocProvider.of<AuthenticationBloc>(
-            NavigationService().navigatorKey.currentContext!)
-        .add(LoggedOut());
-    PreferenceUtils.remove("profile");
-  }
-
-  dynamic _decodeErrorResponse(dynamic e) {
-    dynamic data = {"statusCode": -1, "message": "Unknown Error"};
-    if (e is DioError) {
-      if (e.type == DioErrorType.response) {
-        final response = e.response;
-        try {
-          if (response != null && response.data != null) {
-            final Map responseData =
-                json.decode(response.data as String) as Map;
-            data["message"] = responseData['message'] as String;
-            data["statusCode"] = response.statusCode;
-          }
-        } catch (e) {
-          data["message"] = "Internal Error Catch";
-        }
-      } else if (e.type == DioErrorType.connectTimeout ||
-          e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.sendTimeout) {
-        data["message"] = "Request timeout";
-        data["statusCode"] = 408;
-      } else if (e.error is SocketException) {
-        data["message"] = "No Internet Connection!";
-      }
-    }
-    return data;
   }
 }

@@ -165,23 +165,23 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         onTap: () => unFocus(),
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
             listener: (context, state) {
-          if (state.ticketstatus == TicketDetailStatus.failure) {
-            showDialog(
-                context: context,
-                builder: (context) {
-                  return CupertinoAlertDialog(
-                    title: Text('Update Failed!'),
-                    content: Text(state.mess),
-                    actions: <Widget>[
-                      TextButton(
-                          onPressed: () {
-                            Navigator.of(context).pop();
-                          },
-                          child: Text('OK')),
-                    ],
-                  );
-                });
-          }
+          // if (state.ticketstatus == TicketDetailStatus.failure) {
+          //   showDialog(
+          //       context: context,
+          //       builder: (context) {
+          //         return CupertinoAlertDialog(
+          //           title: Text('Update Failed!'),
+          //           content: Text(state.mess),
+          //           actions: <Widget>[
+          //             TextButton(
+          //                 onPressed: () {
+          //                   Navigator.of(context).pop();
+          //                 },
+          //                 child: Text('OK')),
+          //           ],
+          //         );
+          //       });
+          // }
           print(state.ticket.status);
         }, builder: (context, state) {
           // if (state.ticketstatus == TicketDetailStatus.failure) {
@@ -232,7 +232,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           if (state.ticketstatus == TicketDetailStatus.failure) {
             return appbar(
                 body: Center(
-                  child: Text(AppString.textInternetFail),
+                  child: Text(state.mess),
                 ),
                 title: "FAILURE!");
           }
@@ -318,9 +318,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           //   //     content: controller.text, //textreply
                           //   //     idTicket: widget.id);
                           // }
-                          if (state.isSendFile == true) {
-                            _cubit.sendFileToServe(widget.id);
-                          }
+                          // if (state.isSend == true) {
+                          //   _cubit.sendFileToServe(widget.id);
+                          // }
                           // if (state.isStatus == true) {
                           //   // _cubit.updateStatusTicketCubit(
                           //   //     data: state.ticket, id: state.ticket.id);

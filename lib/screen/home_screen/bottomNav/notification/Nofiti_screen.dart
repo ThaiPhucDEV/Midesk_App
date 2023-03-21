@@ -125,8 +125,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                         hasView: state.notifications[index]['hasView'],
                         date: state.notifications[index]['created_at'],
                         title: state.notifications[index]['title'],
-                        ticket_title: state.notifications[index]
-                            ['ticket_title'],
+                        ticket_title: state.notifications[index]['title'],
                         voidCallback: () async {
                           var id = state.notifications[index];
                           await context

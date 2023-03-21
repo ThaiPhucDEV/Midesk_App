@@ -289,6 +289,7 @@ class TicketAPI {
       required int priority,
       required String status,
       required int category,
+      required List<dynamic> files,
       required int idRequester,
       required int idAgent,
       required int idTicket}) async {
@@ -302,16 +303,22 @@ class TicketAPI {
       } else {
         data = 'contact_id';
       }
-      var result =
-          await _apiDioHttpProvider.dioPutRequest('ticket/$idTicket', body: {
-        "title": title,
-        "content": content,
-        "priority": priority,
+      var formData = FormData.fromMap({
+        'title': title,
+        'content': content,
+        'priority': priority,
         "status": status,
-        "category": category,
+        'category': category,
         "$data": idRequester,
-        "assign_agent": idAgent
+        'assign_agent': idAgent,
+        'file[]': files
+        // 'file[]': dataImage,
       });
+      var result = await _apiDioHttpProvider
+          // .dioPutRequest('ticket/$idTicket', body: {
+          .dioPostRequestWithV2('ticket/updateWithFile/$idTicket',
+              body: formData);
+
       print('KET QUA' + result.toString());
       return result;
     } on AppException catch (e) {

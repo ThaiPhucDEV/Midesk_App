@@ -19,8 +19,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   void loginButton(LoginButtonPressed event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
     try {
-      final token = await userRepository.login(event.username, event.password);
-      emit(LoginSuccess(token: token));
+      //call api login
+      await userRepository.login(event.username, event.password).then((value) {
+        emit(LoginSuccess(token: value));
+      });
     } catch (error) {
       print("LoginFailureToken " + error.toString());
       emit(LoginFailure(error: error.toString()));
