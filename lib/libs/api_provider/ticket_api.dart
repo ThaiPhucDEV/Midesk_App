@@ -23,18 +23,21 @@ class TicketAPI {
       required int limit,
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
-    var param = {
-      'page': '1',
-      'limit': 20,
-      'datetime': filterTimeFilter.time,
-      'search_or': 'status<like>${filterTicketStatus.status}'
-    };
-    var res = await _apiDioHttpProvider
-        .dioGetRequestWithV2('contact/ticket/$id', params: param);
-    if (res != null) {
-      return res;
+    try {
+      var param = {
+        'page': '1',
+        'limit': 20,
+        'datetime': filterTimeFilter.time,
+        'search_or': 'status<like>${filterTicketStatus.status}'
+      };
+      var res = await _apiDioHttpProvider
+          .dioGetRequestWithV2('contact/ticket/$id', params: param);
+      if (res != null) {
+        return res;
+      }
+    } on AppException catch (e) {
+      return Future.error(e);
     }
-    return {};
   }
 
   Future classifyCommentApi(
@@ -79,6 +82,8 @@ class TicketAPI {
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
+    print('page.toInt()');
+    print(page.toInt());
 
     Map<String, dynamic> params2;
     url = 'ticket';
@@ -166,8 +171,10 @@ class TicketAPI {
       return res;
       // }
       // return {};
+    } on TimeOutException catch (e) {
+      return Future.error(e);
     } on AppException catch (e) {
-      return Future.error(e.toString());
+      return Future.error(e);
     }
   }
 
@@ -460,7 +467,7 @@ class TicketAPI {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return result;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e.toString());
     }
   }
 

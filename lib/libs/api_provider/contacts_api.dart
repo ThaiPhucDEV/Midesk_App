@@ -6,15 +6,14 @@ import '../../network/rest_api.dart';
 class ContactAPI {
   final _apiDioHttpProvider = DioHttpProvider();
   Future<Map<dynamic, dynamic>> getRawFetchcontacts() async {
-    var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100};
-    var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
-        params: params);
-    if (res != null) {
-      print('result api customers');
-      print(res.toString());
+    try {
+      var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100};
+      var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
+          params: params);
       return res;
+    } on AppException catch (e) {
+      return Future.error(e);
     }
-    return {};
   }
 
   // create contact
@@ -27,12 +26,10 @@ class ContactAPI {
       'address': contact.address
     };
     try {
-      var res = await _apiDioHttpProvider.dioPostRequest(url, body: body);
-      print('data create contact API');
-      print('data create contact API :' + res.toString());
+      await _apiDioHttpProvider.dioPostRequest(url, body: body);
     } on AppException catch (e) {
       print(e.toString());
-      return Future.error(e.errorCode.toString());
+      return Future.error(e);
     }
   }
 
@@ -45,11 +42,10 @@ class ContactAPI {
       };
       var res =
           await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
-
       print('data search contact ' + res.toString());
       return res;
     } on AppException catch (e) {
-      return Future.error(e.toString());
+      return Future.error(e);
     }
   }
 

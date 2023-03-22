@@ -1,12 +1,16 @@
 // ignore_for_file: import_of_legacy_library_into_null_safe
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 import 'package:midesk/accessories/style/themes.dart' as Style;
+import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
+import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/app_string.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../service/service_location.dart';
 
@@ -22,14 +26,13 @@ class IntroPage extends StatefulWidget {
 class _IntroPageState extends State<IntroPage> {
   final UserRepository userRepository;
   _IntroPageState(this.userRepository);
-  bool? clicked = false;
-  void afterIntroComplete() {
-    locator<SharedPreferencesManager>()
-        .putBool(SharedPreferencesManager.keyIsFirstLaunch, false);
 
-    setState(() {
-      clicked = true;
-    });
+  late AuthenticationBloc _bloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc = context.read<AuthenticationBloc>();
   }
 
   List<PageViewModel> pages = [
@@ -139,34 +142,32 @@ class _IntroPageState extends State<IntroPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (clicked == true) {
-      return LoginScreen(
-        userRepository: userRepository,
-      );
-    } else {
-      return IntroductionScreen(
-        pages: pages,
-        onDone: () {
-          afterIntroComplete();
-        },
-        onSkip: () {
-          afterIntroComplete();
-        },
-        showSkipButton: true,
-        skip: const Text(AppString.textSkip,
-            style: TextStyle(fontWeight: FontWeight.w600, color: Colors.grey)),
-        next: const Icon(Icons.navigate_next),
-        done: const Text(AppString.textDone,
-            style: TextStyle(fontWeight: FontWeight.w600)),
-        dotsDecorator: DotsDecorator(
-            size: const Size.square(7.0),
-            activeSize: const Size(20.0, 5.0),
-            activeColor: Style.Colors.mainColor,
-            color: Colors.black12,
-            spacing: const EdgeInsets.symmetric(horizontal: 3.0),
-            activeShape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(5.0))),
-      );
-    }
+    return IntroductionScreen(
+      pages: pages,
+      onDone: () async {
+        SharedPreferences _share = await SharedPreferences.getInstance();
+        _share.setBool('keyIsFirstLaunch', false);
+        _bloc.add(AuthenticationInited());
+      },
+      onSkip: () async {
+        SharedPreferences _share = await SharedPreferences.getInstance();
+        _share.setBool('keyIsFirstLaunch', false);
+        _bloc.add(AuthenticationInited());
+      },
+      showSkipButton: true,
+      skip: const Text(AppString.textSkip,
+          style: TextStyle(fontWeight: FontWeight.w600, color: Colors.grey)),
+      next: const Icon(Icons.navigate_next),
+      done: const Text(AppString.textDone,
+          style: TextStyle(fontWeight: FontWeight.w600)),
+      dotsDecorator: DotsDecorator(
+          size: const Size.square(7.0),
+          activeSize: const Size(20.0, 5.0),
+          activeColor: Style.Colors.mainColor,
+          color: Colors.black12,
+          spacing: const EdgeInsets.symmetric(horizontal: 3.0),
+          activeShape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(5.0))),
+    );
   }
 }

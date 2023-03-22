@@ -39,11 +39,13 @@ class TicketNewState {
   bool checkKindSend;
   List<XFile> images;
   List<XFile> files;
+  List<String> onTapCategory;
 
   TicketNewState(
       {this.state = StateStatus.init,
       this.images = const [],
       this.tags = const [],
+      this.onTapCategory = const [],
       this.checkKindSend = false,
       this.isSend = false,
       this.files = const [],
@@ -72,6 +74,7 @@ class TicketNewState {
       {StateStatus? state,
       List<XFile>? files,
       List<XFile>? images,
+      List<String>? onTapCategory,
       bool? isSend,
       bool? checkKindSend,
       Contacts? contacts,
@@ -100,6 +103,7 @@ class TicketNewState {
         images: images ?? this.images,
         files: files ?? this.files,
         isSend: isSend ?? this.isSend,
+        onTapCategory: onTapCategory ?? this.onTapCategory,
         checkKindSend: checkKindSend ?? this.checkKindSend,
         idCategory: idCategory ?? this.idCategory,
         idLabel: idLabel ?? this.idLabel,

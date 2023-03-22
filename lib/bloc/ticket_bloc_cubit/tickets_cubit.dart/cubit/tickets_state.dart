@@ -142,19 +142,23 @@ class TicketsState {
   final String? department;
   final List<dynamic> departments;
   final int selectedDepartment;
+  int isCount = 0;
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
   final TicketsFilter filter;
   final Datas1 contacts;
   final FilterTicketStatus filterTicketStatus;
-  const TicketsState(
+  int page;
+  TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
       this.department,
+      this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
       this.selectedDepartment = -1,
       this.idAgent = -1,
+      this.page = 1,
       this.agent = "Agent",
       this.agents = const [],
       this.filterTimeTicketContact = FilterTimeTicketContact.home,
@@ -165,17 +169,19 @@ class TicketsState {
       this.tickets = const ListTicket.empty()});
 
   TicketsState copyWith(
-      {StateStatus? state,
+      {StateStatus? status,
       TicketsFilter? filter,
       List<dynamic>? dataTotal,
       String? department,
       List<dynamic>? departments,
       String? agent,
       int? idAgent,
+      int? page,
       int? selectedDepartment,
       int? idDepartment,
       List<dynamic>? agents,
       String? message,
+      int? isCount,
       FilterTimeTicketContact? filterTimeTicketContact,
       ListTicket? tickets,
       Datas1? contacts,
@@ -183,10 +189,12 @@ class TicketsState {
     return TicketsState(
       filterTimeTicketContact:
           filterTimeTicketContact ?? this.filterTimeTicketContact,
-      status: state ?? this.status,
+      status: status ?? this.status,
+      page: page ?? this.page,
       idAgent: idAgent ?? this.idAgent,
       departments: departments ?? this.departments,
       contacts: contacts ?? this.contacts,
+      isCount: isCount ?? this.isCount,
       agent: agent ?? this.agent,
       selectedDepartment: selectedDepartment ?? this.selectedDepartment,
       idDepartment: idDepartment ?? this.idDepartment,

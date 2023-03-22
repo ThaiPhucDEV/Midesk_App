@@ -27,8 +27,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void initState() {
-    var data = User.fromJson(userMap);
     super.initState();
+    var data = User.fromJson(userMap);
     notificationCubit = BlocProvider.of<NotificationCubit>(context);
     notificationCubit.fetchNotifications(id: data.data_user.agent_id);
   }
@@ -36,6 +36,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
   @override
   Widget build(BuildContext context) {
     var data = User.fromJson(userMap);
+    int id = data.data_user.agent_id;
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -49,49 +50,63 @@ class _NotifiScreenState extends State<NotifiScreen> {
         centerTitle: true,
         backgroundColor: kAppBar,
       ),
-      body: Column(children: [
-        Container(
-          height: 40,
-          decoration: const BoxDecoration(color: kF3F3F3),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                onPressed: () {
-                  context
-                      .read<NotificationCubit>()
-                      .maskReadAllCubit(id: data.data_user.agent_id)
-                      .whenComplete(() =>
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                              width: 150,
-                              behavior: SnackBarBehavior.floating,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10.0),
-                              ),
-                              content: const Text(
-                                AppString.textMarkSuccess,
-                                textAlign: TextAlign.center,
-                              ))));
-                },
+      body: BlocBuilder<NotificationCubit, NotificationState>(
+        builder: (context, state) {
+          if (state.state == StateNotifiCation.failure) {
+            return Center(
                 child: Text(
-                  AppString.textMarkasread,
-                  style: TextStyleCustom.dynamicBoldTextStyle(
-                      textColor: k03A9F4, fontSize: 14.0),
-                ),
+              state.message,
+              style: TextStyleCustom.dynamicLightTextStyle(
+                  fontStyle: FontStyle.italic,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w300),
+            ));
+          }
+          return Column(children: [
+            Container(
+              height: 40,
+              decoration: const BoxDecoration(color: kF3F3F3),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () {
+                      context
+                          .read<NotificationCubit>()
+                          .maskReadAllCubit(id: id)
+                          .whenComplete(() => ScaffoldMessenger.of(context)
+                              .showSnackBar(SnackBar(
+                                  width: 150,
+                                  behavior: SnackBarBehavior.floating,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.0),
+                                  ),
+                                  content: const Text(
+                                    AppString.textMarkSuccess,
+                                    textAlign: TextAlign.center,
+                                  ))));
+                    },
+                    child: Text(
+                      AppString.textMarkasread,
+                      style: TextStyleCustom.dynamicBoldTextStyle(
+                          textColor: k03A9F4, fontSize: 14.0),
+                    ),
+                  ),
+                  const SizedBox(width: 20.0)
+                ],
               ),
-              const SizedBox(width: 20.0)
-            ],
-          ),
-        ),
-        Expanded(
-          flex: 10,
-          child: _buildItem(context, data.data_user.agent_id),
-        )
-      ]),
+            ),
+            Expanded(
+              flex: 10,
+              child: _buildItem(context, id),
+            )
+          ]);
+        },
+      ),
     );
   }
 
-  _buildItem(BuildContext contextt, var data) {
+  _buildItem(BuildContext contextt, int data) {
     return BlocBuilder<NotificationCubit, NotificationState>(
       builder: (context, state) {
         return Stack(children: [

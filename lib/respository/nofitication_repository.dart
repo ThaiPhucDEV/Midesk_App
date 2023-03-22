@@ -1,6 +1,10 @@
+import 'package:dio/dio.dart';
 import 'package:midesk/libs/api_provider/nofitication_api.dart';
 import 'package:midesk/model/home/notification/notification.dart';
 import 'package:midesk/network/app_exception.dart';
+import 'package:midesk/network/timeoutException.dart';
+
+import '../utils/app_string.dart';
 
 class NotificationRepo {
   NotificationAPI api = NotificationAPI();
@@ -8,17 +12,22 @@ class NotificationRepo {
   Future fetchNotifications({required int id}) async {
     try {
       var rs = await api.fetchNotificationsAPI(id: id);
-
       // return Notification.fromJson(rs['data']);
       return rs['data'];
-    } on Exception catch (e) {
-      print('error' + e.toString());
+    } on TimeOutException catch (e) {
+      return Future.error('Cannot communication to server');
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
     }
   }
 
   Future maskReadAllRepo({required int id}) async {
     try {
-      return await api.maskReadAll(id: id);
+      await api.maskReadAll(id: id);
     } catch (e) {
       throw (e);
     }

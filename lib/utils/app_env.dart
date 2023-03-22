@@ -22,6 +22,7 @@ class AppEnvironment {
       // } else {
       //   return base_prd_v2;
       // }
+      // Chia moi truong
       if (version == "v3") {
         return url;
       } else {

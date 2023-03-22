@@ -110,41 +110,40 @@ class _LoginFormState extends State<LoginForm> {
     }
   }
 
+  final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
+    onPrimary: Colors.black87,
+    primary: const Color.fromARGB(255, 11, 147, 115),
+    minimumSize: const Size(88, 36),
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(2)),
+    ),
+  );
+  _onLoginButtonPressed() {
+    setState(() {
+      if (Urtext.text.length < 2 || Urtext.text.isEmpty) {
+        _isUserError = true;
+      } else {
+        _isUserError = false;
+      }
+
+      if (Passkeys.text.length < 2 || Passkeys.text.isEmpty) {
+        _isPassError = true;
+      } else {
+        _isPassError = false;
+      }
+      if (!_isUserError! && !_isPassError!) {
+        BlocProvider.of<LoginBloc>(context).add(
+          LoginButtonPressed(username: Urtext.text, password: Passkeys.text),
+        );
+        //   userRepository.isLogin = true;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     var _isLoading = false;
-
-    _onLoginButtonPressed() {
-      setState(() {
-        if (Urtext.text.length < 2 || Urtext.text.isEmpty) {
-          _isUserError = true;
-        } else {
-          _isUserError = false;
-        }
-
-        if (Passkeys.text.length < 2 || Passkeys.text.isEmpty) {
-          _isPassError = true;
-        } else {
-          _isPassError = false;
-        }
-        if (!_isUserError! && !_isPassError!) {
-          BlocProvider.of<LoginBloc>(context).add(
-            LoginButtonPressed(username: Urtext.text, password: Passkeys.text),
-          );
-          //   userRepository.isLogin = true;
-        }
-      });
-    }
-
-    final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
-      onPrimary: Colors.black87,
-      primary: const Color.fromARGB(255, 11, 147, 115),
-      minimumSize: const Size(88, 36),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.all(Radius.circular(2)),
-      ),
-    );
 
     return BlocListener<LoginBloc, LoginState>(listener: (context, state) {
       if (state is LoginFailure) {
@@ -157,7 +156,7 @@ class _LoginFormState extends State<LoginForm> {
       }
       if (state is LoginSuccess) {
         BlocProvider.of<AuthenticationBloc>(context)
-            .add(LoggedIn(token: state.token));
+            .add(AuthenticationTokenSaved(token: state.token));
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
       return Scaffold(

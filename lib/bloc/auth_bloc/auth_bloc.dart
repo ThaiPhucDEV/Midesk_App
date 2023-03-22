@@ -3,41 +3,49 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthenticationBloc
     extends Bloc<AuthenticationEvent, AuthenticationState> {
   final UserRepository userRepository;
-
   AuthenticationBloc({required this.userRepository})
-      : super(AuthenticationLoading()) {
-    on<AppStarted>(appStarted);
-    on<LoggedIn>(loggedIn);
+      : super(AuthenticationState()) {
+    on<AuthenticationInited>(init);
     on<LoggedOut>(loggedOut);
+    on<AuthenticationTokenSaved>(saveToken);
   }
-  void appStarted(AppStarted event, Emitter<AuthenticationState> emit) async {
-    final bool hasToken = await userRepository.hasToken();
-    if (hasToken) {
-      emit(AuthenticationAuthenticated());
+
+  init(AuthenticationInited event, Emitter<AuthenticationState> emit) async {
+    SharedPreferences _shared = await SharedPreferences.getInstance();
+    var keyFirstLogin = _shared.getBool('keyIsFirstLaunch');
+    var token = _shared.getString('token');
+    print("token of user");
+    print(token);
+    print(keyFirstLogin);
+    if (keyFirstLogin == null || keyFirstLogin == true) {
+      emit(state.copyWith(page: AuthenticationPage.intro));
     } else {
-      emit(AuthenticationUnauthenticated());
+      if (token == null || token.isEmpty) {
+        emit(state.copyWith(page: AuthenticationPage.login));
+      } else {
+        emit(state.copyWith(page: AuthenticationPage.main));
+      }
     }
   }
 
   void loggedOut(LoggedOut event, Emitter<AuthenticationState> emit) async {
-    if (event is LoggedOut) {
-      emit(AuthenticationLoading());
-      await userRepository.deleteToken();
-      emit(AuthenticationUnauthenticated());
-    }
+    SharedPreferences prefs = await SharedPreferences.getInstance();
+    prefs.remove('token');
+    emit(state.copyWith(page: AuthenticationPage.login));
   }
 
-  void loggedIn(LoggedIn event, Emitter<AuthenticationState> emit) async {
-    if (event is LoggedIn) {
-      print("START Logged");
-      print(event.token);
-      emit(AuthenticationLoading());
-      await userRepository.persistToken(event.token);
-      emit(AuthenticationAuthenticated());
-    }
+  void saveToken(
+      AuthenticationTokenSaved event, Emitter<AuthenticationState> emit) async {
+    print("START Logged");
+    print(event.token);
+    // emit(AuthenticationLoading());
+    SharedPreferences _shared = await SharedPreferences.getInstance();
+    _shared.setString('token', event.token);
+    emit(state.copyWith(page: AuthenticationPage.main));
   }
 }

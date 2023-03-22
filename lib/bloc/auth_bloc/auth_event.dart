@@ -8,12 +8,12 @@ abstract class AuthenticationEvent extends Equatable {
   List<Object> get props => [];
 }
 
-class AppStarted extends AuthenticationEvent {}
+class AuthenticationInited extends AuthenticationEvent {}
 
-class LoggedIn extends AuthenticationEvent {
+class AuthenticationTokenSaved extends AuthenticationEvent {
   final String token;
 
-  LoggedIn({required this.token});
+  AuthenticationTokenSaved({required this.token});
 
   @override
   List<Object> get props => [token];

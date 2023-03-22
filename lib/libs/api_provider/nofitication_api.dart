@@ -1,4 +1,5 @@
 import 'package:midesk/network/app_exception.dart';
+import 'package:midesk/network/timeoutException.dart';
 
 import '../../network/rest_api.dart';
 
@@ -7,12 +8,12 @@ class NotificationAPI {
 
   Future<dynamic> fetchNotificationsAPI({required int id}) async {
     var param = {'order_by': 'id:desc', 'limit': 40};
-    var res = await _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
-        params: param);
-    if (res != null) {
-      return res;
+    try {
+      return _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
+          params: param);
+    } on AppException catch (e) {
+      return Future.error(e);
     }
-    return {};
   }
 
   Future maskReadAll({required int id}) async {

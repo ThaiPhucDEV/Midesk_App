@@ -130,8 +130,8 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
               builder: (context) {
                 return CupertinoAlertDialog(
                   title: Text('Duplicates!'),
-                  content: Text(
-                      'The value was already entered. All Items must be unique. Please try another one!'),
+                  content: Text(state.message),
+                  // 'The value was already entered. All Items must be unique. Please try another one!'),
                   // content: Text('!'),
                   actions: <Widget>[
                     TextButton(

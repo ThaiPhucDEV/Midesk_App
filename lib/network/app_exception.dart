@@ -25,7 +25,33 @@ class UnauthorisedException extends AppException {
       : super(errorCode, message, "Unauthorised: ");
 }
 
+class PageNotFoundException extends AppException {
+  PageNotFoundException({int? errorCode, String? message})
+      : super(errorCode ?? 404, message ?? "Page not found", "");
+}
+
+class NoPermissionException extends AppException {
+  NoPermissionException({int? errorCode, String? message})
+      : super(errorCode ?? 403, message ?? "You dont have pemission",
+            "No permission");
+}
+
 class InvalidInputException extends AppException {
   InvalidInputException({int? errorCode, String? message})
       : super(errorCode, message, "Invalid Input: ");
+}
+
+class SyntaxRequestException extends AppException {
+  SyntaxRequestException({int? errorCode, String? message})
+      : super(errorCode, message, "Exists data : ");
+}
+
+class ManyRequestException extends AppException {
+  ManyRequestException({int? errorCode, String? message})
+      : super(errorCode, message, "Too Many Request: ");
+}
+
+class TimeOutException extends AppException {
+  TimeOutException({int errorCode = 0, String message = ''})
+      : super(errorCode, message, 'Connection');
 }
