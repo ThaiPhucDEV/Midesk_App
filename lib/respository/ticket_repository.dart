@@ -306,7 +306,7 @@ class TicketRepository {
     } on BadRequestException catch (e) {
       return Future.error("Bad Request");
     } catch (e) {
-      return Future.error(AppString.textInternetFail);
+      return Future.error(e);
     }
   }
 

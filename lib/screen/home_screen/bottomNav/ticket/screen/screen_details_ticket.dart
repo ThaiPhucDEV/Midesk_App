@@ -306,48 +306,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 IconButton(
                     alignment: Alignment.centerLeft,
                     onPressed: () {
-                      // if (state.images.isNotEmpty ||
-                      //     controller.text.isNotEmpty) {
                       if (_formKey.currentState!.validate()) {
                         // _cubit.changeUpdate(isComment: true);
                         if (state.isSend == true) {
                           // if (state.isComment == true) {
-                          //   // _cubit.classifyCommentCubit(
-                          //   //     id: widget.id.toString(),
-                          //   //     classifyComment: state.classify,
-                          //   //     content: controller.text, //textreply
-                          //   //     idTicket: widget.id);
+                          //   _cubit.classifyCommentCubit(
+                          //       id: widget.id.toString(),
+                          //       classifyComment: state.classify,
+                          //       content: controller.text, //textreply
+                          //       idTicket: widget.id);
                           // }
                           // if (state.isSend == true) {
                           //   _cubit.sendFileToServe(widget.id);
                           // }
-                          // if (state.isStatus == true) {
-                          //   // _cubit.updateStatusTicketCubit(
-                          //   //     data: state.ticket, id: state.ticket.id);
-                          // }
-                          // if (state.isAssigne == true) {
-                          //   // _cubit.updateAssignAgent(
-                          //   //     idAgent: state.idAgent, id: state.ticket.id);
-                          // }
-                          // if (state.isPriority == true) {
-                          //   // _cubit.updatePriorityTicketCubit(
-                          //   //     data: state.ticket, id: state.ticket.id);
-                          // }
-                          // if (state.isSendRequester == true) {
-                          //   // _cubit.updateTicketDetailRequester(
-                          //   //     id: state.idRequester,
-                          //   //     idTicket: state.ticket.id);
-                          // }
-                          // if (state.isUpdateTitle == true) {
-                          //   // _cubit.updateTicketCubit(
-                          //   //     id: state.ticket.id, title: state.ticket.title);
-                          // }
-                          // if (state.isComment == true &&
-                          //     state.isStatus == true &&
-                          //     state.isAssigne == true &&
-                          //     state.isPriority == true &&
-                          //     state.isSendRequester == true &&
-                          //     state.isUpdateTitle == true) {
                           _cubit.updateTicketAll(
                               category: state.idCategory,
                               content: controller.text,
@@ -357,8 +328,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               priority: state.dataPriority,
                               status: state.dataStatus,
                               title: state.ticket.title);
-
-                          // }
                           _cubit.changeUpdate(isSend: false);
                           txtWriteReplyController.clear();
                           _cubit.changeVisible(payload: true);
@@ -2059,21 +2028,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  buildIconGetFile(dynamic data) {
-    if (data == true) {}
-    // result == true
-    //                                         ? SvgPicture.asset(
-    //                                             'assets/icon/pdf-icon.svg',
-    //                                             height: 30.0,
-    //                                             width: 30.0,
-    //                                           )
-    //                                         : SvgPicture.asset(
-    //                                             'assets/icon/docx-icon.svg',
-    //                                             height: 30.0,
-    //                                             width: 30.0,
-    //                                           ),
-  }
-
   _buildItemsOption(BuildContext context, TicketDetailState state) {
     return Padding(
       padding: const EdgeInsets.only(left: 8.0, top: 0, bottom: 12),
@@ -2215,9 +2169,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     _cubit = context.read<TicketDetailCubit>();
     _cubit.clearSearchCategory();
     txtSearchCategory.clear();
-
     // _cubit.getCategorysCubit();
-
     showGeneralDialog(
       context: context,
       barrierDismissible: true,
