@@ -103,41 +103,12 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
       return Stack(
         children: [
           buidSuccess(state, context),
-          // Center(
-          //   child: ClipRRect(
-          //     borderRadius: BorderRadius.circular(20.0),
-          //     child: const SizedBox(
-          //       height: 200,
-          //       width: 200,
-          //       child: Opacity(
-          //         opacity: 0.8,
-          //         child:
-          //             ModalBarrier(dismissible: false, color: Colors.black87),
-          //       ),
-          //     ),
-          //   ),
-          // ),
-          // Center(
-          //   child: ItemLoading(
-          //     title: AppString.textLoading,
-          //     colors: Colors.white,
-          //   ),
-          // ),
           if (state.ticketstatus == TicketDetailStatus.loading)
             LoadingWidget(
               title: AppString.textLoading,
             )
         ],
       );
-
-      // if (state.ticketstatus == TicketDetailStatus.success) {
-      //   return buidSuccess(state, context);
-      // } else {
-      //   return ItemLoading(
-      //     title: AppString.textLoadingWait,
-      //     colors: Colors.white,
-      //   );
-      // }
     });
   }
 
@@ -211,26 +182,28 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       text: AppString.textLabel,
                       widget: state.ticket.getTicketLabel.name.isNotEmpty
                           ? GestureDetector(
-                              onTap: () {
+                              onTap: () async {
+                                var a = await cubit.getLabelsCubit();
                                 if (widget.checkPer!) {
-                                  BlocProvider.value(
-                                      value: cubit,
-                                      child: action.actionshowDialogLabel(
-                                        context,
-                                        AppString.textLabel,
-                                      ));
+                                  // ignore: use_build_context_synchronously
+                                  action.actionshowDialogLabel(
+                                    context,
+                                    AppString.textLabel,
+                                    a,
+                                    state,
+                                  );
                                 }
                               },
                               child: InputChip(
                                   padding: EdgeInsets.zero,
                                   backgroundColor: kGreenColor,
                                   deleteIconColor: kWhiteColor,
-                                  onDeleted: () {
+                                  onDeleted: () async {
+                                    var list = await cubit.getLabelsCubit();
                                     if (widget.checkPer!) {
-                                      action.actionshowDialogLabel(
-                                        context,
-                                        AppString.textLabel,
-                                      );
+                                      action.actionshowDialogLabel(context,
+                                          AppString.textLabel, list, state,
+                                          parent: 0);
                                     }
                                   },
                                   label: Text(
@@ -240,12 +213,12 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                           : const Text('-'))),
               state.ticket.getTicketLabel.name.isEmpty
                   ? IconButton(
-                      onPressed: () {
+                      onPressed: () async {
                         if (widget.checkPer!) {
+                          var list = await cubit.getLabelsCubit();
                           action.actionshowDialogLabel(
-                            context,
-                            AppString.textLabel,
-                          );
+                              context, AppString.textLabel, list, state,
+                              parent: 0);
                         }
                       },
                       icon: const Icon(

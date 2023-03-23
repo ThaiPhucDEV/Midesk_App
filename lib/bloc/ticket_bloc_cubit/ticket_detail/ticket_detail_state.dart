@@ -11,17 +11,17 @@ enum TicketDetailStatus {
 }
 
 enum ClassifyComment {
-  public,
-  internal;
+  internal,
+  public;
 
   String get classify {
     switch (this) {
-      case ClassifyComment.public:
-        return 'Public Reply';
       case ClassifyComment.internal:
         return 'Internal Note';
+      case ClassifyComment.public:
+        return 'Public Reply';
       default:
-        return 'data error comment calssify';
+        return 'data error comment classify';
     }
   }
 }
@@ -57,6 +57,7 @@ class TicketDetailState {
   final String category;
   final Contacts contacts;
   int? idAgent;
+  int idLabel = 0;
   int? idRequester;
   int idParentCategory;
   int tabLevel = 1;
@@ -66,6 +67,7 @@ class TicketDetailState {
   TicketDetailState(
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
+      this.idLabel = 0,
       this.dataStatus = '',
       this.dataPriority,
       this.searchedCategories = const [],
@@ -136,6 +138,7 @@ class TicketDetailState {
       List<dynamic>? labels,
       List<dynamic>? categorys,
       String? tag,
+      int? idLabel,
       String? category,
       String? label}) {
     return TicketDetailState(
@@ -150,6 +153,7 @@ class TicketDetailState {
         loadingCategory: loadingCategory ?? this.loadingCategory,
         selectedCategories: selectedCategories ?? this.selectedCategories,
         mess: mess ?? this.mess,
+        idLabel: idLabel ?? this.idLabel,
         searchedCategories: searchedCategories ?? this.searchedCategories,
         isStatus: isStatus ?? this.isStatus,
         idCategory: idCategory ?? this.idCategory,

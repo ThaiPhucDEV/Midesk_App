@@ -8,12 +8,16 @@ import '../libs/api_provider/ticket_api.dart';
 class SeemoreRepository {
   TicketAPI api = TicketAPI();
 
-  Future getLabels() async {
+  Future getLabels({int parent = 0}) async {
     try {
-      var data = await api.getLables();
-      return data['data']['data'];
+      var data = await api.getLables(parent: parent);
+      if (data['status'] == false) {
+        return Future.error(data.toString());
+      } else {
+        return data['data']['data'];
+      }
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 

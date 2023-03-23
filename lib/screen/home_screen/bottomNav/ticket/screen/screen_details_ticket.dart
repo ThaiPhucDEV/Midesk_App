@@ -1266,7 +1266,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     showCategories(
                                       ticketId: state.ticket.id,
                                       parentId: 0,
-                                      list: list, //m trả biến về á,list daynmic
+                                      list: list,  
                                     );
                                   }
                                 },

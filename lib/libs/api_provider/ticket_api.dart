@@ -286,6 +286,7 @@ class TicketAPI {
   Future updateTicketAPI(
       {required String title,
       required String content,
+      ClassifyComment? classifys,
       required int priority,
       required String status,
       required int category,
@@ -309,6 +310,7 @@ class TicketAPI {
         'priority': priority,
         "status": status,
         'category': category,
+        "private": classifys?.index,
         "$data": idRequester,
         'assign_agent': idAgent,
         'file[]': files
@@ -467,14 +469,18 @@ class TicketAPI {
   }
 
   //-get labels
-  Future getLables() async {
+  Future getLables({int parent = 0}) async {
     url = 'label';
-    Map<String, dynamic> params = {"page": 1, "limit": 13};
+    Map<String, dynamic> params = {
+      "page": 1,
+      "limit": 13,
+      "search": "parent<=>$parent"
+    };
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return result;
     } on AppException catch (e) {
-      return Future.error(e.toString());
+      return Future.error(e);
     }
   }
 

@@ -201,6 +201,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(dbPriority: data, state: StateStatus.success));
   }
 
+  changeIdLabel({String id = ''}) {
+    emit(state.copyWith(idLabel: id));
+  }
+
   changeIdPriority(int data) {
     emit(state.copyWith(dbPriorityNumber: data, state: StateStatus.success));
   }

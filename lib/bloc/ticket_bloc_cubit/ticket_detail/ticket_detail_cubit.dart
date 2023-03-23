@@ -46,6 +46,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           ticketstatus: TicketDetailStatus.failure, mess: error.toString()));
     });
   }
+
+  changeIdLabel({int id = 0}) {
+    emit(state.copyWith(idLabel: id));
+  }
   /*
   _cubit
     //     .fetchTicket(id: widget.id.toString())
@@ -91,13 +95,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(
         ticket: ticket.copyWith(
             getTicketAssign: ticket.getTicketAssign.copyWith(fullname: name))));
-  }
-
-  changeClassifyComment(ClassifyComment classifys) async {
-    print('------------classity data------------');
-    print(classifys.toString());
-    emit(state.copyWith(
-        classify: classifys, ticketstatus: TicketDetailStatus.success));
   }
 
   Future sendFileToServe(int id) async {
@@ -266,7 +263,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future updateTicketCubit(
       {String? title, required int id, int? idLabel, int? idRequester}) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     await ticketRepo
         .updateTicketRepo(
             id: id, data: title, idLabel: idLabel, idRequester: idRequester)
@@ -303,6 +300,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
+  changeClassifyComment(ClassifyComment classifys) async {
+    print('------------classity data------------');
+    print(classifys.toString());
+    emit(state.copyWith(
+        classify: classifys, ticketstatus: TicketDetailStatus.success));
+  }
+
   Future updateTicketAll(
       {String? title,
       required String content,
@@ -322,6 +326,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     await ticketRepo
         .updateTicket(
             files: db,
+            classifys: state.classify,
             category: category ?? state.ticket.category,
             content: content,
             idAgent: idAgent ?? state.ticket.assignAgent!,
@@ -356,10 +361,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   //-get labels
-  Future getLabelsCubit() async {
-    var labels = await seemoreRepo.getLabels();
-    emit(state.copyWith(
-        labels: labels, ticketstatus: TicketDetailStatus.success));
+  Future getLabelsCubit({int parent = 0}) async {
+    var db = await seemoreRepo.getLabels(parent: parent);
+    return db;
+    // emit(state.copyWith(
+    //     idLabel: parent, labels: db, ticketstatus: TicketDetailStatus.success));
   }
   //search label
 
@@ -387,10 +393,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future getCategorysCubit({int idParent = 0, String name = ''}) async {
     var categorys =
         await ticketRepo.getCategorys(idParent: idParent, name: name);
-    emit(state.copyWith(
-        idParentCategory: idParent,
-        categorys: categorys,
-        ticketstatus: TicketDetailStatus.success));
+    // emit(state.copyWith(
+    //     idParentCategory: idParent,
+    //     categorys: categorys,
+    //     ticketstatus: TicketDetailStatus.success));
 
     return categorys;
   }

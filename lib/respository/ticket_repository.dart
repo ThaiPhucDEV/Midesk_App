@@ -275,6 +275,7 @@ class TicketRepository {
       required int priority,
       required String status,
       int? category,
+      ClassifyComment? classifys,
       required List<XFile> files,
       required int idRequester,
       required int idAgent,
@@ -289,6 +290,7 @@ class TicketRepository {
       var rs = await api.updateTicketAPI(
           category: category!,
           files: data,
+          classifys: classifys,
           content: content,
           idAgent: idAgent,
           idRequester: idRequester,
