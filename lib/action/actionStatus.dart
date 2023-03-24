@@ -323,8 +323,8 @@ class actionChangeStatus {
                                             var list2 =
                                                 await cubit.getLabelsCubit(
                                                     parent: item['id']);
-                                            actionshowDialogLabel(
-                                                context, 'Label', list2, state,
+                                            actionshowDialogLabel(context,
+                                                item['name'], list2, state,
                                                 parent: item['id']);
                                           },
                                           child: Container(

@@ -115,7 +115,7 @@ class ListTicket {
         data: map['data'] != null
             ? (map['data'] as List).map((e) => Tickets.fromRawJson(e)).toList()
             : [],
-        to: map['total'] != null ? map['to'] : 0);
+        to: map['to'] != null ? map['to'] : 0);
   }
 
   Map<String, dynamic> toJson() {

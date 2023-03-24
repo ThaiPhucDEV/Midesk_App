@@ -78,7 +78,7 @@ class TicketAPI {
       int page = 1,
       required int id}) async {
     Map<String, dynamic> params = {
-      'page': 1,
+      'page': page,
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };

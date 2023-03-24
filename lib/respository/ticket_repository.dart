@@ -200,15 +200,14 @@ class TicketRepository {
       required int page,
       required int id}) async {
     try {
-      ListTicket data;
+      List<dynamic> data;
       var result = await api.filterTicket(
           filter: filter, id: id, limit: limit, page: page);
 
       if (result == null) {
-        return const ListTicket.empty();
+        return Tickets.empty();
       } else {
-        data = ListTicket.fromRawJson(result['data']);
-        return data;
+        return result;
       }
     } on AppException catch (e) {
       print(e.toString());

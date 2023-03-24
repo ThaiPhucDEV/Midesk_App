@@ -9,11 +9,11 @@ import '../utils/app_string.dart';
 class NotificationRepo {
   NotificationAPI api = NotificationAPI();
 
-  Future fetchNotifications({required int id}) async {
+  Future fetchNotifications({required int id, int page = 0}) async {
     try {
-      var rs = await api.fetchNotificationsAPI(id: id);
+      var rs = await api.fetchNotificationsAPI(id: id, page: page);
       // return Notification.fromJson(rs['data']);
-      return rs['data'];
+      return rs;
     } on TimeOutException catch (e) {
       return Future.error('Cannot communication to server');
     } on PageNotFoundException catch (e) {

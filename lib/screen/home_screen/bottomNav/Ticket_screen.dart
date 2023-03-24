@@ -68,9 +68,8 @@ class _TicketScreenState extends State<TicketScreen> {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     print(controller.position.extentAfter);
-    if (controller.position.extentAfter < 500) {
-      _bloc.loadTicketsLoadMore(id: id);
-      // _bloc.getTicket();
+    if (controller.position.pixels == controller.position.maxScrollExtent) {
+      _bloc.loadmoreTicket(id: id);
     }
   }
 
@@ -284,8 +283,8 @@ class _TicketScreenState extends State<TicketScreen> {
               padding: const EdgeInsets.only(top: 10.0),
               controller: controller,
               itemBuilder: (context, index) {
-                if (index == state.tickets.data.length) {
-                  if (BlocProvider.of<TicketsCubit>(context).canLoadmore) {
+                if (index == state.tickets.length) {
+                  if (state.canLoadmore) {
                     return const Padding(
                       padding: EdgeInsets.only(top: 8.0),
                       child: Align(
@@ -306,7 +305,7 @@ class _TicketScreenState extends State<TicketScreen> {
                   }
                 }
 
-                var item = state.tickets.data[index];
+                var item = state.tickets[index];
                 return ItemTicket(
                     indexx: index,
                     ticket: item.title,
@@ -324,9 +323,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     datecreate: item.getTicketsComment.datecreate);
               },
               shrinkWrap: true,
-              itemCount: (state.status == StateStatus.loading)
-                  ? state.tickets.data.length
-                  : state.tickets.data.length + 1,
+              itemCount: state.tickets.length + 1,
             ),
           )
         ],

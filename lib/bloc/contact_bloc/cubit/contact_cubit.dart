@@ -16,14 +16,44 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   get error => null;
   // list contacts
-  Future fetchContacts() async {
-    emit(state.copyWith(
-        status: StateStatusContact.loading, contacts: Contacts.empty()));
-    await contactsRepo.fetchContacts().then((value) {
-      if (value.data != null) {
-        emit(state.copyWith(
-            status: StateStatusContact.success, contacts: value));
+  loadMoreContacts() async {
+    emit(state.copyWith(canLoadmore: true));
+    if (state.canLoadmore == false) {
+      return;
+    }
+    await contactsRepo.fetchContacts(page: state.page).then((value) {
+      var data2 = value['data']['data'] != null
+          ? (value['data']['data'] as List)
+              .map((e) => DataContacts.fromJson(e))
+              .toList()
+          : [];
+      int lengthTotal = value['data']['total'];
+      int lengthTo = value['data']['to'];
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(
+          state.copyWith(
+              status: StateStatusContact.success,
+              contacts: [...state.contacts, ...data2],
+              canLoadmore: true,
+              page: state.page + 1),
+        );
       }
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatusContact.failure, message: error));
+    });
+  }
+
+  Future fetchContacts() async {
+    emit(state.copyWith(status: StateStatusContact.loading, contacts: []));
+    await contactsRepo.fetchContacts(page: state.page).then((value) {
+      List<DataContacts> data = value['data']['data'] != null
+          ? (value['data']['data'] as List)
+              .map((e) => DataContacts.fromJson(e))
+              .toList()
+          : [];
+      emit(state.copyWith(status: StateStatusContact.success, contacts: data));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.failure, message: error));
     });

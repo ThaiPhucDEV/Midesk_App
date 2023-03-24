@@ -28,6 +28,9 @@ class _ContactScreenState extends State<ContactScreen> {
   late ContactsCubit _bloc;
   TextEditingController _controller = TextEditingController();
   Timer? _debounceTimer;
+
+  ScrollController controllerScroll = ScrollController();
+
   @override
   void initState() {
     _controller = TextEditingController();
@@ -35,6 +38,7 @@ class _ContactScreenState extends State<ContactScreen> {
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
+    controllerScroll = ScrollController()..addListener(_scrollListener);
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -51,10 +55,19 @@ class _ContactScreenState extends State<ContactScreen> {
     );
   }
 
+  void _scrollListener() {
+    print(controllerScroll.position.extentAfter);
+    if (controllerScroll.position.pixels ==
+        controllerScroll.position.maxScrollExtent) {
+      _bloc.loadMoreContacts();
+    }
+  }
+
   @override
   void dispose() {
     _controller.removeListener(_onSearchChange);
     _debounceTimer?.cancel();
+    controllerScroll.removeListener(_scrollListener);
     super.dispose();
   }
 
@@ -181,33 +194,49 @@ class _ContactScreenState extends State<ContactScreen> {
             onRefresh: () async {
               _bloc.fetchContacts();
             },
-            child: Scrollbar(
-              radius: const Radius.circular(10.0),
-              thickness: 6.5,
-              thumbVisibility: true,
-              child: ListView.builder(
-                padding: const EdgeInsets.only(top: 10.0),
-                shrinkWrap: true,
-                itemBuilder: (context, index) {
-                  return InkWell(
-                    onTap: () {
-                      Navigator.pushNamed(
-                          context, RoutePaths.screen_inforContact,
-                          arguments: ArgInforContact(
-                              contact: state.contact,
-                              id: state.contacts.data[index].id));
-                    },
-                    child: ItemContact(
-                      name: state.contacts.data[index].fullname,
-                      email: state.contacts.data[index].email == ""
-                          ? "No Email"
-                          : state.contacts.data[index].email.toString(),
-                      date: state.contacts.data[index].dateupdate,
-                    ),
-                  );
-                },
-                itemCount: state.contacts.data.length,
-              ),
+            child: ListView.builder(
+              controller: controllerScroll,
+              padding: const EdgeInsets.only(top: 10.0),
+              shrinkWrap: true,
+              itemBuilder: (context, index) {
+                if (index == state.contacts.length) {
+                  if (state.canLoadmore) {
+                    return const Padding(
+                      padding: EdgeInsets.only(top: 8.0),
+                      child: Align(
+                          alignment: Alignment.center,
+                          child: CircularProgressIndicator(
+                            color: kThemeApp,
+                          )),
+                    );
+                  } else {
+                    return Container(
+                        padding: const EdgeInsets.all(10.0),
+                        alignment: Alignment.center,
+                        child: const Text(
+                          'No more ticket to load!',
+                          style:
+                              TextStyle(fontSize: 14.0, color: Colors.black54),
+                        ));
+                  }
+                }
+                return InkWell(
+                  onTap: () {
+                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                        arguments: ArgInforContact(
+                            contact: state.contact,
+                            id: state.contacts[index].id));
+                  },
+                  child: ItemContact(
+                    name: state.contacts[index].fullname,
+                    email: state.contacts[index].email == ""
+                        ? "No Email"
+                        : state.contacts[index].email.toString(),
+                    date: state.contacts[index].dateupdate,
+                  ),
+                );
+              },
+              itemCount: state.contacts.length + 1,
             ),
           ),
           if (state.status == StateStatusContact.loading)

@@ -15,11 +15,10 @@ class ContactsRepo {
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
 
 // list contacts
-  Future<Contacts> fetchContacts() async {
+  Future fetchContacts({int page = 10}) async {
     try {
-      var rs = await api.getRawFetchcontacts();
-      var data = Contacts.fromJson(rs['data']);
-      return Contacts(data: data.data);
+      var rs = await api.getRawFetchcontacts(page: page);
+      return rs;
     } on TimeOutException catch (e) {
       return Future.error(e.message);
     } on PageNotFoundException catch (e) {
