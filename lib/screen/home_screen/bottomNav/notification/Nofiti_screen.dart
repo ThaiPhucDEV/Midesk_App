@@ -62,6 +62,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                   fontWeight: FontWeight.w300),
             ));
           }
+          if (state.state == StateNotifiCation.loading)
+            return ItemLoading(title: AppString.textLoadingWait);
           return Column(children: [
             Container(
               height: 40,
@@ -131,16 +133,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                           await context
                               .read<NotificationCubit>()
                               .maskReadCubit(id: data, idNoti: id['id']);
-                          // ignore: use_build_context_synchronously
-                          // Navigator.push(context,
-                          //     MaterialPageRoute(builder: (context) {
-                          //   return DetailTicketScreen(
-                          //     id: id['ticket_id'],
-                          //     indexx: widget.indexx,
-                          //     titleTicket: state.notifications[index]
-                          //         ['ticket_title'],
-                          //   );
-                          // }))
+
                           Navigator.pushNamed(
                                   context, RoutePaths.screen_ticketDetail,
                                   arguments:
@@ -159,8 +152,6 @@ class _NotifiScreenState extends State<NotifiScreen> {
               ),
             ),
           ),
-          if (state.state == StateNotifiCation.loading)
-            LoadingWidget(title: AppString.textLoadingWait)
         ]);
       },
     );

@@ -172,10 +172,13 @@ class _ContactScreenState extends State<ContactScreen> {
                         ),
                       );
                     }
+                    if (state.status == StateStatusContact.loading) {
+                      return ItemLoading(title: AppString.textLoadingWait);
+                    }
                     if (state.status == StateStatusContact.loadingSearch) {
                       return ItemLoading(title: AppString.textLoadingWait);
                     }
-                    return _buildItem();
+                    return itemLoaded();
                   },
                 ),
               )
@@ -186,7 +189,7 @@ class _ContactScreenState extends State<ContactScreen> {
     );
   }
 
-  _buildItem() {
+  itemLoaded() {
     return BlocBuilder<ContactsCubit, ContactsState>(
       builder: (context, state) {
         return Stack(children: [
@@ -239,8 +242,8 @@ class _ContactScreenState extends State<ContactScreen> {
               itemCount: state.contacts.length + 1,
             ),
           ),
-          if (state.status == StateStatusContact.loading)
-            LoadingWidget(title: AppString.textLoadingWait)
+          // if (state.status == StateStatusContact.loading)
+          //   LoadingWidget(title: AppString.textLoadingWait)
         ]);
       },
     );
