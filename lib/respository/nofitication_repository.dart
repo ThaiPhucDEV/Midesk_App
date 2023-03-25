@@ -13,7 +13,7 @@ class NotificationRepo {
     try {
       var rs = await api.fetchNotificationsAPI(id: id, page: page);
       // return Notification.fromJson(rs['data']);
-      return rs;
+      return rs['data'];
     } on TimeOutException catch (e) {
       return Future.error('Cannot communication to server');
     } on PageNotFoundException catch (e) {

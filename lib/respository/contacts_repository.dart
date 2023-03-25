@@ -15,7 +15,7 @@ class ContactsRepo {
   DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
 
 // list contacts
-  Future fetchContacts({int page = 10}) async {
+  Future fetchContacts({int page = 1}) async {
     try {
       var rs = await api.getRawFetchcontacts(page: page);
       return rs;
@@ -52,8 +52,11 @@ class ContactsRepo {
   Future searchContactsRepo(String data) async {
     try {
       var rs = await api.searchContactAPI(data);
-      var res = Contacts.fromJson(rs['data']);
-      return res;
+      if (rs != null) {
+        return rs;
+      } else {
+        return [];
+      }
     } on TimeoutException catch (e) {
       return Future.error('Cannot communication to Server');
     } on BadRequestException catch (e) {
