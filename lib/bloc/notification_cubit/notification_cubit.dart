@@ -24,6 +24,34 @@ class NotificationCubit extends Cubit<NotificationState> {
     });
   }
 
+//loadmore
+  loadMoreNotifications({required int id}) async {
+    emit(state.copyWith(canLoadmore: true));
+    if (state.canLoadmore == false) {
+      return;
+    }
+    emit(state.copyWith(
+      page: state.page + 1,
+    ));
+    await repo.fetchNotifications(id: id, page: state.page).then((value) {
+      int lengthTotal = value['total'];
+      int lengthTo = value['to'];
+      emit(state.copyWith(
+          canLoadmore: true,
+          state: StateNotifiCation.success,
+          notifications: [...state.notifications, ...value['data']],
+          page: state.page,
+          total: value['countUnread'] ?? 0));
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(state: StateNotifiCation.failure, message: error));
+    });
+  }
+
   fetchNotificationAfterBack({required int id}) async {
     var data = await repo.fetchNotifications(id: id);
     emit(state.copyWith(

@@ -77,7 +77,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         ticket: ticket.copyWith(
             requesterInfo: ticket.requesterInfo.copyWith(fullname: name)),
         ticketstatus: TicketDetailStatus.success,
-        idAgent: idAgent));
+        idRequester: idAgent));
   }
 
   Future changeIdAgent({int? idAgent}) async {
@@ -322,7 +322,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
     dataImage.addAll(value);
     db = dataImage;
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
+    emit(state.copyWith(
+      ticketstatus: TicketDetailStatus.loadingImage,
+    ));
     await ticketRepo
         .updateTicket(
             files: db,

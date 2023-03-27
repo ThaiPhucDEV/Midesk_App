@@ -39,9 +39,10 @@ class ChatCard extends StatelessWidget {
               children: [
                 Stack(
                   children: [
-                     PreviewCardImage(
+                    PreviewCardImage(
                         url: chats.avatar!,
-                        errorImage: const AssetImage('assets/images/error_ava3.png')),
+                        errorImage:
+                            const AssetImage('assets/images/error_ava3.png')),
                     Positioned(
                       right: 0,
                       bottom: 0,
@@ -55,7 +56,7 @@ class ChatCard extends StatelessWidget {
                                 color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
-                              // Chỗ này 1 
+                              // Chỗ này 1
                               child: Padding(
                                   padding: const EdgeInsets.all(2.0),
                                   child: _icons(chats.channel ?? "")))),

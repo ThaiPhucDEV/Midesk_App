@@ -200,7 +200,7 @@ class TicketRepository {
       required int page,
       required int id}) async {
     try {
-      List<dynamic> data;
+      var data;
       var result = await api.filterTicket(
           filter: filter, id: id, limit: limit, page: page);
 

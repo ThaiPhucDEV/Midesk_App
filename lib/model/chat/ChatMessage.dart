@@ -72,26 +72,30 @@ class ChatMessage {
       this.channel,
       this.id_channel,
       this.id_page,
-      this.id_key, this.avatar, this.assign_name});
+      this.id_key,
+      this.avatar,
+      this.assign_name});
 
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatMessage(
-      id: jsonData['id'],
-      groupid: jsonData['groupid'],
-      name: jsonData['name'],
-      message: jsonData['message'],
-      datecreate: jsonData['datecreate'],
-      phone: jsonData['phone'],
-      tag: jsonData['tag'] == null ? [] : (jsonData['tag']),
-      type: jsonData['type'] == null ? "" : (jsonData['type']),
-      email: jsonData['email'],
-      channel: jsonData['channel'],
-      id_channel: jsonData['id_channel'],
-      id_page: jsonData['id_page'],
-      id_key: jsonData['id_key'],
-      avatar: jsonData['avatar'] == null ? "https://el.tvu.edu.vn/images/avatar/no-avatar.png" : (jsonData['avatar']),
-      assign_name: jsonData['assign_name'] == null ? "" : (jsonData['assign_name'])
-    );
+        id: jsonData['id'],
+        groupid: jsonData['groupid'],
+        name: jsonData['name'],
+        message: jsonData['message'],
+        datecreate: jsonData['datecreate'],
+        phone: jsonData['phone'],
+        tag: jsonData['tag'] == null ? [] : (jsonData['tag']),
+        type: jsonData['type'] == null ? "" : (jsonData['type']),
+        email: jsonData['email'],
+        channel: jsonData['channel'],
+        id_channel: jsonData['id_channel'],
+        id_page: jsonData['id_page'],
+        id_key: jsonData['id_key'],
+        avatar: jsonData['avatar'] == null
+            ? "https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg"
+            : (jsonData['avatar']),
+        assign_name:
+            jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
   }
   Map<String, dynamic> toJson() {
     return {

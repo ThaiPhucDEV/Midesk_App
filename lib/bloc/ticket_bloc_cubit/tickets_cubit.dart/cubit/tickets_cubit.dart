@@ -25,6 +25,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   void loadmoreTicket({TicketsFilter? filter, int? id}) async {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) return;
+    emit(state.copyWith(page: state.page + 1));
     var data = await repository.fetchTickets(
       id: id ?? 0,
       limit: limit,
@@ -37,17 +38,19 @@ class TicketsCubit extends Cubit<TicketsState> {
             .toList()
         : [];
     int lengthTotal = data['data']['total'];
-    int lengthTo = data['data']['to'];
-
+    int lengthTo = (data['data']['to']) != null
+        ? data['data']['to']
+        : data['data']['total'];
+    emit(state.copyWith(
+        canLoadmore: true,
+        page: state.page,
+        tickets: [...state.tickets, ...data2],
+        status: StateStatus.success,
+        filter: state.filter));
     if (lengthTo == lengthTotal) {
       emit(state.copyWith(canLoadmore: false));
     } else {
-      emit(state.copyWith(
-          canLoadmore: true,
-          page: state.page + 1,
-          tickets: [...state.tickets, ...data2],
-          status: StateStatus.success,
-          filter: state.filter));
+      emit(state.copyWith(canLoadmore: true));
     }
   }
 
@@ -110,12 +113,16 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     // if (state.status == StateStatus.success) {
     //   emit(state.copyWith(status: StateStatus.loading));
-    List<Tickets> resultTickets = await repository.fetchTickets(
+
+    var resultTickets = await repository.fetchTickets(
         page: 1, id: id, limit: limit, filter: state.filter);
     var resultTotal = await repository.getTotalTicketRepo();
     if (resultTickets != null && resultTotal != null) {
+      var data = (resultTickets['data']['data'] as List)
+          .map((e) => Tickets.fromRawJson(e))
+          .toList();
       emit(state.copyWith(
-          tickets: resultTickets,
+          tickets: data,
           status: StateStatus.success,
           dataTotal: resultTotal['data']['data2']));
     }
@@ -154,7 +161,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future<void> loadTickets(
       {bool refresh = false, TicketsFilter? filter, int? id}) async {
     if (refresh == true) {
-      emit(state.copyWith(status: StateStatus.loading, page: state.page = 1));
+      emit(state.copyWith(status: StateStatus.loading, page: 1));
       // canLoadmore = true;
       limit = 10;
     }

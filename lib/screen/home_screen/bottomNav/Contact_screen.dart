@@ -205,7 +205,7 @@ class _ContactScreenState extends State<ContactScreen> {
                 if (index == state.contacts.length) {
                   if (state.canLoadmore) {
                     return const Padding(
-                      padding: EdgeInsets.only(top: 8.0),
+                      padding: EdgeInsets.symmetric(vertical: 8.0),
                       child: Align(
                           alignment: Alignment.center,
                           child: CircularProgressIndicator(

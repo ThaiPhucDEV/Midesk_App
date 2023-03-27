@@ -76,6 +76,9 @@ class _InputMessage extends State<ChatTextInput> {
   void initState() {
     super.initState();
     connectAndListen(widget.chats);
+    // _socket.on('RECEIVE_MESSAGE', (data) {
+    //   print(data);
+    // });
     focusNode.addListener(
       () {
         if (focusNode.hasFocus) {
@@ -98,7 +101,8 @@ class _InputMessage extends State<ChatTextInput> {
     var user = User.fromJson(userMap!);
     String? fullname = user.data_user.fullname;
     _socket = io.io(serverUrl, <String, dynamic>{
-      "transports": ['websocket']
+      "transports": ['websocket'],
+      'autoConnect': false,
     });
     _socket.connect();
 
@@ -118,57 +122,75 @@ class _InputMessage extends State<ChatTextInput> {
             });
 
     _socket.on('disconnect', (data) => {print('disconnected')});
+    _socket.disconnect();
+  }
+
+  ///
+  printDataFromServeChat() {
+    _socket.on('RECEIVE_MESSAGE', (data) {
+      print(data);
+    });
+  }
+
+  disconnectChat() {
+    _socket.disconnect();
   }
 
   void sendMessages(String message, ChatMessage chats) async {
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
+
     var user = User.fromJson(userMap!);
     var _files;
     var params;
     String? fullname = user.data_user.fullname;
-    if (_image.isNotEmpty) {
-      try {
-        convertFile(_image).then((value) => {
-              params = {
-                'channel': chats.channel,
-                'group_id': chats.groupid,
-                'message': '$message',
-                'page_id': chats.id_page,
-                'link_images': value,
-                'key_id': chats.id_key,
-                'user_id': user.data_user.agent_id,
-                'created_by': fullname
-              },
-              print("=============== sendMessage ==================="),
-              print(params),
-              _socket.emit('SEND_MESSAGE_SOCIAL', params),
-              _image = [],
-            });
-            removeAllImages();
-      } catch (e) {
-        print('=============== Error Message ===================');
-        print(e);
-      }
-    } else {
-      params = {
-        'channel': chats.channel,
-        'group_id': chats.groupid,
-        'message': '$message',
-        'page_id': chats.id_page,
-        'link_images': [],
-        'key_id': chats.id_key,
-        'user_id': user.data_user.agent_id,
-        'created_by': fullname
-      };
-      try {
-        _socket.emit('SEND_MESSAGE_SOCIAL', params);
-      } catch (e) {
-        print("========================== ERROR =============================");
-        print(e);
-      }
-    }
+    // if (_image.isNotEmpty) {
+    // try {
+    params = {
+      'channel': chats.channel,
+      'group_id': chats.groupid,
+      'message': textController.text,
+      'page_id': chats.id_page,
+      'link_images': [],
+      'key_id': chats.id_key,
+      'user_id': user.data_user.agent_id,
+      'created_by': fullname,
+      "type": "inbox",
+      "sender": "5575326945905427",
+      "status": "new",
+      "replyby": null,
+      "reply": 0,
+      "url": ""
+    };
+    _socket.connect();
+    _socket.emit('SEND_MESSAGE_SOCIAL', params);
+    _socket.disconnect();
+    print("=============== sendMessage ===================");
+    print(params);
+    //   removeAllImages();
+    // } catch (e) {
+    //   print('=============== Error Message ===================');
+    //   print(e);
+    // }
+    // } else {
+    //   params = {
+    //     'channel': chats.channel,
+    //     'group_id': chats.groupid,
+    //     'message': '$message',
+    //     'page_id': chats.id_page,
+    //     'link_images': [],
+    //     'key_id': chats.id_key,
+    //     'user_id': user.data_user.agent_id,
+    //     'created_by': fullname
+    //   };
+    //   try {
+    //     _socket.emit('SEND_MESSAGE_SOCIAL', params);
+    //   } catch (e) {
+    //     print("========================== ERROR =============================");
+    //     print(e);
+    //   }
   }
+  // }
 
   static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
     var pathFile;
@@ -197,16 +219,17 @@ class _InputMessage extends State<ChatTextInput> {
     return res['data'] ?? [];
   }
 
+  sendMessage() async {
+    var message = textController.text;
+
+    //if (message.isEmpty) return;
+    sendMessages(message, widget.chats);
+    textController.text = '';
+    focusNode.requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
-    sendMessage() async {
-      var message = textController.text;
-      //if (message.isEmpty) return;
-      sendMessages(message, widget.chats);
-      textController.text = '';
-      focusNode.requestFocus();
-    }
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 0, 0, 12),
       child: WillPopScope(
@@ -380,7 +403,9 @@ class _InputMessage extends State<ChatTextInput> {
                       textInputAction: TextInputAction.send,
                       autofocus: false,
                       controller: textController,
-                      onSubmitted: (s) => sendMessage(),
+                      onSubmitted: (s) {
+                        // sendMessage();
+                      },
                       textCapitalization: TextCapitalization.sentences,
                     ),
                   ),
@@ -389,7 +414,9 @@ class _InputMessage extends State<ChatTextInput> {
                     iconSize: 25,
                     color: Theme.of(context).primaryColor,
                     onPressed: () {
+                      _socket.connect();
                       sendMessage();
+                      // _socket.disconnect();
                     },
                   ),
                 ],
@@ -400,6 +427,13 @@ class _InputMessage extends State<ChatTextInput> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    _socket.dispose();
   }
 
   final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(

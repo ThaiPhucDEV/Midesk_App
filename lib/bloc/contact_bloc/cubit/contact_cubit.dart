@@ -21,6 +21,7 @@ class ContactsCubit extends Cubit<ContactsState> {
     if (state.canLoadmore == false) {
       return;
     }
+    emit(state.copyWith(page: state.page + 1));
     await contactsRepo.fetchContacts(page: state.page).then((value) {
       var data2 = value['data']['data'] != null
           ? (value['data']['data'] as List)
@@ -29,16 +30,17 @@ class ContactsCubit extends Cubit<ContactsState> {
           : [];
       int lengthTotal = value['data']['total'];
       int lengthTo = value['data']['to'];
+      emit(
+        state.copyWith(
+            status: StateStatusContact.success,
+            contacts: [...state.contacts, ...data2],
+            canLoadmore: true,
+            page: state.page),
+      );
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
-        emit(
-          state.copyWith(
-              status: StateStatusContact.success,
-              contacts: [...state.contacts, ...data2],
-              canLoadmore: true,
-              page: state.page + 1),
-        );
+        emit(state.copyWith(canLoadmore: true));
       }
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.failure, message: error));

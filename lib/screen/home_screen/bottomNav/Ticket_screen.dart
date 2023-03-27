@@ -286,7 +286,7 @@ class _TicketScreenState extends State<TicketScreen> {
                 if (index == state.tickets.length) {
                   if (state.canLoadmore) {
                     return const Padding(
-                      padding: EdgeInsets.only(top: 8.0),
+                      padding: EdgeInsets.symmetric(vertical: 8.0),
                       child: Align(
                           alignment: Alignment.center,
                           child: CircularProgressIndicator(
