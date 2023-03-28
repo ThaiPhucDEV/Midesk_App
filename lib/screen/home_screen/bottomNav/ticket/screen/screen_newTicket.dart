@@ -187,12 +187,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
                   child: DefaultTextStyle(
-                      style: TextStyle(color: Colors.black),
+                      style: const TextStyle(color: Colors.black),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            child: Text(AppString.textCategory,
+                            child: const Text(AppString.textCategory,
                                 style: TextStyle(
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.bold)),
@@ -201,7 +201,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 const EdgeInsets.only(top: 20.0, bottom: 0.0),
                           ),
                           Container(
-                            margin: EdgeInsets.symmetric(horizontal: 30.0),
+                            margin:
+                                const EdgeInsets.symmetric(horizontal: 30.0),
                             child: Card(
                               elevation: 0,
                               color: kEFEFEF,
@@ -222,7 +223,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           ),
                           Container(
                             height: MediaQuery.of(context).size.height * 0.286,
-                            padding: EdgeInsets.only(bottom: 15.0),
+                            padding: const EdgeInsets.only(bottom: 15.0),
                             child: ListView(
                               padding: EdgeInsets.only(top: 5.0),
                               shrinkWrap: true,

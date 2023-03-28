@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
@@ -10,17 +12,18 @@ class AuthenticationBloc
   final UserRepository userRepository;
   AuthenticationBloc({required this.userRepository})
       : super(AuthenticationState()) {
-    on<AuthenticationInited>(init);
-    on<LoggedOut>(loggedOut);
+    on<AuthenticationInited>(initial);
+    on<AuthenticationLoggedOut>(loggedOut);
     on<AuthenticationTokenSaved>(saveToken);
   }
 
-  init(AuthenticationInited event, Emitter<AuthenticationState> emit) async {
+  initial(AuthenticationInited event, Emitter<AuthenticationState> emit) async {
     SharedPreferences _shared = await SharedPreferences.getInstance();
     var keyFirstLogin = _shared.getBool('keyIsFirstLaunch');
     var token = _shared.getString('token');
     print("token of user");
     print(token);
+    print('============================');
     print(keyFirstLogin);
     if (keyFirstLogin == null || keyFirstLogin == true) {
       emit(state.copyWith(page: AuthenticationPage.intro));
@@ -33,7 +36,8 @@ class AuthenticationBloc
     }
   }
 
-  void loggedOut(LoggedOut event, Emitter<AuthenticationState> emit) async {
+  void loggedOut(
+      AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.remove('token');
     emit(state.copyWith(page: AuthenticationPage.login));

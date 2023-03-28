@@ -8,7 +8,7 @@ class functionCommon {
   static String textCategory(List<String> list) {
     print(list);
     if (list.isEmpty) {
-      return ''; // kh pai
+      return '';
     }
     return list.reduce((value, element) => '$value/$element');
   }

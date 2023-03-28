@@ -12,7 +12,6 @@ import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/core/observe.dart';
-import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/libs/src/sip_ua_helper.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
@@ -22,19 +21,14 @@ import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
-import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/local_notification_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:rflutter_alert/rflutter_alert.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc/ticket_bloc.dart';
@@ -178,17 +172,6 @@ class _MyAppState extends State<MyApp> {
       ),
     );
   }
-
-  void listenToNotification() => LocalNotificationService()
-      .onNotificationClick
-      .stream
-      .listen(onNoticationListener);
-
-  void onNoticationListener(String? payload) {
-    if (payload != null && payload.isNotEmpty) {
-      print('String Payload:::: $payload');
-    }
-  }
 }
 
 void showMyDialog({String message = ''}) {
@@ -199,7 +182,8 @@ void showMyDialog({String message = ''}) {
         barrierDismissible: true,
         builder: (context) {
           Future.delayed(const Duration(seconds: 3), () {
-            BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
+            BlocProvider.of<AuthenticationBloc>(context)
+                .add(AuthenticationLoggedOut());
             PreferenceUtils.remove("profile");
             Navigator.pushAndRemoveUntil(
               context,

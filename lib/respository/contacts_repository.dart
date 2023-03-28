@@ -76,8 +76,16 @@ class ContactsRepo {
       print('detail Contact from api');
       print(data.toString());
       return data;
-    } on Exception catch (e) {
-      return Future.error(e);
+    } on TimeoutException catch (e) {
+      return Future.error('Cannot communication to Server');
+    } on BadRequestException catch (e) {
+      return Future.error('Page not found');
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on SyntaxRequestException catch (e) {
+      return Future.error('Check character!');
+    } on UnauthorisedException catch (e) {
+      return Future.error(e.toString());
     }
   }
   //tickets contact

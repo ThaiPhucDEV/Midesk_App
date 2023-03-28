@@ -320,9 +320,9 @@ class DialogAssignee {
                                           name: user.data_user.fullname,
                                           ticket: state.ticket);
 
-                                      cubitDetails.updateTicketDetailRequester(
-                                          id: idContact,
-                                          idTicket: state.ticket.id);
+                                      // cubitDetails.updateTicketDetailRequester(
+                                      //     id: idContact,
+                                      //     idTicket: state.ticket.id);
 
                                       cubitDetails.isSend(valueNew: true);
                                       //  _cubit.changeIdRequester(idRequest: id);
@@ -467,14 +467,18 @@ class DialogAssignee {
                         ),
                         TextButton(
                             onPressed: () {
-                              cubitDetails
-                                  .changeName(
-                                      ticket: state.ticket,
-                                      name: user.data_user.fullname)
-                                  .then((value) {
-                                cubitDetails.updateAssignAgent(
-                                    id: int.parse(idTicket), idAgent: id);
-                              });
+                              cubitDetails.changeName(
+                                  ticket: state.ticket,
+                                  name: user.data_user.fullname);
+                              cubitDetails.changeIdAgent(
+                                idAgent: id,
+                              );
+                              cubitDetails.isSend(valueNew: true);
+                              //     .then((value) {
+                              //   cubitDetails.updateAssignAgent(
+                              //       id: int.parse(idTicket), idAgent: id);
+                              // }
+                              // );
                               Navigator.pop(context);
                             },
                             child: const Text(

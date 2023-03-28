@@ -53,9 +53,9 @@ class ContactAPI {
   Future<Map<String, dynamic>> fetchDetailContact(int id) async {
     try {
       var Url = 'contact/$id';
-      var res = await _apiDioHttpProvider.dioGetRequest(Url);
+      var res = await _apiDioHttpProvider.dioGetRequestWithV2(Url);
       return res;
-    } on Exception catch (e) {
+    } on AppException catch (e) {
       return Future.error(e);
     }
   }

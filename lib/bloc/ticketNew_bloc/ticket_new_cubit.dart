@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
@@ -197,6 +199,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   changePriority(String data) {
     emit(state.copyWith(dbPriority: data, state: StateStatus.success));
+  }
+
+  changeIdLabel({String id = ''}) {
+    emit(state.copyWith(idLabel: id));
   }
 
   changeIdPriority(int data) {

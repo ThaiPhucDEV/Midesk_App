@@ -46,27 +46,3 @@ class ChatPageLoadError extends ChatPageState {
   @override
   List<Object?> get props => [];
 }
-
-
-// part of 'chat_page_cubit.dart';
-
-// abstract class ChatPageState {}
-// class ChatPageInitial extends ChatPageState {}
-
-// class ChatPageLoaded extends ChatPageState {
-//   final List<Message> chatsMessage;
-//   ChatPageLoaded(this.chatsMessage);
-// }
-
-// class ChatPageLoading extends ChatPageState {
-//   final List<Message> oldChatMessage;
-//   final bool isFirstFetch;
-
-//   ChatPageLoading(this.oldChatMessage, {this.isFirstFetch = false});
-// }
-
-// class ChatPageFailure extends ChatPageState {
-//  final List<Message> chatsMessage;
-//   ChatPageFailure(this.chatsMessage);
-// }
-

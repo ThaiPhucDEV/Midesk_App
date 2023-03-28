@@ -201,7 +201,7 @@ class _ContactScreenState extends State<ContactScreen> {
                       name: state.contacts.data[index].fullname,
                       email: state.contacts.data[index].email == ""
                           ? "No Email"
-                          : state.contacts.data[index].email,
+                          : state.contacts.data[index].email.toString(),
                       date: state.contacts.data[index].dateupdate,
                     ),
                   );

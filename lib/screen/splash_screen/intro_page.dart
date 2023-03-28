@@ -35,6 +35,11 @@ class _IntroPageState extends State<IntroPage> {
     _bloc = context.read<AuthenticationBloc>();
   }
 
+  initShared() async {
+    SharedPreferences _share = await SharedPreferences.getInstance();
+    _share.setBool('keyIsFirstLaunch', false);
+  }
+
   List<PageViewModel> pages = [
     PageViewModel(
       titleWidget: Column(
@@ -145,13 +150,11 @@ class _IntroPageState extends State<IntroPage> {
     return IntroductionScreen(
       pages: pages,
       onDone: () async {
-        SharedPreferences _share = await SharedPreferences.getInstance();
-        _share.setBool('keyIsFirstLaunch', false);
+        initShared();
         _bloc.add(AuthenticationInited());
       },
       onSkip: () async {
-        SharedPreferences _share = await SharedPreferences.getInstance();
-        _share.setBool('keyIsFirstLaunch', false);
+        initShared();
         _bloc.add(AuthenticationInited());
       },
       showSkipButton: true,

@@ -223,10 +223,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                         ok: null)))
           ]),
         ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [...itemEmail],
-        ),
+
         _buildItem(
             AppString.textEmail + ':',
             Column(

@@ -65,4 +65,15 @@ class ServiceFireBase {
       print('Background Tapped Notification  ${message}');
     });
   }
+
+  void listenToNotification() => LocalNotificationService()
+      .onNotificationClick
+      .stream
+      .listen(onNoticationListener);
+
+  void onNoticationListener(String? payload) {
+    if (payload != null && payload.isNotEmpty) {
+      print('String Payload:::: $payload');
+    }
+  }
 }

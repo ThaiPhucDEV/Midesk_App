@@ -382,7 +382,8 @@ class _ChatsScreenState extends State<ChatsScreen>
         context: navigationService.navigatorKey.currentContext!,
         builder: (_) {
           timer = Timer(const Duration(seconds: 5), () {
-            BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
+            BlocProvider.of<AuthenticationBloc>(context)
+                .add(AuthenticationLoggedOut());
             PreferenceUtils.remove("profile");
             Navigator.pop(navigationService.navigatorKey.currentContext!);
           });

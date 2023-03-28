@@ -226,11 +226,13 @@ class actionChangeStatus {
         });
   }
 
-  dynamic actionshowDialogLabel(BuildContext context, String txt) {
+  dynamic actionshowDialogLabel(BuildContext context, String txt,
+      List<dynamic> data, TicketDetailState state,
+      {int parent = 0}) {
     cubit = BlocProvider.of<TicketDetailCubit>(context);
-    bool loading = false;
-    cubit.getLabelsCubit().then((value) => loading = true);
+    // bool loading = false;
 
+    // cubit.getLabelsCubit().then((value) => loading = true);
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -240,151 +242,120 @@ class actionChangeStatus {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          return BlocProvider.value(
-            value: cubit,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Container(
-                    child: DefaultTextStyle(
-                        style: const TextStyle(color: Colors.black),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              child: Text(txt,
-                                  style: const TextStyle(
-                                      fontSize: 16.0,
-                                      fontWeight: FontWeight.bold)),
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.only(
-                                  top: 20.0, bottom: 15.0),
-                            ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16.0),
-                              child: Card(
-                                elevation: 0,
-                                color: kF4F4F4,
-                                child: Container(
-                                  // padding: const EdgeInsets.all(10.0),
-                                  child: TextFormField(
-                                    onChanged: (_) {
-                                      _onSearchChange();
-                                    },
-                                    controller: txtLabelController,
-                                    decoration: InputDecoration(
-                                        enabledBorder: UnderlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: kBlackColor),
-                                        ),
-                                        focusedBorder: UnderlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: kBlackColor),
-                                        ),
-                                        hintText: AppString.textSearch,
-                                        hintStyle: TextStyle(color: kCFCFCF),
-                                        suffixIcon: IconButton(
-                                          icon: Icon(
-                                              Icons.highlight_remove_sharp),
-                                          onPressed: () {
-                                            txtLabelController.clear();
-                                          },
-                                        )),
-                                  ),
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Container(
+                  child: DefaultTextStyle(
+                      style: const TextStyle(color: Colors.black),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            child: Text(txt,
+                                style: const TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
+                            alignment: Alignment.center,
+                            padding:
+                                const EdgeInsets.only(top: 20.0, bottom: 15.0),
+                          ),
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 16.0),
+                            child: Card(
+                              elevation: 0,
+                              color: kF4F4F4,
+                              child: Container(
+                                // padding: const EdgeInsets.all(10.0),
+                                child: TextFormField(
+                                  onChanged: (_) {
+                                    // _onSearchChange();
+                                  },
+                                  controller: txtLabelController,
+                                  decoration: InputDecoration(
+                                      enabledBorder: UnderlineInputBorder(
+                                        borderSide:
+                                            BorderSide(color: kBlackColor),
+                                      ),
+                                      focusedBorder: UnderlineInputBorder(
+                                        borderSide:
+                                            BorderSide(color: kBlackColor),
+                                      ),
+                                      hintText: AppString.textSearch,
+                                      hintStyle: TextStyle(color: kCFCFCF),
+                                      suffixIcon: IconButton(
+                                        icon:
+                                            Icon(Icons.highlight_remove_sharp),
+                                        onPressed: () {
+                                          txtLabelController.clear();
+                                        },
+                                      )),
                                 ),
                               ),
                             ),
-                            Container(
-                                height:
-                                    MediaQuery.of(context).size.height * 0.266,
-                                padding: const EdgeInsets.only(bottom: 15.0),
-                                child: Padding(
-                                  padding: EdgeInsets.only(bottom: 6.0),
-                                  child: BlocBuilder<TicketDetailCubit,
-                                      TicketDetailState>(
-                                    builder: (context, state) {
-                                      if (state.ticketstatus ==
-                                          TicketDetailStatus.failure) {
-                                        return Center(
-                                          child: Text(
-                                            AppString.textSearchFailNameContact,
-                                            style: TextStyleCustom
-                                                .dynamicLightTextStyle(
-                                              fontStyle: FontStyle.italic,
+                          ),
+                          // loading == false
+                          //     ? CircularProgressIndicator()
+                          // :
+                          Container(
+                              height:
+                                  MediaQuery.of(context).size.height * 0.266,
+                              padding: const EdgeInsets.only(bottom: 15.0),
+                              child: Padding(
+                                padding: EdgeInsets.only(bottom: 6.0),
+                                child: ListView(
+                                    padding: EdgeInsets.zero,
+                                    children: [
+                                      for (var item in data)
+                                        GestureDetector(
+                                          onTap: () async {
+                                            if (item['childs'].isEmpty ||
+                                                item['childs'] == null ||
+                                                item['childs'] == 0 ||
+                                                item['childs'] == []) {
+                                              cubit.updateTicketCubit(
+                                                  idLabel: item['id'],
+                                                  id: state.ticket.id);
+                                              Navigator.pop(context);
+                                            } else
+                                              Navigator.pop(context);
+                                            var list2 =
+                                                await cubit.getLabelsCubit(
+                                                    parent: item['id']);
+                                            actionshowDialogLabel(
+                                                context, 'Label', list2, state,
+                                                parent: item['id']);
+                                          },
+                                          child: Container(
+                                            color: Colors.white,
+                                            margin: EdgeInsets.symmetric(
+                                                horizontal: 20.0,
+                                                vertical: 5.0),
+                                            padding: EdgeInsets.all(10.0),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text(item['name'].toString()),
+                                                (item['childs'] == null ||
+                                                        item['childs'].isEmpty)
+                                                    ? Icon(null)
+                                                    : Icon(Icons.arrow_right)
+                                              ],
                                             ),
                                           ),
-                                        );
-                                      }
-                                      if (state.ticketstatus ==
-                                          TicketDetailStatus.loading) {
-                                        return ItemLoading(title: '');
-                                      }
-                                      if (state.ticketstatus ==
-                                          TicketDetailStatus.success) {
-                                        return loading
-                                            ? ListView.builder(
-                                                padding: EdgeInsets.zero,
-                                                itemBuilder: (context, index) {
-                                                  return GestureDetector(
-                                                    onTap: () {
-                                                      cubit
-                                                          .updateTicketCubit(
-                                                              idLabel: state
-                                                                      .labels[
-                                                                  index]['id'],
-                                                              id: state
-                                                                  .ticket.id)
-                                                          .whenComplete(() =>
-                                                              cubit.fetchTicket(
-                                                                  refresh:
-                                                                      false,
-                                                                  id: state
-                                                                      .ticket.id
-                                                                      .toString()));
-
-                                                      Navigator.pop(context);
-                                                    },
-                                                    child: Container(
-                                                      color: Colors.white,
-                                                      margin:
-                                                          EdgeInsets.symmetric(
-                                                              horizontal: 20.0,
-                                                              vertical: 5.0),
-                                                      padding:
-                                                          EdgeInsets.all(10.0),
-                                                      child: Row(
-                                                        mainAxisAlignment:
-                                                            MainAxisAlignment
-                                                                .spaceBetween,
-                                                        children: [
-                                                          Text(state
-                                                              .labels[index]
-                                                                  ['name']
-                                                              .toString()),
-                                                          Icon(
-                                                              Icons.arrow_right)
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                                itemCount: state.labels.length,
-                                                shrinkWrap: true)
-                                            : ItemLoading(title: ' ');
-                                      }
-                                      return ItemLoading(title: ' ');
-                                    },
-                                  ),
-                                ))
-                          ],
-                        )),
-                    decoration: BoxDecoration(
-                      borderRadius:
-                          const BorderRadius.all(Radius.circular(15.0)),
-                      color: kF4F4F4,
-                    )),
-              ),
+                                        )
+                                    ],
+                                    shrinkWrap: true),
+                              ))
+                        ],
+                      )),
+                  decoration: BoxDecoration(
+                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                    color: kF4F4F4,
+                  )),
             ),
           );
         }).whenComplete(() => txtLabelController.text = '');

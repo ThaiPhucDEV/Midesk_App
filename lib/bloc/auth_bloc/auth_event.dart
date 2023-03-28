@@ -22,4 +22,4 @@ class AuthenticationTokenSaved extends AuthenticationEvent {
   String toString() => 'LoggedIn { token: $token }';
 }
 
-class LoggedOut extends AuthenticationEvent {}
+class AuthenticationLoggedOut extends AuthenticationEvent {}

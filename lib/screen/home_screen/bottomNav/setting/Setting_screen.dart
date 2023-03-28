@@ -58,12 +58,12 @@ class _SettingScreenState extends State<SettingScreen> {
         .then((value) => {
               print("###### PRINT SUCCSESSFULLY DELETE TOKEN TO SERVER ######"),
               print(value),
-              BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut()),
+              BlocProvider.of<AuthenticationBloc>(context)
+                  .add(AuthenticationLoggedOut()),
               PreferenceUtils.remove("profile"),
               print("#########################################")
             });
-
-    _authBloc.add(LoggedOut());
+    _authBloc.add(AuthenticationLoggedOut());
   }
 
   // get UniqueDevice
