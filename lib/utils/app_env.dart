@@ -17,16 +17,10 @@ class AppEnvironment {
   String getApiURL() {
     if (kReleaseMode) {
       // PRD URL
-      // if (version == "v3") {
-      //   return url_prd;
-      // } else {
-      //   return base_prd_v2;
-      // }
-      // Chia moi truong
       if (version == "v3") {
-        return url;
+        return url_prd;
       } else {
-        return baseV2;
+        return base_prd_v2;
       }
     } else {
       // Dev URL

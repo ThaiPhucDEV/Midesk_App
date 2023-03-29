@@ -12,7 +12,6 @@ import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/core/observe.dart';
-import 'package:midesk/libs/src/sip_ua_helper.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
@@ -107,7 +106,6 @@ class _MyAppState extends State<MyApp> {
     final customersRepo = ContactsRepo();
     final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
-    final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
 
     return MultiBlocProvider(

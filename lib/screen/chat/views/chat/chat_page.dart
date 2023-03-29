@@ -8,11 +8,9 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/rest_api.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
 import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
@@ -27,7 +25,6 @@ import 'package:rxdart/rxdart.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
-import '../../../../libs/src/sip_ua_helper.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
@@ -45,7 +42,6 @@ import '../../../../model/chat/QuickChat.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 class ChatPage extends StatefulWidget {
-  //final SIPUAHelper? _helper;
   ChatPage({Key? key, required this.chats}) : super(key: key);
   ChatMessage chats;
 
@@ -53,10 +49,9 @@ class ChatPage extends StatefulWidget {
   ChatPageChild createState() => ChatPageChild();
 }
 
-class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
+class ChatPageChild extends State<ChatPage>{
   var data;
   ChatContact? contact;
-  //SIPUAHelper? get helper => widget._helper;
   late final ChatPageCubit _cubit;
   static late io.Socket _socket;
   static var messageChat = <MessageDetail>[];
@@ -64,7 +59,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
   SocketService? socketService;
-  //
   final List<types.Message> _messages = [];
 
   @override
@@ -72,20 +66,9 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     _cubit = context.read<ChatPageCubit>();
     _cubit.fetchData(id: widget.chats.id!);
     setupScrollController(context);
-    //_bindEventListeners();
     connectAndListen(widget.chats);
-    //_loadQuick();
-    //socketService = BehaviorSubject() as SocketService?;
-    // loadPost();
     super.initState();
   }
-
-  // loadPost() {
-  //   _cubit.fetchData(id: widget.chats.id!).then((value) {
-  //     socketService?.socketResponse.sink.add(value);
-  //     return value;
-  //   });
-  // }
 
   @override
   void dispose() {
@@ -198,10 +181,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     });
   }
 
-  // void _bindEventListeners() {
-  //   helper!.addSipUaHelperListener(this);
-  // }
-
   void setupScrollController(context) {
     scrollController.addListener(() {
       if (scrollController.position.atEdge) {
@@ -211,12 +190,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       }
     });
   }
-
-  // void _loadQuick() async {
-  //   await ChatRepository().fetchQuickChat(1, 20)!.then((value) => setState(() {
-  //         dataQuickChat = value.data!;
-  //       }));
-  // }
 
   // ignore: unused_field
   late String _selectedPriority = '';
@@ -270,18 +243,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     return index >= messageChat.length
                         ? BottomLoader()
                         : MessageView(chat: messageChat[index]);
-                    // return index >= messageChat.length
-                    //     ? BottomLoader()
-                    //     : Chat(
-                    //         messages: _messages,
-                    //         onAttachmentPressed: _handleAttachmentPressed,
-                    //         onMessageTap: _handleMessageTap,
-                    //         onPreviewDataFetched: _handlePreviewDataFetched,
-                    //         onSendPressed: _handleSendPressed,
-                    //         showUserAvatars: true,
-                    //         showUserNames: true,
-                    //         user: _user,
-                    //       );
                   } else {
                     scrollController
                         .jumpTo(scrollController.position.maxScrollExtent);
@@ -313,51 +274,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     final maxScroll = scrollController.position.maxScrollExtent;
     final currentScroll = scrollController.offset;
     return currentScroll >= (maxScroll * 0.9);
-  }
-
-  Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
-      [bool voiceonly = false]) async {
-    if (phoneNumber == null || phoneNumber.isEmpty) {
-      showDialog<Null>(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text('Target is empty.'),
-            content: const Text('Please enter a SIP URI or username!'),
-            actions: <Widget>[
-              TextButton(
-                child: const Text('Ok'),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-          );
-        },
-      );
-      return null;
-    }
-
-    final mediaConstraints = <String, dynamic>{'audio': true, 'video': true};
-
-    MediaStream mediaStream;
-
-    if (kIsWeb && !voiceonly) {
-      mediaStream =
-          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
-      mediaConstraints['video'] = false;
-      MediaStream userStream =
-          await navigator.mediaDevices.getUserMedia(mediaConstraints);
-      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
-    } else {
-      mediaConstraints['video'] = !voiceonly;
-      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-    }
-
-    // widget._helper!
-    //     .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
-    return null;
   }
 
   AppBar buildAppBar(BuildContext context) {
@@ -405,10 +321,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
             customSnackBar(context);
           },
         ),
-        // IconButton(
-        //   icon: const Icon(Icons.videocam),
-        //   onPressed: () {},
-        // ),
         PopupMenuButton<int>(
           itemBuilder: (context) => [
             const PopupMenuItem(
@@ -459,40 +371,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     );
   }
 
-  @override
-  void registrationStateChanged(RegistrationState state) {
-    setState(() {});
-  }
-
-  @override
-  void transportStateChanged(TransportState state) {}
-
-  @override
-  void callStateChanged(Call call, CallState callState) {
-    if (callState.state == CallStateEnum.CALL_INITIATION) {
-      // Navigator.push(
-      //   context,
-      //   CupertinoPageRoute(
-      //     builder: (context) => CallScreenWidget(helper, call),
-      //   ),
-      // );
-    }
-  }
-
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    //Save the incoming message to DB
-    String? msgBody = msg.request.body as String?;
-    setState(() {
-      receivedMsg = msgBody;
-    });
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // TODO: implement onNewNotify
-  }
-
   customSnackBar(BuildContext context) {
     showAdaptiveActionSheet(
       context: context,
@@ -535,6 +413,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 width: MediaQuery.of(context).size.width - 40,
                 height: MediaQuery.of(context).size.width -
                     MediaQuery.of(context).size.width * 0.4,
+                // ignore: sort_child_properties_last
                 child: DefaultTextStyle(
                     style: TextStyle(color: Colors.black),
                     child: Column(
@@ -542,6 +421,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         Align(
                           alignment: Alignment.center,
                           child: Container(
+                            // ignore: sort_child_properties_last
                             child: Text(txt,
                                 style: const TextStyle(
                                     fontSize: 20.0,
@@ -589,6 +469,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                       horizontal: 20.0, vertical: 5.0),
                   padding: const EdgeInsets.all(10.0),
                   child: Row(
+                    // ignore: sort_child_properties_last
                     children: [
                       Text(
                         status[index].toString(),

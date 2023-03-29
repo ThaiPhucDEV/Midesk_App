@@ -50,9 +50,9 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   init(int id) async {
     await Future.wait([
-      this.loadTickets(id: id),
-      this.getTotalTicketcubit(),
-      this.fetchDepartmentsCubit()
+      loadTickets(id: id),
+      getTotalTicketcubit(),
+      fetchDepartmentsCubit()
     ]);
   }
 

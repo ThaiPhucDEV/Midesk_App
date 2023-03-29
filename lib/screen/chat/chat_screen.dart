@@ -10,12 +10,10 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
-import 'package:midesk/libs/sip_ua.dart';
-import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
-import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
@@ -36,15 +34,12 @@ class ChatsScreen extends StatefulWidget {
   _ChatsScreenState createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen>
-    implements SipUaHelperListener {
+class _ChatsScreenState extends State<ChatsScreen> {
   final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
-  //SIPUAHelper? get helper => widget._helper;
-  late RegistrationState _registerState;
   final scrollController = ScrollController();
   final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
@@ -76,9 +71,6 @@ class _ChatsScreenState extends State<ChatsScreen>
     _controller = TextEditingController();
     _controller.addListener(_onSearchChange);
     setupScrollController(context);
-
-    //helper!.addSipUaHelperListener(this);
-    //register();
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -95,56 +87,15 @@ class _ChatsScreenState extends State<ChatsScreen>
     );
   }
 
-  void register() {
-    final Map<String, String> _wsExtraHeaders = {
-      'Origin': ' https://sipproxy02-2020.mipbx.vn',
-      'Host': 'sipproxy02-2020.mipbx.vn:4533'
-    };
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
-    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:1223@pbx57.mipbx.vn";
-    settings.authorizationUser = "1223";
-    settings.password = "5353bc6962959e2a10e449ca642a5ac";
-    settings.displayName = "1223";
-    settings.userAgent = 'Sip Client';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    //helper!.start(settings);
-  }
-
   @override
   deactivate() {
     super.deactivate();
-    //helper!.removeSipUaHelperListener(this);
   }
 
   @override
   void dispose() {
     _controller.removeListener(_onSearchChange);
     super.dispose();
-  }
-
-  @override
-  void registrationStateChanged(RegistrationState state) {
-    if (state.state.toString().contains('RegistrationState.REGISTERED')) {
-      // ignore: unnecessary_this
-      setState(() {
-        receivedState = 'Registered';
-      });
-    } else {
-      setState(() {
-        receivedState = state.state.toString();
-      });
-    }
-    setState(() {
-      _registerState = state;
-    });
-  }
-
-  String? stated(String? states) {
-    if (states == 'Registered') return 'Registered';
-    return 'ABC';
   }
 
   @override
@@ -265,24 +216,6 @@ class _ChatsScreenState extends State<ChatsScreen>
     );
   }
 
-  void _refreshRegister() {
-    final Map<String, String> _wsExtraHeaders = {
-      'Origin': ' https://sipproxy02-2020.mipbx.vn',
-      'Host': 'sipproxy02-2020.mipbx.vn:4533'
-    };
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
-    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:1223@pbx57.mipbx.vn";
-    settings.authorizationUser = "1223";
-    settings.password = "5353bc6962959e2a10e449ca642a5ac";
-    settings.displayName = "1223";
-    settings.userAgent = 'Sip Client';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    //helper!.start(settings);
-  }
-
   Widget _buildBody(BuildContext ctt) {
     proceed(ChatMessage chats) {
       Navigator.push(
@@ -354,26 +287,6 @@ class _ChatsScreenState extends State<ChatsScreen>
     final maxScroll = scrollController.position.maxScrollExtent;
     final currentScroll = scrollController.offset;
     return currentScroll >= (maxScroll * 0.9);
-  }
-
-  @override
-  void callStateChanged(Call call, CallState state) {
-    // TODO: implement callStateChanged
-  }
-
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    // TODO: implement onNewMessage
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // TODO: implement onNewNotify
-  }
-
-  @override
-  void transportStateChanged(TransportState state) {
-    // TODO: implement transportStateChanged
   }
 
   void showMyDialog() {

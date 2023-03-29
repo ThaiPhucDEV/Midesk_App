@@ -364,7 +364,7 @@ class DioHttpProvider {
     Response response = await dio!.post('auth/refresh/' + ' $id');
     var jsonInput = jsonDecode(response.toString());
 
-    print(response.toString());
+    print("[ Refresh TOKEN ] " + response.toString());
     if (response.statusCode == 200) {
       SharedPreferences storage = await SharedPreferences.getInstance();
       await storage.setString(

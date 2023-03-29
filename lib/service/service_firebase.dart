@@ -47,21 +47,6 @@ class ServiceFireBase {
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       print('[FCM] Tab in Background:  ${message.data}');
       LocalNotificationService().onSelectNotification(message.data['payload']);
-      // var route = message.data['screen'];
-      // var dataid = message.data["code"];
-      // var datatitle = message.data["title"];
-      // print('123123' + dataid.toString());
-      // if (route != null) {
-      //   locator<NavigationService>()
-      //       .navigatorKey
-      //       .currentState
-      //       ?.pushNamed('/$route',
-      //           arguments: ArgDetailTicket(
-      //             index: 2,
-      //             id: int.parse(dataid),
-      //           ));
-      // }
-
       print('Background Tapped Notification  ${message}');
     });
   }
