@@ -10,60 +10,41 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
-  ChatCubit() : super(ChatInitial());
+  ChatCubit() : super(ChatState());
 
   int page = 1;
   var oldChats = <ChatMessage>[];
-  void loadPosts({bool refresh = false}) async {
-    if (state is ChatLoading) return;
 
-    final currentState = state;
-
-    if (currentState is ChatLoaded) {
-      oldChats = currentState.chats;
-    }
-
+  void fetchChats({bool refresh = false}) async {
     if (refresh == true) {
-      page = 1;
-      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
-      try {
-        ChatRepository().fetchingChat(page).then((newPosts) {
-          page++;
-          // final chats = (state as ChatLoading).oldChat;
-          // chats.addAll(newPosts.data);
-          emit(ChatLoaded(newPosts.data));
-        });
-      } catch (e) {
-        print("Loading Failure + $e");
-        emit(ChatFailure([]));
-      }
-    } else {
-      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
-      try {
-        ChatRepository().fetchingChat(page).then((newPosts) {
-          page++;
-          final chats = (state as ChatLoading).oldChat;
-          chats.addAll(newPosts.data);
-          emit(ChatLoaded(chats));
-        });
-      } catch (e) {
-        print("Loading Failure + $e");
-        emit(ChatFailure([]));
-      }
+      emit(state.copyWith(chats: oldChats));
+      ChatRepository().fetchingChat(page).then((newPosts) {
+        emit(state.copyWith(chats: newPosts, status: StateStatus.loaded));
+      });
+    }
+    if (refresh == false) {
+      ChatRepository().fetchingChat(page).then((response) {
+        var newData = response['data']['data'] != null
+            ? (response['data']['data'] as List)
+                .map((e) => ChatMessage.fromRawJson(e))
+                .toList()
+            : (response['data']['data']);
+        emit(state.copyWith(chats: newData, status: StateStatus.loaded));
+      });
     }
   }
 
   Future searchContactsCubit({required String data}) async {
     page = 1;
-    try {
-      ChatRepository().fetchingChat(page, searched: data).then((newsChat) {
-        emit(ChatLoading([]));
+    // try {
+    //   ChatRepository().fetchingChat(page, searched: data).then((newsChat) {
+    //     emit(ChatLoading([]));
 
-        emit(ChatLoaded(newsChat.data));
-      });
-    } catch (e) {
-      print("Loading Failure + $e");
-      emit(ChatFailure([]));
-    }
+    //     emit(ChatLoaded(newsChat.data));
+    //   });
+    // } catch (e) {
+    //   print("Loading Failure + $e");
+    //   emit(ChatFailure([]));
+    // }
   }
 }

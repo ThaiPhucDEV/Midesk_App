@@ -57,12 +57,11 @@ class _ChatsScreenState extends State<ChatsScreen>
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
-
   void setupScrollController(context) {
     scrollController.addListener(() {
       if (scrollController.position.atEdge) {
         if (scrollController.position.pixels != 0) {
-          _cubit.loadPosts();
+          _cubit.fetchChats();
         }
       }
     });
@@ -72,7 +71,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.loadPosts();
+    _cubit.fetchChats();
     _controller = TextEditingController();
     _controller.addListener(_onSearchChange);
     setupScrollController(context);
@@ -207,7 +206,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                     this.actionIcon = const Icon(Icons.search);
                     this.appBarTitle = const Text("Messenger");
                     _controller.text = "";
-                    _cubit.loadPosts(refresh: true);
+                    _cubit.fetchChats(refresh: true);
                   }
                 });
               })
@@ -289,34 +288,31 @@ class _ChatsScreenState extends State<ChatsScreen>
         context,
         CupertinoPageRoute(
           builder: (context) => BlocProvider(
-            create: (context) => ChatPageCubit(ChatRepository()),
+            create: (context) =>
+                ChatPageCubit(SocketService(), ChatRepository()),
             child: ChatPage(chats: chats),
           ),
         ),
-      );
+      ).then((value) {
+        _cubit.fetchChats(refresh: false);
+      });
     }
 
     return RefreshIndicator(onRefresh: () async {
-      BlocProvider.of<ChatCubit>(context).loadPosts(refresh: true);
+      BlocProvider.of<ChatCubit>(context).fetchChats(refresh: true);
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
-      if (state is ChatLoading && state.isFirstFetch) {
-        return _loadingIndicator();
-      }
-
       List<ChatMessage> posts = [];
       bool isLoading = false;
 
-      if (state is ChatLoading) {
-        posts = state.oldChat;
+      if (state.status == StateStatus.loading) {
+        posts = state.chats;
         isLoading = true;
       }
-      if (state is ChatLoaded) {
+      if (state.status == StateStatus.loaded) {
         posts = state.chats;
       }
-
-      if (posts.isEmpty) {
-        return const Text("Nothing in data");
-      } else {
+      _loadingIndicator();
+      {
         return ListView.builder(
           key: refreshKey,
           controller: scrollController,

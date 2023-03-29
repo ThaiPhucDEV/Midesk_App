@@ -11,7 +11,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 class ChatRepository {
-  Future<DataMessage> fetchingChat(int page, {String? searched = ""}) async {
+  Future fetchingChat(int page, {String? searched = ""}) async {
     final apiDioHttpProvider = DioHttpProvider();
     Map<String, dynamic>? params = {
       "page": '$page',
@@ -22,8 +22,8 @@ class ChatRepository {
 
     final response =
         await apiDioHttpProvider.dioGetRequest('chat', params: params);
-    return DataMessage?.fromRawJson(
-        response?['data'] == null ? [] : (response['data']));
+
+    return response;
   }
 
   Future<ResponseMessage>? fetchingMessage(
@@ -32,10 +32,10 @@ class ChatRepository {
 
     var url = 'chat/chatdetail/$id?';
     Map<String, dynamic>? params = {
-      "page": '$page',
-      "limit": '$limit',
-      "search": "",
-      "order_by": "datecreate:desc,id:asc",
+      "page": '1',
+      "limit": '30',
+      // "search": "",
+      // "order_by": "datecreate:desc,id:asc",
       // "fields":
       //     "social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status,social_message.url"
     };

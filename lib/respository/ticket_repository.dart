@@ -404,7 +404,7 @@ class TicketRepository {
   //get category
   Future getCategorys({int idParent = 0, String name = ''}) async {
     try {
-      var data = await api.getCategorys(idParent: idParent, name: name);
+      var data = await api.getCategorys(idParent: idParent);
       if (data['status'] == false) {
         // state?.checkAction = false;
         return Future.error(data.toString());

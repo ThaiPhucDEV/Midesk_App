@@ -10,7 +10,7 @@ import 'dart:convert';
 import 'package:html/dom.dart' as dom;
 
 class MessageView extends StatelessWidget {
-  final MessageDetail chat;
+  final BaseMessenger chat;
   MessageView({Key? key, required this.chat}) : super(key: key);
   final f = DateFormat('hh:mm a');
 
@@ -21,7 +21,7 @@ class MessageView extends StatelessWidget {
           child: Padding(
         padding: const EdgeInsets.all(8.0),
         child: Text(
-          chat.message ?? '',
+          chat.message,
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
@@ -30,13 +30,7 @@ class MessageView extends StatelessWidget {
       ));
     }
     PreferenceUtils.init();
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    int? agent_id = user.data_user.agent_id;
-    var size = MediaQuery.of(context).size;
-    // ignore: unrelated_type_equality_checks
-    bool isSendByUser = _isSenderMe(chat.reply!);
+    bool isSendByUser = _isSenderMe(chat.reply);
 
     return GestureDetector(
       onTap: () {
@@ -48,9 +42,7 @@ class MessageView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 15.0),
             child: Text(
-              DateCommon.convertTimeStampToHumanDate(
-                  // chat.datecreate,
-                  0),
+              DateTime.fromMicrosecondsSinceEpoch(chat.datecreate).toString(),
               style: const TextStyle(fontSize: 10),
             ),
           ),
@@ -108,7 +100,7 @@ class MessageView extends StatelessWidget {
     return false;
   }
 
-  buildContentMessage(MessageDetail chatMessage, bool isSendByUser) {
+  buildContentMessage(BaseMessenger chatMessage, bool isSendByUser) {
     if (chatMessage.item == "image") {
       return ImageMessage(message: chatMessage);
     } else {
@@ -120,7 +112,7 @@ class MessageView extends StatelessWidget {
 class ImageMessage extends StatelessWidget {
   const ImageMessage({Key? key, required this.message}) : super(key: key);
 
-  final MessageDetail message;
+  final BaseMessenger message;
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
@@ -130,8 +122,9 @@ class ImageMessage extends StatelessWidget {
     var day = DateCommon.convertTimeStampToDay(message.datecreate);
     var month = DateCommon.convertTimeStampToMonth(message.datecreate);
     var year = DateCommon.convertTimeStampToYears(message.datecreate);
-    if (message.channel == 'facebook') {
-      parseString = message.url!;
+    if (message is FacebookMessenger) {
+      var m = message as FacebookMessenger;
+      parseString = m.linkImages; //linkimages
     } else {
       parseString = "";
     }
@@ -153,7 +146,7 @@ class TextMessage extends StatelessWidget {
   const TextMessage({Key? key, this.message, required this.isSender})
       : super(key: key);
 
-  final MessageDetail? message;
+  final BaseMessenger? message;
   final bool isSender;
   @override
   Widget build(BuildContext context) {

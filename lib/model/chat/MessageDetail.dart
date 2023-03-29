@@ -2,6 +2,8 @@
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+
 class ResponseMessage {
   Data data;
 
@@ -18,6 +20,373 @@ class ResponseMessage {
     };
   }
 }
+
+//class parent
+abstract class BaseMessenger {
+  final String channel;
+  final String message;
+  final int groupid;
+  final String pageId;
+  final String keyId;
+  final int userId;
+  final String createdBy;
+  final int id;
+  final int reply;
+  final dynamic name;
+  final String item;
+  final int datecreate;
+  const BaseMessenger.empty(
+      {this.channel = '',
+      this.message = '',
+      this.item = '',
+      this.datecreate = 0,
+      this.groupid = 0,
+      this.reply = 0,
+      this.id = 0,
+      this.name = 0,
+      this.pageId = '',
+      this.keyId = '',
+      this.userId = 0,
+      this.createdBy = ''});
+  BaseMessenger({
+    required this.id,
+    required this.reply,
+    required this.datecreate,
+    required this.item,
+    required this.channel,
+    required this.message,
+    required this.groupid,
+    required this.name,
+    required this.pageId,
+    required this.keyId,
+    required this.userId,
+    required this.createdBy,
+  });
+
+  factory BaseMessenger.fromJson(dynamic json) {
+    if (json['channel'] == 'zalo')
+      return ZaloMessenger.fromJson(json);
+    else
+      return FacebookMessenger.fromJson(json);
+  }
+
+  @override
+  String toString() {
+    return 'BaseMessenger(channel: $channel, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, userId: $userId, createdBy: $createdBy)';
+  }
+}
+
+//send zalo
+class ZaloMessenger extends BaseMessenger {
+  ZaloMessenger({
+    required super.datecreate,
+    required super.channel,
+    required super.item,
+    required super.name,
+    required super.reply,
+    required super.message,
+    required super.groupid,
+    required super.pageId,
+    required super.id,
+    required super.keyId,
+    required super.userId,
+    required super.createdBy,
+  });
+  factory ZaloMessenger.fromJson(Map<String, dynamic> json) {
+    return ZaloMessenger(
+        datecreate: json['datecreate'] is int
+            ? json['datecreate']
+            : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ??
+                DateTime.now().millisecondsSinceEpoch,
+        item: json['item'] ?? 'text',
+        channel: json['channel'] ?? '',
+        message: json['message'] ?? '',
+        reply: json['reply'] ?? 0,
+        name: json['name'] ?? '',
+        id: json['id'] ?? 0,
+        groupid: json['group_id'] ?? 0,
+        pageId: json['page_id'] ?? '',
+        keyId: json['key_id'] ?? "",
+        userId: int.tryParse(json['user_id']) ?? 0, //??
+        createdBy: json['created_by'] ?? "");
+  }
+}
+
+//send fb
+class FacebookMessenger extends BaseMessenger {
+  final List<LinkImages> linkImages;
+  FacebookMessenger({
+    required super.item,
+    required super.datecreate,
+    required super.channel,
+    required super.name,
+    required super.id,
+    required super.reply,
+    required super.message,
+    required super.groupid,
+    required super.pageId,
+    required super.keyId,
+    required super.userId,
+    required super.createdBy,
+    required this.linkImages,
+  });
+
+  factory FacebookMessenger.fromJson(Map<String, dynamic> json) {
+    return FacebookMessenger(
+      item: json['item'] ?? '',
+      datecreate: json['datecreate'] is int
+          ? json['datecreate']
+          : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ??
+              DateTime.now().millisecondsSinceEpoch,
+      channel: json['channel'] ?? '',
+      name: json['name'] ?? 0,
+      id: json['id'] ?? 0,
+      reply: json['reply'] ?? 0,
+      message: json['message'] ?? "",
+      groupid: json['group_id'] ?? 0,
+      pageId: json['page_id'] ?? "",
+      keyId: json['key_id'] ?? "",
+      userId: int.tryParse(json['user_id']) ?? 0,
+      createdBy: json['created_by'] ?? "",
+      linkImages: (json['link_images'] != null)
+          ? (json['link_images'] as List)
+              .map((e) => LinkImages.fromJson(e))
+              .toList()
+          : [],
+    );
+  }
+
+  @override
+  String toString() => 'FacebookMessenger(linkImages: $linkImages)';
+}
+
+class LinkImages {
+  final String urlImage;
+
+  LinkImages({required this.urlImage});
+  LinkImages.emprty({this.urlImage = ''});
+  factory LinkImages.fromJson(Map<String, dynamic> json) {
+    return LinkImages(urlImage: json['urlImage']);
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['urlImage'] = this.urlImage;
+    return data;
+  }
+}
+// class ZaloMessenger {
+//   int? id;
+//   int? groupid;
+//   String? channel;
+//   String? name;
+//   int? datecreate;
+//   int? assignTeam;
+//   int? assignAgent;
+//   Null? chatId;
+//   String? userId;
+//   int? sender;
+//   int? recipient;
+//   int? reply;
+//   String? message;
+//   String? type;
+//   String? item;
+//   Null? url;
+//   String? title;
+//   String? midId;
+//   String? status;
+//   Null? session;
+//   Null? sessionDate;
+//   Null? sessionClosedby;
+//   Null? sessionId;
+//   Null? replyby;
+//   String? keyId;
+//   int? idPage;
+//   Null? verb;
+//   Null? photo;
+//   Null? photos;
+//   String? link;
+//   Null? photoIds;
+//   Null? postId;
+//   Null? parentId;
+//   Null? commentId;
+//   Null? keyComment;
+//   Null? isHidden;
+//   Null? isLike;
+//   int? send;
+//   int? isRead;
+//   int? zaloOaid;
+//   String? zaloMessageId;
+//   String? zaloTypeMessage;
+//   int? zaloFollow;
+//   int? isPhone;
+//   String? zaloAvatar;
+//   Null? zaloAvatarPage;
+//   String? zaloFileName;
+//   String? zaloFileType;
+//   String? quote;
+//   String? story;
+
+//   ZaloMessenger(
+//       {this.id,
+//       this.groupid,
+//       this.channel,
+//       this.name,
+//       this.datecreate,
+//       this.assignTeam,
+//       this.assignAgent,
+//       this.chatId,
+//       this.userId,
+//       this.sender,
+//       this.recipient,
+//       this.reply,
+//       this.message,
+//       this.type,
+//       this.item,
+//       this.url,
+//       this.title,
+//       this.midId,
+//       this.status,
+//       this.session,
+//       this.sessionDate,
+//       this.sessionClosedby,
+//       this.sessionId,
+//       this.replyby,
+//       this.keyId,
+//       this.idPage,
+//       this.verb,
+//       this.photo,
+//       this.photos,
+//       this.link,
+//       this.photoIds,
+//       this.postId,
+//       this.parentId,
+//       this.commentId,
+//       this.keyComment,
+//       this.isHidden,
+//       this.isLike,
+//       this.send,
+//       this.isRead,
+//       this.zaloOaid,
+//       this.zaloMessageId,
+//       this.zaloTypeMessage,
+//       this.zaloFollow,
+//       this.isPhone,
+//       this.zaloAvatar,
+//       this.zaloAvatarPage,
+//       this.zaloFileName,
+//       this.zaloFileType,
+//       this.quote,
+//       this.story});
+
+//   ZaloMessenger.fromJson(Map<String, dynamic> json) {
+//     id = json['id'];
+//     groupid = json['groupid'];
+//     channel = json['channel'];
+//     name = json['name'] ?? "";
+//     datecreate = json['datecreate'];
+//     assignTeam = json['assign_team'];
+//     assignAgent = json['assign_agent'];
+//     chatId = json['chat_id'];
+//     userId = json['user_id'].toString();
+//     sender = int.tryParse(json['sender']);
+//     recipient = int.tryParse(json['recipient']);
+//     reply = json['reply'];
+//     message = json['message'];
+//     type = json['type'];
+//     item = json['item'];
+//     url = json['url'];
+//     title = json['title'];
+//     midId = json['mid_id'];
+//     status = json['status'];
+//     session = json['session'];
+//     sessionDate = json['session_date'];
+//     sessionClosedby = json['session_closedby'];
+//     sessionId = json['session_id'];
+//     replyby = json['replyby'];
+//     keyId = json['key_id'];
+//     idPage = int.tryParse(json['id_page']);
+//     verb = json['verb'];
+//     photo = json['photo'];
+//     photos = json['photos'];
+//     link = json['link'] ?? "";
+//     photoIds = json['photo_ids'];
+//     postId = json['post_id'];
+//     parentId = json['parent_id'];
+//     commentId = json['comment_id'];
+//     keyComment = json['key_comment'];
+//     isHidden = json['is_hidden'];
+//     isLike = json['is_like'];
+//     send = json['send'];
+//     isRead = json['is_read'];
+//     zaloOaid = int.tryParse(json['zalo_oaid']);
+//     zaloMessageId = json['zalo_message_id'];
+//     zaloTypeMessage = json['zalo_type_message'];
+//     zaloFollow = json['zalo_follow'];
+//     isPhone = json['is_phone'];
+//     zaloAvatar = json['zalo_avatar'];
+//     zaloAvatarPage = json['zalo_avatar_page'];
+//     zaloFileName = json['zalo_file_name'];
+//     zaloFileType = json['zalo_file_type'];
+//     quote = json['quote'];
+//     story = json['story'];
+//   }
+
+//   Map<String, dynamic> toJson() {
+//     final Map<String, dynamic> data = new Map<String, dynamic>();
+//     data['id'] = this.id;
+//     data['groupid'] = this.groupid;
+//     data['channel'] = this.channel;
+//     data['name'] = this.name;
+//     data['datecreate'] = this.datecreate;
+//     data['assign_team'] = this.assignTeam;
+//     data['assign_agent'] = this.assignAgent;
+//     data['chat_id'] = this.chatId;
+//     data['user_id'] = this.userId;
+//     data['sender'] = this.sender;
+//     data['recipient'] = this.recipient;
+//     data['reply'] = this.reply;
+//     data['message'] = this.message;
+//     data['type'] = this.type;
+//     data['item'] = this.item;
+//     data['url'] = this.url;
+//     data['title'] = this.title;
+//     data['mid_id'] = this.midId;
+//     data['status'] = this.status;
+//     data['session'] = this.session;
+//     data['session_date'] = this.sessionDate;
+//     data['session_closedby'] = this.sessionClosedby;
+//     data['session_id'] = this.sessionId;
+//     data['replyby'] = this.replyby;
+//     data['key_id'] = this.keyId;
+//     data['id_page'] = this.idPage;
+//     data['verb'] = this.verb;
+//     data['photo'] = this.photo;
+//     data['photos'] = this.photos;
+//     data['link'] = this.link;
+//     data['photo_ids'] = this.photoIds;
+//     data['post_id'] = this.postId;
+//     data['parent_id'] = this.parentId;
+//     data['comment_id'] = this.commentId;
+//     data['key_comment'] = this.keyComment;
+//     data['is_hidden'] = this.isHidden;
+//     data['is_like'] = this.isLike;
+//     data['send'] = this.send;
+//     data['is_read'] = this.isRead;
+//     data['zalo_oaid'] = this.zaloOaid;
+//     data['zalo_message_id'] = this.zaloMessageId;
+//     data['zalo_type_message'] = this.zaloTypeMessage;
+//     data['zalo_follow'] = this.zaloFollow;
+//     data['is_phone'] = this.isPhone;
+//     data['zalo_avatar'] = this.zaloAvatar;
+//     data['zalo_avatar_page'] = this.zaloAvatarPage;
+//     data['zalo_file_name'] = this.zaloFileName;
+//     data['zalo_file_type'] = this.zaloFileType;
+//     data['quote'] = this.quote;
+//     data['story'] = this.story;
+//     return data;
+//   }
+// }
 
 class Data {
   //Users? users;
@@ -180,144 +549,49 @@ class ChatContact {
 }
 
 class ChatData {
-  final int current_page;
-  final List<MessageDetail> data;
+  final List<BaseMessenger> data;
 
   const ChatData({
-    required this.current_page,
     required this.data,
   });
 
   ChatData copyWith({
-    int? current_page,
-    List<MessageDetail>? data,
+    List<BaseMessenger>? data,
   }) {
     return ChatData(
-      current_page: current_page ?? this.current_page,
       data: data ?? this.data,
     );
   }
 
   factory ChatData.init() {
-    return const ChatData(current_page: 1, data: []);
+    return const ChatData(data: []);
   }
 
-  set data(List<MessageDetail> newData) {
+  set data(List<BaseMessenger> newData) {
     data.addAll(newData);
   }
 
   factory ChatData.fromRawJson(dynamic jsonData) {
     //List<List> jsonData
     jsonData as List<dynamic>;
-    List<MessageDetail> data = [];
+    List<BaseMessenger> data = [];
 
     jsonData.forEach((e) {
       e as List;
+      print('chat data from json');
       print(e);
-      final messages =
-          e.map((data) => MessageDetail.fromRawJson(data)).toList();
+      final messages = e.map((data) => BaseMessenger.fromJson(data)).toList();
 
       data.addAll(messages);
     });
 
-    return ChatData(current_page: 0, data: data);
+    return ChatData(data: data);
   }
   Map<String, dynamic> toJson() {
     return {
-      "current_page": current_page,
       "data": data,
     };
   }
-}
-
-class MessageDetail {
-  final int? id;
-  final int? groupid;
-  final String? channel;
-  final String? name;
-  final String? item;
-  final String? message;
-  final int datecreate;
-  final String? type;
-  final String? status;
-  final int? reply;
-  final String? url;
-
-  MessageDetail({
-    this.id,
-    this.groupid,
-    this.channel,
-    this.name,
-    this.item,
-    this.message,
-    this.datecreate = 0,
-    this.type,
-    this.status,
-    this.reply,
-    this.url,
-  });
-
-  MessageDetail copyWith({
-    int? id,
-    int? groupid,
-    String? channel,
-    String? name,
-    String? item,
-    String? message,
-    int? datecreate,
-    String? type,
-    String? status,
-    int? reply,
-    String? url,
-  }) {
-    return MessageDetail(
-      id: this.id,
-      groupid: this.groupid,
-      channel: this.channel,
-      name: this.name,
-      item: this.item,
-      message: this.message,
-      datecreate: this.datecreate,
-      type: this.type,
-      status: this.status,
-      reply: this.reply,
-    );
-  }
-
-  factory MessageDetail.fromRawJson(Map<dynamic, dynamic> jsonData) {
-    return MessageDetail(
-        id: jsonData['id'],
-        groupid: jsonData['groupid'],
-        channel: jsonData['channel'],
-        name: jsonData['name'],
-        item: jsonData['item'],
-        message: jsonData['message'],
-        datecreate: DateTime.tryParse(jsonData['datecreate'] ?? '')
-                ?.microsecondsSinceEpoch ??
-            8640000000000000 - 100,
-        type: jsonData['type'],
-        status: jsonData['status'],
-        reply: jsonData['reply'],
-        url: jsonData['url'] == null ? '' : (jsonData['url']));
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      "id": id,
-      "groupid": groupid,
-      "channel": channel,
-      "name": name,
-      "item": item,
-      "message": message,
-      "datecreate": datecreate,
-      "type": type,
-      "status": status,
-      "reply": reply,
-      "url": url,
-    };
-  }
-
-  toList() {}
 }
 
 // ===================================================

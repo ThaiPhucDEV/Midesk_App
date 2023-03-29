@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:midesk/model/chat/MessageDetail.dart';
+
 class DataMessage {
   final int current_page;
   final List<ChatMessage> data;
@@ -115,5 +117,10 @@ class ChatMessage {
       "avatar": avatar,
       "assign_name": assign_name
     };
+  }
+
+  @override
+  String toString() {
+    return 'ChatMessage(id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, tag: $tag, type: $type, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name)';
   }
 }

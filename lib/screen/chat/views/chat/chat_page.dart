@@ -58,149 +58,27 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   ChatContact? contact;
   //SIPUAHelper? get helper => widget._helper;
   late final ChatPageCubit _cubit;
-  static late io.Socket _socket;
-  static var messageChat = <MessageDetail>[];
+  static var messageChat = <BaseMessenger>[];
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
-  SocketService? socketService;
   //
   final List<types.Message> _messages = [];
-
+  bool typing = false;
   @override
   void initState() {
-    _cubit = context.read<ChatPageCubit>();
-    _cubit.fetchData(id: widget.chats.id!);
-    setupScrollController(context);
-    //_bindEventListeners();
-    connectAndListen(widget.chats);
-    //_loadQuick();
-    //socketService = BehaviorSubject() as SocketService?;
-    // loadPost();
     super.initState();
+    _cubit = context.read<ChatPageCubit>();
+    _cubit.chatId = widget.chats.id ?? 0;
+    _cubit.fetchData(id: widget.chats.id ?? 0);
+    setupScrollController(context);
   }
-
-  // loadPost() {
-  //   _cubit.fetchData(id: widget.chats.id!).then((value) {
-  //     socketService?.socketResponse.sink.add(value);
-  //     return value;
-  //   });
-  // }
 
   @override
   void dispose() {
-    _socket.dispose();
-    _socket.destroy();
-    _socket.close();
-    _socket.disconnect();
+    _cubit.dispose();
     super.dispose();
   }
-
-  void _addMessage(types.Message message) {
-    setState(() {
-      _messages.insert(0, message);
-    });
-  }
-
-  void connectAndListen(ChatMessage chats) {
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    String? fullname = user.data_user.fullname;
-    _socket = io.io(serverUrl, <String, dynamic>{
-      "transports": ['websocket']
-    });
-    _socket.connect();
-
-    _socket.on(
-        'connect',
-        (data) => {
-              _socket.emit('room', {
-                'room': "room_2",
-                'fullname': fullname,
-                'level': "amin",
-                'accountid': 1999,
-                'array_agent': "",
-                'array_team': "",
-                'exten': 888888
-              }),
-              print('connected')
-            });
-
-    _socket.on('disconnect', (data) => {print('disconnected')});
-
-    // ====== lắng nghe message trả về
-    _socket.on(
-        'NEW_MESSAGE',
-        (data) => {
-              print('NEW_MESSAGE'),
-              print(data),
-              coverToListChat(data),
-            });
-
-    // ====== đây là các tin nhấn đang có
-    _socket.on('QTY_QUEUES', (data) => {print('QTY_QUEUES'), print(data)});
-
-    // ====== tổng số tin nhắn inbox/comment
-    _socket.on('QTY_HISTORY', (data) => {print('QTY_HISTORY'), print(data)});
-
-    // ====== Lang nghe ket qua tra ve =======
-    _socket.on('RESPONSE_SEND_MESSAGE_SOCIAL',
-        (data) => {print('RESPONSE_SEND_MESSAGE_SOCIAL'), print(data)});
-  }
-
-  coverToListChat(List<dynamic> data) async {
-    for (var i in data) {
-      MessageDetail message = MessageDetail.fromRawJson(i);
-      setMessage(
-          message.id,
-          message.groupid,
-          message.channel,
-          message.name,
-          message.item,
-          message.message,
-          0,
-          // message.datecreate,
-          message.type,
-          message.status,
-          message.reply,
-          message.url!);
-    }
-  }
-
-  void setMessage(
-    int? id,
-    int? grouped,
-    String? channel,
-    String? name,
-    String? item,
-    String? message,
-    int? datecreate,
-    String? type,
-    String? status,
-    int? reply,
-    String? url,
-  ) {
-    MessageDetail messageModel = MessageDetail(
-        id: id,
-        groupid: grouped,
-        channel: channel,
-        name: name,
-        item: item,
-        message: message,
-        datecreate: datecreate ?? 0,
-        type: type,
-        status: status,
-        reply: reply,
-        url: url);
-    setState(() {
-      messageChat.insert(0, messageModel);
-    });
-  }
-
-  // void _bindEventListeners() {
-  //   helper!.addSipUaHelperListener(this);
-  // }
 
   void setupScrollController(context) {
     scrollController.addListener(() {
@@ -212,19 +90,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     });
   }
 
-  // void _loadQuick() async {
-  //   await ChatRepository().fetchQuickChat(1, 20)!.then((value) => setState(() {
-  //         dataQuickChat = value.data!;
-  //       }));
-  // }
-
   // ignore: unused_field
   late String _selectedPriority = '';
+
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    final f = DateFormat('hh:mm a');
-    final _priority = ["Open", "Pending", "Solve"];
 
     return Scaffold(
       body: Container(
@@ -251,9 +122,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         isLoading = true;
       }
       if (state is ChatPageLoaded) {
-        // messageChat = state.responseMessage.responseDataMessage!.data;
-        messageChat = state.responseMessage.chatData!.data;
-        contact = state.responseMessage.chatContact;
+        messageChat = state.messageDetails;
       }
 
       return Scaffold(
@@ -270,22 +139,9 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     return index >= messageChat.length
                         ? BottomLoader()
                         : MessageView(chat: messageChat[index]);
-                    // return index >= messageChat.length
-                    //     ? BottomLoader()
-                    //     : Chat(
-                    //         messages: _messages,
-                    //         onAttachmentPressed: _handleAttachmentPressed,
-                    //         onMessageTap: _handleMessageTap,
-                    //         onPreviewDataFetched: _handlePreviewDataFetched,
-                    //         onSendPressed: _handleSendPressed,
-                    //         showUserAvatars: true,
-                    //         showUserNames: true,
-                    //         user: _user,
-                    //       );
                   } else {
                     scrollController
                         .jumpTo(scrollController.position.maxScrollExtent);
-
                     return _loadingIndicator();
                   }
                 },
@@ -293,6 +149,13 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
               ),
             ),
             ChatTextInput(
+              onChatSubmitted: (value) {
+                print('submit on chat page');
+                print(value);
+                if (value != null && value.isNotEmpty) {
+                  _cubit.sendMessage(widget.chats, value);
+                }
+              },
               chats: widget.chats,
             ),
           ],
@@ -318,7 +181,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
       [bool voiceonly = false]) async {
     if (phoneNumber == null || phoneNumber.isEmpty) {
-      showDialog<Null>(
+      showDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (BuildContext context) {
@@ -363,8 +226,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   AppBar buildAppBar(BuildContext context) {
     SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
-    final _priority = ["Open", "Pending", "Solve"];
-    final _colorPri = [
+    final priority = ["Open", "Pending", "Solve"];
+    final colorPri = [
       '#F83636'.HextoColor(),
       '#00B0FF'.HextoColor(),
       '#BDBDBD'.HextoColor(),
@@ -445,7 +308,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   .push(CupertinoPageRoute(builder: (context) => TicketPage()));
             } else if (menu == 3) {
               _buildActionPriority(context, 'Leave Conversation',
-                  _buildItemPriority(context, _priority, _colorPri));
+                  _buildItemPriority(context, priority, colorPri));
             }
           },
           icon: const Icon(
@@ -535,6 +398,10 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 width: MediaQuery.of(context).size.width - 40,
                 height: MediaQuery.of(context).size.width -
                     MediaQuery.of(context).size.width * 0.4,
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: kF4F4F4,
+                ),
                 child: DefaultTextStyle(
                     style: TextStyle(color: Colors.black),
                     child: Column(
@@ -556,11 +423,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         ),
                         widget
                       ],
-                    )),
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: kF4F4F4,
-                )),
+                    ))),
           );
         });
   }
@@ -589,6 +452,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                       horizontal: 20.0, vertical: 5.0),
                   padding: const EdgeInsets.all(10.0),
                   child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         status[index].toString(),
@@ -600,7 +464,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         width: 20.0,
                       )
                     ],
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   )),
             );
           },
@@ -611,7 +474,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
 }
 
 final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
-  onPrimary: Colors.black87,
+  foregroundColor: Colors.black87,
   primary: const Color.fromARGB(255, 11, 147, 115),
   minimumSize: const Size(88, 36),
   padding: const EdgeInsets.symmetric(horizontal: 16),
