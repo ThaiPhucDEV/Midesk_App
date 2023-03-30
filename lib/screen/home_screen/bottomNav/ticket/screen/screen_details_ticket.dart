@@ -35,7 +35,7 @@ import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/item_loading.dart';
-import '../../../../../libs/src/auths/authorize.dart';
+import '../../../../../libs/auths/authorize.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
