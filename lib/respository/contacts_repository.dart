@@ -20,7 +20,7 @@ class ContactsRepo {
       var rs = await api.getRawFetchcontacts(page: page);
       return rs;
     } on TimeOutException catch (e) {
-      return Future.error(e.message);
+      return Future.error(AppString.textInternetFail);
     } on PageNotFoundException catch (e) {
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {
@@ -36,7 +36,7 @@ class ContactsRepo {
       var data = await api.createContactAPI(contact: contact);
       return data;
     } on TimeOutException catch (e) {
-      return Future.error('Cannot communication to Server');
+      return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
       return Future.error('Data already exists!');
     } on ManyRequestException catch (e) {
@@ -58,7 +58,7 @@ class ContactsRepo {
         return [];
       }
     } on TimeoutException catch (e) {
-      return Future.error('Cannot communication to Server');
+      return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
       return Future.error('Page not found');
     } on PageNotFoundException catch (e) {

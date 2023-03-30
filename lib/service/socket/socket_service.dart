@@ -13,8 +13,6 @@ import 'package:socket_io_client/socket_io_client.dart';
 import '../../network/rest_api.dart';
 
 class SocketService {
-  // late StreamController<MessageDetail> _socketResponse;
-  // late StreamController<List<String>> _userResponse;
   io.Socket _socket = io.io(serverUrl, {
     "transports": ['websocket'],
     "autoConnect": false
@@ -46,23 +44,9 @@ class SocketService {
       print('connected');
     });
   }
-  // Stream<MessageDetail> get getResponse =>
-  //     _socketResponse.stream.asBroadcastStream();
-  // Stream<List<String>> get userResponse =>
-  //     _userResponse.stream.asBroadcastStream();
 
   void setUserName(String name) {
     _userName = name;
-  }
-
-  // Stream<String> get messageStreams {
-  //   _socket.on('message', (data2) {
-  //     data2.map((data) => data.toString());
-  //   });
-  // }
-
-  connectTo() {
-    _socket.connect();
   }
 
   typing() {
@@ -89,7 +73,7 @@ class SocketService {
   }
 
   void sendMessage(
-    ChatMessage chats, //type chat//file,image,danh thiep,...text
+    ChatMessage chats,
     String? message,
   ) {
     print('submit in socket service');
@@ -101,9 +85,6 @@ class SocketService {
     var params;
     _socket.connect();
     String? fullname = user.data_user.fullname;
-    // if (_image.isNotEmpty) {
-    // try {
-    // convertFile(_image).then((value) => {
     params = {
       'channel': chats.channel,
       'group_id': chats.groupid,
@@ -115,36 +96,10 @@ class SocketService {
       'created_by': fullname
     };
     print("=============== sendMessage ===================");
-    // print(params),
     _socket.emit('SEND_MESSAGE_SOCIAL', params);
-    // _image = [],
-    // });
-    //removeAllImages();
-    // } catch (e) {
-    // print('=============== Error Message ===================');
-    // print(e);
-
-    // } else {
-    //   params = {
-    //     'channel': chats.channel,
-    //     'group_id': chats.groupid,
-    //     'message': '$message',
-    //     'page_id': chats.id_page,
-    //     'link_images': [],
-    //     'key_id': chats.id_key,
-    //     'user_id': user.data_user.agent_id,
-    //     'created_by': fullname
-    //   };
-    //   try {
-    //     _socket.emit('SEND_MESSAGE_SOCIAL', params);
-    //   } catch (e) {
-    //     print("========================== ERROR =============================");
-    //     print(e);
-    //   }
-    // }
   }
 
-  static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
+  Future<List<dynamic>> convertFile(List<XFile> xFile) async {
     var pathFile;
     List<String> data = [];
     xFile.forEach((element) {
@@ -155,7 +110,7 @@ class SocketService {
     return dataRes;
   }
 
-  static Future<List<dynamic>> fileUpload(List<String> filepath) async {
+  Future<List<dynamic>> fileUpload(List<String> filepath) async {
     List uploadList = [];
     var formData = FormData();
     for (var file in filepath) {
@@ -228,53 +183,5 @@ class SocketService {
     //   _socket.destroy();
     //   _socket.close();
     _socket.disconnect();
-    //   _socketResponse.close();
-    //   _userResponse.close();
   }
-
-  // static coverToListChat(List<dynamic> data) async {
-  //   for (var i in data) {
-  //     MessageDetail message = MessageDetail.fromRawJson(i);
-  //     setMessage(
-  //         message.id,
-  //         message.groupid,
-  //         message.channel,
-  //         message.name,
-  //         message.item,
-  //         message.message,
-  //         message.datecreate,
-  //         message.type,
-  //         message.status,
-  //         message.reply,
-  //         message.url!);
-  //   }
-  // }
-
-  // static setMessage(
-  //   int? id,
-  //   int? grouped,
-  //   String? channel,
-  //   String? name,
-  //   String? item,
-  //   String? message,
-  //   int? datecreate,
-  //   String? type,
-  //   String? status,
-  //   int? reply,
-  //   String? url,
-  // ) {
-  //   MessageDetail messageModel = MessageDetail(
-  //       id: id,
-  //       groupid: grouped,
-  //       channel: channel,
-  //       name: name,
-  //       item: item,
-  //       message: message,
-  //       datecreate: datecreate ?? 0,
-  //       type: type,
-  //       status: status,
-  //       reply: reply,
-  //       url: url);
-  //   _socketResponse.sink.add(messageModel);
-  // }
 }
