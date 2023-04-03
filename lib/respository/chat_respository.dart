@@ -11,7 +11,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 class ChatRepository {
-  Future fetchingChat(int page, {String? searched = ""}) async {
+  Future fetchChat(int page, {String? searched = ""}) async {
     final apiDioHttpProvider = DioHttpProvider();
     Map<String, dynamic>? params = {
       "page": '$page',
@@ -19,10 +19,8 @@ class ChatRepository {
       "search": "name<like>$searched",
       "orderby": "id:DESC",
     };
-
     final response =
         await apiDioHttpProvider.dioGetRequest('chat', params: params);
-
     return response;
   }
 

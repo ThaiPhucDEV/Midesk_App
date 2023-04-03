@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/date_common.dart';

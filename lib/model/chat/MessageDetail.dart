@@ -35,10 +35,12 @@ abstract class BaseMessenger {
   final dynamic name;
   final String item;
   final int datecreate;
+  final String avatar;
   const BaseMessenger.empty(
       {this.channel = '',
       this.message = '',
       this.item = '',
+      this.avatar = '',
       this.datecreate = 0,
       this.groupid = 0,
       this.reply = 0,
@@ -50,6 +52,7 @@ abstract class BaseMessenger {
       this.createdBy = ''});
   BaseMessenger({
     required this.id,
+    required this.avatar,
     required this.reply,
     required this.datecreate,
     required this.item,
@@ -79,6 +82,7 @@ abstract class BaseMessenger {
 //send zalo
 class ZaloMessenger extends BaseMessenger {
   ZaloMessenger({
+    required super.avatar,
     required super.datecreate,
     required super.channel,
     required super.item,
@@ -99,6 +103,7 @@ class ZaloMessenger extends BaseMessenger {
             : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ??
                 DateTime.now().millisecondsSinceEpoch,
         item: json['item'] ?? 'text',
+        avatar: json['avatar'] ?? '',
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
         reply: json['reply'] ?? 0,
@@ -117,6 +122,7 @@ class FacebookMessenger extends BaseMessenger {
   final List<LinkImages> linkImages;
   FacebookMessenger({
     required super.item,
+    required super.avatar,
     required super.datecreate,
     required super.channel,
     required super.name,
@@ -134,6 +140,7 @@ class FacebookMessenger extends BaseMessenger {
   factory FacebookMessenger.fromJson(Map<String, dynamic> json) {
     return FacebookMessenger(
       item: json['item'] ?? '',
+      avatar: json['avatar'] ?? '',
       datecreate: json['datecreate'] is int
           ? json['datecreate']
           : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ??

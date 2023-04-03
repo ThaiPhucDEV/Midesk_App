@@ -10,15 +10,25 @@ class ChatState {
   final List<ChatMessage> chats;
   final String mess;
   final StateStatus status;
+  bool canLoadmore;
+  int page;
   ChatState({
     this.chats = const [],
+    this.page = 1,
     this.mess = '',
+    this.canLoadmore = false,
     this.status = StateStatus.init,
   });
   ChatState copyWith(
-      {List<ChatMessage>? chats, String? mess, StateStatus? status}) {
+      {List<ChatMessage>? chats,
+      String? mess,
+      int? page,
+      StateStatus? status,
+      bool? canLoadmore}) {
     return ChatState(
+      page: page ?? this.page,
       chats: chats ?? this.chats,
+      canLoadmore: canLoadmore ?? this.canLoadmore,
       status: status ?? this.status,
       mess: mess ?? this.mess,
     );

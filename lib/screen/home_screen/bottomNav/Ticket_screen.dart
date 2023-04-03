@@ -59,6 +59,7 @@ class _TicketScreenState extends State<TicketScreen> {
   void dispose() {
     // TODO: implement dispose
     super.dispose();
+    // _bloc.dispore();
     controller.removeListener(_scrollListener);
   }
 
@@ -236,23 +237,31 @@ class _TicketScreenState extends State<TicketScreen> {
                         .loadTickets(refresh: true, id: id)
                         .whenComplete(() => _bloc.getTotalTicketcubit());
                   },
-                  child: BlocConsumer<TicketsCubit, TicketsState>(
-                    listener: (context, state) {
-                      if (state.status == StateStatus.failureToken) {
-                        // return _buildTicketsError(data: state.message);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Failure Token')));
-                      }
-                    },
+                  child: BlocBuilder<TicketsCubit, TicketsState>(
                     builder: (context, state) {
                       if (state.status == StateStatus.failure) {
-                        // return _buildTicketsError(data: state.message);
-                        return const Center(
-                          child: Text(AppString.textInternetFail),
+                        return Center(
+                          child: Text(state.message),
                         );
-                      } else if (state.status == StateStatus.failureToken) {
-                        // return _buildTicketsError(data: state.message);
-                        return Text(' token');
+                      }
+                      if (state.status == StateStatus.failureToken) {
+                        return Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(state.message),
+                              SizedBox(
+                                height: 15.0,
+                              ),
+                              IconButton(
+                                icon: Icon(Icons.replay),
+                                onPressed: () {
+                                  _bloc.loadTickets(refresh: true);
+                                },
+                              )
+                            ],
+                          ),
+                        );
                       }
                       if (state.status == StateStatus.loading) {
                         return Stack(children: [

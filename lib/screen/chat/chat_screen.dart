@@ -45,7 +45,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   Color colors = const Color.fromARGB(255, 223, 221, 221);
   //SIPUAHelper? get helper => widget._helper;
   late RegistrationState _registerState;
-  final scrollController = ScrollController();
+  ScrollController scrollController = ScrollController();
   final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
   late ChatCubit _cubit;
@@ -57,24 +57,25 @@ class _ChatsScreenState extends State<ChatsScreen>
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
-  void setupScrollController(context) {
-    scrollController.addListener(() {
-      if (scrollController.position.atEdge) {
-        if (scrollController.position.pixels != 0) {
-          _cubit.fetchChats();
-        }
-      }
-    });
+
+  void setupScrollController() {
+    print(scrollController.position.extentAfter);
+    if (scrollController.position.pixels ==
+        scrollController.position.maxScrollExtent) {
+      _cubit.loadMoreChats();
+    }
   }
 
   @override
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChats();
+    _cubit.fetchChats(refresh: true);
     _controller = TextEditingController();
     _controller.addListener(_onSearchChange);
-    setupScrollController(context);
+    // setupScrollController(context);
+
+    scrollController = ScrollController()..addListener(setupScrollController);
 
     //helper!.addSipUaHelperListener(this);
     //register();
@@ -283,7 +284,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   Widget _buildBody(BuildContext ctt) {
-    proceed(ChatMessage chats) {
+    void onTap(ChatMessage chats) {
       Navigator.push(
         context,
         CupertinoPageRoute(
@@ -299,42 +300,55 @@ class _ChatsScreenState extends State<ChatsScreen>
     }
 
     return RefreshIndicator(onRefresh: () async {
-      BlocProvider.of<ChatCubit>(context).fetchChats(refresh: true);
+      BlocProvider.of<ChatCubit>(context).fetchChats(
+        refresh: true,
+      );
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       List<ChatMessage> posts = [];
       bool isLoading = false;
 
       if (state.status == StateStatus.loading) {
         posts = state.chats;
-        isLoading = true;
+
+        return _loadingIndicator();
       }
+      isLoading = true;
       if (state.status == StateStatus.loaded) {
         posts = state.chats;
       }
-      _loadingIndicator();
-      {
-        return ListView.builder(
-          key: refreshKey,
-          controller: scrollController,
-          itemBuilder: (context, index) {
-            if (index < posts.length) {
-              return index >= posts.length
-                  ? BottomLoader()
-                  : ChatCard(
-                      chats: posts[index],
-                      press: () => {proceed(posts[index])});
-            } else {
-              Timer(const Duration(milliseconds: 30), () {
-                scrollController
-                    .jumpTo(scrollController.position.maxScrollExtent);
-              });
 
-              return _loadingIndicator();
+      return ListView.builder(
+        key: refreshKey,
+        controller: scrollController,
+        itemBuilder: (context, index) {
+          if (index == posts.length) {
+            if (state.canLoadmore) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.0),
+                child: Align(
+                    alignment: Alignment.center,
+                    child: CircularProgressIndicator(
+                      color: kThemeApp,
+                    )),
+              );
+            } else {
+              return Container(
+                  padding: const EdgeInsets.all(10.0),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'No more ticket to load!',
+                    style: TextStyle(fontSize: 14.0, color: Colors.black54),
+                  ));
             }
-          },
-          itemCount: posts.length + (isLoading ? 1 : 0),
-        );
-      }
+          }
+          return ChatCard(
+              chats: posts[index],
+              press: () {
+                onTap(posts[index]);
+              });
+        },
+        itemCount: posts.length + 1,
+      );
     }));
   }
 
@@ -372,28 +386,28 @@ class _ChatsScreenState extends State<ChatsScreen>
     // TODO: implement transportStateChanged
   }
 
-  void showMyDialog() {
-    showDialog(
-        barrierDismissible: false,
-        context: navigationService.navigatorKey.currentContext!,
-        builder: (_) {
-          timer = Timer(const Duration(seconds: 5), () {
-            BlocProvider.of<AuthenticationBloc>(context)
-                .add(AuthenticationLoggedOut());
-            PreferenceUtils.remove("profile");
-            Navigator.pop(navigationService.navigatorKey.currentContext!);
-          });
-          return Dialog(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            elevation: 0,
-            backgroundColor: Colors.transparent,
-            child: _buildChild(navigationService.navigatorKey.currentContext!),
-          );
-        }).then((value) => {
-          if (timer!.isActive) {timer!.cancel()}
-        });
-  }
+  // void showMyDialog() {
+  //   showDialog(
+  //       barrierDismissible: false,
+  //       context: navigationService.navigatorKey.currentContext!,
+  //       builder: (_) {
+  //         timer = Timer(const Duration(seconds: 5), () {
+  //           BlocProvider.of<AuthenticationBloc>(context)
+  //               .add(AuthenticationLoggedOut());
+  //           PreferenceUtils.remove("profile");
+  //           Navigator.pop(navigationService.navigatorKey.currentContext!);
+  //         });
+  //         return Dialog(
+  //           shape:
+  //               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+  //           elevation: 0,
+  //           backgroundColor: Colors.transparent,
+  //           child: _buildChild(navigationService.navigatorKey.currentContext!),
+  //         );
+  //       }).then((value) => {
+  //         if (timer!.isActive) {timer!.cancel()}
+  //       });
+  // }
 
   _buildChild(BuildContext context) {
     return Container(

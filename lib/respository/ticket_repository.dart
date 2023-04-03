@@ -209,9 +209,14 @@ class TicketRepository {
       } else {
         return result;
       }
-    } on AppException catch (e) {
-      print(e.toString());
-      return Future.error(e.toString());
+    } on TimeOutException catch (e) {
+      return Future.error(AppString.textInternetFail);
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
     }
   }
 

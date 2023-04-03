@@ -11,7 +11,11 @@ import 'package:html/dom.dart' as dom;
 
 class MessageView extends StatelessWidget {
   final BaseMessenger chat;
-  MessageView({Key? key, required this.chat}) : super(key: key);
+
+  MessageView({
+    Key? key,
+    required this.chat,
+  }) : super(key: key);
   final f = DateFormat('hh:mm a');
 
   @override
@@ -73,7 +77,7 @@ class MessageView extends StatelessWidget {
                           child: const CircleAvatar(
                             radius: 20,
                             backgroundImage:
-                                AssetImage("assets/images/user_4.png"),
+                                AssetImage("assets/images/user_2.png"),
                           ),
                         ),
                       buildContentMessage(chat, isSendByUser),

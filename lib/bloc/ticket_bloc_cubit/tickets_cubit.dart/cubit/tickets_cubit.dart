@@ -1,12 +1,14 @@
 import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
+import 'package:midesk/libs/src/sanity_check.dart';
 import 'package:midesk/libs/src/utils.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../../model/user/User.dart';
+import '../../../../network/app_exception.dart';
 import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
@@ -180,20 +182,15 @@ class TicketsCubit extends Cubit<TicketsState> {
               .map((e) => Tickets.fromRawJson(e))
               .toList()
           : [];
-      // canLoadmore = true;
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
-
-      // canLoadmore = false;
-      emit(state.copyWith(status: StateStatus.success));
-      return;
-    }).onError((error, stackTrace) {
-      print("This Bug Fetchticket" + error.toString());
-      // emit(state.copyWith(status: StateStatus.failure));
-      // canLoadmore = false;
-      print(stackTrace);
-      emit(state.copyWith(status: StateStatus.failure));
+    }).onError((UnauthorisedException error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatus.failureToken, message: 'Refresh Layout !'));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
     });
+    // if (repository)
   }
 
   Future<void> loadTicketsLoadMore(

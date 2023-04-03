@@ -57,7 +57,7 @@ class ChatMessage {
   final String? channel;
   final String? id_channel;
   final String? id_page;
-  final String? id_key;
+  final String id_key;
   final String? avatar;
   final String? assign_name;
 
@@ -74,7 +74,7 @@ class ChatMessage {
       this.channel,
       this.id_channel,
       this.id_page,
-      this.id_key,
+      this.id_key = '',
       this.avatar,
       this.assign_name});
 
@@ -92,7 +92,7 @@ class ChatMessage {
         channel: jsonData['channel'],
         id_channel: jsonData['id_channel'],
         id_page: jsonData['id_page'],
-        id_key: jsonData['id_key'],
+        id_key: jsonData['key_id'] ?? jsonData['id_key'] ?? '',
         avatar: jsonData['avatar'] == null
             ? "https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg"
             : (jsonData['avatar']),
