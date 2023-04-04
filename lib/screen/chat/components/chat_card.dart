@@ -21,14 +21,6 @@ class ChatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
-    List<String> countries = [
-      "Brazil",
-      "Nepal",
-      "India",
-      "China",
-      "USA",
-      "Canada"
-    ];
     var url = chats.avatar;
     return InkWell(
       onTap: press,
