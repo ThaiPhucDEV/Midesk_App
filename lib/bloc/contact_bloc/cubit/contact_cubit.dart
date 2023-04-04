@@ -87,6 +87,13 @@ class ContactsCubit extends Cubit<ContactsState> {
       var newValue = (value['data']['data'] as List)
           .map((e) => DataContacts.fromJson(e))
           .toList();
+      int lengthTo = value['data']['to'];
+      int lengthTotal = value['data']['total'];
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
 
       emit(state.copyWith(
           contacts: newValue, status: StateStatusContact.success));
