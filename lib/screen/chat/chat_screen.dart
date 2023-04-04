@@ -25,6 +25,7 @@ import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/magic_search.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../../components/text_customize.dart';
 import '../../service/socket/socket_service.dart';
 import '../../utils/app_string.dart';
 
@@ -72,11 +73,9 @@ class _ChatsScreenState extends State<ChatsScreen>
     _cubit = context.read<ChatCubit>();
     _cubit.fetchChats(refresh: true);
     _controller = TextEditingController();
-    _controller.addListener(_onSearchChange);
+    // _controller.addListener(_onSearchChange);
     // setupScrollController(context);
-
     scrollController = ScrollController()..addListener(setupScrollController);
-
     //helper!.addSipUaHelperListener(this);
     //register();
   }
@@ -187,9 +186,12 @@ class _ChatsScreenState extends State<ChatsScreen>
                     this.appBarTitle = TextField(
                       controller: _controller,
                       style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                        prefixIcon: Icon(
-                          Icons.search,
+                      decoration: InputDecoration(
+                        prefixIcon: IconButton(
+                          icon: Icon(Icons.search),
+                          onPressed: () {
+                            _onSearchChange();
+                          },
                           color: Colors.white,
                         ),
                         hintText: "Search...",
@@ -316,13 +318,30 @@ class _ChatsScreenState extends State<ChatsScreen>
       if (state.status == StateStatus.loaded) {
         posts = state.chats;
       }
+      if (state.status == StateStatus.failure) {
+        return Center(
+          child: Text(state.mess),
+        );
+      }
+      if (state.status == StateStatus.searchFailure) {
+        return Center(
+          child: Text(
+            state.mess,
+            style: TextStyleCustom.dynamicLightTextStyle(
+                fontStyle: FontStyle.italic,
+                fontSize: 13,
+                fontWeight: FontWeight.w300),
+          ),
+        );
+      }
 
       return ListView.builder(
         key: refreshKey,
+        shrinkWrap: true,
         controller: scrollController,
         itemBuilder: (context, index) {
           if (index == posts.length) {
-            if (state.canLoadmore) {
+            if (state.canLoadmore == true) {
               return const Padding(
                 padding: EdgeInsets.symmetric(vertical: 8.0),
                 child: Align(
@@ -336,7 +355,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                   padding: const EdgeInsets.all(10.0),
                   alignment: Alignment.center,
                   child: const Text(
-                    'No more ticket to load!',
+                    'No chat to load!',
                     style: TextStyle(fontSize: 14.0, color: Colors.black54),
                   ));
             }

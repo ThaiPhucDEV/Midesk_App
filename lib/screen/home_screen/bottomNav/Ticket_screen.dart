@@ -102,7 +102,7 @@ class _TicketScreenState extends State<TicketScreen> {
                   onPressed: () {
                     Navigator.pushNamed<String>(
                             context, RoutePaths.screen_createTicket)
-                        .whenComplete(() => _bloc.loadTickets(id: id));
+                        .whenComplete(() => _bloc.fetchTickets(id: id));
                   },
                   child: const Icon(
                     Icons.add,
@@ -234,7 +234,7 @@ class _TicketScreenState extends State<TicketScreen> {
                 child: RefreshIndicator(
                   onRefresh: () async {
                     BlocProvider.of<TicketsCubit>(context)
-                        .loadTickets(refresh: true, id: id)
+                        .fetchTickets(refresh: true, id: id)
                         .whenComplete(() => _bloc.getTotalTicketcubit());
                   },
                   child: BlocBuilder<TicketsCubit, TicketsState>(
@@ -243,8 +243,16 @@ class _TicketScreenState extends State<TicketScreen> {
                         return Center(
                           child: Text(state.message),
                         );
-                      }
-                      if (state.status == StateStatus.failureToken) {
+                      } else if (state.status ==
+                          StateStatus.failurePageNotFound) {
+                        return Center(
+                          child: Row(
+                            children: [
+                              Text(state.message),
+                            ],
+                          ),
+                        );
+                      } else if (state.status == StateStatus.failureToken) {
                         return Center(
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -256,20 +264,29 @@ class _TicketScreenState extends State<TicketScreen> {
                               IconButton(
                                 icon: Icon(Icons.replay),
                                 onPressed: () {
-                                  _bloc.loadTickets(refresh: true);
+                                  _bloc.fetchTickets(refresh: true);
                                 },
                               )
                             ],
                           ),
                         );
-                      }
-                      if (state.status == StateStatus.loading) {
+                      } else if (state.status == StateStatus.loading) {
                         return Stack(children: [
                           _buildTicketsLoaded(state),
                           LoadingWidget(title: AppString.textLoadingWait),
                         ]);
+                      } else if (state.status == StateStatus.success) {
+                        return _buildTicketsLoaded(state);
                       }
-                      return _buildTicketsLoaded(state);
+                      return const Center(
+                          child: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8.0),
+                        child: Align(
+                            alignment: Alignment.center,
+                            child: CircularProgressIndicator(
+                              color: kThemeApp,
+                            )),
+                      ));
                     },
                   ),
                 ),
@@ -281,7 +298,9 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildTicketsLoaded(TicketsState state) {
+  _buildTicketsLoaded(
+    TicketsState state,
+  ) {
     return Container(
       color: kWhiteColor,
       child: Column(

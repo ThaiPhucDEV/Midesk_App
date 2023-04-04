@@ -194,15 +194,12 @@ class TicketRepository {
     }
   }
 
-  Future fetchTickets(
-      {required int limit,
-      required TicketsFilter filter,
+  Future fetchTicketsRepo(
+      {required TicketsFilter filter,
       required int page,
       required int id}) async {
     try {
-      var data;
-      var result = await api.filterTicket(
-          filter: filter, id: id, limit: limit, page: page);
+      var result = await api.filterTicket(filter: filter, id: id, page: page);
 
       if (result == null) {
         return Tickets.empty();

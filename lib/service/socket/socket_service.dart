@@ -62,9 +62,7 @@ class SocketService {
   listenMessages(Function(List<ChatMessage> messages) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-
       print('json haha');
-
       print(json);
       if (json.isEmpty) {
         onData([]);
@@ -72,7 +70,7 @@ class SocketService {
         var messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
         print(messages.toString());
         onData(messages);
-      } //loi tu dau? lisener socket a // ai biet
+      }
     });
   }
 
@@ -83,7 +81,6 @@ class SocketService {
         onData([]);
       } else {
         var messages = json.map((e) => BaseMessenger.fromJson(e)).toList();
-
         onData(messages);
       }
     });

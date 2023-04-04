@@ -73,13 +73,9 @@ class TicketAPI {
 
   var subfield = {"sub_field": "field:contact,field:creator,field:assign"};
   Future filterTicket(
-      {TicketsFilter? filter,
-      int limit = 10,
-      int page = 1,
-      required int id}) async {
+      {TicketsFilter? filter, int page = 1, required int id}) async {
     Map<String, dynamic> params = {
       'page': page,
-      'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
     print('page.toInt()');

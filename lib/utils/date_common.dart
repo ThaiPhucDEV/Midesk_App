@@ -157,6 +157,12 @@ class DateCommon {
     return DateFormat('dd/MM/yyyy - HH:mm').format(dateToTimeStamp);
   }
 
+  static dateTime(int data) {
+    DateTime date = DateTime.fromMillisecondsSinceEpoch(data * 1000);
+    String formattedDate = DateFormat('HH:mm:ss M/d/yyyy').format(date);
+    return formattedDate;
+  }
+
   static String convertTimeStampToDay(int timeStamp) {
     var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
     return DateFormat('dd').format(dateToTimeStamp);

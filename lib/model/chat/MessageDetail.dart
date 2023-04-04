@@ -182,257 +182,25 @@ class LinkImages {
     return data;
   }
 }
-// class ZaloMessenger {
-//   int? id;
-//   int? groupid;
-//   String? channel;
-//   String? name;
-//   int? datecreate;
-//   int? assignTeam;
-//   int? assignAgent;
-//   Null? chatId;
-//   String? userId;
-//   int? sender;
-//   int? recipient;
-//   int? reply;
-//   String? message;
-//   String? type;
-//   String? item;
-//   Null? url;
-//   String? title;
-//   String? midId;
-//   String? status;
-//   Null? session;
-//   Null? sessionDate;
-//   Null? sessionClosedby;
-//   Null? sessionId;
-//   Null? replyby;
-//   String? keyId;
-//   int? idPage;
-//   Null? verb;
-//   Null? photo;
-//   Null? photos;
-//   String? link;
-//   Null? photoIds;
-//   Null? postId;
-//   Null? parentId;
-//   Null? commentId;
-//   Null? keyComment;
-//   Null? isHidden;
-//   Null? isLike;
-//   int? send;
-//   int? isRead;
-//   int? zaloOaid;
-//   String? zaloMessageId;
-//   String? zaloTypeMessage;
-//   int? zaloFollow;
-//   int? isPhone;
-//   String? zaloAvatar;
-//   Null? zaloAvatarPage;
-//   String? zaloFileName;
-//   String? zaloFileType;
-//   String? quote;
-//   String? story;
-
-//   ZaloMessenger(
-//       {this.id,
-//       this.groupid,
-//       this.channel,
-//       this.name,
-//       this.datecreate,
-//       this.assignTeam,
-//       this.assignAgent,
-//       this.chatId,
-//       this.userId,
-//       this.sender,
-//       this.recipient,
-//       this.reply,
-//       this.message,
-//       this.type,
-//       this.item,
-//       this.url,
-//       this.title,
-//       this.midId,
-//       this.status,
-//       this.session,
-//       this.sessionDate,
-//       this.sessionClosedby,
-//       this.sessionId,
-//       this.replyby,
-//       this.keyId,
-//       this.idPage,
-//       this.verb,
-//       this.photo,
-//       this.photos,
-//       this.link,
-//       this.photoIds,
-//       this.postId,
-//       this.parentId,
-//       this.commentId,
-//       this.keyComment,
-//       this.isHidden,
-//       this.isLike,
-//       this.send,
-//       this.isRead,
-//       this.zaloOaid,
-//       this.zaloMessageId,
-//       this.zaloTypeMessage,
-//       this.zaloFollow,
-//       this.isPhone,
-//       this.zaloAvatar,
-//       this.zaloAvatarPage,
-//       this.zaloFileName,
-//       this.zaloFileType,
-//       this.quote,
-//       this.story});
-
-//   ZaloMessenger.fromJson(Map<String, dynamic> json) {
-//     id = json['id'];
-//     groupid = json['groupid'];
-//     channel = json['channel'];
-//     name = json['name'] ?? "";
-//     datecreate = json['datecreate'];
-//     assignTeam = json['assign_team'];
-//     assignAgent = json['assign_agent'];
-//     chatId = json['chat_id'];
-//     userId = json['user_id'].toString();
-//     sender = int.tryParse(json['sender']);
-//     recipient = int.tryParse(json['recipient']);
-//     reply = json['reply'];
-//     message = json['message'];
-//     type = json['type'];
-//     item = json['item'];
-//     url = json['url'];
-//     title = json['title'];
-//     midId = json['mid_id'];
-//     status = json['status'];
-//     session = json['session'];
-//     sessionDate = json['session_date'];
-//     sessionClosedby = json['session_closedby'];
-//     sessionId = json['session_id'];
-//     replyby = json['replyby'];
-//     keyId = json['key_id'];
-//     idPage = int.tryParse(json['id_page']);
-//     verb = json['verb'];
-//     photo = json['photo'];
-//     photos = json['photos'];
-//     link = json['link'] ?? "";
-//     photoIds = json['photo_ids'];
-//     postId = json['post_id'];
-//     parentId = json['parent_id'];
-//     commentId = json['comment_id'];
-//     keyComment = json['key_comment'];
-//     isHidden = json['is_hidden'];
-//     isLike = json['is_like'];
-//     send = json['send'];
-//     isRead = json['is_read'];
-//     zaloOaid = int.tryParse(json['zalo_oaid']);
-//     zaloMessageId = json['zalo_message_id'];
-//     zaloTypeMessage = json['zalo_type_message'];
-//     zaloFollow = json['zalo_follow'];
-//     isPhone = json['is_phone'];
-//     zaloAvatar = json['zalo_avatar'];
-//     zaloAvatarPage = json['zalo_avatar_page'];
-//     zaloFileName = json['zalo_file_name'];
-//     zaloFileType = json['zalo_file_type'];
-//     quote = json['quote'];
-//     story = json['story'];
-//   }
-
-//   Map<String, dynamic> toJson() {
-//     final Map<String, dynamic> data = new Map<String, dynamic>();
-//     data['id'] = this.id;
-//     data['groupid'] = this.groupid;
-//     data['channel'] = this.channel;
-//     data['name'] = this.name;
-//     data['datecreate'] = this.datecreate;
-//     data['assign_team'] = this.assignTeam;
-//     data['assign_agent'] = this.assignAgent;
-//     data['chat_id'] = this.chatId;
-//     data['user_id'] = this.userId;
-//     data['sender'] = this.sender;
-//     data['recipient'] = this.recipient;
-//     data['reply'] = this.reply;
-//     data['message'] = this.message;
-//     data['type'] = this.type;
-//     data['item'] = this.item;
-//     data['url'] = this.url;
-//     data['title'] = this.title;
-//     data['mid_id'] = this.midId;
-//     data['status'] = this.status;
-//     data['session'] = this.session;
-//     data['session_date'] = this.sessionDate;
-//     data['session_closedby'] = this.sessionClosedby;
-//     data['session_id'] = this.sessionId;
-//     data['replyby'] = this.replyby;
-//     data['key_id'] = this.keyId;
-//     data['id_page'] = this.idPage;
-//     data['verb'] = this.verb;
-//     data['photo'] = this.photo;
-//     data['photos'] = this.photos;
-//     data['link'] = this.link;
-//     data['photo_ids'] = this.photoIds;
-//     data['post_id'] = this.postId;
-//     data['parent_id'] = this.parentId;
-//     data['comment_id'] = this.commentId;
-//     data['key_comment'] = this.keyComment;
-//     data['is_hidden'] = this.isHidden;
-//     data['is_like'] = this.isLike;
-//     data['send'] = this.send;
-//     data['is_read'] = this.isRead;
-//     data['zalo_oaid'] = this.zaloOaid;
-//     data['zalo_message_id'] = this.zaloMessageId;
-//     data['zalo_type_message'] = this.zaloTypeMessage;
-//     data['zalo_follow'] = this.zaloFollow;
-//     data['is_phone'] = this.isPhone;
-//     data['zalo_avatar'] = this.zaloAvatar;
-//     data['zalo_avatar_page'] = this.zaloAvatarPage;
-//     data['zalo_file_name'] = this.zaloFileName;
-//     data['zalo_file_type'] = this.zaloFileType;
-//     data['quote'] = this.quote;
-//     data['story'] = this.story;
-//     return data;
-//   }
-// }
 
 class Data {
-  //Users? users;
-  ChatContact? chatContact;
+  //// ChatContact? chatContact;
   ChatData? chatData;
 
-  //const Data.empty({this.users = const []});
-
-  Data({this.chatContact, this.chatData});
-  // const Data.empty(
-  //     {this.chatContact = const ChatContact.empty(),
-  //     this.responseDataMessage = const ResponseDataMessage.empty()});
+  Data({this.chatData}); ////this.chatContact
 
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
     print(jsonData['chat_data']);
-    // List<List<dynamic>> chatDat = jsonData['chat_data'] == null
-    //     ? []
-    //     : jsonData['chat_data'] as List<List>;
-
-    // print(chatDat);
-
-    // var chatDatResult = chatDat.reduce((value, element) {
-    //   value.addAll(element);
-    //   return value;
-    // });
 
     return Data(
-        // users: jsonData['user'] == []
-        //     ? null
-        //     : (Users.fromRawJson(jsonData['user'])),
-        chatContact: jsonData['chat_contact'] != null
-            ? ChatContact.fromRawJson(jsonData['chat_contact'])
-            : null,
+        //// chatContact: jsonData['chat_contact'] != null
+        ////     ? ChatContact.fromRawJson(jsonData['chat_contact'])
+        ////     : const ChatContact.empty(),
         chatData: ChatData.fromRawJson(jsonData['chat_data']));
   }
   Map<String, dynamic> toJson() {
     return {
-      //"user": users,
-      "chat_contact": chatContact,
+      //// "chat_contact": chatContact,
       "chat_data": chatData,
     };
   }
@@ -462,6 +230,30 @@ class ChatContact {
   final List<Tag> tag_list;
   final List<Owner> owner;
 
+  const ChatContact.empty({
+    this.id = 0,
+    this.groupid = 0,
+    this.contact_id = '',
+    this.firstname = '',
+    this.lastname = '',
+    this.fullname = '',
+    this.relation_title = '',
+    this.gender = '',
+    this.avatar = '',
+    this.phone = const [],
+    this.position = '',
+    this.email = '',
+    this.address = '',
+    this.birthday = '',
+    this.facebook_name = '',
+    this.zalo_name = '',
+    this.zalo_avatar = '',
+    this.group = const Group.empty(),
+    this.company = const [],
+    this.relation = const [],
+    this.tag_list = const [],
+    this.owner = const [],
+  });
   ChatContact(
       {required this.id,
       required this.groupid,
@@ -485,9 +277,6 @@ class ChatContact {
       required this.relation,
       required this.tag_list,
       required this.owner});
-  // const ChatContact.empty(
-  //     {this.chatContact = const ChatContact.empty(),
-  //     this.responseDataMessage = const ResponseDataMessage.empty()});
   factory ChatContact.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatContact(
         id: jsonData['id'] == null ? 0 : (jsonData['id']),
@@ -634,12 +423,12 @@ class Users {
 }
 
 class Group {
-  final int? id;
-  final String? group_name;
-  final int? group_type;
+  final int id;
+  final String group_name;
+  final int group_type;
 
-  Group({this.id, this.group_name, this.group_type});
-
+  Group({this.id = 0, this.group_name = '', this.group_type = 0});
+  const Group.empty({this.id = 0, this.group_name = '', this.group_type = 0});
   factory Group.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Group(
         id: jsonData['id'],

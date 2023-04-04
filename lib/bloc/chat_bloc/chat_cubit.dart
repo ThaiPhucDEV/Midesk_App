@@ -9,6 +9,7 @@ import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
@@ -36,27 +37,27 @@ class ChatCubit extends Cubit<ChatState> {
       return;
     }
     emit(state.copyWith(page: state.page + 1));
-    await ChatRepository().fetchChat(state.page).then((value) {
-      var data2 = value['data']['data'] != null
+    await ChatRepository().fetchChat(page: state.page).then((value) {
+      var data = value['data']['data'] != null
           ? (value['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))
               .toList()
           : [];
-      if (value['data']['to'] != null) {
-        int lengthTotal = value['data']['total'];
-        int lengthTo = value['data']['to'];
-        emit(
-          state.copyWith(
-              status: StateStatus.loaded,
-              chats: [...state.chats, ...data2],
-              canLoadmore: true,
-              page: state.page),
-        );
-        if (lengthTo == lengthTotal) {
-          emit(state.copyWith(canLoadmore: false));
-        } else {
-          emit(state.copyWith(canLoadmore: true));
-        }
+      int lengthTotal = value['data']['total'];
+      int lengthTo = (value['data']['to']) != null
+          ? value['data']['to']
+          : value['data']['total'];
+      emit(
+        state.copyWith(
+            status: StateStatus.loaded,
+            chats: [...state.chats, ...data],
+            canLoadmore: true,
+            page: state.page),
+      );
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
       }
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, mess: error));
@@ -67,9 +68,9 @@ class ChatCubit extends Cubit<ChatState> {
     int page = 1;
     var oldChats = <ChatMessage>[];
     if (refresh == true) {
-      emit(state.copyWith(status: StateStatus.loading));
+      emit(state.copyWith(status: StateStatus.loading, page: 1));
       emit(state.copyWith(chats: oldChats));
-      ChatRepository().fetchChat(page).then((response) {
+      ChatRepository().fetchChat(page: page).then((response) {
         var newData = response['data']['data'] != null
             ? (response['data']['data'] as List)
                 .map((e) => ChatMessage.fromRawJson(e))
@@ -79,7 +80,7 @@ class ChatCubit extends Cubit<ChatState> {
       });
     }
     if (refresh == false) {
-      ChatRepository().fetchChat(page).then((response) {
+      ChatRepository().fetchChat(page: page).then((response) {
         var newData = response['data']['data'] != null
             ? (response['data']['data'] as List)
                 .map((e) => ChatMessage.fromRawJson(e))
@@ -91,15 +92,35 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   Future searchContactsCubit({required String data}) async {
-    // try {
-    //   ChatRepository().fetchingChat(page, searched: data).then((newsChat) {
-    //     emit(ChatLoading([]));
+    try {
+      ChatRepository().fetchChat(searched: data).then((newsChat) {
+        int lengthTotal = newsChat['data']['total'];
+        int lengthTo = (newsChat['data']['to']) != null
+            ? newsChat['data']['to']
+            : newsChat['data']['total'];
 
-    //     emit(ChatLoaded(newsChat.data));
-    //   });
-    // } catch (e) {
-    //   print("Loading Failure + $e");
-    //   emit(ChatFailure([]));
-    // }
+        List<ChatMessage> data = newsChat['data']['data'] != null
+            ? (newsChat['data']['data'] as List)
+                .map((e) => ChatMessage.fromRawJson(e))
+                .toList()
+            : [];
+        emit(
+          state.copyWith(
+              status: StateStatus.loaded,
+              chats: data,
+              canLoadmore: false,
+              page: state.page),
+        );
+        if (data.isEmpty || data == [] || data == null) {
+          emit(
+            state.copyWith(
+              status: StateStatus.searchFailure,
+              mess: AppString.textSearchFailNameContact,
+              chats: data,
+            ),
+          );
+        }
+      });
+    } catch (e) {}
   }
 }

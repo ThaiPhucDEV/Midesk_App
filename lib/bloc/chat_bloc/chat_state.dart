@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:midesk/model/chat/ChatMessage.dart';
 
-enum StateStatus { init, loading, loaded, failure }
+enum StateStatus { init, loading, loaded, failure, searchFailure }
 
 class ChatState {
   final List<ChatMessage> chats;

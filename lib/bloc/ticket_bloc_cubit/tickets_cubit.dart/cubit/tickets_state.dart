@@ -6,6 +6,7 @@ enum StateStatus {
   success,
   failure,
   failureToken,
+  failurePageNotFound
 }
 
 enum FilterTimeTicketContact {
@@ -154,7 +155,7 @@ class TicketsState {
       {this.status = StateStatus.init,
       this.dataTotal = const [],
       this.department,
-      this.canLoadmore = true,
+      this.canLoadmore = false,
       this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,

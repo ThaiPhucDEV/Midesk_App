@@ -45,53 +45,72 @@ class DataMessage {
 }
 
 class ChatMessage {
-  final int? id;
-  final int? groupid;
-  final String? name;
-  final String? message;
-  final int? datecreate;
-  final String? phone;
-  final List<dynamic>? tag;
-  final String? type;
-  final String? email;
-  final String? channel;
-  final String? id_channel;
-  final String? id_page;
+  final bool seen;
+  final int id;
+  final int groupid;
+  final String name;
+  final String message;
+  final int datecreate;
+  final String phone;
+  final List<dynamic> tag;
+  final String type;
+  final String email;
+  final String channel;
+  final String id_channel;
+  final String id_page;
   final String id_key;
-  final String? avatar;
-  final String? assign_name;
-
-  ChatMessage(
-      {this.id,
-      this.groupid,
-      this.name,
-      this.message,
-      this.datecreate,
-      this.phone,
-      this.tag,
-      this.type,
-      this.email,
-      this.channel,
-      this.id_channel,
-      this.id_page,
+  final String avatar;
+  final String assign_name;
+  const ChatMessage.empty(
+      {this.id = 0,
+      this.seen = false,
+      this.groupid = 0,
+      this.name = '',
+      this.message = '',
+      this.datecreate = 0,
+      this.phone = '',
+      this.tag = const [],
+      this.type = '',
+      this.email = '',
+      this.channel = '',
+      this.id_channel = '',
+      this.id_page = '',
       this.id_key = '',
-      this.avatar,
-      this.assign_name});
+      this.avatar = '',
+      this.assign_name = ''});
+  ChatMessage(
+      {required this.id,
+      required this.seen,
+      required this.groupid,
+      required this.name,
+      required this.message,
+      required this.datecreate,
+      required this.phone,
+      required this.tag,
+      required this.type,
+      required this.email,
+      required this.channel,
+      required this.id_channel,
+      required this.id_page,
+      this.id_key = '',
+      required this.avatar,
+      required this.assign_name});
 
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatMessage(
-        id: jsonData['id'],
-        groupid: jsonData['groupid'],
-        name: jsonData['name'],
-        message: jsonData['message'],
-        datecreate: jsonData['datecreate'],
-        phone: jsonData['phone'],
+        id: jsonData['id'] ?? 0,
+        seen: jsonData['seen'] ?? false,
+        groupid: jsonData['groupid'] ?? 0,
+        name: jsonData['name'] ?? "",
+        message: jsonData['message'] ?? "",
+        datecreate: jsonData['datecreate'] ?? 0,
+        phone: jsonData['phone'] ?? "",
         tag: jsonData['tag'] == null ? [] : (jsonData['tag']),
         type: jsonData['type'] == null ? "" : (jsonData['type']),
-        email: jsonData['email'],
-        channel: jsonData['channel'],
-        id_channel: jsonData['id_channel'],
-        id_page: jsonData['id_page'],
+        email: jsonData['email'] ?? "",
+        channel: jsonData['channel'] ?? "",
+        id_channel: jsonData['id_channel'] ?? "",
+        id_page: jsonData['id_page'] ?? "",
         id_key: jsonData['key_id'] ?? jsonData['id_key'] ?? '',
         avatar: jsonData['avatar'] == null
             ? "https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg"
@@ -107,6 +126,7 @@ class ChatMessage {
       "message": message,
       "datecreate": datecreate,
       "phone": phone,
+      "seen": seen,
       "tag": tag,
       "type": type,
       "email": email,

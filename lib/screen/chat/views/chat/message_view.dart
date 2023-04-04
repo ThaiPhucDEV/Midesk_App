@@ -46,7 +46,7 @@ class MessageView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 15.0),
             child: Text(
-              DateTime.fromMicrosecondsSinceEpoch(chat.datecreate).toString(),
+              DateCommon.dateTime(chat.datecreate).toString(),
               style: const TextStyle(fontSize: 10),
             ),
           ),
@@ -139,7 +139,7 @@ class ImageMessage extends StatelessWidget {
       String? convertString = parseString.substring(1, parseString.length - 1);
       String result = convertString!.replaceAll("\"", "");
       uriImage =
-          '$uri_server_image${message.groupid!}/$year/$month/$day/$result';
+          '$uri_server_image${message.groupid}/$year/$month/$day/$result';
     }
 
     return NetworkImageHandlerViewer(imageURL: uriImage);
