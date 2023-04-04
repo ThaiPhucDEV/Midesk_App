@@ -1,7 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/date_common.dart';
@@ -19,14 +21,6 @@ class ChatCard extends StatelessWidget {
   Widget build(BuildContext context) {
     SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
-    List<String> countries = [
-      "Brazil",
-      "Nepal",
-      "India",
-      "China",
-      "USA",
-      "Canada"
-    ];
     var url = chats.avatar;
     return InkWell(
       onTap: press,
@@ -39,9 +33,10 @@ class ChatCard extends StatelessWidget {
               children: [
                 Stack(
                   children: [
-                     PreviewCardImage(
+                    PreviewCardImage(
                         url: chats.avatar!,
-                        errorImage: const AssetImage('assets/images/error_ava3.png')),
+                        errorImage:
+                            const AssetImage('assets/images/error_ava3.png')),
                     Positioned(
                       right: 0,
                       bottom: 0,
@@ -55,7 +50,7 @@ class ChatCard extends StatelessWidget {
                                 color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
-                              // Chỗ này 1 
+                              // Chỗ này 1
                               child: Padding(
                                   padding: const EdgeInsets.all(2.0),
                                   child: _icons(chats.channel ?? "")))),

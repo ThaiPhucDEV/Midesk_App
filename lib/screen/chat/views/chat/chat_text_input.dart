@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get_state_manager/get_state_manager.dart';
@@ -19,6 +20,7 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
+import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import 'package:flutter/cupertino.dart';
@@ -29,53 +31,51 @@ import '../../../../model/chat/QuickChat.dart';
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
-  ChatTextInput({Key? key, required this.chats, this.quickChat})
+  ChatTextInput(
+      {Key? key,
+      required this.chats,
+      this.quickChat,
+      required this.onChatSubmitted})
       : super(key: key);
   ChatMessage chats;
   QuickChat? quickChat;
-
+  final Function(String? value) onChatSubmitted;
   @override
   _InputMessage createState() => _InputMessage();
 }
 
 class _InputMessage extends State<ChatTextInput> {
-  static late io.Socket _socket;
   static late List<XFile> _image = [];
   late final List<File> _files = [];
   List<XFile>? imageFileList = [];
   final ImagePicker imagePicker = ImagePicker();
   var uri = '';
   bool showEmoji = false;
-  var textController = TextEditingController();
+  TextEditingController textController = TextEditingController();
   FocusNode focusNode = FocusNode();
-
   Icon _emojiIcon = const Icon(
     // ignore: deprecated_member_use
     FontAwesomeIcons.smileWink,
     color: Colors.grey,
     size: 20,
   );
-
   final _status = [
     "New",
     "Open",
     "Pending",
     "Solved",
   ];
-
   final List<Color> _colorStatus = [
     kNewStatus,
     kOpenStatus,
     kPendingStatus,
     kSolvedStatus
   ];
-
   final _dbStatus = ValueNotifier<String>('');
 
   @override
   void initState() {
     super.initState();
-    connectAndListen(widget.chats);
     focusNode.addListener(
       () {
         if (focusNode.hasFocus) {
@@ -90,84 +90,6 @@ class _InputMessage extends State<ChatTextInput> {
         }
       },
     );
-  }
-
-  void connectAndListen(ChatMessage chats) {
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    String? fullname = user.data_user.fullname;
-    _socket = io.io(serverUrl, <String, dynamic>{
-      "transports": ['websocket']
-    });
-    _socket.connect();
-
-    _socket.on(
-        'connect',
-        (data) => {
-              _socket.emit('room', {
-                'room': "room" + '_' + chats.groupid.toString(),
-                'fullname': fullname,
-                'level': user.data_user.level,
-                'accountid': 1999,
-                'array_agent': "",
-                'array_team': "",
-                'exten': 888888
-              }),
-              print('connected')
-            });
-
-    _socket.on('disconnect', (data) => {print('disconnected')});
-  }
-
-  void sendMessages(String message, ChatMessage chats) async {
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    var _files;
-    var params;
-    String? fullname = user.data_user.fullname;
-    if (_image.isNotEmpty) {
-      try {
-        convertFile(_image).then((value) => {
-              params = {
-                'channel': chats.channel,
-                'group_id': chats.groupid,
-                'message': '$message',
-                'page_id': chats.id_page,
-                'link_images': value,
-                'key_id': chats.id_key,
-                'user_id': user.data_user.agent_id,
-                'created_by': fullname
-              },
-              print("=============== sendMessage ==================="),
-              print(params),
-              _socket.emit('SEND_MESSAGE_SOCIAL', params),
-              _image = [],
-            });
-            removeAllImages();
-      } catch (e) {
-        print('=============== Error Message ===================');
-        print(e);
-      }
-    } else {
-      params = {
-        'channel': chats.channel,
-        'group_id': chats.groupid,
-        'message': '$message',
-        'page_id': chats.id_page,
-        'link_images': [],
-        'key_id': chats.id_key,
-        'user_id': user.data_user.agent_id,
-        'created_by': fullname
-      };
-      try {
-        _socket.emit('SEND_MESSAGE_SOCIAL', params);
-      } catch (e) {
-        print("========================== ERROR =============================");
-        print(e);
-      }
-    }
   }
 
   static Future<List<dynamic>> convertFile(List<XFile> xFile) async {
@@ -191,22 +113,23 @@ class _InputMessage extends State<ChatTextInput> {
     }
     final res = await DioHttpProvider()
         .dioPostRequestUploadServer('upload', body: formData);
-    print(
-        '===================================== **** OBJECT **** =====================================');
+    print('==**** OBJECT **** ==');
     print(res['data']);
     return res['data'] ?? [];
   }
 
+  sendMessage() async {
+    var message = textController.text;
+
+    //if (message.isEmpty) return;
+    textController.text = '';
+    focusNode.requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
-    sendMessage() async {
-      var message = textController.text;
-      //if (message.isEmpty) return;
-      sendMessages(message, widget.chats);
-      textController.text = '';
-      focusNode.requestFocus();
-    }
-
+    ChatPageCubit cubit;
+    cubit = BlocProvider.of<ChatPageCubit>(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 0, 0, 12),
       child: WillPopScope(
@@ -380,7 +303,12 @@ class _InputMessage extends State<ChatTextInput> {
                       textInputAction: TextInputAction.send,
                       autofocus: false,
                       controller: textController,
-                      onSubmitted: (s) => sendMessage(),
+                      onSubmitted: (s) {
+                        // sendMessage();
+                      },
+                      onChanged: (text) {
+                        cubit.onTextChanged(text);
+                      },
                       textCapitalization: TextCapitalization.sentences,
                     ),
                   ),
@@ -389,7 +317,12 @@ class _InputMessage extends State<ChatTextInput> {
                     iconSize: 25,
                     color: Theme.of(context).primaryColor,
                     onPressed: () {
-                      sendMessage();
+                      // socket?.sendMessage(widget.chats, textController.text);
+                      if (textController.text.isNotEmpty)
+                        widget.onChatSubmitted(textController.text); //k gui dc
+
+                      textController.text = '';
+                      focusNode.requestFocus();
                     },
                   ),
                 ],
@@ -400,6 +333,12 @@ class _InputMessage extends State<ChatTextInput> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
   }
 
   final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(

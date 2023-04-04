@@ -199,19 +199,23 @@ class TicketRepository {
       required int page,
       required int id}) async {
     try {
-      ListTicket data;
+      var data;
       var result = await api.filterTicket(
           filter: filter, id: id, limit: limit, page: page);
 
       if (result == null) {
-        return const ListTicket.empty();
+        return Tickets.empty();
       } else {
-        data = ListTicket.fromRawJson(result['data']);
-        return data;
+        return result;
       }
-    } on AppException catch (e) {
-      print(e.toString());
-      return Future.error(e.toString());
+    } on TimeOutException catch (e) {
+      return Future.error(AppString.textInternetFail);
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
     }
   }
 
@@ -404,7 +408,7 @@ class TicketRepository {
   //get category
   Future getCategorys({int idParent = 0, String name = ''}) async {
     try {
-      var data = await api.getCategorys(idParent: idParent, name: name);
+      var data = await api.getCategorys(idParent: idParent);
       if (data['status'] == false) {
         // state?.checkAction = false;
         return Future.error(data.toString());

@@ -6,8 +6,8 @@ import '../../network/rest_api.dart';
 class NotificationAPI {
   final _apiDioHttpProvider = DioHttpProvider();
 
-  Future<dynamic> fetchNotificationsAPI({required int id}) async {
-    var param = {'order_by': 'id:desc', 'limit': 40};
+  Future<dynamic> fetchNotificationsAPI({required int id, int page = 1}) async {
+    var param = {'order_by': 'id:desc', 'page': page};
     try {
       return _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
           params: param);

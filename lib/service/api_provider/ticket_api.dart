@@ -77,7 +77,7 @@ class TicketAPI {
       int page = 1,
       required int id}) async {
     Map<String, dynamic> params = {
-      'page': 1,
+      'page': page,
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
@@ -619,7 +619,8 @@ class TicketAPI {
   Future getCategorys({int idParent = 0, String name = '', int? level}) async {
     url = 'ticketCategory';
     Map<String, dynamic> params = {
-      "search": "parent<=>$idParent,name<like>$name,level<=>$level"
+      "search": "parent<=>$idParent"
+      // "search": "parent<=>$idParent,name<like>$name,level<=>$level"
     };
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
@@ -631,7 +632,7 @@ class TicketAPI {
 
   Future searchCategorys({String name = '', int? level}) async {
     url = 'ticketCategory';
-    Map<String, dynamic> params = {"search": " name<like>$name,level<=>$level"};
+    Map<String, dynamic> params = {"search": "name<like>$name,level<=>$level"};
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return result;

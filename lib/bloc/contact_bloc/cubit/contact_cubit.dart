@@ -14,14 +14,46 @@ class ContactsCubit extends Cubit<ContactsState> {
 
   get error => null;
   // list contacts
-  Future fetchContacts() async {
-    emit(state.copyWith(
-        status: StateStatusContact.loading, contacts: Contacts.empty()));
-    await contactsRepo.fetchContacts().then((value) {
-      if (value.data != null) {
-        emit(state.copyWith(
-            status: StateStatusContact.success, contacts: value));
+  loadMoreContacts() async {
+    emit(state.copyWith(canLoadmore: true));
+    if (state.canLoadmore == false) {
+      return;
+    }
+    emit(state.copyWith(page: state.page + 1));
+    await contactsRepo.fetchContacts(page: state.page).then((value) {
+      var data2 = value['data']['data'] != null
+          ? (value['data']['data'] as List)
+              .map((e) => DataContacts.fromJson(e))
+              .toList()
+          : [];
+      int lengthTotal = value['data']['total'];
+      int lengthTo = value['data']['to'];
+      emit(
+        state.copyWith(
+            status: StateStatusContact.success,
+            contacts: [...state.contacts, ...data2],
+            canLoadmore: true,
+            page: state.page),
+      );
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
       }
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatusContact.failure, message: error));
+    });
+  }
+
+  Future fetchContacts({int page = 1}) async {
+    emit(state.copyWith(status: StateStatusContact.loading, contacts: []));
+    await contactsRepo.fetchContacts(page: page).then((value) {
+      List<DataContacts> data = value['data']['data'] != null
+          ? (value['data']['data'] as List)
+              .map((e) => DataContacts.fromJson(e))
+              .toList()
+          : [];
+      emit(state.copyWith(status: StateStatusContact.success, contacts: data));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.failure, message: error));
     });
@@ -50,7 +82,12 @@ class ContactsCubit extends Cubit<ContactsState> {
   Future searchContactsCubit({required String data}) async {
     emit(state.copyWith(status: StateStatusContact.loadingSearch));
     await contactsRepo.searchContactsRepo(data).then((value) {
-      emit(state.copyWith(contacts: value, status: StateStatusContact.success));
+      var newValue = (value['data']['data'] as List)
+          .map((e) => DataContacts.fromJson(e))
+          .toList();
+
+      emit(state.copyWith(
+          contacts: newValue, status: StateStatusContact.success));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.failure, message: error));
     });

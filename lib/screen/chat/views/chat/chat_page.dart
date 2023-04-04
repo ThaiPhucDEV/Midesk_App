@@ -1,47 +1,30 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_chat_ui/flutter_chat_ui.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
-import 'package:midesk/model/user/User.dart';
-import 'package:midesk/network/rest_api.dart';
-import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
 import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
-import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/utils/dialog_untils.dart';
-import 'package:midesk/utils/preference_utils.dart';
-import 'package:pull_to_refresh/pull_to_refresh.dart';
-import 'package:rxdart/rxdart.dart';
 import '../../../../accessories/size/scale_size.dart';
-import '../../../../bloc/chat_bloc/chat_cubit.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
-import '../../../../respository/chat_respository.dart';
-import '../../../../utils/app_string.dart';
 import '../widget/bottom_loader.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
-import 'user_list_view.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
-import 'package:flutter/foundation.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../../../model/chat/QuickChat.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 class ChatPage extends StatefulWidget {
+  //final SIPUAHelper? _helper;
   ChatPage({Key? key, required this.chats}) : super(key: key);
   ChatMessage chats;
 
@@ -49,136 +32,31 @@ class ChatPage extends StatefulWidget {
   ChatPageChild createState() => ChatPageChild();
 }
 
-class ChatPageChild extends State<ChatPage>{
+class ChatPageChild extends State<ChatPage> {
   var data;
   ChatContact? contact;
+  //SIPUAHelper? get helper => widget._helper;
   late final ChatPageCubit _cubit;
-  static late io.Socket _socket;
-  static var messageChat = <MessageDetail>[];
+  static var messageChat = <BaseMessenger>[];
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
-  SocketService? socketService;
+  //
   final List<types.Message> _messages = [];
-
+  bool typing = false;
   @override
   void initState() {
-    _cubit = context.read<ChatPageCubit>();
-    _cubit.fetchData(id: widget.chats.id!);
-    setupScrollController(context);
-    connectAndListen(widget.chats);
     super.initState();
+    _cubit = context.read<ChatPageCubit>();
+    _cubit.chatId = widget.chats.id ?? 0;
+    _cubit.fetchData(id: widget.chats.id ?? 0);
+    setupScrollController(context);
   }
 
   @override
   void dispose() {
-    _socket.dispose();
-    _socket.destroy();
-    _socket.close();
-    _socket.disconnect();
+    _cubit.dispose();
     super.dispose();
-  }
-
-  void _addMessage(types.Message message) {
-    setState(() {
-      _messages.insert(0, message);
-    });
-  }
-
-  void connectAndListen(ChatMessage chats) {
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    String? fullname = user.data_user.fullname;
-    _socket = io.io(serverUrl, <String, dynamic>{
-      "transports": ['websocket']
-    });
-    _socket.connect();
-
-    _socket.on(
-        'connect',
-        (data) => {
-              _socket.emit('room', {
-                'room': "room_2",
-                'fullname': fullname,
-                'level': "amin",
-                'accountid': 1999,
-                'array_agent': "",
-                'array_team': "",
-                'exten': 888888
-              }),
-              print('connected')
-            });
-
-    _socket.on('disconnect', (data) => {print('disconnected')});
-
-    // ====== lắng nghe message trả về
-    _socket.on(
-        'NEW_MESSAGE',
-        (data) => {
-              print('NEW_MESSAGE'),
-              print(data),
-              coverToListChat(data),
-            });
-
-    // ====== đây là các tin nhấn đang có
-    _socket.on('QTY_QUEUES', (data) => {print('QTY_QUEUES'), print(data)});
-
-    // ====== tổng số tin nhắn inbox/comment
-    _socket.on('QTY_HISTORY', (data) => {print('QTY_HISTORY'), print(data)});
-
-    // ====== Lang nghe ket qua tra ve =======
-    _socket.on('RESPONSE_SEND_MESSAGE_SOCIAL',
-        (data) => {print('RESPONSE_SEND_MESSAGE_SOCIAL'), print(data)});
-  }
-
-  coverToListChat(List<dynamic> data) async {
-    for (var i in data) {
-      MessageDetail message = MessageDetail.fromRawJson(i);
-      setMessage(
-          message.id,
-          message.groupid,
-          message.channel,
-          message.name,
-          message.item,
-          message.message,
-          0,
-          // message.datecreate,
-          message.type,
-          message.status,
-          message.reply,
-          message.url!);
-    }
-  }
-
-  void setMessage(
-    int? id,
-    int? grouped,
-    String? channel,
-    String? name,
-    String? item,
-    String? message,
-    int? datecreate,
-    String? type,
-    String? status,
-    int? reply,
-    String? url,
-  ) {
-    MessageDetail messageModel = MessageDetail(
-        id: id,
-        groupid: grouped,
-        channel: channel,
-        name: name,
-        item: item,
-        message: message,
-        datecreate: datecreate ?? 0,
-        type: type,
-        status: status,
-        reply: reply,
-        url: url);
-    setState(() {
-      messageChat.insert(0, messageModel);
-    });
   }
 
   void setupScrollController(context) {
@@ -193,11 +71,10 @@ class ChatPageChild extends State<ChatPage>{
 
   // ignore: unused_field
   late String _selectedPriority = '';
+
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    final f = DateFormat('hh:mm a');
-    final _priority = ["Open", "Pending", "Solve"];
 
     return Scaffold(
       body: Container(
@@ -224,9 +101,7 @@ class ChatPageChild extends State<ChatPage>{
         isLoading = true;
       }
       if (state is ChatPageLoaded) {
-        // messageChat = state.responseMessage.responseDataMessage!.data;
-        messageChat = state.responseMessage.chatData!.data;
-        contact = state.responseMessage.chatContact;
+        messageChat = state.messageDetails;
       }
 
       return Scaffold(
@@ -246,7 +121,6 @@ class ChatPageChild extends State<ChatPage>{
                   } else {
                     scrollController
                         .jumpTo(scrollController.position.maxScrollExtent);
-
                     return _loadingIndicator();
                   }
                 },
@@ -254,6 +128,13 @@ class ChatPageChild extends State<ChatPage>{
               ),
             ),
             ChatTextInput(
+              onChatSubmitted: (value) {
+                print('submit on chat page');
+                print(value);
+                if (value != null && value.isNotEmpty) {
+                  _cubit.sendMessage(widget.chats, value);
+                }
+              },
               chats: widget.chats,
             ),
           ],
@@ -276,11 +157,56 @@ class ChatPageChild extends State<ChatPage>{
     return currentScroll >= (maxScroll * 0.9);
   }
 
+  Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
+      [bool voiceonly = false]) async {
+    if (phoneNumber == null || phoneNumber.isEmpty) {
+      showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Target is empty.'),
+            content: const Text('Please enter a SIP URI or username!'),
+            actions: <Widget>[
+              TextButton(
+                child: const Text('Ok'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          );
+        },
+      );
+      return null;
+    }
+
+    final mediaConstraints = <String, dynamic>{'audio': true, 'video': true};
+
+    MediaStream mediaStream;
+
+    if (kIsWeb && !voiceonly) {
+      mediaStream =
+          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+      mediaConstraints['video'] = false;
+      MediaStream userStream =
+          await navigator.mediaDevices.getUserMedia(mediaConstraints);
+      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
+    } else {
+      mediaConstraints['video'] = !voiceonly;
+      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    }
+
+    // widget._helper!
+    //     .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
+    return null;
+  }
+
   AppBar buildAppBar(BuildContext context) {
     SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
-    final _priority = ["Open", "Pending", "Solve"];
-    final _colorPri = [
+    final priority = ["Open", "Pending", "Solve"];
+    final colorPri = [
       '#F83636'.HextoColor(),
       '#00B0FF'.HextoColor(),
       '#BDBDBD'.HextoColor(),
@@ -321,6 +247,10 @@ class ChatPageChild extends State<ChatPage>{
             customSnackBar(context);
           },
         ),
+        // IconButton(
+        //   icon: const Icon(Icons.videocam),
+        //   onPressed: () {},
+        // ),
         PopupMenuButton<int>(
           itemBuilder: (context) => [
             const PopupMenuItem(
@@ -357,7 +287,7 @@ class ChatPageChild extends State<ChatPage>{
                   .push(CupertinoPageRoute(builder: (context) => TicketPage()));
             } else if (menu == 3) {
               _buildActionPriority(context, 'Leave Conversation',
-                  _buildItemPriority(context, _priority, _colorPri));
+                  _buildItemPriority(context, priority, colorPri));
             }
           },
           icon: const Icon(
@@ -370,6 +300,40 @@ class ChatPageChild extends State<ChatPage>{
       ],
     );
   }
+
+  // @override
+  // void registrationStateChanged(RegistrationState state) {
+  //   setState(() {});
+  // }
+
+  // @override
+  // void transportStateChanged(TransportState state) {}
+
+  // @override
+  // void callStateChanged(Call call, CallState callState) {
+  //   if (callState.state == CallStateEnum.CALL_INITIATION) {
+  //     // Navigator.push(
+  //     //   context,
+  //     //   CupertinoPageRoute(
+  //     //     builder: (context) => CallScreenWidget(helper, call),
+  //     //   ),
+  //     // );
+  //   }
+  // }
+
+  // @override
+  // void onNewMessage(SIPMessageRequest msg) {
+  //   //Save the incoming message to DB
+  //   String? msgBody = msg.request.body as String?;
+  //   setState(() {
+  //     receivedMsg = msgBody;
+  //   });
+  // }
+
+  // @override
+  // void onNewNotify(Notify ntf) {
+  //   // TODO: implement onNewNotify
+  // }
 
   customSnackBar(BuildContext context) {
     showAdaptiveActionSheet(
@@ -413,7 +377,10 @@ class ChatPageChild extends State<ChatPage>{
                 width: MediaQuery.of(context).size.width - 40,
                 height: MediaQuery.of(context).size.width -
                     MediaQuery.of(context).size.width * 0.4,
-                // ignore: sort_child_properties_last
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                  color: kF4F4F4,
+                ),
                 child: DefaultTextStyle(
                     style: TextStyle(color: Colors.black),
                     child: Column(
@@ -421,7 +388,6 @@ class ChatPageChild extends State<ChatPage>{
                         Align(
                           alignment: Alignment.center,
                           child: Container(
-                            // ignore: sort_child_properties_last
                             child: Text(txt,
                                 style: const TextStyle(
                                     fontSize: 20.0,
@@ -436,11 +402,7 @@ class ChatPageChild extends State<ChatPage>{
                         ),
                         widget
                       ],
-                    )),
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: kF4F4F4,
-                )),
+                    ))),
           );
         });
   }
@@ -469,7 +431,7 @@ class ChatPageChild extends State<ChatPage>{
                       horizontal: 20.0, vertical: 5.0),
                   padding: const EdgeInsets.all(10.0),
                   child: Row(
-                    // ignore: sort_child_properties_last
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
                         status[index].toString(),
@@ -481,7 +443,6 @@ class ChatPageChild extends State<ChatPage>{
                         width: 20.0,
                       )
                     ],
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   )),
             );
           },
@@ -492,7 +453,7 @@ class ChatPageChild extends State<ChatPage>{
 }
 
 final ButtonStyle raisedButtonStyle = ElevatedButton.styleFrom(
-  onPrimary: Colors.black87,
+  foregroundColor: Colors.black87,
   primary: const Color.fromARGB(255, 11, 147, 115),
   minimumSize: const Size(88, 36),
   padding: const EdgeInsets.symmetric(horizontal: 16),

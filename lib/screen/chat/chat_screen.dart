@@ -10,10 +10,12 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
-import 'package:midesk/libs/auths/authorize.dart';
+// import 'package:midesk/libs/sip_ua.dart';
+// import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
+// import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
@@ -40,7 +42,9 @@ class _ChatsScreenState extends State<ChatsScreen> {
   bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
-  final scrollController = ScrollController();
+  //SIPUAHelper? get helper => widget._helper;
+  // late RegistrationState _registerState;
+  ScrollController scrollController = ScrollController();
   final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
   late ChatCubit _cubit;
@@ -53,24 +57,27 @@ class _ChatsScreenState extends State<ChatsScreen> {
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
 
-  void setupScrollController(context) {
-    scrollController.addListener(() {
-      if (scrollController.position.atEdge) {
-        if (scrollController.position.pixels != 0) {
-          _cubit.loadPosts();
-        }
-      }
-    });
+  void setupScrollController() {
+    print(scrollController.position.extentAfter);
+    if (scrollController.position.pixels ==
+        scrollController.position.maxScrollExtent) {
+      _cubit.loadMoreChats();
+    }
   }
 
   @override
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.loadPosts();
+    _cubit.fetchChats(refresh: true);
     _controller = TextEditingController();
     _controller.addListener(_onSearchChange);
-    setupScrollController(context);
+    // setupScrollController(context);
+
+    scrollController = ScrollController()..addListener(setupScrollController);
+
+    //helper!.addSipUaHelperListener(this);
+    //register();
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -87,15 +94,56 @@ class _ChatsScreenState extends State<ChatsScreen> {
     );
   }
 
+  // void register() {
+  //   final Map<String, String> _wsExtraHeaders = {
+  //     'Origin': ' https://sipproxy02-2020.mipbx.vn',
+  //     'Host': 'sipproxy02-2020.mipbx.vn:4533'
+  //   };
+  //   UaSettings settings = UaSettings();
+  //   settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
+  //   settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
+  //   settings.webSocketSettings.allowBadCertificate = true;
+  //   settings.uri = "sip:1223@pbx57.mipbx.vn";
+  //   settings.authorizationUser = "1223";
+  //   settings.password = "5353bc6962959e2a10e449ca642a5ac";
+  //   settings.displayName = "1223";
+  //   settings.userAgent = 'Sip Client';
+  //   settings.dtmfMode = DtmfMode.RFC2833;
+  //   //helper!.start(settings);
+  // }
+
   @override
   deactivate() {
     super.deactivate();
+    //helper!.removeSipUaHelperListener(this);
   }
 
   @override
   void dispose() {
     _controller.removeListener(_onSearchChange);
     super.dispose();
+  }
+
+  // @override
+  // void registrationStateChanged(RegistrationState state) {
+  //   if (state.state.toString().contains('RegistrationState.REGISTERED')) {
+  //     // ignore: unnecessary_this
+  //     setState(() {
+  //       receivedState = 'Registered';
+  //     });
+  //   } else {
+  //     setState(() {
+  //       receivedState = state.state.toString();
+  //     });
+  //   }
+  //   setState(() {
+  //     _registerState = state;
+  //   });
+  // }
+
+  String? stated(String? states) {
+    if (states == 'Registered') return 'Registered';
+    return 'ABC';
   }
 
   @override
@@ -158,7 +206,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
                     this.actionIcon = const Icon(Icons.search);
                     this.appBarTitle = const Text("Messenger");
                     _controller.text = "";
-                    _cubit.loadPosts(refresh: true);
+                    _cubit.fetchChats(refresh: true);
                   }
                 });
               })
@@ -216,62 +264,90 @@ class _ChatsScreenState extends State<ChatsScreen> {
     );
   }
 
+  // void _refreshRegister() {
+  //   final Map<String, String> _wsExtraHeaders = {
+  //     'Origin': ' https://sipproxy02-2020.mipbx.vn',
+  //     'Host': 'sipproxy02-2020.mipbx.vn:4533'
+  //   };
+  //   UaSettings settings = UaSettings();
+  //   settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
+  //   settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
+  //   settings.webSocketSettings.allowBadCertificate = true;
+  //   settings.uri = "sip:1223@pbx57.mipbx.vn";
+  //   settings.authorizationUser = "1223";
+  //   settings.password = "5353bc6962959e2a10e449ca642a5ac";
+  //   settings.displayName = "1223";
+  //   settings.userAgent = 'Sip Client';
+  //   settings.dtmfMode = DtmfMode.RFC2833;
+  //   //helper!.start(settings);
+  // }
+
   Widget _buildBody(BuildContext ctt) {
-    proceed(ChatMessage chats) {
+    void onTap(ChatMessage chats) {
       Navigator.push(
         context,
         CupertinoPageRoute(
           builder: (context) => BlocProvider(
-            create: (context) => ChatPageCubit(ChatRepository()),
+            create: (context) =>
+                ChatPageCubit(SocketService(), ChatRepository()),
             child: ChatPage(chats: chats),
           ),
         ),
-      );
+      ).then((value) {
+        _cubit.fetchChats(refresh: false);
+      });
     }
 
     return RefreshIndicator(onRefresh: () async {
-      BlocProvider.of<ChatCubit>(context).loadPosts(refresh: true);
+      BlocProvider.of<ChatCubit>(context).fetchChats(
+        refresh: true,
+      );
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
-      if (state is ChatLoading && state.isFirstFetch) {
-        return _loadingIndicator();
-      }
-
       List<ChatMessage> posts = [];
       bool isLoading = false;
 
-      if (state is ChatLoading) {
-        posts = state.oldChat;
-        isLoading = true;
+      if (state.status == StateStatus.loading) {
+        posts = state.chats;
+
+        return _loadingIndicator();
       }
-      if (state is ChatLoaded) {
+      isLoading = true;
+      if (state.status == StateStatus.loaded) {
         posts = state.chats;
       }
 
-      if (posts.isEmpty) {
-        return const Text("Nothing in data");
-      } else {
-        return ListView.builder(
-          key: refreshKey,
-          controller: scrollController,
-          itemBuilder: (context, index) {
-            if (index < posts.length) {
-              return index >= posts.length
-                  ? BottomLoader()
-                  : ChatCard(
-                      chats: posts[index],
-                      press: () => {proceed(posts[index])});
+      return ListView.builder(
+        key: refreshKey,
+        controller: scrollController,
+        itemBuilder: (context, index) {
+          if (index == posts.length) {
+            if (state.canLoadmore) {
+              return const Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.0),
+                child: Align(
+                    alignment: Alignment.center,
+                    child: CircularProgressIndicator(
+                      color: kThemeApp,
+                    )),
+              );
             } else {
-              Timer(const Duration(milliseconds: 30), () {
-                scrollController
-                    .jumpTo(scrollController.position.maxScrollExtent);
-              });
-
-              return _loadingIndicator();
+              return Container(
+                  padding: const EdgeInsets.all(10.0),
+                  alignment: Alignment.center,
+                  child: const Text(
+                    'No more ticket to load!',
+                    style: TextStyle(fontSize: 14.0, color: Colors.black54),
+                  ));
             }
-          },
-          itemCount: posts.length + (isLoading ? 1 : 0),
-        );
-      }
+          }
+          return ChatCard(
+              chats: posts[index],
+              press: () {
+                onTap(posts[index]);
+              });
+        },
+        itemCount: posts.length + 1,
+      );
     }));
   }
 
@@ -289,28 +365,48 @@ class _ChatsScreenState extends State<ChatsScreen> {
     return currentScroll >= (maxScroll * 0.9);
   }
 
-  void showMyDialog() {
-    showDialog(
-        barrierDismissible: false,
-        context: navigationService.navigatorKey.currentContext!,
-        builder: (_) {
-          timer = Timer(const Duration(seconds: 5), () {
-            BlocProvider.of<AuthenticationBloc>(context)
-                .add(AuthenticationLoggedOut());
-            PreferenceUtils.remove("profile");
-            Navigator.pop(navigationService.navigatorKey.currentContext!);
-          });
-          return Dialog(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            elevation: 0,
-            backgroundColor: Colors.transparent,
-            child: _buildChild(navigationService.navigatorKey.currentContext!),
-          );
-        }).then((value) => {
-          if (timer!.isActive) {timer!.cancel()}
-        });
-  }
+  // @override
+  // void callStateChanged(Call call, CallState state) {
+  //   // TODO: implement callStateChanged
+  // }
+
+  // @override
+  // void onNewMessage(SIPMessageRequest msg) {
+  //   // TODO: implement onNewMessage
+  // }
+
+  // @override
+  // void onNewNotify(Notify ntf) {
+  //   // TODO: implement onNewNotify
+  // }
+
+  // @override
+  // void transportStateChanged(TransportState state) {
+  //   // TODO: implement transportStateChanged
+  // }
+
+  // void showMyDialog() {
+  //   showDialog(
+  //       barrierDismissible: false,
+  //       context: navigationService.navigatorKey.currentContext!,
+  //       builder: (_) {
+  //         timer = Timer(const Duration(seconds: 5), () {
+  //           BlocProvider.of<AuthenticationBloc>(context)
+  //               .add(AuthenticationLoggedOut());
+  //           PreferenceUtils.remove("profile");
+  //           Navigator.pop(navigationService.navigatorKey.currentContext!);
+  //         });
+  //         return Dialog(
+  //           shape:
+  //               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+  //           elevation: 0,
+  //           backgroundColor: Colors.transparent,
+  //           child: _buildChild(navigationService.navigatorKey.currentContext!),
+  //         );
+  //       }).then((value) => {
+  //         if (timer!.isActive) {timer!.cancel()}
+  //       });
+  // }
 
   _buildChild(BuildContext context) {
     return Container(

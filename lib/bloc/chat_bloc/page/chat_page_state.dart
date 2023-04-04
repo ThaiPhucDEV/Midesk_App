@@ -23,17 +23,20 @@ class ChatPageLoading extends ChatPageState {
 }
 
 class ChatPageLoaded extends ChatPageState {
-  final Data responseMessage;
+  final List<BaseMessenger> messageDetails;
+  // final List<MessageDetail> BaseMessenger;
 
-  const ChatPageLoaded(this.responseMessage);
+  ChatPageLoaded(
+    this.messageDetails,
+  );
   @override
-  List<Object?> get props => [responseMessage];
+  List<Object?> get props => [messageDetails];
 
   ChatPageLoaded copyWith({
-    Data? responseMessage,
+    List<BaseMessenger>? responseMessage,
   }) {
     return ChatPageLoaded(
-      responseMessage ?? this.responseMessage,
+      responseMessage ?? this.messageDetails,
     );
   }
 }

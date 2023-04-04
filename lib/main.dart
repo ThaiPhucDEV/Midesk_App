@@ -26,6 +26,7 @@ import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/local_notification_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
+import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
@@ -128,7 +129,8 @@ class _MyAppState extends State<MyApp> {
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(), child: const ChatsScreen()),
+            create: (context) => ChatCubit(SocketService()),
+            child: const ChatsScreen()),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
         ),

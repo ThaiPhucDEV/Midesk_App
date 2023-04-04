@@ -55,6 +55,7 @@ class _TicketScreenState extends State<TicketScreen> {
   void dispose() {
     // TODO: implement dispose
     super.dispose();
+    // _bloc.dispore();
     controller.removeListener(_scrollListener);
   }
 
@@ -64,9 +65,8 @@ class _TicketScreenState extends State<TicketScreen> {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     print(controller.position.extentAfter);
-    if (controller.position.extentAfter < 500) {
-      _bloc.loadTicketsLoadMore(id: id);
-      // _bloc.getTicket();
+    if (controller.position.pixels == controller.position.maxScrollExtent) {
+      _bloc.loadmoreTicket(id: id);
     }
   }
 
@@ -233,23 +233,31 @@ class _TicketScreenState extends State<TicketScreen> {
                         .loadTickets(refresh: true, id: id)
                         .whenComplete(() => _bloc.getTotalTicketcubit());
                   },
-                  child: BlocConsumer<TicketsCubit, TicketsState>(
-                    listener: (context, state) {
-                      if (state.status == StateStatus.failureToken) {
-                        // return _buildTicketsError(data: state.message);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Failure Token')));
-                      }
-                    },
+                  child: BlocBuilder<TicketsCubit, TicketsState>(
                     builder: (context, state) {
                       if (state.status == StateStatus.failure) {
-                        // return _buildTicketsError(data: state.message);
-                        return const Center(
-                          child: Text(AppString.textInternetFail),
+                        return Center(
+                          child: Text(state.message),
                         );
-                      } else if (state.status == StateStatus.failureToken) {
-                        // return _buildTicketsError(data: state.message);
-                        return Text(' token');
+                      }
+                      if (state.status == StateStatus.failureToken) {
+                        return Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(state.message),
+                              SizedBox(
+                                height: 15.0,
+                              ),
+                              IconButton(
+                                icon: Icon(Icons.replay),
+                                onPressed: () {
+                                  _bloc.loadTickets(refresh: true);
+                                },
+                              )
+                            ],
+                          ),
+                        );
                       }
                       if (state.status == StateStatus.loading) {
                         return Stack(children: [
@@ -280,10 +288,10 @@ class _TicketScreenState extends State<TicketScreen> {
               padding: const EdgeInsets.only(top: 10.0),
               controller: controller,
               itemBuilder: (context, index) {
-                if (index == state.tickets.data.length) {
-                  if (BlocProvider.of<TicketsCubit>(context).canLoadmore) {
+                if (index == state.tickets.length) {
+                  if (state.canLoadmore) {
                     return const Padding(
-                      padding: EdgeInsets.only(top: 8.0),
+                      padding: EdgeInsets.symmetric(vertical: 8.0),
                       child: Align(
                           alignment: Alignment.center,
                           child: CircularProgressIndicator(
@@ -302,7 +310,7 @@ class _TicketScreenState extends State<TicketScreen> {
                   }
                 }
 
-                var item = state.tickets.data[index];
+                var item = state.tickets[index];
                 return ItemTicket(
                     indexx: index,
                     ticket: item.title,
@@ -320,9 +328,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     datecreate: item.getTicketsComment.datecreate);
               },
               shrinkWrap: true,
-              itemCount: (state.status == StateStatus.loading)
-                  ? state.tickets.data.length
-                  : state.tickets.data.length + 1,
+              itemCount: state.tickets.length + 1,
             ),
           )
         ],

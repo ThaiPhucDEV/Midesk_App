@@ -1,11 +1,14 @@
 import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
+// import 'package:midesk/libs/src/sanity_check.dart';
+// import 'package:midesk/libs/src/utils.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../../model/user/User.dart';
+import '../../../../network/app_exception.dart';
 import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
@@ -17,18 +20,48 @@ class TicketsCubit extends Cubit<TicketsState> {
   // var a = PreferenceUtils.init();
 
   int limit = 10;
-  bool canLoadmore = true;
 
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
 /*-----tickets------*/
+  void loadmoreTicket({TicketsFilter? filter, int? id}) async {
+    emit(state.copyWith(canLoadmore: true));
+    if (state.canLoadmore == false) return;
+    emit(state.copyWith(page: state.page + 1));
+    var data = await repository.fetchTickets(
+      id: id ?? 0,
+      limit: limit,
+      filter: state.filter,
+      page: state.page,
+    );
+    var data2 = data['data']['data'] != null
+        ? (data['data']['data'] as List)
+            .map((e) => Tickets.fromRawJson(e))
+            .toList()
+        : [];
+    int lengthTotal = data['data']['total'];
+    int lengthTo = (data['data']['to']) != null
+        ? data['data']['to']
+        : data['data']['total'];
+    emit(state.copyWith(
+        canLoadmore: true,
+        page: state.page,
+        tickets: [...state.tickets, ...data2],
+        status: StateStatus.success,
+        filter: state.filter));
+    if (lengthTo == lengthTotal) {
+      emit(state.copyWith(canLoadmore: false));
+    } else {
+      emit(state.copyWith(canLoadmore: true));
+    }
+  }
+
   getTicket() {
     var data = User.fromJson(userMap);
     var idUser = data.data_user.agent_id;
     if (state.department != null) {
       // khong chon department
       final id = state.selectedDepartment;
-
       getTicketByDepartmentCubit(id: id);
     } else {
       // da chon department
@@ -56,8 +89,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     ]);
   }
 
-  dispore() {}
-
   changeTicketFilter(TicketsFilter filters, int? id) async {
     emit(state.copyWith(filter: filters, status: StateStatus.success));
     await loadTickets(refresh: true, filter: filters, id: id);
@@ -82,12 +113,16 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     // if (state.status == StateStatus.success) {
     //   emit(state.copyWith(status: StateStatus.loading));
-    ListTicket resultTickets = await repository.fetchTickets(
+
+    var resultTickets = await repository.fetchTickets(
         page: 1, id: id, limit: limit, filter: state.filter);
     var resultTotal = await repository.getTotalTicketRepo();
     if (resultTickets != null && resultTotal != null) {
+      var data = (resultTickets['data']['data'] as List)
+          .map((e) => Tickets.fromRawJson(e))
+          .toList();
       emit(state.copyWith(
-          tickets: resultTickets,
+          tickets: data,
           status: StateStatus.success,
           dataTotal: resultTotal['data']['data2']));
     }
@@ -114,7 +149,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future getTicketByDepartmentCubit({required int id}) async {
     emit(state.copyWith(status: StateStatus.loading));
-    ListTicket data = await repository.getTicketByDepartmentRepo(id: id);
+    List<Tickets> data = await repository.getTicketByDepartmentRepo(id: id);
     emit(state.copyWith(tickets: data, status: StateStatus.success));
   }
 
@@ -126,62 +161,59 @@ class TicketsCubit extends Cubit<TicketsState> {
   Future<void> loadTickets(
       {bool refresh = false, TicketsFilter? filter, int? id}) async {
     if (refresh == true) {
-      emit(state.copyWith(status: StateStatus.loading));
-      canLoadmore = true;
+      emit(state.copyWith(status: StateStatus.loading, page: 1));
+      // canLoadmore = true;
       limit = 10;
     }
-    if (canLoadmore == false) {
-      return;
-    }
+    // if (canLoadmore == false) {
+    //   return;
+    // }
     // emit(state.copyWith(state: StateStatus.loading));
     await repository
         .fetchTickets(id: id ?? 0, limit: limit, filter: state.filter, page: 1)
         .then((value) {
-      if (value.data.isEmpty || value.data == []) {
-        canLoadmore = false;
-        emit(state.copyWith(status: StateStatus.success, tickets: value));
-        return;
-      } else {
-        canLoadmore = true;
-        limit = value.data.length + 10;
-        emit(state.copyWith(
-            tickets: value, status: StateStatus.success, filter: state.filter));
-      }
-      if (value.data.length < 10) {
-        canLoadmore = false;
-        emit(state.copyWith(status: StateStatus.success));
-        return;
-      }
-    }).onError((error, stackTrace) {
-      print("This Bug Fetchticket" + error.toString());
-      // emit(state.copyWith(status: StateStatus.failure));
-      canLoadmore = false;
-      print(stackTrace);
-      emit(state.copyWith(status: StateStatus.failure));
+      // if (value.data.isEmpty || value.data == []) {
+      //   canLoadmore = false;
+      //   emit(state.copyWith(status: StateStatus.success, tickets: value));
+      //   return;
+      // }
+      List<Tickets>? data2 = value['data']['data'] != null
+          ? (value['data']['data'] as List)
+              .map((e) => Tickets.fromRawJson(e))
+              .toList()
+          : [];
+      emit(state.copyWith(
+          tickets: data2, status: StateStatus.success, filter: state.filter));
+    }).onError((UnauthorisedException error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatus.failureToken, message: 'Refresh Layout !'));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
     });
+    // if (repository)
   }
 
   Future<void> loadTicketsLoadMore(
       {bool refresh = false, TicketsFilter? filter, int? id}) async {
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading));
-      canLoadmore = true;
+      // canLoadmore = true;
       limit = 10;
     }
-    if (canLoadmore == false) {
-      return;
-    }
+    // if (canLoadmore == false) {
+    // return;
+    // }
 
     await repository
         .fetchTickets(
             id: id ?? 0, limit: limit, filter: state.filter, page: state.page)
         .then((value) {
       if (value.data.isEmpty || value.data == []) {
-        canLoadmore = false;
+        // canLoadmore = false;
         emit(state.copyWith(status: StateStatus.success));
         return;
       } else {
-        canLoadmore = true;
+        // canLoadmore = true;
         limit = value.data.length + 10;
         // limit = 10;
         // if (state.tickets.data.length == value.to) {
@@ -198,7 +230,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             tickets: value, status: StateStatus.success, filter: state.filter));
       }
       if (value.data.length < 10 || value.data.length <= 0) {
-        canLoadmore = false;
+        // canLoadmore = false;
         emit(state.copyWith(status: StateStatus.success));
         return;
       }

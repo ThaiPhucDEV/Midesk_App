@@ -23,6 +23,8 @@ class DioHttpProvider {
   String baseV2 = AppEnvironment(version: 'v2').getApiURL();
 
   Dio? dio;
+  var fakeToken =
+      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjgwMzczMDQ5LCJleHAiOjE2ODAzOTEwNDksIm5iZiI6MTY4MDM3MzA0OSwianRpIjoiS1hwUDExR2ZUT1FVd2ZaZCIsInN1YiI6MTA2MCwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.7xc-EQy_pVqEKEMflrBeK4xVlRv8fvaCyGiT6FzHokw';
   final NavigationService navigationService = locator<NavigationService>();
 
   DioHttpProvider() {
@@ -46,9 +48,13 @@ class DioHttpProvider {
       onError: (DioError error, handler) async {
         print("onError DioHTTPProvider:: $error");
         if ((error.response?.statusCode == 401)) {
-          if (await refreshToken()) {
-            return handler.resolve(await _retry(error.requestOptions));
+          // if (await refreshToken()) {
+          if (refreshToken() == true) {
+            handler.resolve(await _retry(error.requestOptions));
+          } else {
+            return;
           }
+          // }
         }
         if (error.type == DioErrorType.receiveTimeout) {
           print(error.type.toString());
@@ -182,8 +188,6 @@ class DioHttpProvider {
       );
       if (res != null) {
         responseJson = _returnResponse(res);
-        print(responseJson.toString());
-        print(responseJson.toString());
         print(responseJson.toString());
       }
     } on DioError catch (e) {

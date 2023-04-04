@@ -7,8 +7,6 @@ import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/screen/assistant/login_screen.dart';
-import 'package:midesk/store/share_preference_manager.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

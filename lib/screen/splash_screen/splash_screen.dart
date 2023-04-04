@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
+import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flutter/cupertino.dart';
+import '../../bloc/auth_bloc/auth_state.dart';
 import '../../theme/image.dart';
 import '../assistant/login_form.dart';
 
@@ -24,9 +28,9 @@ class _SplashScreenState extends State<SplashScreen> {
   _SplashScreenState(this.userRepository);
 
   void startTimer() {
-    Timer(const Duration(seconds: 3), () {
-      navigateUser(); //It will redirect  after 3 seconds
-    });
+    // Timer(const Duration(seconds: 3), () {
+    navigateUser(); //It will redirect  after 3 seconds
+    // });
   }
 
   @override
@@ -35,23 +39,23 @@ class _SplashScreenState extends State<SplashScreen> {
     startTimer();
   }
 
-  void navigateUser() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String? status = prefs.getString('keytoken');
-    if (status != null) {
-      Navigator.pushAndRemoveUntil(
-          context,
-          CupertinoPageRoute(builder: (context) => HomeScreen()),
-          (route) => false);
-    } else {
-      Navigator.pushAndRemoveUntil(
-          context,
-          CupertinoPageRoute(
-              builder: (context) => LoginScreen(
-                    userRepository: userRepository,
-                  )),
-          (route) => false);
-    }
+  navigateUser() async {
+    BlocBuilder<AuthenticationBloc, AuthenticationState>(
+      builder: (context, state) {
+        switch (state.page) {
+          case AuthenticationPage.intro:
+            return IntroPage(
+              userRepository: userRepository,
+            );
+          case AuthenticationPage.login:
+            return LoginScreen(
+              userRepository: userRepository,
+            );
+          case AuthenticationPage.main:
+            return const HomeScreen();
+        }
+      },
+    );
   }
 
   @override

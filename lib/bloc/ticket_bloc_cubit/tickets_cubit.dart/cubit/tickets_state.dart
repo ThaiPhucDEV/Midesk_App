@@ -133,7 +133,7 @@ class TicketsState {
   //--ticket--//
   final StateStatus status;
   final String message;
-  final ListTicket tickets;
+  final List<Tickets> tickets;
   final List<dynamic> agents;
   final String agent;
   final int idDepartment;
@@ -149,10 +149,12 @@ class TicketsState {
   final Datas1 contacts;
   final FilterTicketStatus filterTicketStatus;
   int page;
+  bool canLoadmore;
   TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
       this.department,
+      this.canLoadmore = true,
       this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
@@ -166,7 +168,7 @@ class TicketsState {
       this.filter = TicketsFilter.yourUnresolved,
       this.message = '',
       this.filterTicketStatus = FilterTicketStatus.statusDefault,
-      this.tickets = const ListTicket.empty()});
+      this.tickets = const []});
 
   TicketsState copyWith(
       {StateStatus? status,
@@ -176,6 +178,7 @@ class TicketsState {
       List<dynamic>? departments,
       String? agent,
       int? idAgent,
+      bool? canLoadmore,
       int? page,
       int? selectedDepartment,
       int? idDepartment,
@@ -183,7 +186,7 @@ class TicketsState {
       String? message,
       int? isCount,
       FilterTimeTicketContact? filterTimeTicketContact,
-      ListTicket? tickets,
+      List<Tickets>? tickets,
       Datas1? contacts,
       FilterTicketStatus? filterTicketStatus}) {
     return TicketsState(
@@ -193,6 +196,7 @@ class TicketsState {
       page: page ?? this.page,
       idAgent: idAgent ?? this.idAgent,
       departments: departments ?? this.departments,
+      canLoadmore: canLoadmore ?? this.canLoadmore,
       contacts: contacts ?? this.contacts,
       isCount: isCount ?? this.isCount,
       agent: agent ?? this.agent,

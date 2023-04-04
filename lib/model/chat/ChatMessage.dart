@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:midesk/model/chat/MessageDetail.dart';
+
 class DataMessage {
   final int current_page;
   final List<ChatMessage> data;
@@ -55,7 +57,7 @@ class ChatMessage {
   final String? channel;
   final String? id_channel;
   final String? id_page;
-  final String? id_key;
+  final String id_key;
   final String? avatar;
   final String? assign_name;
 
@@ -72,26 +74,30 @@ class ChatMessage {
       this.channel,
       this.id_channel,
       this.id_page,
-      this.id_key, this.avatar, this.assign_name});
+      this.id_key = '',
+      this.avatar,
+      this.assign_name});
 
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatMessage(
-      id: jsonData['id'],
-      groupid: jsonData['groupid'],
-      name: jsonData['name'],
-      message: jsonData['message'],
-      datecreate: jsonData['datecreate'],
-      phone: jsonData['phone'],
-      tag: jsonData['tag'] == null ? [] : (jsonData['tag']),
-      type: jsonData['type'] == null ? "" : (jsonData['type']),
-      email: jsonData['email'],
-      channel: jsonData['channel'],
-      id_channel: jsonData['id_channel'],
-      id_page: jsonData['id_page'],
-      id_key: jsonData['id_key'],
-      avatar: jsonData['avatar'] == null ? "https://el.tvu.edu.vn/images/avatar/no-avatar.png" : (jsonData['avatar']),
-      assign_name: jsonData['assign_name'] == null ? "" : (jsonData['assign_name'])
-    );
+        id: jsonData['id'],
+        groupid: jsonData['groupid'],
+        name: jsonData['name'],
+        message: jsonData['message'],
+        datecreate: jsonData['datecreate'],
+        phone: jsonData['phone'],
+        tag: jsonData['tag'] == null ? [] : (jsonData['tag']),
+        type: jsonData['type'] == null ? "" : (jsonData['type']),
+        email: jsonData['email'],
+        channel: jsonData['channel'],
+        id_channel: jsonData['id_channel'],
+        id_page: jsonData['id_page'],
+        id_key: jsonData['key_id'] ?? jsonData['id_key'] ?? '',
+        avatar: jsonData['avatar'] == null
+            ? "https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg"
+            : (jsonData['avatar']),
+        assign_name:
+            jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
   }
   Map<String, dynamic> toJson() {
     return {
@@ -111,5 +117,10 @@ class ChatMessage {
       "avatar": avatar,
       "assign_name": assign_name
     };
+  }
+
+  @override
+  String toString() {
+    return 'ChatMessage(id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, tag: $tag, type: $type, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name)';
   }
 }

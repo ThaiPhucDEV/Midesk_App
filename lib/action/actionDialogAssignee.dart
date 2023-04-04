@@ -151,7 +151,6 @@ class DialogAssignee {
       required TicketDetailState state}) {
     var user = User.fromJson(userMap!);
     var id = user.data_user.agent_id;
-    var idContact = user.data_user.contactId;
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     bool loading = true;
     cubitDetails.fetchRequester().then((value) => loading = false); //

@@ -1,22 +1,56 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+
 import 'package:midesk/model/chat/ChatMessage.dart';
 
-abstract class ChatState {}
+enum StateStatus { init, loading, loaded, failure }
 
-class ChatInitial extends ChatState {}
-
-class ChatLoaded extends ChatState {
+class ChatState {
   final List<ChatMessage> chats;
-  ChatLoaded(this.chats);
+  final String mess;
+  final StateStatus status;
+  bool canLoadmore;
+  int page;
+  ChatState({
+    this.chats = const [],
+    this.page = 1,
+    this.mess = '',
+    this.canLoadmore = false,
+    this.status = StateStatus.init,
+  });
+  ChatState copyWith(
+      {List<ChatMessage>? chats,
+      String? mess,
+      int? page,
+      StateStatus? status,
+      bool? canLoadmore}) {
+    return ChatState(
+      page: page ?? this.page,
+      chats: chats ?? this.chats,
+      canLoadmore: canLoadmore ?? this.canLoadmore,
+      status: status ?? this.status,
+      mess: mess ?? this.mess,
+    );
+  }
 }
+// abstract class ChatState {}
 
-class ChatLoading extends ChatState {
-  final List<ChatMessage> oldChat;
-  final bool isFirstFetch;
+// class ChatInitial extends ChatState {}
 
-  ChatLoading(this.oldChat, {this.isFirstFetch = false});
-}
+// class ChatLoaded extends ChatState {
+//   final List<ChatMessage> chats;
+//   ChatLoaded(this.chats);
+// }
 
-class ChatFailure extends ChatState {
- final List<ChatMessage> chats;
-  ChatFailure(this.chats);
-}
+// class ChatLoading extends ChatState {
+//   final List<ChatMessage> oldChat;
+//   final bool isFirstFetch;
+
+//   ChatLoading(this.oldChat, {this.isFirstFetch = false});
+// }
+
+// class ChatFailure extends ChatState {
+//   final List<ChatMessage> chats;
+//   ChatFailure(this.chats);
+// }
