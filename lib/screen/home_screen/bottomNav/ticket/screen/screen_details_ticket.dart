@@ -19,7 +19,6 @@ import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_category.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merge.dart';
@@ -36,12 +35,9 @@ import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
-import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
-import 'screen_macro.dart';
-import 'screen_seemore.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
 class DetailTicketScreen extends StatefulWidget {
@@ -58,19 +54,15 @@ class DetailTicketScreen extends StatefulWidget {
 }
 
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late TicketDetailCubit _cubit;
   TextEditingController txtWriteReplyController = TextEditingController();
   TextEditingController textSearchAssigneeController = TextEditingController();
-  // final titleController = TextEditingController();
   TextEditingController editRequesterController = TextEditingController();
   TextEditingController txtSearchCategory = TextEditingController();
   List<dynamic>? dataImages;
   final auth = Authorize();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   FocusNode focusNode = FocusNode();
-  late List<XFile> _image = [];
-  late List<XFile>? _files = [];
   List<XFile>? imageFileList = [];
   final ImagePicker imagePicker = ImagePicker();
   Object? selectedRadioStatus;
@@ -79,11 +71,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   bool visibility = true;
   Object? selectedRadioPriority;
   final key = GlobalKey<ScaffoldState>();
+
   final List<String> items = [
     AppString.textPublicReply,
     AppString.textInternalReply
   ];
-  late TicketsCubit tickets;
   String dropdownValue = AppString.textInternalReply;
   dynamic index;
   bool isHiddenReply = false;
@@ -121,15 +113,14 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     kSolvedStatus
   ];
   final _formKey = GlobalKey<FormState>();
+
   @override
   void initState() {
     super.initState();
     auth.init(userMap);
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString());
-    // titleController.text;/
     _cubit.changeStateIsShowOption(false);
-
     focusNode.addListener(() {
       if (!focusNode.hasFocus) {
         _cubit.changeStateIsShowOption(false);
@@ -143,7 +134,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         elevation: 0,
         backgroundColor: kAppBar,
         leading: IconButton(
-          icon: Icon(Icons.keyboard_backspace_rounded),
+          icon: const Icon(Icons.keyboard_backspace_rounded),
           onPressed: () {
             Navigator.pop(context);
           },
@@ -162,35 +153,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-        onTap: () => unFocus(),
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
             listener: (context, state) {
-          // if (state.ticketstatus == TicketDetailStatus.failure) {
-          //   showDialog(
-          //       context: context,
-          //       builder: (context) {
-          //         return CupertinoAlertDialog(
-          //           title: Text('Update Failed!'),
-          //           content: Text(state.mess),
-          //           actions: <Widget>[
-          //             TextButton(
-          //                 onPressed: () {
-          //                   Navigator.of(context).pop();
-          //                 },
-          //                 child: Text('OK')),
-          //           ],
-          //         );
-          //       });
-          // }
           print(state.ticket.status);
         }, builder: (context, state) {
-          // if (state.ticketstatus == TicketDetailStatus.failure) {
-          //   return appbar(
-          //       body: const Center(
-          //         child: Text('Vui lòng kiểm tra lại kết nối mạng!!!'),
-          //       ),
-          //       title: "Lỗi kết nối");
-          // }
           if (state.ticketstatus == TicketDetailStatus.loadingImage) {
             return Stack(
               children: [
@@ -205,8 +172,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                       //   automaticallyImplyLeading: false,
-                      title: _buildAppbar(context, state.ticket, state,
-                          txtWriteReplyController),
+                      title: _buildAppbar(
+                        context,
+                        state.ticket,
+                        state,
+                      ),
                     ),
                     key: key,
                     body: Column(
@@ -223,11 +193,39 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             );
           }
           if (state.ticketstatus == TicketDetailStatus.loading) {
-            return appbar(
-                body: Center(
-                  child: ItemLoading(title: AppString.textLoading),
-                ),
-                title: "Loading...");
+            return Stack(
+              children: [
+                Scaffold(
+                    appBar: AppBar(
+                      elevation: 0,
+                      backgroundColor: kAppBar,
+                      leading: IconButton(
+                        icon: const Icon(
+                          Icons.keyboard_backspace_rounded,
+                        ),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                      //   automaticallyImplyLeading: false,
+                      title: _buildAppbar(
+                        context,
+                        state.ticket,
+                        state,
+                      ),
+                    ),
+                    key: key,
+                    body: Column(
+                      children: [
+                        buildContent(context),
+                        buildBottom(context, state),
+                      ],
+                    )),
+                Scaffold(
+                  body: LoadingWidget(title: AppString.textLoading),
+                  backgroundColor: Colors.transparent,
+                )
+              ],
+            );
+            ;
           }
           if (state.ticketstatus == TicketDetailStatus.failure) {
             return appbar(
@@ -248,16 +246,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   //   automaticallyImplyLeading: false,
-                  title: _buildAppbar(
-                      context, state.ticket, state, txtWriteReplyController),
+                  title: _buildAppbar(context, state.ticket, state),
                 ),
                 key: key,
                 body: RefreshIndicator(
                     onRefresh: () async {
-                      _cubit.fetchTicket(
-                          id: widget.id.toString(), refresh: true);
-                      _cubit.getCategorysCubit(idParent: 0);
-                      _cubit.isSend(valueNew: state.isSend = false);
+                      handelRefresh(state);
                     },
                     child: Column(
                       // padding: EdgeInsets.zero,
@@ -267,19 +261,22 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       ],
                     )));
           }
-          return Card(child: Center(child: Text('Error load detail ticket')));
+          return Card(
+              child: Center(
+                  child: ItemLoading(title: 'Loading...', colors: Colors.red)));
         }));
   }
 
-  unFocus() {
-    FocusManager.instance.primaryFocus?.unfocus();
+  void handelRefresh(TicketDetailState state) {
+    _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
+    _cubit.getCategorysCubit(idParent: 0);
+    _cubit.isSend(valueNew: state.isSend = false);
   }
 
   _buildAppbar(
     BuildContext context,
     Ticketdetail states,
     TicketDetailState state,
-    TextEditingController controller,
   ) {
     return Container(
       color: kAppBar,
@@ -307,30 +304,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     alignment: Alignment.centerLeft,
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
-                        // _cubit.changeUpdate(isComment: true);
                         if (state.isSend == true) {
-                          // if (state.isComment == true) {
-                          //   _cubit.classifyCommentCubit(
-                          //       id: widget.id.toString(),
-                          //       classifyComment: state.classify,
-                          //       content: controller.text, //textreply
-                          //       idTicket: widget.id);
-                          // }
-                          // if (state.isSend == true) {
-                          //   _cubit.sendFileToServe(widget.id);
-                          // }
-                          _cubit.updateTicketAll(
-                              category: state.idCategory,
-                              content: controller.text,
-                              idAgent: state.idAgent,
-                              idRequester: state.idRequester,
-                              idTicket: state.ticket.id,
-                              priority: state.dataPriority,
-                              status: state.dataStatus,
-                              title: state.ticket.title);
-                          _cubit.changeUpdate(isSend: false);
-                          txtWriteReplyController.clear();
-                          _cubit.changeVisible(payload: true);
+                          handelSubmited(state);
                         }
                       }
                     },
@@ -1266,7 +1241,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     showCategories(
                                       ticketId: state.ticket.id,
                                       parentId: 0,
-                                      list: list,  
+                                      list: list,
                                     );
                                   }
                                 },
@@ -2079,27 +2054,65 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           Expanded(
             flex: 7,
             child: Container(
-                // alignment: Alignment.centerRight,
-                // padding: const EdgeInsets.only(right: 15.0),
-                // child: GestureDetector(
-                //     onTap: () {
-                //       Navigator.push(
-                //           context,
-                //           CupertinoPageRoute(
-                //               builder: (BuildContext context) =>
-                //                   const MacroScreen()));
-                //     },
-                //     child: SvgPicture.asset(
-                //       'assets/icon/thunder-icon.svg',
-                //       width: 20.0,
-                //       height: 20.0,
-                //       color: k9E9E9E,
-                //     )),
-                ),
+              padding: const EdgeInsets.only(right: 14.0),
+              alignment: Alignment.centerRight,
+              child: Stack(
+                children: [
+                  InkWell(
+                      onTap: () {
+                        if (_formKey.currentState!.validate()) {
+                          // _cubit.changeUpdate(isComment: true);
+                          if (state.isSend == true) {
+                            handelSubmited(state);
+                          }
+                        }
+                      },
+                      child: (state.isSend == true)
+                          ? SvgPicture.asset(
+                              'assets/icon/send_icon.svg',
+                              height: 22.0,
+                              width: 22.0,
+                              color: Colors.blue,
+                            )
+                          : SvgPicture.asset(
+                              'assets/icon/send_icon.svg',
+                              height: 22.0,
+                              width: 22.0,
+                              color: kGreyTextColor,
+                            )),
+                  if (state.isSend == true)
+                    Positioned(
+                      left: 9.0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(10.0)),
+                        height: 8.0,
+                        width: 8.0,
+                      ),
+                    )
+                ],
+              ),
+            ),
           )
         ],
       ),
     );
+  }
+
+  void handelSubmited(TicketDetailState state) {
+    _cubit.updateTicketAll(
+        category: state.idCategory,
+        content: txtWriteReplyController.text,
+        idAgent: state.idAgent,
+        idRequester: state.idRequester,
+        idTicket: state.ticket.id,
+        priority: state.dataPriority,
+        status: state.dataStatus,
+        title: state.ticket.title);
+    _cubit.changeUpdate(isSend: false);
+    txtWriteReplyController.clear();
+    _cubit.changeVisible(payload: true);
   }
 
   dropdownCallback(String? selectedValue) {
@@ -2216,14 +2229,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   onPressed: () async {
                                     _cubit.searchCategoryCubit(
                                         name: txtSearchCategory.text);
-                                    // if (contextt != null) {
-                                    //   // ignore: use_build_context_synchronously
-                                    //   Navigator.of(context).pop();
-                                    // }
-                                    // showCategoriesSearch(
-                                    //     list: ss,
-                                    //     parentId: state.idParentCategory,
-                                    //     ticketId: state.ticket.id);
                                   },
                                   icon: Icon(Icons.search),
                                 ),
@@ -2258,14 +2263,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   onPressed: () async {
                                     _cubit.searchCategoryCubit(
                                         name: txtSearchCategory.text);
-                                    // if (contextt != null) {
-                                    //   // ignore: use_build_context_synchronously
-                                    //   Navigator.of(context).pop();
-                                    // }
-                                    // showCategoriesSearch(
-                                    //     list: ss,
-                                    //     parentId: state.idParentCategory,
-                                    //     ticketId: state.ticket.id);
                                   },
                                   icon: Icon(Icons.search),
                                 ),
@@ -2282,6 +2279,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   for (var item in list)
                                     InkWell(
                                       onTap: () async {
+                                        _cubit.isSend(valueNew: true);
                                         if (item['childs'] == null ||
                                             item['childs'].isEmpty) {
                                           _cubit.changeIdCategory(item['id']);

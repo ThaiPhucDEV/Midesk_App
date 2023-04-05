@@ -194,6 +194,7 @@ class DioHttpProvider {
       print(e.response?.statusCode.toString());
       print('try catch Api:::');
       print(e.response?.data.toString());
+      responseJson = _returnResponse(e.response);
       responseJson = e.response!.data;
     }
     return responseJson;

@@ -36,7 +36,8 @@ const kGreenColor = Color(0xFF6FC859);
 
 class ScreenNewTicket extends StatefulWidget {
   const ScreenNewTicket({Key? key}) : super(key: key);
-
+  // final String name;
+  // final int id;
   @override
   State<ScreenNewTicket> createState() => _ScreenNewTicketState();
 }
@@ -1503,7 +1504,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       required TicketNewState state}) {
     var user = User.fromJson(userMap);
 
-    int idAgent = user.data_user.agent_id;
+    var infoAgent = user.data_user;
 
     bool loading = true;
     cubit = context.read<TicketNewCubit>();
@@ -1595,7 +1596,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                       cubit.changeKindSend(
                                                           value: false);
                                                       cubit.changeRequest(
-                                                          data: state
+                                                          requester: state
                                                               .contacts
                                                               .data[index]
                                                               .fullname,
@@ -1604,7 +1605,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                               .data[index]
                                                               .phone);
                                                       txtQuery.clear();
-
                                                       Navigator.pop(context);
                                                     },
                                                     title: Text(
@@ -1695,11 +1695,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     TextButton(
                                         onPressed: () {
                                           cubit.changeRequest(
-                                              data: User.fromJson(userMap)
-                                                  .data_user
-                                                  .fullname);
+                                              requester: infoAgent.fullname);
                                           cubit.changeIdRequester(
-                                              idRequest: idAgent);
+                                              idRequest: infoAgent.agent_id);
                                           cubit.changeKindSend(value: true);
                                           Navigator.pop(context);
                                         },

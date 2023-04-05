@@ -23,35 +23,35 @@ class ScreenProfile extends StatefulWidget {
 }
 
 class _ScreenProfileState extends State<ScreenProfile> {
-  TextEditingController CompanyController = TextEditingController();
-  TextEditingController PhoneController = TextEditingController();
-  TextEditingController EmailController = TextEditingController();
-  TextEditingController PositionController = TextEditingController();
-  TextEditingController FacebookController = TextEditingController();
-  TextEditingController ZaloController = TextEditingController();
-  TextEditingController AddressController = TextEditingController();
-  TextEditingController RelationshipController = TextEditingController();
-  TextEditingController GroupController = TextEditingController();
-  TextEditingController TagController = TextEditingController();
-  TextEditingController OwnerController = TextEditingController();
+  TextEditingController companyController = TextEditingController();
+  TextEditingController phoneController = TextEditingController();
+  TextEditingController emailController = TextEditingController();
+  TextEditingController positionController = TextEditingController();
+  TextEditingController facebookController = TextEditingController();
+  TextEditingController zaloController = TextEditingController();
+  TextEditingController addressController = TextEditingController();
+  TextEditingController relationshipController = TextEditingController();
+  TextEditingController groupController = TextEditingController();
+  TextEditingController tagController = TextEditingController();
+  TextEditingController ownerController = TextEditingController();
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    CompanyController.text =
+    companyController.text =
         widget.contact.getCustomer.map((e) => (e.fullname)).join(", ");
-    PositionController.text = widget.contact.position;
-    PhoneController.text = widget.contact.phone.join(", ");
-    EmailController.text = widget.contact.email.map((e) => (e)).join(", ");
-    FacebookController.text = widget.contact.facebookName;
-    ZaloController.text = widget.contact.zaloName;
-    AddressController.text = widget.contact.address;
-    RelationshipController.text = widget.contact.relationTitle;
-    GroupController.text = widget.contact.groupTitle;
-    TagController.text =
+    positionController.text = widget.contact.position;
+    phoneController.text = widget.contact.phone.join(", ");
+    emailController.text = widget.contact.email.map((e) => (e)).join(", ");
+    facebookController.text = widget.contact.facebookName;
+    zaloController.text = widget.contact.zaloName;
+    addressController.text = widget.contact.address;
+    relationshipController.text = widget.contact.relationTitle;
+    groupController.text = widget.contact.groupTitle;
+    tagController.text =
         widget.contact.getAllTag.map((e) => (e.name)).join(", ");
-    OwnerController.text =
+    ownerController.text =
         widget.contact.getAssginAgent.map((e) => (e.fullname)).join(", ");
   }
 
@@ -118,7 +118,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ))
         .toList();
 
-    ///
     return Container(
       padding: const EdgeInsets.all(15.0),
       child: Column(children: [
@@ -171,7 +170,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 ),
                 dialogEdit(context,
                     title: AppString.textCompany,
-                    controller: CompanyController,
+                    controller: companyController,
                     cancel: null,
                     ok: null))
             : _buildItem(
@@ -179,7 +178,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 const Text(AppString.textUnknow),
                 dialogEdit(context,
                     title: AppString.textCompany,
-                    controller: CompanyController,
+                    controller: companyController,
                     cancel: null,
                     ok: null)),
         _buildItem(
@@ -187,7 +186,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Text('${widget.contact.position} '),
             dialogEdit(context,
                 title: AppString.textPosition,
-                controller: PositionController,
+                controller: positionController,
                 cancel: null,
                 ok: null)),
         // không xóa ,ẩn tạm thời icon Phone
@@ -218,7 +217,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     padding: const EdgeInsets.only(top: 16),
                     child: dialogEdit(context,
                         title: AppString.textPhone,
-                        controller: PhoneController,
+                        controller: phoneController,
                         cancel: null,
                         ok: null)))
           ]),
@@ -232,7 +231,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ),
             dialogEdit(context,
                 title: AppString.textEmail,
-                controller: EmailController,
+                controller: emailController,
                 cancel: null,
                 ok: null)),
         _buildItem(
@@ -242,7 +241,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ),
             dialogEdit(context,
                 title: AppString.textFacebook,
-                controller: FacebookController,
+                controller: facebookController,
                 cancel: null,
                 ok: null)),
         _buildItem(
@@ -252,7 +251,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ),
             dialogEdit(context,
                 title: AppString.textZalo,
-                controller: ZaloController,
+                controller: zaloController,
                 cancel: null,
                 ok: null)),
         _buildItem(
@@ -260,7 +259,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Text(widget.contact.address.toString()),
             dialogEdit(context,
                 title: AppString.textAddress,
-                controller: AddressController,
+                controller: addressController,
                 cancel: null,
                 ok: null)),
         (widget.contact.relationTitle != "")
@@ -385,7 +384,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
                   child: PopupMenuButton(
                     icon: Icon(
-                      Icons.phone,
+                      // Icons.phone,
+                      null,
                       size: 20,
                     ),
                     offset: const Offset(-10, 50),
@@ -395,14 +395,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     ],
                   ),
                 ),
-                InkWell(
-                  child: SvgPicture.asset(
-                    'assets/icon/chat-profile.svg',
-                    width: 20.0,
-                    height: 20.0,
-                  ),
-                  onTap: () {},
-                ),
+                // InkWell(
+                //   child: SvgPicture.asset(
+                //     'assets/icon/chat-profile.svg',
+                //     width: 20.0,
+                //     height: 20.0,
+                //   ),
+                //   onTap: () {},
+                // ),
               ],
             ),
           )

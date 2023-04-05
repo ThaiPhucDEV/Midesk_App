@@ -9,6 +9,7 @@ import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import '../../network/app_exception.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
@@ -77,6 +78,8 @@ class ChatCubit extends Cubit<ChatState> {
                 .toList()
             : (response['data']['data']);
         emit(state.copyWith(chats: newData, status: StateStatus.loaded));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateStatus.failure, mess: error));
       });
     }
     if (refresh == false) {
@@ -87,40 +90,44 @@ class ChatCubit extends Cubit<ChatState> {
                 .toList()
             : (response['data']['data']);
         emit(state.copyWith(chats: newData, status: StateStatus.loaded));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateStatus.failure, mess: error));
       });
     }
   }
 
   Future searchContactsCubit({required String data}) async {
-    try {
-      ChatRepository().fetchChat(searched: data).then((newsChat) {
-        int lengthTotal = newsChat['data']['total'];
-        int lengthTo = (newsChat['data']['to']) != null
-            ? newsChat['data']['to']
-            : newsChat['data']['total'];
+    ChatRepository().fetchChat(searched: data).then((newsChat) {
+      List<ChatMessage> data = newsChat['data']['data'] != null
+          ? (newsChat['data']['data'] as List)
+              .map((e) => ChatMessage.fromRawJson(e))
+              .toList()
+          : [];
 
-        List<ChatMessage> data = newsChat['data']['data'] != null
-            ? (newsChat['data']['data'] as List)
-                .map((e) => ChatMessage.fromRawJson(e))
-                .toList()
-            : [];
+      int lengthTo = (newsChat['data']['to']) != null
+          ? newsChat['data']['to']
+          : newsChat['data']['total'];
+      int lengthTotal = newsChat['data']['total'];
+      emit(
+        state.copyWith(
+            status: StateStatus.loaded, chats: data, page: state.page),
+      );
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
+      if (data.isEmpty || data == [] || data == null) {
         emit(
           state.copyWith(
-              status: StateStatus.loaded,
-              chats: data,
-              canLoadmore: false,
-              page: state.page),
-        );
-        if (data.isEmpty || data == [] || data == null) {
-          emit(
-            state.copyWith(
               status: StateStatus.searchFailure,
               mess: AppString.textSearchFailNameContact,
               chats: data,
-            ),
-          );
-        }
-      });
-    } catch (e) {}
+              canLoadmore: false),
+        );
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
+    });
   }
 }

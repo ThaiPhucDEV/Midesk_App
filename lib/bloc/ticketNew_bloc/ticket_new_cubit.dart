@@ -219,9 +219,9 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag));
   }
 
-  changeRequest({required String data, String? phone}) {
+  changeRequest({required String requester, String? phone}) {
     emit(state.copyWith(
-        request: data, state: StateStatus.success, phone: phone));
+        request: requester, state: StateStatus.success, phone: phone));
   }
 
   Future changeCategory({required String data, String? idcate}) async {

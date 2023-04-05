@@ -198,7 +198,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      text(data: AppString.btnChangePassword),
+                      // text(data: AppString.btnChangePassword),
                       ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             shape: StadiumBorder(),

@@ -145,4 +145,5 @@ dependencies {
     implementation "com.google.firebase:firebase-messaging:20.0.1"
     implementation 'com.google.firebase:firebase-analytics-ktx'
     implementation 'com.google.firebase:firebase-auth'
+    implementation "androidx.core:core-splashscreen:1.0.0"
 }
