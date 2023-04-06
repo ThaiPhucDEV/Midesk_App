@@ -56,9 +56,9 @@ class ChatPageCubit extends Cubit<ChatPageState> {
 
       print('data detail');
       print(value.toJson());
-    }).onError((error, stackTrace) {
+    }).onError((String error, stackTrace) {
       print(stackTrace);
-      emit(ChatPageLoadError(mess: 'Error Data'));
+      emit(ChatPageLoadError(mess: error));
     });
   }
 }

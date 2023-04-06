@@ -2617,21 +2617,39 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           Expanded(
             flex: 7,
             child: Container(
-                // alignment: Alignment.centerRight,
-                // child: GestureDetector(
-                //     onTap: () {
-                //       Navigator.push(
-                //           context,
-                //           CupertinoPageRoute(
-                //               builder: (BuildContext context) => MacroScreen()));
-                //     },
-                //     child: SvgPicture.asset(
-                //       'assets/icon/thunder-icon.svg',
-                //       width: 20.0,
-                //       height: 20.0,
-                //       color: k9E9E9E,
-                //     )),
-                ),
+              padding: const EdgeInsets.only(right: 14.0),
+              alignment: Alignment.centerRight,
+              child: Stack(
+                children: [
+                  InkWell(
+                      onTap: () {
+                        if (_formKey.currentState!.validate()) {
+                          // _cubit.changeUpdate(isComment: true);
+                          if (state.isSend == true) {}
+                        }
+                      },
+                      child: SvgPicture.asset(
+                        'assets/icon/send_icon.svg',
+                        height: 22.0,
+                        width: 22.0,
+                        color: (state.isSend == true)
+                            ? Colors.blue
+                            : kGreyTextColor,
+                      )),
+                  if (state.isSend == true)
+                    Positioned(
+                      left: 9.0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(10.0)),
+                        height: 8.0,
+                        width: 8.0,
+                      ),
+                    )
+                ],
+              ),
+            ),
           )
         ],
       ),

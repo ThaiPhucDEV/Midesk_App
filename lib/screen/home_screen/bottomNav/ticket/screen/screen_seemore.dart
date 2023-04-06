@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -9,14 +7,7 @@ import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
-import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
-import 'package:midesk/screen/navigation/router.dart';
-import 'package:midesk/utils/funtion_common.dart';
-
-import '../../../../../action/actionDialogAssignee.dart';
 import '../../../../../action/actionStatus.dart';
-import '../../../../../bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../item_ticket/item_tag.dart';
@@ -142,6 +133,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                         padding:
                                             const EdgeInsets.only(right: 5.0),
                                         child: ItemTag(
+                                            isDeleted: state.ticket.isDeleted,
                                             checkPer: auth.IsEdit('timeline'),
                                             id: widget.id.toString(),
                                             state: state,
@@ -155,20 +147,14 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                               )
                             : Text('-'))),
                 IconButton(
-                    onPressed: () {
-                      if (widget.checkPer!) {
-                        action.actionshowDialogTag(context, AppString.textTag);
-                        // action.actionshowDialog(
-                        //     context,
-                        //     AppString.textTag,
-                        //     DialogAssignee().buildItemTag(
-                        //         context: context,
-                        //         id: widget.id,
-                        //         tags: state.tags,
-                        //         idTicket: state.ticket.id,
-                        //         color: state.tags));
-                      }
-                    },
+                    onPressed: state.ticket.isDeleted == 0
+                        ? () {
+                            if (widget.checkPer!) {
+                              action.actionshowDialogTag(
+                                  context, AppString.textTag);
+                            }
+                          }
+                        : null,
                     icon: const Icon(
                       Icons.add,
                       size: 15,
@@ -182,30 +168,38 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       text: AppString.textLabel,
                       widget: state.ticket.getTicketLabel.name.isNotEmpty
                           ? GestureDetector(
-                              onTap: () async {
-                                var a = await cubit.getLabelsCubit();
-                                if (widget.checkPer!) {
-                                  // ignore: use_build_context_synchronously
-                                  action.actionshowDialogLabel(
-                                    context,
-                                    AppString.textLabel,
-                                    a,
-                                    state,
-                                  );
-                                }
-                              },
+                              onTap: state.ticket.isDeleted == 0
+                                  ? () async {
+                                      var a = await cubit.getLabelsCubit();
+                                      if (widget.checkPer!) {
+                                        // ignore: use_build_context_synchronously
+                                        action.actionshowDialogLabel(
+                                          context,
+                                          AppString.textLabel,
+                                          a,
+                                          state,
+                                        );
+                                      }
+                                    }
+                                  : null,
                               child: InputChip(
                                   padding: EdgeInsets.zero,
                                   backgroundColor: kGreenColor,
                                   deleteIconColor: kWhiteColor,
-                                  onDeleted: () async {
-                                    var list = await cubit.getLabelsCubit();
-                                    if (widget.checkPer!) {
-                                      action.actionshowDialogLabel(context,
-                                          AppString.textLabel, list, state,
-                                          parent: 0);
-                                    }
-                                  },
+                                  onDeleted: state.ticket.isDeleted == 0
+                                      ? () async {
+                                          var list =
+                                              await cubit.getLabelsCubit();
+                                          if (widget.checkPer!) {
+                                            action.actionshowDialogLabel(
+                                                context,
+                                                AppString.textLabel,
+                                                list,
+                                                state,
+                                                parent: 0);
+                                          }
+                                        }
+                                      : () => null,
                                   label: Text(
                                       '${state.ticket.getTicketLabel.name}',
                                       style: TextStyle(color: kWhiteColor))),
@@ -213,14 +207,16 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                           : const Text('-'))),
               state.ticket.getTicketLabel.name.isEmpty
                   ? IconButton(
-                      onPressed: () async {
-                        if (widget.checkPer!) {
-                          var list = await cubit.getLabelsCubit();
-                          action.actionshowDialogLabel(
-                              context, AppString.textLabel, list, state,
-                              parent: 0);
-                        }
-                      },
+                      onPressed: state.ticket.isDeleted == 0
+                          ? () async {
+                              if (widget.checkPer!) {
+                                var list = await cubit.getLabelsCubit();
+                                action.actionshowDialogLabel(
+                                    context, AppString.textLabel, list, state,
+                                    parent: 0);
+                              }
+                            }
+                          : null,
                       icon: const Icon(
                         Icons.add,
                         size: 15,

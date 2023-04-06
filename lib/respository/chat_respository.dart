@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/src/sanity_check.dart';
@@ -34,6 +35,8 @@ class ChatRepository {
       return Future.error('Many requester to Server');
     } on BadRequestException catch (e) {
       return Future.error("Bad Request");
+    } on NoPermissionException catch (e) {
+      return Future.error("You dont't have access");
     }
   }
 
@@ -41,22 +44,30 @@ class ChatRepository {
       int? page, int? limit, int? id) async {
     final apiDioHttpProvider = DioHttpProvider();
 
-    var url = 'chat/chatdetail/$id?';
-    Map<String, dynamic>? params = {
-      "page": '1',
-      "limit": '30',
-      // "search": "",
-      // "order_by": "datecreate:desc,id:asc",
-      // "fields":
-      //     "social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status,social_message.url"
-    };
-    print(params);
     try {
+      var url = 'chat123/chatdetail/$id?';
+      Map<String, dynamic>? params = {
+        "page": '1',
+        "limit": '30',
+        // "search": "",
+        // "order_by": "datecreate:desc,id:asc",
+        // "fields":
+        //     "social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status,social_message.url"
+      };
+      print(params);
       var response =
           await apiDioHttpProvider.dioGetRequest(url, params: params);
       return ResponseMessage.fromJson(response);
-    } catch (e) {
-      return Future.error(e);
+    } on TimeoutException catch (e) {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Page not found');
+    } on PageNotFoundException catch (e) {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException catch (e) {
+      return Future.error('Check character!');
+    } on UnauthorisedException catch (e) {
+      return Future.error(e.toString());
     }
   }
 

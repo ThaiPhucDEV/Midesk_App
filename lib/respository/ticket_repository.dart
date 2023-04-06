@@ -59,8 +59,17 @@ class TicketRepository {
       var rs = await api.searchContactAPI(data);
       var res = Contacts.fromJson(rs['data']);
       return res;
-    } on AppException catch (e) {
-      return Future.error(e.toString());
+    } on TimeOutException catch (e) {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException catch (e) {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException catch (e) {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
     }
   }
 
@@ -185,6 +194,21 @@ class TicketRepository {
       return tickets;
     } on TimeOutException catch (e) {
       return Future.error(e.message);
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
+    }
+  }
+
+  Future reStoreTicketRepo(int id) async {
+    try {
+      var result = await api.reStoreTicketApi(id);
+      return result;
+    } on TimeOutException catch (e) {
+      return Future.error(AppString.textInternetFail);
     } on PageNotFoundException catch (e) {
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {

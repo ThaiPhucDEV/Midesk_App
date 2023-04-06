@@ -172,6 +172,15 @@ class TicketsCubit extends Cubit<TicketsState> {
               .map((e) => Tickets.fromRawJson(e))
               .toList()
           : [];
+      int lengthTo = value['data']['to'];
+      int lengthTotal = value['data']['total'];
+
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
+
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
     }).onError((UnauthorisedException error, stackTrace) {

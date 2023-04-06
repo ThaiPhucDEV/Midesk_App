@@ -149,6 +149,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
+    bool loading = true;
 
     //final authorize = Authorize();
     return Scaffold(
@@ -188,9 +189,17 @@ class _ChatsScreenState extends State<ChatsScreen>
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         prefixIcon: IconButton(
-                          icon: Icon(Icons.search),
+                          icon: const Icon(Icons.search),
                           onPressed: () {
-                            _onSearchChange();
+                            debouncing(
+                              function: () {
+                                print(
+                                    'get search from keyword: ${_controller.text}');
+                                _cubit
+                                    .searchContactsCubit(data: _controller.text)
+                                    .then((value) => loading = false);
+                              },
+                            );
                           },
                           color: Colors.white,
                         ),
@@ -308,10 +317,8 @@ class _ChatsScreenState extends State<ChatsScreen>
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       List<ChatMessage> posts = [];
       bool isLoading = false;
-
       if (state.status == StateStatus.loading) {
         posts = state.chats;
-
         return _loadingIndicator();
       }
       isLoading = true;

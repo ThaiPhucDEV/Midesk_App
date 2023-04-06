@@ -104,6 +104,14 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       if (state is ChatPageLoaded) {
         messageChat = state.messageDetails;
       }
+      if (state is ChatPageLoadError) {
+        return Scaffold(
+          appBar: buildAppBar(context),
+          body: Center(
+            child: Text(state.mess),
+          ),
+        );
+      }
 
       return Scaffold(
         appBar: buildAppBar(context),
@@ -213,6 +221,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       '#BDBDBD'.HextoColor(),
     ];
     return AppBar(
+      elevation: 0,
       backgroundColor: Colors.green,
       automaticallyImplyLeading: false,
       leading: IconButton(

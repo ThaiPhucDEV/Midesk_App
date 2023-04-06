@@ -35,6 +35,7 @@ class Ticketdetail {
   final int assignTeam;
   final int category;
   final int label;
+  final int isDeleted;
   final String channel;
   final int labelCreby;
   final int? requester;
@@ -57,6 +58,7 @@ class Ticketdetail {
     required this.eventId,
     required this.priority,
     required this.status,
+    required this.isDeleted,
     required this.assignAgent,
     required this.assignTeam,
     required this.category,
@@ -78,6 +80,7 @@ class Ticketdetail {
       {this.id = -1,
       this.ticketId = '',
       this.title = '',
+      this.isDeleted = 0,
       this.eventId = -1,
       this.priority = -1,
       this.status = '',
@@ -100,6 +103,7 @@ class Ticketdetail {
   factory Ticketdetail.fromJson(Map<String, dynamic> json) {
     return Ticketdetail(
         id: json['id'] ?? -1,
+        isDeleted: json['is_delete'] ?? -1,
         ticketId: json['ticket_id'] ?? "",
         title: json['title'] ?? "",
         eventId: json['event_id'] ?? -1,
@@ -201,12 +205,14 @@ class Ticketdetail {
     RequesterInfo? requesterInfo,
     List<Tags>? tags,
     List<GetTicketsDetail>? getTicketsDetail,
+    int? isDeleted,
     GetTicketAssign? getTicketAssign,
     GetTicketCategory? getTicketCategory,
     Tags? getTicketLabel,
   }) {
     return Ticketdetail(
       id: id ?? this.id,
+      isDeleted: isDeleted ?? this.isDeleted,
       ticketId: ticketId ?? this.ticketId,
       title: title ?? this.title,
       eventId: eventId ?? this.eventId,

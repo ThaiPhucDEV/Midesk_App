@@ -335,6 +335,7 @@ class _TicketScreenState extends State<TicketScreen> {
 
                 var item = state.tickets[index];
                 return ItemTicket(
+                    isDeleted: item.isDeleted,
                     indexx: index,
                     ticket: item.title,
                     contentSystem: item.getTicketsComment.contentSystem,

@@ -26,11 +26,29 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         ticketstatus: TicketDetailStatus.success, departments: data));
   }
 
+  setLoading(bool load) {
+    emit(state.copyWith(loading: load));
+  }
+
   Future fetchRequester() async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data = await ticketRepo.fetchRequester();
     emit(state.copyWith(
         contacts: data, ticketstatus: TicketDetailStatus.success));
+  }
+
+  Future searchContactsCubit({required String data}) async {
+    await ticketRepo.searchContactsRepo(data).then((value) {
+      emit(
+        state.copyWith(
+            ticketstatus: TicketDetailStatus.success, contacts: value),
+      );
+    }).onError((String error, stackTrace) {
+      emit(
+        state.copyWith(
+            ticketstatus: TicketDetailStatus.failureSearch, mess: error),
+      );
+    });
   }
 
   init(String id) async {
@@ -165,6 +183,22 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         .then((value) => emit(state.copyWith(
             ticketstatus: TicketDetailStatus.success, ticket: value)))
         .onError((String error, stackTrace) {
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.failure, mess: error));
+    });
+  }
+
+  Future reStoreTicket(int id) async {
+    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    await ticketRepo.reStoreTicketRepo(id).then((value) {
+      if (value['status'] == true) {
+        emit(state.copyWith(ticketstatus: TicketDetailStatus.reStoresuccess));
+      }
+      if (value['status'] == false) {
+        emit(state.copyWith(
+            ticketstatus: TicketDetailStatus.failure, mess: state.mess));
+      }
+    }).onError((String error, stackTrace) {
       emit(state.copyWith(
           ticketstatus: TicketDetailStatus.failure, mess: error));
     });

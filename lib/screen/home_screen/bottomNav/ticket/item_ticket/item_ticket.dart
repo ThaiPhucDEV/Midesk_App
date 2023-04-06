@@ -31,6 +31,7 @@ class ItemTicket extends StatefulWidget {
     required this.fullnameContact,
     required this.type,
     required this.priority,
+    required this.isDeleted,
     required this.title,
     required this.id,
     required this.fullnameAssign,
@@ -42,6 +43,7 @@ class ItemTicket extends StatefulWidget {
   String fullnameContact, title, content, contentSystem, type;
   final String status, channel, fullnameAssign;
   final int datecreate, priority, id;
+  int isDeleted;
 
   var ticketId;
   int indexx;
@@ -105,16 +107,17 @@ class _ItemTicketState extends State<ItemTicket>
                 //   );
                 // }
                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                    arguments: ArgDetailTicket(
-                      index: widget.indexx,
-                      id: widget.id,
-                    )).then((e) => setState(() {
-                      isCount = isCount + 1;
-                      _cubit.loadTicketBack(id: id);
-                      // context
-                      //     .read<NotificationCubit>()
-                      //     .fetchNotifications(id: id);
-                    }));
+                        arguments: ArgDetailTicket(
+                            index: widget.indexx,
+                            id: widget.id,
+                            isDeleted: widget.isDeleted))
+                    .then((e) => setState(() {
+                          isCount = isCount + 1;
+                          _cubit.loadTicketBack(id: id);
+                          // context
+                          //     .read<NotificationCubit>()
+                          //     .fetchNotifications(id: id);
+                        }));
               }
 
               // nếu selected không chứa ticket và selected không rỗng

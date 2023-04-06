@@ -62,6 +62,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                       var item = state.contacts.data[index];
                       // return ItemTicket(ticket: state.tickets.data[index]);
                       return ItemTicket(
+                          isDeleted: item.isDeleted,
                           indexx: index,
                           fullnameAssign: item.getTicketAssigncontact.fullname,
                           contentSystem:

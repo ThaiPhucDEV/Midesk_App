@@ -108,10 +108,7 @@ class ChatCubit extends Cubit<ChatState> {
           ? newsChat['data']['to']
           : newsChat['data']['total'];
       int lengthTotal = newsChat['data']['total'];
-      emit(
-        state.copyWith(
-            status: StateStatus.loaded, chats: data, page: state.page),
-      );
+
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
@@ -122,12 +119,13 @@ class ChatCubit extends Cubit<ChatState> {
           state.copyWith(
               status: StateStatus.searchFailure,
               mess: AppString.textSearchFailNameContact,
-              chats: data,
               canLoadmore: false),
         );
-      } else {
-        emit(state.copyWith(canLoadmore: true));
       }
+      emit(
+        state.copyWith(
+            status: StateStatus.loaded, chats: data, page: state.page),
+      );
     });
   }
 }

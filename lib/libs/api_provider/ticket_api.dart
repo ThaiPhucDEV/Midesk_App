@@ -357,6 +357,16 @@ class TicketAPI {
     }
   }
 
+  reStoreTicketApi(int id) async {
+    try {
+      url = 'ticket/revive/$id';
+      var rs = await _apiDioHttpProvider.dioGetRequestWithV2(url);
+      return rs;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
 //{{url}}api/v2/total/ticket
   getTotalTicket() async {
     url = 'total/ticket';
@@ -520,7 +530,7 @@ class TicketAPI {
 
       return res;
     } on AppException catch (e) {
-      return Future.error(e.toString());
+      return Future.error(e);
     }
   }
 

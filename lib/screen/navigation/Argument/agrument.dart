@@ -24,6 +24,7 @@ class ArgSeemore {
 class ArgDetailTicket {
   final int id;
   final int index;
+  final int isDeleted;
 
-  ArgDetailTicket({this.id = 0, this.index = -1});
+  ArgDetailTicket({this.id = 0, this.index = -1, this.isDeleted = 0});
 }
