@@ -15,27 +15,11 @@ class AppEnvironment {
   String base_prd_v2 = dotenv.get('PRD_URL_V2', fallback: '');
 
   String getApiURL() {
-    if (kReleaseMode) {
-      // PRD URL
-      // if (version == "v3") {
-      //   return url_prd;
-      // } else {
-      //   return base_prd_v2;
-      // }
-      // Chia moi truong
-      if (version == "v3") {
+    if (version == "v3") {
         return url;
       } else {
         return baseV2;
       }
-    } else {
-      // Dev URL
-      if (version == "v3") {
-        return url;
-      } else {
-        return baseV2;
-      }
-    }
   }
 
   Future<Map<String, String>> parseStringToMap(

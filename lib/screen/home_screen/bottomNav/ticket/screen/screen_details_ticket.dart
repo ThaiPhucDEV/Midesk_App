@@ -142,7 +142,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         //   automaticallyImplyLeading: false,
         title: Text(
           title,
-          style: TextStyle(fontSize: 14.0),
+          style: const TextStyle(fontSize: 14.0),
         ),
         centerTitle: true,
       ),

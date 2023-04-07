@@ -319,7 +319,7 @@ class DioHttpProvider {
           throw BadRequestException(
               errorCode: 400, message: response.data.toString());
         case 401:
-          throw UnauthorisedException(
+      throw UnauthorisedException(
               errorCode: 401, message: response.data.toString());
         case 403:
           throw NoPermissionException(
