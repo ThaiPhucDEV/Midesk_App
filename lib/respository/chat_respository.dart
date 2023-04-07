@@ -45,14 +45,10 @@ class ChatRepository {
     final apiDioHttpProvider = DioHttpProvider();
 
     try {
-      var url = 'chat123/chatdetail/$id?';
+      var url = 'chat/chatdetail/$id?';
       Map<String, dynamic>? params = {
         "page": '1',
         "limit": '30',
-        // "search": "",
-        // "order_by": "datecreate:desc,id:asc",
-        // "fields":
-        //     "social_message.id,social_message.groupid,social_message.channel,social_message.datecreate,social_message.type,social_message.chat_id,social_message.message,social_message.reply,social_message.name,social_message.item,social_message.status,social_message.url"
       };
       print(params);
       var response =

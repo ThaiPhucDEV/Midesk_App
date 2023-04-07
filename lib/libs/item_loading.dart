@@ -6,6 +6,8 @@ import 'package:flutter/src/widgets/framework.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 
 class ItemLoading extends StatelessWidget {
   ItemLoading({Key? key, required this.title, this.colors}) : super(key: key);
@@ -17,13 +19,11 @@ class ItemLoading extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(
-            color: colors ?? Colors.grey,
-          ),
+          Lottie.asset('assets/lottie/lottie_loading.json'),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 15.0),
+            padding: const EdgeInsets.symmetric(vertical: 10.0),
             child: Text(title),
-          )
+          ),
         ],
       ),
     );
@@ -49,7 +49,7 @@ class LoadingWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation(Colors.blueAccent),
+                color: kThemeApp,
               ),
               SizedBox(height: 8.0),
               DefaultTextStyle(

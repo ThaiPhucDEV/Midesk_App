@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,6 +18,7 @@ import 'package:package_info/package_info.dart';
 import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
 import '../../../navigation/Argument/agrument.dart';
+import '../ticket/component/avatar_widget.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -141,14 +143,13 @@ class _SettingScreenState extends State<SettingScreen> {
                 Column(
                   children: [
                     checkimg
-                        ? Padding(
+                        ? Container(
                             padding: EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: CircleAvatar(
-                              radius: 40.0,
-                              backgroundImage:
-                                  NetworkImage('${user.data_user.avatar}'),
-                            ),
-                          )
+                            child: itemAvatar(
+                              heigth: 80,
+                              width: 80,
+                              image: user.data_user.avatar,
+                            ))
                         : const Padding(
                             padding: EdgeInsets.only(top: 8.0, bottom: 15.0),
                             child: CircleAvatar(
@@ -273,6 +274,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               style: TextStyle(
                                   fontWeight: FontWeight.normal,
                                   color: kBlueColor,
+                                  fontSize: 12,
                                   decoration: TextDecoration.underline),
                             )),
                         Text('|'),
@@ -286,6 +288,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               style: TextStyle(
                                   fontWeight: FontWeight.normal,
                                   color: kBlueColor,
+                                  fontSize: 12,
                                   decoration: TextDecoration.underline),
                             ))
                       ],

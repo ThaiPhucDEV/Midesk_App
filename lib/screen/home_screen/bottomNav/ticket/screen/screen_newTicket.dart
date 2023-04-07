@@ -57,10 +57,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   TextEditingController edittingAnswer = TextEditingController();
   TextEditingController edittingSearch = TextEditingController();
   TextEditingController txtQuery = TextEditingController();
-  TextEditingController NewRequesterName = TextEditingController();
-  TextEditingController NewRequesterPhone = TextEditingController();
-  TextEditingController NewRequesterEmail = TextEditingController();
-  TextEditingController NewRequesterAddress = TextEditingController();
+  TextEditingController txtRequesterName = TextEditingController();
+  TextEditingController txtRequesterPhone = TextEditingController();
+  TextEditingController txtRequesterEmail = TextEditingController();
+  TextEditingController txtRequesterAddress = TextEditingController();
   var action = actionChangeStatus();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
@@ -81,7 +81,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     AppString.textInternalReply
   ];
   String? selectedValue;
-  // List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
 
   final _status = [
     "New",
@@ -89,12 +88,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     "Pending",
     "Solved",
   ];
-  List<Color> _colorStatus = [
-    kNewStatus,
-    kOpenStatus,
-    kPendingStatus,
-    kSolvedStatus
-  ];
+
   final _priority = ["Urgent", "High", "Normal", "Low"];
   final _colorPri = [
     kUrgentPriority,
@@ -103,7 +97,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     kLowPriority
   ];
   final _tag = ['Midesk', 'MiCXM', 'MiPBX', 'miscall'];
-  List<Color> _colorTag = [kMideskTag, kMiCXMTag, kMiPBXTag, kMisscallTag];
+  final List<Color> _colorTag = [
+    kMideskTag,
+    kMiCXMTag,
+    kMiPBXTag,
+    kMisscallTag
+  ];
   // var dataAssignee = Ticket.fakeDataAssignee
   Timer? _debounceTimer;
   bool visibility = true;
@@ -122,12 +121,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   getImageFromGallery(BuildContext context) async {
-    final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
-    if (selectedImages!.isNotEmpty) {
+    List<XFile>? selectedImages = await imagePicker.pickMultiImage();
+    if (selectedImages.isNotEmpty) {
       imageFileList!.addAll(selectedImages);
-      print('123123123' + selectedImages.first.path);
     }
-    print("Image List Length:" + imageFileList!.length.toString());
     setState(() {
       _image = imageFileList!;
     });
@@ -187,6 +184,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
+                  // ignore: sort_child_properties_last
                   child: DefaultTextStyle(
                       style: const TextStyle(color: Colors.black),
                       child: Column(
@@ -261,6 +259,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             cubit.onTapCategoryCubit(
                                               item['name'].toString(),
                                             );
+                                            // ignore: use_build_context_synchronously
                                             showCategories(
                                                 context: context,
                                                 ticketId: ticketId,
@@ -1287,10 +1286,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     );
   }
 
-  Icon Icondangerous() {
-    return Icon(Icons.dangerous, size: 15, color: kWhiteColor);
-  }
-
   _buildAppBar(BuildContext context) {
     var user = User.fromJson(userMap);
     String idAgent = user.data_user.agent_id.toString();
@@ -1645,7 +1640,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   }
                                   if (state.state ==
                                       StateStatus.loadDepartmentFailed) {
-                                    return Container(
+                                    return SizedBox(
                                       height: 400,
                                       child: Center(
                                         child: Text(
@@ -1786,7 +1781,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     ],
                                   ),
                                   _TextFieldNewRequester(
-                                      controller: NewRequesterName),
+                                      controller: txtRequesterName),
                                   Row(
                                     children: [
                                       _buildStyleTitle(AppString.textPhone),
@@ -1796,13 +1791,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   ),
                                   _TextFieldNewRequester(
                                       type: TextInputType.number,
-                                      controller: NewRequesterPhone),
+                                      controller: txtRequesterPhone),
                                   _buildStyleTitle(AppString.textEmail),
                                   _TextFieldNoCondition(
-                                      controller: NewRequesterEmail),
+                                      controller: txtRequesterEmail),
                                   _buildStyleTitle(AppString.textAddress),
                                   _TextFieldNoCondition(
-                                      controller: NewRequesterAddress),
+                                      controller: txtRequesterAddress),
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
@@ -1814,11 +1809,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 .validate()) {
                                               NewContact data = NewContact(
                                                   fullname:
-                                                      NewRequesterName.text,
-                                                  phone: NewRequesterPhone.text,
-                                                  email: NewRequesterEmail.text,
+                                                      txtRequesterName.text,
+                                                  phone: txtRequesterPhone.text,
+                                                  email: txtRequesterEmail.text,
                                                   address:
-                                                      NewRequesterAddress.text);
+                                                      txtRequesterAddress.text);
 
                                               cubit
                                                   .createRequester(data)
@@ -1826,10 +1821,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 // cubit.changeRequest(
                                                 //     data: data.fullname);
 
-                                                NewRequesterName.clear();
-                                                NewRequesterPhone.clear();
-                                                NewRequesterEmail.clear();
-                                                NewRequesterAddress.clear();
+                                                txtRequesterName.clear();
+                                                txtRequesterPhone.clear();
+                                                txtRequesterEmail.clear();
+                                                txtRequesterAddress.clear();
                                                 Navigator.pop(context);
                                               });
                                             }
@@ -2209,37 +2204,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           ),
       ],
     );
-    // return SizedBox(
-    //     child: ListView.builder(
-    //         padding: EdgeInsets.zero,
-    //         itemBuilder: (context, index) {
-    //           return GestureDetector(
-    //             onTap: () {
-    //               cubit.changeTag(
-    //                 data: state.tags[index]['name'].toString(),
-    //               );
-    //               Navigator.pop(context);
-    //             },
-    //             child: Container(
-    //                 color: Colors.white,
-    //                 margin:
-    //                     EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-    //                 padding: EdgeInsets.all(10.0),
-    //                 child: Row(
-    //                   children: [
-    //                     Text(state.tags[index]['name'].toString()),
-    //                     Container(
-    //                       color: color[index],
-    //                       height: 20.0,
-    //                       width: 20.0,
-    //                     )
-    //                   ],
-    //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    //                 )),
-    //           );
-    //         },
-    //         itemCount: state.tags.length,
-    //         shrinkWrap: true));
   }
 
   _buildItemPriority(
@@ -2623,9 +2587,40 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 children: [
                   InkWell(
                       onTap: () {
-                        if (_formKey.currentState!.validate()) {
-                          // _cubit.changeUpdate(isComment: true);
-                          if (state.isSend == true) {}
+                        var user = User.fromJson(userMap);
+                        String idAgent = user.data_user.agent_id.toString();
+                        if (edittingAnswer.text.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('The data is invalid!')));
+                        } else {
+                          NewContact newContact = NewContact(
+                              fullname: state.request, phone: state.phone);
+                          if (_formKey2.currentState!.validate()) {
+                            if (state.checkKindSend == false) {
+                              cubit.createTicket(
+                                  contact: newContact,
+                                  content: edittingAnswer.text,
+                                  idAssign: state.idAgent,
+                                  idCategory: state.idCategory,
+                                  idLabel: state.idLabel,
+                                  idPriority: state.idPriority,
+                                  idTag: state.idTag,
+                                  title: edittingTitle.text);
+                            }
+                          }
+                          if (_formKey2.currentState!.validate()) {
+                            if (state.checkKindSend == true) {
+                              cubit.createTicketTakeMe(
+                                  idAgent: idAgent,
+                                  content: edittingAnswer.text,
+                                  idAssign: state.idAgent,
+                                  idCategory: state.idCategory,
+                                  idLabel: state.idLabel,
+                                  idPriority: state.idPriority,
+                                  idTag: state.idTag,
+                                  title: edittingTitle.text);
+                            }
+                          }
                         }
                       },
                       child: SvgPicture.asset(

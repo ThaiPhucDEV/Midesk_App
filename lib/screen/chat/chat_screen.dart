@@ -10,6 +10,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
+import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:flutter/cupertino.dart';
@@ -149,7 +150,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    bool loading = true;
 
     //final authorize = Authorize();
     return Scaffold(
@@ -195,9 +195,8 @@ class _ChatsScreenState extends State<ChatsScreen>
                               function: () {
                                 print(
                                     'get search from keyword: ${_controller.text}');
-                                _cubit
-                                    .searchContactsCubit(data: _controller.text)
-                                    .then((value) => loading = false);
+                                _cubit.searchContactsCubit(
+                                    data: _controller.text);
                               },
                             );
                           },
@@ -218,7 +217,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                     this.actionIcon = const Icon(Icons.search);
                     this.appBarTitle = const Text("Messenger");
                     _controller.text = "";
-                    _cubit.fetchChats(refresh: true);
+                    _cubit.fetchChats(refresh: false);
                   }
                 });
               })
@@ -379,9 +378,12 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   Widget _loadingIndicator() {
-    return const Padding(
+    return Padding(
       padding: EdgeInsets.all(8.0),
-      child: Center(child: CircularProgressIndicator()),
+      child: Center(
+          child: ItemLoading(
+        title: AppString.textLoadingWait,
+      )),
     );
   }
 

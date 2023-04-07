@@ -71,16 +71,15 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future getTotalTicketcubit() async {
-    var rs = await repository.getTotalTicketRepo();
-    if (rs != null) {
+    await repository.getTotalTicketRepo().then((value) {
       emit(state.copyWith(
-          status: StateStatus.success, dataTotal: rs['data']['data2']));
-    } else {
-      print('DAY LA LOI CUBIT');
-    }
+          status: StateStatus.success, dataTotal: value['data']['data2']));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    });
   }
 
-  init(int id) async {
+  initial(int id) async {
     await Future.wait([
       this.fetchTickets(id: id),
       this.getTotalTicketcubit(),
@@ -138,7 +137,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.loading));
     var data = await repository.getTicketByAgent(
         idAgent: idAgent, idDepartment: idDepartment);
-    emit(state.copyWith(tickets: data, status: StateStatus.success));
+    var value = (data['data']['data'] as List)
+        .map((e) => Tickets.fromRawJson(e))
+        .toList();
+    emit(state.copyWith(tickets: value, status: StateStatus.success));
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
@@ -164,6 +166,9 @@ class TicketsCubit extends Cubit<TicketsState> {
 
       limit = 10;
     }
+    emit(state.copyWith(
+      status: StateStatus.loading,
+    ));
     await repository
         .fetchTicketsRepo(id: id ?? 0, filter: state.filter, page: 1)
         .then((value) {
@@ -172,7 +177,7 @@ class TicketsCubit extends Cubit<TicketsState> {
               .map((e) => Tickets.fromRawJson(e))
               .toList()
           : [];
-      int lengthTo = value['data']['to'];
+      int lengthTo = value['data']['to'] ?? 0;
       int lengthTotal = value['data']['total'];
 
       if (lengthTo == lengthTotal) {
@@ -180,12 +185,12 @@ class TicketsCubit extends Cubit<TicketsState> {
       } else {
         emit(state.copyWith(canLoadmore: true));
       }
-
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
     }).onError((UnauthorisedException error, stackTrace) {
       emit(state.copyWith(
-          status: StateStatus.failureToken, message: 'Refresh Layout !'));
+          status: StateStatus.failureToken,
+          message: 'Please refresh layout !'));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });

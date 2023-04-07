@@ -2,6 +2,16 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../../utils/preference_utils.dart';
+
+class InforUserPreference {
+  init() {
+    var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+    var user = User.fromJson(userMap);
+    user.data_user.agent_id.toString();
+  }
+}
+
 class Department {
   final int id;
   final String name;

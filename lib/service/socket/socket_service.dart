@@ -59,10 +59,10 @@ class SocketService {
   }
 
 //onData name function
-  listenMessages(Function(List<ChatMessage> messages) onData) {
+  listenMessages(Function(List<ChatMessage>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      print('json haha');
+      print('json lisenner');
       print(json);
       if (json.isEmpty) {
         onData([]);
@@ -74,13 +74,15 @@ class SocketService {
     });
   }
 
-  listenMessage(Function(List<BaseMessenger> messages) onData) {
+  listenMessage(Function(List<BaseMessenger>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
       if (json.isEmpty) {
         onData([]);
       } else {
         var messages = json.map((e) => BaseMessenger.fromJson(e)).toList();
+        print('json detail chat');
+        print(messages.toString());
         onData(messages);
       }
     });

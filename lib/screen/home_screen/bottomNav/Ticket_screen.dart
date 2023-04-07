@@ -42,16 +42,15 @@ class _TicketScreenState extends State<TicketScreen> {
   @override
   void initState() {
     super.initState();
-    authPermission.init(userMap);
     var data = User.fromJson(userMap);
-    _bloc = context.read<TicketsCubit>();
     print('data of Shared');
     print(data.toString());
     var id = data.data_user.agent_id;
+    authPermission.init(userMap);
+    _bloc = context.read<TicketsCubit>();
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
-    _bloc.init(id);
-
+    _bloc.initial(id);
     controller = ScrollController()..addListener(_scrollListener);
   }
 
@@ -264,7 +263,10 @@ class _TicketScreenState extends State<TicketScreen> {
                               IconButton(
                                 icon: Icon(Icons.replay),
                                 onPressed: () {
-                                  _bloc.fetchTickets(refresh: true);
+                                  Future.wait([
+                                    _bloc.fetchTickets(refresh: true),
+                                    _bloc.getTotalTicketcubit()
+                                  ]);
                                 },
                               )
                             ],

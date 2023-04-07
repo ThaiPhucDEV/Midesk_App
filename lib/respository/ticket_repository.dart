@@ -19,10 +19,17 @@ class TicketRepository {
 
   final _apiDioHttpProvider = DioHttpProvider();
   Future getTotalTicketRepo() async {
-    var result = await api.getTotalTicket();
-
-    // Total data = Total.fromJson(result['data']);
-    return result;
+    try {
+      return await api.getTotalTicket();
+    } on TimeOutException catch (e) {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException catch (e) {
+      return Future.error(AppString.textSearchFailNameContact);
+    }
   }
 
 //create ticket
@@ -210,7 +217,7 @@ class TicketRepository {
     } on TimeOutException catch (e) {
       return Future.error(AppString.textInternetFail);
     } on PageNotFoundException catch (e) {
-      return Future.error('Page not found');
+      return Future.error('Restore failed !');
     } on ManyRequestException catch (e) {
       return Future.error('Many requester to Server');
     } on BadRequestException catch (e) {
@@ -398,8 +405,9 @@ class TicketRepository {
     try {
       var res = await api.fetchTicketAgent(
           idAgent: idAgent, idDepartment: idDepartment);
-      var data = ListTicket.fromRawJson(res['data']);
-      return ListTicket(data: data.data, to: data.to);
+      return res;
+      // var data = ListTicket.fromRawJson(res['data']);
+      // return ListTicket(data: data.data, to: data.to);
     } on AppException catch (e) {
       Future.error(e.toString());
     }

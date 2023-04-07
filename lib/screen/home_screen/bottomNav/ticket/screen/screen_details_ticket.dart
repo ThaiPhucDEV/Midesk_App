@@ -1208,14 +1208,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               context: context,
                                               title: AppString.textRequester,
                                               textController2:
-                                                  editRequesterController);
-
-                                          // DialogAssignee().dialogAssigneeDetail(
-
-                                          //     // state: state,
-                                          //     context: context,
-                                          //     editingController:
-                                          //         textSearchAssigneeController);
+                                                  editRequesterController); 
                                         }
                                       }
                                     : null,
