@@ -16,6 +16,7 @@ import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../action/actionDialogAssignee.dart';
@@ -99,8 +100,10 @@ class _TicketScreenState extends State<TicketScreen> {
               ? FloatingActionButton(
                   backgroundColor: Colors.green,
                   onPressed: () {
+                    ArgNewTicket data = ArgNewTicket();
                     Navigator.pushNamed<String>(
-                            context, RoutePaths.screen_createTicket)
+                            context, RoutePaths.screen_createTicket,
+                            arguments: data)
                         .whenComplete(() => _bloc.fetchTickets(id: id));
                   },
                   child: const Icon(
@@ -118,7 +121,7 @@ class _TicketScreenState extends State<TicketScreen> {
   _buildAppBar(TicketsState state) {
     if (state.status == StateStatus.loading) {
       return const Text(
-        AppString.textLoading,
+        strings.textLoading,
         style: TextStyle(fontSize: 15.0, color: kWhiteColor),
       );
     }
@@ -275,7 +278,7 @@ class _TicketScreenState extends State<TicketScreen> {
                       } else if (state.status == StateStatus.loading) {
                         return Stack(children: [
                           _buildTicketsLoaded(state),
-                          LoadingWidget(title: AppString.textLoadingWait),
+                          loadingWidget(title: strings.textLoadingWait),
                         ]);
                       } else if (state.status == StateStatus.success) {
                         return _buildTicketsLoaded(state);

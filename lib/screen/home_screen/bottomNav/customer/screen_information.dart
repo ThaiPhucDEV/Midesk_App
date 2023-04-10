@@ -35,11 +35,11 @@ class _ScreenInformationState extends State<ScreenInformation> {
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var auth = Authorize();
   final _dbTab1 = [
-    AppString.textProfile,
-    AppString.textTicket,
+    strings.textProfile,
+    strings.textTicket,
     // AppString.textActivity
   ];
-  final _dbTab2 = [AppString.textProfile, AppString.textTicket];
+  final _dbTab2 = [strings.textProfile, strings.textTicket];
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
@@ -113,7 +113,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
             if (state.status == StateStatusContact.loading) {
-              return ItemLoading(title: AppString.textLoadingWait);
+              return ItemLoading(title: strings.textLoadingWait);
             }
             if (state.status == StateStatusContact.failure) {
               return Center(
@@ -148,7 +148,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 ),
               );
             }
-            return ItemLoading(title: AppString.textLoading);
+            return ItemLoading(title: strings.textLoading);
           },
         ),
       ),
@@ -255,8 +255,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: const Text(AppString.textAlertDeleteContract),
-            content: const Text(AppString.textContentAlertDeleteContract),
+            title: const Text(strings.textAlertDeleteContract),
+            content: const Text(strings.textContentAlertDeleteContract),
             actions: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 15, right: 25),
@@ -265,7 +265,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     Navigator.pop(context);
                   },
                   child: Text(
-                    AppString.textCancel,
+                    strings.textCancel,
                     style: TextStyle(
                         color: kBlueColor,
                         fontWeight: FontWeight.bold,
@@ -470,7 +470,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     padding:
                                         EdgeInsets.symmetric(horizontal: 20),
                                     child: Text(
-                                      AppString.textSubmit,
+                                      strings.textSubmit,
                                       style: TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w500,

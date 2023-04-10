@@ -9,6 +9,8 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:path/path.dart';
 
 import '../../../../model/home/contacts/contacts.dart';
@@ -139,7 +141,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
         SizedBox(height: 5),
         InkWell(
           onTap: () {
-            Navigator.pushNamed(context, RoutePaths.screen_createTicket);
+            ArgNewTicket data = ArgNewTicket(
+                newContact: widget.contact, newScreen: NewScreen.ticketprofile);
+            Navigator.pushNamed(context, RoutePaths.screen_createTicket,
+                arguments: data);
+            print('id agent');
+            print(data.toString());
+            print(data.toString());
           },
           child: Container(
             decoration: BoxDecoration(
@@ -163,29 +171,29 @@ class _ScreenProfileState extends State<ScreenProfile> {
         //     )),
         dataCompany.isNotEmpty
             ? _buildItem(
-                AppString.textCompany + ':',
+                strings.textCompany + ':',
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [...dataCompany],
                 ),
                 dialogEdit(context,
-                    title: AppString.textCompany,
+                    title: strings.textCompany,
                     controller: companyController,
                     cancel: null,
                     ok: null))
             : _buildItem(
-                AppString.textCompany + ':',
-                const Text(AppString.textUnknow),
+                strings.textCompany + ':',
+                const Text(strings.textUnknow),
                 dialogEdit(context,
-                    title: AppString.textCompany,
+                    title: strings.textCompany,
                     controller: companyController,
                     cancel: null,
                     ok: null)),
         _buildItem(
-            AppString.textPosition + ':',
+            strings.textPosition + ':',
             Text('${widget.contact.position} '),
             dialogEdit(context,
-                title: AppString.textPosition,
+                title: strings.textPosition,
                 controller: positionController,
                 cancel: null,
                 ok: null)),
@@ -202,7 +210,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 flex: 2,
                 child: Padding(
                   padding: const EdgeInsets.only(top: 16),
-                  child: Text(AppString.textPhone + ' :'.toString(),
+                  child: Text(strings.textPhone + ' :'.toString(),
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 )),
             Expanded(
@@ -216,7 +224,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 child: Padding(
                     padding: const EdgeInsets.only(top: 16),
                     child: dialogEdit(context,
-                        title: AppString.textPhone,
+                        title: strings.textPhone,
                         controller: phoneController,
                         cancel: null,
                         ok: null)))
@@ -224,47 +232,47 @@ class _ScreenProfileState extends State<ScreenProfile> {
         ),
 
         _buildItem(
-            AppString.textEmail + ':',
+            strings.textEmail + ':',
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [...itemEmail],
             ),
             dialogEdit(context,
-                title: AppString.textEmail,
+                title: strings.textEmail,
                 controller: emailController,
                 cancel: null,
                 ok: null)),
         _buildItem(
-            AppString.textFacebook + ':',
+            strings.textFacebook + ':',
             Text(
               widget.contact.facebookName.toString(),
             ),
             dialogEdit(context,
-                title: AppString.textFacebook,
+                title: strings.textFacebook,
                 controller: facebookController,
                 cancel: null,
                 ok: null)),
         _buildItem(
-            AppString.textZalo + ':',
+            strings.textZalo + ':',
             Text(
               widget.contact.zaloName.toString(),
             ),
             dialogEdit(context,
-                title: AppString.textZalo,
+                title: strings.textZalo,
                 controller: zaloController,
                 cancel: null,
                 ok: null)),
         _buildItem(
-            AppString.textAddress + ":",
+            strings.textAddress + ":",
             Text(widget.contact.address.toString()),
             dialogEdit(context,
-                title: AppString.textAddress,
+                title: strings.textAddress,
                 controller: addressController,
                 cancel: null,
                 ok: null)),
         (widget.contact.relationTitle != "")
             ? _buildItem(
-                AppString.textRelationship + ':',
+                strings.textRelationship + ':',
                 itemTags('${widget.contact.relationTitle} ',
                     widget.contact.relationColor.HextoColor()),
                 Container()
@@ -275,7 +283,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 //     ok: null)
                 )
             : _buildItem(
-                AppString.textRelationship + ':', const Text(''), Container()
+                strings.textRelationship + ':', const Text(''), Container()
                 // DialogEdit(context,
                 //     title: AppString.textRelationship,
                 //     controller: RelationshipController,
@@ -284,7 +292,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 ),
         (widget.contact.groupTitle != "")
             ? _buildItem(
-                AppString.textGroup + ' :',
+                strings.textGroup + ' :',
                 _buildItemAction('${widget.contact.groupTitle} ',
                     widget.contact.groupColor.HextoColor()),
                 Container()
@@ -294,7 +302,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 //     cancel: null,
                 //     ok: null)
                 )
-            : _buildItem(AppString.textGroup + ' :', const Text(''), Container()
+            : _buildItem(strings.textGroup + ' :', const Text(''), Container()
                 // DialogEdit(context,
                 //     title: AppString.textGroup,
                 //     controller: GroupController,
@@ -302,7 +310,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 //     ok: null)
                 ),
         _buildItem(
-            AppString.textTag + ':',
+            strings.textTag + ':',
             Wrap(
               children: [...itemTag],
             ),
@@ -314,25 +322,25 @@ class _ScreenProfileState extends State<ScreenProfile> {
             //     ok: null)
             ),
         _buildItem(
-          AppString.textOwner + ':',
+          strings.textOwner + ':',
           Wrap(
             children: [...itemOwner],
           ),
           Container(),
         ),
         _buildItem(
-            AppString.textCreatedTime + ' :',
+            strings.textCreatedTime + ' :',
             Text('15/02/2022 (FakeData)'),
             dialogEdit(context,
-                title: AppString.textCreatedTime,
+                title: strings.textCreatedTime,
                 controller: null,
                 cancel: null,
                 ok: null)),
         _buildItem(
-            AppString.textCreatedBy + ' :',
+            strings.textCreatedBy + ' :',
             Text('Trần Văn Thành (FakeData)'),
             dialogEdit(context,
-                title: AppString.textCreatedBy,
+                title: strings.textCreatedBy,
                 controller: null,
                 cancel: null,
                 ok: null)),
@@ -390,8 +398,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     ),
                     offset: const Offset(-10, 50),
                     itemBuilder: (BuildContext context) => [
-                      PopupMenuItem(child: Text(AppString.textDiDong)),
-                      PopupMenuItem(child: Text(AppString.textZalo)),
+                      PopupMenuItem(child: Text(strings.textDiDong)),
+                      PopupMenuItem(child: Text(strings.textZalo)),
                     ],
                   ),
                 ),
@@ -463,7 +471,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       Navigator.pop(context);
                     },
                     child: Text(
-                      AppString.textCancel,
+                      strings.textCancel,
                       style: TextStyle(
                           color: kBlueColor,
                           fontWeight: FontWeight.bold,

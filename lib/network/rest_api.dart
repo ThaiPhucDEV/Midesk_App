@@ -226,10 +226,7 @@ class DioHttpProvider {
       {body, Map<String, dynamic>? params}) async {
     print("dioPostRequest $url");
     var responseJson;
-    Map<String, String> headers = {
-      'Content-type': 'application/json',
-      'Accept': 'application/json',
-    };
+
     try {
       Response res = await dio!.post(
         url + constantBase!,
@@ -295,13 +292,25 @@ class DioHttpProvider {
   Future<dynamic> dioDeleteRequestWithV2(String constantBase,
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
-    Response res = await dio!.delete(
-      baseV2 + constantBase,
-      data: body,
-      queryParameters: params,
-    );
-    responseJson = _returnResponse(res);
-    return responseJson;
+    try {
+      Response res = await dio!.delete(
+        baseV2 + constantBase,
+        data: body,
+        queryParameters: params,
+      );
+      responseJson = _returnResponse(res);
+      return responseJson;
+    } on DioError catch (e) {
+      if (e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.connectTimeout) {
+        print('Exception connecttimout or timeout');
+        throw TimeOutException(
+            message: "No internet!!! connectimeout or timeout");
+      }
+      responseJson = _returnResponse(e.response);
+      print('status code ' + e.response!.statusCode.toString());
+      throw FetchDataException(message: e.message);
+    }
   }
 
   dynamic _returnResponse(Response? response) {

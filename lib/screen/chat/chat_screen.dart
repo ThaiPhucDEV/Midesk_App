@@ -55,7 +55,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   String? receivedState;
   TextEditingController _controller = TextEditingController();
   Widget appBarTitle = const Text(
-    AppString.textMessage,
+    strings.textMessage,
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
@@ -234,44 +234,44 @@ class _ChatsScreenState extends State<ChatsScreen>
           ]),
         ]),
       )),
-      floatingActionButton: SpeedDial(
-        // visible: authorize.IsView(
-        //     'dashboard_cskh'), // Check isView not show floating
-        icon: Icons.add,
-        spacing: 3,
-        overlayColor: Colors.white,
-        backgroundColor: Colors.green,
-        animatedIconTheme: const IconThemeData.fallback(),
-        shape: const CircleBorder(),
-        children: [
-          SpeedDialChild(
-            child: !rmIcons ? const Icon(Icons.call) : null,
-            backgroundColor: const Color.fromARGB(255, 98, 59, 241),
-            foregroundColor: Colors.white,
-            // onTap: () => Navigator.push(
-            //   context,
-            //   CupertinoPageRoute(
-            //     builder: (context) => CallContent(helper),
-            //   ),
-            // ),
-            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-          ),
-          SpeedDialChild(
-            child: !rmIcons ? const Icon(Icons.account_circle) : null,
-            backgroundColor: Colors.red,
-            foregroundColor: Colors.white,
-            //label: 'First',
-            onTap: () => setState(() => rmIcons = !rmIcons),
-            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-          ),
-          SpeedDialChild(
-            child: !rmIcons ? const Icon(Icons.brush) : null,
-            backgroundColor: Colors.deepOrange,
-            foregroundColor: Colors.white,
-            onTap: () => debugPrint('SECOND CHILD'),
-          ),
-        ],
-      ),
+      // floatingActionButton: SpeedDial(
+      //   // visible: authorize.IsView(
+      //   //     'dashboard_cskh'), // Check isView not show floating
+      //   icon: Icons.add,
+      //   spacing: 3,
+      //   overlayColor: Colors.white,
+      //   backgroundColor: Colors.green,
+      //   animatedIconTheme: const IconThemeData.fallback(),
+      //   shape: const CircleBorder(),
+      //   children: [
+      //     SpeedDialChild(
+      //       child: !rmIcons ? const Icon(Icons.call) : null,
+      //       backgroundColor: const Color.fromARGB(255, 98, 59, 241),
+      //       foregroundColor: Colors.white,
+      //       // onTap: () => Navigator.push(
+      //       //   context,
+      //       //   CupertinoPageRoute(
+      //       //     builder: (context) => CallContent(helper),
+      //       //   ),
+      //       // ),
+      //       onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+      //     ),
+      //     SpeedDialChild(
+      //       child: !rmIcons ? const Icon(Icons.account_circle) : null,
+      //       backgroundColor: Colors.red,
+      //       foregroundColor: Colors.white,
+      //       //label: 'First',
+      //       onTap: () => setState(() => rmIcons = !rmIcons),
+      //       onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+      //     ),
+      //     SpeedDialChild(
+      //       child: !rmIcons ? const Icon(Icons.brush) : null,
+      //       backgroundColor: Colors.deepOrange,
+      //       foregroundColor: Colors.white,
+      //       onTap: () => debugPrint('SECOND CHILD'),
+      //     ),
+      //   ],
+      // ),
     );
   }
 
@@ -382,7 +382,7 @@ class _ChatsScreenState extends State<ChatsScreen>
       padding: EdgeInsets.all(8.0),
       child: Center(
           child: ItemLoading(
-        title: AppString.textLoadingWait,
+        title: strings.textLoadingWait,
       )),
     );
   }

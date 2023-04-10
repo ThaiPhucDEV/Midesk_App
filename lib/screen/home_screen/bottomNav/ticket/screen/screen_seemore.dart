@@ -95,8 +95,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         children: [
           buidSuccess(state, context),
           if (state.ticketstatus == TicketDetailStatus.loading)
-            LoadingWidget(
-              title: AppString.textLoading,
+            loadingWidget(
+              title: strings.textLoading,
             )
         ],
       );
@@ -120,7 +120,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               children: [
                 Expanded(
                     child: _ItemRow(
-                        text: AppString.textTag,
+                        text: strings.textTag,
                         widget: state.ticket.tags.isNotEmpty
                             ? SizedBox(
                                 height: 60.0,
@@ -151,7 +151,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         ? () {
                             if (widget.checkPer!) {
                               action.actionshowDialogTag(
-                                  context, AppString.textTag);
+                                  context, strings.textTag);
                             }
                           }
                         : null,
@@ -165,18 +165,18 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             Row(children: [
               Expanded(
                   child: _ItemRow(
-                      text: AppString.textLabel,
+                      text: strings.textLabel,
                       widget: state.ticket.getTicketLabel.name.isNotEmpty
                           ? GestureDetector(
                               onTap: state.ticket.isDeleted == 0
                                   ? () async {
-                                      var a = await cubit.getLabelsCubit();
+                                      var data = await cubit.getLabelsCubit();
                                       if (widget.checkPer!) {
                                         // ignore: use_build_context_synchronously
                                         action.actionshowDialogLabel(
                                           context,
-                                          AppString.textLabel,
-                                          a,
+                                          strings.textLabel,
+                                          data,
                                           state,
                                         );
                                       }
@@ -193,7 +193,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                           if (widget.checkPer!) {
                                             action.actionshowDialogLabel(
                                                 context,
-                                                AppString.textLabel,
+                                                strings.textLabel,
                                                 list,
                                                 state,
                                                 parent: 0);
@@ -212,7 +212,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                               if (widget.checkPer!) {
                                 var list = await cubit.getLabelsCubit();
                                 action.actionshowDialogLabel(
-                                    context, AppString.textLabel, list, state,
+                                    context, strings.textLabel, list, state,
                                     parent: 0);
                               }
                             }
@@ -225,7 +225,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   : Container()
             ]),
             _ItemRow(
-                text: AppString.textEvents,
+                text: strings.textEvents,
                 widget: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -248,7 +248,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               height: 10,
             ),
             _ItemRow(
-                text: AppString.textLinkticket,
+                text: strings.textLinkticket,
                 widget: Column(
                   children: [
                     _buildLinkTicket(

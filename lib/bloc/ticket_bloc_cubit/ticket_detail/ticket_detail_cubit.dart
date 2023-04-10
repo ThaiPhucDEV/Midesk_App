@@ -206,8 +206,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future fetchTicketNoLoading(
       {required String id, bool refresh = false}) async {
-    //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
-    // emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
     await ticketRepo
         .fetchTicketDetail(id)
         .then((value) => emit(state.copyWith(
@@ -247,10 +245,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }
   }
 
-  Future deleteTicket({required int id}) async {
-    await ticketRepo.deleteTicketRepo(id: id);
-    // emit(state.copyWith(
-    //     mess: state.mess, ticketstatus: TicketDetailStatus.success));
+  Future removeTicket({required int id}) async {
+    await ticketRepo.removeTicketRepo(id: id).then((value) {
+      emit(state.copyWith(ticketstatus: TicketDetailStatus.removeSuccess));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          ticketstatus: TicketDetailStatus.failure, mess: error));
+    });
   }
 
   Future changeTitle(String title) async {

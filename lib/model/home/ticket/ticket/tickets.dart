@@ -246,7 +246,7 @@ class GetTicketsAssign {
     required this.id,
     required this.fullname,
   });
-  const GetTicketsAssign.empty({this.id = 0, this.fullname = ""});
+  const GetTicketsAssign.empty({this.id = 0, this.fullname = "Unknow"});
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     data['id'] = this.id;

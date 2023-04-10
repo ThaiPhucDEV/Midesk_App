@@ -118,7 +118,7 @@ class ChatCubit extends Cubit<ChatState> {
         emit(
           state.copyWith(
               status: StateStatus.searchFailure,
-              mess: AppString.textSearchFailNameContact,
+              mess: strings.textSearchFailNameContact,
               canLoadmore: false),
         );
       }

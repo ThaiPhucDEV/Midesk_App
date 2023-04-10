@@ -35,6 +35,7 @@ import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc/ticket_bloc.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import 'model/home/contacts/contact.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -141,7 +142,7 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<TicketNewCubit>(
           create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
-          child: ScreenNewTicket(),
+          child: ScreenNewTicket(newContact: Contact.empty()),
           lazy: false,
         ),
       ],

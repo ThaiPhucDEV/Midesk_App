@@ -65,7 +65,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
       appBar: AppBar(
         elevation: 0,
         title: Text(
-          AppString.textNotification,
+          strings.textNotification,
           style: TextStyleCustom.dynamicLightTextStyle(
               textColor: kWhiteColor,
               fontSize: 20.0,
@@ -87,7 +87,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
             ));
           }
           if (state.state == StateNotifiCation.loading)
-            return ItemLoading(title: AppString.textLoadingWait);
+            return ItemLoading(title: strings.textLoadingWait);
           return Column(children: [
             Container(
               height: 40,
@@ -108,12 +108,12 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                     borderRadius: BorderRadius.circular(10.0),
                                   ),
                                   content: const Text(
-                                    AppString.textMarkSuccess,
+                                    strings.textMarkSuccess,
                                     textAlign: TextAlign.center,
                                   ))));
                     },
                     child: Text(
-                      AppString.textMarkasread,
+                      strings.textMarkasread,
                       style: TextStyleCustom.dynamicBoldTextStyle(
                           textColor: k03A9F4, fontSize: 14.0),
                     ),

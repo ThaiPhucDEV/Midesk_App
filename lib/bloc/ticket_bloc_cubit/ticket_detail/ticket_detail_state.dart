@@ -5,6 +5,8 @@ enum TicketDetailStatus {
   loading,
   success,
   reStoresuccess,
+  removeSuccess,
+
   failure,
   failureSearch,
   loadingImage,

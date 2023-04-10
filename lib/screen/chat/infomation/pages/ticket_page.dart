@@ -39,7 +39,7 @@ class _TicketPageState extends State<TicketPage> {
       case TargetPlatform.iOS:
         return Scaffold(
           appBar: AppBar(
-            title: const Text(AppString.textCreateTicket),
+            title: const Text(strings.textCreateTicket),
           ),
           body: SafeArea(
             child: SingleChildScrollView(
@@ -66,7 +66,7 @@ class _TicketPageState extends State<TicketPage> {
       default:
         return Scaffold(
           appBar: AppBar(
-            title: const Text(AppString.textCreateTicket),
+            title: const Text(strings.textCreateTicket),
           ),
           body: SafeArea(
             child: SingleChildScrollView(

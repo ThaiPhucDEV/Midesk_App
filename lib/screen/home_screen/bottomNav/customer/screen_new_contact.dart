@@ -54,7 +54,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
           onPressed: () => Navigator.of(context).pop(),
         ),
         centerTitle: true,
-        title: Text(AppString.textNewcontact,
+        title: Text(strings.textNewcontact,
             style:
                 TextStyle(fontSize: textMedium, fontWeight: FontWeight.bold)),
         backgroundColor: kAppBar,
@@ -145,7 +145,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
         }
         if (state.status == StateStatusContact.submited) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text(AppString.textSuccessfully),
+            content: Text(strings.textSuccessfully),
             behavior: SnackBarBehavior.floating,
           ));
           Navigator.of(context).pop();
@@ -161,27 +161,27 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(children: [
-                    _buildStyleTitle(AppString.textFullName),
+                    _buildStyleTitle(strings.textFullName),
                     Text('*', style: TextStyle(color: kRedColor))
                   ]),
                   _buildTextFormField(
                       controller: editName,
-                      validator1: AppString.textPleaseEnterName,
+                      validator1: strings.textPleaseEnterName,
                       validator2: null),
                   Row(children: [
-                    _buildStyleTitle(AppString.textPhone),
+                    _buildStyleTitle(strings.textPhone),
                     Text('*', style: TextStyle(color: kRedColor))
                   ]),
                   _buildTextFormField(
                       controller: editPhone,
-                      validator1: AppString.textPleaseEnterPhone,
+                      validator1: strings.textPleaseEnterPhone,
                       validator2: null),
-                  _buildStyleTitle(AppString.textEmail),
+                  _buildStyleTitle(strings.textEmail),
                   _buildTextFormNoCondition(
                       controller: editEmail,
                       validator1: null,
                       validator2: null),
-                  _buildStyleTitle(AppString.textAddress),
+                  _buildStyleTitle(strings.textAddress),
                   _buildTextFormNoCondition(
                       controller: editAddress,
                       validator1: null,

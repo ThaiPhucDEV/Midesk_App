@@ -1,10 +1,21 @@
 import '../../../model/home/contacts/contact.dart';
+import '../../../model/home/ticket/ticket/newcontact.dart';
+import '../../home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 
 class ArgWebView {
   final String url;
   final String title;
 
   ArgWebView(this.url, this.title);
+}
+
+class ArgNewTicket {
+  Contact newContact;
+  NewScreen newScreen = NewScreen.newticket;
+
+  ArgNewTicket(
+      {this.newContact = const Contact.empty(),
+      this.newScreen = NewScreen.newticket});
 }
 
 class ArgInforContact {

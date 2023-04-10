@@ -79,7 +79,7 @@ class _ContactScreenState extends State<ContactScreen> {
       appBar: AppBar(
         elevation: 0,
         title: const Text(
-          AppString.textContact,
+          strings.textContact,
         ),
         centerTitle: true,
         backgroundColor: kAppBar,
@@ -118,7 +118,7 @@ class _ContactScreenState extends State<ContactScreen> {
                           controller: _controller,
                           cursorColor: Colors.black,
                           decoration: InputDecoration(
-                            hintText: AppString.textSearch,
+                            hintText: strings.textSearch,
                             hintStyle: const TextStyle(color: kCFCFCF),
                             contentPadding:
                                 const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
@@ -173,10 +173,10 @@ class _ContactScreenState extends State<ContactScreen> {
                       );
                     }
                     if (state.status == StateStatusContact.loading) {
-                      return ItemLoading(title: AppString.textLoadingWait);
+                      return ItemLoading(title: strings.textLoadingWait);
                     }
                     if (state.status == StateStatusContact.loadingSearch) {
-                      return ItemLoading(title: AppString.textLoadingWait);
+                      return ItemLoading(title: strings.textLoadingWait);
                     }
                     return itemLoaded();
                   },

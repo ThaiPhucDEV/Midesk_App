@@ -99,7 +99,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                     ],
                   ));
           } else {
-            return ItemLoading(title: AppString.textLoadingWait);
+            return ItemLoading(title: strings.textLoadingWait);
           }
         },
       ),

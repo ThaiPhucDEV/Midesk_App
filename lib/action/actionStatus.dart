@@ -138,7 +138,7 @@ class actionChangeStatus {
                                           borderSide:
                                               BorderSide(color: kBlackColor),
                                         ),
-                                        hintText: AppString.textSearch,
+                                        hintText: strings.textSearch,
                                         hintStyle: TextStyle(color: kCFCFCF),
                                         suffixIcon: IconButton(
                                           icon: Icon(Icons.clear_sharp),
@@ -226,8 +226,8 @@ class actionChangeStatus {
         });
   }
 
-  dynamic actionshowDialogLabel(BuildContext context, String txt,
-      List<dynamic> data, TicketDetailState state,
+  dynamic actionshowDialogLabel(
+      BuildContext context, String txt, List<dynamic> data, dynamic state,
       {int parent = 0}) {
     cubit = BlocProvider.of<TicketDetailCubit>(context);
     // bool loading = false;
@@ -282,7 +282,7 @@ class actionChangeStatus {
                                         borderSide:
                                             BorderSide(color: kBlackColor),
                                       ),
-                                      hintText: AppString.textSearch,
+                                      hintText: strings.textSearch,
                                       hintStyle: TextStyle(color: kCFCFCF),
                                       suffixIcon: IconButton(
                                         icon:
@@ -318,14 +318,16 @@ class actionChangeStatus {
                                                   idLabel: item['id'],
                                                   id: state.ticket.id);
                                               Navigator.pop(context);
-                                            } else
+                                            } else {
                                               Navigator.pop(context);
-                                            var list2 =
-                                                await cubit.getLabelsCubit(
-                                                    parent: item['id']);
-                                            actionshowDialogLabel(context,
-                                                item['name'], list2, state,
-                                                parent: item['id']);
+                                              var list2 =
+                                                  await cubit.getLabelsCubit(
+                                                      parent: item['id']);
+                                              // ignore: use_build_context_synchronously
+                                              actionshowDialogLabel(context,
+                                                  item['name'], list2, state,
+                                                  parent: item['id']);
+                                            }
                                           },
                                           child: Container(
                                             color: Colors.white,
@@ -417,7 +419,7 @@ class actionChangeStatus {
                                           borderSide:
                                               BorderSide(color: kBlackColor),
                                         ),
-                                        hintText: AppString.textSearch,
+                                        hintText: strings.textSearch,
                                         hintStyle: TextStyle(color: kCFCFCF),
                                         suffixIcon: IconButton(
                                           icon: Icon(
@@ -445,7 +447,7 @@ class actionChangeStatus {
                                           TicketDetailStatus.failure) {
                                         return Center(
                                           child: Text(
-                                            AppString.textSearchFailNameContact,
+                                            strings.textSearchFailNameContact,
                                             style: TextStyleCustom
                                                 .dynamicLightTextStyle(
                                               fontStyle: FontStyle.italic,

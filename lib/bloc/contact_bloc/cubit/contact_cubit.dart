@@ -50,11 +50,18 @@ class ContactsCubit extends Cubit<ContactsState> {
   Future fetchContacts({int page = 1}) async {
     emit(state.copyWith(status: StateStatusContact.loading, contacts: []));
     await contactsRepo.fetchContacts(page: page).then((value) {
+      int lengthTotal = value['data']['total'] ?? 0;
+      int lengthTo = value['data']['to'] ?? 0;
       List<DataContacts> data = value['data']['data'] != null
           ? (value['data']['data'] as List)
               .map((e) => DataContacts.fromJson(e))
               .toList()
           : [];
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
       emit(state.copyWith(status: StateStatusContact.success, contacts: data));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.failure, message: error));

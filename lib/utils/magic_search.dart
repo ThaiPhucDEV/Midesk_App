@@ -75,7 +75,7 @@ class MagicSearch extends SearchDelegate<String> {
             const Padding(
               padding: EdgeInsets.only(top: 10.0),
               child: Text(
-                AppString.textSearchResult,
+                strings.textSearchResult,
                 style: TextStyle(
                     fontStyle: FontStyle.italic, color: kSearchResult),
               ),

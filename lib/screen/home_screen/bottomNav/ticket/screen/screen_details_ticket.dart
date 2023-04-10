@@ -75,10 +75,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   final key = GlobalKey<ScaffoldState>();
 
   final List<String> items = [
-    AppString.textPublicReply,
-    AppString.textInternalReply
+    strings.textPublicReply,
+    strings.textInternalReply
   ];
-  String dropdownValue = AppString.textInternalReply;
+  String dropdownValue = strings.textInternalReply;
   dynamic index;
   bool isHiddenReply = false;
   bool isHiddenItem = false;
@@ -86,7 +86,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   String? selectedValue;
   var action = actionChangeStatus();
   List<String> itemsRequester = [
-    AppString.textRequester,
+    strings.textRequester,
   ];
   List<String> itemsName = [
     'Trương Thị Thu Thảo',
@@ -172,6 +172,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   borderRadius: BorderRadius.all(Radius.circular(20.0))),
             ));
           }
+          if (state.ticketstatus == TicketDetailStatus.removeSuccess) {
+            Navigator.of(context).popUntil((route) => route.isFirst);
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              width: 200,
+              content: Text(
+                strings.textDeleteSuccess,
+                textAlign: TextAlign.center,
+              ),
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(20.0))),
+            ));
+          }
           print(state.ticket.status);
         }, builder: (context, state) {
           if (state.ticketstatus == TicketDetailStatus.loadingImage) {
@@ -227,7 +240,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ],
             )),
         Scaffold(
-          body: LoadingWidget(title: AppString.textLoading),
+          body: loadingWidget(title: strings.textLoading),
           backgroundColor: Colors.transparent,
         )
       ],
@@ -262,7 +275,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               ],
             )),
         Scaffold(
-          body: LoadingWidget(title: AppString.textUpdating),
+          body: loadingWidget(title: strings.textUpdating),
           backgroundColor: Colors.transparent,
         )
       ],
@@ -610,7 +623,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             ),
                             Expanded(
                               child: Text(
-                                  AppString.textMerge + AppString.textTicket,
+                                  strings.textMerge + strings.textTicket,
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                       fontWeight: FontWeight.w500,
@@ -644,7 +657,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   hint: Padding(
                                     padding: const EdgeInsets.only(left: 5.0),
                                     child: Text(
-                                      AppString.textRequester,
+                                      strings.textRequester,
                                       style: TextStyle(
                                         fontSize: 12.0,
                                         color: Theme.of(context).hintColor,
@@ -746,7 +759,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 activeColor: Colors.white,
                                 onChanged: (_) {},
                               ),
-                              const Text(AppString.textGetAllContentTicket,
+                              const Text(strings.textGetAllContentTicket,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w500,
                                   )),
@@ -764,7 +777,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 activeColor: Colors.white,
                                 onChanged: (_) {},
                               ),
-                              const Text(AppString.textGetAllEventTicket,
+                              const Text(strings.textGetAllEventTicket,
                                   style: TextStyle(
                                     fontWeight: FontWeight.w500,
                                   )),
@@ -794,7 +807,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   _buildItemParentChild(BuildContext context) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(
-        AppString.textParentChildRelationship,
+        strings.textParentChildRelationship,
         style: TextStyle(
           color: Colors.black,
           decoration: TextDecoration.none,
@@ -810,7 +823,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         padding: const EdgeInsets.only(bottom: 8.0, top: 5.0),
         child: index != null && index! % 3 == 0
             ? Text(
-                AppString.textParentticket,
+                strings.textParentticket,
                 style: TextStyle(
                   color: Colors.black,
                   fontSize: textMedium,
@@ -841,7 +854,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 borderRadius: BorderRadius.all(Radius.circular(20))),
             insetPadding:
                 const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
-            title: const Text(AppString.textSubject),
+            title: const Text(strings.textSubject),
             content: TextFormField(
               onChanged: (value) {
                 if (value.isEmpty) {
@@ -874,7 +887,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     Navigator.pop(context);
                   },
                   child: Text(
-                    AppString.textCancel,
+                    strings.textCancel,
                     style: TextStyle(
                         color: kBlueColor,
                         fontWeight: FontWeight.bold,
@@ -922,12 +935,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             // Navigator.pop(context);
             Future(() => showDialog(
                 context: context,
-                builder: (BuildContext context) {
+                builder: (BuildContext contextt) {
                   return AlertDialog(
-                    title: const Text(AppString.textAlertDelete),
+                    title: const Text(strings.textAlertDelete),
                     content: SingleChildScrollView(
                       child: ListBody(children: const [
-                        Text(AppString.textTitleAlertDelete),
+                        Text(strings.textTitleAlertDelete),
                       ]),
                     ),
                     actions: [
@@ -946,17 +959,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           'Ok',
                           style: TextStyle(color: Colors.black),
                         ),
-                        onPressed: () {
-                          context
+                        onPressed: () async {
+                          await context
                               .read<TicketDetailCubit>()
-                              .deleteTicket(id: states.id);
-                          Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content: Text(AppString.textDeleteSuccess),
-                                  behavior: SnackBarBehavior.floating));
-
-                          Navigator.pop(context);
+                              .removeTicket(id: states.id);
                         },
                       ),
                       ElevatedButton(
@@ -970,7 +976,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           }),
                         ),
                         child: const Text(
-                          AppString.textCancel,
+                          strings.textCancel,
                           style: TextStyle(color: Colors.black),
                         ),
                         onPressed: () {
@@ -986,7 +992,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           },
           value: 2,
           child: const Text(
-            AppString.textDelete,
+            strings.textDelete,
             style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
           ),
         ),
@@ -1121,7 +1127,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     super.dispose();
   }
 
-  buildContent(BuildContext context) {
+  buildContent(BuildContext contextt) {
     return Expanded(
       child: Container(
         color: kWhiteColor,
@@ -1206,9 +1212,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           data2.buildActionRequest(
                                               state: state,
                                               context: context,
-                                              title: AppString.textRequester,
+                                              title: strings.textRequester,
                                               textController2:
-                                                  editRequesterController); 
+                                                  editRequesterController);
                                         }
                                       }
                                     : null,
@@ -1265,7 +1271,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                               const SizedBox(
                                 height: 5,
                               ),
-                              const Text(AppString.textCategory + '*',
+                              const Text(strings.textCategory + '*',
                                   style: TextStyle(
                                       color: k9E9E9E, fontSize: 13.0)),
                               InkWell(
@@ -1342,7 +1348,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        AppString.textStatus + ' ',
+                                        strings.textStatus + ' ',
                                         style: TextStyle(
                                             fontSize: 13.0, color: k9E9E9E),
                                       ),
@@ -1353,8 +1359,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     action
                                                         .showDialogStatusPriority(
                                                             context,
-                                                            AppString
-                                                                .textStatus,
+                                                            strings.textStatus,
                                                             ActionPriorityChange(
                                                               ticket:
                                                                   state.ticket,
@@ -1379,7 +1384,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        AppString.textPriority + ' ',
+                                        strings.textPriority + ' ',
                                         style: TextStyle(
                                             fontSize: 13.0, color: k9E9E9E),
                                       ),
@@ -1390,8 +1395,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   action
                                                       .showDialogStatusPriority(
                                                           context,
-                                                          AppString
-                                                              .textPriority,
+                                                          strings.textPriority,
                                                           ActionPriorityChange(
                                                             ticket:
                                                                 state.ticket,
@@ -1416,7 +1420,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                   Row(
                                     children: [
                                       Text(
-                                        AppString.textChannel + ' ',
+                                        strings.textChannel + ' ',
                                         style: TextStyle(
                                             fontSize: 13.0, color: k9E9E9E),
                                       ),
@@ -1444,7 +1448,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        AppString.textAssignee + '*',
+                                        strings.textAssignee + '*',
                                         style: TextStyle(
                                             fontSize: 13, color: k9E9E9E),
                                       ),
@@ -1517,7 +1521,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                   height: 32,
                                                   child: ElevatedButton(
                                                     child: Text(
-                                                        '${"+ " + AppString.textAssign}'),
+                                                        '${"+ " + strings.textAssign}'),
                                                     style: ElevatedButton
                                                         .styleFrom(
                                                             primary:
@@ -1543,7 +1547,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     padding: const EdgeInsets.only(top: 15.0),
                                     child: GestureDetector(
                                       child: Text(
-                                        AppString.textSeemore,
+                                        strings.textSeemore,
                                         style: TextStyle(
                                             color: Colors.blue,
                                             fontSize: textSeemore,
@@ -1837,7 +1841,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           enabledBorder: UnderlineInputBorder(
                               borderSide:
                                   new BorderSide(color: Colors.grey[350]!)),
-                          hintText: AppString.textWriteaReply,
+                          hintText: strings.textWriteaReply,
                           hintStyle:
                               TextStyle(fontSize: textMini, color: kD9D9D9),
                           border: InputBorder.none,
@@ -1851,7 +1855,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             Padding(
               padding: const EdgeInsets.only(left: 15.0, bottom: 3.0, top: 3.0),
               child: Text(
-                '${AppString.textAttachedFiles} ${state.images.length + state.files.length}',
+                '${strings.textAttachedFiles} ${state.images.length + state.files.length}',
                 style: TextStyle(fontSize: 12.0), //+ _files.length
               ),
             ),
@@ -2185,7 +2189,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           iconEnabledColor: Colors.blue,
           itemPadding: const EdgeInsets.only(left: 10),
           hint: const Text(
-            AppString.textPublicReply,
+            strings.textPublicReply,
             style: TextStyle(
               fontSize: 12.0,
               color: Colors.blue,
@@ -2267,7 +2271,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         Padding(
                           padding: const EdgeInsets.only(top: 12.0),
                           child: Text(
-                            AppString.textCategory,
+                            strings.textCategory,
                             style: TextStyleCustom.dynamicRegularTextStyle(
                                 fontSize: 18, fontWeight: FontWeight.w500),
                           ),
@@ -2301,7 +2305,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: 12.0),
                             child: Text(
-                              AppString.textCategory,
+                              strings.textCategory,
                               style: TextStyleCustom.dynamicRegularTextStyle(
                                   fontSize: 18, fontWeight: FontWeight.w500),
                             ),

@@ -99,13 +99,13 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
             padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
             child: Text('-'))
       else if (value == '4')
-        item(value: AppString.textLow)
+        item(value: strings.textLow)
       else if (value == '3')
-        item(value: AppString.textNormal)
+        item(value: strings.textNormal)
       else if (value == '2')
-        item(value: AppString.textHigh)
+        item(value: strings.textHigh)
       else if (value == '1')
-        item(value: AppString.textUrgent)
+        item(value: strings.textUrgent)
       else
         item(value: 'Null Value')
     ]);

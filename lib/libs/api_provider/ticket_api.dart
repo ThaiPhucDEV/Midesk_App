@@ -325,9 +325,14 @@ class TicketAPI {
   }
 
 //{{url}}api/v3/ticket/5770
-  Future deleteTicketApi({required int id}) async {
-    var result = await _apiDioHttpProvider.dioDeleteRequestWithV2('ticket/$id');
-    print('KET QUA ' + '\t' + result.toString());
+  Future removeTicketApi({required int id}) async {
+    try {
+      var result =
+          await _apiDioHttpProvider.dioDeleteRequestWithV2('ticket/$id');
+      print('Result from server ' + result.toString());
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
     // params: {'status': status},
   }
 
@@ -475,12 +480,12 @@ class TicketAPI {
   }
 
   //-get labels
-  Future getLables({int parent = 0}) async {
+  Future getLables({int idParent = 0}) async {
     url = 'label';
     Map<String, dynamic> params = {
       "page": 1,
       "limit": 13,
-      "search": "parent<=>$parent"
+      "search": "parent<=>$idParent"
     };
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);

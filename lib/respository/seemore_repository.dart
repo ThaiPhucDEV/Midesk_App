@@ -10,7 +10,7 @@ class SeemoreRepository {
 
   Future getLabels({int parent = 0}) async {
     try {
-      var data = await api.getLables(parent: parent);
+      var data = await api.getLables(idParent: parent);
       if (data['status'] == false) {
         return Future.error(data.toString());
       } else {

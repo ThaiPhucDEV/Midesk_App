@@ -58,7 +58,7 @@ class DialogAssignee {
                         Container(
                           alignment: Alignment.center,
                           child: const Text(
-                            AppString.textAssignee,
+                            strings.textAssignee,
                             style: TextStyle(
                                 color: Colors.black,
                                 fontSize: 18.0,
@@ -73,7 +73,7 @@ class DialogAssignee {
                             child: TextFormField(
                               controller: editingController,
                               decoration: InputDecoration(
-                                  hintText: AppString.textSearch,
+                                  hintText: strings.textSearch,
                                   hintStyle: TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     icon: const Icon(Icons.search),
@@ -135,7 +135,7 @@ class DialogAssignee {
                         TextButton(
                             onPressed: () {},
                             child: const Text(
-                              AppString.btnTakeme,
+                              strings.btnTakeme,
                               style: TextStyle(color: Colors.blue),
                             ))
                       ],
@@ -206,7 +206,7 @@ class DialogAssignee {
                                 },
                                 // controller: txtQuery,
                                 decoration: InputDecoration(
-                                    hintText: AppString.textSearch,
+                                    hintText: strings.textSearch,
                                     hintStyle: TextStyle(color: kCFCFCF),
                                     suffixIcon: IconButton(
                                       icon: Icon(Icons.search),
@@ -327,7 +327,7 @@ class DialogAssignee {
                                           child: Icon(Icons.add, size: 14.0),
                                         ),
                                         Padding(
-                                          child: Text(AppString.btnAddnew),
+                                          child: Text(strings.btnAddnew),
                                           padding: EdgeInsets.only(left: 5.0),
                                         )
                                       ],
@@ -349,7 +349,7 @@ class DialogAssignee {
                                       Navigator.pop(context);
                                     },
                                     child: const Text(
-                                      AppString.btnTakeme,
+                                      strings.btnTakeme,
                                       style: TextStyle(color: Colors.blue),
                                     ))
                               ],
@@ -408,7 +408,7 @@ class DialogAssignee {
                         Container(
                           alignment: Alignment.center,
                           child: const Text(
-                            AppString.textAssignee,
+                            strings.textAssignee,
                             style: TextStyle(
                                 color: Colors.black,
                                 fontSize: 18.0,
@@ -424,7 +424,7 @@ class DialogAssignee {
                             child: TextFormField(
                               controller: editingController,
                               decoration: InputDecoration(
-                                  hintText: AppString.textSearch,
+                                  hintText: strings.textSearch,
                                   hintStyle: const TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     icon: const Icon(Icons.search),
@@ -502,7 +502,7 @@ class DialogAssignee {
                               Navigator.pop(context);
                             },
                             child: const Text(
-                              AppString.btnTakeme,
+                              strings.btnTakeme,
                               style: TextStyle(color: Colors.blue),
                             ))
                       ],
@@ -723,8 +723,7 @@ class DialogAssignee {
               return GestureDetector(
                 onTap: () {
                   Navigator.pop(context);
-                  action.actionshowDialog(
-                      context, AppString.textCategory, list);
+                  action.actionshowDialog(context, strings.textCategory, list);
                   //  await   DialogAssignee().itemCategoryLevel2(
                   //                             ticketId: state.ticket.id,
                   //                             idparent: categorys[index]['id'],

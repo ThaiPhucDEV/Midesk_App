@@ -28,7 +28,7 @@ class ChatRepository {
           await apiDioHttpProvider.dioGetRequest('chat', params: params);
       return response;
     } on TimeOutException catch (e) {
-      return Future.error(AppString.textInternetFail);
+      return Future.error(strings.textInternetFail);
     } on PageNotFoundException catch (e) {
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {
@@ -55,11 +55,11 @@ class ChatRepository {
           await apiDioHttpProvider.dioGetRequest(url, params: params);
       return ResponseMessage.fromJson(response);
     } on TimeoutException catch (e) {
-      return Future.error(AppString.textInternetFail);
+      return Future.error(strings.textInternetFail);
     } on BadRequestException catch (e) {
       return Future.error('Page not found');
     } on PageNotFoundException catch (e) {
-      return Future.error(AppString.textSearchFailNameContact);
+      return Future.error(strings.textSearchFailNameContact);
     } on SyntaxRequestException catch (e) {
       return Future.error('Check character!');
     } on UnauthorisedException catch (e) {

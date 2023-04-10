@@ -92,14 +92,19 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
 
   Widget _buildBody(BuildContext ctt) {
     return BlocBuilder<ChatPageCubit, ChatPageState>(builder: (context, state) {
-      if (state is ChatPageLoading && state.isFirstFetch) {
-        return _loadingIndicator();
-      }
-
       bool isLoading = false;
+      if (state is ChatPageLoading && state.isFirstFetch) {
+        return Scaffold(
+          appBar: buildAppBar(context),
+          body: _loadingIndicator(),
+        );
+      }
 
       if (state is ChatPageLoading) {
         isLoading = true;
+        return Scaffold(
+          body: _loadingIndicator(),
+        );
       }
       if (state is ChatPageLoaded) {
         messageChat = state.messageDetails;
@@ -235,7 +240,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       title: Row(
         children: [
           const CircleAvatar(
-            backgroundImage: AssetImage("assets/images/user_2.png"),
+            backgroundImage: AssetImage("assets/images/userunknow.png"),
           ),
           const SizedBox(width: kDefaultPadding * 0.7),
           Column(

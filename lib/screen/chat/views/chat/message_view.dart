@@ -77,7 +77,7 @@ class MessageView extends StatelessWidget {
                           child: const CircleAvatar(
                             radius: 20,
                             backgroundImage:
-                                AssetImage("assets/images/user_2.png"),
+                                AssetImage("assets/images/userunknow.png"),
                           ),
                         ),
                       buildContentMessage(chat, isSendByUser),

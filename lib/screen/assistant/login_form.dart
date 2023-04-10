@@ -149,7 +149,7 @@ class _LoginFormState extends State<LoginForm> {
       if (state is LoginFailure) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(AppString.textLoginFailed),
+            content: Text(strings.textLoginFailed),
             backgroundColor: Colors.red,
           ),
         );
@@ -179,7 +179,7 @@ class _LoginFormState extends State<LoginForm> {
                   const Padding(
                     padding: EdgeInsets.fromLTRB(8.0, 20.0, 0, 0),
                     child: Text(
-                      AppString.textHello,
+                      strings.textHello,
                       style:
                           TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
                     ),
@@ -187,7 +187,7 @@ class _LoginFormState extends State<LoginForm> {
                   const Padding(
                     padding: EdgeInsets.fromLTRB(10.0, 10.0, 0, 20.0),
                     child: Text(
-                      AppString.textWelcomeMidesk,
+                      strings.textWelcomeMidesk,
                       style: TextStyle(
                           fontSize: 30, fontWeight: FontWeight.normal),
                     ),
@@ -198,7 +198,7 @@ class _LoginFormState extends State<LoginForm> {
                       controller: Urtext,
                       decoration: InputDecoration(
                         errorText: _isUserError! ? _userError : null,
-                        labelText: AppString.textUsername,
+                        labelText: strings.textUsername,
                       ),
                     ),
                   ),
@@ -212,7 +212,7 @@ class _LoginFormState extends State<LoginForm> {
                           obscureText: showpassword,
                           decoration: InputDecoration(
                             errorText: _isPassError! ? _passError : null,
-                            labelText: AppString.textPassword,
+                            labelText: strings.textPassword,
                           ),
                         ),
                         TextButton(
@@ -223,8 +223,8 @@ class _LoginFormState extends State<LoginForm> {
                             },
                             child: Text(
                                 showpassword
-                                    ? AppString.textShow
-                                    : AppString.textHide,
+                                    ? strings.textShow
+                                    : strings.textHide,
                                 style: const TextStyle(
                                     fontSize: 13, color: Colors.blue))),
                       ],
@@ -260,7 +260,7 @@ class _LoginFormState extends State<LoginForm> {
                                 : ElevatedButton(
                                     style: raisedButtonStyle,
                                     onPressed: _onLoginButtonPressed,
-                                    child: const Text(AppString.btnLogin,
+                                    child: const Text(strings.btnLogin,
                                         style: TextStyle(
                                             fontSize: 12.0,
                                             fontWeight: FontWeight.bold,
@@ -282,7 +282,7 @@ class _LoginFormState extends State<LoginForm> {
                               _handleRemeberme(value!);
                             },
                           ),
-                          const Text(AppString.checkboxRename)
+                          const Text(strings.checkboxRename)
                         ],
                       ),
                       // TextButton(
@@ -321,7 +321,7 @@ class _LoginFormState extends State<LoginForm> {
               ),
             )),
         bottomNavigationBar: const SizedBox(
-            height: 50, child: Center(child: Text(AppString.textPowerby))),
+            height: 50, child: Center(child: Text(strings.textPowerby))),
       );
     }));
   }
