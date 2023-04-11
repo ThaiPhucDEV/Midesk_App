@@ -141,13 +141,20 @@ class _ScreenProfileState extends State<ScreenProfile> {
         SizedBox(height: 5),
         InkWell(
           onTap: () {
-            ArgNewTicket data = ArgNewTicket(
-                newContact: widget.contact, newScreen: NewScreen.ticketprofile);
-            Navigator.pushNamed(context, RoutePaths.screen_createTicket,
-                arguments: data);
-            print('id agent');
-            print(data.toString());
-            print(data.toString());
+            if (widget.contact.email.isEmpty && widget.contact.phone.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                  content: Text(
+                      'Email and Phone is empty, please choose another contact!')));
+            } else {
+              ArgNewTicket data = ArgNewTicket(
+                  newContact: widget.contact,
+                  newScreen: NewScreen.ticketprofile);
+              Navigator.pushNamed(context, RoutePaths.screen_createTicket,
+                  arguments: data);
+            }
           },
           child: Container(
             decoration: BoxDecoration(

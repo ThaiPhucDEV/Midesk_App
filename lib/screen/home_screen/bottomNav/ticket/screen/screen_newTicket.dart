@@ -383,6 +383,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     super.dispose();
   }
 
+  bool requestAPI = false;
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -984,11 +985,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           InkWell(
                             onTap: () async {
                               // _buildActionCategory(context);
-
-                              var list = await cubit.getCategorysCubit();
-                              showCategories(
-                                  parentId: 0, list: list, context: context);
-
+                              handleOneTapCategory(context);
                               cubit.removeSelectedCategories();
                             },
                             child: Padding(
@@ -997,22 +994,22 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     ? ItemColumn(context,
                                         title: _buildStyleTitle(
                                             strings.textCategory))
-                                    : ItemLine(
-                                        context,
+                                    : ItemLine(context,
                                         title: _buildStyleTitle(
                                             strings.textCategory),
-                                        widget: Wrap(children: [
-                                          for (var i
-                                              in state.onTapCategory) ...[
-                                            Text(i,
-                                                maxLines: 10,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: textSmall,
-                                                ))
-                                          ]
-                                        ]),
-                                      )),
+                                        widget: Text(
+                                            functionCommon.textCategory([
+                                              if (state
+                                                  .onTapCategory.isNotEmpty)
+                                                for (var item
+                                                    in state.onTapCategory)
+                                                  item
+                                            ]),
+                                            maxLines: 10,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: textSmall,
+                                            )))),
                           ),
                           InkWell(
                             onTap: () {
@@ -1070,6 +1067,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             ]));
       }),
     );
+  }
+
+  void handleOneTapCategory(BuildContext context) async {
+    if (requestAPI == false) {
+      try {
+        requestAPI = true;
+        var list = await cubit.getCategorysCubit();
+        // ignore: use_build_context_synchronously
+        showCategories(parentId: 0, list: list, context: context);
+      } catch (e) {
+        // Handle API call error
+      } finally {
+        requestAPI = false;
+      }
+    }
   }
 
   dialogAssigneeCreate(

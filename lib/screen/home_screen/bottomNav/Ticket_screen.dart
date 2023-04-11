@@ -365,7 +365,7 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  void _showdialog(BuildContext context) {
+  void showdialog(BuildContext context) {
     showDialog(
         context: context,
         builder: (BuildContext context) {

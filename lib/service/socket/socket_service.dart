@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
@@ -10,7 +11,9 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:socket_io_client/socket_io_client.dart';
 
+import '../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../network/rest_api.dart';
+import '../../respository/chat_respository.dart';
 
 class SocketService {
   io.Socket _socket = io.io(serverUrl, {
@@ -50,11 +53,25 @@ class SocketService {
   }
 
   typing() {
-    _socket.on('typing', (data) {
-      if (data.typing == true) {
-        print('typing...' + data);
-      }
-      print('typing...' + data);
+    _socket.on('TYPING_SOCIAL', (data) {
+      print('typing...' + data.toString());
+      // if (data['action'] == 'typing') {
+      //   return true;
+      // } else if (data['action'] == 'stop') {
+      //   return false;
+      // }
+    });
+  }
+
+  handleTyping(Function(Map<String, dynamic>) onData) {
+    _socket.on('TYPING_SOCIAL', (data) {
+      // print('typing...' + data.toString());
+      onData(data);
+      // if (data['action'] == 'typing') {
+      //   return true;
+      // } else if (data['action'] == 'stop') {
+      //   return false;
+      // }
     });
   }
 

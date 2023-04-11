@@ -24,19 +24,18 @@ class ChatPageLoading extends ChatPageState {
 
 class ChatPageLoaded extends ChatPageState {
   final List<BaseMessenger> messageDetails;
+  bool? typing;
   // final List<MessageDetail> BaseMessenger;
 
-  ChatPageLoaded(
-    this.messageDetails,
-  );
+  ChatPageLoaded({required this.messageDetails, this.typing = false});
   @override
   List<Object?> get props => [messageDetails];
 
-  ChatPageLoaded copyWith({
-    List<BaseMessenger>? responseMessage,
-  }) {
+  ChatPageLoaded copyWith(
+      {List<BaseMessenger>? responseMessage, bool? typing}) {
     return ChatPageLoaded(
-      responseMessage ?? this.messageDetails,
+      messageDetails: responseMessage ?? this.messageDetails,
+      typing: typing ?? this.typing,
     );
   }
 }

@@ -297,16 +297,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           title: _buildAppbar(context, state.ticket, state),
         ),
         key: key,
-        body: RefreshIndicator(
-            onRefresh: () async {
-              handelRefresh(state);
-            },
-            child: Column(
-              // padding: EdgeInsets.zero,
-              children: [buildContent(context), buildBottom(context, state)],
-            )));
+        body: Column(
+          // padding: EdgeInsets.zero,
+          children: [buildContent(context), buildBottom(context, state)],
+        ));
   }
 
+//lock refresh
   void handelRefresh(TicketDetailState state) {
     _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
     _cubit.getCategorysCubit(idParent: 0);
@@ -926,6 +923,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return auth.IsDelete('timeline');
   }
 
+  bool requestAPI = false;
+  void handleOneTapCategory(
+      BuildContext context, TicketDetailState state) async {
+    if (requestAPI == false) {
+      try {
+        requestAPI = true;
+        var list = await _cubit.getCategorysCubit();
+        // ignore: use_build_context_synchronously
+        showCategories(parentId: 0, list: list, ticketId: state.ticket.id);
+      } finally {
+        requestAPI = false;
+      }
+    }
+  }
+
   _popupMenu(
       BuildContext context, Ticketdetail states, TicketDetailState state) {
     return PopupMenuButton<int>(
@@ -1282,13 +1294,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               .selectedCategories.isNotEmpty) {
                                             _cubit.removeSelectedCategories();
                                           }
-                                          var list =
-                                              await _cubit.getCategorysCubit();
-                                          showCategories(
-                                            ticketId: state.ticket.id,
-                                            parentId: 0,
-                                            list: list,
-                                          );
+                                          handleOneTapCategory(context, state);
                                         }
                                       }
                                     : null,

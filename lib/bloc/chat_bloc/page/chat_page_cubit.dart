@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/socket/socket_service.dart';
@@ -16,23 +15,46 @@ class ChatPageCubit extends Cubit<ChatPageState> {
   int chatId = 0;
   int page = 1;
   int limit = 20;
+  bool data = false;
   final ChatRepository _chatPageRepository;
   ChatPageCubit(this._socket, this._chatPageRepository)
       : super(ChatPageInitial()) {
     //initSocket
     _socket.connect();
-    _socket.typing();
     _socket.listenMessage(
       (newMessages) {
         if (state is ChatPageLoaded) {
           var msg = (state as ChatPageLoaded).messageDetails.toList();
           msg.insertAll(0, newMessages);
-          var state2 = ChatPageLoaded(msg);
+          var state2 = ChatPageLoaded(messageDetails: msg);
           emit(state2);
         }
       },
     );
+    _socket.typing();
+    _socket.handleTyping(
+      (p0) {
+        var data = p0['action'];
+        if (data == 'typing') {
+          emit(ChatPageLoaded(
+              messageDetails: (state as ChatPageLoaded).messageDetails,
+              typing: true));
+        }
+        if (data == 'stop') {
+          emit(ChatPageLoaded(
+              messageDetails: (state as ChatPageLoaded).messageDetails,
+              typing: false));
+        }
+      },
+    );
   }
+
+  void checkTyping(bool typing) {
+    emit(ChatPageLoaded(
+        messageDetails: (state as ChatPageLoaded).messageDetails,
+        typing: typing));
+  }
+
   dispose() {
     _socket.dispose();
   }
@@ -51,7 +73,7 @@ class ChatPageCubit extends Cubit<ChatPageState> {
     await _chatPageRepository.fetchingMessage(page, limit, id)!.then((value) {
       var zaloMessage = value.data.chatData?.data;
       emit(ChatPageLoaded(
-        zaloMessage ?? <BaseMessenger>[],
+        messageDetails: zaloMessage ?? <BaseMessenger>[],
       ));
 
       print('data detail');
