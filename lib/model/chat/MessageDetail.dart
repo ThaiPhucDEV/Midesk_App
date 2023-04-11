@@ -67,10 +67,11 @@ abstract class BaseMessenger {
   });
 
   factory BaseMessenger.fromJson(dynamic json) {
-    if (json['channel'] == 'zalo')
+    if (json['channel'] == 'zalo') {
       return ZaloMessenger.fromJson(json);
-    else
+    } else {
       return FacebookMessenger.fromJson(json);
+    }
   }
 
   @override
