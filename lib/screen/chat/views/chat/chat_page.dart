@@ -1,14 +1,18 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
 import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/utils/app_string.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src/sip_ua_helper.dart';
@@ -26,15 +30,16 @@ import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 class ChatPage extends StatefulWidget {
   //final SIPUAHelper? _helper;
-  ChatPage({Key? key, required this.chats}) : super(key: key);
+  ChatPage({Key? key, required this.chats, required this.idKey})
+      : super(key: key);
   ChatMessage chats;
+  String idKey;
 
   @override
   ChatPageChild createState() => ChatPageChild();
 }
 
 class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
-  var data;
   ChatContact? contact;
   //SIPUAHelper? get helper => widget._helper;
   late final ChatPageCubit _cubit;
@@ -52,6 +57,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     _cubit.chatId = widget.chats.id ?? 0;
     _cubit.fetchData(id: widget.chats.id ?? 0);
     setupScrollController(context);
+    _cubit.changeidKey(widget.idKey);
   }
 
   @override
@@ -91,25 +97,20 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   }
 
   Widget _buildBody(BuildContext ctt) {
-    return BlocBuilder<ChatPageCubit, ChatPageState>(builder: (context, state) {
+    return BlocBuilder<ChatPageCubit, ChatsPageState>(
+        builder: (context, state) {
       bool isLoading = false;
-      if (state is ChatPageLoading && state.isFirstFetch) {
+      if (state.status == Status.loading) {
         return Scaffold(
           appBar: buildAppBar(context),
-          body: _loadingIndicator(),
+          body: loadingInprocess(),
         );
       }
 
-      if (state is ChatPageLoading) {
-        isLoading = true;
-        return Scaffold(
-          body: _loadingIndicator(),
-        );
-      }
-      if (state is ChatPageLoaded) {
+      if (state.status == Status.success) {
         messageChat = state.messageDetails;
       }
-      if (state is ChatPageLoadError) {
+      if (state.status == Status.failure) {
         return Scaffold(
           appBar: buildAppBar(context),
           body: Center(
@@ -135,7 +136,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   } else {
                     scrollController
                         .jumpTo(scrollController.position.maxScrollExtent);
-                    return _loadingIndicator();
+                    return loadingInprocess();
                   }
                 },
                 itemCount: messageChat.length + (isLoading ? 1 : 0),
@@ -157,10 +158,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     });
   }
 
-  Widget _loadingIndicator() {
-    return const Padding(
-      padding: EdgeInsets.all(8.0),
-      child: Center(child: CircularProgressIndicator()),
+  Widget loadingInprocess() {
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Center(
+        child: ItemLoading(title: strings.textLoadingWait),
+      ),
     );
   }
 

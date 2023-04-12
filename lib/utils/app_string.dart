@@ -106,6 +106,9 @@ class strings {
   static const String textCreateTicket = 'Create Ticket';
 
   static const String textAlertDelete = 'Delete Ticket?';
+  static const String textAlertRestore = 'Restore Ticket?';
+  static const String textTitleAlertRestore =
+      'Do you want to restore this ticket?';
   static const String textTitleAlertDelete =
       'Do you want to delete this Ticket?';
   static const String textContentAlertDeleteContract =

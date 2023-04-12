@@ -80,7 +80,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   File? provider;
   var result;
   final _key = GlobalKey<FormState>();
-  // String? _dbStatus = '';
+  // String? _dbStatus = '';R
   String _dbCategory = '';
   String _dbLabel = '';
   final List<String> items = [
@@ -124,6 +124,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       print('value patch');
       return;
     }
+
     cubit.loadingImages(dataImage);
   }
 

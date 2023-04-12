@@ -30,6 +30,7 @@ class ChatCubit extends Cubit<ChatState> {
         msg.insertAll(0, messages);
         emit(state.copyWith(status: StateStatus.loaded, chats: msg));
       }
+      fetchChats(refresh: false); // handle logic refresh id chat
     });
   }
   void loadMoreChats() async {

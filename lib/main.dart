@@ -109,19 +109,16 @@ class _MyAppState extends State<MyApp> {
     final customersRepo = ContactsRepo();
     final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
-    final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
 
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketBloc>(
           create: (context) => TicketBloc(),
-          lazy: false,
         ),
         BlocProvider<TicketSeemoreCubit>(
           create: (context) => TicketSeemoreCubit(
               ticketRepo: ticketRepo, seemoreRepo: seemoreRepo),
-          lazy: false,
         ),
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo),
@@ -142,8 +139,7 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<TicketNewCubit>(
           create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
-          child: ScreenNewTicket(newContact: Contact.empty()),
-          lazy: false,
+          child: ScreenNewTicket(newContact: const Contact.empty()),
         ),
       ],
       child: MaterialApp(

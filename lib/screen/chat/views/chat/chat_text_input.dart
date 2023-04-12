@@ -1,24 +1,12 @@
-import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:get/get_state_manager/get_state_manager.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/action/actionStatus.dart';
-import 'package:midesk/constants.dart';
-import 'package:midesk/model/chat/SendMenuItem.dart';
-import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/rest_api.dart';
-import 'package:midesk/respository/chat_respository.dart';
-import 'package:midesk/service/socket/socket_service.dart';
-import 'package:midesk/utils/preference_utils.dart';
-import 'package:path/path.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
@@ -26,8 +14,8 @@ import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/ChatMessage.dart';
-import 'package:http_parser/http_parser.dart';
 import '../../../../model/chat/QuickChat.dart';
+import '../../../../model/chat/Typing.dart';
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
@@ -130,19 +118,36 @@ class _InputMessage extends State<ChatTextInput> {
   Widget build(BuildContext context) {
     ChatPageCubit cubit;
     cubit = BlocProvider.of<ChatPageCubit>(context);
-    return BlocBuilder<ChatPageCubit, ChatPageState>(
+    return BlocBuilder<ChatPageCubit, ChatsPageState>(
       builder: (context, state) {
-        if (state is ChatPageLoaded) {
+        if (state.status == Status.success) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: EdgeInsets.only(left: 10.0),
-                height: 20,
-                child: Text(
-                  state.typing == true ? 'Typing...' : '',
-                  textAlign: TextAlign.end,
+                padding: EdgeInsets.only(
+                  left: 10.0,
                 ),
+                child: state.typing == false
+                    ? null
+                    : Stack(
+                        children: [
+                          TypingIndicator(showIndicator: true),
+                          Positioned(
+                            top: 30.0,
+                            left: 15.0,
+                            child: Text(
+                              '${state.fullname} is typing...',
+                              style: TextStyle(
+                                  fontSize: 9.0,
+                                  color: Colors.green,
+                                  fontStyle: FontStyle.italic),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(0, 0, 0, 12),
@@ -305,11 +310,14 @@ class _InputMessage extends State<ChatTextInput> {
                                 decoration: InputDecoration(
                                   hintText: 'Send a message..',
                                   border: InputBorder.none,
-                                  prefixIcon: IconButton(
-                                    icon: const Icon(Icons.add_circle),
-                                    iconSize: 25,
-                                    color: Theme.of(context).primaryColor,
-                                    onPressed: () {
+                                  prefixIcon: InkWell(
+                                    child: Image.asset(
+                                      'assets/images/attachment_4.png',
+                                      width: 25.0,
+                                      height: 25.0,
+                                      color: kGreyTextColor,
+                                    ),
+                                    onTap: () {
                                       showModal();
                                     },
                                   ),
@@ -336,7 +344,7 @@ class _InputMessage extends State<ChatTextInput> {
                                   // sendMessage();
                                 },
                                 onChanged: (text) {
-                                  cubit.onTextChanged(text);
+                                  // cubit.onTextChanged(text);
                                 },
                                 textCapitalization:
                                     TextCapitalization.sentences,
@@ -359,7 +367,7 @@ class _InputMessage extends State<ChatTextInput> {
                           ],
                         ),
                       ),
-                      showEmoji ? showEmojiPicker() : Container(),
+                      showEmoji ? showEmojiPicker() : SizedBox(),
                     ],
                   ),
                 ),

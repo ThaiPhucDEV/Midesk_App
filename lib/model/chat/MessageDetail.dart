@@ -28,6 +28,7 @@ abstract class BaseMessenger {
   final int groupid;
   final String pageId;
   final String keyId;
+  final String idKey;
   final int userId;
   final String createdBy;
   final int id;
@@ -36,22 +37,26 @@ abstract class BaseMessenger {
   final String item;
   final int datecreate;
   final String avatar;
+  final String sender;
   const BaseMessenger.empty(
       {this.channel = '',
       this.message = '',
       this.item = '',
       this.avatar = '',
       this.datecreate = 0,
+      this.idKey = '',
       this.groupid = 0,
       this.reply = 0,
       this.id = 0,
       this.name = 0,
       this.pageId = '',
+      this.sender = '',
       this.keyId = '',
       this.userId = 0,
       this.createdBy = ''});
   BaseMessenger({
     required this.id,
+    required this.idKey,
     required this.avatar,
     required this.reply,
     required this.datecreate,
@@ -59,6 +64,7 @@ abstract class BaseMessenger {
     required this.channel,
     required this.message,
     required this.groupid,
+    required this.sender,
     required this.name,
     required this.pageId,
     required this.keyId,
@@ -88,10 +94,12 @@ class ZaloMessenger extends BaseMessenger {
     required super.item,
     required super.name,
     required super.reply,
+    required super.sender,
     required super.message,
     required super.groupid,
     required super.pageId,
     required super.id,
+    required super.idKey,
     required super.keyId,
     required super.userId,
     required super.createdBy,
@@ -103,12 +111,14 @@ class ZaloMessenger extends BaseMessenger {
             : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ??
                 DateTime.now().millisecondsSinceEpoch,
         item: json['item'] ?? 'text',
+        sender: json['sender'] ?? '',
         avatar: json['avatar'] ?? '',
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
         reply: json['reply'] ?? 0,
         name: json['name'] ?? '',
         id: json['id'] ?? 0,
+        idKey: json['id_key'] ?? "",
         groupid: json['group_id'] ?? 0,
         pageId: json['page_id'] ?? '',
         keyId: json['key_id'] ?? "",
@@ -123,10 +133,12 @@ class FacebookMessenger extends BaseMessenger {
   FacebookMessenger({
     required super.item,
     required super.avatar,
+    required super.sender,
     required super.datecreate,
     required super.channel,
     required super.name,
     required super.id,
+    required super.idKey,
     required super.reply,
     required super.message,
     required super.groupid,
@@ -140,7 +152,9 @@ class FacebookMessenger extends BaseMessenger {
   factory FacebookMessenger.fromJson(Map<String, dynamic> json) {
     return FacebookMessenger(
       item: json['item'] ?? '',
+      idKey: json['id_key'] ?? '',
       avatar: json['avatar'] ?? '',
+      sender: json['sender'] ?? '',
       datecreate: json['datecreate'] is int
           ? json['datecreate']
           : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ??

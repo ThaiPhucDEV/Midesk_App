@@ -19,10 +19,14 @@ class ItemLoading extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Lottie.asset('assets/lottie/lottie_loading.json'),
+          Lottie.asset('assets/lottie/lottie_loading.json',
+              width: 35.0, height: 35.0),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10.0),
-            child: Text(title),
+            child: Text(
+              title,
+              style: TextStyle(fontSize: 12.0),
+            ),
           ),
         ],
       ),

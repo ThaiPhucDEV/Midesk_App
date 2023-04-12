@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/model/user/User.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'dart:convert';
 import 'package:html/dom.dart' as dom;
 
 class MessageView extends StatelessWidget {
@@ -162,11 +160,19 @@ class TextMessage extends StatelessWidget {
         minWidth: size.width * 0.01,
       ),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: isSender
+              ? const BorderRadius.only(
+                  topLeft: Radius.circular(12.0),
+                  topRight: Radius.circular(20.0),
+                  bottomLeft: Radius.circular(12.0))
+              : const BorderRadius.only(
+                  topRight: Radius.circular(12.0),
+                  topLeft: Radius.circular(20.0),
+                  bottomRight: Radius.circular(12.0)),
           color: isSender
               ? Colors.blue
               : const Color.fromARGB(255, 222, 222, 222)),
-      child: message!.message == null
+      child: message!.message.isEmpty
           ? (Text(
               "Unknown",
               style: TextStyle(color: isSender ? Colors.white : Colors.black),

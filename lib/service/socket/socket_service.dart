@@ -54,7 +54,7 @@ class SocketService {
 
   typing() {
     _socket.on('TYPING_SOCIAL', (data) {
-      print('typing...' + data.toString());
+      // print('typing...' + data.toString());
       // if (data['action'] == 'typing') {
       //   return true;
       // } else if (data['action'] == 'stop') {
@@ -65,7 +65,7 @@ class SocketService {
 
   handleTyping(Function(Map<String, dynamic>) onData) {
     _socket.on('TYPING_SOCIAL', (data) {
-      // print('typing...' + data.toString());
+      print('typing...' + data.toString());
       onData(data);
       // if (data['action'] == 'typing') {
       //   return true;

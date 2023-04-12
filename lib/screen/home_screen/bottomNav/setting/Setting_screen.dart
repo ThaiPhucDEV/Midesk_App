@@ -150,13 +150,15 @@ class _SettingScreenState extends State<SettingScreen> {
                               width: 80,
                               image: user.data_user.avatar,
                             ))
-                        : const Padding(
-                            padding: EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: CircleAvatar(
-                              radius: 40.0,
+                        : Padding(
+                            padding:
+                                const EdgeInsets.only(top: 8.0, bottom: 15.0),
+                            child: itemAvatar(
+                              heigth: 80,
+                              width: 80,
                               // Image.asset('assets/images/userunknow.png')
-                              backgroundImage: NetworkImage(
-                                  'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg'),
+                              image:
+                                  'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
                             ),
                           ),
                     info(

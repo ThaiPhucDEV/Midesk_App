@@ -301,7 +301,7 @@ class _ChatsScreenState extends State<ChatsScreen>
           builder: (context) => BlocProvider(
             create: (context) =>
                 ChatPageCubit(SocketService(), ChatRepository()),
-            child: ChatPage(chats: chats),
+            child: ChatPage(chats: chats, idKey: chats.id_key),
           ),
         ),
       ).then((value) {

@@ -160,7 +160,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
             listener: (context, state) {
           if (state.ticketstatus == TicketDetailStatus.reStoresuccess) {
-            Navigator.pop(context);
+            Navigator.of(context).popUntil((route) => route.isFirst);
+
             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
               width: 250,
               content: Text(
@@ -1032,7 +1033,62 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         if (state.ticket.isDeleted == 1)
           PopupMenuItem(
             onTap: () async {
-              await _cubit.reStoreTicket(state.ticket.id);
+              Future(() => showDialog(
+                  context: context,
+                  builder: (BuildContext contextt) {
+                    return AlertDialog(
+                      title: const Text(strings.textAlertRestore),
+                      content: SingleChildScrollView(
+                        child: ListBody(children: const [
+                          Text(strings.textTitleAlertRestore),
+                        ]),
+                      ),
+                      actions: [
+                        ElevatedButton(
+                          style: ButtonStyle(
+                            backgroundColor:
+                                MaterialStateProperty.resolveWith((states) {
+                              // If the button is pressed, return green, otherwise blue
+                              if (states.contains(MaterialState.pressed)) {
+                                return Colors.green;
+                              }
+                              return Colors.grey[200];
+                            }),
+                          ),
+                          child: const Text(
+                            'Ok',
+                            style: TextStyle(color: Colors.black),
+                          ),
+                          onPressed: () async {
+                            await _cubit
+                                .reStoreTicket(state.ticket.id)
+                                .then((value) => Navigator.pop(context));
+                          },
+                        ),
+                        ElevatedButton(
+                          style: ButtonStyle(
+                            backgroundColor:
+                                MaterialStateProperty.resolveWith((states) {
+                              if (states.contains(MaterialState.pressed)) {
+                                return Colors.green;
+                              }
+                              return Colors.grey[200];
+                            }),
+                          ),
+                          child: const Text(
+                            strings.textCancel,
+                            style: TextStyle(color: Colors.black),
+                          ),
+                          onPressed: () {
+                            //     datas.remove();
+                            // setState(() {});
+                            // });
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ],
+                    );
+                  }));
             },
             value: 2,
             child: const Text(

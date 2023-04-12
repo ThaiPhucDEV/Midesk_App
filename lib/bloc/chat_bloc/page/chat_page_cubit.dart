@@ -10,7 +10,7 @@ import '../../../model/chat/MessageDetail.dart';
 
 part 'chat_page_state.dart';
 
-class ChatPageCubit extends Cubit<ChatPageState> {
+class ChatPageCubit extends Cubit<ChatsPageState> {
   final SocketService _socket;
   int chatId = 0;
   int page = 1;
@@ -18,41 +18,47 @@ class ChatPageCubit extends Cubit<ChatPageState> {
   bool data = false;
   final ChatRepository _chatPageRepository;
   ChatPageCubit(this._socket, this._chatPageRepository)
-      : super(ChatPageInitial()) {
+      : super(ChatsPageState()) {
     //initSocket
     _socket.connect();
     _socket.listenMessage(
       (newMessages) {
-        if (state is ChatPageLoaded) {
-          var msg = (state as ChatPageLoaded).messageDetails.toList();
-          msg.insertAll(0, newMessages);
-          var state2 = ChatPageLoaded(messageDetails: msg);
-          emit(state2);
+        if (state.status == Status.success) {
+          var a1 = newMessages.first.keyId;
+          var a = state.idKey;
+          if (a1 == a) {
+            var msg = state.messageDetails.toList();
+            msg.insertAll(0, newMessages);
+            // var state2 = ChatPageLoaded(messageDetails: msg);
+            emit(state.copyWith(messageDetails: msg, status: Status.success));
+          }
         }
       },
     );
     _socket.typing();
+
     _socket.handleTyping(
-      (p0) {
-        var data = p0['action'];
-        if (data == 'typing') {
-          emit(ChatPageLoaded(
-              messageDetails: (state as ChatPageLoaded).messageDetails,
-              typing: true));
-        }
-        if (data == 'stop') {
-          emit(ChatPageLoaded(
-              messageDetails: (state as ChatPageLoaded).messageDetails,
-              typing: false));
+      (dataListen) {
+        var dataOld = state.idKey;
+
+        if (dataOld == dataListen['id'].toString()) {
+          var data = dataListen['action'];
+          if (data == 'typing') {
+            emit(state.copyWith(
+                messageDetails: state.messageDetails,
+                typing: true,
+                fullname: dataListen['fullname']));
+          }
+          if (data == 'stop') {
+            emit(state.copyWith(
+                messageDetails: state.messageDetails, typing: false));
+          }
         }
       },
     );
   }
-
-  void checkTyping(bool typing) {
-    emit(ChatPageLoaded(
-        messageDetails: (state as ChatPageLoaded).messageDetails,
-        typing: typing));
+  changeidKey(String id) {
+    emit(state.copyWith(idKey: id));
   }
 
   dispose() {
@@ -69,10 +75,11 @@ class ChatPageCubit extends Cubit<ChatPageState> {
   }
 
   Future fetchData({required int id, bool refresh = false}) async {
-    emit(ChatPageLoading(isFirstFetch: page == 1));
+    emit(state.copyWith(status: Status.loading));
     await _chatPageRepository.fetchingMessage(page, limit, id)!.then((value) {
       var zaloMessage = value.data.chatData?.data;
-      emit(ChatPageLoaded(
+      emit(state.copyWith(
+        status: Status.success,
         messageDetails: zaloMessage ?? <BaseMessenger>[],
       ));
 
@@ -80,7 +87,7 @@ class ChatPageCubit extends Cubit<ChatPageState> {
       print(value.toJson());
     }).onError((String error, stackTrace) {
       print(stackTrace);
-      emit(ChatPageLoadError(mess: error));
+      emit(state.copyWith(status: Status.failure, mess: error));
     });
   }
 }
