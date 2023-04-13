@@ -1,7 +1,4 @@
-import 'dart:convert';
-
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,7 +9,6 @@ import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/core/observe.dart';
-import 'package:midesk/libs/src/sip_ua_helper.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
@@ -24,7 +20,6 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
-import 'package:midesk/service/local_notification_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service.dart';
@@ -53,7 +48,6 @@ Future main() async {
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
 
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(

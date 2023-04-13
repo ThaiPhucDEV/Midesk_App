@@ -22,7 +22,7 @@ class ResponseMessage {
 }
 
 //class parent
-abstract class BaseMessenger {
+class BaseMessenger {
   final String channel;
   final String message;
   final int groupid;

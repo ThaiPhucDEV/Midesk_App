@@ -8,7 +8,6 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
@@ -16,7 +15,6 @@ import '../../../../libs/src/auths/authorize.dart';
 import '../../../../model/home/contacts/contact.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
-import 'screen_activity.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
 
@@ -113,7 +111,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
             if (state.status == StateStatusContact.loading) {
-              return ItemLoading(title: strings.textLoadingWait);
+              return ItemLoading();
             }
             if (state.status == StateStatusContact.failure) {
               return Center(
@@ -191,7 +189,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         ),
                       ),
                     ),
-                    if (DefaultTabController.of(context)?.index == 1)
+                    if (DefaultTabController.of(context).index == 1)
                       IconButton(
                         icon: SvgPicture.asset(
                           "assets/icon/filter.svg",
@@ -202,7 +200,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
-                    if (DefaultTabController.of(context)?.index == 0)
+                    if (DefaultTabController.of(context).index == 0)
                       PopupMenuButton(
                         offset: const Offset(-10, 50.0),
                         itemBuilder: (BuildContext context) => [
@@ -235,7 +233,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                 )),
                         ],
                       ),
-                    if (DefaultTabController.of(context)?.index == 2)
+                    if (DefaultTabController.of(context).index == 2)
                       const IconButton(
                         onPressed: null,
                         icon: Icon(null),

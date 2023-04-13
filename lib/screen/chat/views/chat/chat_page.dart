@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
-import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
@@ -20,6 +19,7 @@ import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
+import '../../../../utils/date_common.dart';
 import '../widget/bottom_loader.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
@@ -42,8 +42,8 @@ class ChatPage extends StatefulWidget {
 class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   ChatContact? contact;
   //SIPUAHelper? get helper => widget._helper;
-  late final ChatPageCubit _cubit;
-  static var messageChat = <BaseMessenger>[];
+  late ChatPageCubit _cubit;
+  var messageChat = <BaseMessenger>[];
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
@@ -54,10 +54,10 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   void initState() {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
-    _cubit.chatId = widget.chats.id ?? 0;
-    _cubit.fetchData(id: widget.chats.id ?? 0);
+    _cubit.chatId = widget.chats.id;
+    _cubit.fetchData(id: widget.chats.id);
     setupScrollController(context);
-    _cubit.changeidKey(widget.idKey);
+    _cubit.changeIdKey(widget.idKey);
   }
 
   @override
@@ -70,7 +70,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     scrollController.addListener(() {
       if (scrollController.position.atEdge) {
         if (scrollController.position.pixels != 0) {
-          _cubit.fetchData(id: widget.chats.id!);
+          _cubit.fetchData(id: widget.chats.id);
         }
       }
     });
@@ -132,7 +132,9 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   if (index < messageChat.length) {
                     return index >= messageChat.length
                         ? BottomLoader()
-                        : MessageView(chat: messageChat[index]);
+                        : MessageView(
+                            chat: messageChat[index],
+                          );
                   } else {
                     scrollController
                         .jumpTo(scrollController.position.maxScrollExtent);
@@ -142,15 +144,18 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 itemCount: messageChat.length + (isLoading ? 1 : 0),
               ),
             ),
-            ChatTextInput(
-              onChatSubmitted: (value) {
-                print('submit on chat page');
-                print(value);
-                if (value != null && value.isNotEmpty) {
-                  _cubit.sendMessage(widget.chats, value);
-                }
-              },
-              chats: widget.chats,
+            BlocProvider.value(
+              value: _cubit,
+              child: ChatTextInput(
+                onChatSubmitted: (value) {
+                  print('submit on chat page');
+                  print(value);
+                  if (value != null && value.isNotEmpty) {
+                    _cubit.sendMessage(widget.chats, value);
+                  }
+                },
+                chats: widget.chats,
+              ),
             ),
           ],
         ),
@@ -162,7 +167,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Center(
-        child: ItemLoading(title: strings.textLoadingWait),
+        child: ItemLoading(),
       ),
     );
   }
@@ -250,7 +255,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                widget.chats.name!,
+                widget.chats.name,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: SizeExtension.textSize(11.0)),
               ),

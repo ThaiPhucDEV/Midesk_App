@@ -58,13 +58,11 @@ class MessageView extends StatelessWidget {
                     ? CrossAxisAlignment.end
                     : CrossAxisAlignment.start,
                 children: [
-                  //===========================================================
                   Text(
                     (chat.name ?? ''),
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.bold),
                   ),
-
                   const SizedBox(height: 10),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -163,11 +161,11 @@ class TextMessage extends StatelessWidget {
           borderRadius: isSender
               ? const BorderRadius.only(
                   topLeft: Radius.circular(12.0),
-                  topRight: Radius.circular(20.0),
+                  topRight: Radius.circular(15.0),
                   bottomLeft: Radius.circular(12.0))
               : const BorderRadius.only(
                   topRight: Radius.circular(12.0),
-                  topLeft: Radius.circular(20.0),
+                  topLeft: Radius.circular(15.0),
                   bottomRight: Radius.circular(12.0)),
           color: isSender
               ? Colors.blue

@@ -380,10 +380,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   Widget _loadingIndicator() {
     return Padding(
       padding: EdgeInsets.all(8.0),
-      child: Center(
-          child: ItemLoading(
-        title: strings.textLoadingWait,
-      )),
+      child: Center(child: ItemLoading()),
     );
   }
 

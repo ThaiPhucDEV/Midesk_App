@@ -35,7 +35,6 @@ class ChatTextInput extends StatefulWidget {
 class _InputMessage extends State<ChatTextInput> {
   static late List<XFile> _image = [];
   late final List<File> _files = [];
-  List<XFile>? imageFileList = [];
   final ImagePicker imagePicker = ImagePicker();
   var uri = '';
   bool showEmoji = false;
@@ -47,6 +46,7 @@ class _InputMessage extends State<ChatTextInput> {
     color: Colors.grey,
     size: 20,
   );
+  late ChatPageCubit cubit;
   final _status = [
     "New",
     "Open",
@@ -116,8 +116,6 @@ class _InputMessage extends State<ChatTextInput> {
 
   @override
   Widget build(BuildContext context) {
-    ChatPageCubit cubit;
-    cubit = BlocProvider.of<ChatPageCubit>(context);
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
       builder: (context, state) {
         if (state.status == Status.success) {
@@ -178,7 +176,7 @@ class _InputMessage extends State<ChatTextInput> {
                                 height: 120.0,
                                 child: GridView.builder(
                                   scrollDirection: Axis.horizontal,
-                                  itemCount: imageFileList!.length,
+                                  itemCount: state.imageList!.length,
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 1,
@@ -221,7 +219,8 @@ class _InputMessage extends State<ChatTextInput> {
                                                                 child: Column(
                                                                   children: [
                                                                     Image.file(
-                                                                      File(imageFileList![
+                                                                      File(state
+                                                                          .imageList![
                                                                               index]
                                                                           .path),
                                                                       fit: BoxFit
@@ -246,8 +245,8 @@ class _InputMessage extends State<ChatTextInput> {
                                                     Expanded(
                                                       flex: 5,
                                                       child: Image.file(
-                                                        File(imageFileList![
-                                                                index]
+                                                        File(state
+                                                            .imageList![index]
                                                             .path),
                                                         height: 80.0,
                                                         width: 80.0,
@@ -260,7 +259,8 @@ class _InputMessage extends State<ChatTextInput> {
                                                             const BoxConstraints(
                                                                 maxWidth: 100),
                                                         child: Text(
-                                                          File(imageFileList![
+                                                          File(state
+                                                                  .imageList![
                                                                       index]
                                                                   .path)
                                                               .toString()
@@ -414,7 +414,7 @@ class _InputMessage extends State<ChatTextInput> {
               style: TextStyle(color: Colors.black),
             )),
             onPressed: (context) {
-              getImagePicker(context);
+              getImagePicker();
             }),
         BottomSheetAction(
             title: const Center(
@@ -490,10 +490,10 @@ class _InputMessage extends State<ChatTextInput> {
     );
   }
 
-  void onTabMenu(int? value, BuildContext context) {
+  void onTabMenu(int? value) {
     switch (value) {
       case 0:
-        getImagePicker(context);
+        getImagePicker();
         break;
       case 1:
         print(value);
@@ -510,21 +510,19 @@ class _InputMessage extends State<ChatTextInput> {
     }
   }
 
-  void getImagePicker(BuildContext context) async {
-    final List<XFile> selectedImages = await imagePicker.pickMultiImage();
-    if (selectedImages.isEmpty) {
-      setState(() {
-        _image = [];
-      });
-    } else {
-      imageFileList!.addAll(selectedImages);
+  void getImagePicker() async {
+    List<XFile>? dataImage = await ImagePicker.platform.getMultiImage(
+      maxHeight: 800,
+      maxWidth: 800,
+      imageQuality: 70,
+      // source: ImageSource.gallery
+    );
+    if (dataImage == null) {
+      print('value patch');
+      return;
     }
-
-    setState(() {
-      _image = imageFileList!;
-    });
+    cubit.loadingFile(dataImage);
     // ignore: use_build_context_synchronously
-    Navigator.pop(context);
   }
 
   removeImages(BuildContext context, int index) async {

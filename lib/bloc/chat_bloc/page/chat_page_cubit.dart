@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/socket/socket_service.dart';
@@ -35,21 +36,17 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         }
       },
     );
-    _socket.typing();
-
     _socket.handleTyping(
       (dataListen) {
-        var dataOld = state.idKey;
-
-        if (dataOld == dataListen['id'].toString()) {
-          var data = dataListen['action'];
-          if (data == 'typing') {
+        String idKey = state.idKey;
+        if (idKey == dataListen['id'].toString()) {
+          String data = dataListen['action'];
+          if (data.contains('typing')) {
             emit(state.copyWith(
                 messageDetails: state.messageDetails,
                 typing: true,
                 fullname: dataListen['fullname']));
-          }
-          if (data == 'stop') {
+          } else if (data.contains('stop')) {
             emit(state.copyWith(
                 messageDetails: state.messageDetails, typing: false));
           }
@@ -57,22 +54,30 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       },
     );
   }
-  changeidKey(String id) {
+  changeIdKey(String id) {
     emit(state.copyWith(idKey: id));
+  }
+
+  loadingFile(List<XFile> image) {
+    var data = state.imageList.toList();
+    data.addAll(image);
+    print('data.toString()');
+    print(data.toString());
+    emit(state.copyWith(imageList: data));
   }
 
   dispose() {
     _socket.dispose();
   }
 
-  sendMessage(ChatMessage chat, String message) {
-    _socket.sendMessage(chat, message);
+  void sendMessage(ChatMessage chat, String message) {
+    _socket.sendMessage(chat, message, state.imageList);
   }
 
-  void onTextChanged(String text) {
-    _socket.typing();
-    // Do something else here
-  }
+  // void onTextChanged(String text) {
+  //   _socket.typing();
+  //   // Do something else here
+  // }
 
   Future fetchData({required int id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
@@ -82,7 +87,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         status: Status.success,
         messageDetails: zaloMessage ?? <BaseMessenger>[],
       ));
-
       print('data detail');
       print(value.toJson());
     }).onError((String error, stackTrace) {

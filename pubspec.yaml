@@ -101,7 +101,6 @@ dependencies:
   firebase_messaging: ^14.2.2
   rflutter_alert: ^2.0.4
   device_info_plus: ^3.2.3
-  lottie: ^2.3.2
 
 dev_dependencies:
   flutter_test:

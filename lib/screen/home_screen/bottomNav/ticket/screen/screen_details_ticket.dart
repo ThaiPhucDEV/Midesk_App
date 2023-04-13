@@ -209,7 +209,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           }
           return Card(
               child: Center(
-                  child: ItemLoading(title: 'Loading...', colors: Colors.red)));
+                  child: ItemLoading(
+                      title: strings.textLoading, colors: Colors.red)));
         }));
   }
 

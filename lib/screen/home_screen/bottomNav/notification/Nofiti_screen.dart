@@ -86,8 +86,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                   fontWeight: FontWeight.w300),
             ));
           }
-          if (state.state == StateNotifiCation.loading)
-            return ItemLoading(title: strings.textLoadingWait);
+          if (state.state == StateNotifiCation.loading) return ItemLoading();
           return Column(children: [
             Container(
               height: 40,

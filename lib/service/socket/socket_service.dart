@@ -52,16 +52,16 @@ class SocketService {
     _userName = name;
   }
 
-  typing() {
-    _socket.on('TYPING_SOCIAL', (data) {
-      // print('typing...' + data.toString());
-      // if (data['action'] == 'typing') {
-      //   return true;
-      // } else if (data['action'] == 'stop') {
-      //   return false;
-      // }
-    });
-  }
+  // typing() {
+  //   _socket.on('TYPING_SOCIAL', (data) {
+  //     // print('typing...' + data.toString());
+  //     // if (data['action'] == 'typing') {
+  //     //   return true;
+  //     // } else if (data['action'] == 'stop') {
+  //     //   return false;
+  //     // }
+  //   });
+  // }
 
   handleTyping(Function(Map<String, dynamic>) onData) {
     _socket.on('TYPING_SOCIAL', (data) {
@@ -106,30 +106,35 @@ class SocketService {
   }
 
   void sendMessage(
-    ChatMessage chats,
-    String? message,
-  ) {
+      ChatMessage chats, String? message, List<XFile> files) async {
     print('submit in socket service');
     print(chats);
     Map<String, dynamic>? userMap =
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
-    var _files;
-    var params;
+
+    List data = [];
+    for (var filePath in files) {
+      var file = await MultipartFile.fromFile(filePath.path,
+          filename: filePath.path.split('/').last);
+      data.add(file);
+    }
     _socket.connect();
     String? fullname = user.data_user.fullname;
-    params = {
+    var formData = {
       'channel': chats.channel,
       'group_id': chats.groupid,
       'message': '$message',
       'page_id': chats.id_page,
-      // 'link_images': value,
+      // 'link_images': [
+      //   "https://cskh.midesk.vn/upload/zalo_image_2021/2/2023/04/13/20230413_105524_0.jpg"
+      // ],
       'key_id': chats.id_key,
       'user_id': user.data_user.agent_id,
       'created_by': fullname
     };
     print("=============== sendMessage ===================");
-    _socket.emit('SEND_MESSAGE_SOCIAL', params);
+    _socket.emit('SEND_MESSAGE_SOCIAL', formData);
   }
 
   Future<List<dynamic>> convertFile(List<XFile> xFile) async {

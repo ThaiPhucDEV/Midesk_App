@@ -173,10 +173,10 @@ class _ContactScreenState extends State<ContactScreen> {
                       );
                     }
                     if (state.status == StateStatusContact.loading) {
-                      return ItemLoading(title: strings.textLoadingWait);
+                      return ItemLoading();
                     }
                     if (state.status == StateStatusContact.loadingSearch) {
-                      return ItemLoading(title: strings.textLoadingWait);
+                      return ItemLoading();
                     }
                     return itemLoaded();
                   },

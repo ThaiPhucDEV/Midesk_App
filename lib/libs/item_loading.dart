@@ -5,13 +5,13 @@ import 'package:flutter/src/widgets/framework.dart';
 
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/app_string.dart';
 
+// ignore: must_be_immutable
 class ItemLoading extends StatelessWidget {
-  ItemLoading({Key? key, required this.title, this.colors}) : super(key: key);
-  String title;
+  ItemLoading({Key? key, this.title, this.colors}) : super(key: key);
+  String? title;
   Color? colors;
   @override
   Widget build(BuildContext context) {
@@ -19,12 +19,12 @@ class ItemLoading extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Lottie.asset('assets/lottie/lottie_loading.json',
-              width: 35.0, height: 35.0),
+          // Lottie.asset('assets/lottie/lottie_loading.json'),
+          const CupertinoActivityIndicator(radius: 15.0),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 10.0),
             child: Text(
-              title,
+              title ?? strings.textLoadingWait,
               style: TextStyle(fontSize: 12.0),
             ),
           ),
