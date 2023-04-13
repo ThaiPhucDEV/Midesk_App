@@ -70,7 +70,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     scrollController.addListener(() {
       if (scrollController.position.atEdge) {
         if (scrollController.position.pixels != 0) {
-          _cubit.fetchData(id: widget.chats.id);
+          // _cubit.fetchData(id: widget.chats.id);
         }
       }
     });
@@ -84,15 +84,13 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     SizeExtension().init(context);
 
     return Scaffold(
-      body: Container(
-        child: Stack(children: [
-          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: _buildBody(context),
-            ),
-          ]),
+      body: Stack(children: [
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: _buildBody(context),
+          ),
         ]),
-      ),
+      ]),
     );
   }
 

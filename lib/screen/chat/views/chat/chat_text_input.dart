@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
@@ -16,6 +18,8 @@ import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../model/chat/ChatMessage.dart';
 import '../../../../model/chat/QuickChat.dart';
 import '../../../../model/chat/Typing.dart';
+
+import 'package:path/path.dart' as p;
 
 // ignore: must_be_immutable
 class ChatTextInput extends StatefulWidget {
@@ -46,6 +50,7 @@ class _InputMessage extends State<ChatTextInput> {
     color: Colors.grey,
     size: 20,
   );
+  var result;
   late ChatPageCubit cubit;
   final _status = [
     "New",
@@ -395,8 +400,110 @@ class _InputMessage extends State<ChatTextInput> {
       borderRadius: BorderRadius.all(Radius.circular(2)),
     ),
   );
-
   void showModal() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(12.0),
+          height: 250,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text(
+              'Select option',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(
+              height: 10.0,
+            ),
+            itemBottomsheet(
+                onData: () {
+                  getImagePicker();
+                },
+                title: 'Select Image',
+                url: 'assets/images/gallery_4.png'),
+            itemBottomsheet(
+                onData: () {
+                  getImageFromCamera();
+                },
+                title: 'Take a photo',
+                url: 'assets/images/camera_4.png'),
+            itemBottomsheet(
+                onData: () {
+                  getFile();
+                },
+                title: 'Select File',
+                url: 'assets/images/attachment_4.png'),
+          ]),
+        );
+      },
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14.0),
+      ),
+      backgroundColor: Colors.white,
+    );
+  }
+
+  Future getFile() async {
+    FilePickerResult? rs = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.custom,
+        allowedExtensions: ['docx', 'pdf', 'xlsx', 'pptx', 'ppt']);
+
+    var path = rs.toString();
+    final extension = p.extension(path);
+    result = extension.contains('pdf');
+
+    print('extension');
+    if (rs != null) {
+      List<XFile> files = rs.paths.map((path) => XFile(path!)).toList();
+
+      // _cubit.loadingFile(files);
+    }
+  }
+
+  Future getImageFromCamera() async {
+    try {
+      XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
+      // _cubit.loadingImageCamera(imagePatch: image!);
+    } on PlatformException catch (e) {
+      print('object error');
+    }
+  }
+
+  Widget itemBottomsheet(
+      {required Function onData, required String title, required String url}) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+      child: GestureDetector(
+        onTap: () {
+          onData();
+        },
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Container(
+              padding: EdgeInsets.all(8.0),
+              decoration: BoxDecoration(
+                  color: Colors.grey,
+                  borderRadius: BorderRadius.all(Radius.circular(24.0))),
+              child: Image.asset(
+                url,
+                height: 30.0,
+                width: 30.0,
+              ),
+            ),
+            const SizedBox(
+              width: 12.0,
+            ),
+            Text(title)
+          ],
+        ),
+      ),
+    );
+  }
+
+  void showModal2() {
     showAdaptiveActionSheet(
       context: this.context,
       bottomSheetColor: Colors.white,
@@ -408,11 +515,13 @@ class _InputMessage extends State<ChatTextInput> {
       androidBorderRadius: 30,
       actions: <BottomSheetAction>[
         BottomSheetAction(
+            leading: Icon(Icons.add),
             title: const Center(
-                child: Text(
-              'Select image from gallery',
-              style: TextStyle(color: Colors.black),
-            )),
+              child: Text(
+                'Select image from gallery',
+                style: TextStyle(color: Colors.black),
+              ),
+            ),
             onPressed: (context) {
               getImagePicker();
             }),

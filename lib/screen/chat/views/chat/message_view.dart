@@ -8,8 +8,7 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:html/dom.dart' as dom;
 
 class MessageView extends StatelessWidget {
-  final BaseMessenger chat;
-
+  BaseMessenger chat;
   MessageView({
     Key? key,
     required this.chat,

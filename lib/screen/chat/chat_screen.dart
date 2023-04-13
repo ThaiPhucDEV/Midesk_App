@@ -38,8 +38,7 @@ class ChatsScreen extends StatefulWidget {
   _ChatsScreenState createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen>
-    implements SipUaHelperListener {
+class _ChatsScreenState extends State<ChatsScreen> {
   final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
@@ -74,11 +73,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     _cubit = context.read<ChatCubit>();
     _cubit.fetchChats(refresh: true);
     _controller = TextEditingController();
-    // _controller.addListener(_onSearchChange);
-    // setupScrollController(context);
     scrollController = ScrollController()..addListener(setupScrollController);
-    //helper!.addSipUaHelperListener(this);
-    //register();
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -95,24 +90,6 @@ class _ChatsScreenState extends State<ChatsScreen>
     );
   }
 
-  void register() {
-    final Map<String, String> _wsExtraHeaders = {
-      'Origin': ' https://sipproxy02-2020.mipbx.vn',
-      'Host': 'sipproxy02-2020.mipbx.vn:4533'
-    };
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
-    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:1223@pbx57.mipbx.vn";
-    settings.authorizationUser = "1223";
-    settings.password = "5353bc6962959e2a10e449ca642a5ac";
-    settings.displayName = "1223";
-    settings.userAgent = 'Sip Client';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    //helper!.start(settings);
-  }
-
   @override
   deactivate() {
     super.deactivate();
@@ -126,28 +103,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   @override
-  void registrationStateChanged(RegistrationState state) {
-    if (state.state.toString().contains('RegistrationState.REGISTERED')) {
-      // ignore: unnecessary_this
-      setState(() {
-        receivedState = 'Registered';
-      });
-    } else {
-      setState(() {
-        receivedState = state.state.toString();
-      });
-    }
-    setState(() {
-      _registerState = state;
-    });
-  }
-
-  String? stated(String? states) {
-    if (states == 'Registered') return 'Registered';
-    return 'ABC';
-  }
-
-  @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
 
@@ -158,25 +113,7 @@ class _ChatsScreenState extends State<ChatsScreen>
         backgroundColor: kAppBar,
         title: appBarTitle,
         centerTitle: true,
-        leadingWidth: 54,
-        // leading: Align(
-        //   alignment: Alignment.centerRight,
-        //   child: Padding(
-        //     padding: const EdgeInsets.only(left: 15.0),
-        //     child: Hero(
-        //       tag: 'hero-profile-picture',
-        //       child: Avatar.small(
-        //         url:
-        //             "https://cdn3.iconfinder.com/data/icons/vector-icons-6/96/256-512.png",
-        //         state:
-        //             stated(EnumHelper.getName(helper!.registerState.state)),
-        //         onTap: () {
-        //           _refreshRegister();
-        //         },
-        //       ),
-        //     ),
-        //   ),
-        // ),
+        leadingWidth: 54, 
         actions: <Widget>[
           IconButton(
               icon: actionIcon,
@@ -274,25 +211,7 @@ class _ChatsScreenState extends State<ChatsScreen>
       // ),
     );
   }
-
-  void _refreshRegister() {
-    final Map<String, String> _wsExtraHeaders = {
-      'Origin': ' https://sipproxy02-2020.mipbx.vn',
-      'Host': 'sipproxy02-2020.mipbx.vn:4533'
-    };
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
-    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:1223@pbx57.mipbx.vn";
-    settings.authorizationUser = "1223";
-    settings.password = "5353bc6962959e2a10e449ca642a5ac";
-    settings.displayName = "1223";
-    settings.userAgent = 'Sip Client';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    //helper!.start(settings);
-  }
-
+ 
   Widget _buildBody(BuildContext ctt) {
     void onTap(ChatMessage chats) {
       Navigator.push(
@@ -389,50 +308,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     final maxScroll = scrollController.position.maxScrollExtent;
     final currentScroll = scrollController.offset;
     return currentScroll >= (maxScroll * 0.9);
-  }
-
-  @override
-  void callStateChanged(Call call, CallState state) {
-    // TODO: implement callStateChanged
-  }
-
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    // TODO: implement onNewMessage
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // TODO: implement onNewNotify
-  }
-
-  @override
-  void transportStateChanged(TransportState state) {
-    // TODO: implement transportStateChanged
-  }
-
-  // void showMyDialog() {
-  //   showDialog(
-  //       barrierDismissible: false,
-  //       context: navigationService.navigatorKey.currentContext!,
-  //       builder: (_) {
-  //         timer = Timer(const Duration(seconds: 5), () {
-  //           BlocProvider.of<AuthenticationBloc>(context)
-  //               .add(AuthenticationLoggedOut());
-  //           PreferenceUtils.remove("profile");
-  //           Navigator.pop(navigationService.navigatorKey.currentContext!);
-  //         });
-  //         return Dialog(
-  //           shape:
-  //               RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-  //           elevation: 0,
-  //           backgroundColor: Colors.transparent,
-  //           child: _buildChild(navigationService.navigatorKey.currentContext!),
-  //         );
-  //       }).then((value) => {
-  //         if (timer!.isActive) {timer!.cancel()}
-  //       });
-  // }
+  }  
 
   _buildChild(BuildContext context) {
     return Container(

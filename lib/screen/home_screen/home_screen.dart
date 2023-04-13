@@ -14,20 +14,14 @@ import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
-import '../../bloc/auth_bloc/auth_bloc.dart';
-import '../../bloc/auth_bloc/auth_event.dart';
 import '../../model/user/User.dart';
-import '../../service/local_notification_service.dart';
 import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
-import '../navigation/Argument/agrument.dart';
-import '../navigation/router.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:rflutter_alert/rflutter_alert.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
