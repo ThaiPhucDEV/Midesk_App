@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:midesk/libs/api_provider/nofitication_api.dart';
+import 'package:midesk/service/api_provider/nofitication_api.dart';
 import 'package:midesk/model/home/notification/notification.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/timeoutException.dart';
@@ -9,9 +9,9 @@ import '../utils/app_string.dart';
 class NotificationRepo {
   NotificationAPI api = NotificationAPI();
 
-  Future fetchNotifications({required int id, int page = 0}) async {
+  Future fetchNotifications({required int id}) async {
     try {
-      var rs = await api.fetchNotificationsAPI(id: id, page: page);
+      var rs = await api.fetchNotificationsAPI(id: id);
       // return Notification.fromJson(rs['data']);
       return rs['data'];
     } on TimeOutException catch (e) {

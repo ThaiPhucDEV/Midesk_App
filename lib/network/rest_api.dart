@@ -21,14 +21,12 @@ import '../main.dart';
 class DioHttpProvider {
   String url = AppEnvironment(version: 'v3').getApiURL();
   String baseV2 = AppEnvironment(version: 'v2').getApiURL();
-
+  String? token;
   Dio? dio;
-  var fakeToken =
-      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjgwMzczMDQ5LCJleHAiOjE2ODAzOTEwNDksIm5iZiI6MTY4MDM3MzA0OSwianRpIjoiS1hwUDExR2ZUT1FVd2ZaZCIsInN1YiI6MTA2MCwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.7xc-EQy_pVqEKEMflrBeK4xVlRv8fvaCyGiT6FzHokw';
   final NavigationService navigationService = locator<NavigationService>();
 
+
   DioHttpProvider() {
-    var token;
     dio = Dio(BaseOptions(
       headers: {
         'Accept': 'application/json',
@@ -36,37 +34,61 @@ class DioHttpProvider {
       },
       baseUrl: url,
     ));
-    dio!.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        SharedPreferences storage = await SharedPreferences.getInstance();
-        token = storage.getString('token');
-        if (token != null && token != '') {
-          options.headers['Authorization'] = 'Bearer $token';
-        }
-        return handler.next(options);
-      },
-      onError: (DioError error, handler) async {
-        print("onError DioHTTPProvider:: $error");
-        if ((error.response?.statusCode == 401)) {
-          // if (await refreshToken()) {
-          if (refreshToken() == true) {
-            handler.resolve(await _retry(error.requestOptions));
-          } else {
-            return;
+    dio!.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          SharedPreferences storage = await SharedPreferences.getInstance();
+          token = storage.getString('token') ?? '';
+          if (token!.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
           }
-          // }
-        }
-        if (error.type == DioErrorType.receiveTimeout) {
-          print(error.type.toString());
-          print(" Timeout Exception receiveTimeout");
-        }
-        return handler.next(error);
-      },
-      onResponse: (response, handler) {
-        return handler.next(response);
-      },
-    ));
+          return handler.next(options);
+        },
+        onError: (DioError error, handler) async {
+          if (error.response?.statusCode == 403 ||
+              error.response?.statusCode == 401) {
+            await refreshToken();
+            return handler.resolve(await _retry(error.requestOptions));
+          }
+          return handler.next(error);
+        },
+        onResponse: (response, handler) {
+          return handler.next(response);
+        },
+      ),
+    );
   }
+
+  // DioHttpProvider() {
+  //   dio = Dio(BaseOptions(
+  //     headers: {
+  //       'Accept': 'application/json',
+  //       'Content-Type': 'application/json'
+  //     },
+  //     baseUrl: url,
+  //   ));
+  //   dio!.interceptors.add(InterceptorsWrapper(
+  //     onRequest: (options, handler) async {
+  //       SharedPreferences storage = await SharedPreferences.getInstance();
+  //       token = storage.getString('token');
+  //       if (token != null && token != '') {
+  //         options.headers['Authorization'] = 'Bearer $token';
+  //       }
+  //       return handler.next(options);
+  //     },
+  //     onError: (DioError error, handler) async {
+  //       if (error.response?.statusCode == 403 ||
+  //           error.response?.statusCode == 401) {
+  //         await refreshToken();
+  //         return handler.resolve(await _retry(error.requestOptions));
+  //       }
+  //       return handler.next(error);
+  //     },
+  //     onResponse: (response, handler) {
+  //       return handler.next(response);
+  //     },
+  //   ));
+  // }
 
   Future<dynamic> dioPutRequest(
     String? constantBase, {
@@ -158,7 +180,6 @@ class DioHttpProvider {
         ),
         queryParameters: params,
       );
-      //print('dioGetRequestWithV2 ' + res.toString());
       if (res != null) {
         responseJson = _returnResponse(res);
       }
@@ -166,7 +187,7 @@ class DioHttpProvider {
     } on DioError catch (e) {
       print(e.error);
       if (e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.connectTimeout) {
+          e.type == DioErrorType.connectionTimeout) {
         print('Exception connecttimout or timeout');
         throw TimeOutException(
             message: "No internet!!! connectimeout or timeout");
@@ -246,7 +267,7 @@ class DioHttpProvider {
       responseJson = _returnResponse(res);
     } on DioError catch (e) {
       if (e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.connectTimeout) {
+          e.type == DioErrorType.connectionTimeout) {
         print('Exception connecttimout or timeout');
         throw TimeOutException(
             message: "No internet!!! connectimeout or timeout");
@@ -319,7 +340,7 @@ class DioHttpProvider {
           throw BadRequestException(
               errorCode: 400, message: response.data.toString());
         case 401:
-      throw UnauthorisedException(
+          throw UnauthorisedException(
               errorCode: 401, message: response.data.toString());
         case 403:
           throw NoPermissionException(
@@ -369,7 +390,6 @@ class DioHttpProvider {
     Response response = await dio!.post('auth/refresh/' + ' $id');
     var jsonInput = jsonDecode(response.toString());
 
-    print(response.toString());
     if (response.statusCode == 200) {
       SharedPreferences storage = await SharedPreferences.getInstance();
       await storage.setString(
@@ -379,5 +399,32 @@ class DioHttpProvider {
       showMyDialog(message: "Login expired! Please log in again");
       return false;
     }
+  }
+
+  dynamic _decodeErrorResponse(dynamic e) {
+    dynamic data = {"statusCode": -1, "message": "Unknown Error"};
+    if (e is DioError) {
+      if (e.type == DioErrorType.badResponse) {
+        final response = e.response;
+        try {
+          if (response != null && response.data != null) {
+            final Map responseData =
+                json.decode(response.data as String) as Map;
+            data["message"] = responseData['message'] as String;
+            data["statusCode"] = response.statusCode;
+          }
+        } catch (e) {
+          data["message"] = "Internal Error Catch";
+        }
+      } else if (e.type == DioErrorType.connectionTimeout ||
+          e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.sendTimeout) {
+        data["message"] = "Request timeout";
+        data["statusCode"] = 408;
+      } else if (e.error is SocketException) {
+        data["message"] = "No Internet Connection!";
+      }
+    }
+    return data;
   }
 }

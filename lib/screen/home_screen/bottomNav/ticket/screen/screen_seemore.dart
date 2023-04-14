@@ -8,7 +8,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';

@@ -22,39 +22,15 @@ class NotifiScreen extends StatefulWidget {
 }
 
 class _NotifiScreenState extends State<NotifiScreen> {
-  late final NotificationCubit bloc;
-
-  ScrollController controllerScroll = ScrollController();
+  late final NotificationCubit notificationCubit;
 
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-
-  int initUser() {
-    var data = User.fromJson(userMap);
-    return data.data_user.agent_id;
-  }
-
   @override
   void initState() {
     super.initState();
-    initUser();
-    controllerScroll = ScrollController()..addListener(_scrollListener);
-    bloc = BlocProvider.of<NotificationCubit>(context);
-    bloc.fetchNotifications(id: initUser());
-  }
-
-  void _scrollListener() {
-    print(controllerScroll.position.extentAfter);
-    if (controllerScroll.position.pixels ==
-        controllerScroll.position.maxScrollExtent) {
-      bloc.loadMoreNotifications(id: initUser());
-    }
-  }
-
-  @override
-  void dispose() {
-    // TODO: implement dispose
-    controllerScroll.removeListener(_scrollListener);
-    super.dispose();
+    var data = User.fromJson(userMap);
+    notificationCubit = BlocProvider.of<NotificationCubit>(context);
+    notificationCubit.fetchNotifications(id: data.data_user.agent_id);
   }
 
   @override
@@ -86,8 +62,6 @@ class _NotifiScreenState extends State<NotifiScreen> {
                   fontWeight: FontWeight.w300),
             ));
           }
-          if (state.state == StateNotifiCation.loading)
-            return ItemLoading(title: AppString.textLoadingWait);
           return Column(children: [
             Container(
               height: 40,
@@ -138,35 +112,13 @@ class _NotifiScreenState extends State<NotifiScreen> {
         return Stack(children: [
           RefreshIndicator(
             onRefresh: () async {
-              bloc.fetchNotifications(id: data);
+              notificationCubit.fetchNotifications(id: data);
             },
             child: Container(
               color: kWhiteColor,
               child: ListView.builder(
-                controller: controllerScroll,
                 padding: EdgeInsets.only(top: 5.0),
                 itemBuilder: (context, index) {
-                  if (index == state.notifications.length) {
-                    if (state.canLoadmore) {
-                      return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8.0),
-                        child: Align(
-                            alignment: Alignment.center,
-                            child: CircularProgressIndicator(
-                              color: kThemeApp,
-                            )),
-                      );
-                    } else {
-                      return Container(
-                          padding: const EdgeInsets.all(10.0),
-                          alignment: Alignment.center,
-                          child: const Text(
-                            'No more ticket to load!',
-                            style: TextStyle(
-                                fontSize: 14.0, color: Colors.black54),
-                          ));
-                    }
-                  }
                   return Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12.0),
                     child: ItemNotifications(
@@ -179,13 +131,23 @@ class _NotifiScreenState extends State<NotifiScreen> {
                           await context
                               .read<NotificationCubit>()
                               .maskReadCubit(id: data, idNoti: id['id']);
-
+                          // ignore: use_build_context_synchronously
+                          // Navigator.push(context,
+                          //     MaterialPageRoute(builder: (context) {
+                          //   return DetailTicketScreen(
+                          //     id: id['ticket_id'],
+                          //     indexx: widget.indexx,
+                          //     titleTicket: state.notifications[index]
+                          //         ['ticket_title'],
+                          //   );
+                          // }))
                           Navigator.pushNamed(
                                   context, RoutePaths.screen_ticketDetail,
                                   arguments:
                                       ArgDetailTicket(id: id['ticket_id']))
                               .then((value) {
-                            bloc.fetchNotificationAfterBack(id: data);
+                            notificationCubit.fetchNotificationAfterBack(
+                                id: data);
                           });
                         },
                         name: state.notifications[index]['id'].toString(),
@@ -193,10 +155,12 @@ class _NotifiScreenState extends State<NotifiScreen> {
                             state.notifications[index]['content'] ?? "Unknown"),
                   );
                 },
-                itemCount: state.notifications.length + 1,
+                itemCount: state.notifications.length,
               ),
             ),
           ),
+          if (state.state == StateNotifiCation.loading)
+            LoadingWidget(title: AppString.textLoadingWait)
         ]);
       },
     );

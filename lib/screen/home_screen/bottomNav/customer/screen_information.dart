@@ -12,7 +12,7 @@ import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
-import '../../../../libs/src/auths/authorize.dart';
+import '../../../../libs/auths/authorize.dart';
 import '../../../../model/home/contacts/contact.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';

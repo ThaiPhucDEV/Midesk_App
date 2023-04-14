@@ -18,7 +18,7 @@ class AppEnvironment {
     if (version == "v3") {
         return url;
       } else {
-        return baseV2;
+        return base_prd_v2;
       }
   }
 

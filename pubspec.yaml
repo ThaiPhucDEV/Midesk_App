@@ -34,13 +34,14 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.3
   formz: ^0.4.1
-  flutter_bloc: ^8.0.1
+  flutter_bloc: ^8.1.2
   bloc: ^8.0.3
   rxdart: ^0.27.3
   introduction_screen: ^3.0.2
   eva_icons_flutter: ^3.1.0
   shared_preferences: ^2.0.13
-  dio: ^4.0.6
+  flutter_secure_storage: ^7.0.0
+  dio: ^5.0.2
   json_annotation: ^4.5.0
   injectable: ^2.1.0
   get_it: ^7.2.0
@@ -64,7 +65,8 @@ dependencies:
   recase: ^4.0.0
   sdp_transform: ^0.3.2
   uuid: ^3.0.2
-  image_picker: ^0.8.5+3
+  connectivity: ^0.4.6+2
+  image_picker: ^0.8.7
   video_player: ^2.4.4
   path_provider: ^2.0.11
   file_picker: ^4.6.1
@@ -105,7 +107,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  retrofit_generator: ^4.0.1
+  retrofit_generator: ^6.0.0+1
   json_serializable: ^6.2.0
   build_runner: ^2.1.11
   # The "flutter_lints" package below contains a set of recommended lints to

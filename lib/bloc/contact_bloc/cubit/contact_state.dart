@@ -12,30 +12,22 @@ enum StateStatusContact {
 class ContactsState {
   final StateStatusContact status;
   final String message;
-  final List<DataContacts> contacts;
+  final Contacts contacts;
   final Contact contact;
-  final int page;
-  final bool canLoadmore;
 
   const ContactsState(
       {this.status = StateStatusContact.init,
       this.message = '',
-      this.page = 1,
-      this.canLoadmore = true,
       this.contact = const Contact.empty(),
-      this.contacts = const []});
+      this.contacts = const Contacts.empty()});
 
   ContactsState copyWith(
       {StateStatusContact? status,
       String? message,
-      List<DataContacts>? contacts,
-      bool? canLoadmore,
-      int? page,
+      Contacts? contacts,
       Contact? contact}) {
     return ContactsState(
         status: status ?? this.status,
-        canLoadmore: canLoadmore ?? this.canLoadmore,
-        page: page ?? this.page,
         message: message ?? this.message,
         contact: contact ?? this.contact,
         contacts: contacts ?? this.contacts);

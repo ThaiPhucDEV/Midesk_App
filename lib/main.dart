@@ -12,7 +12,6 @@ import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/core/observe.dart';
-import 'package:midesk/libs/src/sip_ua_helper.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
@@ -28,6 +27,7 @@ import 'package:midesk/service/local_notification_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service.dart';
+import 'package:midesk/utils/app_env.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
@@ -93,7 +93,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  DioHttpProvider api = DioHttpProvider();
   final _firebase = ServiceFireBase();
   @override
   void initState() {
@@ -108,7 +107,6 @@ class _MyAppState extends State<MyApp> {
     final customersRepo = ContactsRepo();
     final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
-    final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
 
     return MultiBlocProvider(
@@ -141,7 +139,8 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<TicketNewCubit>(
           create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
-          child: ScreenNewTicket(),
+          // ignore: sort_child_properties_last
+          child: const ScreenNewTicket(),
           lazy: false,
         ),
       ],

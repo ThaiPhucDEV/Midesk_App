@@ -9,8 +9,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
-import 'package:midesk/libs/sip_ua.dart';
-import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
@@ -310,7 +309,6 @@ class _HomeScreenState extends State<HomeScreen> {
     bool isCheckMess = (auth.IsView('social'));
     if (isCheckMess == false) {
       int index = selectedIndex + 1;
-      final SIPUAHelper _helper = SIPUAHelper();
       if (selectedIndex == 0) {
         return TicketScreen();
       }
@@ -330,7 +328,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     } else {
       // int index = selectedIndex + 1;
-      final SIPUAHelper _helper = SIPUAHelper();
       if (selectedIndex == 0) {
         return TicketScreen();
       }
