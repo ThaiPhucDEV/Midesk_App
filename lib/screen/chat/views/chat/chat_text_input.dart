@@ -438,7 +438,8 @@ class _InputMessage extends State<ChatTextInput> {
         );
       },
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14.0),
+        borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(14.0), topRight: Radius.circular(14.0)),
       ),
       backgroundColor: Colors.white,
     );

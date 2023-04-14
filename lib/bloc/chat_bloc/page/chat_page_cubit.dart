@@ -82,10 +82,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   Future fetchData({required int id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
     await _chatPageRepository.fetchingMessage(page, limit, id)!.then((value) {
-      var zaloMessage = value.data.chatData?.data;
+      var zaloMessage = value.data;
       emit(state.copyWith(
         status: Status.success,
-        messageDetails: zaloMessage ?? <BaseMessenger>[],
+        chatContact: zaloMessage.chatContact,
+        messageDetails: zaloMessage.chatData?.data ?? <BaseMessenger>[],
       ));
       print('data detail');
       print(value.toJson());

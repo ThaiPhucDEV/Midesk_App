@@ -9,7 +9,6 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_tick
 
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../model/home/contacts/contact.dart';
-import '../../../../utils/app_string.dart';
 
 class ScreenTicketsContact extends StatefulWidget {
   ScreenTicketsContact({
@@ -44,6 +43,9 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
       padding: EdgeInsets.symmetric(horizontal: 5.0, vertical: 10.0),
       child: BlocBuilder<TicketsCubit, TicketsState>(
         builder: (context, state) {
+          if (state.status == StateStatus.loading) {
+            return ItemLoading();
+          }
           if (state.status == StateStatus.failure) {
             return Center(
                 child: Text(

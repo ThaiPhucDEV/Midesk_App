@@ -198,18 +198,18 @@ class LinkImages {
 }
 
 class Data {
-  //// ChatContact? chatContact;
+  ChatContact? chatContact;
   ChatData? chatData;
 
-  Data({this.chatData}); ////this.chatContact
+  Data({this.chatData, this.chatContact}); ////this.chatContact
 
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
-    print(jsonData['chat_data']);
-
     return Data(
-        //// chatContact: jsonData['chat_contact'] != null
-        ////     ? ChatContact.fromRawJson(jsonData['chat_contact'])
-        ////     : const ChatContact.empty(),
+        chatContact: jsonData['chat_contact'] == null ||
+                jsonData['chat_contact'] == [] ||
+                jsonData['chat_contact'].isEmpty
+            ? const ChatContact.empty()
+            : ChatContact.fromRawJson(jsonData['chat_contact']),
         chatData: ChatData.fromRawJson(jsonData['chat_data']));
   }
   Map<String, dynamic> toJson() {
@@ -223,59 +223,59 @@ class Data {
 class ChatContact {
   final int id;
   final int groupid;
-  final String contact_id;
+  final String contactId;
   final String firstname;
   final String lastname;
   final String fullname;
-  final String relation_title;
+  final String relationTitle;
   final String gender;
   final String avatar;
   final List<dynamic> phone;
   final String position;
-  final String email;
+  final List<dynamic> email;
   final String address;
   final String birthday;
-  final String facebook_name;
-  final String zalo_name;
-  final String zalo_avatar;
+  final String facebookName;
+  final String zaloName;
+  final String zaloAvatar;
   final Group group;
   final List<Company> company;
   final List<Relationship> relation;
-  final List<Tag> tag_list;
+  final List<Tag> tagList;
   final List<Owner> owner;
 
   const ChatContact.empty({
     this.id = 0,
     this.groupid = 0,
-    this.contact_id = '',
+    this.contactId = '',
     this.firstname = '',
     this.lastname = '',
     this.fullname = '',
-    this.relation_title = '',
+    this.relationTitle = '',
     this.gender = '',
     this.avatar = '',
     this.phone = const [],
     this.position = '',
-    this.email = '',
+    this.email = const [],
     this.address = '',
     this.birthday = '',
-    this.facebook_name = '',
-    this.zalo_name = '',
-    this.zalo_avatar = '',
+    this.facebookName = '',
+    this.zaloName = '',
+    this.zaloAvatar = '',
     this.group = const Group.empty(),
     this.company = const [],
     this.relation = const [],
-    this.tag_list = const [],
+    this.tagList = const [],
     this.owner = const [],
   });
   ChatContact(
       {required this.id,
       required this.groupid,
-      required this.contact_id,
+      required this.contactId,
       required this.firstname,
       required this.lastname,
       required this.fullname,
-      required this.relation_title,
+      required this.relationTitle,
       required this.gender,
       required this.avatar,
       required this.phone,
@@ -283,38 +283,38 @@ class ChatContact {
       required this.email,
       required this.address,
       required this.birthday,
-      required this.facebook_name,
-      required this.zalo_name,
-      required this.zalo_avatar,
+      required this.facebookName,
+      required this.zaloName,
+      required this.zaloAvatar,
       required this.group,
       required this.company,
       required this.relation,
-      required this.tag_list,
+      required this.tagList,
       required this.owner});
   factory ChatContact.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatContact(
         id: jsonData['id'] == null ? 0 : (jsonData['id']),
         groupid: jsonData['groupid'] == null ? 0 : (jsonData['groupid']),
-        contact_id:
+        contactId:
             jsonData['contact_id'] == null ? "" : (jsonData['contact_id']),
         firstname: jsonData['firstname'] == null ? "" : (jsonData['firstname']),
         lastname: jsonData['lastname'] == null ? "" : (jsonData['lastname']),
         fullname: jsonData['fullname'] == null ? "" : (jsonData['fullname']),
-        relation_title: jsonData['relation_title'] == null
+        relationTitle: jsonData['relation_title'] == null
             ? ""
             : (jsonData['relation_title']),
         gender: jsonData['gender'] == null ? "" : (jsonData['gender']),
         avatar: jsonData['avatar'] == null ? "" : (jsonData['avatar']),
         phone: jsonData['phone'] == null ? [] : (jsonData['phone']),
         position: jsonData['position'] == null ? "" : (jsonData['position']),
-        email: jsonData['email'] == null ? "" : (jsonData['email']),
-        address: jsonData['address'] == null ? "" : (jsonData['address']),
+        email: jsonData['email'] ?? const [],
+        address: jsonData['address'] ?? "",
         birthday: jsonData['birthday'] == null ? "" : (jsonData['birthday']),
-        facebook_name: jsonData['facebook_name'] == null
+        facebookName: jsonData['facebook_name'] == null
             ? ""
             : (jsonData['facebook_name']),
-        zalo_name: jsonData['zalo_name'] == null ? "" : (jsonData['zalo_name']),
-        zalo_avatar:
+        zaloName: jsonData['zalo_name'] == null ? "" : (jsonData['zalo_name']),
+        zaloAvatar:
             jsonData['zalo_avatar'] == null ? "" : (jsonData['zalo_avatar']),
         group: Group.fromRawJson((jsonData['group'] ?? "")),
         company: (jsonData['company'] as List<dynamic>)
@@ -323,7 +323,7 @@ class ChatContact {
         relation: (jsonData['relation'] as List<dynamic>)
             .map((e) => Relationship.fromRawJson(e))
             .toList(),
-        tag_list: (jsonData['tag_list'] as List<dynamic>)
+        tagList: (jsonData['tag_list'] as List<dynamic>)
             .map((e) => Tag.fromRawJson(e))
             .toList(),
         owner: (jsonData['owner'] as List<dynamic>)
@@ -334,11 +334,11 @@ class ChatContact {
     return {
       "id": id,
       "groupid": groupid,
-      "contact_id": contact_id,
+      "contact_id": contactId,
       "firstname": firstname,
       "lastname": lastname,
       "fullname": fullname,
-      "relation_title": relation_title,
+      "relation_title": relationTitle,
       "gender": gender,
       "avatar": avatar,
       "phone": phone,
@@ -346,13 +346,13 @@ class ChatContact {
       "email": email,
       "address": address,
       "birthday": birthday,
-      "facebook_name": facebook_name,
-      "zalo_name": zalo_name,
-      "zalo_avatar": zalo_avatar,
+      "facebook_name": facebookName,
+      "zalo_name": zaloName,
+      "zalo_avatar": zaloAvatar,
       "group": group,
       "company": company,
       "relation": relation,
-      "tag_list": tag_list,
+      "tag_list": tagList,
       "owner": owner
     };
   }

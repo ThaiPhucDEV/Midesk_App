@@ -11,15 +11,21 @@ import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/utils/date_common.dart';
 import 'package:path/path.dart';
 
 import '../../../../model/home/contacts/contacts.dart';
 import '../../../../utils/app_string.dart';
 import '../../../navigation/router.dart';
 
+enum typeScreen { fromTicket, fromChat }
+
+// ignore: must_be_immutable
 class ScreenProfile extends StatefulWidget {
-  ScreenProfile({Key? key, required this.contact}) : super(key: key);
+  ScreenProfile({Key? key, required this.contact, required this.type})
+      : super(key: key);
   Contact contact;
+  typeScreen type;
   @override
   State<ScreenProfile> createState() => _ScreenProfileState();
 }
@@ -59,33 +65,44 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: _buildBody(context),
+    return Scaffold(
+      appBar: widget.type == typeScreen.fromChat
+          ? AppBar(
+              elevation: 0,
+              backgroundColor: kThemeApp,
+              title: const Text(
+                'Information Contact',
+                style: TextStyle(fontSize: 18.0),
+              ),
+              centerTitle: true,
+            )
+          : null,
+      body: SingleChildScrollView(
+        child: _buildBody(context),
+      ),
     );
   }
 
   itemTags(String title, var color) {
     return IntrinsicWidth(
       child: GestureDetector(
-        onTap: () {
-          print('tapped');
-        },
+        onTap: () {},
         child: Container(
+            padding:
+                const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+            color: color,
             child: Row(
               children: [
                 Text(
-                  title.toString(),
+                  title,
                   textAlign: TextAlign.center,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: kWhiteColor),
                 ),
-                SizedBox(width: 5),
-                Icon(Icons.dangerous, size: 15, color: kWhiteColor)
+                const SizedBox(width: 5),
+                const Icon(Icons.dangerous, size: 15, color: kWhiteColor)
               ],
-            ),
-            padding:
-                const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-            color: color),
+            )),
       ),
     );
   }
@@ -169,7 +186,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ),
           ),
         ),
-        SizedBox(height: 15),
+        const SizedBox(height: 15),
         // _buildItem(
         //     AppString.textName + ":",
         //     Text(
@@ -336,16 +353,18 @@ class _ScreenProfileState extends State<ScreenProfile> {
           Container(),
         ),
         _buildItem(
-            strings.textCreatedTime + ' :',
-            Text('15/02/2022 (FakeData)'),
+            strings.textCreatedTime,
+            Text(DateCommon.convertTimeStampToHumanDate(
+                widget.contact.dateCreate)),
             dialogEdit(context,
                 title: strings.textCreatedTime,
                 controller: null,
                 cancel: null,
                 ok: null)),
         _buildItem(
-            strings.textCreatedBy + ' :',
-            Text('Trần Văn Thành (FakeData)'),
+            strings.textCreatedBy,
+            Text(DateCommon.convertTimeStampToHumanDate(
+                widget.contact.dateCreateby)),
             dialogEdit(context,
                 title: strings.textCreatedBy,
                 controller: null,
@@ -426,7 +445,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  _buildItem(String title, Widget widget, Widget widget2) {
+  _buildItem(String title, Widget? widget, Widget widget2) {
     return Container(
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -440,7 +459,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 alignment: Alignment.centerLeft,
                 child: Padding(
                     padding: const EdgeInsets.only(left: 15.0),
-                    child: widget))),
+                    child: widget ?? Text('-')))),
         Expanded(flex: 1, child: widget2)
       ]),
     );

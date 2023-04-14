@@ -27,7 +27,6 @@ class _ContactScreenState extends State<ContactScreen> {
   bool? isVisib = false;
   late ContactsCubit _bloc;
   TextEditingController _controller = TextEditingController();
-  Timer? _debounceTimer;
 
   ScrollController controllerScroll = ScrollController();
 
@@ -41,21 +40,14 @@ class _ContactScreenState extends State<ContactScreen> {
     controllerScroll = ScrollController()..addListener(_scrollListener);
   }
 
-  void debouncing({required Function() function, int waitForMs = 1000}) {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(Duration(milliseconds: waitForMs), function);
-  }
-
-  void _onSearchChange() {
-    debouncing(
-      function: () {
-        print('get search from keyword: ${_controller.text}');
-        _bloc.searchContactsCubit(data: _controller.text);
-      },
-    );
+  void onSearch() {
+    // ignore: avoid_print
+    print('get search from keyword: ${_controller.text}');
+    _bloc.searchContactsCubit(data: _controller.text);
   }
 
   void _scrollListener() {
+    // ignore: avoid_print
     print(controllerScroll.position.extentAfter);
     if (controllerScroll.position.pixels ==
         controllerScroll.position.maxScrollExtent) {
@@ -65,8 +57,7 @@ class _ContactScreenState extends State<ContactScreen> {
 
   @override
   void dispose() {
-    _controller.removeListener(_onSearchChange);
-    _debounceTimer?.cancel();
+    _controller.removeListener(onSearch);
     controllerScroll.removeListener(_scrollListener);
     super.dispose();
   }
@@ -112,7 +103,7 @@ class _ContactScreenState extends State<ContactScreen> {
                         child: TextFormField(
                           onChanged: (value) {
                             if (value.isEmpty) {
-                              _onSearchChange();
+                              onSearch();
                             }
                           },
                           controller: _controller,
@@ -131,9 +122,12 @@ class _ContactScreenState extends State<ContactScreen> {
                             ),
                             suffixIcon: IconButton(
                               onPressed: () {
-                                _onSearchChange();
+                                if (_controller.text.isNotEmpty) {
+                                  onSearch();
+                                }
+                                return;
                               },
-                              icon: Icon(Icons.search),
+                              icon: const Icon(Icons.search),
                               color: Colors.black,
                             ),
 

@@ -5,13 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
+import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
 import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/utils/app_string.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src/sip_ua_helper.dart';
@@ -19,8 +20,7 @@ import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
-import '../../../../utils/date_common.dart';
-import '../widget/bottom_loader.dart';
+import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
@@ -40,7 +40,6 @@ class ChatPage extends StatefulWidget {
 }
 
 class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
-  ChatContact? contact;
   //SIPUAHelper? get helper => widget._helper;
   late ChatPageCubit _cubit;
   var messageChat = <BaseMessenger>[];
@@ -94,13 +93,13 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     );
   }
 
-  Widget _buildBody(BuildContext ctt) {
+  _buildBody(BuildContext ctt) {
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
         builder: (context, state) {
       bool isLoading = false;
       if (state.status == Status.loading) {
         return Scaffold(
-          appBar: buildAppBar(context),
+          appBar: buildAppBar(context, state),
           body: loadingInprocess(),
         );
       }
@@ -110,7 +109,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       }
       if (state.status == Status.failure) {
         return Scaffold(
-          appBar: buildAppBar(context),
+          appBar: buildAppBar(context, state),
           body: Center(
             child: Text(state.mess),
           ),
@@ -118,28 +117,20 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       }
 
       return Scaffold(
-        appBar: buildAppBar(context),
+        appBar: buildAppBar(context, state),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: ListView.builder(
+              child: ListView(
                 reverse: true,
                 controller: scrollController,
-                itemBuilder: (context, index) {
-                  if (index < messageChat.length) {
-                    return index >= messageChat.length
-                        ? BottomLoader()
-                        : MessageView(
-                            chat: messageChat[index],
-                          );
-                  } else {
-                    scrollController
-                        .jumpTo(scrollController.position.maxScrollExtent);
-                    return loadingInprocess();
-                  }
-                },
-                itemCount: messageChat.length + (isLoading ? 1 : 0),
+                children: [
+                  for (var item in messageChat)
+                    MessageView(
+                      chat: item,
+                    ),
+                ],
               ),
             ),
             BlocProvider.value(
@@ -222,7 +213,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     return null;
   }
 
-  AppBar buildAppBar(BuildContext context) {
+  AppBar buildAppBar(BuildContext context, ChatsPageState state) {
     SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
     final priority = ["Open", "Pending", "Solve"];
@@ -233,7 +224,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     ];
     return AppBar(
       elevation: 0,
-      backgroundColor: Colors.green,
+      backgroundColor: kThemeApp,
       automaticallyImplyLeading: false,
       leading: IconButton(
         icon: const Icon(
@@ -272,54 +263,86 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         //   icon: const Icon(Icons.videocam),
         //   onPressed: () {},
         // ),
-        PopupMenuButton<int>(
-          itemBuilder: (context) => [
-            const PopupMenuItem(
-              value: 1,
-              child: Text(
-                "Contact Info",
-                style:
-                    TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+        (state.status == Status.loading)
+            ? PopupMenuButton(
+                itemBuilder: (context) => [],
+              )
+            : PopupMenuButton<int>(
+                itemBuilder: (context) => [
+                  const PopupMenuItem(
+                    value: 1,
+                    child: Text(
+                      "Infor Contact",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 2,
+                    child: Text(
+                      "Create Ticket",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                  const PopupMenuItem(
+                    value: 3,
+                    child: Text(
+                      "Delete conversation",
+                      style: TextStyle(
+                          color: Colors.red, fontWeight: FontWeight.w400),
+                    ),
+                  ),
+                ],
+                onSelected: (int menu) {
+                  if (menu == 1) {
+                    Navigator.of(context).push(CupertinoPageRoute(
+                        builder: (context) => ScreenProfile(
+                            type: typeScreen.fromChat,
+                            contact: convertModel(state.chatContact))));
+                  } else if (menu == 2) {
+                    Navigator.of(context).push(
+                        CupertinoPageRoute(builder: (context) => TicketPage()));
+                  } else if (menu == 3) {
+                    _buildActionPriority(context, 'Leave Conversation',
+                        _buildItemPriority(context, priority, colorPri));
+                  }
+                },
+                icon: const Icon(
+                  Icons.more_vert_rounded,
+                  color: Colors.white,
+                ),
+                offset: const Offset(40, 50.0),
               ),
-            ),
-            const PopupMenuItem(
-              value: 2,
-              child: Text(
-                "Create Ticket",
-                style:
-                    TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
-              ),
-            ),
-            const PopupMenuItem(
-              value: 3,
-              child: Text(
-                "Delete conversation",
-                style:
-                    TextStyle(color: Colors.red, fontWeight: FontWeight.w400),
-              ),
-            ),
-          ],
-          onSelected: (int menu) {
-            if (menu == 1) {
-              Navigator.of(context).push(CupertinoPageRoute(
-                  builder: (context) => ProfilePage(contact: contact!)));
-            } else if (menu == 2) {
-              Navigator.of(context)
-                  .push(CupertinoPageRoute(builder: (context) => TicketPage()));
-            } else if (menu == 3) {
-              _buildActionPriority(context, 'Leave Conversation',
-                  _buildItemPriority(context, priority, colorPri));
-            }
-          },
-          icon: const Icon(
-            Icons.more_vert_rounded,
-            color: Colors.white,
-          ),
-          offset: const Offset(40, 50.0),
-        ),
         const SizedBox(width: kDefaultPadding / 10),
       ],
     );
+  }
+
+  Contact convertModel(ChatContact chat) {
+    var data = Contact(
+        zaloName: chat.zaloName,
+        firstname: chat.firstname,
+        id: chat.id,
+        dateCreateby: chat.groupid, //
+        dateCreate: chat.groupid, //
+        lastname: chat.lastname,
+        fullname: chat.fullname,
+        phone: chat.phone,
+        email: chat.email,
+        address: chat.address,
+        birthday: chat.birthday,
+        facebookName: chat.facebookName,
+        position: chat.position,
+        relationTitle: chat.relationTitle,
+        relationColor: chat.relationTitle, //
+        groupTitle: chat.address,
+        groupColor: chat.address,
+        getAssginAgent: [],
+        getCustomer: [],
+        getAllTag: []);
+    print('map to object:' + data.toString());
+    return data;
   }
 
   @override
@@ -368,7 +391,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       actions: <BottomSheetAction>[
         BottomSheetAction(
             title: Text(
-              contact!.phone.last.toString(),
+              '',
               style: const TextStyle(color: Colors.blue),
             ),
             onPressed: (context) {

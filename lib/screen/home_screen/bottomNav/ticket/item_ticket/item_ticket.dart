@@ -330,7 +330,7 @@ class _ItemTicketState extends State<ItemTicket>
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 3.0),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Row(children: [
                                   Padding(
@@ -407,6 +407,8 @@ class _ItemTicketState extends State<ItemTicket>
       return "CHA";
     } else if (type == "child") {
       return "CON";
+    } else if (type == "link") {
+      return "LINK";
     }
   }
 

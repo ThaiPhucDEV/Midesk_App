@@ -1,5 +1,3 @@
-import 'package:get/get.dart';
-
 class Contact {
   final int id;
   final String firstname;
@@ -19,11 +17,15 @@ class Contact {
   final List<GetAssginAgent> getAssginAgent;
   final List<GetCustomer> getCustomer;
   final List<GetAllTag> getAllTag;
+  final int dateCreate;
+  final int dateCreateby;
 
 //ham rong
   const Contact.empty(
       {this.firstname = '',
       this.id = 0,
+      this.dateCreate = 0,
+      this.dateCreateby = 0,
       this.lastname = '',
       this.fullname = '',
       this.phone = const [],
@@ -45,6 +47,8 @@ class Contact {
     required this.zaloName,
     required this.firstname,
     required this.id,
+    required this.dateCreateby,
+    required this.dateCreate,
     required this.lastname,
     required this.fullname,
     required this.phone,
@@ -67,10 +71,12 @@ class Contact {
         firstname: json['firstname'] ?? "",
         lastname: json['lastname'] ?? "",
         id: json['id'] ?? 0,
+        dateCreateby: json['dateupdate'] ?? 0,
+        dateCreate: json['datecreate'] ?? 0,
         fullname: json['fullname'] ?? "",
         phone: json['phone'] ?? const [],
         email: json['email'] ?? const [],
-        address: json['address'] ?? "-",
+        address: json['address'] ?? "",
         birthday: json['birthday'] ?? "",
         facebookName: json['facebook_name'] ?? "-",
         zaloName: json['zalo_name'] ?? "-",

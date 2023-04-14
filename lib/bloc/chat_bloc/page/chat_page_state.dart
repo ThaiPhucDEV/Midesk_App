@@ -4,6 +4,7 @@ enum Status { init, loading, success, failure }
 
 class ChatsPageState {
   List<BaseMessenger> messageDetails;
+  ChatContact chatContact;
   bool typing;
   String idKey;
   Status status;
@@ -19,6 +20,7 @@ class ChatsPageState {
       this.typing = false,
       this.fullname = '',
       this.idKey = '',
+      this.chatContact = const ChatContact.empty(),
       this.page = 1,
       this.status = Status.init,
       this.mess = ''});
@@ -30,6 +32,7 @@ class ChatsPageState {
       bool? canLoadmore,
       String? fullname,
       String? mess,
+      ChatContact? chatContact,
       int? page,
       String? idKey,
       Status? status}) {
@@ -39,6 +42,7 @@ class ChatsPageState {
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
         mess: mess ?? this.mess,
+        chatContact: chatContact ?? this.chatContact,
         idKey: idKey ?? this.idKey,
         status: status ?? this.status,
         fullname: fullname ?? this.fullname,

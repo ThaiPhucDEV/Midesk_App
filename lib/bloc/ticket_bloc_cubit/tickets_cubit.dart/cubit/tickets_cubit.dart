@@ -196,24 +196,35 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
-  /*----ticket contacts---*/
   changeFilter(
-      {required FilterTimeTicketContact filterTimeTicket,
-      required int id,
-      required FilterTicketStatus filterTicketStatus}) async {
-    emit(state.copyWith(status: StateStatus.loading));
+      {FilterTicketStatus? filterTicketStatus,
+      FilterTimeTicketContact? filterTimeTicketContact}) {
     emit(state.copyWith(
-        filterTimeTicketContact: filterTimeTicket,
         filterTicketStatus: filterTicketStatus,
-        status: StateStatus.success));
+        filterTimeTicketContact: filterTimeTicketContact));
+  }
 
-    var rs = await repository.fetchTicketContacts(
+  /*----ticket contacts---*/
+  Future actionChangeFilter({
+    required FilterTimeTicketContact filterTimeTicket,
+    required int id,
+    required FilterTicketStatus filterTicketStatus,
+  }) async {
+    emit(state.copyWith(status: StateStatus.loading));
+    await repository
+        .fetchTicketContacts(
       id: id,
       limit: limit,
       filter: filterTimeTicket,
       filterTicketStatus: filterTicketStatus,
-    );
-    emit(state.copyWith(contacts: rs, status: StateStatus.success));
+    )
+        .then((value) {
+      emit(state.copyWith(
+          contacts: value,
+          filterTimeTicketContact: FilterTimeTicketContact.home,
+          filterTicketStatus: FilterTicketStatus.statusDefault,
+          status: StateStatus.success));
+    });
   }
 
   Future<void> loadTicketsContact(

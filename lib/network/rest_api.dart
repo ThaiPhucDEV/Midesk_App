@@ -48,13 +48,12 @@ class DioHttpProvider {
       onError: (DioError error, handler) async {
         print("onError DioHTTPProvider:: $error");
         if ((error.response?.statusCode == 401)) {
-          // if (await refreshToken()) {
           if (refreshToken() == true) {
             handler.resolve(await _retry(error.requestOptions));
           } else {
+            // return showMyDialog(message: 'dsds');
             return;
           }
-          // }
         }
         if (error.type == DioErrorType.receiveTimeout) {
           print(error.type.toString());
