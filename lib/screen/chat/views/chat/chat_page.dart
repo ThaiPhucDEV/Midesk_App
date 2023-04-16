@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -320,6 +321,21 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   }
 
   Contact convertModel(ChatContact chat) {
+    String data1 = '';
+    List<String> listAddress = [];
+    for (int i = 0; i < chat.address.length; i++) {
+      listAddress.add(chat.address[i]);
+    } //same   reduce
+    String? resultAddress;
+    resultAddress = listAddress.fold<String>(
+        '', (previousValue, element) => previousValue + element);
+
+    // if (listAddress.isEmpty) {
+    //   resultAddress = '';
+    // } else {
+    //   resultAddress = listAddress.reduce((prev, element) => prev + element);
+    // }
+
     var data = Contact(
         zaloName: chat.zaloName,
         firstname: chat.firstname,
@@ -330,14 +346,14 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         fullname: chat.fullname,
         phone: chat.phone,
         email: chat.email,
-        address: chat.address,
+        address: resultAddress,
         birthday: chat.birthday,
         facebookName: chat.facebookName,
         position: chat.position,
         relationTitle: chat.relationTitle,
         relationColor: chat.relationTitle, //
-        groupTitle: chat.address,
-        groupColor: chat.address,
+        groupTitle: data1,
+        groupColor: data1,
         getAssginAgent: [],
         getCustomer: [],
         getAllTag: []);

@@ -208,7 +208,7 @@ class Data {
         chatContact: jsonData['chat_contact'] == null ||
                 jsonData['chat_contact'] == [] ||
                 jsonData['chat_contact'].isEmpty
-            ? const ChatContact.empty()
+            ? ChatContact.empty()
             : ChatContact.fromRawJson(jsonData['chat_contact']),
         chatData: ChatData.fromRawJson(jsonData['chat_data']));
   }
