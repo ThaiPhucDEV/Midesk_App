@@ -21,6 +21,7 @@ import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
+import '../../../../utils/date_common.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
@@ -43,7 +44,7 @@ class ChatPage extends StatefulWidget {
 class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   //SIPUAHelper? get helper => widget._helper;
   late ChatPageCubit _cubit;
-  var messageChat = <BaseMessenger>[];
+  List<List<BaseMessenger>> messageChat = [];
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
@@ -106,7 +107,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       }
 
       if (state.status == Status.success) {
-        messageChat = state.messageDetails;
+        messageChat = state.chatData;
       }
       if (state.status == Status.failure) {
         return Scaffold(
@@ -127,10 +128,32 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 reverse: true,
                 controller: scrollController,
                 children: [
-                  for (var item in messageChat)
-                    MessageView(
-                      chat: item,
+                  for (var item in messageChat) ...[
+                    for (var data in state.newDataListen)
+                      MessageView(
+                        chat: data,
+                      ),
+                    for (var chatView in item)
+                      MessageView(
+                        chat: chatView,
+                      ),
+                    // Container(
+                    //   margin: const EdgeInsets.only(right: 12),
+                    //   alignment: Alignment.centerRight,
+                    //   child: Text(
+                    //     (item.first.name ?? ''),
+                    //     style: const TextStyle(
+                    //         fontSize: 13, fontWeight: FontWeight.bold),
+                    //   ),
+                    // ),
+                    Align(
+                      alignment: Alignment.center,
+                      child: Text(
+                        DateCommon.dateTime(item.first.datecreate).toString(),
+                        style: const TextStyle(fontSize: 10),
+                      ),
                     ),
+                  ],
                 ],
               ),
             ),

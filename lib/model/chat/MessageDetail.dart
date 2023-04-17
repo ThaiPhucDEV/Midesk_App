@@ -359,14 +359,14 @@ class ChatContact {
 }
 
 class ChatData {
-  final List<BaseMessenger> data;
+  final List<List<BaseMessenger>> data;
 
   const ChatData({
     required this.data,
   });
 
   ChatData copyWith({
-    List<BaseMessenger>? data,
+    List<List<BaseMessenger>>? data,
   }) {
     return ChatData(
       data: data ?? this.data,
@@ -377,14 +377,14 @@ class ChatData {
     return const ChatData(data: []);
   }
 
-  set data(List<BaseMessenger> newData) {
-    data.addAll(newData);
-  }
+  // set data(List<BaseMessenger> newData) {
+  //   data.addAll(newData);
+  // }
 
   factory ChatData.fromRawJson(dynamic jsonData) {
     //List<List> jsonData
     jsonData as List<dynamic>;
-    List<BaseMessenger> data = [];
+    List<List<BaseMessenger>> data = [];
 
     jsonData.forEach((e) {
       e as List;
@@ -392,7 +392,7 @@ class ChatData {
       print(e);
       final messages = e.map((data) => BaseMessenger.fromJson(data)).toList();
 
-      data.addAll(messages);
+      data.add(messages);
     });
 
     return ChatData(data: data);

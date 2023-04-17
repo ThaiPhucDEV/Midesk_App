@@ -26,12 +26,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       (newMessages) {
         if (state.status == Status.success) {
           var a1 = newMessages.first.keyId;
+          var listenData = state.newDataListen.toList();
+          listenData.addAll(newMessages);
           var a = state.idKey;
           if (a1 == a) {
-            var msg = state.messageDetails.toList();
-            msg.insertAll(0, newMessages);
-            // var state2 = ChatPageLoaded(messageDetails: msg);
-            emit(state.copyWith(messageDetails: msg, status: Status.success));
+            var msg = state.newDataListen.toList();
+            msg.insertAll(0, listenData);
+            emit(state.copyWith(
+              newData: msg,
+              status: Status.success,
+            ));
           }
         }
       },
@@ -43,12 +47,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           String data = dataListen['action'];
           if (data.contains('typing')) {
             emit(state.copyWith(
-                messageDetails: state.messageDetails,
+                chatData: state.chatData,
                 typing: true,
                 fullname: dataListen['fullname']));
           } else if (data.contains('stop')) {
-            emit(state.copyWith(
-                messageDetails: state.messageDetails, typing: false));
+            emit(state.copyWith(chatData: state.chatData, typing: false));
           }
         }
       },
@@ -72,6 +75,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   void sendMessage(ChatMessage chat, String message) {
     _socket.sendMessage(chat, message, state.imageList);
+    // emit(state.copyWith(status: Status.success));
   }
 
   // void onTextChanged(String text) {
@@ -86,7 +90,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       emit(state.copyWith(
         status: Status.success,
         chatContact: zaloMessage.chatContact,
-        messageDetails: zaloMessage.chatData?.data ?? <BaseMessenger>[],
+        chatData: zaloMessage.chatData?.data,
       ));
       print('data detail');
       print(value.toJson());

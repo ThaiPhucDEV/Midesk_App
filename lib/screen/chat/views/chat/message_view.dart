@@ -40,13 +40,6 @@ class MessageView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: kDefaultPadding),
         child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 15.0),
-            child: Text(
-              DateCommon.dateTime(chat.datecreate).toString(),
-              style: const TextStyle(fontSize: 10),
-            ),
-          ),
           Align(
             alignment:
                 isSendByUser ? Alignment.centerRight : Alignment.centerLeft,

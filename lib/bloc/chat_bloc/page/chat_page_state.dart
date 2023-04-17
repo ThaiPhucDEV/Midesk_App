@@ -3,7 +3,8 @@ part of 'chat_page_cubit.dart';
 enum Status { init, loading, success, failure }
 
 class ChatsPageState {
-  List<BaseMessenger> messageDetails;
+  List<List<BaseMessenger>> chatData;
+  List<BaseMessenger> newDataListen;
   ChatContact chatContact;
   bool typing;
   String idKey;
@@ -14,9 +15,10 @@ class ChatsPageState {
   bool canLoadmore;
   List<XFile> imageList;
   ChatsPageState(
-      {this.messageDetails = const [],
+      {this.chatData = const [],
       this.canLoadmore = false,
       this.imageList = const [],
+      this.newDataListen = const [],
       this.typing = false,
       this.fullname = '',
       this.idKey = '',
@@ -26,7 +28,8 @@ class ChatsPageState {
       this.mess = ''});
 
   ChatsPageState copyWith(
-      {List<BaseMessenger>? messageDetails,
+      {List<List<BaseMessenger>>? chatData,
+      List<BaseMessenger>? newData,
       bool? typing,
       List<XFile>? imageList,
       bool? canLoadmore,
@@ -37,11 +40,12 @@ class ChatsPageState {
       String? idKey,
       Status? status}) {
     return ChatsPageState(
-        messageDetails: messageDetails ?? this.messageDetails,
+        chatData: chatData ?? this.chatData,
         canLoadmore: canLoadmore ?? this.canLoadmore,
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
         mess: mess ?? this.mess,
+        newDataListen: newData ?? this.newDataListen,
         chatContact: chatContact ?? this.chatContact,
         idKey: idKey ?? this.idKey,
         status: status ?? this.status,

@@ -94,6 +94,7 @@ class SocketService {
   listenMessage(Function(List<BaseMessenger>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
+      print('this is data :' + value.toString());
       if (json.isEmpty) {
         onData([]);
       } else {
