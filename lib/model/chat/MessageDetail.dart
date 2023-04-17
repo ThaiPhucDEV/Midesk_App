@@ -310,12 +310,9 @@ class ChatContact {
         email: jsonData['email'] ?? const [],
         address: jsonData['address'] ?? "",
         birthday: jsonData['birthday'] == null ? "" : (jsonData['birthday']),
-        facebookName: jsonData['facebook_name'] == null
-            ? ""
-            : (jsonData['facebook_name']),
-        zaloName: jsonData['zalo_name'] == null ? "" : (jsonData['zalo_name']),
-        zaloAvatar:
-            jsonData['zalo_avatar'] == null ? "" : (jsonData['zalo_avatar']),
+        facebookName: jsonData['facebook_name'] ?? "",
+        zaloName: jsonData['zalo_name'] ?? "",
+        zaloAvatar: jsonData['zalo_avatar'] ?? "",
         group: Group.fromRawJson((jsonData['group'] ?? "")),
         company: (jsonData['company'] as List<dynamic>)
             .map((e) => Company.fromRawJson(e))
@@ -323,7 +320,7 @@ class ChatContact {
         relation: (jsonData['relation'] as List<dynamic>)
             .map((e) => Relationship.fromRawJson(e))
             .toList(),
-        tagList: (jsonData['tag_list'] as List<dynamic>)
+        tagList: (jsonData['get_all_tag'] as List<dynamic>)
             .map((e) => Tag.fromRawJson(e))
             .toList(),
         owner: (jsonData['owner'] as List<dynamic>)

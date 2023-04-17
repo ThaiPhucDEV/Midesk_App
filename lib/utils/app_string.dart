@@ -137,6 +137,7 @@ class strings {
   static const String textExtension = 'Extension';
   static const String textSkip = 'Skip';
   static const String textDone = 'DONE';
+  static const String textOk = 'OK';
   static const String textProfile = 'Profile';
   static const String textActivity = 'Activity';
   static const String textLoadingWait = 'Please wait...';
@@ -168,4 +169,6 @@ class strings {
   static const String textThisWeek = 'This week';
   static const String textCreatedTime = 'Created time';
   static const String textCreatedBy = 'Created by';
+//==>image<==//
+  static const sendIcon = 'assets/icon/send_icon.svg';
 }

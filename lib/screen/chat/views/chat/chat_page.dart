@@ -128,11 +128,11 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 reverse: true,
                 controller: scrollController,
                 children: [
+                  for (var data in state.newListen)
+                    MessageView(
+                      chat: data,
+                    ),
                   for (var item in messageChat) ...[
-                    for (var data in state.newDataListen)
-                      MessageView(
-                        chat: data,
-                      ),
                     for (var chatView in item)
                       MessageView(
                         chat: chatView,
@@ -195,7 +195,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
       [bool voiceonly = false]) async {
     if (phoneNumber == null || phoneNumber.isEmpty) {
-      showDialog<void>(
+      showDialog(
         context: context,
         barrierDismissible: false,
         builder: (BuildContext context) {
@@ -278,7 +278,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       ),
       actions: [
         IconButton(
-          icon: const Icon(Icons.local_phone),
+          icon: const Icon(null),
+          // icon: const Icon(Icons.local_phone),
           onPressed: () {
             customSnackBar(context);
           },
@@ -301,22 +302,22 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                           color: Colors.black, fontWeight: FontWeight.w500),
                     ),
                   ),
-                  const PopupMenuItem(
-                    value: 2,
-                    child: Text(
-                      "Create Ticket",
-                      style: TextStyle(
-                          color: Colors.black, fontWeight: FontWeight.w500),
-                    ),
-                  ),
-                  const PopupMenuItem(
-                    value: 3,
-                    child: Text(
-                      "Delete conversation",
-                      style: TextStyle(
-                          color: Colors.red, fontWeight: FontWeight.w400),
-                    ),
-                  ),
+                  // const PopupMenuItem(
+                  //   value: 2,
+                  //   child: Text(
+                  //     "Create Ticket",
+                  //     style: TextStyle(
+                  //         color: Colors.black, fontWeight: FontWeight.w500),
+                  //   ),
+                  // ),
+                  // const PopupMenuItem(
+                  //   value: 3,
+                  //   child: Text(
+                  //     "Delete conversation",
+                  //     style: TextStyle(
+                  //         color: Colors.red, fontWeight: FontWeight.w400),
+                  //   ),
+                  // ),
                 ],
                 onSelected: (int menu) {
                   if (menu == 1) {
@@ -324,13 +325,14 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         builder: (context) => ScreenProfile(
                             type: typeScreen.fromChat,
                             contact: convertModel(state.chatContact))));
-                  } else if (menu == 2) {
-                    Navigator.of(context).push(
-                        CupertinoPageRoute(builder: (context) => TicketPage()));
-                  } else if (menu == 3) {
-                    _buildActionPriority(context, 'Leave Conversation',
-                        _buildItemPriority(context, priority, colorPri));
                   }
+                  // else if (menu == 2) {
+                  //   Navigator.of(context).push(
+                  //       CupertinoPageRoute(builder: (context) => TicketPage()));
+                  // } else if (menu == 3) {
+                  //   _buildActionPriority(context, 'Leave Conversation',
+                  //       _buildItemPriority(context, priority, colorPri));
+                  // }
                 },
                 icon: const Icon(
                   Icons.more_vert_rounded,
@@ -429,10 +431,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       androidBorderRadius: 30,
       actions: <BottomSheetAction>[
         BottomSheetAction(
-            title: Text(
-              '',
-              style: const TextStyle(color: Colors.blue),
-            ),
+            title: widget.chats.phone.isEmpty
+                ? Text('Null Phone')
+                : Text(
+                    widget.chats.phone,
+                    style: const TextStyle(color: Colors.blue),
+                  ),
             onPressed: (context) {
               // _handleCall(context, '8007');
               // Navigator.of(context).pop();

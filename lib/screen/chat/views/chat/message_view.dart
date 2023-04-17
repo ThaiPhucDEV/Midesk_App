@@ -51,7 +51,7 @@ class MessageView extends StatelessWidget {
                     : CrossAxisAlignment.start,
                 children: [
                   Text(
-                    (chat.name ?? ''),
+                    (chat.name),
                     style: const TextStyle(
                         fontSize: 13, fontWeight: FontWeight.bold),
                   ),

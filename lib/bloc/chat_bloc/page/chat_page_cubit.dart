@@ -17,29 +17,30 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   int page = 1;
   int limit = 20;
   bool data = false;
+
   final ChatRepository _chatPageRepository;
   ChatPageCubit(this._socket, this._chatPageRepository)
       : super(ChatsPageState()) {
     //initSocket
     _socket.connect();
+
     _socket.listenMessage(
       (newMessages) {
         if (state.status == Status.success) {
           var a1 = newMessages.first.keyId;
-          var listenData = state.newDataListen.toList();
-          listenData.addAll(newMessages);
           var a = state.idKey;
           if (a1 == a) {
-            var msg = state.newDataListen.toList();
-            msg.insertAll(0, listenData);
+            var msg = state.newListen.toList();
+            msg.insertAll(0, newMessages);
             emit(state.copyWith(
-              newData: msg,
+              newDataListen: msg,
               status: Status.success,
             ));
           }
         }
       },
     );
+
     _socket.handleTyping(
       (dataListen) {
         String idKey = state.idKey;

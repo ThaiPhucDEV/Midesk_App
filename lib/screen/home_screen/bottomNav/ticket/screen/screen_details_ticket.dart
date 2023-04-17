@@ -40,6 +40,7 @@ import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
+// ignore: must_be_immutable
 class DetailTicketScreen extends StatefulWidget {
   DetailTicketScreen({
     Key? key,
@@ -333,7 +334,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
           ),
           Expanded(
-            flex: 2,
+            flex: (checkPerDelete()) ? 2 : 1,
             child: Stack(
               children: [
                 IconButton(
@@ -346,7 +347,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                       }
                     },
                     icon: SvgPicture.asset(
-                      'assets/icon/send_icon.svg',
+                      strings.sendIcon,
                       height: 22.0,
                       width: 22.0,
                       color: kWhiteColor,
@@ -397,11 +398,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           //         ),
           //       ],
           //     )),
-          Expanded(
-              flex: 2,
-              child: (checkPerDelete())
-                  ? _popupMenu(context, states, state)
-                  : SizedBox()),
+          if (checkPerDelete())
+            Expanded(flex: 2, child: _popupMenu(context, states, state)),
         ],
       ),
     );
@@ -632,7 +630,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             Expanded(
                               child: GestureDetector(
                                 child: SvgPicture.asset(
-                                  'assets/icon/send_icon.svg',
+                                strings.sendIcon,
                                   height: 22.0,
                                   width: 22.0,
                                 ),
@@ -944,72 +942,74 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       BuildContext context, Ticketdetail states, TicketDetailState state) {
     return PopupMenuButton<int>(
       itemBuilder: (context) => [
-        PopupMenuItem(
-          onTap: () {
-            // Navigator.pop(context);
-            Future(() => showDialog(
-                context: context,
-                builder: (BuildContext contextt) {
-                  return AlertDialog(
-                    title: const Text(strings.textAlertDelete),
-                    content: SingleChildScrollView(
-                      child: ListBody(children: const [
-                        Text(strings.textTitleAlertDelete),
-                      ]),
-                    ),
-                    actions: [
-                      ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor:
-                              MaterialStateProperty.resolveWith((states) {
-                            // If the button is pressed, return green, otherwise blue
-                            if (states.contains(MaterialState.pressed)) {
-                              return Colors.green;
-                            }
-                            return Colors.grey[200];
-                          }),
-                        ),
-                        child: const Text(
-                          'Ok',
-                          style: TextStyle(color: Colors.black),
-                        ),
-                        onPressed: () async {
-                          await context
-                              .read<TicketDetailCubit>()
-                              .removeTicket(id: states.id);
-                        },
+        if (state.ticket.isDeleted == 0)
+          PopupMenuItem(
+            onTap: () {
+              // Navigator.pop(context);
+              Future(() => showDialog(
+                  context: context,
+                  builder: (BuildContext contextt) {
+                    return AlertDialog(
+                      title: const Text(strings.textAlertDelete),
+                      content: SingleChildScrollView(
+                        child: ListBody(children: const [
+                          Text(strings.textTitleAlertDelete),
+                        ]),
                       ),
-                      ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor:
-                              MaterialStateProperty.resolveWith((states) {
-                            if (states.contains(MaterialState.pressed)) {
-                              return Colors.green;
-                            }
-                            return Colors.grey[200];
-                          }),
+                      actions: [
+                        ElevatedButton(
+                          style: ButtonStyle(
+                            backgroundColor:
+                                MaterialStateProperty.resolveWith((states) {
+                              // If the button is pressed, return green, otherwise blue
+                              if (states.contains(MaterialState.pressed)) {
+                                return Colors.green;
+                              }
+                              return Colors.grey[200];
+                            }),
+                          ),
+                          child: const Text(
+                            'Ok',
+                            style: TextStyle(color: Colors.black),
+                          ),
+                          onPressed: () async {
+                            await context
+                                .read<TicketDetailCubit>()
+                                .removeTicket(id: states.id);
+                          },
                         ),
-                        child: const Text(
-                          strings.textCancel,
-                          style: TextStyle(color: Colors.black),
+                        ElevatedButton(
+                          style: ButtonStyle(
+                            backgroundColor:
+                                MaterialStateProperty.resolveWith((states) {
+                              if (states.contains(MaterialState.pressed)) {
+                                return Colors.green;
+                              }
+                              return Colors.grey[200];
+                            }),
+                          ),
+                          child: const Text(
+                            strings.textCancel,
+                            style: TextStyle(color: Colors.black),
+                          ),
+                          onPressed: () {
+                            //     datas.remove();
+                            // setState(() {});
+                            // });
+                            Navigator.pop(context);
+                          },
                         ),
-                        onPressed: () {
-                          //     datas.remove();
-                          // setState(() {});
-                          // });
-                          Navigator.pop(context);
-                        },
-                      ),
-                    ],
-                  );
-                }));
-          },
-          value: 2,
-          child: const Text(
-            strings.textDelete,
-            style: TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+                      ],
+                    );
+                  }));
+            },
+            value: 2,
+            child: const Text(
+              strings.textDelete,
+              style:
+                  TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+            ),
           ),
-        ),
         // PopupMenuItem(
         //   onTap: () {
         //     Future(
@@ -2194,7 +2194,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         }
                       },
                       child: SvgPicture.asset(
-                        'assets/icon/send_icon.svg',
+                        strings.sendIcon,
                         height: 22.0,
                         width: 22.0,
                         color: (state.isSend == true)

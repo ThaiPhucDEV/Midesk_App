@@ -203,24 +203,21 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 dialogEdit(context,
                     title: strings.textCompany,
                     controller: companyController,
-                    cancel: null,
-                    ok: null))
+                    ok: () {}))
             : _buildItem(
                 strings.textCompany + ':',
                 const Text(strings.textUnknow),
                 dialogEdit(context,
                     title: strings.textCompany,
                     controller: companyController,
-                    cancel: null,
-                    ok: null)),
+                    ok: () {})),
         _buildItem(
             strings.textPosition + ':',
             Text('${widget.contact.position} '),
             dialogEdit(context,
                 title: strings.textPosition,
                 controller: positionController,
-                cancel: null,
-                ok: null)),
+                ok: () {})),
         // không xóa ,ẩn tạm thời icon Phone
         // _buildItem(
         //     AppString.textPhone + ':',
@@ -250,8 +247,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     child: dialogEdit(context,
                         title: strings.textPhone,
                         controller: phoneController,
-                        cancel: null,
-                        ok: null)))
+                        ok: () {})))
           ]),
         ),
 
@@ -264,8 +260,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             dialogEdit(context,
                 title: strings.textEmail,
                 controller: emailController,
-                cancel: null,
-                ok: null)),
+                ok: () {})),
         _buildItem(
             strings.textFacebook + ':',
             Text(
@@ -274,8 +269,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             dialogEdit(context,
                 title: strings.textFacebook,
                 controller: facebookController,
-                cancel: null,
-                ok: null)),
+                ok: () {})),
         _buildItem(
             strings.textZalo + ':',
             Text(
@@ -284,16 +278,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
             dialogEdit(context,
                 title: strings.textZalo,
                 controller: zaloController,
-                cancel: null,
-                ok: null)),
+                ok: () {})),
         _buildItem(
             strings.textAddress + ":",
             Text(widget.contact.address.toString()),
             dialogEdit(context,
                 title: strings.textAddress,
                 controller: addressController,
-                cancel: null,
-                ok: null)),
+                ok: () {})),
         (widget.contact.relationTitle != "")
             ? _buildItem(
                 strings.textRelationship + ':',
@@ -303,7 +295,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 // DialogEdit(context,
                 //     title: AppString.textRelationship,
                 //     controller: RelationshipController,
-                //     cancel: null,
+                //
                 //     ok: null)
                 )
             : _buildItem(
@@ -311,7 +303,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 // DialogEdit(context,
                 //     title: AppString.textRelationship,
                 //     controller: RelationshipController,
-                //     cancel: null,
+                //
                 //     ok: null)
                 ),
         (widget.contact.groupTitle != "")
@@ -323,14 +315,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 // DialogEdit(context,
                 //     title: AppString.textGroup,
                 //     controller: GroupController,
-                //     cancel: null,
+                //
                 //     ok: null)
                 )
             : _buildItem(strings.textGroup + ' :', const Text(''), Container()
                 // DialogEdit(context,
                 //     title: AppString.textGroup,
                 //     controller: GroupController,
-                //     cancel: null,
+                //
                 //     ok: null)
                 ),
         _buildItem(
@@ -342,7 +334,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             // DialogEdit(context,
             //     title: AppString.textTag,
             //     controller: TagController,
-            //     cancel: null,
+            //
             //     ok: null)
             ),
         _buildItem(
@@ -357,19 +349,17 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Text(DateCommon.convertTimeStampToHumanDate(
                 widget.contact.dateCreate)),
             dialogEdit(context,
-                title: strings.textCreatedTime,
-                controller: null,
-                cancel: null,
-                ok: null)),
+                title: strings.textCreatedTime, controller: null, ok: () {
+              null;
+            })),
         _buildItem(
             strings.textCreatedBy,
             Text(DateCommon.convertTimeStampToHumanDate(
                 widget.contact.dateCreateby)),
-            dialogEdit(context,
-                title: strings.textCreatedBy,
-                controller: null,
-                cancel: null,
-                ok: null)),
+            dialogEdit(context, title: strings.textCreatedBy, controller: null,
+                ok: () {
+              null;
+            })),
       ]),
     );
   }
@@ -381,20 +371,20 @@ class _ScreenProfileState extends State<ScreenProfile> {
           print('tapped');
         },
         child: Container(
-            child: Row(
-              children: [
-                Text(
-                  title.toString(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: kWhiteColor),
-                ),
-                SizedBox(width: 5),
-                Icon(Icons.dangerous, size: 15, color: kWhiteColor)
-              ],
-            ),
-            padding:
-                const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-            color: color),
+          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+          color: color,
+          child: Row(
+            children: [
+              Text(
+                title.toString(),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: kWhiteColor),
+              ),
+              const SizedBox(width: 5),
+              const Icon(Icons.dangerous, size: 15, color: kWhiteColor)
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -466,7 +456,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   dialogEdit(BuildContext context,
-      {required title, required controller, required cancel, required ok}) {
+      {required title, required controller, required Function ok}) {
     return GestureDetector(
       onTap: () => showDialog(
           context: context,
@@ -493,11 +483,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   padding: const EdgeInsets.only(bottom: 15, right: 25),
                   child: GestureDetector(
                     onTap: () async {
-                      cancel;
                       Navigator.pop(context);
                     },
                     child: Text(
-                      strings.textCancel,
+                      strings.textCancel.toUpperCase(),
                       style: TextStyle(
                           color: kBlueColor,
                           fontWeight: FontWeight.bold,
@@ -510,10 +499,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   child: GestureDetector(
                     onTap: () async {
                       ok;
-                      Navigator.pop(context);
+                      // Navigator.pop(context);
                     },
                     child: Text(
-                      'OK',
+                      strings.textOk,
                       style: TextStyle(
                           color: kBlueColor,
                           fontWeight: FontWeight.bold,

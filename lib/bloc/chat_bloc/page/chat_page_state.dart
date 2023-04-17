@@ -4,7 +4,7 @@ enum Status { init, loading, success, failure }
 
 class ChatsPageState {
   List<List<BaseMessenger>> chatData;
-  List<BaseMessenger> newDataListen;
+  List<BaseMessenger> newListen;
   ChatContact chatContact;
   bool typing;
   String idKey;
@@ -18,7 +18,7 @@ class ChatsPageState {
       {this.chatData = const [],
       this.canLoadmore = false,
       this.imageList = const [],
-      this.newDataListen = const [],
+      this.newListen = const [],
       this.typing = false,
       this.fullname = '',
       this.idKey = '',
@@ -29,7 +29,7 @@ class ChatsPageState {
 
   ChatsPageState copyWith(
       {List<List<BaseMessenger>>? chatData,
-      List<BaseMessenger>? newData,
+      List<BaseMessenger>? newDataListen,
       bool? typing,
       List<XFile>? imageList,
       bool? canLoadmore,
@@ -45,7 +45,7 @@ class ChatsPageState {
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
         mess: mess ?? this.mess,
-        newDataListen: newData ?? this.newDataListen,
+        newListen: newDataListen ?? this.newListen,
         chatContact: chatContact ?? this.chatContact,
         idKey: idKey ?? this.idKey,
         status: status ?? this.status,

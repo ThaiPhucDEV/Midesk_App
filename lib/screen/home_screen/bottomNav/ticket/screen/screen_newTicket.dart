@@ -1323,7 +1323,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   alignment: Alignment.centerRight,
                   child: state.isSend
                       ? SvgPicture.asset(
-                          'assets/icon/send_icon.svg',
+                          strings.sendIcon,
                           height: 20.0,
                           width: 20.0,
                           color: kWhiteColor,
@@ -1338,7 +1338,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 onTap: () {
                   if (edittingAnswer.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('The data is invalid!')));
+                        const SnackBar(content: Text(strings.textErrorNull)));
                   } else {
                     NewContact newContact = NewContact(
                         fullname: state.request,
@@ -2662,7 +2662,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         }
                       },
                       child: SvgPicture.asset(
-                        'assets/icon/send_icon.svg',
+                        strings.sendIcon,
                         height: 22.0,
                         width: 22.0,
                         color: (state.isSend == true)
