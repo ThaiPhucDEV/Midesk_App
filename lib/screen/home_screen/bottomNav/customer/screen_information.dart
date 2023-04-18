@@ -174,7 +174,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
           width: width,
           height: height * 0.07,
           child: Padding(
-            padding: EdgeInsets.only(top: 5.0),
+            padding: const EdgeInsets.only(top: 5.0),
             child: Column(
               children: [
                 Row(
@@ -205,18 +205,25 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       ),
                     if (DefaultTabController.of(context).index == 0)
                       PopupMenuButton(
-                        enabled: false,
+                        enabled: true,
                         offset: const Offset(-10, 50.0),
                         itemBuilder: (BuildContext context) => [
                           // if (checkPerEdit())
-                          // PopupMenuItem(
-                          //     onTap: () {},
-                          //     child: Row(
-                          //       children: [
-                          //         Icon(null),
-                          //         Text('Edit'),
-                          //       ],
-                          //     )),
+                          PopupMenuItem(
+                              onTap: () {
+                                BlocProvider.of<ContactsCubit>(context)
+                                    .isEdit(state.isEdit);
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: const [
+                                  Text('Edit'),
+                                  Icon(
+                                    Icons.edit,
+                                    color: kBlackColor,
+                                  )
+                                ],
+                              )),
                           // if (checkPerDelete())
                           //   PopupMenuItem(
                           //       onTap: () {

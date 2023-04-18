@@ -203,7 +203,7 @@ class _ProfilePageState extends State<ProfilePage> {
         .map<Widget>((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemOwners(e.agent_name),
+              child: itemOwners(e.fullname),
             ))
         .toList();
 
@@ -304,7 +304,7 @@ class _ProfilePageState extends State<ProfilePage> {
         _buildItem(
             'Group:',
             Text(
-              widget.contact.group.group_name,
+              widget.contact.groupTitle,
               style:
                   const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
             )),

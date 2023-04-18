@@ -30,6 +30,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../../../model/chat/QuickChat.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
+// ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
   //final SIPUAHelper? _helper;
   ChatPage({Key? key, required this.chats, required this.idKey})
@@ -119,6 +120,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       }
 
       return Scaffold(
+        backgroundColor: 'E2E9F1'.HextoColor(),
         appBar: buildAppBar(context, state),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,6 +350,9 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   Contact convertModel(ChatContact chat) {
     String data1 = '';
     List<String> listAddress = [];
+    List<String> listRelationTitle = [];
+    List<String> listRelationColor = [];
+
     for (int i = 0; i < chat.address.length; i++) {
       listAddress.add(chat.address[i]);
     } //same   reduce
@@ -355,11 +360,19 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     resultAddress = listAddress.fold<String>(
         '', (previousValue, element) => previousValue + element);
 
-    // if (listAddress.isEmpty) {
-    //   resultAddress = '';
-    // } else {
-    //   resultAddress = listAddress.reduce((prev, element) => prev + element);
-    // }
+    for (int i = 0; i < chat.relationTitle.length; i++) {
+      listRelationTitle.add(chat.relationTitle[i]);
+    }
+    String resultRelationTitle = '';
+    resultRelationTitle = listRelationTitle.fold<String>(
+        '', (previousValue, element) => previousValue + element);
+
+    for (int i = 0; i < chat.relationColor.length; i++) {
+      listRelationColor.add(chat.relationColor[i]);
+    }
+    String resultRelationColor = '';
+    resultRelationColor = listRelationColor.fold<String>(
+        '', (previousValue, element) => previousValue + element);
 
     var data = Contact(
         zaloName: chat.zaloName,
@@ -375,13 +388,13 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         birthday: chat.birthday,
         facebookName: chat.facebookName,
         position: chat.position,
-        relationTitle: chat.relationTitle,
-        relationColor: chat.relationTitle, //
-        groupTitle: data1,
-        groupColor: data1,
-        getAssginAgent: [],
+        relationTitle: resultRelationTitle,
+        relationColor: resultRelationColor, //
+        groupTitle: chat.groupTitle,
+        groupColor: chat.groupColor,
+        getAssginAgent: chat.owner,
         getCustomer: [],
-        getAllTag: []);
+        getAllTag: chat.tagList);
     print('map to object:' + data.toString());
     return data;
   }

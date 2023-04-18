@@ -1,3 +1,5 @@
+import '../../chat/MessageDetail.dart';
+
 class Contact {
   final int id;
   final String firstname;
@@ -16,7 +18,7 @@ class Contact {
   final String groupColor;
   final List<GetAssginAgent> getAssginAgent;
   final List<GetCustomer> getCustomer;
-  final List<GetAllTag> getAllTag;
+  final List<Tag> getAllTag;
   final int dateCreate;
   final int dateCreateby;
 
@@ -97,7 +99,7 @@ class Contact {
             : [],
         getAllTag: (json['get_all_tag'] != null)
             ? (json['get_all_tag'] as List)
-                .map((e) => GetAllTag.fromJson(e))
+                .map((e) => Tag.fromRawJson(e))
                 .toList()
             : []);
   }
@@ -138,20 +140,18 @@ class Contact {
 
 class GetAssginAgent {
   final String fullname;
-  final String contactName;
 
-  GetAssginAgent({required this.fullname, required this.contactName});
+  GetAssginAgent({required this.fullname});
 
   factory GetAssginAgent.fromJson(Map<String, dynamic> json) {
     return GetAssginAgent(
-        fullname: json['fullname'] ?? "",
-        contactName: json['contact_name'] ?? "");
+      fullname: json['fullname'] ?? "",
+    );
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['agent_name'] = this.fullname;
-    data['contact_name'] = this.contactName;
+    data['fullname'] = this.fullname;
     return data;
   }
 }

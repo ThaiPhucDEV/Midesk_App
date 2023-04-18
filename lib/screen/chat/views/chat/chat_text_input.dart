@@ -153,7 +153,7 @@ class _InputMessage extends State<ChatTextInput> {
                       ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(0, 0, 0, 12),
+                padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
                 child: WillPopScope(
                   onWillPop: () {
                     if (showEmoji) {

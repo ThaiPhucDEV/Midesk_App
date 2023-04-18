@@ -47,6 +47,10 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+  isEdit(bool check) {
+    emit(state.copyWith(isEdit: !state.isEdit));
+  }
+
   Future fetchContacts({int page = 1}) async {
     emit(state.copyWith(status: StateStatusContact.loading, contacts: []));
     await contactsRepo.fetchContacts(page: page).then((value) {

@@ -52,7 +52,7 @@ class ChatMessage {
   final String message;
   final int datecreate;
   final String phone;
-  final List<dynamic> tag;
+  final List<Tag> tag;
   final String type;
   final String email;
   final String channel;
@@ -105,7 +105,9 @@ class ChatMessage {
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
         phone: jsonData['phone'] ?? "",
-        tag: jsonData['tag'] == null ? [] : (jsonData['tag']),
+        tag: (jsonData['get_all_tag'] as List<dynamic>)
+            .map((e) => Tag.fromRawJson(e))
+            .toList(),
         type: jsonData['type'] == null ? "" : (jsonData['type']),
         email: jsonData['email'] ?? "",
         channel: jsonData['channel'] ?? "",

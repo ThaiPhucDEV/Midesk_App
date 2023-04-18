@@ -4,6 +4,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
+import '../home/contacts/contact.dart';
+
 class ResponseMessage {
   Data data;
 
@@ -228,6 +230,7 @@ class ChatContact {
   final String lastname;
   final String fullname;
   final String relationTitle;
+  final String relationColor;
   final String gender;
   final String avatar;
   final List<dynamic> phone;
@@ -238,17 +241,22 @@ class ChatContact {
   final String facebookName;
   final String zaloName;
   final String zaloAvatar;
-  final Group group;
+  // final Group group;
   final List<Company> company;
   final List<Relationship> relation;
   final List<Tag> tagList;
-  final List<Owner> owner;
+  final List<GetAssginAgent> owner;
+  final String groupTitle;
+  final String groupColor;
 
   const ChatContact.empty({
     this.id = 0,
     this.groupid = 0,
     this.contactId = '',
+    this.relationColor = '',
     this.firstname = '',
+    this.groupTitle = '',
+    this.groupColor = '',
     this.lastname = '',
     this.fullname = '',
     this.relationTitle = '',
@@ -262,7 +270,7 @@ class ChatContact {
     this.facebookName = '',
     this.zaloName = '',
     this.zaloAvatar = '',
-    this.group = const Group.empty(),
+    // this.group = const Group.empty(),
     this.company = const [],
     this.relation = const [],
     this.tagList = const [],
@@ -273,8 +281,11 @@ class ChatContact {
       required this.groupid,
       required this.contactId,
       required this.firstname,
+      required this.relationColor,
       required this.lastname,
       required this.fullname,
+      required this.groupTitle,
+      required this.groupColor,
       required this.relationTitle,
       required this.gender,
       required this.avatar,
@@ -286,7 +297,7 @@ class ChatContact {
       required this.facebookName,
       required this.zaloName,
       required this.zaloAvatar,
-      required this.group,
+      // required this.group,
       required this.company,
       required this.relation,
       required this.tagList,
@@ -309,11 +320,14 @@ class ChatContact {
         position: jsonData['position'] == null ? "" : (jsonData['position']),
         email: jsonData['email'] ?? const [],
         address: jsonData['address'] ?? "",
+        relationColor: jsonData['relation_color'] ?? "",
         birthday: jsonData['birthday'] == null ? "" : (jsonData['birthday']),
         facebookName: jsonData['facebook_name'] ?? "",
         zaloName: jsonData['zalo_name'] ?? "",
+        groupTitle: jsonData['group_title'] ?? "",
+        groupColor: jsonData['group_color'] ?? "",
         zaloAvatar: jsonData['zalo_avatar'] ?? "",
-        group: Group.fromRawJson((jsonData['group'] ?? "")),
+        // group: Group.fromRawJson((jsonData['group'] ?? "")),
         company: (jsonData['company'] as List<dynamic>)
             .map((e) => Company.fromRawJson(e))
             .toList(),
@@ -323,8 +337,8 @@ class ChatContact {
         tagList: (jsonData['get_all_tag'] as List<dynamic>)
             .map((e) => Tag.fromRawJson(e))
             .toList(),
-        owner: (jsonData['owner'] as List<dynamic>)
-            .map((e) => Owner.fromRawJson(e))
+        owner: (jsonData['get_assgin_agent'] as List<dynamic>)
+            .map((e) => GetAssginAgent.fromJson(e))
             .toList());
   }
   Map<String, dynamic> toJson() {
@@ -346,7 +360,7 @@ class ChatContact {
       "facebook_name": facebookName,
       "zalo_name": zaloName,
       "zalo_avatar": zaloAvatar,
-      "group": group,
+      // "group": group,
       "company": company,
       "relation": relation,
       "tag_list": tagList,

@@ -15,7 +15,7 @@ import '../utils/app_env.dart';
 class UserRepository {
   static String mainUrl = AppEnvironment(version: 'v3').getApiURL();
 
-  var loginUrl = '$mainUrl' 'auth/login';
+  var loginUrl = '${mainUrl + 'auth/login'}';
   bool isLogin = false;
   final Dio _dio = Dio();
 

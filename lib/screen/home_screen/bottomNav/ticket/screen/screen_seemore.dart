@@ -127,7 +127,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                 child: ListView.builder(
                                   padding: EdgeInsets.zero,
                                   scrollDirection: Axis.horizontal,
-                                  physics: const ClampingScrollPhysics(),
+                                  physics: const BouncingScrollPhysics(),
                                   itemBuilder: (context, index) {
                                     return Padding(
                                         padding:

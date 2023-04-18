@@ -16,10 +16,12 @@ class ContactsState {
   final Contact contact;
   final int page;
   final bool canLoadmore;
+  final bool isEdit;
 
   const ContactsState(
       {this.status = StateStatusContact.init,
       this.message = '',
+      this.isEdit = false,
       this.page = 1,
       this.canLoadmore = true,
       this.contact = const Contact.empty(),
@@ -31,11 +33,13 @@ class ContactsState {
       List<DataContacts>? contacts,
       bool? canLoadmore,
       int? page,
+      bool? isEdit,
       Contact? contact}) {
     return ContactsState(
         status: status ?? this.status,
         canLoadmore: canLoadmore ?? this.canLoadmore,
         page: page ?? this.page,
+        isEdit: isEdit ?? this.isEdit,
         message: message ?? this.message,
         contact: contact ?? this.contact,
         contacts: contacts ?? this.contacts);
