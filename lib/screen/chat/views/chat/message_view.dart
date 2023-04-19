@@ -183,9 +183,9 @@ class TextMessage extends StatelessWidget {
                   bottomRight: Radius.circular(12.0)),
           color: isSender ? 'D5F1FF'.HextoColor() : Colors.white),
       child: message!.message.isEmpty
-          ? (Text(
+          ? (const Text(
               "Unknown",
-              style: TextStyle(color: isSender ? Colors.white : Colors.black),
+              style: TextStyle(color: Colors.black),
             ))
           : _buildContentMessage(message!.message, isSender, name),
     );
@@ -203,7 +203,10 @@ class TextMessage extends StatelessWidget {
         children: [
           Text(
             (name),
-            style: const TextStyle(fontSize: 11.0, fontWeight: FontWeight.w400),
+            style: TextStyle(
+                fontSize: 11.0,
+                fontWeight: FontWeight.w400,
+                color: sender ? k03A9F4 : Colors.red[400]),
           ),
           const SizedBox(
             height: 5.0,

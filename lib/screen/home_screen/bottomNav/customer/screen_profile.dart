@@ -415,8 +415,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             state),
         _buildItem(
             strings.textCreatedBy,
-            Text(DateCommon.convertTimeStampToHumanDate(
-                widget.contact.dateCreateby)),
+            Text(widget.contact.createByUpdate),
             dialogEdit(context, title: strings.textCreatedBy, controller: null,
                 submit: () {
               null;

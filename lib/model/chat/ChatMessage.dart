@@ -105,9 +105,11 @@ class ChatMessage {
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
         phone: jsonData['phone'] ?? "",
-        tag: (jsonData['get_all_tag'] as List<dynamic>)
-            .map((e) => Tag.fromRawJson(e))
-            .toList(),
+        tag: (jsonData['get_all_tag'] == null)
+            ? []
+            : (jsonData['get_all_tag'] as List)
+                .map((e) => Tag.fromRawJson(e))
+                .toList(),
         type: jsonData['type'] == null ? "" : (jsonData['type']),
         email: jsonData['email'] ?? "",
         channel: jsonData['channel'] ?? "",

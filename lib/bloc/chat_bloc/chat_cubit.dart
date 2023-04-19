@@ -33,6 +33,7 @@ class ChatCubit extends Cubit<ChatState> {
       fetchChats(refresh: false); // handle logic refresh id chat
     });
   }
+
   void loadMoreChats() async {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) {

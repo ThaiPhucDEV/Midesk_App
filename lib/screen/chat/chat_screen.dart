@@ -32,8 +32,8 @@ import '../../utils/app_string.dart';
 
 class ChatsScreen extends StatefulWidget {
   // final SIPUAHelper? _helper;
-  const ChatsScreen({Key? key}) : super(key: key);
-
+  ChatsScreen({Key? key, this.scrollController}) : super(key: key);
+  ScrollController? scrollController;
   @override
   _ChatsScreenState createState() => _ChatsScreenState();
 }
@@ -46,7 +46,6 @@ class _ChatsScreenState extends State<ChatsScreen> {
   Color colors = const Color.fromARGB(255, 223, 221, 221);
   //SIPUAHelper? get helper => widget._helper;
   late RegistrationState _registerState;
-  ScrollController scrollController = ScrollController();
   final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
   late ChatCubit _cubit;
@@ -60,9 +59,9 @@ class _ChatsScreenState extends State<ChatsScreen> {
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
 
   void setupScrollController() {
-    print(scrollController.position.extentAfter);
-    if (scrollController.position.pixels ==
-        scrollController.position.maxScrollExtent) {
+    print(widget.scrollController?.position.extentAfter);
+    if (widget.scrollController?.position.pixels ==
+        widget.scrollController?.position.maxScrollExtent) {
       _cubit.loadMoreChats();
     }
   }
@@ -73,7 +72,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
     _cubit = context.read<ChatCubit>();
     _cubit.fetchChats(refresh: true);
     _controller = TextEditingController();
-    scrollController = ScrollController()..addListener(setupScrollController);
+    widget.scrollController?.addListener(setupScrollController);
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -113,7 +112,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
         backgroundColor: kAppBar,
         title: appBarTitle,
         centerTitle: true,
-        leadingWidth: 54, 
+        leadingWidth: 54,
         actions: <Widget>[
           IconButton(
               icon: actionIcon,
@@ -211,7 +210,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
       // ),
     );
   }
- 
+
   Widget _buildBody(BuildContext ctt) {
     void onTap(ChatMessage chats) {
       Navigator.push(
@@ -263,7 +262,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
       return ListView.builder(
         key: refreshKey,
         shrinkWrap: true,
-        controller: scrollController,
+        controller: widget.scrollController,
         itemBuilder: (context, index) {
           if (index == posts.length) {
             if (state.canLoadmore == true) {
@@ -302,13 +301,6 @@ class _ChatsScreenState extends State<ChatsScreen> {
       child: Center(child: ItemLoading()),
     );
   }
-
-  bool get _isBottom {
-    if (!scrollController.hasClients) return false;
-    final maxScroll = scrollController.position.maxScrollExtent;
-    final currentScroll = scrollController.offset;
-    return currentScroll >= (maxScroll * 0.9);
-  }  
 
   _buildChild(BuildContext context) {
     return Container(

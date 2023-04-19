@@ -15,6 +15,7 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
@@ -124,9 +125,10 @@ class _MyAppState extends State<MyApp> {
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(SocketService()),
-            child: const ChatsScreen()),
+            child: ChatsScreen()),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
+          child: ContactScreen(),
         ),
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo),

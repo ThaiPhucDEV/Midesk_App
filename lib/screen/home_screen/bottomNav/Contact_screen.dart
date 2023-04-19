@@ -17,8 +17,8 @@ import 'customer/screen_information.dart';
 import 'customer/screen_new_contact.dart';
 
 class ContactScreen extends StatefulWidget {
-  const ContactScreen({Key? key}) : super(key: key);
-
+  ContactScreen({Key? key, this.controllerScroll}) : super(key: key);
+  ScrollController? controllerScroll;
   @override
   State<ContactScreen> createState() => _ContactScreenState();
 }
@@ -28,8 +28,6 @@ class _ContactScreenState extends State<ContactScreen> {
   late ContactsCubit _bloc;
   TextEditingController _controller = TextEditingController();
 
-  ScrollController controllerScroll = ScrollController();
-
   @override
   void initState() {
     _controller = TextEditingController();
@@ -37,7 +35,7 @@ class _ContactScreenState extends State<ContactScreen> {
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
-    controllerScroll = ScrollController()..addListener(_scrollListener);
+    widget.controllerScroll?.addListener(_scrollListener);
   }
 
   void onSearch() {
@@ -48,9 +46,9 @@ class _ContactScreenState extends State<ContactScreen> {
 
   void _scrollListener() {
     // ignore: avoid_print
-    print(controllerScroll.position.extentAfter);
-    if (controllerScroll.position.pixels ==
-        controllerScroll.position.maxScrollExtent) {
+    print(widget.controllerScroll?.position.extentAfter);
+    if (widget.controllerScroll?.position.pixels ==
+        widget.controllerScroll?.position.maxScrollExtent) {
       _bloc.loadMoreContacts();
     }
   }
@@ -58,7 +56,7 @@ class _ContactScreenState extends State<ContactScreen> {
   @override
   void dispose() {
     _controller.removeListener(onSearch);
-    controllerScroll.removeListener(_scrollListener);
+    widget.controllerScroll?.removeListener(_scrollListener);
     super.dispose();
   }
 
@@ -192,7 +190,7 @@ class _ContactScreenState extends State<ContactScreen> {
               _bloc.fetchContacts();
             },
             child: ListView.builder(
-              controller: controllerScroll,
+              controller: widget.controllerScroll,
               padding: const EdgeInsets.only(top: 10.0),
               shrinkWrap: true,
               itemBuilder: (context, index) {

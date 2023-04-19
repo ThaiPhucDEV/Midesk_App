@@ -23,6 +23,8 @@ import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
 
@@ -34,11 +36,20 @@ class _HomeScreenState extends State<HomeScreen> {
   ScrollController homecontroller = ScrollController();
   // late NotificationCubit notifications;
   var auth = Authorize();
+  ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    scrollController.dispose();
+  }
+
   @override
   void initState() {
     var data = User.fromJson(userMap);
     //getEnv();
+    scrollController = ScrollController();
     //logout();
     init();
     super.initState();
@@ -77,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // }
 
   int selectedIndex = 0;
-  final Widget ticket = TicketScreen();
+
   int bottomSelectedIndex = 0;
   @override
   Widget build(BuildContext context) {
@@ -93,10 +104,11 @@ class _HomeScreenState extends State<HomeScreen> {
           return false;
         },
         child: Scaffold(
-          bottomNavigationBar: SizedBox(
-            height: Platform.isIOS
-                ? (SizeExtension.safeBlockVertical! * 12)
-                : (SizeExtension.safeBlockVertical! * 8),
+          bottomNavigationBar: ShowHideBottomBar(
+            scrollController: scrollController,
+            // height: Platform.isIOS
+            //     ? (SizeExtension.safeBlockVertical! * 12)
+            //     : (SizeExtension.safeBlockVertical! * 8),
             child: BottomNavigationBar(
                 selectedFontSize: Platform.isIOS
                     ? (SizeExtension.safeBlockHorizontal! * 2.5)
@@ -306,39 +318,50 @@ class _HomeScreenState extends State<HomeScreen> {
       int index = selectedIndex + 1;
       final SIPUAHelper _helper = SIPUAHelper();
       if (selectedIndex == 0) {
-        return TicketScreen();
+        return TicketScreen(scrollController: scrollController);
       }
       // if (selectedIndex == 1) {
       //   return ChatsScreen(_helper);
       // }
       else if (selectedIndex == 1) {
-        return const ContactScreen();
+        return ContactScreen(
+          controllerScroll: scrollController,
+        );
       }
       //  else if (this.selectedIndex == 2) {
-      //   return const NotifiScreen();
+      //   return const NotifiScreen(
+      // controllerScroll: scrollController);
       // }
       else if (selectedIndex == 2) {
         return SettingScreen();
       } else {
-        return TicketScreen();
+        return TicketScreen(
+          scrollController: scrollController,
+        );
       }
     } else {
       // int index = selectedIndex + 1;
       final SIPUAHelper _helper = SIPUAHelper();
       if (selectedIndex == 0) {
-        return TicketScreen();
+        return TicketScreen(scrollController: scrollController);
       }
       if (selectedIndex == 1) {
-        return ChatsScreen();
+        return ChatsScreen(
+          scrollController: scrollController,
+        );
         //return ChatsScreen();
       } else if (selectedIndex == 2) {
-        return const ContactScreen();
+        return ContactScreen(
+          controllerScroll: scrollController,
+        );
       } else if (selectedIndex == 3) {
-        return NotifiScreen();
+        return NotifiScreen(
+          controllerScroll: scrollController,
+        );
       } else if (selectedIndex == 4) {
         return const SettingScreen();
       } else {
-        return TicketScreen();
+        return TicketScreen(scrollController: scrollController);
       }
     }
   }

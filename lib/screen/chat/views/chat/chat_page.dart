@@ -262,19 +262,22 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       ),
       title: Row(
         children: [
-          const CircleAvatar(
-            backgroundImage: AssetImage("assets/images/userunknow.png"),
+          const Flexible(
+            child: CircleAvatar(
+              backgroundImage: AssetImage("assets/images/userunknow.png"),
+            ),
           ),
           const SizedBox(width: kDefaultPadding * 0.7),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                widget.chats.name,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: SizeExtension.textSize(11.0)),
-              ),
-            ],
+          Expanded(
+            flex: 3,
+            child: Text(
+              widget.chats.name,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                  fontSize: SizeExtension.textSize(
+                11.0,
+              )),
+            ),
           )
         ],
       ),
@@ -378,7 +381,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         zaloName: chat.zaloName,
         firstname: chat.firstname,
         id: chat.id,
-        dateCreateby: chat.groupid, //
+        createByUpdate: chat.createByUpdate, //
         dateCreate: chat.groupid, //
         lastname: chat.lastname,
         fullname: chat.fullname,

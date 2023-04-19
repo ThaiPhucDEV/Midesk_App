@@ -15,16 +15,15 @@ import '../../../navigation/Argument/agrument.dart';
 import '../../../navigation/router.dart';
 
 class NotifiScreen extends StatefulWidget {
-  NotifiScreen({Key? key}) : super(key: key);
+  NotifiScreen({Key? key, this.controllerScroll}) : super(key: key);
   int? indexx;
+  ScrollController? controllerScroll;
   @override
   State<NotifiScreen> createState() => _NotifiScreenState();
 }
 
 class _NotifiScreenState extends State<NotifiScreen> {
   late final NotificationCubit bloc;
-
-  ScrollController controllerScroll = ScrollController();
 
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
@@ -37,15 +36,15 @@ class _NotifiScreenState extends State<NotifiScreen> {
   void initState() {
     super.initState();
     initUser();
-    controllerScroll = ScrollController()..addListener(_scrollListener);
+    widget.controllerScroll?.addListener(_scrollListener);
     bloc = BlocProvider.of<NotificationCubit>(context);
     bloc.fetchNotifications(id: initUser());
   }
 
   void _scrollListener() {
-    print(controllerScroll.position.extentAfter);
-    if (controllerScroll.position.pixels ==
-        controllerScroll.position.maxScrollExtent) {
+    print(widget.controllerScroll?.position.extentAfter);
+    if (widget.controllerScroll?.position.pixels ==
+        widget.controllerScroll?.position.maxScrollExtent) {
       bloc.loadMoreNotifications(id: initUser());
     }
   }
@@ -53,7 +52,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
   @override
   void dispose() {
     // TODO: implement dispose
-    controllerScroll.removeListener(_scrollListener);
+    widget.controllerScroll?.removeListener(_scrollListener);
     super.dispose();
   }
 
@@ -142,7 +141,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
             child: Container(
               color: kWhiteColor,
               child: ListView.builder(
-                controller: controllerScroll,
+                controller: widget.controllerScroll,
                 padding: EdgeInsets.only(top: 5.0),
                 itemBuilder: (context, index) {
                   if (index == state.notifications.length) {

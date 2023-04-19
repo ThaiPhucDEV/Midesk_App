@@ -27,14 +27,13 @@ import '../../navigation/router.dart';
 import 'ticket/screen/screen_newTicket.dart';
 
 class TicketScreen extends StatefulWidget {
-  TicketScreen({Key? key}) : super(key: key);
-
+  TicketScreen({Key? key, this.scrollController}) : super(key: key);
+  ScrollController? scrollController;
   @override
   State<TicketScreen> createState() => _TicketScreenState();
 }
 
 class _TicketScreenState extends State<TicketScreen> {
-  ScrollController controller = ScrollController();
   final authorize = Authorize();
   late TicketsCubit _bloc;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
@@ -52,7 +51,7 @@ class _TicketScreenState extends State<TicketScreen> {
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     _bloc.initial(id);
-    controller = ScrollController()..addListener(_scrollListener);
+    widget.scrollController?.addListener(_scrollListener);
   }
 
   @override
@@ -60,7 +59,7 @@ class _TicketScreenState extends State<TicketScreen> {
     // TODO: implement dispose
     super.dispose();
     // _bloc.dispore();
-    controller.removeListener(_scrollListener);
+    widget.scrollController?.removeListener(_scrollListener);
   }
 
 // ignore: prefer_typing_uninitialized_variables\
@@ -68,8 +67,9 @@ class _TicketScreenState extends State<TicketScreen> {
   void _scrollListener() {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
-    print(controller.position.extentAfter);
-    if (controller.position.pixels == controller.position.maxScrollExtent) {
+    print(widget.scrollController?.position.extentAfter);
+    if (widget.scrollController?.position.pixels ==
+        widget.scrollController?.position.maxScrollExtent) {
       _bloc.loadmoreTicket(id: id);
     }
   }
@@ -84,23 +84,22 @@ class _TicketScreenState extends State<TicketScreen> {
           appBar: AppBar(
             elevation: 0,
             centerTitle: true,
-            title: _buildAppBar(state),
+            title: buildAppBar(state),
             backgroundColor: kAppBar,
-            actions: [
-              // IconButton(
-              //     padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
-              //     icon: const Icon(Icons.filter_alt),
-              //     onPressed: () {
-              //       return _showdialog(context);
-              //       // ticketDropdownKey.currentContext.callTap();
-              //     })
-            ],
+            // actions: [
+            //   IconButton(
+            //       padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
+            //       icon: const Icon(Icons.filter_alt),
+            //       onPressed: () {
+            //         return showdialog();
+            //         // ticketDropdownKey.currentContext.callTap();
+            //       })
+            // ],
           ),
           floatingActionButton: (authPermission.IsAdd('timeline'))
               ? FloatingActionButton(
                   backgroundColor: Colors.green,
                   onPressed: () {
-                    
                     ArgNewTicket data = ArgNewTicket();
                     Navigator.pushNamed<String>(
                             context, RoutePaths.screen_createTicket,
@@ -113,13 +112,26 @@ class _TicketScreenState extends State<TicketScreen> {
                   ),
                 )
               : null,
-          body: SafeArea(child: _buildBody(state)),
+          body: SafeArea(child: buildBody()),
+          // body: NestedScrollView(
+          //     floatHeaderSlivers: true,
+          //     headerSliverBuilder: (context, innerBoxIsScrolled) {
+          //       return <Widget>[
+          //         SliverAppBar(
+          //           floating: true,
+          //           centerTitle: true,
+          //           title: Item_DropDown(
+          //               value: state.filter, value2: state.dataTotal),
+          //         )
+          //       ];
+          //     },
+          //     body: buildBody()),
         );
       },
     );
   }
 
-  _buildAppBar(TicketsState state) {
+  buildAppBar(TicketsState state) {
     if (state.status == StateStatus.loading) {
       return const Text(
         strings.textLoading,
@@ -134,170 +146,177 @@ class _TicketScreenState extends State<TicketScreen> {
     }
   }
 
-  _buildBody(TicketsState state) {
+  buildBody() {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     return Column(
       children: [
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              authorize.IsViewDepartment('type')
-                  ? Container(
-                      color: kF4F4F4,
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 8.0, horizontal: 15.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: GestureDetector(
-                              onTap: () {
-                                DialogAssignee().actionDialogAssignee(
-                                    state: state,
-                                    context: context,
-                                    editingController: txtagent);
-                                // _actionDepartment(context, state);
-                              },
+          child: BlocBuilder<TicketsCubit, TicketsState>(
+            builder: (context, state) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  authorize.IsViewDepartment('type')
+                      ? Container(
+                          color: kF4F4F4,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 8.0, horizontal: 15.0),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () {
+                                    DialogAssignee().actionDialogAssignee(
+                                        state: state,
+                                        context: context,
+                                        editingController: txtagent);
+                                    // _actionDepartment(context, state);
+                                  },
+                                  child: Row(
+                                    children: [
+                                      const Flexible(
+                                          child: Icon(
+                                        Icons.people_alt_sharp,
+                                        size: 15.0,
+                                      )),
+                                      Flexible(
+                                        flex: 5,
+                                        child: Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 4.0),
+                                          child: Text(
+                                            state.department ?? "Department",
+                                            style: TextStyle(
+                                                fontSize: textMini,
+                                                overflow:
+                                                    TextOverflow.ellipsis),
+                                          ),
+                                        ),
+                                      ),
+                                      const Flexible(
+                                          child: Icon(
+                                              size: 15.0,
+                                              Icons.arrow_drop_down))
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              (state.department == null)
+                                  ? const Text('')
+                                  : Expanded(
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          Future.delayed(Duration.zero, () {
+                                            _bloc.fetchAgentByDepartmentsCubit(
+                                                id: state.idDepartment);
+                                            _actionAgent(
+                                                context: context, state: state);
+                                          });
+                                        },
+                                        child: Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
+                                          children: [
+                                            const Flexible(
+                                                child: Icon(
+                                              Icons.person,
+                                              size: 15.0,
+                                            )),
+                                            Flexible(
+                                              flex: 5,
+                                              child: Padding(
+                                                  padding: const EdgeInsets
+                                                          .symmetric(
+                                                      horizontal: 4.0),
+                                                  child: Text(
+                                                    state.agent,
+                                                    // AppString.textAgent,
+                                                    style: TextStyle(
+                                                        fontSize: textMini,
+                                                        overflow: TextOverflow
+                                                            .ellipsis),
+                                                  )),
+                                            ),
+                                            const Flexible(
+                                                child: Icon(
+                                                    size: 15.0,
+                                                    Icons.arrow_drop_down))
+                                          ],
+                                        ),
+                                      ),
+                                    )
+                            ],
+                          ))
+                      : const SizedBox(),
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: () async {
+                        BlocProvider.of<TicketsCubit>(context)
+                            .fetchTickets(refresh: true, id: id)
+                            .whenComplete(() => _bloc.getTotalTicketcubit());
+                      },
+                      child: BlocBuilder<TicketsCubit, TicketsState>(
+                        builder: (context, state) {
+                          if (state.status == StateStatus.failure) {
+                            return Center(
+                              child: Text(state.message),
+                            );
+                          } else if (state.status ==
+                              StateStatus.failurePageNotFound) {
+                            return Center(
                               child: Row(
                                 children: [
-                                  const Flexible(
-                                      child: Icon(
-                                    Icons.people_alt_sharp,
-                                    size: 15.0,
-                                  )),
-                                  Flexible(
-                                    flex: 5,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 4.0),
-                                      child: Text(
-                                        state.department ?? "Department",
-                                        style: TextStyle(
-                                            fontSize: textMini,
-                                            overflow: TextOverflow.ellipsis),
-                                      ),
-                                    ),
-                                  ),
-                                  const Flexible(
-                                      child: Icon(
-                                          size: 15.0, Icons.arrow_drop_down))
+                                  Text(state.message),
                                 ],
                               ),
-                            ),
-                          ),
-                          (state.department == null)
-                              ? const Text('')
-                              : Expanded(
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      Future.delayed(Duration.zero, () {
-                                        _bloc.fetchAgentByDepartmentsCubit(
-                                            id: state.idDepartment);
-                                        _actionAgent(
-                                            context: context, state: state);
-                                      });
-                                    },
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.end,
-                                      children: [
-                                        const Flexible(
-                                            child: Icon(
-                                          Icons.person,
-                                          size: 15.0,
-                                        )),
-                                        Flexible(
-                                          flex: 5,
-                                          child: Padding(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      horizontal: 4.0),
-                                              child: Text(
-                                                state.agent,
-                                                // AppString.textAgent,
-                                                style: TextStyle(
-                                                    fontSize: textMini,
-                                                    overflow:
-                                                        TextOverflow.ellipsis),
-                                              )),
-                                        ),
-                                        const Flexible(
-                                            child: Icon(
-                                                size: 15.0,
-                                                Icons.arrow_drop_down))
-                                      ],
-                                    ),
+                            );
+                          } else if (state.status == StateStatus.failureToken) {
+                            return Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(state.message),
+                                  SizedBox(
+                                    height: 15.0,
                                   ),
-                                )
-                        ],
-                      ))
-                  : const SizedBox(),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: () async {
-                    BlocProvider.of<TicketsCubit>(context)
-                        .fetchTickets(refresh: true, id: id)
-                        .whenComplete(() => _bloc.getTotalTicketcubit());
-                  },
-                  child: BlocBuilder<TicketsCubit, TicketsState>(
-                    builder: (context, state) {
-                      if (state.status == StateStatus.failure) {
-                        return Center(
-                          child: Text(state.message),
-                        );
-                      } else if (state.status ==
-                          StateStatus.failurePageNotFound) {
-                        return Center(
-                          child: Row(
-                            children: [
-                              Text(state.message),
-                            ],
-                          ),
-                        );
-                      } else if (state.status == StateStatus.failureToken) {
-                        return Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(state.message),
-                              SizedBox(
-                                height: 15.0,
+                                  IconButton(
+                                    icon: Icon(Icons.replay),
+                                    onPressed: () {
+                                      Future.wait([
+                                        _bloc.fetchTickets(refresh: true),
+                                        _bloc.getTotalTicketcubit()
+                                      ]);
+                                    },
+                                  )
+                                ],
                               ),
-                              IconButton(
-                                icon: Icon(Icons.replay),
-                                onPressed: () {
-                                  Future.wait([
-                                    _bloc.fetchTickets(refresh: true),
-                                    _bloc.getTotalTicketcubit()
-                                  ]);
-                                },
-                              )
-                            ],
-                          ),
-                        );
-                      } else if (state.status == StateStatus.loading) {
-                        return Stack(children: [
-                          _buildTicketsLoaded(state),
-                          loadingWidget(title: strings.textLoadingWait),
-                        ]);
-                      } else if (state.status == StateStatus.success) {
-                        return _buildTicketsLoaded(state);
-                      }
-                      return const Center(
-                          child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 8.0),
-                        child: Align(
-                            alignment: Alignment.center,
-                            child: CircularProgressIndicator(
-                              color: kThemeApp,
-                            )),
-                      ));
-                    },
+                            );
+                          } else if (state.status == StateStatus.loading) {
+                            return Stack(children: [
+                              _buildTicketsLoaded(state),
+                              loadingWidget(title: strings.textLoadingWait),
+                            ]);
+                          } else if (state.status == StateStatus.success) {
+                            return _buildTicketsLoaded(state);
+                          }
+                          return const Center(
+                              child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8.0),
+                            child: Align(
+                                alignment: Alignment.center,
+                                child: CircularProgressIndicator(
+                                  color: kThemeApp,
+                                )),
+                          ));
+                        },
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ],
+                ],
+              );
+            },
           ),
         )
       ],
@@ -315,7 +334,7 @@ class _TicketScreenState extends State<TicketScreen> {
             child: ListView.builder(
               // physics: BouncingScrollPhysics(),
               padding: const EdgeInsets.only(top: 10.0),
-              controller: controller,
+              controller: widget.scrollController,
               itemBuilder: (context, index) {
                 if (index == state.tickets.length) {
                   if (state.canLoadmore) {
@@ -366,7 +385,7 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  void showdialog(BuildContext context) {
+  void showdialog() {
     showDialog(
         context: context,
         builder: (BuildContext context) {

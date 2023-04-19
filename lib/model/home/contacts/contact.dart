@@ -20,14 +20,14 @@ class Contact {
   final List<GetCustomer> getCustomer;
   final List<Tag> getAllTag;
   final int dateCreate;
-  final int dateCreateby;
+  final String createByUpdate;
 
 //ham rong
   const Contact.empty(
       {this.firstname = '',
       this.id = 0,
       this.dateCreate = 0,
-      this.dateCreateby = 0,
+      this.createByUpdate = '',
       this.lastname = '',
       this.fullname = '',
       this.phone = const [],
@@ -49,7 +49,7 @@ class Contact {
     required this.zaloName,
     required this.firstname,
     required this.id,
-    required this.dateCreateby,
+    required this.createByUpdate,
     required this.dateCreate,
     required this.lastname,
     required this.fullname,
@@ -73,7 +73,7 @@ class Contact {
         firstname: json['firstname'] ?? "",
         lastname: json['lastname'] ?? "",
         id: json['id'] ?? 0,
-        dateCreateby: json['dateupdate'] ?? 0,
+        createByUpdate: json['creby_update'] ?? '',
         dateCreate: json['datecreate'] ?? 0,
         fullname: json['fullname'] ?? "",
         phone: json['phone'] ?? const [],

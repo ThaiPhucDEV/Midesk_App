@@ -248,10 +248,11 @@ class ChatContact {
   final List<GetAssginAgent> owner;
   final String groupTitle;
   final String groupColor;
-
+  final String createByUpdate;
   const ChatContact.empty({
     this.id = 0,
     this.groupid = 0,
+    this.createByUpdate = '',
     this.contactId = '',
     this.relationColor = '',
     this.firstname = '',
@@ -279,6 +280,7 @@ class ChatContact {
   ChatContact(
       {required this.id,
       required this.groupid,
+      required this.createByUpdate,
       required this.contactId,
       required this.firstname,
       required this.relationColor,
@@ -320,6 +322,7 @@ class ChatContact {
         position: jsonData['position'] == null ? "" : (jsonData['position']),
         email: jsonData['email'] ?? const [],
         address: jsonData['address'] ?? "",
+        createByUpdate: jsonData['creby_update'] ?? "",
         relationColor: jsonData['relation_color'] ?? "",
         birthday: jsonData['birthday'] == null ? "" : (jsonData['birthday']),
         facebookName: jsonData['facebook_name'] ?? "",

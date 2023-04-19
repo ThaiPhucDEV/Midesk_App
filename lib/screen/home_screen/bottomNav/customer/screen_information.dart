@@ -205,6 +205,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       ),
                     if (DefaultTabController.of(context).index == 0)
                       PopupMenuButton(
+                        padding: EdgeInsets.zero,
                         enabled: true,
                         offset: const Offset(-10, 50.0),
                         itemBuilder: (BuildContext context) => [
@@ -221,6 +222,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                   Icon(
                                     Icons.edit,
                                     color: kBlackColor,
+                                    size: 18,
                                   )
                                 ],
                               )),

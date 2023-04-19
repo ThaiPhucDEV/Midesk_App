@@ -69,12 +69,12 @@ class ChatCard extends StatelessWidget {
                             ? Text(
                                 chats.name,
                                 style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.w400),
+                                    fontSize: 14, fontWeight: FontWeight.w400),
                               )
                             : Text(
                                 chats.name,
                                 style: const TextStyle(
-                                    fontSize: 16, fontWeight: FontWeight.bold),
+                                    fontSize: 14, fontWeight: FontWeight.bold),
                               ),
                         const SizedBox(height: 8),
                         Opacity(
@@ -83,14 +83,17 @@ class ChatCard extends StatelessWidget {
                               ? Text(
                                   chats.message,
                                   maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                  ),
                                   overflow: TextOverflow.ellipsis,
                                 )
                               : Text(chats.message,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w500)),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold)),
                         ),
                         const SizedBox(
                           height: 0,
@@ -142,13 +145,15 @@ class ChatCard extends StatelessWidget {
                             child: chats.seen
                                 ? Text(
                                     style: const TextStyle(
-                                      fontWeight: FontWeight.w400,
-                                    ),
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 12.0,
+                                        color: Colors.grey),
                                     DateCommon.getVerboseDateTimeRepresentation(
                                         chats.datecreate))
                                 : Text(
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
+                                      fontSize: 12.0,
                                     ),
                                     DateCommon.getVerboseDateTimeRepresentation(
                                         chats.datecreate)),
@@ -179,25 +184,37 @@ class ChatCard extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: SizedBox(
-                    height: 20,
-                    child: ListView(
-                        physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.zero,
-                        shrinkWrap: true,
-                        scrollDirection: Axis.horizontal,
-                        children: chats.tag.map((e) {
-                          return Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                                color: e.color.HextoColor(),
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(4.0))),
-                            margin: const EdgeInsets.only(right: 2.0),
-                            child: Text(e.name),
-                          );
-                        }).toList()),
+                    height: MediaQuery.of(context).size.height * 0.025,
+                    child: chats.tag.isNotEmpty
+                        ? ListView(
+                            physics: const BouncingScrollPhysics(),
+                            shrinkWrap: true,
+                            scrollDirection: Axis.horizontal,
+                            children: chats.tag.map((e) {
+                              return Container(
+                                alignment: Alignment.center,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4.0, vertical: 2.0),
+                                decoration: BoxDecoration(
+                                    color: e.color.HextoColor(),
+                                    borderRadius: const BorderRadius.all(
+                                        Radius.circular(4.0))),
+                                margin: const EdgeInsets.only(right: 2.0),
+                                child: FittedBox(
+                                  fit: BoxFit.contain,
+                                  child: Text(
+                                    e.name,
+                                    style: const TextStyle(
+                                        fontSize: 12.0, color: kWhiteColor),
+                                  ),
+                                ),
+                              );
+                            }).toList())
+                        : null,
                   ),
+                ),
+                SizedBox(
+                  width: 10.0,
                 ),
                 Expanded(
                   flex: 2,
@@ -209,6 +226,8 @@ class ChatCard extends StatelessWidget {
                       child: Opacity(
                         opacity: 0.64,
                         child: RichText(
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           text: TextSpan(
                             style: DefaultTextStyle.of(context).style,
                             children: <TextSpan>[
@@ -217,19 +236,19 @@ class ChatCard extends StatelessWidget {
                                   style: TextStyle(fontSize: 11.0)),
                               chats.seen
                                   ? TextSpan(
-                                      text: '${chats.assign_name}',
+                                      text: chats.assign_name,
                                       style: const TextStyle(
                                           overflow: TextOverflow.ellipsis,
-                                          color: Colors.black,
                                           fontWeight: FontWeight.w500,
                                           fontSize: 12.0))
                                   : TextSpan(
-                                      text: '${chats.assign_name}',
+                                      text: chats.assign_name,
                                       style: const TextStyle(
                                           overflow: TextOverflow.ellipsis,
                                           color: Colors.black,
                                           fontWeight: FontWeight.bold,
-                                          fontSize: 12.0)),
+                                          fontSize: 12.0),
+                                    ),
                             ],
                           ),
                         ),
