@@ -1,7 +1,7 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:midesk/service/service_location.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/service/notification_service/service_location.dart';
 
-import '../screen/navigation/Argument/agrument.dart';
 import 'local_notification_service.dart';
 
 class ServiceFireBase {

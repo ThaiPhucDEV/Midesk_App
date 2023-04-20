@@ -2,14 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/service/notification_service/service_location.dart';
 import 'package:rxdart/subjects.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'package:midesk/screen/navigation/router.dart';
-import 'package:midesk/service/service_location.dart';
-
-import '../screen/navigation/Argument/agrument.dart';
 
 class LocalNotificationService {
   LocalNotificationService();
@@ -138,19 +137,4 @@ class LocalNotificationService {
           ));
     }
   }
-
-  // void onSelectNotification(String? payload) {
-  //   print('[PAYLOAD] $payload');
-
-  //   // var db = DataParam.fromJson(payload);
-  //   var data = jsonDecode(payload!);
-
-  //   //SHow screen when have payload
-  //   if (payload != null && payload.isNotEmpty) {
-  //     var naviKey = locator<NavigationService>().navigatorKey;
-  //     naviKey.currentState!.pushNamed(data['name_router'],
-  //         arguments: ArgDetailTicket(
-  //             index: 2, id: data['id'], titleTicket: data['title']));
-  //   }
-  // }
 }

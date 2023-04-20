@@ -7,7 +7,6 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
-import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 import '../utils/app_string.dart';

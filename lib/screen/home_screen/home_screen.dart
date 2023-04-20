@@ -13,10 +13,10 @@ import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import 'package:midesk/service/sip_websocket/sip_ua.dart';
 import '../../bloc/auth_bloc/auth_bloc.dart';
 import '../../bloc/auth_bloc/auth_event.dart';
 import '../../model/user/User.dart';
-import '../../service/local_notification_service.dart';
 import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
@@ -327,12 +327,13 @@ class _HomeScreenState extends State<HomeScreen> {
         return TicketScreen();
       }
     } else {
+      final SIPUAHelper _helper = SIPUAHelper();
       // int index = selectedIndex + 1;
       if (selectedIndex == 0) {
         return TicketScreen();
       }
       if (selectedIndex == 1) {
-        return ChatsScreen();
+        return ChatsScreen(_helper);
         //return ChatsScreen();
       } else if (selectedIndex == 2) {
         return const ContactScreen();

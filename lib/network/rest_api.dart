@@ -8,11 +8,11 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/timeoutException.dart';
 import 'package:midesk/screen/assistant/login_form.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
-import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../bloc/auth_bloc/auth_bloc.dart';
 import '../bloc/auth_bloc/auth_event.dart';
+import '../service/notification_service/service_location.dart';
 import '../utils/app_env.dart';
 import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -37,12 +37,17 @@ class DioHttpProvider {
     dio!.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
-          SharedPreferences storage = await SharedPreferences.getInstance();
+          try {
+            SharedPreferences storage = await SharedPreferences.getInstance();
           token = storage.getString('token') ?? '';
           if (token!.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }
           return handler.next(options);
+          } catch (e) {
+            print('......................................   $e');
+          }
+          
         },
         onError: (DioError error, handler) async {
           if (error.response?.statusCode == 403 ||
@@ -340,7 +345,7 @@ class DioHttpProvider {
           throw BadRequestException(
               errorCode: 400, message: response.data.toString());
         case 401:
-          throw UnauthorisedException(
+        throw UnauthorisedException(
               errorCode: 401, message: response.data.toString());
         case 403:
           throw NoPermissionException(

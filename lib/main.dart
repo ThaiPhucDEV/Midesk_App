@@ -23,9 +23,9 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
-import 'package:midesk/service/local_notification_service.dart';
-import 'package:midesk/service/service_firebase.dart';
-import 'package:midesk/service/service_location.dart';
+import 'package:midesk/service/notification_service/service_firebase.dart';
+import 'package:midesk/service/notification_service/service_location.dart';
+import 'package:midesk/service/sip_websocket/src/sip_ua_helper.dart';
 import 'package:midesk/service/socket/socket_service.dart';
 import 'package:midesk/utils/app_env.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -107,6 +107,7 @@ class _MyAppState extends State<MyApp> {
     final customersRepo = ContactsRepo();
     final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
+    final SIPUAHelper _helper = SIPUAHelper();
     PreferenceUtils.init();
 
     return MultiBlocProvider(
@@ -130,7 +131,7 @@ class _MyAppState extends State<MyApp> {
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(SocketService()),
-            child: const ChatsScreen()),
+            child:  ChatsScreen(_helper)),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
         ),

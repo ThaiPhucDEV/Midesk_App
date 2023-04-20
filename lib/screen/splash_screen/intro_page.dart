@@ -10,7 +10,6 @@ import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../service/service_location.dart';
 
 class IntroPage extends StatefulWidget {
   final UserRepository userRepository;

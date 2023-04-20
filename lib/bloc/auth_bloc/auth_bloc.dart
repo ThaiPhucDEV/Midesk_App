@@ -21,7 +21,7 @@ class AuthenticationBloc
     SharedPreferences _shared = await SharedPreferences.getInstance();
     var keyFirstLogin = _shared.getBool('keyIsFirstLaunch');
     var token = _shared.getString('token');
-    print("token of user");
+    print("token of user 1");
     print(token);
     print('============================');
     print(keyFirstLogin);
