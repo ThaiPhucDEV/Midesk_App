@@ -1,4 +1,4 @@
-class strings {
+class AppString {
 // url
   static const String urlTextTerms = 'https://midesk.vn/dieu-khoan-su-dung';
   static const String urlTextPrivacy = 'https://midesk.vn/chinh-sach-bao-mat';

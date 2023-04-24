@@ -9,6 +9,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/respository/contacts_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/src/auths/authorize.dart';
@@ -33,11 +34,11 @@ class _ScreenInformationState extends State<ScreenInformation> {
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var auth = Authorize();
   final _dbTab1 = [
-    strings.textProfile,
-    strings.textTicket,
+    AppString.textProfile,
+    AppString.textTicket,
     // AppString.textActivity
   ];
-  final _dbTab2 = [strings.textProfile, strings.textTicket];
+  final _dbTab2 = [AppString.textProfile, AppString.textTicket];
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
@@ -111,7 +112,9 @@ class _ScreenInformationState extends State<ScreenInformation> {
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
             if (state.status == StateStatusContact.loading) {
-              return ItemLoading();
+              // return ItemLoading();
+              return LoadingShimmer.loadingShimmer(
+                  type: TypeLoading.profileContact);
             }
             if (state.status == StateStatusContact.failure) {
               return Center(
@@ -149,7 +152,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 ),
               );
             }
-            return ItemLoading(title: strings.textLoading);
+            return ItemLoading(title: AppString.textLoading);
           },
         ),
       ),
@@ -263,8 +266,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
         context: context,
         builder: (BuildContext context) {
           return AlertDialog(
-            title: const Text(strings.textAlertDeleteContract),
-            content: const Text(strings.textContentAlertDeleteContract),
+            title: const Text(AppString.textAlertDeleteContract),
+            content: const Text(AppString.textContentAlertDeleteContract),
             actions: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 15, right: 25),
@@ -273,7 +276,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     Navigator.pop(context);
                   },
                   child: Text(
-                    strings.textCancel,
+                    AppString.textCancel,
                     style: TextStyle(
                         color: kBlueColor,
                         fontWeight: FontWeight.bold,
@@ -449,7 +452,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10),
                                     child: Text(
-                                      strings.btnCanel,
+                                      AppString.btnCanel,
                                       style: TextStyle(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
@@ -479,7 +482,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10.0),
                                     child: Text(
-                                      strings.textSubmit,
+                                      AppString.textSubmit,
                                       style: TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w500,

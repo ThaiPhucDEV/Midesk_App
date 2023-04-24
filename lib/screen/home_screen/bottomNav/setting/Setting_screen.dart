@@ -88,7 +88,7 @@ class _SettingScreenState extends State<SettingScreen> {
         appBar: AppBar(
             elevation: 0,
             centerTitle: true,
-            title: const Text(strings.textSetting,
+            title: const Text(AppString.textSetting,
                 style:
                     TextStyle(color: kWhiteColor, fontWeight: FontWeight.w500)),
             backgroundColor: kAppBar),
@@ -162,7 +162,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             ),
                           ),
                     info(
-                        value1: strings.textName,
+                        value1: AppString.textName,
                         widget: Text(
                           user.data_user.fullname,
                           style: TextStyle(fontWeight: FontWeight.bold),
@@ -174,19 +174,19 @@ class _SettingScreenState extends State<SettingScreen> {
                     //       for (var item in dataDepartment) Text(item)
                     //     ])),
                     info(
-                        value1: strings.textDepartment,
+                        value1: AppString.textDepartment,
                         widget: Wrap(children: [Text(value)])),
                     // : info(
                     //     value1: AppString.textDepartment,
                     //     widget: Wrap(children: [Text(depart)])),
                     info(
-                        value1: strings.textAccountType,
+                        value1: AppString.textAccountType,
                         widget: Text(user.data_user.level)),
                     info(
-                        value1: strings.textRoles,
+                        value1: AppString.textRoles,
                         widget: Text('${user.roles.nameRoles.name}')),
                     info(
-                        value1: strings.textExtension,
+                        value1: AppString.textExtension,
                         widget: Text(user.data_user.extension)),
                   ],
                 ),
@@ -214,7 +214,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           child: const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 5),
                             child: Text(
-                              strings.btnLogout,
+                              AppString.btnLogout,
                               style: TextStyle(
                                   color: kWhiteColor,
                                   fontWeight: FontWeight.w500),
@@ -234,7 +234,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 Align(
                   alignment: Alignment.topLeft,
                   child: Text(
-                    strings.textMidesk,
+                    AppString.textMidesk,
                     style: TextStyle(
                         fontSize: textHeader,
                         color: kGreenColor,
@@ -244,7 +244,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 Align(
                   alignment: Alignment.topLeft,
                   child: Text(
-                    strings.textPowerby,
+                    AppString.textPowerby,
                     textAlign: TextAlign.start,
                     style: TextStyle(color: k9E9E9E),
                   ),
@@ -255,7 +255,7 @@ class _SettingScreenState extends State<SettingScreen> {
                     RichText(
                         text: TextSpan(children: <TextSpan>[
                       TextSpan(
-                          text: strings.textVersion,
+                          text: AppString.textVersion,
                           style: TextStyle(color: kBlackColor)),
                       TextSpan(
                           text: _packageInfo.version,
@@ -266,11 +266,13 @@ class _SettingScreenState extends State<SettingScreen> {
                       children: [
                         TextButton(
                             onPressed: () {
-                              _handleURLButtonPress(context,
-                                  strings.urlTextPrivacy, strings.textPrivacy);
+                              _handleURLButtonPress(
+                                  context,
+                                  AppString.urlTextPrivacy,
+                                  AppString.textPrivacy);
                             },
                             child: Text(
-                              strings.textPrivacy,
+                              AppString.textPrivacy,
                               style: TextStyle(
                                   fontWeight: FontWeight.normal,
                                   color: kBlueColor,
@@ -281,10 +283,10 @@ class _SettingScreenState extends State<SettingScreen> {
                         TextButton(
                             onPressed: () {
                               _handleURLButtonPress(context,
-                                  strings.urlTextTerms, strings.textTerms);
+                                  AppString.urlTextTerms, AppString.textTerms);
                             },
                             child: Text(
-                              strings.textTerms,
+                              AppString.textTerms,
                               style: TextStyle(
                                   fontWeight: FontWeight.normal,
                                   color: kBlueColor,

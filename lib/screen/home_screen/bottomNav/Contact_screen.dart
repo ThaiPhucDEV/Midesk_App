@@ -9,6 +9,7 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 
 import 'package:flutter/cupertino.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../utils/app_string.dart';
@@ -68,7 +69,7 @@ class _ContactScreenState extends State<ContactScreen> {
       appBar: AppBar(
         elevation: 0,
         title: const Text(
-          strings.textContact,
+          AppString.textContact,
         ),
         centerTitle: true,
         backgroundColor: kAppBar,
@@ -107,7 +108,7 @@ class _ContactScreenState extends State<ContactScreen> {
                           controller: _controller,
                           cursorColor: Colors.black,
                           decoration: InputDecoration(
-                            hintText: strings.textSearch,
+                            hintText: AppString.textSearch,
                             hintStyle: const TextStyle(color: kCFCFCF),
                             contentPadding:
                                 const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
@@ -165,12 +166,22 @@ class _ContactScreenState extends State<ContactScreen> {
                       );
                     }
                     if (state.status == StateStatusContact.loading) {
-                      return ItemLoading();
+                      // return ItemLoading();
+                      return LoadingShimmer.loadingShimmer(
+                          type: TypeLoading.contact);
                     }
                     if (state.status == StateStatusContact.loadingSearch) {
                       return ItemLoading();
                     }
                     return itemLoaded();
+                    // return Column(
+                    //   children: [
+                    //     Expanded(
+                    //         child: LoadingShimmer.loadingShimmer(
+                    //             type: TypeLoading.contact)),
+                    //     Expanded(child: itemLoaded())
+                    //   ],
+                    // );
                   },
                 ),
               )

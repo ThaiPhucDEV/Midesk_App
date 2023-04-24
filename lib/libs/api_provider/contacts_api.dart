@@ -7,7 +7,11 @@ class ContactAPI {
   final _apiDioHttpProvider = DioHttpProvider();
   Future<Map<dynamic, dynamic>> getRawFetchcontacts({int page = 1}) async {
     try {
-      var params = {'order_by': 'id:asc,contact_id:desc', 'page': page};
+      var params = {
+        'order_by': 'id:asc,contact_id:desc',
+        'page': page,
+        'limit': 15
+      };
       var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
           params: params);
       return res;

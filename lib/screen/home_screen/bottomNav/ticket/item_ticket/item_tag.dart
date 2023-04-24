@@ -36,14 +36,17 @@ class ItemTag extends StatelessWidget {
             style: TextStyle(color: Colors.black),
           ),
         )
-      ] else if (itemtag == strings.textMidesk) ...[
-        item(value: strings.textMidesk, color: kMideskTag, context: context)
-      ] else if (itemtag == strings.textMiCXM) ...[
-        item(value: strings.textMiCXM, color: kMiCXMTag, context: context)
-      ] else if (itemtag == strings.textMiPCX) ...[
-        item(value: strings.textMiPCX, color: kMiPBXTag, context: context)
-      ] else if (itemtag == strings.textMisscall) ...[
-        item(value: strings.textMisscall, color: kMisscallTag, context: context)
+      ] else if (itemtag == AppString.textMidesk) ...[
+        item(value: AppString.textMidesk, color: kMideskTag, context: context)
+      ] else if (itemtag == AppString.textMiCXM) ...[
+        item(value: AppString.textMiCXM, color: kMiCXMTag, context: context)
+      ] else if (itemtag == AppString.textMiPCX) ...[
+        item(value: AppString.textMiPCX, color: kMiPBXTag, context: context)
+      ] else if (itemtag == AppString.textMisscall) ...[
+        item(
+            value: AppString.textMisscall,
+            color: kMisscallTag,
+            context: context)
       ] else ...[
         item(value: itemtag, color: Colors.blue, context: context)
       ]

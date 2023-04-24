@@ -22,13 +22,13 @@ class TicketRepository {
     try {
       return await api.getTotalTicket();
     } on TimeOutException catch (e) {
-      return Future.error(strings.textInternetFail);
+      return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
       return Future.error('Data already exists!');
     } on ManyRequestException catch (e) {
       return Future.error('Many requester to server');
     } on PageNotFoundException catch (e) {
-      return Future.error(strings.textSearchFailNameContact);
+      return Future.error(AppString.textSearchFailNameContact);
     }
   }
 
@@ -67,13 +67,13 @@ class TicketRepository {
       var res = Contacts.fromJson(rs['data']);
       return res;
     } on TimeOutException catch (e) {
-      return Future.error(strings.textInternetFail);
+      return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
       return Future.error('Data already exists!');
     } on ManyRequestException catch (e) {
       return Future.error('Many requester to server');
     } on PageNotFoundException catch (e) {
-      return Future.error(strings.textSearchFailNameContact);
+      return Future.error(AppString.textSearchFailNameContact);
     } on SyntaxRequestException catch (e) {
       return Future.error(
           'Character length error! Characters must be more than 6');
@@ -215,7 +215,7 @@ class TicketRepository {
       var result = await api.reStoreTicketApi(id);
       return result;
     } on TimeOutException catch (e) {
-      return Future.error(strings.textInternetFail);
+      return Future.error(AppString.textInternetFail);
     } on PageNotFoundException catch (e) {
       return Future.error('Restore failed !');
     } on ManyRequestException catch (e) {
@@ -231,20 +231,19 @@ class TicketRepository {
       required int id}) async {
     try {
       var result = await api.filterTicket(filter: filter, id: id, page: page);
-
-      if (result == null) {
-        return Tickets.empty();
-      } else {
-        return result;
-      }
-    } on TimeOutException catch (e) {
-      return Future.error(strings.textInternetFail);
+      return result;
     } on PageNotFoundException catch (e) {
+      print(e.message);
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {
+      print(e.message);
       return Future.error('Many requester to Server');
     } on BadRequestException catch (e) {
+      print(e.message);
       return Future.error("Bad Request");
+    } on TimeOutException catch (e) {
+      print(e.message);
+      return Future.error(AppString.textInternetFail);
     }
   }
 

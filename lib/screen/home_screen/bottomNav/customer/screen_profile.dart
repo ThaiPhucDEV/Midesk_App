@@ -240,29 +240,29 @@ class _ScreenProfileState extends State<ScreenProfile> {
         //     )),
         dataCompany.isNotEmpty
             ? _buildItem(
-                strings.textCompany + ':',
+                AppString.textCompany + ':',
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [...dataCompany],
                 ),
                 dialogEdit(context,
-                    title: strings.textCompany,
+                    title: AppString.textCompany,
                     controller: companyController,
                     submit: () {}),
                 state)
             : _buildItem(
-                strings.textCompany + ':',
-                const Text(strings.textUnknow),
+                AppString.textCompany + ':',
+                const Text(AppString.textUnknow),
                 dialogEdit(context,
-                    title: strings.textCompany,
+                    title: AppString.textCompany,
                     controller: companyController,
                     submit: () {}),
                 state),
         _buildItem(
-            strings.textPosition + ':',
+            AppString.textPosition + ':',
             Text('${widget.contact.position} '),
             dialogEdit(context,
-                title: strings.textPosition,
+                title: AppString.textPosition,
                 controller: positionController,
                 submit: () {}),
             state),
@@ -279,7 +279,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 flex: 2,
                 child: Padding(
                   padding: const EdgeInsets.only(top: 16),
-                  child: Text(strings.textPhone + ' :'.toString(),
+                  child: Text(AppString.textPhone + ' :'.toString(),
                       style: const TextStyle(fontWeight: FontWeight.bold)),
                 )),
             Expanded(
@@ -294,7 +294,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     padding: const EdgeInsets.only(top: 16),
                     child: state.isEdit == true
                         ? dialogEdit(context,
-                            title: strings.textPhone,
+                            title: AppString.textPhone,
                             controller: phoneController,
                             submit: () {})
                         : Text('')))
@@ -302,47 +302,47 @@ class _ScreenProfileState extends State<ScreenProfile> {
         ),
 
         _buildItem(
-            strings.textEmail + ':',
+            AppString.textEmail + ':',
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [...itemEmail],
             ),
             dialogEdit(context,
-                title: strings.textEmail,
+                title: AppString.textEmail,
                 controller: emailController,
                 submit: () {}),
             state),
         _buildItem(
-            strings.textFacebook + ':',
+            AppString.textFacebook + ':',
             Text(
               widget.contact.facebookName.toString(),
             ),
             dialogEdit(context,
-                title: strings.textFacebook,
+                title: AppString.textFacebook,
                 controller: facebookController,
                 submit: () {}),
             state),
         _buildItem(
-            strings.textZalo + ':',
+            AppString.textZalo + ':',
             Text(
               widget.contact.zaloName.toString(),
             ),
             dialogEdit(context,
-                title: strings.textZalo,
+                title: AppString.textZalo,
                 controller: zaloController,
                 submit: () {}),
             state),
         _buildItem(
-            strings.textAddress + ":",
+            AppString.textAddress + ":",
             Text(widget.contact.address.toString()),
             dialogEdit(context,
-                title: strings.textAddress,
+                title: AppString.textAddress,
                 controller: addressController,
                 submit: () {}),
             state),
         (widget.contact.relationTitle != "")
             ? _buildItem(
-                strings.textRelationship + ':',
+                AppString.textRelationship + ':',
                 itemTags('${widget.contact.relationTitle} ',
                     widget.contact.relationColor.HextoColor(), state),
                 Container(),
@@ -353,7 +353,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 //
                 //     ok: null)
                 )
-            : _buildItem(strings.textRelationship + ':', const Text(''),
+            : _buildItem(AppString.textRelationship + ':', const Text(''),
                 Container(), state
                 // DialogEdit(context,
                 //     title: AppString.textRelationship,
@@ -363,7 +363,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 ),
         (widget.contact.groupTitle != "")
             ? _buildItem(
-                strings.textGroup + ' :',
+                AppString.textGroup + ' :',
                 _buildItemGroup('${widget.contact.groupTitle} ',
                     widget.contact.groupColor.HextoColor(), state, onData: () {
                   print('print haha');
@@ -377,7 +377,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 //     ok: null)
                 )
             : _buildItem(
-                strings.textGroup + ' :', const Text(''), Container(), state
+                AppString.textGroup + ' :', const Text(''), Container(), state
                 // DialogEdit(context,
                 //     title: AppString.textGroup,
                 //     controller: GroupController,
@@ -385,7 +385,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 //     ok: null)
                 ),
         _buildItem(
-            strings.textTag + ':',
+            AppString.textTag + ':',
             Wrap(
               children: [...itemTag],
             ),
@@ -398,26 +398,26 @@ class _ScreenProfileState extends State<ScreenProfile> {
             //     ok: null)
             ),
         _buildItem(
-            strings.textOwner + ':',
+            AppString.textOwner + ':',
             Wrap(
               children: [...itemOwner],
             ),
             Container(),
             state),
         _buildItem(
-            strings.textCreatedTime,
+            AppString.textCreatedTime,
             Text(DateCommon.convertTimeStampToHumanDate(
                 widget.contact.dateCreate)),
             dialogEdit(context,
-                title: strings.textCreatedTime, controller: null, submit: () {
+                title: AppString.textCreatedTime, controller: null, submit: () {
               null;
             }),
             state),
         _buildItem(
-            strings.textCreatedBy,
+            AppString.textCreatedBy,
             Text(widget.contact.createByUpdate),
-            dialogEdit(context, title: strings.textCreatedBy, controller: null,
-                submit: () {
+            dialogEdit(context,
+                title: AppString.textCreatedBy, controller: null, submit: () {
               null;
             }),
             state),
@@ -552,7 +552,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       Navigator.pop(context);
                     },
                     child: Text(
-                      strings.textCancel.toUpperCase(),
+                      AppString.textCancel.toUpperCase(),
                       style: TextStyle(
                           color: kBlueColor,
                           fontWeight: FontWeight.bold,
@@ -568,7 +568,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       // Navigator.pop(context);
                     },
                     child: Text(
-                      strings.textOk,
+                      AppString.textOk,
                       style: TextStyle(
                           color: kBlueColor,
                           fontWeight: FontWeight.bold,

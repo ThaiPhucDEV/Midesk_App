@@ -14,7 +14,6 @@ class ContactsCubit extends Cubit<ContactsState> {
   ContactsCubit(this.contactsRepo) : super(ContactsState());
   late ContactsRepo contactsRepo;
 
-  get error => null;
   // list contacts
   loadMoreContacts() async {
     emit(state.copyWith(canLoadmore: true));

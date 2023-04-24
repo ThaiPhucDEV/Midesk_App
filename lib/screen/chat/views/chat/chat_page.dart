@@ -14,6 +14,7 @@ import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
 import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/utils/app_string.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src/sip_ua_helper.dart';
@@ -23,6 +24,7 @@ import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../utils/date_common.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
+import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
@@ -102,9 +104,20 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       bool isLoading = false;
       if (state.status == Status.loading) {
         return Scaffold(
-          appBar: buildAppBar(context, state),
-          body: loadingInprocess(),
-        );
+            appBar: AppBar(
+              backgroundColor: kThemeApp,
+              title: const Text(
+                AppString.textLoading,
+                style: TextStyle(fontSize: 15.0, color: kWhiteColor),
+              ),
+              elevation: 0,
+              centerTitle: true,
+            ),
+            body: LoadingShimmer.loadingShimmer(type: TypeLoading.chatdetail));
+        // return Scaffold(
+        //   appBar: buildAppBar(context, state),
+        //   body: loadingInprocess(),
+        // );
       }
 
       if (state.status == Status.success) {

@@ -21,9 +21,11 @@ import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../action/actionDialogAssignee.dart';
 import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../components/text_customize.dart';
 import '../../../libs/item_loading.dart';
 import '../../../main.dart';
 import '../../navigation/router.dart';
+import 'ticket/component/shimmer.dart';
 import 'ticket/screen/screen_newTicket.dart';
 
 class TicketScreen extends StatefulWidget {
@@ -50,7 +52,9 @@ class _TicketScreenState extends State<TicketScreen> {
     _bloc = context.read<TicketsCubit>();
     authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
+
     _bloc.initial(id);
+
     widget.scrollController?.addListener(_scrollListener);
   }
 
@@ -104,7 +108,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     Navigator.pushNamed<String>(
                             context, RoutePaths.screen_createTicket,
                             arguments: data)
-                        .whenComplete(() => _bloc.fetchTickets(id: id));
+                        .whenComplete(() => _bloc.loadTicketBack(id: id));
                   },
                   child: const Icon(
                     Icons.add,
@@ -134,7 +138,7 @@ class _TicketScreenState extends State<TicketScreen> {
   buildAppBar(TicketsState state) {
     if (state.status == StateStatus.loading) {
       return const Text(
-        strings.textLoading,
+        AppString.textLoading,
         style: TextStyle(fontSize: 15.0, color: kWhiteColor),
       );
     }
@@ -261,28 +265,25 @@ class _TicketScreenState extends State<TicketScreen> {
                         builder: (context, state) {
                           if (state.status == StateStatus.failure) {
                             return Center(
-                              child: Text(state.message),
-                            );
-                          } else if (state.status ==
-                              StateStatus.failurePageNotFound) {
-                            return Center(
-                              child: Row(
-                                children: [
-                                  Text(state.message),
-                                ],
-                              ),
-                            );
-                          } else if (state.status == StateStatus.failureToken) {
+                                child: Text(
+                              state.message,
+                              style: TextStyleCustom.dynamicLightTextStyle(
+                                  fontStyle: FontStyle.italic,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w300),
+                            ));
+                          }
+                          if (state.status == StateStatus.failureToken) {
                             return Center(
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Text(state.message),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 15.0,
                                   ),
                                   IconButton(
-                                    icon: Icon(Icons.replay),
+                                    icon: const Icon(Icons.replay),
                                     onPressed: () {
                                       Future.wait([
                                         _bloc.fetchTickets(refresh: true),
@@ -294,22 +295,25 @@ class _TicketScreenState extends State<TicketScreen> {
                               ),
                             );
                           } else if (state.status == StateStatus.loading) {
-                            return Stack(children: [
-                              _buildTicketsLoaded(state),
-                              loadingWidget(title: strings.textLoadingWait),
-                            ]);
-                          } else if (state.status == StateStatus.success) {
-                            return _buildTicketsLoaded(state);
+                            return LoadingShimmer.loadingShimmer(
+                                type: TypeLoading.ticket);
+                            // return Stack(children: [
+                            // _buildTicketsLoaded(state),
+                            // loadingWidget(title: strings.textLoadingWait),
+                            // ]);
                           }
-                          return const Center(
-                              child: Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8.0),
-                            child: Align(
-                                alignment: Alignment.center,
-                                child: CircularProgressIndicator(
-                                  color: kThemeApp,
-                                )),
-                          ));
+
+                          return _buildTicketsLoaded(state);
+
+                          // return const Center(
+                          //     child: Padding(
+                          //   padding: EdgeInsets.symmetric(vertical: 8.0),
+                          //   child: Align(
+                          //       alignment: Alignment.center,
+                          //       child: CircularProgressIndicator(
+                          //         color: kThemeApp,
+                          //       )),
+                          // ));
                         },
                       ),
                     ),
@@ -363,7 +367,6 @@ class _TicketScreenState extends State<TicketScreen> {
                     isDeleted: item.isDeleted,
                     indexx: index,
                     ticket: item.title,
-                    contentSystem: item.getTicketsComment.contentSystem,
                     channel: item.channel,
                     status: item.status,
                     fullnameAssign: item.getTicketsAssign.fullname,
@@ -374,6 +377,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     id: item.id,
                     ticketId: item.ticketId,
                     content: item.getTicketsComment.content,
+                    contentSystem: item.getTicketsComment.contentSystem,
                     datecreate: item.getTicketsComment.datecreate);
               },
               shrinkWrap: true,

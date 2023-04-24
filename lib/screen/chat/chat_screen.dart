@@ -29,6 +29,7 @@ import 'package:midesk/utils/preference_utils.dart';
 import '../../components/text_customize.dart';
 import '../../service/socket/socket_service.dart';
 import '../../utils/app_string.dart';
+import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
   // final SIPUAHelper? _helper;
@@ -53,7 +54,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
   String? receivedState;
   TextEditingController _controller = TextEditingController();
   Widget appBarTitle = const Text(
-    strings.textMessage,
+    AppString.textMessage,
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
@@ -235,8 +236,9 @@ class _ChatsScreenState extends State<ChatsScreen> {
       List<ChatMessage> posts = [];
       bool isLoading = false;
       if (state.status == StateStatus.loading) {
-        posts = state.chats;
-        return _loadingIndicator();
+        // posts = state.chats;
+        // return _loadingIndicator();
+        return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
       }
       isLoading = true;
       if (state.status == StateStatus.loaded) {
@@ -244,8 +246,13 @@ class _ChatsScreenState extends State<ChatsScreen> {
       }
       if (state.status == StateStatus.failure) {
         return Center(
-          child: Text(state.mess),
-        );
+            child: Text(
+          state.mess,
+          style: TextStyleCustom.dynamicLightTextStyle(
+              fontStyle: FontStyle.italic,
+              fontSize: 13,
+              fontWeight: FontWeight.w300),
+        ));
       }
       if (state.status == StateStatus.searchFailure) {
         return Center(

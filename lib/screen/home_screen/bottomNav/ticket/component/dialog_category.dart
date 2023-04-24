@@ -45,7 +45,7 @@ class showCategories extends StatelessWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 12.0),
                       child: Text(
-                        strings.textCategory,
+                        AppString.textCategory,
                         style: TextStyleCustom.dynamicRegularTextStyle(
                             fontSize: 18, fontWeight: FontWeight.w500),
                       ),
@@ -79,7 +79,7 @@ class showCategories extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.only(top: 12.0),
                         child: Text(
-                          strings.textCategory,
+                          AppString.textCategory,
                           style: TextStyleCustom.dynamicRegularTextStyle(
                               fontSize: 18, fontWeight: FontWeight.w500),
                         ),

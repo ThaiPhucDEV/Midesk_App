@@ -1,27 +1,92 @@
+import 'dart:async';
 import 'dart:convert';
-
 import 'package:bloc/bloc.dart';
-import 'package:midesk/libs/src/sanity_check.dart';
-import 'package:midesk/libs/src/utils.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../../model/user/User.dart';
 import '../../../../network/app_exception.dart';
+import '../../../../service/socket/socket_service.dart';
 import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
-  TicketsCubit(this.repository) : super(TicketsState());
+  final SocketService socket;
   final TicketRepository repository;
 
+  TicketsCubit(this.repository, this.socket) : super(TicketsState()) {
+    socket.connect();
+    socket.listenMessageTicket(
+      (newData) async {
+        var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+
+        var data = User.fromJson(userMap);
+        var idUser = data.data_user.agent_id;
+        var id = newData.first.content.assignAgent.id;
+        var idTicket = newData.first.ticketId;
+
+        if (int.tryParse(id) == idUser) {
+          Ticketdetail dbTicket = await fetchTicketsDetail(idTicket.toString());
+
+          // content: item.getTicketsComment.content,
+          // contentSystem: item.getTicketsComment.contentSystem,
+          var channel = dbTicket.channel;
+          var title = dbTicket.title;
+          var nameRequest = dbTicket.requesterInfo.fullname;
+          var ticketId = dbTicket.ticketId;
+          var idticket = dbTicket.id;
+          var priority = dbTicket.priority;
+          var status = dbTicket.status;
+          var datecreate = dbTicket.getTicketsDetail.last.dateCreate;
+          String nameAssign = dbTicket.getTicketAssign.fullname;
+          String content = dbTicket.getTicketsDetail.last.content;
+          // String contentSymstem = dbTicket.getTicketsComment.contentSystem;
+
+          Tickets msgNew = Tickets.empty(
+              channel: channel,
+              id: idticket,
+              title: title,
+              ticketId: ticketId,
+              getTicketsComment: GetTicketsComment.empty(
+                content: content,
+              ),
+              requesterInfo: RequesterInfo.empty(fullname: nameRequest),
+              priority: priority,
+              datecreate: datecreate,
+              getTicketsAssign: GetTicketsAssign.empty(fullname: nameAssign),
+              status: status);
+
+          var msg = state.tickets.toList();
+
+          msg.removeWhere((element) {
+            return element.title == newData.first.content.title;
+          });
+          msg.insert(0, msgNew);
+          emit(state.copyWith(status: StateStatus.success, tickets: msg));
+        }
+      },
+    );
+    // socket.listenMessageTicket((newMessages) {
+    //   print('data jsonnn' + newMessages.toString());
+    // });
+  }
+
   // var a = PreferenceUtils.init();
+  fetchTicketsDetail(String id) async {
+    return await repository.fetchTicketDetail(id).then((value) {
+      return value;
+    });
+  }
 
   int limit = 10;
-
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+
+  dispose() {
+    socket.dispose();
+  }
 
 /*-----tickets------*/
   void loadmoreTicket({TicketsFilter? filter, int? id}) async {
@@ -110,10 +175,10 @@ class TicketsCubit extends Cubit<TicketsState> {
 //no loading
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     // if (state.status == StateStatus.success) {
-    //   emit(state.copyWith(status: StateStatus.loading));
+    // emit(state.copyWith(status: StateStatus.loading));
 
     var resultTickets = await repository.fetchTicketsRepo(
-        page: 1, id: id, filter: state.filter);
+        page: state.page, id: id, filter: state.filter);
     var resultTotal = await repository.getTotalTicketRepo();
     if (resultTickets != null && resultTotal != null) {
       var data = (resultTickets['data']['data'] as List)
@@ -160,15 +225,15 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future<void> fetchTickets(
-      {bool refresh = false, TicketsFilter? filter, int? id}) async {
+      //initValue
+      {bool refresh = false,
+      TicketsFilter? filter,
+      int? id}) async {
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
-
       limit = 10;
     }
-    emit(state.copyWith(
-      status: StateStatus.loading,
-    ));
+    emit(state.copyWith(status: StateStatus.loading, page: state.page = 1));
     await repository
         .fetchTicketsRepo(id: id ?? 0, filter: state.filter, page: 1)
         .then((value) {
@@ -187,12 +252,23 @@ class TicketsCubit extends Cubit<TicketsState> {
       }
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
-    }).onError((UnauthorisedException error, stackTrace) {
-      emit(state.copyWith(
-          status: StateStatus.failureToken,
-          message: 'Please refresh layout !'));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failure, message: error));
+    }).onError((AppException error, stackTrace) {
+      print(error.message); //no khong log ra
+      print(error.message);
+      print(error.message);
+      if (error is TimeoutException) {
+        emit(state.copyWith(
+          message: error.message,
+          tickets: [],
+        ));
+      }
+      if (error is UnauthorisedException) {
+        emit(state.copyWith(
+            status: StateStatus.failureToken,
+            message: 'Please refresh layout !'));
+      } else
+        emit(state.copyWith(
+            status: StateStatus.failure, message: error.message));
     });
   }
 
@@ -202,7 +278,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(
         filterTicketStatus: filterTicketStatus,
         filterTimeTicketContact: filterTimeTicketContact));
-  }
+  } // mơi tìm dc kèo SEO cho dục, t ăn hoa hồng
+  //mấy màn hình kia cug v mà ko sao ,có th này là bị quài à
 
   /*----ticket contacts---*/
   Future actionChangeFilter({

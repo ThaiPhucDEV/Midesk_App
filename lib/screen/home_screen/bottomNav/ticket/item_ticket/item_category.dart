@@ -68,7 +68,7 @@ class _ItemCategoryState extends State<ItemCategory> {
                   Padding(
                     padding: const EdgeInsets.only(top: 12.0),
                     child: Text(
-                      strings.textCategory,
+                      AppString.textCategory,
                       style: TextStyleCustom.dynamicRegularTextStyle(
                           fontSize: 18, fontWeight: FontWeight.w500),
                     ),

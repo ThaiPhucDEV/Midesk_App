@@ -135,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         height: SizeExtension.safeBlockHorizontal! * 6,
                       ),
                     ),
-                    label: strings.textTicket,
+                    label: AppString.textTicket,
                     icon: Padding(
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Image.asset(
@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             height: SizeExtension.safeBlockHorizontal! * 6,
                           ),
                         ),
-                        label: strings.textMessage,
+                        label: AppString.textMessage,
                         icon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
                           child: Image.asset(
@@ -176,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           height: SizeExtension.safeBlockHorizontal! * 6,
                         ),
                       ),
-                      label: strings.textContact,
+                      label: AppString.textContact,
                       icon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset(
@@ -196,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             height: SizeExtension.safeBlockHorizontal! * 6,
                           ),
                         ),
-                        label: strings.textNotification,
+                        label: AppString.textNotification,
                         icon: Padding(
                           padding: const EdgeInsets.only(bottom: 5),
                           child: Stack(children: [
@@ -241,7 +241,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           height: SizeExtension.safeBlockHorizontal! * 6,
                         ),
                       ),
-                      label: strings.textSetting,
+                      label: AppString.textSetting,
                       icon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: Image.asset(

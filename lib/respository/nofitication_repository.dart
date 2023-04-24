@@ -15,7 +15,7 @@ class NotificationRepo {
       // return Notification.fromJson(rs['data']);
       return rs['data'];
     } on TimeOutException catch (e) {
-      return Future.error('Cannot communication to server');
+      return Future.error(AppString.textInternetFail);
     } on PageNotFoundException catch (e) {
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {

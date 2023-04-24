@@ -104,6 +104,7 @@ class _MyAppState extends State<MyApp> {
     final customersRepo = ContactsRepo();
     final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
+    final socket = SocketService();
     PreferenceUtils.init();
 
     return MultiBlocProvider(
@@ -116,7 +117,7 @@ class _MyAppState extends State<MyApp> {
               ticketRepo: ticketRepo, seemoreRepo: seemoreRepo),
         ),
         BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(ticketRepo),
+            create: (context) => TicketsCubit(ticketRepo, socket),
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<TicketDetailCubit>(

@@ -96,7 +96,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           buidSuccess(state, context),
           if (state.ticketstatus == TicketDetailStatus.loading)
             loadingWidget(
-              title: strings.textLoading,
+              title: AppString.textLoading,
             )
         ],
       );
@@ -120,7 +120,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               children: [
                 Expanded(
                     child: _ItemRow(
-                        text: strings.textTag,
+                        text: AppString.textTag,
                         widget: state.ticket.tags.isNotEmpty
                             ? SizedBox(
                                 height: 60.0,
@@ -151,7 +151,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         ? () {
                             if (widget.checkPer!) {
                               action.actionshowDialogTag(
-                                  context, strings.textTag);
+                                  context, AppString.textTag);
                             }
                           }
                         : null,
@@ -165,7 +165,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             Row(children: [
               Expanded(
                   child: _ItemRow(
-                      text: strings.textLabel,
+                      text: AppString.textLabel,
                       widget: state.ticket.getTicketLabel.name.isNotEmpty
                           ? GestureDetector(
                               onTap: state.ticket.isDeleted == 0
@@ -175,7 +175,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                         // ignore: use_build_context_synchronously
                                         action.actionshowDialogLabel(
                                           context,
-                                          strings.textLabel,
+                                          AppString.textLabel,
                                           data,
                                           state,
                                         );
@@ -193,7 +193,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                           if (widget.checkPer!) {
                                             action.actionshowDialogLabel(
                                                 context,
-                                                strings.textLabel,
+                                                AppString.textLabel,
                                                 list,
                                                 state,
                                                 parent: 0);
@@ -212,7 +212,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                               if (widget.checkPer!) {
                                 var list = await cubit.getLabelsCubit();
                                 action.actionshowDialogLabel(
-                                    context, strings.textLabel, list, state,
+                                    context, AppString.textLabel, list, state,
                                     parent: 0);
                               }
                             }
@@ -225,7 +225,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                   : Container()
             ]),
             _ItemRow(
-                text: strings.textEvents,
+                text: AppString.textEvents,
                 widget: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -248,7 +248,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
               height: 10,
             ),
             _ItemRow(
-                text: strings.textLinkticket,
+                text: AppString.textLinkticket,
                 widget: Column(
                   children: [
                     _buildLinkTicket(

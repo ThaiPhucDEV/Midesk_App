@@ -114,6 +114,7 @@ class _ItemTicketState extends State<ItemTicket>
                     .then((e) => setState(() {
                           isCount = isCount + 1;
                           _cubit.loadTicketBack(id: id);
+                          // _cubit.loadTicketBack(id: id);
                           // context
                           //     .read<NotificationCubit>()
                           //     .fetchNotifications(id: id);
@@ -197,9 +198,9 @@ class _ItemTicketState extends State<ItemTicket>
                                   Expanded(
                                       child: isCount == 0
                                           ? Text(
-                                              [widget.ticketId].toString() +
-                                                  " " +
-                                                  widget.title.toString(),
+                                              "${[
+                                                widget.ticketId
+                                              ]} ${widget.title}",
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
@@ -497,20 +498,22 @@ class _ItemTicketState extends State<ItemTicket>
           item(value: 'High', color: kHighPriority)
         else if (widget.priority == 1)
           item(value: 'Urgent', color: kUrgentPriority)
+        else if (widget.priority == null)
+          item(value: '-', color: kGreyText)
       ],
     );
   }
 
   Color buildColor() {
     Color color;
-    var value = widget.status.toString();
-    if (value == 'Open') {
+    var input = widget.status.toString();
+    if (input == 'Open') {
       color = kOpenStatus;
-    } else if (value == 'Closed') {
+    } else if (input == 'Closed') {
       color = kSolvedStatus;
-    } else if (value == 'New') {
+    } else if (input == 'New') {
       color = kNewStatus;
-    } else if (value == 'Pending') {
+    } else if (input == 'Pending') {
       color = kPendingStatus;
     } else {
       color = kSolvedStatus;

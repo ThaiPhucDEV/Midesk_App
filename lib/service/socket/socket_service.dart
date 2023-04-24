@@ -12,6 +12,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:socket_io_client/socket_io_client.dart';
 
 import '../../bloc/chat_bloc/page/chat_page_cubit.dart';
+import '../../model/home/ticket/ticket/tickets.dart';
 import '../../network/rest_api.dart';
 import '../../respository/chat_respository.dart';
 
@@ -25,27 +26,31 @@ class SocketService {
   String? get userId => _socket.id;
 
   connect() async {
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    String? fullname = user.data_user.fullname;
-    _socket = io.io(serverUrl, {
-      "transports": ['websocket'],
-      "autoConnect": false
-    });
-    _socket.connect();
-    _socket.on('connect', (data) {
-      _socket.emit('room', {
-        'room': "room_2",
-        'fullname': fullname,
-        'level': "amin",
-        'accountid': 1999,
-        'array_agent': "",
-        'array_team': "",
-        'exten': 888888
+    try {
+      Map<String, dynamic>? userMap =
+          jsonDecode(PreferenceUtils.getString("profile")!);
+      var user = User.fromJson(userMap!);
+      String? fullname = user.data_user.fullname;
+      _socket = io.io(serverUrl, {
+        "transports": ['websocket'],
+        "autoConnect": false
       });
-      print('connected');
-    });
+      _socket.connect();
+      _socket.on('connect', (data) {
+        _socket.emit('room', {
+          'room': "room_2",
+          'fullname': fullname,
+          'level': "amin",
+          'accountid': 1999,
+          'array_agent': "",
+          'array_team': "",
+          'exten': 888888
+        });
+        print('connected');
+      });
+    } catch (e) {
+      print(e);
+    }
   }
 
   void setUserName(String name) {
@@ -103,6 +108,33 @@ class SocketService {
         print(messages.toString());
         onData(messages);
       }
+    });
+  }
+
+  listenMessageTicket(Function(List<ListenTicket>) data) {
+    _socket.on('NEW_UPDATE_TICKET', (value) {
+      print('data json' + value.toString());
+      var json = value as List;
+      // var data = jsonDecode(value.toString()).toString();
+
+      if (json.isEmpty) {
+        data([]);
+      } else {
+        var result = json
+            // .map((e) => Content.fromJson(jsonDecode(e['content'])))
+            .map((e) => ListenTicket.fromJson(e))
+            .toList();
+        print('listen ticket after map to Content:' + result.toString());
+        data(result);
+      }
+      // if (json.isEmpty) {
+      //   onData([]);
+      // } else {
+      //   var messages = json.map((e) => BaseMessenger.fromJson(e)).toList();
+      //   print('json detail chat');
+      //   print(messages.toString());
+      //   onData(messages);
+      // }
     });
   }
 

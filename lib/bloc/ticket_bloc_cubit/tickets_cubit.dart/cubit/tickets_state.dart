@@ -6,7 +6,6 @@ enum StateStatus {
   success,
   failure,
   failureToken,
-  failurePageNotFound
 }
 
 enum FilterTimeTicketContact {

@@ -142,9 +142,11 @@ class Tickets {
   int datecreate;
   int dateupdate;
   int isDeleted;
+
   RequesterInfo requesterInfo;
 
   GetTicketsAssign getTicketsAssign;
+
   GetTicketsComment getTicketsComment;
   GetTicketContact getTicketContact;
   Tickets(

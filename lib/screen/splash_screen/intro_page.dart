@@ -58,7 +58,7 @@ class _IntroPageState extends State<IntroPage> {
           )
         ],
       ),
-      body: strings.textIntroMidesk,
+      body: AppString.textIntroMidesk,
       image:
           Center(child: Image.asset("assets/images/midesk_logo_support.png")),
       decoration: const PageDecoration(
@@ -74,7 +74,7 @@ class _IntroPageState extends State<IntroPage> {
       titleWidget: Column(
         children: <Widget>[
           const Text(
-            strings.textOmniChannel,
+            AppString.textOmniChannel,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 18.0,
@@ -93,7 +93,7 @@ class _IntroPageState extends State<IntroPage> {
           )
         ],
       ),
-      body: strings.textIntroOmnicannel,
+      body: AppString.textIntroOmnicannel,
       image: Center(
           child: SizedBox(
         width: 450.0,
@@ -112,7 +112,7 @@ class _IntroPageState extends State<IntroPage> {
       titleWidget: Column(
         children: <Widget>[
           const Text(
-            strings.textMultiChannel,
+            AppString.textMultiChannel,
             style: TextStyle(fontSize: 18.0, fontWeight: FontWeight.w600),
           ),
           const SizedBox(
@@ -127,7 +127,7 @@ class _IntroPageState extends State<IntroPage> {
           )
         ],
       ),
-      body: strings.textIntroMultiChannel,
+      body: AppString.textIntroMultiChannel,
       image: Center(
           child: SizedBox(
         width: 250.0,
@@ -156,10 +156,10 @@ class _IntroPageState extends State<IntroPage> {
         _bloc.add(AuthenticationInited());
       },
       showSkipButton: true,
-      skip: const Text(strings.textSkip,
+      skip: const Text(AppString.textSkip,
           style: TextStyle(fontWeight: FontWeight.w600, color: Colors.grey)),
       next: const Icon(Icons.navigate_next),
-      done: const Text(strings.textDone,
+      done: const Text(AppString.textDone,
           style: TextStyle(fontWeight: FontWeight.w600)),
       dotsDecorator: DotsDecorator(
           size: const Size.square(7.0),

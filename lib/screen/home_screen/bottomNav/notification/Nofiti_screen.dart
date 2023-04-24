@@ -7,6 +7,7 @@ import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 
 import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
@@ -64,7 +65,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
       appBar: AppBar(
         elevation: 0,
         title: Text(
-          strings.textNotification,
+          AppString.textNotification,
           style: TextStyleCustom.dynamicLightTextStyle(
               textColor: kWhiteColor,
               fontSize: 20.0,
@@ -85,7 +86,11 @@ class _NotifiScreenState extends State<NotifiScreen> {
                   fontWeight: FontWeight.w300),
             ));
           }
-          if (state.state == StateNotifiCation.loading) return ItemLoading();
+          if (state.state == StateNotifiCation.loading) {
+            // return ItemLoading();
+            return LoadingShimmer.loadingShimmer(
+                type: TypeLoading.notification);
+          }
           return Column(children: [
             Container(
               height: 40,
@@ -106,12 +111,12 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                     borderRadius: BorderRadius.circular(10.0),
                                   ),
                                   content: const Text(
-                                    strings.textMarkSuccess,
+                                    AppString.textMarkSuccess,
                                     textAlign: TextAlign.center,
                                   ))));
                     },
                     child: Text(
-                      strings.textMarkasread,
+                      AppString.textMarkasread,
                       style: TextStyleCustom.dynamicBoldTextStyle(
                           textColor: k03A9F4, fontSize: 14.0),
                     ),
@@ -120,10 +125,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                 ],
               ),
             ),
-            Expanded(
-              flex: 10,
-              child: _buildItem(context, id),
-            )
+            Expanded(flex: 10, child: _buildItem(context, id))
           ]);
         },
       ),
@@ -178,6 +180,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                               .read<NotificationCubit>()
                               .maskReadCubit(id: data, idNoti: id['id']);
 
+                          // ignore: use_build_context_synchronously
                           Navigator.pushNamed(
                                   context, RoutePaths.screen_ticketDetail,
                                   arguments:

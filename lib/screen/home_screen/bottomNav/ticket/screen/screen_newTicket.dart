@@ -84,8 +84,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   String _dbCategory = '';
   String _dbLabel = '';
   final List<String> items = [
-    strings.textPublicReply,
-    strings.textInternalReply
+    AppString.textPublicReply,
+    AppString.textInternalReply
   ];
   String? selectedValue;
 
@@ -219,7 +219,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            child: const Text(strings.textCategory,
+                            child: const Text(AppString.textCategory,
                                 style: TextStyle(
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.bold)),
@@ -238,7 +238,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: TextFormField(
                                   controller: edittingSearch,
                                   decoration: InputDecoration(
-                                      hintText: strings.textSearch,
+                                      hintText: AppString.textSearch,
                                       hintStyle: TextStyle(color: kCFCFCF),
                                       suffixIcon: IconButton(
                                         icon: Icon(Icons.search),
@@ -496,7 +496,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      state.request == strings.textRequester ||
+                                      state.request ==
+                                                  AppString.textRequester ||
                                               widget.newScreen ==
                                                   NewScreen.newticket
                                           ? GestureDetector(
@@ -551,8 +552,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               children: [
                                                 Row(
                                                   children: [
-                                                    _buildStyleTitle(
-                                                        strings.textRequester),
+                                                    _buildStyleTitle(AppString
+                                                        .textRequester),
                                                     const Text(
                                                       '*',
                                                       style: TextStyle(
@@ -563,13 +564,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 Row(
                                                   children: [
                                                     _buildStyleTitle(
-                                                        strings.textFrom),
+                                                        AppString.textFrom),
                                                     GestureDetector(
                                                       onTap: () {
                                                         _buildActionRequest(
                                                           state: state,
                                                           context: context,
-                                                          title: strings
+                                                          title: AppString
                                                               .textRequester,
                                                         );
                                                       },
@@ -594,7 +595,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       state.department.isEmpty
                                           ? ElevatedButton(
                                               onPressed: () {},
-                                              child: Text(strings.textAssign),
+                                              child: Text(AppString.textAssign),
                                               style: ElevatedButton.styleFrom(
                                                   primary: kBlueColor),
                                             )
@@ -605,7 +606,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                   MainAxisAlignment.start,
                                               children: [
                                                 _buildStyleTitle(
-                                                    strings.textAssignee),
+                                                    AppString.textAssignee),
                                                 GestureDetector(
                                                   onTap: () {},
                                                   child: SizedBox(
@@ -648,10 +649,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       child: state.dbPriority == ''
                                           ? ItemColumn(context,
                                               title: _buildStyleTitle(
-                                                  strings.textPriority))
+                                                  AppString.textPriority))
                                           : ItemRow(context,
                                               title: _buildStyleTitle(
-                                                  strings.textPriority),
+                                                  AppString.textPriority),
                                               widget: Text(
                                                   state.dbPriority.toString(),
                                                   textAlign: TextAlign.center,
@@ -669,7 +670,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         child: state.onTapCategory.isEmpty
                                             ? ItemColumn(context,
                                                 title: _buildStyleTitle(
-                                                    strings.textCategory))
+                                                    AppString.textCategory))
                                             : Text(functionCommon.textCategory([
                                                 if (state
                                                     .onTapCategory.isNotEmpty)
@@ -684,10 +685,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       child: state.tag == ''
                                           ? ItemColumn(context,
                                               title: _buildStyleTitle(
-                                                  strings.textTag))
+                                                  AppString.textTag))
                                           : ItemRow(context,
                                               title: _buildStyleTitle(
-                                                  strings.textTag),
+                                                  AppString.textTag),
                                               widget: Text(state.tag,
                                                   maxLines: 2,
                                                   style: TextStyle(
@@ -703,10 +704,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       child: state.label == ''
                                           ? ItemColumn(context,
                                               title: _buildStyleTitle(
-                                                  strings.textLabel))
+                                                  AppString.textLabel))
                                           : ItemRow(context,
                                               title: _buildStyleTitle(
-                                                  strings.textLabel),
+                                                  AppString.textLabel),
                                               widget: Text(state.label,
                                                   maxLines: 2,
                                                   overflow:
@@ -726,7 +727,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     _buildBottom(context, state)
                   ])),
               Scaffold(
-                body: loadingWidget(title: strings.textUpdating),
+                body: loadingWidget(title: AppString.textUpdating),
                 backgroundColor: Colors.transparent,
               )
             ],
@@ -763,7 +764,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     maxLines: 2,
                     validator: (value) {
                       if (value!.isEmpty) {
-                        return strings.textPleaseEnterSubject;
+                        return AppString.textPleaseEnterSubject;
                       }
                     },
                     decoration: InputDecoration(
@@ -771,7 +772,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           borderSide: new BorderSide(color: Colors.grey[350]!)),
                       enabledBorder: UnderlineInputBorder(
                           borderSide: new BorderSide(color: Colors.grey[350]!)),
-                      hintText: strings.textWriteSubject,
+                      hintText: AppString.textWriteSubject,
                       fillColor: Colors.grey[50],
                       filled: true,
                       hintStyle: TextStyle(
@@ -799,13 +800,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                state.request == strings.textRequester
+                                state.request == AppString.textRequester
                                     ? GestureDetector(
                                         onTap: () {
                                           _buildActionRequest(
                                             state: state,
                                             context: context,
-                                            title: strings.textRequester,
+                                            title: AppString.textRequester,
                                           );
                                         },
                                         child: Row(
@@ -851,7 +852,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           Row(
                                             children: [
                                               _buildStyleTitle(
-                                                  strings.textRequester),
+                                                  AppString.textRequester),
                                               const Text(
                                                 '*',
                                                 style:
@@ -862,14 +863,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           Row(
                                             children: [
                                               _buildStyleTitle(
-                                                  strings.textFrom),
+                                                  AppString.textFrom),
                                               GestureDetector(
                                                 onTap: () {
                                                   _buildActionRequest(
                                                     state: state,
                                                     context: context,
                                                     title:
-                                                        strings.textRequester,
+                                                        AppString.textRequester,
                                                   );
                                                 },
                                                 child: Chip(
@@ -898,7 +899,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         child: RichText(
                                             text: TextSpan(children: [
                                           TextSpan(
-                                            text: strings.textAssign,
+                                            text: AppString.textAssign,
                                           ),
                                           // TextSpan(
                                           //     text: "*",
@@ -916,7 +917,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             MainAxisAlignment.start,
                                         children: [
                                           _buildStyleTitle(
-                                              strings.textAssignee),
+                                              AppString.textAssignee),
                                           GestureDetector(
                                             onTap: () {
                                               dialogAssigneeCreate(
@@ -962,7 +963,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             onTap: () {
                               _buildActionPriority(
                                   context,
-                                  strings.textPriority,
+                                  AppString.textPriority,
                                   _buildItemPriority(
                                       context, _priority, _colorPri));
                             },
@@ -971,10 +972,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: state.dbPriority == ''
                                     ? ItemColumn(context,
                                         title: _buildStyleTitle(
-                                            strings.textPriority))
+                                            AppString.textPriority))
                                     : ItemRow(context,
                                         title: _buildStyleTitle(
-                                            strings.textPriority),
+                                            AppString.textPriority),
                                         widget: Text(
                                             state.dbPriority.toString(),
                                             textAlign: TextAlign.center,
@@ -994,10 +995,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: state.onTapCategory.isEmpty
                                     ? ItemColumn(context,
                                         title: _buildStyleTitle(
-                                            strings.textCategory))
+                                            AppString.textCategory))
                                     : ItemLine(context,
                                         title: _buildStyleTitle(
-                                            strings.textCategory),
+                                            AppString.textCategory),
                                         widget: Text(
                                             functionCommon.textCategory([
                                               if (state
@@ -1021,10 +1022,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: state.tag == ''
                                     ? ItemColumn(context,
                                         title:
-                                            _buildStyleTitle(strings.textTag))
+                                            _buildStyleTitle(AppString.textTag))
                                     : ItemRow(context,
                                         title:
-                                            _buildStyleTitle(strings.textTag),
+                                            _buildStyleTitle(AppString.textTag),
                                         widget: Text(state.tag,
                                             maxLines: 2,
                                             style: TextStyle(
@@ -1037,18 +1038,18 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             onTap: () async {
                               await cubit.getLabelsCubit().then((value) {
                                 _buildActionLabel(
-                                    context, state, value, strings.textLabel);
+                                    context, state, value, AppString.textLabel);
                               });
                             },
                             child: Padding(
                                 padding: const EdgeInsets.all(5.0),
                                 child: state.label == ''
                                     ? ItemColumn(context,
-                                        title:
-                                            _buildStyleTitle(strings.textLabel))
+                                        title: _buildStyleTitle(
+                                            AppString.textLabel))
                                     : ItemRow(context,
-                                        title:
-                                            _buildStyleTitle(strings.textLabel),
+                                        title: _buildStyleTitle(
+                                            AppString.textLabel),
                                         widget: Text(state.label,
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis,
@@ -1120,7 +1121,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         Container(
                           alignment: Alignment.center,
                           child: const Text(
-                            strings.textAssignee,
+                            AppString.textAssignee,
                             style: TextStyle(
                                 color: Colors.black,
                                 fontSize: 18.0,
@@ -1136,7 +1137,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             child: TextFormField(
                               controller: editingController,
                               decoration: InputDecoration(
-                                  hintText: strings.textSearch,
+                                  hintText: AppString.textSearch,
                                   hintStyle: const TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     icon: const Icon(Icons.search),
@@ -1204,7 +1205,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               Navigator.pop(context);
                             },
                             child: const Text(
-                              strings.btnTakeme,
+                              AppString.btnTakeme,
                               style: TextStyle(color: Colors.blue),
                             ))
                       ],
@@ -1310,7 +1311,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               flex: 5,
               child: Align(
                 child: Text(
-                  strings.textNewticket,
+                  AppString.textNewticket,
                   style: TextStyle(
                       fontSize: textMedium, fontWeight: FontWeight.bold),
                 ),
@@ -1323,7 +1324,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   alignment: Alignment.centerRight,
                   child: state.isSend
                       ? SvgPicture.asset(
-                          strings.sendIcon,
+                          AppString.sendIcon,
                           height: 20.0,
                           width: 20.0,
                           color: kWhiteColor,
@@ -1338,7 +1339,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 onTap: () {
                   if (edittingAnswer.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text(strings.textErrorNull)));
+                        const SnackBar(content: Text(AppString.textErrorNull)));
                   } else {
                     NewContact newContact = NewContact(
                         fullname: state.request,
@@ -1568,7 +1569,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     },
                                     controller: txtQuery,
                                     decoration: InputDecoration(
-                                        hintText: strings.textSearch,
+                                        hintText: AppString.textSearch,
                                         hintStyle: TextStyle(color: kCFCFCF),
                                         suffixIcon: IconButton(
                                           icon: Icon(
@@ -1659,7 +1660,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       height: 400,
                                       child: Center(
                                         child: Text(
-                                          strings.textSearchFailNameContact,
+                                          AppString.textSearchFailNameContact,
                                           style: TextStyleCustom
                                               .dynamicLightTextStyle(
                                                   fontStyle: FontStyle.italic,
@@ -1696,7 +1697,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                   Icon(Icons.add, size: 14.0),
                                             ),
                                             Padding(
-                                              child: Text(strings.btnAddnew),
+                                              child: Text(AppString.btnAddnew),
                                               padding:
                                                   EdgeInsets.only(left: 5.0),
                                             )
@@ -1711,7 +1712,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           Navigator.pop(context);
                                         },
                                         child: const Text(
-                                          strings.btnTakeme,
+                                          AppString.btnTakeme,
                                           style: TextStyle(color: Colors.blue),
                                         ))
                                   ],
@@ -1772,7 +1773,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   Container(
                                     alignment: Alignment.center,
                                     child: Text(
-                                      strings.textNewRequester,
+                                      AppString.textNewRequester,
                                       style: const TextStyle(
                                           color: kBlackColor,
                                           fontSize: 18.0,
@@ -1789,7 +1790,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   ),
                                   Row(
                                     children: [
-                                      _buildStyleTitle(strings.textFullName),
+                                      _buildStyleTitle(AppString.textFullName),
                                       Text('*',
                                           style: TextStyle(color: kRedColor))
                                     ],
@@ -1798,7 +1799,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       controller: txtRequesterName),
                                   Row(
                                     children: [
-                                      _buildStyleTitle(strings.textPhone),
+                                      _buildStyleTitle(AppString.textPhone),
                                       Text('*',
                                           style: TextStyle(color: kRedColor))
                                     ],
@@ -1806,10 +1807,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   _TextFieldNewRequester(
                                       type: TextInputType.number,
                                       controller: txtRequesterPhone),
-                                  _buildStyleTitle(strings.textEmail),
+                                  _buildStyleTitle(AppString.textEmail),
                                   _TextFieldNoCondition(
                                       controller: txtRequesterEmail),
-                                  _buildStyleTitle(strings.textAddress),
+                                  _buildStyleTitle(AppString.textAddress),
                                   _TextFieldNoCondition(
                                       controller: txtRequesterAddress),
                                   Row(
@@ -1844,7 +1845,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             }
                                           },
                                           child: const Text(
-                                            strings.textSubmit,
+                                            AppString.textSubmit,
                                             style:
                                                 TextStyle(color: Colors.blue),
                                           )),
@@ -1960,7 +1961,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 child: TextFormField(
                                   controller: edittingSearch,
                                   decoration: InputDecoration(
-                                      hintText: strings.textSearch,
+                                      hintText: AppString.textSearch,
                                       hintStyle: TextStyle(color: kCFCFCF),
                                       suffixIcon: IconButton(
                                         icon: Icon(Icons.search),
@@ -1975,7 +1976,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             padding: EdgeInsets.only(bottom: 15.0),
                             child: _buildItemLabel(
                               context,
-                              strings.textLabel,
+                              AppString.textLabel,
                               data,
                               state,
                             ),
@@ -2012,7 +2013,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              child: Text(strings.textTag,
+                              child: Text(AppString.textTag,
                                   style: TextStyle(
                                       fontSize: 16.0,
                                       fontWeight: FontWeight.bold)),
@@ -2031,7 +2032,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   child: TextFormField(
                                     controller: edittingSearch,
                                     decoration: InputDecoration(
-                                        hintText: strings.textSearch,
+                                        hintText: AppString.textSearch,
                                         hintStyle: TextStyle(color: kCFCFCF),
                                         suffixIcon: IconButton(
                                           icon: Icon(Icons.search),
@@ -2181,29 +2182,29 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   buildColor(BuildContext context, var value) {
     dynamic color;
-    if (value == strings.textOpen) {
+    if (value == AppString.textOpen) {
       color = kOpenStatus;
-    } else if (value == strings.textSolved) {
+    } else if (value == AppString.textSolved) {
       color = kSolvedStatus;
-    } else if (value == strings.textNew) {
+    } else if (value == AppString.textNew) {
       color = kNewStatus;
-    } else if (value == strings.textPending) {
+    } else if (value == AppString.textPending) {
       color = kPendingStatus;
-    } else if (value == strings.textMidesk) {
+    } else if (value == AppString.textMidesk) {
       color = kMideskTag;
-    } else if (value == strings.textMiCXM) {
+    } else if (value == AppString.textMiCXM) {
       color = kMiCXMTag;
-    } else if (value == strings.textMiPCX) {
+    } else if (value == AppString.textMiPCX) {
       color = kMiPBXTag;
-    } else if (value == strings.textMisscall) {
+    } else if (value == AppString.textMisscall) {
       color = kMisscallTag;
-    } else if (value == strings.textUrgent) {
+    } else if (value == AppString.textUrgent) {
       color = kUrgentPriority;
-    } else if (value == strings.textHigh) {
+    } else if (value == AppString.textHigh) {
       color = kHighPriority;
-    } else if (value == strings.textNormal) {
+    } else if (value == AppString.textNormal) {
       color = kNormalPriority;
-    } else if (value == strings.textLow) {
+    } else if (value == AppString.textLow) {
       color = kLowPriority;
     } else {
       color = KOther;
@@ -2288,7 +2289,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           itemPadding: const EdgeInsets.only(left: 10),
           iconEnabledColor: Colors.blue,
           hint: const Text(
-            strings.textPublicReply,
+            AppString.textPublicReply,
             style: TextStyle(
               fontSize: 12,
               color: Colors.blue,
@@ -2351,7 +2352,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       enabledBorder: UnderlineInputBorder(
                           borderSide: new BorderSide(color: Colors.grey[350]!)),
                       contentPadding: EdgeInsets.symmetric(horizontal: 10),
-                      hintText: strings.textEnteradescription,
+                      hintText: AppString.textEnteradescription,
                       hintStyle: TextStyle(fontSize: 13.0, color: kD9D9D9),
                       border: InputBorder.none,
                     ),
@@ -2363,7 +2364,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           Padding(
             padding: const EdgeInsets.only(left: 15.0, bottom: 3.0, top: 3.0),
             child: Text(
-              '${strings.textAttachedFiles} ${state.images.length + state.files.length}',
+              '${AppString.textAttachedFiles} ${state.images.length + state.files.length}',
               style: TextStyle(fontSize: 12.0), //+ _files.length
             ),
           ),
@@ -2662,7 +2663,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         }
                       },
                       child: SvgPicture.asset(
-                        strings.sendIcon,
+                        AppString.sendIcon,
                         height: 22.0,
                         width: 22.0,
                         color: (state.isSend == true)

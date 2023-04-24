@@ -105,7 +105,8 @@ class TicketAPI {
       case TicketsFilter.yourUnresolved:
         params2 = {
           'filed': 'tag,createby',
-          'order_by': 'id:desc,groupid:desc',
+          'order_by': 'groupid:desc,dateupdate:desc',
+          // 'order_by': 'id:desc,groupid:desc',
           'search': 'assign_agent<like>$id',
           'search_or':
               'status<like>pending,status<like>open,status<like>new,createby<=>$id'
@@ -167,8 +168,6 @@ class TicketAPI {
       return res;
       // }
       // return {};
-    } on TimeOutException catch (e) {
-      return Future.error(e);
     } on AppException catch (e) {
       return Future.error(e);
     }
@@ -422,7 +421,8 @@ class TicketAPI {
       'search': 'type<like>ticket'
     };
     try {
-      var data = await _apiDioHttpProvider.dioGetRequest(url, params: param);
+      var data =
+          await _apiDioHttpProvider.dioGetRequestWithV2(url, params: param);
       return Tags.fromJson(data['data']);
     } on AppException catch (e) {
       return Future.error(e.toString());

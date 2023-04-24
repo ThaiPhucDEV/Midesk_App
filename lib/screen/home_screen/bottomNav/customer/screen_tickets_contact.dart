@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -44,7 +45,8 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
       child: BlocBuilder<TicketsCubit, TicketsState>(
         builder: (context, state) {
           if (state.status == StateStatus.loading) {
-            return ItemLoading();
+            // return ItemLoading();
+            return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
           }
           if (state.status == StateStatus.failure) {
             return Center(

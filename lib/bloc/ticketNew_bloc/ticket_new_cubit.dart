@@ -178,7 +178,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }).onError((error, stackTrace) {
       emit(state.copyWith(
           state: StateStatus.loadDepartmentFailed,
-          message: strings.textSearchFailNameContact));
+          message: AppString.textSearchFailNameContact));
     });
   }
 

@@ -138,7 +138,7 @@ class actionChangeStatus {
                                           borderSide:
                                               BorderSide(color: kBlackColor),
                                         ),
-                                        hintText: strings.textSearch,
+                                        hintText: AppString.textSearch,
                                         hintStyle: TextStyle(color: kCFCFCF),
                                         suffixIcon: IconButton(
                                           icon: Icon(Icons.clear_sharp),
@@ -282,7 +282,7 @@ class actionChangeStatus {
                                         borderSide:
                                             BorderSide(color: kBlackColor),
                                       ),
-                                      hintText: strings.textSearch,
+                                      hintText: AppString.textSearch,
                                       hintStyle: TextStyle(color: kCFCFCF),
                                       suffixIcon: IconButton(
                                         icon:
@@ -419,7 +419,7 @@ class actionChangeStatus {
                                           borderSide:
                                               BorderSide(color: kBlackColor),
                                         ),
-                                        hintText: strings.textSearch,
+                                        hintText: AppString.textSearch,
                                         hintStyle: TextStyle(color: kCFCFCF),
                                         suffixIcon: IconButton(
                                           icon: Icon(
@@ -447,7 +447,7 @@ class actionChangeStatus {
                                           TicketDetailStatus.failure) {
                                         return Center(
                                           child: Text(
-                                            strings.textSearchFailNameContact,
+                                            AppString.textSearchFailNameContact,
                                             style: TextStyleCustom
                                                 .dynamicLightTextStyle(
                                               fontStyle: FontStyle.italic,

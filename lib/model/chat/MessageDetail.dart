@@ -3,6 +3,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 
 import '../home/contacts/contact.dart';
 
@@ -331,18 +332,26 @@ class ChatContact {
         groupColor: jsonData['group_color'] ?? "",
         zaloAvatar: jsonData['zalo_avatar'] ?? "",
         // group: Group.fromRawJson((jsonData['group'] ?? "")),
-        company: (jsonData['company'] as List<dynamic>)
-            .map((e) => Company.fromRawJson(e))
-            .toList(),
-        relation: (jsonData['relation'] as List<dynamic>)
-            .map((e) => Relationship.fromRawJson(e))
-            .toList(),
-        tagList: (jsonData['get_all_tag'] as List<dynamic>)
-            .map((e) => Tag.fromRawJson(e))
-            .toList(),
-        owner: (jsonData['get_assgin_agent'] as List<dynamic>)
-            .map((e) => GetAssginAgent.fromJson(e))
-            .toList());
+        company: (jsonData['get_all_tag'] != null)
+            ? (jsonData['company'] as List<dynamic>)
+                .map((e) => Company.fromRawJson(e))
+                .toList()
+            : [],
+        relation: (jsonData['relation'] != null
+            ? (jsonData['relation'] as List<dynamic>)
+                .map((e) => Relationship.fromRawJson(e))
+                .toList()
+            : []),
+        tagList: (jsonData['get_all_tag'] != null)
+            ? (jsonData['get_all_tag'] as List<dynamic>)
+                .map((e) => Tag.fromRawJson(e))
+                .toList()
+            : [],
+        owner: (jsonData['get_all_tag'] != null)
+            ? (jsonData['get_assgin_agent'] as List<dynamic>)
+                .map((e) => GetAssginAgent.fromJson(e))
+                .toList()
+            : []);
   }
   Map<String, dynamic> toJson() {
     return {
@@ -564,4 +573,147 @@ class Owner {
       "agent_name": agent_name,
     };
   }
+}
+
+class ListenTicket {
+  ListenTicket({
+    required this.content,
+    required this.ticketId,
+  });
+
+  Content content;
+  int ticketId;
+
+  factory ListenTicket.fromJson(Map<String, dynamic> json) => ListenTicket(
+      content: Content.fromJson(json['content']), ticketId: json['ticket_id']);
+}
+
+class Content {
+  Content({
+    required this.title,
+    required this.assignAgent,
+    required this.status,
+    required this.createby,
+    required this.priority,
+    required this.content,
+    required this.private,
+  });
+
+  String title;
+  AssignAgent assignAgent;
+  String status;
+  AssignAgent createby;
+  Priority priority;
+  String content;
+  int private;
+
+  factory Content.fromJson(dynamic json) {
+    json = jsonDecode(json);
+    print('data json content:' + json.toString());
+
+    return Content(
+      title: json["title"] ?? "",
+      assignAgent: AssignAgent.fromJson(json["assign_agent"]),
+      status: json["status"],
+      createby: AssignAgent.fromJson(json["createby"]),
+      priority: Priority.fromJson(json["priority"]),
+      content: json["content"],
+      private: json["private"],
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        "title": title,
+        "status": status,
+        "priority": priority.toJson(),
+        "content": content,
+        "private": private,
+      };
+  @override
+  String toString() {
+    return 'Content listen(title: $title,  )';
+  }
+}
+
+class AssignAgent {
+  AssignAgent({
+    required this.id,
+    required this.name,
+  });
+
+  String id;
+  String name;
+
+  factory AssignAgent.fromJson(Map<String, dynamic> json) => AssignAgent(
+        id: json["id"] ?? "",
+        name: json["name"] ?? "",
+      );
+}
+
+class AssignTeam {
+  AssignTeam({
+    required this.id,
+    required this.name,
+  });
+
+  int id;
+  String name;
+
+  factory AssignTeam.fromJson(Map<String, dynamic> json) => AssignTeam(
+        id: json["id"],
+        name: json["name"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
+      };
+}
+
+class Category {
+  Category({
+    this.id,
+    this.name,
+    this.parent2,
+  });
+
+  dynamic id;
+  dynamic name;
+  dynamic parent2;
+
+  factory Category.fromJson(Map<String, dynamic> json) => Category(
+        id: json["id"],
+        name: json["name"],
+        parent2: json["parent2"],
+      );
+
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
+        "parent2": parent2,
+      };
+}
+
+class Priority {
+  Priority({
+    required this.id,
+    required this.name,
+    required this.color,
+  });
+
+  String id;
+  String name;
+  String color;
+
+  factory Priority.fromJson(Map<String, dynamic> json) => Priority(
+        id: json["id"] ?? "0",
+        name: json["name"] ?? "-",
+        color: json["color"] ?? kGreyText,
+      );
+
+  Map<String, dynamic> toJson() => {
+        "id": id,
+        "name": name,
+        "color": color,
+      };
 }
