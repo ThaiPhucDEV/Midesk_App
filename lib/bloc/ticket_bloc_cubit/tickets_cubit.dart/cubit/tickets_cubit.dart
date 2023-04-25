@@ -43,7 +43,7 @@ class TicketsCubit extends Cubit<TicketsState> {
           var datecreate = dbTicket.getTicketsDetail.last.dateCreate;
           String nameAssign = dbTicket.getTicketAssign.fullname;
           String content = dbTicket.getTicketsDetail.last.content;
-          // String contentSymstem = dbTicket.getTicketsComment.contentSystem;
+          // String contentSymstem = dbTicket.getTicketsDetail.contentSystem;
 
           Tickets msgNew = Tickets.empty(
               channel: channel,
@@ -170,6 +170,11 @@ class TicketsCubit extends Cubit<TicketsState> {
   reloadName({String? data, String? data2}) {
     emit(state.copyWith(
         status: StateStatus.success, department: data, agent: data2));
+  }
+
+//change id contact
+  changeIdcontact(int id) {
+    emit(state.copyWith(idcontact: id));
   }
 
 //no loading

@@ -30,6 +30,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(loading: load));
   }
 
+  @override
   Future fetchRequester() async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data = await ticketRepo.fetchRequester();

@@ -148,6 +148,7 @@ class TicketsState {
   final TicketsFilter filter;
   final Datas1 contacts;
   final FilterTicketStatus filterTicketStatus;
+  final int idcontact;
   int page;
   bool canLoadmore;
   TicketsState(
@@ -158,6 +159,7 @@ class TicketsState {
       this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
+      this.idcontact = -1,
       this.selectedDepartment = -1,
       this.idAgent = -1,
       this.page = 1,
@@ -180,6 +182,7 @@ class TicketsState {
       int? idAgent,
       bool? canLoadmore,
       int? page,
+      int? idcontact,
       int? selectedDepartment,
       int? idDepartment,
       List<dynamic>? agents,
@@ -193,6 +196,7 @@ class TicketsState {
       filterTimeTicketContact:
           filterTimeTicketContact ?? this.filterTimeTicketContact,
       status: status ?? this.status,
+      idcontact: idcontact ?? this.idcontact,
       page: page ?? this.page,
       idAgent: idAgent ?? this.idAgent,
       departments: departments ?? this.departments,

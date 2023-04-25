@@ -470,7 +470,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                         .actionChangeFilter(
                                             filterTicketStatus:
                                                 state.filterTicketStatus,
-                                            id: widget.contact.id,
+                                            id: state.idcontact,
                                             filterTimeTicket:
                                                 state.filterTimeTicketContact);
                                     Navigator.pop(context);

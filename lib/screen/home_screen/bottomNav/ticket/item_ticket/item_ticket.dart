@@ -21,29 +21,31 @@ import '../../../../navigation/Argument/agrument.dart';
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
-  ItemTicket({
-    Key? key,
-    required this.indexx,
-    required this.ticket,
-    required this.contentSystem,
-    required this.channel,
-    required this.status,
-    required this.fullnameContact,
-    required this.type,
-    required this.priority,
-    required this.isDeleted,
-    required this.title,
-    required this.id,
-    required this.fullnameAssign,
-    required this.ticketId,
-    required this.content,
-    required this.datecreate,
-  }) : super(key: key);
+  ItemTicket(
+      {Key? key,
+      required this.indexx,
+      required this.ticket,
+      required this.contentSystem,
+      required this.channel,
+      required this.status,
+      required this.fullnameContact,
+      required this.type,
+      required this.priority,
+      required this.isDeleted,
+      required this.title,
+      required this.id,
+      required this.fullnameAssign,
+      required this.ticketId,
+      required this.content,
+      required this.datecreate,
+      this.idcontact})
+      : super(key: key);
   final String ticket;
   String fullnameContact, title, content, contentSystem, type;
   final String status, channel, fullnameAssign;
   final int datecreate, priority, id;
   int isDeleted;
+  int? idcontact;
 
   var ticketId;
   int indexx;
