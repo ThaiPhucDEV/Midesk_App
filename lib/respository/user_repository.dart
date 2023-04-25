@@ -13,9 +13,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_env.dart';
 
 class UserRepository {
-  static String mainUrl = AppEnvironment(version: 'v3').getApiURL();
+  static String mainUrl = AppEnvironment().getApiURL();
 
-  var loginUrl = '$mainUrl' 'auth/login';
+  var loginUrl = '$mainUrl' 'v3/auth/login';
   bool isLogin = false;
   final Dio _dio = Dio();
 

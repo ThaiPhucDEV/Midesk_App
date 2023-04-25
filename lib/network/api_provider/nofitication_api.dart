@@ -1,7 +1,8 @@
 import 'package:midesk/network/app_exception.dart';
+import 'package:midesk/network/constant_base_url.dart';
 import 'package:midesk/network/timeoutException.dart';
 
-import '../../network/rest_api.dart';
+import '../rest_api.dart';
 
 class NotificationAPI {
   
@@ -10,8 +11,11 @@ class NotificationAPI {
   Future<dynamic> fetchNotificationsAPI({required int id}) async {
     var param = {'order_by': 'id:desc', 'limit': 40};
     try {
-      return _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
+      // return _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
+      //     params: param);
+      return _apiDioHttpProvider.dioGetRequest('${ConstantBase.getAllNotification}$id',
           params: param);
+
     } on AppException catch (e) {
       return Future.error(e);
     }
@@ -19,8 +23,11 @@ class NotificationAPI {
 
   Future maskReadAll({required int id}) async {
     try {
+      // var result =
+      //     await _apiDioHttpProvider.dioPatchRequest('notification/ViewAll/$id');
+
       var result =
-          await _apiDioHttpProvider.dioPatchRequest('notification/ViewAll/$id');
+          await _apiDioHttpProvider.dioPatchRequest('${ConstantBase.maskReadAll}$id');
       if (result != null) {
         return result;
       }
@@ -32,8 +39,10 @@ class NotificationAPI {
 
   Future maskRead({required int idUser, required int idNoti}) async {
     try {
-      var result = await _apiDioHttpProvider
-          .dioPatchRequest('notification/View/$idUser/$idNoti');
+      // var result = await _apiDioHttpProvider
+      //     .dioPatchRequest('notification/View/$idUser/$idNoti');
+       var result = await _apiDioHttpProvider
+          .dioPatchRequest('${ConstantBase.maskRead}$idUser/$idNoti');
       if (result != null) {
         return result;
       }

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:midesk/service/api_provider/contacts_api.dart';
+import 'package:midesk/network/api_provider/contacts_api.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/network/timeoutException.dart';

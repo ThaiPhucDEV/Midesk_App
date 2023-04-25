@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/service/api_provider/ticket_api.dart';
+import 'package:midesk/network/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
@@ -18,6 +18,7 @@ class TicketRepository {
   TicketAPI api = TicketAPI();
 
   final _apiDioHttpProvider = DioHttpProvider();
+
   Future getTotalTicketRepo() async {
     var result = await api.getTotalTicket();
 

@@ -37,7 +37,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   ScrollController homecontroller = ScrollController();
-  // late NotificationCubit notifications;
   var auth = Authorize();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
@@ -54,8 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
     String deviceToken = await getDeviceToken();
     print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
     print(deviceToken);
-    String api_url = AppEnvironment(version: 'v3').getApiURL();
-    print("API Env $api_url");
     print("############################################################");
     String platformDevice = await getPlatform();
     String? deviceId = await _getId();
@@ -70,16 +67,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   "############################################################")
             });
   }
-
-  // void logout() {
-  //   // BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
-  //   PreferenceUtils.remove("profile");
-  // }
-
-  // getEnv() async {
-  //   final env = await AppEnvironment(version: 'v3').parseStringToMap(assetsFileName: '.env');
-  //   print("Day la gia tri version khi chia ENV:  ${env}");
-  // }
 
   int selectedIndex = 0;
   final Widget ticket = TicketScreen();

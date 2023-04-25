@@ -9,6 +9,7 @@ import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../network/constant_base_url.dart';
 import '../utils/app_string.dart';
 
 class ChatRepository {
@@ -22,7 +23,7 @@ class ChatRepository {
         "orderby": "id:DESC",
       };
       final response =
-          await apiDioHttpProvider.dioGetRequest('chat', params: params);
+          await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: params);
       return response;
     } on TimeOutException catch (e) {
       return Future.error(AppString.textInternetFail);
@@ -51,7 +52,7 @@ class ChatRepository {
     print(params);
     try {
       var response =
-          await apiDioHttpProvider.dioGetRequest(url, params: params);
+          await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
       return ResponseMessage.fromJson(response);
     } catch (e) {
       return Future.error(e);
@@ -70,7 +71,7 @@ class ChatRepository {
 
     try {
       var response =
-          await _apiDioHttpProvider.dioGetRequest(url, params: params);
+          await _apiDioHttpProvider.dioGetRequest(ConstantBase.getQuickChat, params: params);
       return QuickChat.fromRawJson(response['data']);
     } catch (e) {
       return Future.error(e);

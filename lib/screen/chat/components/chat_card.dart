@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
+import 'package:midesk/libs/widgets/custom_emoji.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/date_common.dart';
@@ -384,4 +385,7 @@ class _NetworkImageHandlerViewerState extends State<NetworkImageHandlerViewer> {
       ],
     );
   }
+
 }
+
+

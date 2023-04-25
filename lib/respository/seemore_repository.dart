@@ -1,7 +1,7 @@
 import 'package:midesk/network/app_exception.dart';
 
 import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import '../service/api_provider/ticket_api.dart';
+import '../network/api_provider/ticket_api.dart';
 
 // bool checkAction = false;
 

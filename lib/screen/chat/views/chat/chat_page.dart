@@ -23,6 +23,7 @@ import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../service/socket/socket_service.dart';
 import '../../../../utils/preference_utils.dart';
 import '../widget/bottom_loader.dart';
+import 'chat_text_input_composer.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
@@ -139,6 +140,7 @@ class ChatPageChild extends State<ChatPage>{
                 itemCount: messageChat.length + (isLoading ? 1 : 0),
               ),
             ),
+            //ChatTextInputComposer(),
             ChatTextInput(
               onChatSubmitted: (value) {
                 print('submit on chat page');
