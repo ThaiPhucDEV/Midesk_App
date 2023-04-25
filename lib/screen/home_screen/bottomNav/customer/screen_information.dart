@@ -200,7 +200,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         ),
                       ),
                     ),
-                    if (DefaultTabController.of(context).index == 1)
+                    if (DefaultTabController.of(context)?.index == 1)
                       IconButton(
                         icon: SvgPicture.asset(
                           "assets/icon/filter.svg",
@@ -211,7 +211,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
-                    if (DefaultTabController.of(context).index == 0)
+                    if (DefaultTabController.of(context)?.index == 0)
                       PopupMenuButton(
                         padding: EdgeInsets.zero,
                         enabled: true,
@@ -251,7 +251,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           //       )),
                         ],
                       ),
-                    if (DefaultTabController.of(context).index == 2)
+                    if (DefaultTabController.of(context)?.index == 2)
                       const IconButton(
                         onPressed: null,
                         icon: Icon(null),

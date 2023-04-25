@@ -132,9 +132,9 @@ class LoadingShimmer {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Padding(
-                            padding: const EdgeInsets.only(left: 8.0),
-                            child: const CircleAvatar(
+                          const Padding(
+                            padding: EdgeInsets.only(left: 8.0),
+                            child: CircleAvatar(
                               radius: 22,
                             ),
                           ),
@@ -153,7 +153,7 @@ class LoadingShimmer {
                                       height: height * 0.02,
                                       width: width * 0.5),
                                   Padding(
-                                      padding: EdgeInsets.only(left: 20.0),
+                                      padding: const EdgeInsets.only(left: 20.0),
                                       child: LoadingShimmer().itemShimmer(
                                           height: height * 0.02,
                                           width: width * 0.2))
@@ -265,7 +265,7 @@ class LoadingShimmer {
                                 )
                               ]),
                               Padding(
-                                padding: EdgeInsets.only(top: 20.0),
+                                padding: const EdgeInsets.only(top: 20.0),
                                 child: Column(
                                   children: [
                                     LoadingShimmer().itemShimmer(
@@ -309,7 +309,7 @@ class LoadingShimmer {
                     child: Container(
                         padding: const EdgeInsets.all(8.0),
                         child: index % 2 == 0
-                            ? Row(
+                            ? Row(  
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const CircleAvatar(
@@ -382,6 +382,8 @@ class LoadingShimmer {
                         ],
                       ),
                     ));
+              }else{
+                return Text("123");
               }
             },
             itemCount: type == TypeLoading.tickdetail ||
