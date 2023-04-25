@@ -9,7 +9,9 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/respository/contacts_repository.dart';
+import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
+import 'package:midesk/service/socket/socket_service.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/src/auths/authorize.dart';
@@ -139,11 +141,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       contact: state.contact,
                       type: typeScreen.fromTicket,
                     ),
-                    ScreenTicketsContact(
-                      contact: state.contact,
-                      filterTicketStatus: FilterTicketStatus.statusDefault,
-                      filterTimeTicketContact: FilterTimeTicketContact.home,
-                    ),
+                    BlocProvider(
+                        create: (context) =>
+                            TicketsCubit(TicketRepository(), SocketService()),
+                        child: ScreenTicketsContact(
+                          contact: state.contact,
+                          filterTicketStatus: FilterTicketStatus.statusDefault,
+                          filterTimeTicketContact: FilterTimeTicketContact.home,
+                        ))
                     // if ((auth.IsView('social')))
                     //   ScreenActivity(
                     //     ticket: state.contact,
@@ -465,15 +470,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                 ),
                                 ElevatedButton(
                                   onPressed: () {
-                                    context
-                                        .read<TicketsCubit>()
-                                        .actionChangeFilter(
-                                            filterTicketStatus:
-                                                state.filterTicketStatus,
-                                            id: state.idcontact,
-                                            filterTimeTicket:
-                                                state.filterTimeTicketContact);
-                                    Navigator.pop(context);
+                                    handleSubmitFilter(context, state);
                                   },
                                   style: ElevatedButton.styleFrom(
                                       shape: const StadiumBorder(),
@@ -500,6 +497,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
             },
           );
         }));
+  }
+
+  void handleSubmitFilter(BuildContext context, TicketsState state) {
+    context.read<TicketsCubit>().actionChangeFilter(
+        filterTicketStatus: state.filterTicketStatus,
+        id: state.idcontact,
+        filterTimeTicket: state.filterTimeTicketContact);
+    Navigator.pop(context);
   }
 }
 

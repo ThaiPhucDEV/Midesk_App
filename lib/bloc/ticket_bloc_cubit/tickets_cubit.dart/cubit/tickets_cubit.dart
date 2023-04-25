@@ -30,17 +30,14 @@ class TicketsCubit extends Cubit<TicketsState> {
 
         if (int.tryParse(id) == idUser) {
           Ticketdetail dbTicket = await fetchTicketsDetail(idTicket.toString());
-
-          // content: item.getTicketsComment.content,
-          // contentSystem: item.getTicketsComment.contentSystem,
-          var channel = dbTicket.channel;
-          var title = dbTicket.title;
-          var nameRequest = dbTicket.requesterInfo.fullname;
-          var ticketId = dbTicket.ticketId;
-          var idticket = dbTicket.id;
-          var priority = dbTicket.priority;
-          var status = dbTicket.status;
-          var datecreate = dbTicket.getTicketsDetail.last.dateCreate;
+          String channel = dbTicket.channel;
+          String title = dbTicket.title;
+          String nameRequest = dbTicket.requesterInfo.fullname;
+          String ticketId = dbTicket.ticketId;
+          int idticket = dbTicket.id;
+          int priority = dbTicket.priority;
+          String status = dbTicket.status;
+          int datecreate = dbTicket.getTicketsDetail.last.dateCreate;
           String nameAssign = dbTicket.getTicketAssign.fullname;
           String content = dbTicket.getTicketsDetail.last.content;
           // String contentSymstem = dbTicket.getTicketsDetail.contentSystem;
@@ -50,9 +47,7 @@ class TicketsCubit extends Cubit<TicketsState> {
               id: idticket,
               title: title,
               ticketId: ticketId,
-              getTicketsComment: GetTicketsComment.empty(
-                content: content,
-              ),
+              getTicketsComment: GetTicketsComment.empty(content: content),
               requesterInfo: RequesterInfo.empty(fullname: nameRequest),
               priority: priority,
               datecreate: datecreate,
@@ -69,13 +64,9 @@ class TicketsCubit extends Cubit<TicketsState> {
         }
       },
     );
-    // socket.listenMessageTicket((newMessages) {
-    //   print('data jsonnn' + newMessages.toString());
-    // });
   }
 
-  // var a = PreferenceUtils.init();
-  fetchTicketsDetail(String id) async {
+  Future fetchTicketsDetail(String id) async {
     return await repository.fetchTicketDetail(id).then((value) {
       return value;
     });
@@ -258,22 +249,23 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
     }).onError((AppException error, stackTrace) {
-      print(error.message); //no khong log ra
-      print(error.message);
-      print(error.message);
       if (error is TimeoutException) {
         emit(state.copyWith(
-          message: error.message,
-          tickets: [],
-        ));
+            tickets: [], status: StateStatus.failure, message: error.message));
+      }
+
+      if (error is PageNotFoundException) {
+        emit(state.copyWith(
+            status: StateStatus.failure, message: 'page not found'));
+      } else if (error is ManyRequestException) {
+        emit(state.copyWith(
+            status: StateStatus.failure, message: 'Many requester to Server'));
       }
       if (error is UnauthorisedException) {
         emit(state.copyWith(
             status: StateStatus.failureToken,
             message: 'Please refresh layout !'));
-      } else
-        emit(state.copyWith(
-            status: StateStatus.failure, message: error.message));
+      }
     });
   }
 
@@ -283,8 +275,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(
         filterTicketStatus: filterTicketStatus,
         filterTimeTicketContact: filterTimeTicketContact));
-  } // mơi tìm dc kèo SEO cho dục, t ăn hoa hồng
-  //mấy màn hình kia cug v mà ko sao ,có th này là bị quài à
+  }
 
   /*----ticket contacts---*/
   Future actionChangeFilter({
@@ -296,7 +287,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     await repository
         .fetchTicketContacts(
       id: id,
-      limit: limit,
+      page: state.page,
       filter: filterTimeTicket,
       filterTicketStatus: filterTicketStatus,
     )
@@ -320,7 +311,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     await repository
         .fetchTicketContacts(
-            limit: limit,
+            page: state.page,
             id: id!,
             filter: filter,
             filterTicketStatus: filterTicketStatus)

@@ -31,9 +31,9 @@ class AppEnvironment {
     } else {
       // Dev URL
       if (version == "v3") {
-        return url_prd;
+        return url;
       } else {
-        return base_prd_v2;
+        return baseV2;
       }
     }
   }

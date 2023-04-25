@@ -232,18 +232,9 @@ class TicketRepository {
     try {
       var result = await api.filterTicket(filter: filter, id: id, page: page);
       return result;
-    } on PageNotFoundException catch (e) {
-      print(e.message);
-      return Future.error('Page not found');
-    } on ManyRequestException catch (e) {
-      print(e.message);
-      return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
-      print(e.message);
-      return Future.error("Bad Request");
-    } on TimeOutException catch (e) {
-      print(e.message);
-      return Future.error(AppString.textInternetFail);
+    } on AppException catch (e) {
+      print(e.errorCode);
+      return Future.error(e);
     }
   }
 
@@ -364,13 +355,13 @@ class TicketRepository {
 
   Future<Datas1> fetchTicketContacts(
       {int? id,
-      required int limit,
+      required int page,
       required FilterTimeTicketContact filter,
       required FilterTicketStatus filterTicketStatus}) async {
     try {
       var response = await api.filterTicketsContactApi(
           id: id ?? 0,
-          limit: limit,
+          page: page,
           filterTimeFilter: filter,
           filterTicketStatus: filterTicketStatus);
       var data = Datas1.fromJson(response['data']);

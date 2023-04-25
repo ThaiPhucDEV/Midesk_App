@@ -20,13 +20,13 @@ class TicketAPI {
 
   Future<dynamic> filterTicketsContactApi(
       {FilterTimeTicketContact filterTimeFilter = FilterTimeTicketContact.home,
-      required int limit,
+      required int page,
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
     try {
       var param = {
-        'page': '1',
-        'limit': 20,
+        'page': page,
+        // 'limit': 20,
         'datetime': filterTimeFilter.time,
         'search_or': 'status<like>${filterTicketStatus.status}'
       };
@@ -157,8 +157,12 @@ class TicketAPI {
         params.addAll(params2);
         break;
       default:
-        url;
-        params;
+        url = 'deleteList/ticket';
+        params2 = {
+          'order_by': 'id:DESC',
+        };
+        params.addAll(params2);
+
         break;
     }
     try {

@@ -143,6 +143,7 @@ class TicketsState {
   final List<dynamic> departments;
   final int selectedDepartment;
   int isCount = 0;
+
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
   final TicketsFilter filter;
