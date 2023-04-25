@@ -121,7 +121,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  itemTags(String title, var color, ContactsState state) {
+  itemTags(String title, dynamic color, ContactsState state) {
     return IntrinsicWidth(
       child: GestureDetector(
         onTap: () {},
@@ -133,17 +133,17 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
             child: Row(
               children: [
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: kWhiteColor),
+                Expanded(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: kWhiteColor),
+                  ),
                 ),
-                const SizedBox(width: 5),
-                state.isEdit == false
-                    ? SizedBox()
-                    : const Icon(Icons.highlight_remove_outlined,
-                        size: 15, color: kWhiteColor)
+                if (state.isEdit == true)
+                  const Icon(Icons.highlight_remove_outlined,
+                      size: 15, color: kWhiteColor)
               ],
             )),
       ),
@@ -272,35 +272,56 @@ class _ScreenProfileState extends State<ScreenProfile> {
         //     Column(
         //       children: [...itemPhone],
         //     )),
-        Container(
-          padding: const EdgeInsets.all(10.0),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: Text(AppString.textPhone + ' :'.toString(),
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                )),
-            Expanded(
-                flex: 4,
-                child: Padding(
-                    padding: const EdgeInsets.only(left: 15.0),
-                    child: Column(
-                      children: [...itemPhone],
-                    ))),
-            Expanded(
-                child: Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: state.isEdit == true
-                        ? dialogEdit(context,
-                            title: AppString.textPhone,
-                            controller: phoneController,
-                            submit: () {})
-                        : Text('')))
-          ]),
-        ),
+        _buildItem(
+            AppString.textPhone + ':',
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [...itemPhone],
+            ),
+            dialogEdit(context,
+                title: AppString.textPhone,
+                controller: phoneController,
+                submit: () {}),
+            state),
+        // Container(
+        //   padding: const EdgeInsets.all(10.0),
+        //   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        //     Expanded(
+        //         flex: 2,
+        //         child: Padding(
+        //           padding: const EdgeInsets.only(top: 16),
+        //           child: Text(AppString.textPhone + ' :'.toString(),
+        //               style: const TextStyle(fontWeight: FontWeight.bold)),
+        //         )),
+        //     Expanded(
+        //         flex: 4,
+        //         child: Padding(
+        //             padding: const EdgeInsets.only(left: 15.0),
+        //             child: Column(
+        //               children: [...itemPhone],
+        //             ))),
+        //     Expanded(
+        //         child: Padding(
+        //             padding: const EdgeInsets.only(top: 16),
+        //             child: state.isEdit == true
+        //                 ? dialogEdit(context,
+        //                     title: AppString.textPhone,
+        //                     controller: phoneController,
+        //                     submit: () {})
+        //                 : Text('')))
+        //   ]),
+        // ),
 
+        _buildItem(
+            AppString.textPhone + ' :'.toString(),
+            Column(
+              children: [...itemPhone],
+            ),
+            dialogEdit(context,
+                title: AppString.textPhone,
+                controller: phoneController,
+                submit: () {}),
+            state),
         _buildItem(
             AppString.textEmail + ':',
             Column(
@@ -340,52 +361,40 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 controller: addressController,
                 submit: () {}),
             state),
-        (widget.contact.relationTitle != "")
-            ? _buildItem(
-                AppString.textRelationship + ':',
+        if (widget.contact.relationTitle != "")
+          _buildItem(
+              '${AppString.textRelationship}:',
+              Wrap(children: [
                 itemTags('${widget.contact.relationTitle} ',
-                    widget.contact.relationColor.HextoColor(), state),
-                Container(),
-                state
-                // DialogEdit(context,
-                //     title: AppString.textRelationship,
-                //     controller: RelationshipController,
-                //
-                //     ok: null)
-                )
-            : _buildItem(AppString.textRelationship + ':', const Text(''),
-                Container(), state
-                // DialogEdit(context,
-                //     title: AppString.textRelationship,
-                //     controller: RelationshipController,
-                //
-                //     ok: null)
-                ),
-        (widget.contact.groupTitle != "")
-            ? _buildItem(
-                AppString.textGroup + ' :',
+                    widget.contact.relationColor.HextoColor(), state)
+              ]),
+              Container(),
+              state
+              // DialogEdit(context,
+              //     title: AppString.textRelationship,
+              //     controller: RelationshipController,
+              //
+              //     ok: null)
+              ),
+        if (widget.contact.groupTitle != "")
+          _buildItem(
+              '${AppString.textGroup} :',
+              Wrap(children: [
                 _buildItemGroup('${widget.contact.groupTitle} ',
                     widget.contact.groupColor.HextoColor(), state, onData: () {
                   print('print haha');
-                }),
-                Container(),
-                state
-                // DialogEdit(context,
-                //     title: AppString.textGroup,
-                //     controller: GroupController,
-                //
-                //     ok: null)
-                )
-            : _buildItem(
-                AppString.textGroup + ' :', const Text(''), Container(), state
-                // DialogEdit(context,
-                //     title: AppString.textGroup,
-                //     controller: GroupController,
-                //
-                //     ok: null)
-                ),
+                })
+              ]),
+              Container(),
+              state
+              // DialogEdit(context,
+              //     title: AppString.textGroup,
+              //     controller: GroupController,
+              //
+              //     ok: null)
+              ),
         _buildItem(
-            AppString.textTag + ':',
+            '${AppString.textTag}:',
             Wrap(
               children: [...itemTag],
             ),
@@ -398,11 +407,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
             //     ok: null)
             ),
         _buildItem(
-            AppString.textOwner + ':',
+            '${AppString.textOwner}:',
             Wrap(
               children: [...itemOwner],
             ),
-            Container(),
+            SizedBox(),
             state),
         _buildItem(
             AppString.textCreatedTime,
@@ -437,12 +446,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
           padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
           child: Row(
             children: [
-              Text(
-                title.toString(),
-                textAlign: TextAlign.center,
-                style: const TextStyle(color: kWhiteColor),
+              Expanded(
+                child: Text(
+                  title.toString(),
+                  textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: kWhiteColor),
+                ),
               ),
-              const SizedBox(width: 5),
               state.isEdit == false
                   ? const SizedBox()
                   : const Icon(Icons.highlight_remove_sharp,
@@ -466,37 +477,77 @@ class _ScreenProfileState extends State<ScreenProfile> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Expanded(
-            child: Row(
-              children: [
-                // Padding(
-                //   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
-                //   child: PopupMenuButton(
-                //     icon: const Icon(
-                //       Icons.phone,
-                //       // null,
-                //       size: 15.0,
-                //     ),
-                //     offset: const Offset(-10, 50),
-                //     itemBuilder: (BuildContext context) => [
-                //       PopupMenuItem(child: Text(strings.textDiDong)),
-                //       PopupMenuItem(child: Text(strings.textZalo)),
-                //     ],
-                //   ),
-                // ),
-                // InkWell(
-                //   child: SvgPicture.asset(
-                //     'assets/icon/chat-profile.svg',
-                //     width: 20.0,
-                //     height: 20.0,
-                //   ),
-                //   onTap: () {},
-                // ),
-              ],
-            ),
-          )
+          // Expanded(
+          //   child: Row(
+          //     children: [
+          //       // Padding(
+          //       //   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
+          //       //   child: PopupMenuButton(
+          //       //     icon: const Icon(
+          //       //       Icons.phone,
+          //       //       // null,
+          //       //       size: 15.0,
+          //       //     ),
+          //       //     offset: const Offset(-10, 50),
+          //       //     itemBuilder: (BuildContext context) => [
+          //       //       PopupMenuItem(child: Text(strings.textDiDong)),
+          //       //       PopupMenuItem(child: Text(strings.textZalo)),
+          //       //     ],
+          //       //   ),
+          //       // ),
+          //       // InkWell(
+          //       //   child: SvgPicture.asset(
+          //       //     'assets/icon/chat-profile.svg',
+          //       //     width: 20.0,
+          //       //     height: 20.0,
+          //       //   ),
+          //       //   onTap: () {},
+          //       // ),
+          //     ],
+          //   ),
+          // )
         ],
       ),
+      // Row(
+      //   children: [
+      //     Expanded(
+      //       child: Text(
+      //         '${number}',
+      //         style: const TextStyle(fontSize: 13.0),
+      //         overflow: TextOverflow.ellipsis,
+      //       ),
+      //     ),
+      //     // Expanded(
+      //     //   child: Row(
+      //     //     children: [
+      //     //       // Padding(
+      //     //       //   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
+      //     //       //   child: PopupMenuButton(
+      //     //       //     icon: const Icon(
+      //     //       //       Icons.phone,
+      //     //       //       // null,
+      //     //       //       size: 15.0,
+      //     //       //     ),
+      //     //       //     offset: const Offset(-10, 50),
+      //     //       //     itemBuilder: (BuildContext context) => [
+      //     //       //       PopupMenuItem(child: Text(strings.textDiDong)),
+      //     //       //       PopupMenuItem(child: Text(strings.textZalo)),
+      //     //       //     ],
+      //     //       //   ),
+      //     //       // ),
+      //     //       // InkWell(
+      //     //       //   child: SvgPicture.asset(
+      //     //       //     'assets/icon/chat-profile.svg',
+      //     //       //     width: 20.0,
+      //     //       //     height: 20.0,
+      //     //       //   ),
+      //     //       //   onTap: () {},
+      //     //       // ),
+      //     //     ],
+      //     //   ),
+      //     // )
+      //   ],
+      // ),
     );
   }
 
@@ -515,8 +566,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 alignment: Alignment.centerLeft,
                 child: Padding(
                     padding: const EdgeInsets.only(left: 15.0),
-                    child: widget ?? Text('-')))),
-        Expanded(flex: 1, child: state.isEdit == true ? widget2 : Text(''))
+                    child: widget ?? const Text('-')))),
+        Expanded(
+            flex: 1, child: state.isEdit == true ? widget2 : const Text(''))
       ]),
     );
   }
