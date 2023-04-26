@@ -1,9 +1,8 @@
-import 'package:midesk/network/constant_base_url.dart';
+import 'package:midesk/network/constants_base.dart';
 
 import '../network/rest_api.dart';
 
 class FirebaseTokenRepository {
-  
   Future insertToken(String token, String platform, String deviceId,
       String deviceName, int? userId) async {
     final apiDioHttpProvider = DioHttpProvider();

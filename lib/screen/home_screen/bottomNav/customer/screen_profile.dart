@@ -1,23 +1,33 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:injectable/injectable.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 //import 'package:midesk/model/chat/Message.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/utils/date_common.dart';
 import 'package:path/path.dart';
 
 import '../../../../model/home/contacts/contacts.dart';
 import '../../../../utils/app_string.dart';
 import '../../../navigation/router.dart';
 
+enum typeScreen { fromTicket, fromChat }
+
+// ignore: must_be_immutable
 class ScreenProfile extends StatefulWidget {
-  ScreenProfile({Key? key, required this.contact}) : super(key: key);
+  ScreenProfile({Key? key, required this.contact, required this.type})
+      : super(key: key);
   Contact contact;
+  typeScreen type;
   @override
   State<ScreenProfile> createState() => _ScreenProfileState();
 }
@@ -34,7 +44,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
   TextEditingController groupController = TextEditingController();
   TextEditingController tagController = TextEditingController();
   TextEditingController ownerController = TextEditingController();
-
   @override
   void initState() {
     // TODO: implement initState
@@ -52,43 +61,98 @@ class _ScreenProfileState extends State<ScreenProfile> {
     tagController.text =
         widget.contact.getAllTag.map((e) => (e.name)).join(", ");
     ownerController.text =
-        widget.contact.getAssginAgent.map((e) => (e.fullname)).join(", ");
+        widget.contact.getAssginAgent.map((e) => (e.fullname)).toString();
   }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: _buildBody(context),
+    return BlocBuilder<ContactsCubit, ContactsState>(
+      builder: (context, state) {
+        return Scaffold(
+          appBar: widget.type == typeScreen.fromChat
+              ? AppBar(
+                  actions: [
+                    PopupMenuButton<int>(
+                      itemBuilder: (context) => [
+                        const PopupMenuItem(
+                          value: 1,
+                          child: Text(
+                            "Edit",
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      ],
+                      onSelected: (int menu) {
+                        if (menu == 1) {
+                          BlocProvider.of<ContactsCubit>(context)
+                              .isEdit(state.isEdit);
+                        }
+                        // else if (menu == 2) {
+                        //   Navigator.of(context).push(
+                        //       CupertinoPageRoute(builder: (context) => TicketPage()));
+                        // } else if (menu == 3) {
+                        //   _buildActionPriority(context, 'Leave Conversation',
+                        //       _buildItemPriority(context, priority, colorPri));
+                        // }
+                      },
+                      icon: const Icon(
+                        Icons.more_vert_rounded,
+                        color: Colors.white,
+                      ),
+                      offset: const Offset(40, 50.0),
+                    )
+                  ],
+                  elevation: 0,
+                  backgroundColor: kThemeApp,
+                  title: const Text(
+                    'Information Contact',
+                    style: TextStyle(fontSize: 18.0),
+                  ),
+                  centerTitle: true,
+                )
+              : null,
+          body: SingleChildScrollView(
+            child: _buildBody(context, state),
+          ),
+        );
+      },
     );
   }
 
-  itemTags(String title, var color) {
+  itemTags(String title, dynamic color, ContactsState state) {
     return IntrinsicWidth(
       child: GestureDetector(
-        onTap: () {
-          print('tapped');
-        },
+        onTap: () {},
         child: Container(
-            child: Row(
-              children: [
-                Text(
-                  title.toString(),
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: kWhiteColor),
-                ),
-                SizedBox(width: 5),
-                Icon(Icons.dangerous, size: 15, color: kWhiteColor)
-              ],
-            ),
+            decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.all(Radius.circular(12.0))),
             padding:
                 const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-            color: color),
+            child: Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: kWhiteColor),
+                  ),
+                ),
+                // const SizedBox(width: 5),
+                state.isEdit == false
+                    ? SizedBox()
+                    : const Icon(Icons.highlight_remove_outlined,
+                        size: 15, color: kWhiteColor)
+              ],
+            )),
       ),
     );
   }
 
-  _buildBody(BuildContext context) {
+  _buildBody(BuildContext context, ContactsState state) {
     var dataCompany = widget.contact.getCustomer
         .map((e) => Text(e.fullname.toString()))
         .toList();
@@ -107,14 +171,14 @@ class _ScreenProfileState extends State<ScreenProfile> {
         .map((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemTags(e.fullname, '#DEDEDE'.HextoColor()),
+              child: itemTags(e.fullname, Colors.green, state),
             ))
         .toList();
     var itemTag = widget.contact.getAllTag
         .map<Widget>((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemTags(e.name, e.color.HextoColor()),
+              child: itemTags(e.name, e.color.HextoColor(), state),
             ))
         .toList();
 
@@ -139,22 +203,37 @@ class _ScreenProfileState extends State<ScreenProfile> {
         SizedBox(height: 5),
         InkWell(
           onTap: () {
-            Navigator.pushNamed(context, RoutePaths.screen_createTicket);
+            if (widget.contact.email.isEmpty && widget.contact.phone.isEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                  content: Text(
+                      'Email and Phone is empty, please choose another contact!')));
+            } else {
+              ArgNewTicket data = ArgNewTicket(
+                  newContact: widget.contact,
+                  newScreen: NewScreen.ticketprofile);
+              Navigator.pushNamed(context, RoutePaths.screen_createTicket,
+                  arguments: data);
+            }
           },
-          child: Container(
-            decoration: BoxDecoration(
-                color: kDarkTurquoiseColor,
-                borderRadius: BorderRadius.circular(5)),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Image.asset(
-                'assets/images/ticketplus.png',
-                height: 30,
-              ),
-            ),
-          ),
+          child: (state.isEdit == false)
+              ? Container(
+                  decoration: BoxDecoration(
+                      color: kDarkTurquoiseColor,
+                      borderRadius: BorderRadius.circular(5)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Image.asset(
+                      'assets/images/ticketplus.png',
+                      height: 30,
+                    ),
+                  ),
+                )
+              : SizedBox(),
         ),
-        SizedBox(height: 15),
+        const SizedBox(height: 15),
         // _buildItem(
         //     AppString.textName + ":",
         //     Text(
@@ -171,58 +250,65 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 dialogEdit(context,
                     title: AppString.textCompany,
                     controller: companyController,
-                    cancel: null,
-                    ok: null))
+                    submit: () {}),
+                state)
             : _buildItem(
                 AppString.textCompany + ':',
                 const Text(AppString.textUnknow),
                 dialogEdit(context,
                     title: AppString.textCompany,
                     controller: companyController,
-                    cancel: null,
-                    ok: null)),
+                    submit: () {}),
+                state),
         _buildItem(
             AppString.textPosition + ':',
             Text('${widget.contact.position} '),
             dialogEdit(context,
                 title: AppString.textPosition,
                 controller: positionController,
-                cancel: null,
-                ok: null)),
+                submit: () {}),
+            state),
         // không xóa ,ẩn tạm thời icon Phone
         // _buildItem(
         //     AppString.textPhone + ':',
         //     Column(
         //       children: [...itemPhone],
         //     )),
-        Container(
-          padding: const EdgeInsets.all(10.0),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-                flex: 2,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: Text(AppString.textPhone + ' :'.toString(),
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                )),
-            Expanded(
-                flex: 4,
-                child: Padding(
-                    padding: const EdgeInsets.only(left: 15.0),
-                    child: Column(
-                      children: [...itemPhone],
-                    ))),
-            Expanded(
-                child: Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: dialogEdit(context,
-                        title: AppString.textPhone,
-                        controller: phoneController,
-                        cancel: null,
-                        ok: null)))
-          ]),
-        ),
+        // Container(
+        //   padding: const EdgeInsets.all(10.0),
+        //   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        //     Expanded(
+        //       child: Padding(
+        //         padding: const EdgeInsets.only(top: 4.0),
+        //         child: Text(AppString.textPhone + ' :'.toString(),
+        //             style: const TextStyle(fontWeight: FontWeight.bold)),
+        //       ),
+        //     ),
+        //     Expanded(
+        //         child: Padding(
+        //             padding: const EdgeInsets.only(left: 15.0),
+        //             child: Column(
+        //               children: [...itemPhone],
+        //             ))),
+        //     if (state.isEdit == true)
+        //       Expanded(
+        //           child: dialogEdit(context,
+        //               title: AppString.textPhone,
+        //               controller: phoneController,
+        //               submit: () {}))
+        //   ]),
+        // ),
 
+        _buildItem(
+            AppString.textPhone + ' :'.toString(),
+            Column(
+              children: [...itemPhone],
+            ),
+            dialogEdit(context,
+                title: AppString.textPhone,
+                controller: phoneController,
+                submit: () {}),
+            state),
         _buildItem(
             AppString.textEmail + ':',
             Column(
@@ -232,8 +318,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
             dialogEdit(context,
                 title: AppString.textEmail,
                 controller: emailController,
-                cancel: null,
-                ok: null)),
+                submit: () {}),
+            state),
         _buildItem(
             AppString.textFacebook + ':',
             Text(
@@ -242,8 +328,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
             dialogEdit(context,
                 title: AppString.textFacebook,
                 controller: facebookController,
-                cancel: null,
-                ok: null)),
+                submit: () {}),
+            state),
         _buildItem(
             AppString.textZalo + ':',
             Text(
@@ -252,115 +338,117 @@ class _ScreenProfileState extends State<ScreenProfile> {
             dialogEdit(context,
                 title: AppString.textZalo,
                 controller: zaloController,
-                cancel: null,
-                ok: null)),
+                submit: () {}),
+            state),
         _buildItem(
             AppString.textAddress + ":",
             Text(widget.contact.address.toString()),
             dialogEdit(context,
                 title: AppString.textAddress,
                 controller: addressController,
-                cancel: null,
-                ok: null)),
-        (widget.contact.relationTitle != "")
-            ? _buildItem(
-                AppString.textRelationship + ':',
+                submit: () {}),
+            state),
+        if (widget.contact.relationTitle != "")
+          _buildItem(
+              AppString.textRelationship + ':',
+              Wrap(children: [
                 itemTags('${widget.contact.relationTitle} ',
-                    widget.contact.relationColor.HextoColor()),
-                Container()
-                // DialogEdit(context,
-                //     title: AppString.textRelationship,
-                //     controller: RelationshipController,
-                //     cancel: null,
-                //     ok: null)
-                )
-            : _buildItem(
-                AppString.textRelationship + ':', const Text(''), Container()
-                // DialogEdit(context,
-                //     title: AppString.textRelationship,
-                //     controller: RelationshipController,
-                //     cancel: null,
-                //     ok: null)
-                ),
-        (widget.contact.groupTitle != "")
-            ? _buildItem(
-                AppString.textGroup + ' :',
-                _buildItemAction('${widget.contact.groupTitle} ',
-                    widget.contact.groupColor.HextoColor()),
-                Container()
-                // DialogEdit(context,
-                //     title: AppString.textGroup,
-                //     controller: GroupController,
-                //     cancel: null,
-                //     ok: null)
-                )
-            : _buildItem(AppString.textGroup + ' :', const Text(''), Container()
-                // DialogEdit(context,
-                //     title: AppString.textGroup,
-                //     controller: GroupController,
-                //     cancel: null,
-                //     ok: null)
-                ),
+                    widget.contact.relationColor.HextoColor(), state),
+              ]),
+              Container(),
+              state
+              // DialogEdit(context,
+              //     title: AppString.textRelationship,
+              //     controller: RelationshipController,
+              //
+              //     ok: null)
+              ),
+        if (widget.contact.groupTitle != "")
+          _buildItem(
+              AppString.textGroup + ' :',
+              Wrap(children: [
+                _buildItemGroup('${widget.contact.groupTitle} ',
+                    widget.contact.groupColor.HextoColor(), state, onData: () {
+                  print('print haha');
+                })
+              ]),
+              Container(),
+              state
+              // DialogEdit(context,
+              //     title: AppString.textGroup,
+              //     controller: GroupController,
+              //
+              //     ok: null)
+              ),
         _buildItem(
             AppString.textTag + ':',
             Wrap(
               children: [...itemTag],
             ),
-            Container()
+            Container(),
+            state
             // DialogEdit(context,
             //     title: AppString.textTag,
             //     controller: TagController,
-            //     cancel: null,
+            //
             //     ok: null)
             ),
         _buildItem(
-          AppString.textOwner + ':',
-          Wrap(
-            children: [...itemOwner],
-          ),
-          Container(),
-        ),
+            AppString.textOwner + ':',
+            Wrap(
+              children: [...itemOwner],
+            ),
+            Container(),
+            state),
         _buildItem(
-            AppString.textCreatedTime + ' :',
-            Text('15/02/2022 (FakeData)'),
+            AppString.textCreatedTime,
+            Text(DateCommon.convertTimeStampToHumanDate(
+                widget.contact.dateCreate)),
             dialogEdit(context,
-                title: AppString.textCreatedTime,
-                controller: null,
-                cancel: null,
-                ok: null)),
+                title: AppString.textCreatedTime, controller: null, submit: () {
+              null;
+            }),
+            state),
         _buildItem(
-            AppString.textCreatedBy + ' :',
-            Text('Trần Văn Thành (FakeData)'),
+            AppString.textCreatedBy,
+            Text(widget.contact.createByUpdate),
             dialogEdit(context,
-                title: AppString.textCreatedBy,
-                controller: null,
-                cancel: null,
-                ok: null)),
+                title: AppString.textCreatedBy, controller: null, submit: () {
+              null;
+            }),
+            state),
       ]),
     );
   }
 
-  _buildItemAction(dynamic title, var color) {
+  _buildItemGroup(dynamic title, var color, ContactsState state,
+      {required Function onData}) {
     return IntrinsicWidth(
       child: GestureDetector(
-        onTap: () {
-          print('tapped');
-        },
+        onTap: () => onData(),
         child: Container(
-            child: Row(
-              children: [
-                Text(
+          decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.all(Radius.circular(12.0))),
+          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+          child: Row(
+            children: [
+              Flexible(
+                child: Text(
                   title.toString(),
+                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: kWhiteColor),
                 ),
-                SizedBox(width: 5),
-                Icon(Icons.dangerous, size: 15, color: kWhiteColor)
-              ],
-            ),
-            padding:
-                const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-            color: color),
+              ),
+              // const SizedBox(width: 5),
+              state.isEdit == false
+                  ? const SizedBox()
+                  : const Icon(Icons.highlight_remove_sharp,
+                      size: 15, color: kWhiteColor)
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -368,50 +456,56 @@ class _ScreenProfileState extends State<ScreenProfile> {
   _buildItemPhone({required String number}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 0.0),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              '${number}',
-              style: const TextStyle(fontSize: 13.0),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Expanded(
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 0.0, right: 8.0),
-                  child: PopupMenuButton(
-                    icon: Icon(
-                      // Icons.phone,
-                      null,
-                      size: 20,
-                    ),
-                    offset: const Offset(-10, 50),
-                    itemBuilder: (BuildContext context) => [
-                      PopupMenuItem(child: Text(AppString.textDiDong)),
-                      PopupMenuItem(child: Text(AppString.textZalo)),
-                    ],
-                  ),
-                ),
-                // InkWell(
-                //   child: SvgPicture.asset(
-                //     'assets/icon/chat-profile.svg',
-                //     width: 20.0,
-                //     height: 20.0,
-                //   ),
-                //   onTap: () {},
-                // ),
-              ],
-            ),
-          )
-        ],
+      child: Text(
+        '${number}',
+        style: const TextStyle(fontSize: 13.0),
+        overflow: TextOverflow.ellipsis,
       ),
+      // Row(
+      //   children: [
+      //     Expanded(
+      //       child: Text(
+      //         '${number}',
+      //         style: const TextStyle(fontSize: 13.0),
+      //         overflow: TextOverflow.ellipsis,
+      //       ),
+      //     ),
+      //     // Expanded(
+      //     //   child: Row(
+      //     //     children: [
+      //     //       // Padding(
+      //     //       //   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
+      //     //       //   child: PopupMenuButton(
+      //     //       //     icon: const Icon(
+      //     //       //       Icons.phone,
+      //     //       //       // null,
+      //     //       //       size: 15.0,
+      //     //       //     ),
+      //     //       //     offset: const Offset(-10, 50),
+      //     //       //     itemBuilder: (BuildContext context) => [
+      //     //       //       PopupMenuItem(child: Text(strings.textDiDong)),
+      //     //       //       PopupMenuItem(child: Text(strings.textZalo)),
+      //     //       //     ],
+      //     //       //   ),
+      //     //       // ),
+      //     //       // InkWell(
+      //     //       //   child: SvgPicture.asset(
+      //     //       //     'assets/icon/chat-profile.svg',
+      //     //       //     width: 20.0,
+      //     //       //     height: 20.0,
+      //     //       //   ),
+      //     //       //   onTap: () {},
+      //     //       // ),
+      //     //     ],
+      //     //   ),
+      //     // )
+      //   ],
+      // ),
     );
   }
 
-  _buildItem(String title, Widget widget, Widget widget2) {
+  _buildItem(
+      String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -425,14 +519,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 alignment: Alignment.centerLeft,
                 child: Padding(
                     padding: const EdgeInsets.only(left: 15.0),
-                    child: widget))),
-        Expanded(flex: 1, child: widget2)
+                    child: widget ?? const Text('-')))),
+        Expanded(
+            flex: 1, child: state.isEdit == true ? widget2 : const Text(''))
       ]),
     );
   }
 
   dialogEdit(BuildContext context,
-      {required title, required controller, required cancel, required ok}) {
+      {required title, required controller, required Function submit}) {
     return GestureDetector(
       onTap: () => showDialog(
           context: context,
@@ -459,11 +554,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   padding: const EdgeInsets.only(bottom: 15, right: 25),
                   child: GestureDetector(
                     onTap: () async {
-                      cancel;
                       Navigator.pop(context);
                     },
                     child: Text(
-                      AppString.textCancel,
+                      AppString.textCancel.toUpperCase(),
                       style: TextStyle(
                           color: kBlueColor,
                           fontWeight: FontWeight.bold,
@@ -475,11 +569,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   padding: const EdgeInsets.only(right: 25, bottom: 15),
                   child: GestureDetector(
                     onTap: () async {
-                      ok;
-                      Navigator.pop(context);
+                      submit;
+                      // Navigator.pop(context);
                     },
                     child: Text(
-                      'OK',
+                      AppString.textOk,
                       style: TextStyle(
                           color: kBlueColor,
                           fontWeight: FontWeight.bold,

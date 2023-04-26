@@ -8,11 +8,11 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/timeoutException.dart';
 import 'package:midesk/screen/assistant/login_form.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../bloc/auth_bloc/auth_bloc.dart';
 import '../bloc/auth_bloc/auth_event.dart';
-import '../service/notification_service/service_location.dart';
 import '../utils/app_env.dart';
 import 'app_exception.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -35,6 +35,7 @@ class DioHttpProvider {
       receiveTimeout: const Duration(milliseconds: 60 * 1000),
       baseUrl: url,
     ));
+    dio!.interceptors.clear();
     dio!.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
@@ -50,9 +51,8 @@ class DioHttpProvider {
           }
         },
         onError: (DioError error, handler) async {
-          if (error.response?.statusCode == 403 ||
-              error.response?.statusCode == 401) {
-            await refreshToken();
+          if (error.response?.statusCode == 401) {
+            await refreshToken(); // {1 }
             return handler.resolve(await _retry(error.requestOptions));
           }
           return handler.next(error);
@@ -89,32 +89,6 @@ class DioHttpProvider {
     }
     return responseJson;
   }
-
-  // Future<dynamic> dioPutRequestWithV2(
-  //   String? constantBase, {
-  //   body,
-  //   Map<String, dynamic>? params,
-  // }) async {
-  //   // var responseJson;
-  //   var responseJson;
-  //   try {
-  //     print('dioPutRequest ');
-  //     Response res = await dio!.put(constantBase!,
-  //         data: body,
-  //         options: Options(headers: {
-  //           HttpHeaders.contentTypeHeader: "application/json",
-  //         }),
-  //         queryParameters: params);
-  //     print('HTTP STATUS CODE ' + res.statusCode.toString());
-  //     if (res != null) {
-  //       responseJson = _returnResponse(res);
-  //     }
-  //     return responseJson;
-  //   } catch (_) {
-  //     print("No internet");
-  //   }
-  //   return responseJson;
-  // }
 
   Future<dynamic> dioPatchRequest(
     String? constantBase, {
@@ -174,7 +148,7 @@ class DioHttpProvider {
 
   Future<dynamic> dioGetRequest(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    print("dioGetRequest $url");
+    print("dioGetRequest $url + $constantBase");
     var responseJson;
     try {
       var res = await dio!.get(
@@ -345,6 +319,15 @@ class DioHttpProvider {
     }
   }
 
+  void performLogout() {
+    final myInterceptor = InterceptorsWrapper(
+        onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
+      return handler.next(options);
+    });
+    dio!.interceptors.add(myInterceptor);
+    dio!.interceptors.remove(myInterceptor);
+  }
+
   Future<Response<dynamic>> _retry(RequestOptions requestOptions) async {
     final options = Options(
       method: requestOptions.method,
@@ -361,7 +344,7 @@ class DioHttpProvider {
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
     var id = user.data_user.agent_id;
-    Response response = await dio!.post('v3/auth/refresh/' + ' $id');
+    Response response = await dio!.post('$url' 'v3/auth/refresh/' + ' $id');
     var jsonInput = jsonDecode(response.toString());
 
     if (response.statusCode == 200) {

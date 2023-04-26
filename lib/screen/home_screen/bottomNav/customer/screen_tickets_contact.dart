@@ -5,11 +5,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../model/home/contacts/contact.dart';
-import '../../../../utils/app_string.dart';
 
 class ScreenTicketsContact extends StatefulWidget {
   ScreenTicketsContact({
@@ -44,6 +44,10 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
       padding: EdgeInsets.symmetric(horizontal: 5.0, vertical: 10.0),
       child: BlocBuilder<TicketsCubit, TicketsState>(
         builder: (context, state) {
+          if (state.status == StateStatus.loading) {
+            // return ItemLoading();
+            return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
+          }
           if (state.status == StateStatus.failure) {
             return Center(
                 child: Text(
@@ -62,6 +66,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                       var item = state.contacts.data[index];
                       // return ItemTicket(ticket: state.tickets.data[index]);
                       return ItemTicket(
+                          isDeleted: item.isDeleted,
                           indexx: index,
                           fullnameAssign: item.getTicketAssigncontact.fullname,
                           contentSystem:
@@ -98,7 +103,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                     ],
                   ));
           } else {
-            return ItemLoading(title: AppString.textLoadingWait);
+            return ItemLoading();
           }
         },
       ),

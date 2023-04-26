@@ -1,28 +1,35 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
-import 'package:midesk/screen/chat/infomation/pages/edit_description.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_email.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_image.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_name.dart';
 import 'package:midesk/screen/chat/infomation/pages/edit_phone.dart';
-import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
-import '../user/user.dart';
+import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../widgets/display_image_widget.dart';
 import '../user/user_data.dart';
 import 'package:flutter/cupertino.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({Key? key, required this.contact}) : super(key: key);
-  final ChatContact contact;
+  ProfilePage({Key? key, required this.contact}) : super(key: key);
+  ChatContact contact;
   @override
   _ProfilePageState createState() => _ProfilePageState();
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  // late ChatPageCubit _cubit;
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    // _cubit = context.read<ChatPageCubit>();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return DefaultTabController(
         length: 3,
@@ -176,7 +183,7 @@ class _ProfilePageState extends State<ProfilePage> {
             ))
         .toList();
 
-    var itemTags = widget.contact.tag_list
+    var itemTags = widget.contact.tagList
         .map<Widget>((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
@@ -196,7 +203,7 @@ class _ProfilePageState extends State<ProfilePage> {
         .map<Widget>((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemOwners(e.agent_name),
+              child: itemOwners(e.fullname),
             ))
         .toList();
 
@@ -214,7 +221,7 @@ class _ProfilePageState extends State<ProfilePage> {
               child: Padding(
                   padding: const EdgeInsets.all(10.0),
                   child: _checkAvatarUser(
-                      widget.contact.avatar, widget.contact.zalo_avatar))),
+                      widget.contact.avatar, widget.contact.zaloAvatar))),
           // child: DisplayImage(
           //   imagePath: 'https://tinypng.com/images/social/website.jpg',
           //   onPressed: () {},
@@ -240,16 +247,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   )),
         _buildItem(
             'Position:',
-            widget.contact.position == ''
-                ? const Text(
-                    'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
-                  )
-                : Text(
-                    widget.contact.position.toString(),
-                    style: const TextStyle(fontSize: 16.0),
-                  )),
+            Text(
+              widget.contact.position,
+              style:
+                  const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+            )),
         _buildItem(
             'Phone:',
             widget.contact.phone.isEmpty
@@ -261,59 +263,33 @@ class _ProfilePageState extends State<ProfilePage> {
                 : Column(
                     children: [...itemPhone],
                   )),
-        Row(children: const [
-          Expanded(
-            child: Text(' '),
-          ),
-        ]),
+        Row(children: const []),
         _buildItem(
             'Email:',
-            widget.contact.email == ''
-                ? const Text(
-                    'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
-                  )
-                : Text(
-                    widget.contact.email.toString(),
-                    style: TextStyle(fontSize: 16.0),
-                  )),
+            Text(
+              widget.contact.email.toString(),
+              style: TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+            )),
         _buildItem(
             'Facebook:',
-            widget.contact.facebook_name == ''
-                ? const Text(
-                    'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
-                  )
-                : Text(
-                    widget.contact.facebook_name.toString(),
-                    style: TextStyle(fontSize: 16.0),
-                  )),
+            Text(
+              widget.contact.facebookName.toString(),
+              style: TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+            )),
         _buildItem(
             'Zalo:',
-            widget.contact.zalo_name == ''
-                ? const Text(
-                    'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
-                  )
-                : Text(
-                    widget.contact.zalo_name.toString(),
-                    style: const TextStyle(fontSize: 16.0),
-                  )),
+            Text(
+              widget.contact.zaloName,
+              style:
+                  const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+            )),
         _buildItem(
             'Address:',
-            widget.contact.address == ''
-                ? const Text(
-                    'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
-                  )
-                : Text(
-                    widget.contact.address.toString(),
-                    style: const TextStyle(fontSize: 16.0),
-                  )),
+            Text(
+              widget.contact.address,
+              style:
+                  const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+            )),
         _buildItem(
             'Relationship:',
             widget.contact.relation.isEmpty
@@ -327,19 +303,14 @@ class _ProfilePageState extends State<ProfilePage> {
                   )),
         _buildItem(
             'Group:',
-            widget.contact.group.group_name == ''
-                ? const Text(
-                    'Unknown',
-                    style:
-                        TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
-                  )
-                : Text(
-                    widget.contact.group.group_name.toString(),
-                    style: const TextStyle(fontSize: 16.0),
-                  )),
+            Text(
+              widget.contact.groupTitle,
+              style:
+                  const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
+            )),
         _buildItem(
             'Tag:',
-            widget.contact.tag_list.isEmpty
+            widget.contact.tagList.isEmpty
                 ? const Text(
                     'Unknown',
                     style:
@@ -479,28 +450,29 @@ class _ProfilePageState extends State<ProfilePage> {
 
   itemTags(String title, var color) {
     return Container(
+        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+        color: color,
         child: Text(
-          title.toString(),
+          title,
           textAlign: TextAlign.center,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(color: Colors.black),
-        ),
-        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-        color: color);
+        ));
   }
 
   itemRelation(String title, var color) {
     return Container(
-        width: SizeExtension.safeBlockVertical! * 20.0,
-        child: Text(
-          title.toString(),
-          //textAlign: TextAlign.center,
-          //overflow: TextOverflow.ellipsis,
-          style:
-              const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
-        ),
-        padding: const EdgeInsets.all(5.0),
-        color: color);
+      padding: const EdgeInsets.all(5.0),
+      color: color,
+      width: SizeExtension.safeBlockVertical! * 20.0,
+      child: Text(
+        title,
+        //textAlign: TextAlign.center,
+        //overflow: TextOverflow.ellipsis,
+        style:
+            const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+      ),
+    );
   }
 
   itemCompany(String title) {
@@ -516,15 +488,16 @@ class _ProfilePageState extends State<ProfilePage> {
 
   itemOwners(String title) {
     return Container(
-        width: SizeExtension.safeBlockVertical! * 20.0,
-        child: Text(
-          title.toString(),
-          //textAlign: TextAlign.center,
-          //overflow: TextOverflow.ellipsis,
-          style:
-              const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
-        ),
-        padding: const EdgeInsets.all(5.0),
-        color: Colors.blue);
+      width: SizeExtension.safeBlockVertical! * 20.0,
+      padding: const EdgeInsets.all(5.0),
+      color: Colors.blue,
+      child: Text(
+        title,
+        //textAlign: TextAlign.center,
+        //overflow: TextOverflow.ellipsis,
+        style:
+            const TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+      ),
+    );
   }
 }

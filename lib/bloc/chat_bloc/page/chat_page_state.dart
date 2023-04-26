@@ -1,51 +1,55 @@
 part of 'chat_page_cubit.dart';
 
-abstract class ChatPageState {
-  const ChatPageState();
-  @override
-  List<Object?> get props => [];
-}
+enum Status { init, loading, success, failure }
 
-class ChatPageInitial extends ChatPageState {
-  @override
-  List<Object?> get props => [];
-}
-
-class ChatPageLoading extends ChatPageState {
-  ChatPageLoading({
-    required this.isFirstFetch,
-  });
-
-  late bool isFirstFetch;
-
-  @override
-  List<Object?> get props => [];
-}
-
-class ChatPageLoaded extends ChatPageState {
-  final List<BaseMessenger> messageDetails;
-  // final List<MessageDetail> BaseMessenger;
-
-  ChatPageLoaded(
-    this.messageDetails,
-  );
-  @override
-  List<Object?> get props => [messageDetails];
-
-  ChatPageLoaded copyWith({
-    List<BaseMessenger>? responseMessage,
-  }) {
-    return ChatPageLoaded(
-      responseMessage ?? this.messageDetails,
-    );
-  }
-}
-
-class ChatPageLoadError extends ChatPageState {
+class ChatsPageState {
+  List<List<BaseMessenger>> chatData;
+  List<BaseMessenger> newListen;
+  ChatContact chatContact;
+  bool typing;
+  String idKey;
+  Status status;
+  String fullname;
   String mess;
-  ChatPageLoadError({
-    required this.mess,
-  });
-  @override
-  List<Object?> get props => [];
+  int page;
+  bool canLoadmore;
+  List<XFile> imageList;
+  ChatsPageState(
+      {this.chatData = const [],
+      this.canLoadmore = false,
+      this.imageList = const [],
+      this.newListen = const [],
+      this.typing = false,
+      this.fullname = '',
+      this.idKey = '',
+      this.chatContact = const ChatContact.empty(),
+      this.page = 1,
+      this.status = Status.init,
+      this.mess = ''});
+
+  ChatsPageState copyWith(
+      {List<List<BaseMessenger>>? chatData,
+      List<BaseMessenger>? newDataListen,
+      bool? typing,
+      List<XFile>? imageList,
+      bool? canLoadmore,
+      String? fullname,
+      String? mess,
+      ChatContact? chatContact,
+      int? page,
+      String? idKey,
+      Status? status}) {
+    return ChatsPageState(
+        chatData: chatData ?? this.chatData,
+        canLoadmore: canLoadmore ?? this.canLoadmore,
+        imageList: imageList ?? this.imageList,
+        page: page ?? this.page,
+        mess: mess ?? this.mess,
+        newListen: newDataListen ?? this.newListen,
+        chatContact: chatContact ?? this.chatContact,
+        idKey: idKey ?? this.idKey,
+        status: status ?? this.status,
+        fullname: fullname ?? this.fullname,
+        typing: typing ?? this.typing);
+  }
 }

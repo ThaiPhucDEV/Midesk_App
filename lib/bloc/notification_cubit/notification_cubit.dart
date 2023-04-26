@@ -15,10 +15,45 @@ class NotificationCubit extends Cubit<NotificationState> {
   fetchNotifications({required int id}) async {
     emit(state.copyWith(state: StateNotifiCation.loading));
     await repo.fetchNotifications(id: id).then((value) {
+      var lengthTo = value['to'] ?? 0;
+      int lengthTotal = value['total'] ?? 0;
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
       emit(state.copyWith(
           state: StateNotifiCation.success,
           notifications: value['data'],
           total: value['countUnread'] ?? 0));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(state: StateNotifiCation.failure, message: error));
+    });
+  }
+
+//loadmore
+  loadMoreNotifications({required int id}) async {
+    emit(state.copyWith(canLoadmore: true));
+    if (state.canLoadmore == false) {
+      return;
+    }
+    emit(state.copyWith(
+      page: state.page + 1,
+    ));
+    await repo.fetchNotifications(id: id, page: state.page).then((value) {
+      int lengthTotal = value['total'];
+      int lengthTo = value['to'];
+      emit(state.copyWith(
+          canLoadmore: true,
+          state: StateNotifiCation.success,
+          notifications: [...state.notifications, ...value['data']],
+          page: state.page,
+          total: value['countUnread'] ?? 0));
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
     }).onError((String error, stackTrace) {
       emit(state.copyWith(state: StateNotifiCation.failure, message: error));
     });

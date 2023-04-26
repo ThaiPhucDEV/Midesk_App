@@ -15,6 +15,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'package:flutter/cupertino.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
+import '../component/avatar_widget.dart';
 import '../screen/screen_Webview.dart';
 
 class ItemComment extends StatefulWidget {
@@ -71,9 +72,14 @@ class _ItemCommentState extends State<ItemComment> {
                       child: CircleAvatar(
                           child: Image.asset('assets/images/userunknow.png')),
                     )
-                  : CircleAvatar(
-                      radius: 20,
-                      backgroundImage: NetworkImage(widget.image.toString()),
+                  : Container(
+                      child: itemAvatar(
+                        heigth: 40,
+                        image: widget.image,
+                        width: 40,
+                      ),
+                      height: 40,
+                      width: 40,
                     ),
               Container(
                 padding: const EdgeInsets.only(
@@ -199,7 +205,7 @@ Future<File?> downloadFile(String url, String name) async {
         options: Options(
             responseType: ResponseType.bytes,
             followRedirects: false,
-            receiveTimeout: const Duration(seconds: 60)));
+            receiveTimeout: const Duration(milliseconds: 0)));
     final raf = file.openSync(mode: FileMode.write);
     raf.writeFromSync(response.data);
     print('raf');

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:midesk/libs/src/ua.dart';
 
 part 'ticket.g.dart';
 

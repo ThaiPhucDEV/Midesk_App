@@ -141,9 +141,12 @@ class Tickets {
   String channel;
   int datecreate;
   int dateupdate;
+  int isDeleted;
+
   RequesterInfo requesterInfo;
 
   GetTicketsAssign getTicketsAssign;
+
   GetTicketsComment getTicketsComment;
   GetTicketContact getTicketContact;
   Tickets(
@@ -159,12 +162,14 @@ class Tickets {
       required this.datecreate,
       required this.requesterInfo,
       required this.dateupdate,
+      required this.isDeleted,
       required this.getTicketsAssign,
       required this.getTicketsComment,
       required this.getTicketContact});
   Tickets.empty(
       {this.id = 1,
       this.type = '',
+      this.isDeleted = 0,
       this.ticketId = 1,
       this.title = '',
       this.priority = 0,
@@ -182,6 +187,7 @@ class Tickets {
   factory Tickets.fromRawJson(Map<String, dynamic> json) {
     return Tickets(
         id: json['id'] ?? 0,
+        isDeleted: json['is_delete'] ?? 0,
         ticketId: json['ticket_id'] ?? "",
         type: json['type'] ?? "",
         title: json['title'] ?? "",
@@ -242,7 +248,7 @@ class GetTicketsAssign {
     required this.id,
     required this.fullname,
   });
-  const GetTicketsAssign.empty({this.id = 0, this.fullname = ""});
+  const GetTicketsAssign.empty({this.id = 0, this.fullname = "Unknow"});
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
     data['id'] = this.id;

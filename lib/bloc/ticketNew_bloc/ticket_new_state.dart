@@ -31,6 +31,7 @@ class TicketNewState {
   final String idLabel;
   final String idTag;
   final int idAgent;
+  final String email;
   final List<dynamic> labels;
   final List<dynamic> departments;
   final List<dynamic> agents;
@@ -53,6 +54,7 @@ class TicketNewState {
       this.labels = const [],
       this.departments = const [],
       this.phone = "",
+      this.email = "",
       this.request = "Requester",
       this.dbPriority = "",
       this.tag = "",
@@ -94,6 +96,7 @@ class TicketNewState {
       String? category1,
       String? request,
       String? phone,
+      String? email,
       List<dynamic>? departments,
       List<dynamic>? agents,
       List<dynamic>? tags,
@@ -119,6 +122,7 @@ class TicketNewState {
         departments: departments ?? this.departments,
         label: label ?? this.label,
         labels: labels ?? this.labels,
+        email: email ?? this.email,
         department: department ?? this.department,
         agents: agents ?? this.agents,
         tag: tag ?? this.tag,

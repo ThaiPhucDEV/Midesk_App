@@ -30,8 +30,10 @@ class ChatCubit extends Cubit<ChatState> {
         msg.insertAll(0, messages);
         emit(state.copyWith(status: StateStatus.loaded, chats: msg));
       }
+      fetchChats(refresh: false); // handle logic refresh id chat
     });
   }
+
   void loadMoreChats() async {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) {
@@ -108,10 +110,7 @@ class ChatCubit extends Cubit<ChatState> {
           ? newsChat['data']['to']
           : newsChat['data']['total'];
       int lengthTotal = newsChat['data']['total'];
-      emit(
-        state.copyWith(
-            status: StateStatus.loaded, chats: data, page: state.page),
-      );
+
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
@@ -122,12 +121,13 @@ class ChatCubit extends Cubit<ChatState> {
           state.copyWith(
               status: StateStatus.searchFailure,
               mess: AppString.textSearchFailNameContact,
-              chats: data,
               canLoadmore: false),
         );
-      } else {
-        emit(state.copyWith(canLoadmore: true));
       }
+      emit(
+        state.copyWith(
+            status: StateStatus.loaded, chats: data, page: state.page),
+      );
     });
   }
 }

@@ -12,9 +12,10 @@ class ChatListItem extends StatelessWidget {
     return Material(
       child: ListTile(
         leading: Text('${chats.id}', style: textTheme.caption),
-        title: Text(chats.name!),
+        title: Text(chats.name),
         isThreeLine: true,
-        subtitle: Text(chats.message!, style: const TextStyle(color: Colors.white)),
+        subtitle:
+            Text(chats.message, style: const TextStyle(color: Colors.white)),
         dense: true,
       ),
     );

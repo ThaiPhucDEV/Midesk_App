@@ -18,13 +18,11 @@ class AuthenticationBloc
   }
 
   initial(AuthenticationInited event, Emitter<AuthenticationState> emit) async {
-    SharedPreferences _shared = await SharedPreferences.getInstance();
-    var keyFirstLogin = _shared.getBool('keyIsFirstLaunch');
-    var token = _shared.getString('token');
-    print("token of user 1");
+    SharedPreferences shref = await SharedPreferences.getInstance();
+    var keyFirstLogin = shref.getBool('keyIsFirstLaunch');
+    var token = shref.getString('token');
+    print("token of user");
     print(token);
-    print('============================');
-    print(keyFirstLogin);
     if (keyFirstLogin == null || keyFirstLogin == true) {
       emit(state.copyWith(page: AuthenticationPage.intro));
     } else {

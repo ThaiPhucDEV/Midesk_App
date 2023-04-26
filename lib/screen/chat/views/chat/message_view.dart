@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:intl/intl.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/constants.dart';
-import 'package:midesk/model/user/User.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'dart:convert';
 import 'package:html/dom.dart' as dom;
 
 class MessageView extends StatelessWidget {
-  final BaseMessenger chat;
-
+  BaseMessenger chat;
   MessageView({
     Key? key,
     required this.chat,
@@ -43,13 +41,6 @@ class MessageView extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.only(top: kDefaultPadding),
         child: Column(children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 15.0),
-            child: Text(
-              DateCommon.dateTime(chat.datecreate).toString(),
-              style: const TextStyle(fontSize: 10),
-            ),
-          ),
           Align(
             alignment:
                 isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
@@ -60,29 +51,40 @@ class MessageView extends StatelessWidget {
                     ? CrossAxisAlignment.end
                     : CrossAxisAlignment.start,
                 children: [
-                  //===========================================================
-                  Text(
-                    (chat.name ?? ''),
-                    style: const TextStyle(
-                        fontSize: 13, fontWeight: FontWeight.bold),
-                  ),
-
                   const SizedBox(height: 10),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (!isSendByUser)
-                        Container(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: const CircleAvatar(
-                            radius: 20,
-                            backgroundImage:
-                                AssetImage("assets/images/user_2.png"),
-                          ),
+                  (!isSendByUser)
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // if (!isSendByUser)
+                            Container(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: const CircleAvatar(
+                                radius: 14.0,
+                                backgroundImage:
+                                    AssetImage("assets/images/userunknow.png"),
+                              ),
+                            ),
+                            buildContentMessage(chat, isSendByUser),
+                          ],
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            buildContentMessage(chat, isSendByUser),
+                            // if (!isSendByUser)
+                            Container(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: const CircleAvatar(
+                                radius: 14.0,
+                                backgroundImage:
+                                    AssetImage("assets/images/userunknow.png"),
+                              ),
+                            ),
+                          ],
                         ),
-                      buildContentMessage(chat, isSendByUser),
-                    ],
-                  ),
                   const SizedBox(height: 4),
                 ],
               ),
@@ -108,7 +110,11 @@ class MessageView extends StatelessWidget {
     if (chatMessage.item == "image") {
       return ImageMessage(message: chatMessage);
     } else {
-      return TextMessage(message: chatMessage, isSender: isSendByUser);
+      return TextMessage(
+        message: chatMessage,
+        isSender: isSendByUser,
+        name: chat.name,
+      );
     }
   }
 }
@@ -147,11 +153,13 @@ class ImageMessage extends StatelessWidget {
 }
 
 class TextMessage extends StatelessWidget {
-  const TextMessage({Key? key, this.message, required this.isSender})
+  const TextMessage(
+      {Key? key, this.message, required this.isSender, required this.name})
       : super(key: key);
 
   final BaseMessenger? message;
   final bool isSender;
+  final String name;
   @override
   Widget build(BuildContext context) {
     var size = MediaQuery.of(context).size;
@@ -162,29 +170,53 @@ class TextMessage extends StatelessWidget {
         minWidth: size.width * 0.01,
       ),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: isSender
-              ? Colors.blue
-              : const Color.fromARGB(255, 222, 222, 222)),
-      child: message!.message == null
-          ? (Text(
+          border: Border.all(
+              color: isSender ? Colors.grey : Colors.blue, width: 0.5),
+          borderRadius: isSender
+              ? const BorderRadius.only(
+                  topLeft: Radius.circular(12.0),
+                  topRight: Radius.circular(15.0),
+                  bottomLeft: Radius.circular(12.0))
+              : const BorderRadius.only(
+                  topRight: Radius.circular(12.0),
+                  topLeft: Radius.circular(15.0),
+                  bottomRight: Radius.circular(12.0)),
+          color: isSender ? 'D5F1FF'.HextoColor() : Colors.white),
+      child: message!.message.isEmpty
+          ? (const Text(
               "Unknown",
-              style: TextStyle(color: isSender ? Colors.white : Colors.black),
+              style: TextStyle(color: Colors.black),
             ))
-          : _buildContentMessage(message!.message, isSender),
+          : _buildContentMessage(message!.message, isSender, name),
     );
   }
 
-  _buildContentMessage(String? content, bool sender) {
+  _buildContentMessage(String? content, bool sender, String name) {
     if (content!.startsWith('<b>')) {
       return Html(
         data: content,
       );
     } else {
-      return Text(
-        content,
-        style: TextStyle(color: sender ? Colors.white : Colors.black),
-        softWrap: true,
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            (name),
+            style: TextStyle(
+                fontSize: 11.0,
+                fontWeight: FontWeight.w400,
+                color: sender ? k03A9F4 : Colors.red[400]),
+          ),
+          const SizedBox(
+            height: 5.0,
+          ),
+          Text(
+            content,
+            style: const TextStyle(color: Colors.black),
+            softWrap: true,
+          ),
+        ],
       );
     }
   }

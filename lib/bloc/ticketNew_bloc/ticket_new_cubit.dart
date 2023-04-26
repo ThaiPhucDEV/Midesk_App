@@ -91,7 +91,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //create ticket
   Future createTicket(
       {required String title,
-      required DataContacts contact,
+      required dynamic contact,
       required int idAssign,
       required String content,
       required int idPriority,
@@ -192,9 +192,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   //aget lable
-  Future getLabelsCubit() async {
-    var labels = await ticketRepo.getLabels();
-    emit(state.copyWith(labels: labels, state: StateStatus.success));
+  Future getLabelsCubit({int idParent = 0}) async {
+    var labels = await ticketRepo.getLabels(idParent: idParent);
+    return labels;
+    // emit(state.copyWith(labels: labels, state: StateStatus.success));
   }
 
   changePriority(String data) {
@@ -219,9 +220,14 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag));
   }
 
-  changeRequest({required String requester, String? phone}) {
+  changeRequest(
+      {String? requester, String? phone, int? idRequest, String? email}) {
     emit(state.copyWith(
-        request: requester, state: StateStatus.success, phone: phone));
+        request: requester,
+        state: StateStatus.success,
+        phone: phone,
+        email: email,
+        idRequester: idRequest));
   }
 
   Future changeCategory({required String data, String? idcate}) async {

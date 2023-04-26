@@ -9,13 +9,13 @@ import '../utils/app_string.dart';
 class NotificationRepo {
   NotificationAPI api = NotificationAPI();
 
-  Future fetchNotifications({required int id}) async {
+  Future fetchNotifications({required int id, int page = 0}) async {
     try {
-      var rs = await api.fetchNotificationsAPI(id: id);
+      var rs = await api.fetchNotificationsAPI(id: id, page: page);
       // return Notification.fromJson(rs['data']);
       return rs['data'];
     } on TimeOutException catch (e) {
-      return Future.error('Cannot communication to server');
+      return Future.error(AppString.textInternetFail);
     } on PageNotFoundException catch (e) {
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {

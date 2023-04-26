@@ -6,12 +6,12 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
-import 'package:midesk/network/constant_base_url.dart';
+import 'package:midesk/network/constants_base.dart';
+import 'package:midesk/network/rest_api.dart';
 
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../model/user/User.dart';
-import '../rest_api.dart';
 import '../../utils/preference_utils.dart';
 
 class TicketAPI {
@@ -20,13 +20,13 @@ class TicketAPI {
   String url = '';
 
   Future<dynamic> filterTicketsContactApi(
-      {FilterTimeTicketContact filterTimeFilter = FilterTimeTicketContact.home,
-      required int limit,
+       {FilterTimeTicketContact filterTimeFilter = FilterTimeTicketContact.home,
+      required int page,
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
     try {
       var param = {
-        'page': '1',
+        'page': page,
         'limit': 20,
         'datetime': filterTimeFilter.time,
         'search_or': 'status<like>${filterTicketStatus.status}'
@@ -72,6 +72,29 @@ class TicketAPI {
       return Future.error(e.toString());
     }
   }
+
+  // insert 
+  reStoreTicketApi(int id) async {
+    try {
+      url = 'ticket/revive/$id';
+      var rs = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.reStoreTicketApi}$id');
+      return rs;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future removeTicketApi({required int id}) async {
+    try {
+      var result =
+          await _apiDioHttpProvider.dioDeleteRequest('${ConstantBase.deleteTicketNewApi}$id');
+      print('Result from server ' + result.toString());
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+    // params: {'status': status},
+  }
+
 
   var subfield = {"sub_field": "field:contact,field:creator,field:assign"};
   Future filterTicket(
@@ -486,7 +509,7 @@ class TicketAPI {
   }
 
   //-get labels
-  Future getLables({int parent = 0}) async {
+  Future getLables({int parent = 0, required int idParent}) async {
     url = 'label';
     Map<String, dynamic> params = {
       "page": 1,

@@ -11,15 +11,16 @@ import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
+import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
-import 'package:midesk/screen/call/call_stable.dart';
+import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
-import 'package:midesk/service/notification_service/service_location.dart';
-import 'package:midesk/service/sip_websocket/sip_ua.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/avatar.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/magic_search.dart';
@@ -28,29 +29,29 @@ import 'package:midesk/utils/preference_utils.dart';
 import '../../components/text_customize.dart';
 import '../../service/socket/socket_service.dart';
 import '../../utils/app_string.dart';
+import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
-  final SIPUAHelper? _helper;
-  const ChatsScreen(this._helper, {Key? key}) : super(key: key);
-
+  // final SIPUAHelper? _helper;
+  ChatsScreen({Key? key, this.scrollController}) : super(key: key);
+  ScrollController? scrollController;
   @override
   _ChatsScreenState createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListener {
+class _ChatsScreenState extends State<ChatsScreen> {
   final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
-  ScrollController scrollController = ScrollController();
+  //SIPUAHelper? get helper => widget._helper;
+  late RegistrationState _registerState;
   final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
   late ChatCubit _cubit;
   var refreshKey = GlobalKey<RefreshIndicatorState>();
   String? receivedState;
-  SIPUAHelper? get helper => widget._helper;
-  late RegistrationState _registerState;
   TextEditingController _controller = TextEditingController();
   Widget appBarTitle = const Text(
     AppString.textMessage,
@@ -59,9 +60,9 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
 
   void setupScrollController() {
-    print(scrollController.position.extentAfter);
-    if (scrollController.position.pixels ==
-        scrollController.position.maxScrollExtent) {
+    print(widget.scrollController?.position.extentAfter);
+    if (widget.scrollController?.position.pixels ==
+        widget.scrollController?.position.maxScrollExtent) {
       _cubit.loadMoreChats();
     }
   }
@@ -69,36 +70,10 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
   @override
   void initState() {
     super.initState();
-    helper!.addSipUaHelperListener(this);
-    register();
     _cubit = context.read<ChatCubit>();
     _cubit.fetchChats(refresh: true);
     _controller = TextEditingController();
-    // _controller.addListener(_onSearchChange);
-    // setupScrollController(context);
-    scrollController = ScrollController()..addListener(setupScrollController);
-    
-  }
-
-  void register() {
-    final Map<String, String> _wsExtraHeaders = {
-      'Origin': 'https://sipproxy02-2020.mipbx.vn',
-      'Host': 'sipproxy02-2020.mipbx.vn:4533'
-    };
-    UaSettings settings = UaSettings();
-
-    settings.webSocketUrl = "wss://sipproxy02-2020.mipbx.vn:4533/ws";
-    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-
-    settings.uri = "sip:1223@pbx57.mipbx.vn";
-    settings.authorizationUser = "1223";
-    settings.password = "5353bc6962959e2a10e449ca642a5ac";
-    settings.displayName = "1223";
-    settings.userAgent = 'Sip Client';
-    settings.dtmfMode = DtmfMode.RFC2833;
-
-    helper!.start(settings);
+    widget.scrollController?.addListener(setupScrollController);
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -118,7 +93,7 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
   @override
   deactivate() {
     super.deactivate();
-    helper!.removeSipUaHelperListener(this);
+    //helper!.removeSipUaHelperListener(this);
   }
 
   @override
@@ -196,44 +171,44 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
           ]),
         ]),
       )),
-      floatingActionButton: SpeedDial(
-        // visible: authorize.IsView(
-        //     'dashboard_cskh'), // Check isView not show floating
-        icon: Icons.add,
-        spacing: 3,
-        overlayColor: Colors.white,
-        backgroundColor: Colors.green,
-        animatedIconTheme: const IconThemeData.fallback(),
-        shape: const CircleBorder(),
-        children: [
-          SpeedDialChild(
-            child: !rmIcons ? const Icon(Icons.call) : null,
-            backgroundColor: const Color.fromARGB(255, 98, 59, 241),
-            foregroundColor: Colors.white,
-            onTap: () => Navigator.push(
-              context,
-              CupertinoPageRoute(
-                builder: (context) => CallContent(helper),
-              ),
-            ),
-            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-          ),
-          SpeedDialChild(
-            child: !rmIcons ? const Icon(Icons.account_circle) : null,
-            backgroundColor: Colors.red,
-            foregroundColor: Colors.white,
-            //label: 'First',
-            onTap: () => setState(() => rmIcons = !rmIcons),
-            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-          ),
-          SpeedDialChild(
-            child: !rmIcons ? const Icon(Icons.brush) : null,
-            backgroundColor: Colors.deepOrange,
-            foregroundColor: Colors.white,
-            onTap: () => debugPrint('SECOND CHILD'),
-          ),
-        ],
-      ),
+      // floatingActionButton: SpeedDial(
+      //   // visible: authorize.IsView(
+      //   //     'dashboard_cskh'), // Check isView not show floating
+      //   icon: Icons.add,
+      //   spacing: 3,
+      //   overlayColor: Colors.white,
+      //   backgroundColor: Colors.green,
+      //   animatedIconTheme: const IconThemeData.fallback(),
+      //   shape: const CircleBorder(),
+      //   children: [
+      //     SpeedDialChild(
+      //       child: !rmIcons ? const Icon(Icons.call) : null,
+      //       backgroundColor: const Color.fromARGB(255, 98, 59, 241),
+      //       foregroundColor: Colors.white,
+      //       // onTap: () => Navigator.push(
+      //       //   context,
+      //       //   CupertinoPageRoute(
+      //       //     builder: (context) => CallContent(helper),
+      //       //   ),
+      //       // ),
+      //       onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+      //     ),
+      //     SpeedDialChild(
+      //       child: !rmIcons ? const Icon(Icons.account_circle) : null,
+      //       backgroundColor: Colors.red,
+      //       foregroundColor: Colors.white,
+      //       //label: 'First',
+      //       onTap: () => setState(() => rmIcons = !rmIcons),
+      //       onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+      //     ),
+      //     SpeedDialChild(
+      //       child: !rmIcons ? const Icon(Icons.brush) : null,
+      //       backgroundColor: Colors.deepOrange,
+      //       foregroundColor: Colors.white,
+      //       onTap: () => debugPrint('SECOND CHILD'),
+      //     ),
+      //   ],
+      // ),
     );
   }
 
@@ -245,7 +220,7 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
           builder: (context) => BlocProvider(
             create: (context) =>
                 ChatPageCubit(SocketService(), ChatRepository()),
-            child: ChatPage(chats: chats),
+            child: ChatPage(chats: chats, idKey: chats.id_key),
           ),
         ),
       ).then((value) {
@@ -261,8 +236,9 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
       List<ChatMessage> posts = [];
       bool isLoading = false;
       if (state.status == StateStatus.loading) {
-        posts = state.chats;
-        return _loadingIndicator();
+        // posts = state.chats;
+        // return _loadingIndicator();
+        return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
       }
       isLoading = true;
       if (state.status == StateStatus.loaded) {
@@ -270,8 +246,13 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
       }
       if (state.status == StateStatus.failure) {
         return Center(
-          child: Text(state.mess),
-        );
+            child: Text(
+          state.mess,
+          style: TextStyleCustom.dynamicLightTextStyle(
+              fontStyle: FontStyle.italic,
+              fontSize: 13,
+              fontWeight: FontWeight.w300),
+        ));
       }
       if (state.status == StateStatus.searchFailure) {
         return Center(
@@ -288,7 +269,7 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
       return ListView.builder(
         key: refreshKey,
         shrinkWrap: true,
-        controller: scrollController,
+        controller: widget.scrollController,
         itemBuilder: (context, index) {
           if (index == posts.length) {
             if (state.canLoadmore == true) {
@@ -321,29 +302,11 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
     }));
   }
 
-  @override
-  void registrationStateChanged(RegistrationState state) {
-    setState(() {
-      _registerState = state;
-    });
-  }
-
   Widget _loadingIndicator() {
     return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Center(
-        child: CircularProgressIndicator(
-          color: colors ?? Colors.grey,
-        ),
-      ),
+      padding: EdgeInsets.all(8.0),
+      child: Center(child: ItemLoading()),
     );
-  }
-
-  bool get _isBottom {
-    if (!scrollController.hasClients) return false;
-    final maxScroll = scrollController.position.maxScrollExtent;
-    final currentScroll = scrollController.offset;
-    return currentScroll >= (maxScroll * 0.9);
   }
 
   _buildChild(BuildContext context) {
@@ -400,25 +363,5 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
         ],
       ),
     );
-  }
-  
-  @override
-  void callStateChanged(Call call, CallState state) {
-    // TODO: implement callStateChanged
-  }
-  
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    // TODO: implement onNewMessage
-  }
-  
-  @override
-  void onNewNotify(Notify ntf) {
-    // TODO: implement onNewNotify
-  }
-  
-  @override
-  void transportStateChanged(TransportState state) {
-    // TODO: implement transportStateChanged
   }
 }

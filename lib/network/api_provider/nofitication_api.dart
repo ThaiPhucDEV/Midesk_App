@@ -1,15 +1,15 @@
 import 'package:midesk/network/app_exception.dart';
-import 'package:midesk/network/constant_base_url.dart';
+import 'package:midesk/network/constants_base.dart';
+import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/network/timeoutException.dart';
 
-import '../rest_api.dart';
 
 class NotificationAPI {
   
   final _apiDioHttpProvider = DioHttpProvider();
 
-  Future<dynamic> fetchNotificationsAPI({required int id}) async {
-    var param = {'order_by': 'id:desc', 'limit': 40};
+  Future<dynamic> fetchNotificationsAPI({required int id, int page = 1}) async {
+    var param = {'order_by': 'id:desc', 'page': page};
     try {
       // return _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
       //     params: param);

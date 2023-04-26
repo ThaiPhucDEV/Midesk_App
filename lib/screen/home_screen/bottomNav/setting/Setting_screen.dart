@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,6 +10,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -17,6 +19,7 @@ import 'package:package_info/package_info.dart';
 import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
 import '../../../navigation/Argument/agrument.dart';
+import '../ticket/component/avatar_widget.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -60,6 +63,7 @@ class _SettingScreenState extends State<SettingScreen> {
               print(value),
               BlocProvider.of<AuthenticationBloc>(context)
                   .add(AuthenticationLoggedOut()),
+              DioHttpProvider().performLogout(),
               PreferenceUtils.remove("profile"),
               print("#########################################")
             });
@@ -141,21 +145,22 @@ class _SettingScreenState extends State<SettingScreen> {
                 Column(
                   children: [
                     checkimg
-                        ? Padding(
+                        ? Container(
                             padding: EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: CircleAvatar(
-                              radius: 40.0,
-                              backgroundImage:
-                                  NetworkImage('${user.data_user.avatar}'),
-                            ),
-                          )
-                        : const Padding(
-                            padding: EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: CircleAvatar(
-                              radius: 40.0,
+                            child: itemAvatar(
+                              heigth: 80,
+                              width: 80,
+                              image: user.data_user.avatar,
+                            ))
+                        : Padding(
+                            padding:
+                                const EdgeInsets.only(top: 8.0, bottom: 15.0),
+                            child: itemAvatar(
+                              heigth: 80,
+                              width: 80,
                               // Image.asset('assets/images/userunknow.png')
-                              backgroundImage: NetworkImage(
-                                  'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg'),
+                              image:
+                                  'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
                             ),
                           ),
                     info(
@@ -273,6 +278,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               style: TextStyle(
                                   fontWeight: FontWeight.normal,
                                   color: kBlueColor,
+                                  fontSize: 12,
                                   decoration: TextDecoration.underline),
                             )),
                         Text('|'),
@@ -286,6 +292,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               style: TextStyle(
                                   fontWeight: FontWeight.normal,
                                   color: kBlueColor,
+                                  fontSize: 12,
                                   decoration: TextDecoration.underline),
                             ))
                       ],

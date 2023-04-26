@@ -74,6 +74,8 @@ class Datas2 {
   final int datecreate;
   final int dateupdate;
   final int requester;
+  final int isDeleted;
+
   final List<GetTicketsDetail> getTicketsDetail;
   final GetTicketAssignContact getTicketAssigncontact;
   final GetTicketCreator getTicketCreator;
@@ -85,6 +87,7 @@ class Datas2 {
       required this.getTicketsDetail,
       required this.ticketId,
       required this.title,
+      required this.isDeleted,
       required this.priority,
       required this.status,
       required this.assignAgent,
@@ -100,6 +103,7 @@ class Datas2 {
       this.getTicketAssigncontact = const GetTicketAssignContact.empty(),
       this.getTicketCreator = const GetTicketCreator.empty(),
       this.ticketId = 0,
+      this.isDeleted = 0,
       this.title = "",
       this.priority = -1,
       this.status = "",
@@ -114,6 +118,7 @@ class Datas2 {
     return Datas2(
         id: json['id'] ?? 0,
         ticketId: json['ticket_id'] ?? 0,
+        isDeleted: json['is_delete'] ?? 0,
         title: json['title'] ?? "",
         priority: json['priority'] ?? 0,
         status: json['status'] ?? "",

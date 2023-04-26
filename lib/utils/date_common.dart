@@ -13,7 +13,7 @@ class DateCommon {
       var differenceInMins = localDateTime.difference(now).inMinutes.abs();
 
       if (differenceInHours > 0) {
-        return '$differenceInHours hours ago';
+        return '$differenceInHours hours';
       } else if (differenceInMins > 2) {
         return '$differenceInMins mins ago';
       } else {
@@ -47,7 +47,7 @@ class DateCommon {
     }
 
     //return '${DateFormat('yMd').format(date)}, $roughTimeString';
-    return DateFormat('dd/MM/yy').format(date);
+    return DateFormat('dd/MM').format(date);
   }
 
   static String dateConverter(String myDate) {

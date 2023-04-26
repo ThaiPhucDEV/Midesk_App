@@ -12,15 +12,15 @@ import '../utils/app_string.dart';
 
 class ContactsRepo {
   ContactAPI api = ContactAPI();
+  DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
 
 // list contacts
-  Future<Contacts> fetchContacts() async {
+  Future fetchContacts({int page = 1}) async {
     try {
-      var rs = await api.getRawFetchcontacts();
-      var data = Contacts.fromJson(rs['data']);
-      return Contacts(data: data.data);
+      var rs = await api.getRawFetchcontacts(page: page);
+      return rs;
     } on TimeOutException catch (e) {
-      return Future.error(e.message);
+      return Future.error(AppString.textInternetFail);
     } on PageNotFoundException catch (e) {
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {
@@ -36,7 +36,7 @@ class ContactsRepo {
       var data = await api.createContactAPI(contact: contact);
       return data;
     } on TimeOutException catch (e) {
-      return Future.error('Cannot communication to Server');
+      return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
       return Future.error('Data already exists!');
     } on ManyRequestException catch (e) {
@@ -52,10 +52,13 @@ class ContactsRepo {
   Future searchContactsRepo(String data) async {
     try {
       var rs = await api.searchContactAPI(data);
-      var res = Contacts.fromJson(rs['data']);
-      return res;
+      if (rs != null) {
+        return rs;
+      } else {
+        return [];
+      }
     } on TimeoutException catch (e) {
-      return Future.error('Cannot communication to Server');
+      return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
       return Future.error('Page not found');
     } on PageNotFoundException catch (e) {

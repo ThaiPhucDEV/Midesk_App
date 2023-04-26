@@ -1,14 +1,18 @@
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/network/app_exception.dart';
-import 'package:midesk/network/constant_base_url.dart';
+import 'package:midesk/network/constants_base.dart';
 
 import '../rest_api.dart';
 
 class ContactAPI {
   final _apiDioHttpProvider = DioHttpProvider();
-  Future<Map<dynamic, dynamic>> getRawFetchcontacts() async {
+  Future<Map<dynamic, dynamic>> getRawFetchcontacts({int page = 1}) async {
     try {
-      var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100};
+     var params = {
+        'order_by': 'id:asc,contact_id:desc',
+        'page': page,
+        'limit': 15
+      };
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
       //     params: params);
       var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getContactsV2,

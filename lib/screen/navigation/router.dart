@@ -36,7 +36,8 @@ class AppRoute {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
               create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo),
-              child: DetailTicketScreen(id: arg.id, indexx: arg.index),
+              child: DetailTicketScreen(
+                  id: arg.id, indexx: arg.index, isDeleted: arg.isDeleted),
             );
           },
         );
@@ -89,19 +90,17 @@ class AppRoute {
           },
         );
       case RoutePaths.screen_createTicket:
+        ArgNewTicket argNewTicket = settings.arguments as ArgNewTicket;
         return MaterialPageRoute<String>(
           settings: settings,
           builder: (context) {
             return MultiBlocProvider(
               providers: [
-                BlocProvider.value(
-                    // create: (BuildContext context) =>
-                    //     TicketNewCubit(ticketRepo: ticketRepo),
-                    value: cubit),
-
-                // value: BlocProvider.of<TicketNewCubit>(context)),
+                BlocProvider.value(value: cubit),
               ],
-              child: ScreenNewTicket(),
+              child: ScreenNewTicket(
+                  newContact: argNewTicket.newContact,
+                  newScreen: argNewTicket.newScreen),
             );
           },
         );
