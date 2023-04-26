@@ -4,7 +4,11 @@ enum TicketDetailStatus {
   init,
   loading,
   success,
+  reStoresuccess,
+  removeSuccess,
+
   failure,
+  failureSearch,
   loadingImage,
   loadingLabel,
   loadingTag
@@ -38,6 +42,7 @@ class TicketDetailState {
   bool isAssigne;
   bool loadingCategory;
   String dataStatus;
+  bool loading;
   int? dataPriority;
   int idCategory = 0;
   final Ticketdetail ticket;
@@ -68,6 +73,7 @@ class TicketDetailState {
       {this.ticketstatus = TicketDetailStatus.init,
       this.mess = '',
       this.idLabel = 0,
+      this.loading = true,
       this.dataStatus = '',
       this.dataPriority,
       this.searchedCategories = const [],
@@ -138,11 +144,13 @@ class TicketDetailState {
       List<dynamic>? labels,
       List<dynamic>? categorys,
       String? tag,
+      bool? loading,
       int? idLabel,
       String? category,
       String? label}) {
     return TicketDetailState(
         ticket: ticket ?? this.ticket,
+        loading: loading ?? this.loading,
         idParentCategory: idParentCategory ?? this.idParentCategory,
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,

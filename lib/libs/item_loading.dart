@@ -5,11 +5,13 @@ import 'package:flutter/src/widgets/framework.dart';
 
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/utils/app_string.dart';
 
+// ignore: must_be_immutable
 class ItemLoading extends StatelessWidget {
-  ItemLoading({Key? key, required this.title, this.colors}) : super(key: key);
-  String title;
+  ItemLoading({Key? key, this.title, this.colors}) : super(key: key);
+  String? title;
   Color? colors;
   @override
   Widget build(BuildContext context) {
@@ -17,21 +19,23 @@ class ItemLoading extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CircularProgressIndicator(
-            color: colors ?? Colors.grey,
-          ),
+          // Lottie.asset('assets/lottie/lottie_loading.json'),
+          const CupertinoActivityIndicator(radius: 15.0),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 15.0),
-            child: Text(title),
-          )
+            padding: const EdgeInsets.symmetric(vertical: 10.0),
+            child: Text(
+              title ?? AppString.textLoadingWait,
+              style: TextStyle(fontSize: 12.0),
+            ),
+          ),
         ],
       ),
     );
   }
 }
 
-class LoadingWidget extends StatelessWidget {
-  LoadingWidget({Key? key, required this.title}) : super(key: key);
+class loadingWidget extends StatelessWidget {
+  loadingWidget({Key? key, required this.title}) : super(key: key);
   String title;
   @override
   Widget build(BuildContext context) {
@@ -49,7 +53,7 @@ class LoadingWidget extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation(Colors.blueAccent),
+                color: kThemeApp,
               ),
               SizedBox(height: 8.0),
               DefaultTextStyle(

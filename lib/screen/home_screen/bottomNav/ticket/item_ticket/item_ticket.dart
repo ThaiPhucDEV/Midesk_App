@@ -21,27 +21,31 @@ import '../../../../navigation/Argument/agrument.dart';
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
-  ItemTicket({
-    Key? key,
-    required this.indexx,
-    required this.ticket,
-    required this.contentSystem,
-    required this.channel,
-    required this.status,
-    required this.fullnameContact,
-    required this.type,
-    required this.priority,
-    required this.title,
-    required this.id,
-    required this.fullnameAssign,
-    required this.ticketId,
-    required this.content,
-    required this.datecreate,
-  }) : super(key: key);
+  ItemTicket(
+      {Key? key,
+      required this.indexx,
+      required this.ticket,
+      required this.contentSystem,
+      required this.channel,
+      required this.status,
+      required this.fullnameContact,
+      required this.type,
+      required this.priority,
+      required this.isDeleted,
+      required this.title,
+      required this.id,
+      required this.fullnameAssign,
+      required this.ticketId,
+      required this.content,
+      required this.datecreate,
+      this.idcontact})
+      : super(key: key);
   final String ticket;
   String fullnameContact, title, content, contentSystem, type;
   final String status, channel, fullnameAssign;
   final int datecreate, priority, id;
+  int isDeleted;
+  int? idcontact;
 
   var ticketId;
   int indexx;
@@ -105,16 +109,18 @@ class _ItemTicketState extends State<ItemTicket>
                 //   );
                 // }
                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                    arguments: ArgDetailTicket(
-                      index: widget.indexx,
-                      id: widget.id,
-                    )).then((e) => setState(() {
-                      isCount = isCount + 1;
-                      _cubit.loadTicketBack(id: id);
-                      // context
-                      //     .read<NotificationCubit>()
-                      //     .fetchNotifications(id: id);
-                    }));
+                        arguments: ArgDetailTicket(
+                            index: widget.indexx,
+                            id: widget.id,
+                            isDeleted: widget.isDeleted))
+                    .then((e) => setState(() {
+                          isCount = isCount + 1;
+                          _cubit.loadTicketBack(id: id);
+                          // _cubit.loadTicketBack(id: id);
+                          // context
+                          //     .read<NotificationCubit>()
+                          //     .fetchNotifications(id: id);
+                        }));
               }
 
               // nếu selected không chứa ticket và selected không rỗng
@@ -194,9 +200,9 @@ class _ItemTicketState extends State<ItemTicket>
                                   Expanded(
                                       child: isCount == 0
                                           ? Text(
-                                              [widget.ticketId].toString() +
-                                                  " " +
-                                                  widget.title.toString(),
+                                              "${[
+                                                widget.ticketId
+                                              ]} ${widget.title}",
                                               maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
@@ -327,7 +333,7 @@ class _ItemTicketState extends State<ItemTicket>
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 3.0),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Row(children: [
                                   Padding(
@@ -404,6 +410,8 @@ class _ItemTicketState extends State<ItemTicket>
       return "CHA";
     } else if (type == "child") {
       return "CON";
+    } else if (type == "link") {
+      return "LINK";
     }
   }
 
@@ -492,20 +500,22 @@ class _ItemTicketState extends State<ItemTicket>
           item(value: 'High', color: kHighPriority)
         else if (widget.priority == 1)
           item(value: 'Urgent', color: kUrgentPriority)
+        else if (widget.priority == null)
+          item(value: '-', color: kGreyText)
       ],
     );
   }
 
   Color buildColor() {
     Color color;
-    var value = widget.status.toString();
-    if (value == 'Open') {
+    var input = widget.status.toString();
+    if (input == 'Open') {
       color = kOpenStatus;
-    } else if (value == 'Closed') {
+    } else if (input == 'Closed') {
       color = kSolvedStatus;
-    } else if (value == 'New') {
+    } else if (input == 'New') {
       color = kNewStatus;
-    } else if (value == 'Pending') {
+    } else if (input == 'Pending') {
       color = kPendingStatus;
     } else {
       color = kSolvedStatus;

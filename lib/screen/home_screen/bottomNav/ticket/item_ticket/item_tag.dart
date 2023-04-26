@@ -16,12 +16,14 @@ class ItemTag extends StatelessWidget {
       required this.index,
       required this.id,
       required this.checkPer,
+      required this.isDeleted,
       required this.state})
       : super(key: key);
   String itemtag;
   String id;
   bool checkPer;
   int index;
+  int isDeleted;
   TicketDetailState state;
   @override
   Widget build(BuildContext context) {
@@ -59,18 +61,20 @@ class ItemTag extends StatelessWidget {
       deleteIconColor: kWhiteColor,
       backgroundColor: color,
       labelPadding: EdgeInsets.zero,
-      onDeleted: () {
-        if (checkPer == true) {
-          BlocProvider.of<TicketDetailCubit>(context)
-              .deleteTagCubit(idTicket: state.ticket.id, idTag: index)
-              .then((value) =>
-                  context.read<TicketDetailCubit>().fetchTicket(id: id))
-              .then(
-                  (value) => context.read<TicketDetailCubit>().getTagsCubit());
-        }
+      onDeleted: isDeleted == 0
+          ? () {
+              if (checkPer == true) {
+                BlocProvider.of<TicketDetailCubit>(context)
+                    .deleteTagCubit(idTicket: state.ticket.id, idTag: index)
+                    .then((value) =>
+                        context.read<TicketDetailCubit>().fetchTicket(id: id))
+                    .then((value) =>
+                        context.read<TicketDetailCubit>().getTagsCubit());
+              }
 
-        // .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());
-      },
+              // .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());
+            }
+          : () => null,
       label: Text(
         value.toString(),
         style: TextStyle(color: Colors.white, fontSize: textSmall),

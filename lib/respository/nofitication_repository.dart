@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:midesk/service/api_provider/nofitication_api.dart';
+import 'package:midesk/network/api_provider/nofitication_api.dart';
 import 'package:midesk/model/home/notification/notification.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/timeoutException.dart';
@@ -15,7 +15,7 @@ class NotificationRepo {
       // return Notification.fromJson(rs['data']);
       return rs['data'];
     } on TimeOutException catch (e) {
-      return Future.error('Cannot communication to server');
+      return Future.error(AppString.textInternetFail);
     } on PageNotFoundException catch (e) {
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {

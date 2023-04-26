@@ -13,7 +13,7 @@ class DateCommon {
       var differenceInMins = localDateTime.difference(now).inMinutes.abs();
 
       if (differenceInHours > 0) {
-        return '$differenceInHours hours ago';
+        return '$differenceInHours hours';
       } else if (differenceInMins > 2) {
         return '$differenceInMins mins ago';
       } else {
@@ -47,7 +47,7 @@ class DateCommon {
     }
 
     //return '${DateFormat('yMd').format(date)}, $roughTimeString';
-    return DateFormat('dd/MM/yy').format(date);
+    return DateFormat('dd/MM').format(date);
   }
 
   static String dateConverter(String myDate) {
@@ -155,6 +155,12 @@ class DateCommon {
   static String convertTimeStampDateHours(int timeStamp) {
     var dateToTimeStamp = DateTime.fromMillisecondsSinceEpoch(timeStamp * 1000);
     return DateFormat('dd/MM/yyyy - HH:mm').format(dateToTimeStamp);
+  }
+
+  static dateTime(int data) {
+    DateTime date = DateTime.fromMillisecondsSinceEpoch(data * 1000);
+    String formattedDate = DateFormat('HH:mm:ss M/d/yyyy').format(date);
+    return formattedDate;
   }
 
   static String convertTimeStampToDay(int timeStamp) {

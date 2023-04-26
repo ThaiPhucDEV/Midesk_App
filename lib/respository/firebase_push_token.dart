@@ -1,3 +1,5 @@
+import 'package:midesk/network/constants_base.dart';
+
 import '../network/rest_api.dart';
 
 class FirebaseTokenRepository {
@@ -14,7 +16,7 @@ class FirebaseTokenRepository {
     };
     print('dioPost Method insertToken');
     final response =
-        await apiDioHttpProvider.dioPostRequest('Device', params: params);
+        await apiDioHttpProvider.dioPostRequest(ConstantBase.addTokenFirebase, params: params);
     return response;
   }
 
@@ -25,7 +27,7 @@ class FirebaseTokenRepository {
       "userId": userId,
     };
 
-    final response = await apiDioHttpProvider.dioDeleteRequest('Device/delete',
+    final response = await apiDioHttpProvider.dioDeleteRequest(ConstantBase.deleteTokenFirebase,
         params: params);
     return response;
   }

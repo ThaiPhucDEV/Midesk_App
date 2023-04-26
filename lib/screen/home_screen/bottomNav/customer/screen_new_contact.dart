@@ -71,7 +71,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                 }
               },
               icon: SvgPicture.asset(
-                'assets/icon/send_icon.svg',
+                AppString.sendIcon,
                 height: 20.0,
                 width: 20.0,
                 color: kWhiteColor,

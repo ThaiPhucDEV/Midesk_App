@@ -19,53 +19,49 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../main.dart';
 
 class DioHttpProvider {
-  String url = AppEnvironment(version: 'v3').getApiURL();
-  String baseV2 = AppEnvironment(version: 'v2').getApiURL();
-
+  String url = AppEnvironment().getApiURL();
+  String? token;
   Dio? dio;
-  var fakeToken =
-      'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjgwMzczMDQ5LCJleHAiOjE2ODAzOTEwNDksIm5iZiI6MTY4MDM3MzA0OSwianRpIjoiS1hwUDExR2ZUT1FVd2ZaZCIsInN1YiI6MTA2MCwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.7xc-EQy_pVqEKEMflrBeK4xVlRv8fvaCyGiT6FzHokw';
   final NavigationService navigationService = locator<NavigationService>();
 
   DioHttpProvider() {
-    var token;
     dio = Dio(BaseOptions(
       headers: {
         'Accept': 'application/json',
         'Content-Type': 'application/json'
       },
+      receiveDataWhenStatusError: true,
+      connectTimeout: const Duration(milliseconds: 60 * 1000),
+      receiveTimeout: const Duration(milliseconds: 60 * 1000),
       baseUrl: url,
     ));
-    dio!.interceptors.add(InterceptorsWrapper(
-      onRequest: (options, handler) async {
-        SharedPreferences storage = await SharedPreferences.getInstance();
-        token = storage.getString('token');
-        if (token != null && token != '') {
-          options.headers['Authorization'] = 'Bearer $token';
-        }
-        return handler.next(options);
-      },
-      onError: (DioError error, handler) async {
-        print("onError DioHTTPProvider:: $error");
-        if ((error.response?.statusCode == 401)) {
-          // if (await refreshToken()) {
-          if (refreshToken() == true) {
-            handler.resolve(await _retry(error.requestOptions));
-          } else {
-            return;
+    dio!.interceptors.clear();
+    dio!.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          try {
+            SharedPreferences storage = await SharedPreferences.getInstance();
+            token = storage.getString('token') ?? '';
+            if (token!.isNotEmpty) {
+              options.headers['Authorization'] = 'Bearer $token';
+            }
+            return handler.next(options);
+          } catch (e) {
+            print('......................................   $e');
           }
-          // }
-        }
-        if (error.type == DioErrorType.receiveTimeout) {
-          print(error.type.toString());
-          print(" Timeout Exception receiveTimeout");
-        }
-        return handler.next(error);
-      },
-      onResponse: (response, handler) {
-        return handler.next(response);
-      },
-    ));
+        },
+        onError: (DioError error, handler) async {
+          if (error.response?.statusCode == 401) {
+            await refreshToken(); // {1 }
+            return handler.resolve(await _retry(error.requestOptions));
+          }
+          return handler.next(error);
+        },
+        onResponse: (response, handler) {
+          return handler.next(response);
+        },
+      ),
+    );
   }
 
   Future<dynamic> dioPutRequest(
@@ -77,33 +73,7 @@ class DioHttpProvider {
     var responseJson;
     try {
       print('dioPutRequest ' + url);
-      Response res = await dio!.put(url + constantBase!,
-          data: body,
-          options: Options(headers: {
-            HttpHeaders.contentTypeHeader: "application/json",
-          }),
-          queryParameters: params);
-      print('HTTP STATUS CODE ' + res.statusCode.toString());
-      if (res != null) {
-        responseJson = _returnResponse(res);
-      }
-      return responseJson;
-    } catch (_) {
-      print("No internet");
-    }
-    return responseJson;
-  }
-
-  Future<dynamic> dioPutRequestWithV2(
-    String? constantBase, {
-    body,
-    Map<String, dynamic>? params,
-  }) async {
-    // var responseJson;
-    var responseJson;
-    try {
-      print('dioPutRequest ' + baseV2);
-      Response res = await dio!.put(baseV2 + constantBase!,
+      Response res = await dio!.put(constantBase!,
           data: body,
           options: Options(headers: {
             HttpHeaders.contentTypeHeader: "application/json",
@@ -128,7 +98,7 @@ class DioHttpProvider {
     // var responseJson;
     var responseJson;
     try {
-      Response res = await dio!.patch(baseV2 + constantBase!,
+      Response res = await dio!.patch(constantBase!,
           data: body,
           options: Options(headers: {
             HttpHeaders.contentTypeHeader: "application/json",
@@ -144,12 +114,12 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioGetRequestWithV2(String? constantBase,
+  /*Future<dynamic> dioGetRequestWithV2(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
     var responseJson;
     try {
       var res = await dio!.get(
-        baseV2 + constantBase!,
+        constantBase!,
         options: Options(
           followRedirects: false,
           validateStatus: (status) {
@@ -158,7 +128,6 @@ class DioHttpProvider {
         ),
         queryParameters: params,
       );
-      //print('dioGetRequestWithV2 ' + res.toString());
       if (res != null) {
         responseJson = _returnResponse(res);
       }
@@ -175,15 +144,15 @@ class DioHttpProvider {
       print('value responseJson');
       print(responseJson.toString());
     }
-  }
+  }*/
 
   Future<dynamic> dioGetRequest(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    print("dioGetRequest $url");
+    print("dioGetRequest $url + $constantBase");
     var responseJson;
     try {
       var res = await dio!.get(
-        url + constantBase!,
+        constantBase!,
         queryParameters: params,
       );
       if (res != null) {
@@ -194,17 +163,18 @@ class DioHttpProvider {
       print(e.response?.statusCode.toString());
       print('try catch Api:::');
       print(e.response?.data.toString());
+      responseJson = _returnResponse(e.response);
       responseJson = e.response!.data;
     }
     return responseJson;
   }
 
-  Future<dynamic> dioPostRequestWithV2(String? constantBase,
+  /*Future<dynamic> dioPostRequestWithV2(String? constantBase,
       {body, Map<String, dynamic>? params}) async {
-    print("dioPostRequest $baseV2");
+    print("dioPostRequest");
     var responseJson;
     try {
-      Response res = await dio!.post(baseV2 + constantBase!,
+      Response res = await dio!.post(constantBase!,
           data: body, //json , object
           queryParameters: params); //);
 
@@ -219,7 +189,7 @@ class DioHttpProvider {
       throw FetchDataException(message: 'No Internet connection');
     }
     return responseJson;
-  }
+  } */
 
   Future<dynamic> dioPostRequest(String? constantBase,
       {body, Map<String, dynamic>? params}) async {
@@ -231,7 +201,7 @@ class DioHttpProvider {
     };
     try {
       Response res = await dio!.post(
-        url + constantBase!,
+        constantBase!,
         data: body,
         queryParameters: params,
         // options: Options(contentType: 'multipart/form-data')
@@ -262,7 +232,7 @@ class DioHttpProvider {
     print("dioPostRequest $url");
     var responseJson;
     try {
-      Response res = await dio!.post(url + constantBase!,
+      Response res = await dio!.post(constantBase!,
           data: body,
           options: Options(headers: {"Content-Type": "multipart/form-data"}));
       print("POST RESPONSE ${res.statusCode}");
@@ -282,7 +252,7 @@ class DioHttpProvider {
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
     Response res = await dio!.delete(
-      url + constantBase,
+      constantBase,
       data: body,
       queryParameters: params,
     );
@@ -291,17 +261,17 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  Future<dynamic> dioDeleteRequestWithV2(String constantBase,
+  /*Future<dynamic> dioDeleteRequestWithV2(String constantBase,
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
     Response res = await dio!.delete(
-      baseV2 + constantBase,
+      constantBase,
       data: body,
       queryParameters: params,
     );
     responseJson = _returnResponse(res);
     return responseJson;
-  }
+  }*/
 
   dynamic _returnResponse(Response? response) {
     if (response == null) {
@@ -349,6 +319,15 @@ class DioHttpProvider {
     }
   }
 
+  void performLogout() {
+    final myInterceptor = InterceptorsWrapper(
+        onRequest: (RequestOptions options, RequestInterceptorHandler handler) {
+      return handler.next(options);
+    });
+    dio!.interceptors.add(myInterceptor);
+    dio!.interceptors.remove(myInterceptor);
+  }
+
   Future<Response<dynamic>> _retry(RequestOptions requestOptions) async {
     final options = Options(
       method: requestOptions.method,
@@ -365,10 +344,9 @@ class DioHttpProvider {
         jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap!);
     var id = user.data_user.agent_id;
-    Response response = await dio!.post('auth/refresh/' + ' $id');
+    Response response = await dio!.post('$url' 'v3/auth/refresh/' + ' $id');
     var jsonInput = jsonDecode(response.toString());
 
-    print("[ Refresh TOKEN ] " + response.toString());
     if (response.statusCode == 200) {
       SharedPreferences storage = await SharedPreferences.getInstance();
       await storage.setString(

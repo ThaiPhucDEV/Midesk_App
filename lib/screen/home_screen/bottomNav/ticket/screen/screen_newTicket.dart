@@ -28,15 +28,23 @@ import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionDialogAssignee.dart';
 import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../components/text_customize.dart';
+import '../../../../../model/home/contacts/contact.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 
+enum NewScreen { newticket, ticketprofile }
+
 const kGreenColor = Color(0xFF6FC859);
 
 class ScreenNewTicket extends StatefulWidget {
-  const ScreenNewTicket({Key? key}) : super(key: key);
-
+  ScreenNewTicket(
+      {Key? key,
+      required this.newContact,
+      this.newScreen = NewScreen.newticket})
+      : super(key: key);
+  Contact newContact;
+  NewScreen newScreen;
   @override
   State<ScreenNewTicket> createState() => _ScreenNewTicketState();
 }
@@ -56,10 +64,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   TextEditingController edittingAnswer = TextEditingController();
   TextEditingController edittingSearch = TextEditingController();
   TextEditingController txtQuery = TextEditingController();
-  TextEditingController NewRequesterName = TextEditingController();
-  TextEditingController NewRequesterPhone = TextEditingController();
-  TextEditingController NewRequesterEmail = TextEditingController();
-  TextEditingController NewRequesterAddress = TextEditingController();
+  TextEditingController txtRequesterName = TextEditingController();
+  TextEditingController txtRequesterPhone = TextEditingController();
+  TextEditingController txtRequesterEmail = TextEditingController();
+  TextEditingController txtRequesterAddress = TextEditingController();
   var action = actionChangeStatus();
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
@@ -72,7 +80,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   File? provider;
   var result;
   final _key = GlobalKey<FormState>();
-  // String? _dbStatus = '';
+  // String? _dbStatus = '';R
   String _dbCategory = '';
   String _dbLabel = '';
   final List<String> items = [
@@ -80,7 +88,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     AppString.textInternalReply
   ];
   String? selectedValue;
-  // List name = ['Kỳ trân', 'Hoàng Thiên', 'Thị minh', 'Tráng sỹ', 'Văn Hưng'];
 
   final _status = [
     "New",
@@ -88,12 +95,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     "Pending",
     "Solved",
   ];
-  List<Color> _colorStatus = [
-    kNewStatus,
-    kOpenStatus,
-    kPendingStatus,
-    kSolvedStatus
-  ];
+
   final _priority = ["Urgent", "High", "Normal", "Low"];
   final _colorPri = [
     kUrgentPriority,
@@ -102,7 +104,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     kLowPriority
   ];
   final _tag = ['Midesk', 'MiCXM', 'MiPBX', 'miscall'];
-  List<Color> _colorTag = [kMideskTag, kMiCXMTag, kMiPBXTag, kMisscallTag];
+  final List<Color> _colorTag = [
+    kMideskTag,
+    kMiCXMTag,
+    kMiPBXTag,
+    kMisscallTag
+  ];
   // var dataAssignee = Ticket.fakeDataAssignee
   Timer? _debounceTimer;
   bool visibility = true;
@@ -117,16 +124,15 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       print('value patch');
       return;
     }
+
     cubit.loadingImages(dataImage);
   }
 
   getImageFromGallery(BuildContext context) async {
-    final List<XFile>? selectedImages = await imagePicker.pickMultiImage();
-    if (selectedImages!.isNotEmpty) {
+    List<XFile>? selectedImages = await imagePicker.pickMultiImage();
+    if (selectedImages.isNotEmpty) {
       imageFileList!.addAll(selectedImages);
-      print('123123123' + selectedImages.first.path);
     }
-    print("Image List Length:" + imageFileList!.length.toString());
     setState(() {
       _image = imageFileList!;
     });
@@ -161,8 +167,28 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     // TODO: implement initState
 
     super.initState();
+
+    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap!);
+    var id = user.data_user.agent_id;
     cubit = BlocProvider.of<TicketNewCubit>(context);
     cubit.init();
+    if (widget.newScreen == NewScreen.ticketprofile) {
+      if (id == widget.newContact.id) {
+        cubit.changeRequest(
+            requester: widget.newContact.fullname,
+            idRequest: id,
+            phone: widget.newContact.phone.first.toString());
+      } else {
+        if (widget.newContact.email.isNotEmpty ||
+            widget.newContact.phone.isNotEmpty) {
+          cubit.changeRequest(
+              requester: widget.newContact.fullname,
+              idRequest: widget.newContact.id,
+              phone: widget.newContact.phone.first.toString());
+        }
+      }
+    }
     selectedRadioStatus = '-';
     visibility = true;
     selectedRadioPriority = '-';
@@ -186,6 +212,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
+                  // ignore: sort_child_properties_last
                   child: DefaultTextStyle(
                       style: const TextStyle(color: Colors.black),
                       child: Column(
@@ -260,6 +287,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             cubit.onTapCategoryCubit(
                                               item['name'].toString(),
                                             );
+                                            // ignore: use_build_context_synchronously
                                             showCategories(
                                                 context: context,
                                                 ticketId: ticketId,
@@ -356,18 +384,29 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     super.dispose();
   }
 
+  bool requestAPI = false;
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
       child: BlocConsumer<TicketNewCubit, TicketNewState>(
           listener: (context, state) {
+        if (state.state == StateStatus.success) {
+          if (widget.newContact.email.isEmpty &&
+              widget.newScreen == NewScreen.ticketprofile &&
+              widget.newContact.phone.isEmpty) {
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                behavior: SnackBarBehavior.floating,
+                content: Text(
+                    'Email and Phone is empty, please choose another contact!')));
+          }
+        }
         if (state.state == StateStatus.failure) {
           showDialog(
               context: context,
               builder: (context) {
                 return CupertinoAlertDialog(
-                  title: Text('New Creation Failed!'),
+                  title: Text('Ticket creation failed'),
                   content: Text(state.message),
                   actions: <Widget>[
                     TextButton(
@@ -418,10 +457,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           maxLines: 2,
                           validator: (value) {
                             // if (_formKey.currentState!.validate()) {
-                            if (value == null || value.isEmpty) {
-                              return AppString.textPleaseEnterSubject;
-                            }
-                            return null;
+
                             // }
                           },
                           decoration: InputDecoration(
@@ -460,16 +496,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      state.request == AppString.textRequester
+                                      state.request ==
+                                                  AppString.textRequester ||
+                                              widget.newScreen ==
+                                                  NewScreen.newticket
                                           ? GestureDetector(
-                                              onTap: () {
-                                                _buildActionRequest(
-                                                  state: state,
-                                                  context: context,
-                                                  title:
-                                                      AppString.textRequester,
-                                                );
-                                              },
+                                              onTap: () {},
                                               child: Row(
                                                 children: [
                                                   const CircleAvatar(
@@ -547,7 +579,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                               EdgeInsets.zero,
                                                           backgroundColor:
                                                               Colors.grey[50],
-                                                          label: Container(
+                                                          label: SizedBox(
                                                               width: 135,
                                                               child: Text(
                                                                 state.request,
@@ -562,12 +594,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             ),
                                       state.department.isEmpty
                                           ? ElevatedButton(
-                                              onPressed: () {
-                                                // _buildActionAssignee(context);
-                                                dialogAssigneeCreate(
-                                                    state: state,
-                                                    contextt: context);
-                                              },
+                                              onPressed: () {},
                                               child: Text(AppString.textAssign),
                                               style: ElevatedButton.styleFrom(
                                                   primary: kBlueColor),
@@ -581,11 +608,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 _buildStyleTitle(
                                                     AppString.textAssignee),
                                                 GestureDetector(
-                                                  onTap: () {
-                                                    dialogAssigneeCreate(
-                                                        state: state,
-                                                        contextt: context);
-                                                  },
+                                                  onTap: () {},
                                                   child: SizedBox(
                                                     width: 135,
                                                     child: Align(
@@ -601,10 +624,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                               kWhiteColor,
                                                           onDeleted: () {
                                                             // _buildActionAssignee(context);
-                                                            dialogAssigneeCreate(
-                                                                state: state,
-                                                                contextt:
-                                                                    context);
                                                           },
                                                           label: Text(
                                                             state.department,
@@ -624,13 +643,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   ),
                                 ),
                                 InkWell(
-                                  onTap: () {
-                                    _buildActionPriority(
-                                        context,
-                                        AppString.textPriority,
-                                        _buildItemPriority(
-                                            context, _priority, _colorPri));
-                                  },
+                                  onTap: () {},
                                   child: Padding(
                                       padding: const EdgeInsets.all(5.0),
                                       child: state.dbPriority == ''
@@ -651,13 +664,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 InkWell(
                                     onTap: () async {
                                       // _buildActionCategory(context);
-
-                                      var list =
-                                          await cubit.getCategorysCubit();
-                                      showCategories(
-                                          parentId: 0,
-                                          list: list,
-                                          context: context);
                                     },
                                     child: Padding(
                                         padding: const EdgeInsets.all(5.0),
@@ -673,9 +679,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                     item
                                               ])))),
                                 InkWell(
-                                  onTap: () {
-                                    _buildActionTag(context, state);
-                                  },
+                                  onTap: () {},
                                   child: Padding(
                                       padding: const EdgeInsets.all(5.0),
                                       child: state.tag == ''
@@ -694,9 +698,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               color: state.tag)),
                                 ),
                                 InkWell(
-                                  onTap: () {
-                                    _buildActionLabel(context, state);
-                                  },
+                                  onTap: () {},
                                   child: Padding(
                                       padding: const EdgeInsets.all(5.0),
                                       child: state.label == ''
@@ -725,14 +727,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     _buildBottom(context, state)
                   ])),
               Scaffold(
-                body: LoadingWidget(title: AppString.textUpdating),
+                body: loadingWidget(title: AppString.textUpdating),
                 backgroundColor: Colors.transparent,
               )
             ],
           );
         }
-        print('state.department');
-        print(state.department);
 
         return Scaffold(
             appBar: AppBar(
@@ -987,11 +987,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           InkWell(
                             onTap: () async {
                               // _buildActionCategory(context);
-
-                              var list = await cubit.getCategorysCubit();
-                              showCategories(
-                                  parentId: 0, list: list, context: context);
-
+                              handleOneTapCategory(context);
                               cubit.removeSelectedCategories();
                             },
                             child: Padding(
@@ -1000,22 +996,22 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     ? ItemColumn(context,
                                         title: _buildStyleTitle(
                                             AppString.textCategory))
-                                    : ItemLine(
-                                        context,
+                                    : ItemLine(context,
                                         title: _buildStyleTitle(
                                             AppString.textCategory),
-                                        widget: Wrap(children: [
-                                          for (var i
-                                              in state.onTapCategory) ...[
-                                            Text(i,
-                                                maxLines: 10,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: textSmall,
-                                                ))
-                                          ]
-                                        ]),
-                                      )),
+                                        widget: Text(
+                                            functionCommon.textCategory([
+                                              if (state
+                                                  .onTapCategory.isNotEmpty)
+                                                for (var item
+                                                    in state.onTapCategory)
+                                                  item
+                                            ]),
+                                            maxLines: 10,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: textSmall,
+                                            )))),
                           ),
                           InkWell(
                             onTap: () {
@@ -1039,8 +1035,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                         color: state.tag)),
                           ),
                           InkWell(
-                            onTap: () {
-                              _buildActionLabel(context, state);
+                            onTap: () async {
+                              await cubit.getLabelsCubit().then((value) {
+                                _buildActionLabel(
+                                    context, state, value, AppString.textLabel);
+                              });
                             },
                             child: Padding(
                                 padding: const EdgeInsets.all(5.0),
@@ -1070,6 +1069,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             ]));
       }),
     );
+  }
+
+  void handleOneTapCategory(BuildContext context) async {
+    if (requestAPI == false) {
+      try {
+        requestAPI = true;
+        var list = await cubit.getCategorysCubit();
+        // ignore: use_build_context_synchronously
+        showCategories(parentId: 0, list: list, context: context);
+      } catch (e) {
+        // Handle API call error
+      } finally {
+        requestAPI = false;
+      }
+    }
   }
 
   dialogAssigneeCreate(
@@ -1286,10 +1300,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     );
   }
 
-  Icon Icondangerous() {
-    return Icon(Icons.dangerous, size: 15, color: kWhiteColor);
-  }
-
   _buildAppBar(BuildContext context) {
     var user = User.fromJson(userMap);
     String idAgent = user.data_user.agent_id.toString();
@@ -1314,7 +1324,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   alignment: Alignment.centerRight,
                   child: state.isSend
                       ? SvgPicture.asset(
-                          'assets/icon/send_icon.svg',
+                          AppString.sendIcon,
                           height: 20.0,
                           width: 20.0,
                           color: kWhiteColor,
@@ -1329,10 +1339,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 onTap: () {
                   if (edittingAnswer.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('The data is invalid!')));
+                        const SnackBar(content: Text(AppString.textErrorNull)));
                   } else {
-                    NewContact newContact =
-                        NewContact(fullname: state.request, phone: state.phone);
+                    NewContact newContact = NewContact(
+                        fullname: state.request,
+                        phone: state.phone,
+                        email: state.email);
                     if (_formKey2.currentState!.validate()) {
                       if (state.checkKindSend == false) {
                         cubit.createTicket(
@@ -1503,7 +1515,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       required TicketNewState state}) {
     var user = User.fromJson(userMap);
 
-    int idAgent = user.data_user.agent_id;
+    var inforAgent = user.data_user;
 
     bool loading = true;
     cubit = context.read<TicketNewCubit>();
@@ -1595,7 +1607,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                       cubit.changeKindSend(
                                                           value: false);
                                                       cubit.changeRequest(
-                                                          data: state
+                                                          requester: state
                                                               .contacts
                                                               .data[index]
                                                               .fullname,
@@ -1604,7 +1616,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                               .data[index]
                                                               .phone);
                                                       txtQuery.clear();
-
                                                       Navigator.pop(context);
                                                     },
                                                     title: Text(
@@ -1645,7 +1656,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   }
                                   if (state.state ==
                                       StateStatus.loadDepartmentFailed) {
-                                    return Container(
+                                    return SizedBox(
                                       height: 400,
                                       child: Center(
                                         child: Text(
@@ -1695,11 +1706,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     TextButton(
                                         onPressed: () {
                                           cubit.changeRequest(
-                                              data: User.fromJson(userMap)
-                                                  .data_user
-                                                  .fullname);
-                                          cubit.changeIdRequester(
-                                              idRequest: idAgent);
+                                              idRequest: inforAgent.agent_id,
+                                              requester: inforAgent.fullname);
                                           cubit.changeKindSend(value: true);
                                           Navigator.pop(context);
                                         },
@@ -1788,7 +1796,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     ],
                                   ),
                                   _TextFieldNewRequester(
-                                      controller: NewRequesterName),
+                                      controller: txtRequesterName),
                                   Row(
                                     children: [
                                       _buildStyleTitle(AppString.textPhone),
@@ -1798,13 +1806,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   ),
                                   _TextFieldNewRequester(
                                       type: TextInputType.number,
-                                      controller: NewRequesterPhone),
+                                      controller: txtRequesterPhone),
                                   _buildStyleTitle(AppString.textEmail),
                                   _TextFieldNoCondition(
-                                      controller: NewRequesterEmail),
+                                      controller: txtRequesterEmail),
                                   _buildStyleTitle(AppString.textAddress),
                                   _TextFieldNoCondition(
-                                      controller: NewRequesterAddress),
+                                      controller: txtRequesterAddress),
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
@@ -1816,11 +1824,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 .validate()) {
                                               NewContact data = NewContact(
                                                   fullname:
-                                                      NewRequesterName.text,
-                                                  phone: NewRequesterPhone.text,
-                                                  email: NewRequesterEmail.text,
+                                                      txtRequesterName.text,
+                                                  phone: txtRequesterPhone.text,
+                                                  email: txtRequesterEmail.text,
                                                   address:
-                                                      NewRequesterAddress.text);
+                                                      txtRequesterAddress.text);
 
                                               cubit
                                                   .createRequester(data)
@@ -1828,10 +1836,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 // cubit.changeRequest(
                                                 //     data: data.fullname);
 
-                                                NewRequesterName.clear();
-                                                NewRequesterPhone.clear();
-                                                NewRequesterEmail.clear();
-                                                NewRequesterAddress.clear();
+                                                txtRequesterName.clear();
+                                                txtRequesterPhone.clear();
+                                                txtRequesterEmail.clear();
+                                                txtRequesterAddress.clear();
                                                 Navigator.pop(context);
                                               });
                                             }
@@ -1912,7 +1920,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     );
   }
 
-  _buildActionLabel(BuildContext context, TicketNewState state) {
+  _buildActionLabel(BuildContext context, TicketNewState state,
+      List<dynamic> data, String title,
+      {int idParent = 0}) {
+    cubit = BlocProvider.of<TicketNewCubit>(context);
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1932,7 +1943,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            child: Text(AppString.textLabel,
+                            child: Text(title,
                                 style: TextStyle(
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.bold)),
@@ -1963,8 +1974,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           Container(
                             height: MediaQuery.of(context).size.height * 0.286,
                             padding: EdgeInsets.only(bottom: 15.0),
-                            child: _buildItemLabel(context, state.labels,
-                                state.labels, state, Icon(Icons.arrow_right)),
+                            child: _buildItemLabel(
+                              context,
+                              AppString.textLabel,
+                              data,
+                              state,
+                            ),
                           )
                         ],
                       )),
@@ -2094,31 +2109,48 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         });
   }
 
-  _buildItemLabel(BuildContext context, dynamic title, List<dynamic> length,
-      TicketNewState state, Widget widget) {
-    return ListView.builder(
-        padding: EdgeInsets.zero,
-        itemBuilder: (context, index) {
-          return GestureDetector(
-            onTap: () {
+  _buildItemLabel(BuildContext context, dynamic title, List<dynamic> data,
+      TicketNewState state) {
+    return ListView(children: [
+      for (var item in data)
+        GestureDetector(
+          onTap: () async {
+            if (item['childs'].isEmpty ||
+                item['childs'] == null ||
+                item['childs'] == []) {
               cubit.changeLabel(
-                  data: state.labels[index]['name'],
-                  idLabel: state.labels[index]['id'].toString());
+                idLabel: item['id'].toString(),
+                data: item['name'],
+              );
               Navigator.pop(context);
-            },
-            child: Container(
-              color: Colors.white,
-              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-              padding: EdgeInsets.all(10.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [Text(title[index]['name']), widget],
-              ),
+            } else {
+              Navigator.pop(context);
+              var list2 = await cubit.getLabelsCubit(idParent: item['id']);
+              _buildActionLabel(
+                context,
+                state,
+                list2,
+                item['name'],
+                idParent: item['id'],
+              );
+            }
+          },
+          child: Container(
+            color: Colors.white,
+            margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+            padding: EdgeInsets.all(10.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(item['name'].toString()),
+                (item['childs'] == null || item['childs'].isEmpty)
+                    ? Icon(null)
+                    : Icon(Icons.arrow_right)
+              ],
             ),
-          );
-        },
-        itemCount: length.length,
-        shrinkWrap: true);
+          ),
+        )
+    ], shrinkWrap: true);
   }
 
   _buildItemLabelChild(
@@ -2211,37 +2243,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           ),
       ],
     );
-    // return SizedBox(
-    //     child: ListView.builder(
-    //         padding: EdgeInsets.zero,
-    //         itemBuilder: (context, index) {
-    //           return GestureDetector(
-    //             onTap: () {
-    //               cubit.changeTag(
-    //                 data: state.tags[index]['name'].toString(),
-    //               );
-    //               Navigator.pop(context);
-    //             },
-    //             child: Container(
-    //                 color: Colors.white,
-    //                 margin:
-    //                     EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-    //                 padding: EdgeInsets.all(10.0),
-    //                 child: Row(
-    //                   children: [
-    //                     Text(state.tags[index]['name'].toString()),
-    //                     Container(
-    //                       color: color[index],
-    //                       height: 20.0,
-    //                       width: 20.0,
-    //                     )
-    //                   ],
-    //                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    //                 )),
-    //           );
-    //         },
-    //         itemCount: state.tags.length,
-    //         shrinkWrap: true));
   }
 
   _buildItemPriority(
@@ -2619,21 +2620,70 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           Expanded(
             flex: 7,
             child: Container(
-                // alignment: Alignment.centerRight,
-                // child: GestureDetector(
-                //     onTap: () {
-                //       Navigator.push(
-                //           context,
-                //           CupertinoPageRoute(
-                //               builder: (BuildContext context) => MacroScreen()));
-                //     },
-                //     child: SvgPicture.asset(
-                //       'assets/icon/thunder-icon.svg',
-                //       width: 20.0,
-                //       height: 20.0,
-                //       color: k9E9E9E,
-                //     )),
-                ),
+              padding: const EdgeInsets.only(right: 14.0),
+              alignment: Alignment.centerRight,
+              child: Stack(
+                children: [
+                  InkWell(
+                      onTap: () {
+                        var user = User.fromJson(userMap);
+                        String idAgent = user.data_user.agent_id.toString();
+                        if (edittingAnswer.text.isEmpty) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('The data is invalid!')));
+                        } else {
+                          NewContact newContact = NewContact(
+                              fullname: state.request, phone: state.phone);
+                          if (_formKey2.currentState!.validate()) {
+                            if (state.checkKindSend == false) {
+                              cubit.createTicket(
+                                  contact: newContact,
+                                  content: edittingAnswer.text,
+                                  idAssign: state.idAgent,
+                                  idCategory: state.idCategory,
+                                  idLabel: state.idLabel,
+                                  idPriority: state.idPriority,
+                                  idTag: state.idTag,
+                                  title: edittingTitle.text);
+                            }
+                          }
+                          if (_formKey2.currentState!.validate()) {
+                            if (state.checkKindSend == true) {
+                              cubit.createTicketTakeMe(
+                                  idAgent: idAgent,
+                                  content: edittingAnswer.text,
+                                  idAssign: state.idAgent,
+                                  idCategory: state.idCategory,
+                                  idLabel: state.idLabel,
+                                  idPriority: state.idPriority,
+                                  idTag: state.idTag,
+                                  title: edittingTitle.text);
+                            }
+                          }
+                        }
+                      },
+                      child: SvgPicture.asset(
+                        AppString.sendIcon,
+                        height: 22.0,
+                        width: 22.0,
+                        color: (state.isSend == true)
+                            ? Colors.blue
+                            : kGreyTextColor,
+                      )),
+                  if (state.isSend == true)
+                    Positioned(
+                      left: 9.0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                            color: Colors.red,
+                            borderRadius: BorderRadius.circular(10.0)),
+                        height: 8.0,
+                        width: 8.0,
+                      ),
+                    )
+                ],
+              ),
+            ),
           )
         ],
       ),

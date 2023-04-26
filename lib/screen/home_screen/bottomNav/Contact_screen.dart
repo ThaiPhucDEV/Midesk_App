@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 
 import 'package:flutter/cupertino.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../utils/app_string.dart';
@@ -17,8 +19,8 @@ import 'customer/screen_information.dart';
 import 'customer/screen_new_contact.dart';
 
 class ContactScreen extends StatefulWidget {
-  const ContactScreen({Key? key}) : super(key: key);
-
+  ContactScreen({Key? key, this.controllerScroll}) : super(key: key);
+  ScrollController? controllerScroll;
   @override
   State<ContactScreen> createState() => _ContactScreenState();
 }
@@ -27,9 +29,6 @@ class _ContactScreenState extends State<ContactScreen> {
   bool? isVisib = false;
   late ContactsCubit _bloc;
   TextEditingController _controller = TextEditingController();
-  Timer? _debounceTimer;
-
-  ScrollController controllerScroll = ScrollController();
 
   @override
   void initState() {
@@ -38,36 +37,28 @@ class _ContactScreenState extends State<ContactScreen> {
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
-    controllerScroll = ScrollController()..addListener(_scrollListener);
+    widget.controllerScroll?.addListener(_scrollListener);
   }
 
-  void debouncing({required Function() function, int waitForMs = 1000}) {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(Duration(milliseconds: waitForMs), function);
-  }
-
-  void _onSearchChange() {
-    debouncing(
-      function: () {
-        print('get search from keyword: ${_controller.text}');
-        _bloc.searchContactsCubit(data: _controller.text);
-      },
-    );
+  void onSearch() {
+    // ignore: avoid_print
+    print('get search from keyword: ${_controller.text}');
+    _bloc.searchContactsCubit(data: _controller.text);
   }
 
   void _scrollListener() {
-    print(controllerScroll.position.extentAfter);
-    if (controllerScroll.position.pixels ==
-        controllerScroll.position.maxScrollExtent) {
+    // ignore: avoid_print
+    print(widget.controllerScroll?.position.extentAfter);
+    if (widget.controllerScroll?.position.pixels ==
+        widget.controllerScroll?.position.maxScrollExtent) {
       _bloc.loadMoreContacts();
     }
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_onSearchChange);
-    _debounceTimer?.cancel();
-    controllerScroll.removeListener(_scrollListener);
+    _controller.removeListener(onSearch);
+    widget.controllerScroll?.removeListener(_scrollListener);
     super.dispose();
   }
 
@@ -112,7 +103,7 @@ class _ContactScreenState extends State<ContactScreen> {
                         child: TextFormField(
                           onChanged: (value) {
                             if (value.isEmpty) {
-                              _onSearchChange();
+                              onSearch();
                             }
                           },
                           controller: _controller,
@@ -131,9 +122,12 @@ class _ContactScreenState extends State<ContactScreen> {
                             ),
                             suffixIcon: IconButton(
                               onPressed: () {
-                                _onSearchChange();
+                                if (_controller.text.isNotEmpty) {
+                                  onSearch();
+                                }
+                                return;
                               },
-                              icon: Icon(Icons.search),
+                              icon: const Icon(Icons.search),
                               color: Colors.black,
                             ),
 
@@ -173,12 +167,22 @@ class _ContactScreenState extends State<ContactScreen> {
                       );
                     }
                     if (state.status == StateStatusContact.loading) {
-                      return ItemLoading(title: AppString.textLoadingWait);
+                      // return ItemLoading();
+                      return LoadingShimmer.loadingShimmer(
+                          type: TypeLoading.contact);
                     }
                     if (state.status == StateStatusContact.loadingSearch) {
-                      return ItemLoading(title: AppString.textLoadingWait);
+                      return ItemLoading();
                     }
                     return itemLoaded();
+                    // return Column(
+                    //   children: [
+                    //     Expanded(
+                    //         child: LoadingShimmer.loadingShimmer(
+                    //             type: TypeLoading.contact)),
+                    //     Expanded(child: itemLoaded())
+                    //   ],
+                    // );
                   },
                 ),
               )
@@ -198,7 +202,7 @@ class _ContactScreenState extends State<ContactScreen> {
               _bloc.fetchContacts();
             },
             child: ListView.builder(
-              controller: controllerScroll,
+              controller: widget.controllerScroll,
               padding: const EdgeInsets.only(top: 10.0),
               shrinkWrap: true,
               itemBuilder: (context, index) {
@@ -229,6 +233,9 @@ class _ContactScreenState extends State<ContactScreen> {
                         arguments: ArgInforContact(
                             contact: state.contact,
                             id: state.contacts[index].id));
+                    context
+                        .read<TicketsCubit>()
+                        .changeIdcontact(state.contacts[index].id);
                   },
                   child: ItemContact(
                     name: state.contacts[index].fullname,

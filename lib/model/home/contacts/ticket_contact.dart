@@ -13,9 +13,7 @@ class Datas1 {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.data != null) {
-      data['data'] = this.data.map((v) => v.toJson()).toList();
-    }
+    data['data'] = this.data.map((v) => v.toJson()).toList();
     return data;
   }
 }
@@ -74,6 +72,8 @@ class Datas2 {
   final int datecreate;
   final int dateupdate;
   final int requester;
+  final int isDeleted;
+
   final List<GetTicketsDetail> getTicketsDetail;
   final GetTicketAssignContact getTicketAssigncontact;
   final GetTicketCreator getTicketCreator;
@@ -85,6 +85,7 @@ class Datas2 {
       required this.getTicketsDetail,
       required this.ticketId,
       required this.title,
+      required this.isDeleted,
       required this.priority,
       required this.status,
       required this.assignAgent,
@@ -100,6 +101,7 @@ class Datas2 {
       this.getTicketAssigncontact = const GetTicketAssignContact.empty(),
       this.getTicketCreator = const GetTicketCreator.empty(),
       this.ticketId = 0,
+      this.isDeleted = 0,
       this.title = "",
       this.priority = -1,
       this.status = "",
@@ -114,6 +116,7 @@ class Datas2 {
     return Datas2(
         id: json['id'] ?? 0,
         ticketId: json['ticket_id'] ?? 0,
+        isDeleted: json['is_delete'] ?? 0,
         title: json['title'] ?? "",
         priority: json['priority'] ?? 0,
         status: json['status'] ?? "",
@@ -146,19 +149,13 @@ class Datas2 {
     data['assign_agent'] = assignAgent;
     data['channel'] = channel;
     data['type'] = type;
-    if (getTicketCreator != null) {
-      data['get_ticket_assign'] = getTicketCreator.toJson();
-    }
-    if (getTicketAssigncontact != null) {
-      data['get_ticket_assign'] = getTicketAssigncontact.toJson();
-    }
+    data['get_ticket_assign'] = getTicketCreator.toJson();
+    data['get_ticket_assign'] = getTicketAssigncontact.toJson();
     data['datecreate'] = datecreate;
     data['dateupdate'] = dateupdate;
     data['requester'] = requester;
-    if (getTicketsDetail != null) {
-      data['get_tickets_detail'] =
-          getTicketsDetail.map((v) => v.toJson()).toList();
-    }
+    data['get_tickets_detail'] =
+        getTicketsDetail.map((v) => v.toJson()).toList();
     return data;
   }
 
@@ -170,7 +167,7 @@ class Datas2 {
 
 class GetTicketsContent {
   int? ticketId;
-  Null? content;
+  Null content;
 
   GetTicketsContent({this.ticketId, this.content});
 

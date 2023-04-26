@@ -3,33 +3,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AppEnvironment {
-  AppEnvironment({required this.version});
-
-  String? version;
-  //DEV
-  String url = dotenv.get('DEV_URL_V3', fallback: '');
-  String baseV2 = dotenv.get('DEV_URL_V2', fallback: '');
-
   // PRD
-  String url_prd = dotenv.get('PRD_URL_V3', fallback: '');
-  String base_prd_v2 = dotenv.get('PRD_URL_V2', fallback: '');
+  String url = dotenv.get('PRD_URL', fallback: '');
+
+  //DEV
+  String url_dev = dotenv.get('DEV_URL', fallback: '');
 
   String getApiURL() {
     if (kReleaseMode) {
-      // PRD URL
-      if (version == "v3") {
-        return url_prd;
-      } else {
-        return base_prd_v2;
-      }
-    } else {
-      // Dev URL
-      if (version == "v3") {
         return url;
       } else {
-        return baseV2;
+        return url_dev;
       }
-    }
   }
 
   Future<Map<String, String>> parseStringToMap(

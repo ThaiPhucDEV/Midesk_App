@@ -1,9 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
-import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/date_common.dart';
@@ -22,9 +21,11 @@ class ChatCard extends StatelessWidget {
     SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
     var url = chats.avatar;
+    // var isSeen = chats.seen ? Colors.white : kF4F4F4;
     return InkWell(
       onTap: press,
-      child: Padding(
+      child: Container(
+        decoration: BoxDecoration(color: Colors.white),
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
         child: Column(
           children: <Widget>[
@@ -34,7 +35,7 @@ class ChatCard extends StatelessWidget {
                 Stack(
                   children: [
                     PreviewCardImage(
-                        url: chats.avatar!,
+                        url: url,
                         errorImage:
                             const AssetImage('assets/images/error_ava3.png')),
                     Positioned(
@@ -53,7 +54,7 @@ class ChatCard extends StatelessWidget {
                               // Chỗ này 1
                               child: Padding(
                                   padding: const EdgeInsets.all(2.0),
-                                  child: _icons(chats.channel ?? "")))),
+                                  child: _icons(chats.channel)))),
                     )
                   ],
                 ),
@@ -64,53 +65,69 @@ class ChatCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          chats.name ?? "",
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w500),
-                        ),
+                        chats.seen
+                            ? Text(
+                                chats.name,
+                                style: const TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.w400),
+                              )
+                            : Text(
+                                chats.name,
+                                style: const TextStyle(
+                                    fontSize: 14, fontWeight: FontWeight.bold),
+                              ),
                         const SizedBox(height: 8),
                         Opacity(
                           opacity: 0.64,
-                          child: Text(
-                            chats.message ?? "",
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                          child: chats.seen
+                              ? Text(
+                                  chats.message,
+                                  maxLines: 1,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                )
+                              : Text(chats.message,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold)),
                         ),
                         const SizedBox(
                           height: 0,
                         ),
-                        chats.tag!.isEmpty
-                            ? (const SizedBox(
-                                height: 5,
-                              ))
-                            : (SizedBox(
-                                height: SizeExtension.sizeBox(35.0),
-                                child: ListView(
-                                    scrollDirection: Axis.horizontal,
-                                    children: chats.tag!.map((tag) {
-                                      return Padding(
-                                        padding: const EdgeInsets.all(5.0),
-                                        child: Container(
-                                            color: Colors.orangeAccent,
-                                            height: SizeExtension.sizeBox(3),
-                                            alignment: Alignment.center,
-                                            child: Padding(
-                                              padding:
-                                                  const EdgeInsets.all(5.0),
-                                              child: Text(
-                                                tag,
-                                                style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize:
-                                                        SizeExtension.textSize(
-                                                            10.0)),
-                                              ),
-                                            )),
-                                      );
-                                    }).toList()),
-                              ))
+                        // chats.tag.isEmpty
+                        //     ? (const SizedBox(
+                        //         height: 5,
+                        //       ))
+                        //     : (SizedBox(
+                        //         height: SizeExtension.sizeBox(35.0),
+                        //         child: ListView(
+                        //             scrollDirection: Axis.horizontal,
+                        //             children: chats.tag.map((tag) {
+                        //               return Padding(
+                        //                 padding: const EdgeInsets.all(5.0),
+                        //                 child: Container(
+                        //                     color: Colors.orangeAccent,
+                        //                     height: SizeExtension.sizeBox(3),
+                        //                     alignment: Alignment.center,
+                        //                     child: Padding(
+                        //                       padding:
+                        //                           const EdgeInsets.all(5.0),
+                        //                       child: Text(
+                        //                         tag,
+                        //                         style: TextStyle(
+                        //                             color: Colors.white,
+                        //                             fontSize:
+                        //                                 SizeExtension.textSize(
+                        //                                     10.0)),
+                        //                       ),
+                        //                     )),
+                        //               );
+                        //             }).toList()),
+                        //       ))
                       ],
                     ),
                   ),
@@ -124,57 +141,122 @@ class ChatCard extends StatelessWidget {
                         // ignore: avoid_unnecessary_containers
                         child: Container(
                           child: Opacity(
-                            opacity: 0.64,
-                            child: Text(
-                                DateCommon.getVerboseDateTimeRepresentation(
-                                    chats.datecreate!)),
+                            opacity: 1,
+                            child: chats.seen
+                                ? Text(
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 12.0,
+                                        color: Colors.grey),
+                                    DateCommon.getVerboseDateTimeRepresentation(
+                                        chats.datecreate))
+                                : Text(
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 12.0,
+                                    ),
+                                    DateCommon.getVerboseDateTimeRepresentation(
+                                        chats.datecreate)),
                           ),
                         ),
                       ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        // ignore: avoid_unnecessary_containers
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10.0),
-                          child: Opacity(
-                            opacity: 0.64,
-                            child: _iconsInbox(chats.type!),
-                          ),
-                        ),
-                      ),
+                      // Align(
+                      //   alignment: Alignment.centerRight,
+                      //   // ignore: avoid_unnecessary_containers
+                      //   child: Container(
+                      //     padding: const EdgeInsets.symmetric(vertical: 10.0),
+                      //     child: Opacity(
+                      //       opacity: 0.64,
+                      //       child: _iconsInbox(chats.type),
+                      //     ),
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),
               ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(0, 10.0, 0, 0),
-              child: Align(
-                alignment: Alignment.centerRight,
-                // ignore: avoid_unnecessary_containers
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 5.0),
-                  child: Opacity(
-                    opacity: 0.64,
-                    child: RichText(
-                      text: TextSpan(
-                        style: DefaultTextStyle.of(context).style,
-                        children: <TextSpan>[
-                          const TextSpan(
-                              text: 'Assigee to: ',
-                              style: TextStyle(fontSize: 11.0)),
-                          TextSpan(
-                              text: '${chats.assign_name}',
-                              style: const TextStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 12.0)),
-                        ],
+            Row(
+              children: [
+                Expanded(
+                  child: SizedBox(),
+                ),
+                Expanded(
+                  flex: 2,
+                  child: SizedBox(
+                    height: MediaQuery.of(context).size.height * 0.025,
+                    child: chats.tag.isNotEmpty
+                        ? ListView(
+                            physics: const BouncingScrollPhysics(),
+                            shrinkWrap: true,
+                            scrollDirection: Axis.horizontal,
+                            children: chats.tag.map((e) {
+                              return Container(
+                                alignment: Alignment.center,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4.0, vertical: 2.0),
+                                decoration: BoxDecoration(
+                                    color: e.color.HextoColor(),
+                                    borderRadius: const BorderRadius.all(
+                                        Radius.circular(4.0))),
+                                margin: const EdgeInsets.only(right: 2.0),
+                                child: FittedBox(
+                                  fit: BoxFit.contain,
+                                  child: Text(
+                                    e.name,
+                                    style: const TextStyle(
+                                        fontSize: 12.0, color: kWhiteColor),
+                                  ),
+                                ),
+                              );
+                            }).toList())
+                        : null,
+                  ),
+                ),
+                SizedBox(
+                  width: 10.0,
+                ),
+                Expanded(
+                  flex: 2,
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    // ignore: avoid_unnecessary_containers
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 5.0),
+                      child: Opacity(
+                        opacity: 0.64,
+                        child: RichText(
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          text: TextSpan(
+                            style: DefaultTextStyle.of(context).style,
+                            children: <TextSpan>[
+                              const TextSpan(
+                                  text: 'Assigee to: ',
+                                  style: TextStyle(fontSize: 11.0)),
+                              chats.seen
+                                  ? TextSpan(
+                                      text: chats.assign_name,
+                                      style: const TextStyle(
+                                          overflow: TextOverflow.ellipsis,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12.0))
+                                  : TextSpan(
+                                      text: chats.assign_name,
+                                      style: const TextStyle(
+                                          overflow: TextOverflow.ellipsis,
+                                          color: Colors.black,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12.0),
+                                    ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
             Row(
               children: [
@@ -208,23 +290,23 @@ class ChatCard extends StatelessWidget {
     }
   }
 
-  Widget _iconsInbox(String? type) {
-    if (type == "inbox") {
-      return const Icon(
-        Icons.inbox,
-        color: Color.fromARGB(255, 196, 196, 196),
-        size: 18.0,
-      );
-    } else if (type == "comment") {
-      return const Icon(
-        Icons.comment,
-        color: Color.fromARGB(255, 196, 196, 196),
-        size: 18.0,
-      );
-    } else {
-      return const SizedBox();
-    }
-  }
+  // Widget _iconsInbox(String? type) {
+  //   if (type == "inbox") {
+  //     return const Icon(
+  //       Icons.inbox,
+  //       color: Color.fromARGB(255, 196, 196, 196),
+  //       size: 18.0,
+  //     );
+  //   } else if (type == "comment") {
+  //     return const Icon(
+  //       Icons.comment,
+  //       color: Color.fromARGB(255, 196, 196, 196),
+  //       size: 18.0,
+  //     );
+  //   } else {
+  //     return const SizedBox();
+  //   }
+  // }
 }
 
 // ignore: must_be_immutable

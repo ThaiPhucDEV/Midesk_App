@@ -16,6 +16,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   }) : super(LoginInitial()) {
     on<LoginButtonPressed>(loginButton);
   }
+
   void loginButton(LoginButtonPressed event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
     try {
@@ -27,5 +28,11 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       print("LoginFailureToken " + error.toString());
       emit(LoginFailure(error: error.toString()));
     }
+  }
+
+  @override
+  void onTransition(Transition<LoginEvent, LoginState> transition) {
+    // TODO: implement onTransition
+    super.onTransition(transition);
   }
 }

@@ -2,6 +2,8 @@ import 'package:bloc/bloc.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/contacts_repository.dart';
+
+import '../../../libs/src/ua.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../utils/app_string.dart';
@@ -12,7 +14,6 @@ class ContactsCubit extends Cubit<ContactsState> {
   ContactsCubit(this.contactsRepo) : super(ContactsState());
   late ContactsRepo contactsRepo;
 
-  get error => null;
   // list contacts
   loadMoreContacts() async {
     emit(state.copyWith(canLoadmore: true));
@@ -45,14 +46,25 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+  isEdit(bool check) {
+    emit(state.copyWith(isEdit: !state.isEdit));
+  }
+
   Future fetchContacts({int page = 1}) async {
     emit(state.copyWith(status: StateStatusContact.loading, contacts: []));
     await contactsRepo.fetchContacts(page: page).then((value) {
+      int lengthTotal = value['data']['total'] ?? 0;
+      int lengthTo = value['data']['to'] ?? 0;
       List<DataContacts> data = value['data']['data'] != null
           ? (value['data']['data'] as List)
               .map((e) => DataContacts.fromJson(e))
               .toList()
           : [];
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
       emit(state.copyWith(status: StateStatusContact.success, contacts: data));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.failure, message: error));
@@ -85,6 +97,14 @@ class ContactsCubit extends Cubit<ContactsState> {
       var newValue = (value['data']['data'] as List)
           .map((e) => DataContacts.fromJson(e))
           .toList();
+
+      int lengthTo = value['data']['to'];
+      int lengthTotal = value['data']['total'];
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
 
       emit(state.copyWith(
           contacts: newValue, status: StateStatusContact.success));

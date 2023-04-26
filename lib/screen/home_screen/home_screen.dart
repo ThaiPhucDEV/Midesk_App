@@ -1,32 +1,25 @@
+// ignore_for_file: unused_local_variable
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hidable/hidable.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
-import 'package:midesk/libs/auths/authorize.dart';
+import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
-import '../../bloc/auth_bloc/auth_bloc.dart';
-import '../../bloc/auth_bloc/auth_event.dart';
 import '../../model/user/User.dart';
-import '../../service/local_notification_service.dart';
-import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
-import '../navigation/Argument/agrument.dart';
-import '../navigation/router.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:rflutter_alert/rflutter_alert.dart';
+
+import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -39,11 +32,19 @@ class _HomeScreenState extends State<HomeScreen> {
   ScrollController homecontroller = ScrollController();
   // late NotificationCubit notifications;
   var auth = Authorize();
+  ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
+  void dispose() {
+    // TODO: implement dispose
+    super.dispose();
+    scrollController.dispose();
+  }
+
+  @override
   void initState() {
-    var data = User.fromJson(userMap);
     //getEnv();
+    scrollController = ScrollController();
     //logout();
     init();
     super.initState();
@@ -54,8 +55,6 @@ class _HomeScreenState extends State<HomeScreen> {
     String deviceToken = await getDeviceToken();
     print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
     print(deviceToken);
-    String api_url = AppEnvironment(version: 'v3').getApiURL();
-    print("API Env $api_url");
     print("############################################################");
     String platformDevice = await getPlatform();
     String? deviceId = await _getId();
@@ -82,26 +81,24 @@ class _HomeScreenState extends State<HomeScreen> {
   // }
 
   int selectedIndex = 0;
-  final Widget ticket = TicketScreen();
+
   int bottomSelectedIndex = 0;
   @override
   Widget build(BuildContext context) {
     auth.init(userMap);
     SizeExtension().init(context);
 
-    var data = User.fromJson(userMap);
-    // notifications.fetchNotifications(id: data.data_user.agent_id);
 
-    print(SizeExtension.safeBlockHorizontal! * 10);
     return WillPopScope(
         onWillPop: () async {
           return false;
         },
         child: Scaffold(
-          bottomNavigationBar: SizedBox(
+          bottomNavigationBar: ShowHideBottomBar(
+            scrollController: scrollController,
             height: Platform.isIOS
-                ? (SizeExtension.safeBlockVertical! * 12)
-                : (SizeExtension.safeBlockVertical! * 8),
+                ? (SizeExtension.safeBlockVertical! * 10)
+                : (SizeExtension.safeBlockVertical! * 6.8),
             child: BottomNavigationBar(
                 selectedFontSize: Platform.isIOS
                     ? (SizeExtension.safeBlockHorizontal! * 2.5)
@@ -138,26 +135,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  if (auth.IsView('social'))
-                    BottomNavigationBarItem(
-                        activeIcon: Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset(
-                            'assets/images/chatt.png',
-                            color: kBlueColor,
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6,
-                          ),
-                        ),
-                        label: AppString.textMessage,
-                        icon: Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset(
-                            'assets/images/chatt.png',
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6,
-                          ),
-                        )),
+                  // if (auth.IsView('social'))
+                  //   BottomNavigationBarItem(
+                  //       activeIcon: Padding(
+                  //         padding: const EdgeInsets.only(bottom: 5),
+                  //         child: Image.asset(
+                  //           'assets/images/chatt.png',
+                  //           color: kBlueColor,
+                  //           width: SizeExtension.safeBlockVertical! * 8,
+                  //           height: SizeExtension.safeBlockHorizontal! * 6,
+                  //         ),
+                  //       ),
+                  //       label: AppString.textMessage,
+                  //       icon: Padding(
+                  //         padding: const EdgeInsets.only(bottom: 5),
+                  //         child: Image.asset(
+                  //           'assets/images/chatt.png',
+                  //           width: SizeExtension.safeBlockVertical! * 8,
+                  //           height: SizeExtension.safeBlockHorizontal! * 6,
+                  //         ),
+                  //       )),
                   // ANCAMS
                   BottomNavigationBarItem(
                       activeIcon: Padding(
@@ -289,6 +286,7 @@ class _HomeScreenState extends State<HomeScreen> {
       AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
       return androidDeviceInfo.androidId; // unique ID on Android
     }
+    return null;
   }
 
   // get device name
@@ -303,45 +301,59 @@ class _HomeScreenState extends State<HomeScreen> {
       var androidDeviceInfo = await deviceInfo.androidInfo;
       return androidDeviceInfo.device;
     }
+    return null;
   }
 
   _buildBody() {
     bool isCheckMess = (auth.IsView('social'));
     if (isCheckMess == false) {
-      int index = selectedIndex + 1;
+      final SIPUAHelper helper = SIPUAHelper();
       if (selectedIndex == 0) {
-        return TicketScreen();
+        return TicketScreen(scrollController: scrollController);
       }
       // if (selectedIndex == 1) {
       //   return ChatsScreen(_helper);
       // }
       else if (selectedIndex == 1) {
-        return const ContactScreen();
+        return ContactScreen(
+          controllerScroll: scrollController,
+        );
       }
       //  else if (this.selectedIndex == 2) {
-      //   return const NotifiScreen();
+      //   return const NotifiScreen(
+      // controllerScroll: scrollController);
       // }
       else if (selectedIndex == 2) {
         return SettingScreen();
       } else {
-        return TicketScreen();
+        return TicketScreen(
+          scrollController: scrollController,
+        );
       }
     } else {
       // int index = selectedIndex + 1;
+      final SIPUAHelper _helper = SIPUAHelper();
       if (selectedIndex == 0) {
-        return TicketScreen();
+        return TicketScreen(scrollController: scrollController);
       }
-      if (selectedIndex == 1) {
-        return ChatsScreen();
-        //return ChatsScreen();
+      // if (selectedIndex == 1) {
+      // return ChatsScreen(
+      //   scrollController: scrollController,
+      // );
+      //return ChatsScreen();
+      // }
+      else if (selectedIndex == 1) {
+        return ContactScreen(
+          controllerScroll: scrollController,
+        );
       } else if (selectedIndex == 2) {
-        return const ContactScreen();
+        return NotifiScreen(
+          controllerScroll: scrollController,
+        );
       } else if (selectedIndex == 3) {
-        return NotifiScreen();
-      } else if (selectedIndex == 4) {
         return const SettingScreen();
       } else {
-        return TicketScreen();
+        return TicketScreen(scrollController: scrollController);
       }
     }
   }

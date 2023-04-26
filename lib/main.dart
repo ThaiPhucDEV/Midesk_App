@@ -1,7 +1,4 @@
-import 'dart:convert';
-
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,12 +15,12 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
-import 'package:midesk/service/local_notification_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service.dart';
@@ -34,6 +31,7 @@ import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc/ticket_bloc.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import 'model/home/contacts/contact.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -51,7 +49,6 @@ Future main() async {
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
 
-  FirebaseMessaging messaging = FirebaseMessaging.instance;
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(
@@ -107,21 +104,20 @@ class _MyAppState extends State<MyApp> {
     final customersRepo = ContactsRepo();
     final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
+    final socket = SocketService();
     PreferenceUtils.init();
 
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketBloc>(
           create: (context) => TicketBloc(),
-          lazy: false,
         ),
         BlocProvider<TicketSeemoreCubit>(
           create: (context) => TicketSeemoreCubit(
               ticketRepo: ticketRepo, seemoreRepo: seemoreRepo),
-          lazy: false,
         ),
         BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(ticketRepo),
+            create: (context) => TicketsCubit(ticketRepo, socket),
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<TicketDetailCubit>(
@@ -130,17 +126,17 @@ class _MyAppState extends State<MyApp> {
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(SocketService()),
-            child: const ChatsScreen()),
+            child: ChatsScreen()),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
+          child: ContactScreen(),
         ),
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo),
         ),
         BlocProvider<TicketNewCubit>(
           create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
-          child: ScreenNewTicket(),
-          lazy: false,
+          child: ScreenNewTicket(newContact: const Contact.empty()),
         ),
       ],
       child: MaterialApp(

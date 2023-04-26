@@ -8,15 +8,16 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/respository/contacts_repository.dart';
+import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
+import 'package:midesk/service/socket/socket_service.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
-import '../../../../libs/auths/authorize.dart';
+import '../../../../libs/src/auths/authorize.dart';
 import '../../../../model/home/contacts/contact.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
-import 'screen_activity.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
 
@@ -113,7 +114,9 @@ class _ScreenInformationState extends State<ScreenInformation> {
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
             if (state.status == StateStatusContact.loading) {
-              return ItemLoading(title: AppString.textLoadingWait);
+              // return ItemLoading();
+              return LoadingShimmer.loadingShimmer(
+                  type: TypeLoading.profileContact);
             }
             if (state.status == StateStatusContact.failure) {
               return Center(
@@ -134,12 +137,18 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   //   context.read<ContactsCubit>().fetchDetailContacts();
                   // },
                   children: [
-                    ScreenProfile(contact: state.contact),
-                    ScreenTicketsContact(
+                    ScreenProfile(
                       contact: state.contact,
-                      filterTicketStatus: FilterTicketStatus.statusDefault,
-                      filterTimeTicketContact: FilterTimeTicketContact.home,
+                      type: typeScreen.fromTicket,
                     ),
+                    BlocProvider(
+                        create: (context) =>
+                            TicketsCubit(TicketRepository(), SocketService()),
+                        child: ScreenTicketsContact(
+                          contact: state.contact,
+                          filterTicketStatus: FilterTicketStatus.statusDefault,
+                          filterTimeTicketContact: FilterTimeTicketContact.home,
+                        ))
                     // if ((auth.IsView('social')))
                     //   ScreenActivity(
                     //     ticket: state.contact,
@@ -173,7 +182,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
           width: width,
           height: height * 0.07,
           child: Padding(
-            padding: EdgeInsets.only(top: 5.0),
+            padding: const EdgeInsets.only(top: 5.0),
             child: Column(
               children: [
                 Row(
@@ -204,35 +213,42 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       ),
                     if (DefaultTabController.of(context)?.index == 0)
                       PopupMenuButton(
+                        padding: EdgeInsets.zero,
+                        enabled: true,
                         offset: const Offset(-10, 50.0),
                         itemBuilder: (BuildContext context) => [
-                          if (checkPerEdit())
-                            PopupMenuItem(
-                                onTap: () {},
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.mode_edit_outlined,
-                                      color: kBlackColor,
-                                    ),
-                                    Text('Edit'),
-                                  ],
-                                )),
-                          if (checkPerDelete())
-                            PopupMenuItem(
-                                onTap: () {
-                                  Future.delayed(const Duration(seconds: 0),
-                                      () => _dialogDelete(context));
-                                },
-                                child: Row(
-                                  children: const [
-                                    Icon(
-                                      Icons.delete_forever_outlined,
-                                      color: kBlackColor,
-                                    ),
-                                    Text('Delete'),
-                                  ],
-                                )),
+                          // if (checkPerEdit())
+                          PopupMenuItem(
+                              onTap: () {
+                                BlocProvider.of<ContactsCubit>(context)
+                                    .isEdit(state.isEdit);
+                              },
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: const [
+                                  Text('Edit'),
+                                  Icon(
+                                    Icons.edit,
+                                    color: kBlackColor,
+                                    size: 18,
+                                  )
+                                ],
+                              )),
+                          // if (checkPerDelete())
+                          //   PopupMenuItem(
+                          //       onTap: () {
+                          //         Future.delayed(const Duration(seconds: 0),
+                          //             () => _dialogDelete(context));
+                          //       },
+                          //       child: Row(
+                          //         children: const [
+                          //           Icon(
+                          //             Icons.delete_forever_outlined,
+                          //             color: kBlackColor,
+                          //           ),
+                          //           Text('Delete'),
+                          //         ],
+                          //       )),
                         ],
                       ),
                     if (DefaultTabController.of(context)?.index == 2)
@@ -302,13 +318,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
             builder: (context, state) {
               {
                 return Dialog(
-                    shape: RoundedRectangleBorder(
+                    shape: const RoundedRectangleBorder(
                         borderRadius: BorderRadius.all(Radius.circular(20))),
-                    insetPadding: EdgeInsets.only(
+                    insetPadding: const EdgeInsets.only(
                         top: 10, bottom: 10, left: 10, right: 10),
                     child: Container(
-                      height: MediaQuery.of(context).size.height * 0.3,
-                      width: MediaQuery.of(context).size.width * 0.8,
+                      height: MediaQuery.of(context).size.height * 0.32,
+                      width: MediaQuery.of(context).size.width * 0.85,
                       decoration: BoxDecoration(
                           color: Colors.grey[100],
                           borderRadius: BorderRadius.all(Radius.circular(15))),
@@ -325,7 +341,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
-                            child: Container(
+                            child: SizedBox(
                               width: MediaQuery.of(context).size.width * 0.75,
                               child: DropdownButtonHideUnderline(
                                 child: DropdownButton2<FilterTimeTicketContact>(
@@ -348,7 +364,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                         padding:
                                             const EdgeInsets.only(left: 10.0),
                                         child: Text(
-                                          '${item.nameTimeTicketContact}',
+                                          item.nameTimeTicketContact,
                                           maxLines: 3,
                                           style: const TextStyle(
                                               fontSize: 13,
@@ -359,13 +375,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                   }).toList(),
                                   value: state.filterTimeTicketContact,
                                   onChanged: (value) {
-                                    if (value != null) {
-                                      context.read<TicketsCubit>().changeFilter(
-                                          id: widget.contact.id,
-                                          filterTicketStatus:
-                                              state.filterTicketStatus,
-                                          filterTimeTicket: value);
-                                    }
+                                    context.read<TicketsCubit>().changeFilter(
+                                        filterTicketStatus:
+                                            state.filterTicketStatus,
+                                        filterTimeTicketContact: value);
                                   },
                                   itemHeight: 35,
                                 ),
@@ -374,7 +387,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 10),
-                            child: Container(
+                            child: SizedBox(
                               width: MediaQuery.of(context).size.width * 0.75,
                               child: DropdownButtonHideUnderline(
                                 child: DropdownButton2<FilterTicketStatus>(
@@ -415,60 +428,56 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     if (value != null) {
                                       context.read<TicketsCubit>().changeFilter(
                                           filterTicketStatus: value,
-                                          id: widget.contact.id,
-                                          filterTimeTicket:
+                                          filterTimeTicketContact:
                                               state.filterTimeTicketContact);
                                     }
                                   },
-                                  itemHeight: 35,
+                                  itemHeight: 35.0,
                                 ),
                               ),
                             ),
                           ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                    right: 20, top: 10, bottom: 8),
-                                child: ElevatedButton(
+                          Padding(
+                            padding:
+                                const EdgeInsets.only(right: 18.0, top: 12.0),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                ElevatedButton(
                                   onPressed: () {
-                                    context.read<TicketsCubit>().changeFilter(
-                                        id: widget.contact.id,
-                                        filterTicketStatus:
-                                            FilterTicketStatus.statusDefault,
-                                        filterTimeTicket:
-                                            FilterTimeTicketContact.home);
                                     Navigator.pop(context);
                                   },
+                                  style: ElevatedButton.styleFrom(
+                                      shape: const StadiumBorder(),
+                                      disabledBackgroundColor: Colors.grey,
+                                      backgroundColor: Colors.grey
+                                      // side: BorderSide(color: Colors.black, width: 0.6),
+                                      ),
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10),
                                     child: Text(
-                                      'Cancel',
+                                      AppString.btnCanel,
                                       style: TextStyle(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
                                           fontSize: textSmall),
                                     ),
                                   ),
-                                  style: ElevatedButton.styleFrom(
-                                    shape: StadiumBorder(),
-                                    // side: BorderSide(color: Colors.black, width: 0.6),
-                                    primary: Colors.grey[400],
-                                  ),
                                 ),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                    top: 10, bottom: 8, right: 20, left: 7),
-                                child: ElevatedButton(
+                                const SizedBox(
+                                  width: 12.0,
+                                ),
+                                ElevatedButton(
                                   onPressed: () {
-                                    Navigator.pop(context);
+                                    handleSubmitFilter(context, state);
                                   },
+                                  style: ElevatedButton.styleFrom(
+                                      shape: const StadiumBorder(),
+                                      backgroundColor: Colors.green[400]),
                                   child: Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 20),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10.0),
                                     child: Text(
                                       AppString.textSubmit,
                                       style: TextStyle(
@@ -477,12 +486,9 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                           fontSize: textSmall),
                                     ),
                                   ),
-                                  style: ElevatedButton.styleFrom(
-                                      shape: StadiumBorder(),
-                                      primary: Colors.green[400]),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           )
                         ],
                       ),
@@ -491,6 +497,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
             },
           );
         }));
+  }
+
+  void handleSubmitFilter(BuildContext context, TicketsState state) {
+    context.read<TicketsCubit>().actionChangeFilter(
+        filterTicketStatus: state.filterTicketStatus,
+        id: state.idcontact,
+        filterTimeTicket: state.filterTimeTicketContact);
+    Navigator.pop(context);
   }
 }
 
