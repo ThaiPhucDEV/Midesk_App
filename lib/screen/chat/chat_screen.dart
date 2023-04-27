@@ -11,7 +11,6 @@ import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
@@ -27,26 +26,27 @@ import 'package:midesk/utils/magic_search.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 import '../../components/text_customize.dart';
+import '../../libs/sip_ua.dart';
 import '../../service/socket/socket_service.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
-  // final SIPUAHelper? _helper;
-  ChatsScreen({Key? key, this.scrollController}) : super(key: key);
+  final SIPUAHelper? _helper;
+  ChatsScreen(this._helper, {Key? key, this.scrollController}) : super(key: key);
   ScrollController? scrollController;
   @override
   _ChatsScreenState createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen> {
+class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListener {
   final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
-  //SIPUAHelper? get helper => widget._helper;
-  late RegistrationState _registerState;
+  SIPUAHelper? get helper => widget._helper;
+  late RegistrationState registerState;
   final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
   late ChatCubit _cubit;
@@ -68,12 +68,40 @@ class _ChatsScreenState extends State<ChatsScreen> {
   }
 
   @override
+  void registrationStateChanged(RegistrationState state) {
+    print("[TAG] + $state");
+    setState(() {
+      registerState = state;
+    });
+  }
+
+  @override
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
     _cubit.fetchChats(refresh: true);
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
+    helper!.addSipUaHelperListener(this);
+    initialRegister();
+  }
+
+  void initialRegister(){
+    final Map<String, String> _wsExtraHeaders = {
+      'Origin': ' https://sipproxy02-2020.mipbx.vn',
+      'Host': 'sipproxy03-2020.mipbx.vn:4533'
+    };
+    UaSettings settings = UaSettings();
+    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
+    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
+    settings.webSocketSettings.allowBadCertificate = true;
+    settings.uri = "sip:1223@pbx57.mipbx.vn";
+    settings.authorizationUser = "1223";
+    settings.password = "5353bc6962959e2a10e449ca642a5ac";
+    settings.displayName = "1223";
+    settings.userAgent = 'Sip Client';
+    settings.dtmfMode = DtmfMode.RFC2833;
+    helper!.start(settings);
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -105,8 +133,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-
-    //final authorize = Authorize();
+    final authorize = Authorize();
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -140,12 +167,12 @@ class _ChatsScreenState extends State<ChatsScreen> {
                           color: Colors.white,
                         ),
                         hintText: "Search...",
-                        contentPadding: EdgeInsets.fromLTRB(0, 15.0, 0, 0),
-                        hintStyle: TextStyle(color: Colors.white),
-                        enabledBorder: UnderlineInputBorder(
+                        contentPadding: const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                        hintStyle: const TextStyle(color: Colors.white),
+                        enabledBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white),
                         ),
-                        focusedBorder: UnderlineInputBorder(
+                        focusedBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white),
                         ),
                       ),
@@ -171,44 +198,44 @@ class _ChatsScreenState extends State<ChatsScreen> {
           ]),
         ]),
       )),
-      // floatingActionButton: SpeedDial(
-      //   // visible: authorize.IsView(
-      //   //     'dashboard_cskh'), // Check isView not show floating
-      //   icon: Icons.add,
-      //   spacing: 3,
-      //   overlayColor: Colors.white,
-      //   backgroundColor: Colors.green,
-      //   animatedIconTheme: const IconThemeData.fallback(),
-      //   shape: const CircleBorder(),
-      //   children: [
-      //     SpeedDialChild(
-      //       child: !rmIcons ? const Icon(Icons.call) : null,
-      //       backgroundColor: const Color.fromARGB(255, 98, 59, 241),
-      //       foregroundColor: Colors.white,
-      //       // onTap: () => Navigator.push(
-      //       //   context,
-      //       //   CupertinoPageRoute(
-      //       //     builder: (context) => CallContent(helper),
-      //       //   ),
-      //       // ),
-      //       onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-      //     ),
-      //     SpeedDialChild(
-      //       child: !rmIcons ? const Icon(Icons.account_circle) : null,
-      //       backgroundColor: Colors.red,
-      //       foregroundColor: Colors.white,
-      //       //label: 'First',
-      //       onTap: () => setState(() => rmIcons = !rmIcons),
-      //       onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-      //     ),
-      //     SpeedDialChild(
-      //       child: !rmIcons ? const Icon(Icons.brush) : null,
-      //       backgroundColor: Colors.deepOrange,
-      //       foregroundColor: Colors.white,
-      //       onTap: () => debugPrint('SECOND CHILD'),
-      //     ),
-      //   ],
-      // ),
+      floatingActionButton: SpeedDial(
+        // visible: authorize.IsView(
+        //     'dashboard_cskh'), // Check isView not show floating
+        icon: Icons.add,
+        spacing: 3,
+        overlayColor: Colors.white,
+        backgroundColor: Colors.green,
+        animatedIconTheme: const IconThemeData.fallback(),
+        shape: const CircleBorder(),
+        children: [
+          SpeedDialChild(
+            child: !rmIcons ? const Icon(Icons.call) : null,
+            backgroundColor: const Color.fromARGB(255, 98, 59, 241),
+            foregroundColor: Colors.white,
+            onTap: () => Navigator.push(
+              context,
+              CupertinoPageRoute(
+                builder: (context) => CallContent(helper),
+              ),
+            ),
+            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+          ),
+          SpeedDialChild(
+            child: !rmIcons ? const Icon(Icons.account_circle) : null,
+            backgroundColor: Colors.red,
+            foregroundColor: Colors.white,
+            //label: 'First',
+            onTap: () => setState(() => rmIcons = !rmIcons),
+            onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+          ),
+          SpeedDialChild(
+            child: !rmIcons ? const Icon(Icons.brush) : null,
+            backgroundColor: Colors.deepOrange,
+            foregroundColor: Colors.white,
+            onTap: () => debugPrint('SECOND CHILD'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -304,12 +331,13 @@ class _ChatsScreenState extends State<ChatsScreen> {
 
   Widget _loadingIndicator() {
     return Padding(
-      padding: EdgeInsets.all(8.0),
+      padding: const EdgeInsets.all(8.0),
       child: Center(child: ItemLoading()),
     );
   }
 
   _buildChild(BuildContext context) {
+
     return Container(
       height: 150,
       decoration: const BoxDecoration(
@@ -363,5 +391,23 @@ class _ChatsScreenState extends State<ChatsScreen> {
         ],
       ),
     );
+  }
+
+  @override
+  void callStateChanged(Call call, CallState state) {
+    //NO OP
+  }
+
+  @override
+  void transportStateChanged(TransportState state) {}
+
+  @override
+  void onNewMessage(SIPMessageRequest msg) {
+    // NO OP
+  }
+
+  @override
+  void onNewNotify(Notify ntf) {
+    // NO OP
   }
 }

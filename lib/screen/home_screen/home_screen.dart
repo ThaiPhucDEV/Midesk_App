@@ -4,7 +4,7 @@ import 'dart:ui';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hidable/hidable.dart';
+// import 'package:hidable/hidable.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
@@ -141,26 +141,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  // if (auth.IsView('social'))
-                  //   BottomNavigationBarItem(
-                  //       activeIcon: Padding(
-                  //         padding: const EdgeInsets.only(bottom: 5),
-                  //         child: Image.asset(
-                  //           'assets/images/chatt.png',
-                  //           color: kBlueColor,
-                  //           width: SizeExtension.safeBlockVertical! * 8,
-                  //           height: SizeExtension.safeBlockHorizontal! * 6,
-                  //         ),
-                  //       ),
-                  //       label: AppString.textMessage,
-                  //       icon: Padding(
-                  //         padding: const EdgeInsets.only(bottom: 5),
-                  //         child: Image.asset(
-                  //           'assets/images/chatt.png',
-                  //           width: SizeExtension.safeBlockVertical! * 8,
-                  //           height: SizeExtension.safeBlockHorizontal! * 6,
-                  //         ),
-                  //       )),
+                  if (auth.IsView('social'))
+                    BottomNavigationBarItem(
+                        activeIcon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset(
+                            'assets/images/chatt.png',
+                            color: kBlueColor,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                        ),
+                        label: AppString.textMessage,
+                        icon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset(
+                            'assets/images/chatt.png',
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                        )),
                   // ANCAMS
                   BottomNavigationBarItem(
                       activeIcon: Padding(
@@ -263,8 +263,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Future getDeviceToken() async {
     //request user permission for push notification
     FirebaseMessaging.instance.requestPermission();
-    FirebaseMessaging _firebaseMessage = FirebaseMessaging.instance;
-    String? deviceToken = await _firebaseMessage.getToken();
+    FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
+    String? deviceToken = await firebaseMessage.getToken();
     return (deviceToken == null) ? "" : deviceToken;
   }
 
@@ -312,7 +312,7 @@ class _HomeScreenState extends State<HomeScreen> {
     bool isCheckMess = (auth.IsView('social'));
     if (isCheckMess == false) {
       int index = selectedIndex + 1;
-      final SIPUAHelper _helper = SIPUAHelper();
+      final SIPUAHelper helper = SIPUAHelper();
       if (selectedIndex == 0) {
         return TicketScreen(scrollController: scrollController);
       }
@@ -336,26 +336,28 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
     } else {
-      // int index = selectedIndex + 1;
-      final SIPUAHelper _helper = SIPUAHelper();
+      int index = selectedIndex + 1;
+      final SIPUAHelper helper = SIPUAHelper();
       if (selectedIndex == 0) {
         return TicketScreen(scrollController: scrollController);
       }
-      // if (selectedIndex == 1) {
-      // return ChatsScreen(
-      //   scrollController: scrollController,
-      // );
+      if (selectedIndex == 1) {
+      return ChatsScreen(
+        helper,
+        scrollController: scrollController
+        
+      );
       //return ChatsScreen();
-      // }
-      else if (selectedIndex == 1) {
+      }
+      else if (selectedIndex == 2) {
         return ContactScreen(
           controllerScroll: scrollController,
         );
-      } else if (selectedIndex == 2) {
+      } else if (selectedIndex == 3) {
         return NotifiScreen(
           controllerScroll: scrollController,
         );
-      } else if (selectedIndex == 3) {
+      } else if (selectedIndex == 4) {
         return const SettingScreen();
       } else {
         return TicketScreen(scrollController: scrollController);
