@@ -23,7 +23,7 @@ class ItemContact extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(
+      padding: const EdgeInsets.symmetric(
           horizontal: kDefaultPadding, vertical: kDefaultPadding * 0.55),
       child: Container(
         child: Column(children: [
@@ -42,13 +42,13 @@ class ItemContact extends StatelessWidget {
               Expanded(
                 flex: 5,
                 child: Container(
-                  padding: EdgeInsets.only(left: 10.0),
+                  padding: const EdgeInsets.only(left: 10.0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         name,
-                        style: TextStyle(fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontWeight: FontWeight.bold),
                         maxLines: 1,
                       ),
                       const SizedBox(
@@ -56,7 +56,7 @@ class ItemContact extends StatelessWidget {
                       ),
                       Text(
                         email,
-                        style: TextStyle(color: Colors.grey),
+                        style: const TextStyle(color: Colors.grey),
                         maxLines: 1,
                       )
                     ],
@@ -68,7 +68,7 @@ class ItemContact extends StatelessWidget {
                 child: Column(
                   children: [
                     Text(DateCommon.formatTime(date),
-                        style: TextStyle(color: Colors.grey)),
+                        style: const TextStyle(color: Colors.grey)),
                   ],
                 ),
               )

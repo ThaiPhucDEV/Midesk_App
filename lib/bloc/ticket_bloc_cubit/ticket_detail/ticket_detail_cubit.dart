@@ -54,10 +54,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   init(String id) async {
     await Future.wait([
-      this.fetchTicket(id: id),
-      this.fetchRequester(),
-      this.getCategorysCubit(),
-      this.fetchDepartmentsCubit(),
+      fetchTicket(id: id),
+      fetchRequester(),
+      getCategorysCubit(),
+      fetchDepartmentsCubit(),
     ]).then((value) {
       emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
     }).onError((error, stackTrace) {
@@ -84,7 +84,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   initSeemore(String id) async {
     await Future.wait([
-      this.fetchTicket(id: id),
+      fetchTicket(id: id),
     ]).then((value) {
       emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
     });

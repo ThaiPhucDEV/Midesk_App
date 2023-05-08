@@ -9,6 +9,7 @@ import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/core/observe.dart';
+import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
@@ -106,6 +107,8 @@ class _MyAppState extends State<MyApp> {
     final notifiRepo = NotificationRepo();
     final socket = SocketService();
     PreferenceUtils.init();
+    final SIPUAHelper _helper = SIPUAHelper();
+
 
     return MultiBlocProvider(
       providers: [
@@ -126,10 +129,10 @@ class _MyAppState extends State<MyApp> {
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(SocketService()),
-            child: ChatsScreen()),
+            child: ChatsScreen(_helper)),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
-          child: ContactScreen(),
+          child: ContactScreen(_helper),
         ),
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo),
@@ -161,7 +164,7 @@ class _MyAppState extends State<MyApp> {
                   userRepository: userRepository,
                 );
               case AuthenticationPage.main:
-                return const HomeScreen();
+                return HomeScreen(_helper);
             }
           },
         ),

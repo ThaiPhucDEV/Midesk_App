@@ -125,40 +125,40 @@ class SIPUAHelper extends EventManager {
     try {
       _ua = UA(_settings);
       _ua!.on(EventSocketConnecting(), (EventSocketConnecting event) {
-        logger.debug('connecting => ' + event.toString());
+        logger.debug('connecting => $event');
         _notifyTransportStateListeners(
             TransportState(TransportStateEnum.CONNECTING));
       });
 
       _ua!.on(EventSocketConnected(), (EventSocketConnected event) {
-        logger.debug('connected => ' + event.toString());
+        logger.debug('connected => $event');
         _notifyTransportStateListeners(
             TransportState(TransportStateEnum.CONNECTED));
       });
 
       _ua!.on(EventSocketDisconnected(), (EventSocketDisconnected event) {
-        logger.debug('disconnected => ' + (event.cause.toString()));
+        logger.debug('disconnected => ${event.cause}');
         _notifyTransportStateListeners(TransportState(
             TransportStateEnum.DISCONNECTED,
             cause: event.cause));
       });
 
       _ua!.on(EventRegistered(), (EventRegistered event) {
-        logger.debug('registered => ' + event.cause.toString());
+        logger.debug('registered => ${event.cause}');
         _registerState = RegistrationState(
             state: RegistrationStateEnum.REGISTERED, cause: event.cause);
         _notifyRegsistrationStateListeners(_registerState);
       });
 
       _ua!.on(EventUnregister(), (EventUnregister event) {
-        logger.debug('unregistered => ' + event.cause.toString());
+        logger.debug('unregistered => ${event.cause}');
         _registerState = RegistrationState(
             state: RegistrationStateEnum.UNREGISTERED, cause: event.cause);
         _notifyRegsistrationStateListeners(_registerState);
       });
 
       _ua!.on(EventRegistrationFailed(), (EventRegistrationFailed event) {
-        logger.debug('registrationFailed => ' + (event.cause.toString()));
+        logger.debug('registrationFailed => ${event.cause}');
         _registerState = RegistrationState(
             state: RegistrationStateEnum.REGISTRATION_FAILED,
             cause: event.cause);
@@ -166,7 +166,7 @@ class SIPUAHelper extends EventManager {
       });
 
       _ua!.on(EventNewRTCSession(), (EventNewRTCSession event) {
-        logger.debug('newRTCSession => ' + event.toString());
+        logger.debug('newRTCSession => $event');
         RTCSession session = event.session!;
         if (session.direction == 'incoming') {
           // Set event handlers.
@@ -180,7 +180,7 @@ class SIPUAHelper extends EventManager {
       });
 
       _ua!.on(EventNewMessage(), (EventNewMessage event) {
-        logger.debug('newMessage => ' + event.toString());
+        logger.debug('newMessage => $event');
         //Only notify incoming message to listener
         if (event.message!.direction == 'incoming') {
           SIPMessageRequest message =
@@ -214,7 +214,7 @@ class SIPUAHelper extends EventManager {
           CallState(CallStateEnum.PROGRESS, originator: event.originator));
     });
     handlers.on(EventCallFailed(), (EventCallFailed event) {
-      logger.debug('call failed with cause: ' + (event.cause.toString()));
+      logger.debug('call failed with cause: ${event.cause}');
       _notifyCallStateListeners(
           event,
           CallState(CallStateEnum.FAILED,
@@ -222,7 +222,7 @@ class SIPUAHelper extends EventManager {
       _calls.remove(event.id);
     });
     handlers.on(EventCallEnded(), (EventCallEnded event) {
-      logger.debug('call ended with cause: ' + (event.cause.toString()));
+      logger.debug('call ended with cause: ${event.cause}');
       _notifyCallStateListeners(
           event,
           CallState(CallStateEnum.ENDED,
@@ -421,7 +421,6 @@ class Call {
   CallStateEnum state;
 
   void answer(Map<String, dynamic> options, {MediaStream? mediaStream = null}) {
-    assert(_session != null, 'ERROR(answer): rtc session is invalid!');
     if (mediaStream != null) {
       options['mediaStream'] = mediaStream;
     }
@@ -429,7 +428,6 @@ class Call {
   }
 
   void refer(String target) {
-    assert(_session != null, 'ERROR(refer): rtc session is invalid!');
     ReferSubscriber refer = _session.refer(target)!;
     refer.on(EventReferTrying(), (EventReferTrying data) {});
     refer.on(EventReferProgress(), (EventReferProgress data) {});
@@ -440,48 +438,38 @@ class Call {
   }
 
   void hangup([Map<String, dynamic>? options]) {
-    assert(_session != null, 'ERROR(hangup): rtc session is invalid!');
     _session.terminate(options);
   }
 
   void hold() {
-    assert(_session != null, 'ERROR(hold): rtc session is invalid!');
     _session.hold();
   }
 
   void unhold() {
-    assert(_session != null, 'ERROR(unhold): rtc session is invalid!');
     _session.unhold();
   }
 
   void mute([bool audio = true, bool video = true]) {
-    assert(_session != null, 'ERROR(mute): rtc session is invalid!');
     _session.mute(audio, video);
   }
 
   void unmute([bool audio = true, bool video = true]) {
-    assert(_session != null, 'ERROR(umute): rtc session is invalid!');
     _session.unmute(audio, video);
   }
 
   void renegotiate(Map<String, dynamic> options) {
-    assert(_session != null, 'ERROR(renegotiate): rtc session is invalid!');
     _session.renegotiate(options);
   }
 
   void sendDTMF(String tones, [Map<String, dynamic>? options]) {
-    assert(_session != null, 'ERROR(sendDTMF): rtc session is invalid!');
     _session.sendDTMF(tones, options);
   }
 
   void sendInfo(String contentType, String body, Map<String, dynamic> options) {
-    assert(_session != null, 'ERROR(sendInfo): rtc session is invalid');
     _session.sendInfo(contentType, body, options);
   }
 
   String? get remote_display_name {
-    assert(_session != null,
-        'ERROR(get remote_identity): rtc session is invalid!');
     if (_session.remote_identity != null &&
         _session.remote_identity!.display_name != null) {
       return _session.remote_identity!.display_name;
@@ -490,8 +478,6 @@ class Call {
   }
 
   String? get remote_identity {
-    assert(_session != null,
-        'ERROR(get remote_identity): rtc session is invalid!');
     if (_session.remote_identity != null &&
         _session.remote_identity!.uri != null &&
         _session.remote_identity!.uri!.user != null) {
@@ -501,8 +487,6 @@ class Call {
   }
 
   String? get local_identity {
-    assert(
-        _session != null, 'ERROR(get local_identity): rtc session is invalid!');
     if (_session.local_identity != null &&
         _session.local_identity!.uri != null &&
         _session.local_identity!.uri!.user != null) {
@@ -512,7 +496,6 @@ class Call {
   }
 
   String get direction {
-    assert(_session != null, 'ERROR(get direction): rtc session is invalid!');
     if (_session.direction != null) {
       return _session.direction!.toUpperCase();
     }
@@ -524,8 +507,6 @@ class Call {
   bool get remote_has_video => _peerHasMediaLine('video');
 
   bool _peerHasMediaLine(String media) {
-    assert(
-        _session != null, 'ERROR(_peerHasMediaLine): rtc session is invalid!');
     if (_session.request == null) {
       return false;
     }

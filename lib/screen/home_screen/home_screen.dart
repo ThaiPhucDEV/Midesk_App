@@ -5,11 +5,13 @@ import 'dart:io';
 import 'dart:ui';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
+// import 'package:hidable/hidable.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
+import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
@@ -22,7 +24,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  final SIPUAHelper? _helper;
+  const HomeScreen(this._helper ,{Key? key}) : super(key: key);
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -65,9 +68,28 @@ class _HomeScreenState extends State<HomeScreen> {
         .then((value) => {
               print("###### PRINT SUCCSESSFULLY PUSH TOKEN TO SERVER ######"),
               print(value),
+              
               print(
                   "############################################################")
             });
+    // ConnectedRTCService().initial(
+    //       routerProxy: 'https://sipproxy02-2020.mipbx.vn',
+    //       webHost: 'sipproxy03-2020.mipbx.vn:4533',
+    //       webSocketUrl: 'wss://sipproxy03-2020.mipbx.vn:4533/ws',
+    //       sip_uri: 'sip:1223@pbx57.mipbx.vn',
+    //       auth_user: '1223',
+    //       password: '5353bc6962959e2a10e449ca642a5ac',
+    //       display_name: '1223');
+
+    // await ConnectedRTCService().connectSIP(routerProxy: 'https://sipproxy02-2020.mipbx.vn',
+    //       webHost: 'sipproxy03-2020.mipbx.vn:4533',
+    //       webSocketUrl: 'wss://sipproxy03-2020.mipbx.vn:4533/ws',
+    //       sip_uri: 'sip:1223@pbx57.mipbx.vn',
+    //       auth_user: '1223',
+    //       password: '5353bc6962959e2a10e449ca642a5ac',
+    //       display_name: '1223');
+
+    // print('GET STARTED:::: ${ConnectedRTCService().helper?.registerState.state}');
   }
 
   // void logout() {
@@ -135,26 +157,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  // if (auth.IsView('social'))
-                  //   BottomNavigationBarItem(
-                  //       activeIcon: Padding(
-                  //         padding: const EdgeInsets.only(bottom: 5),
-                  //         child: Image.asset(
-                  //           'assets/images/chatt.png',
-                  //           color: kBlueColor,
-                  //           width: SizeExtension.safeBlockVertical! * 8,
-                  //           height: SizeExtension.safeBlockHorizontal! * 6,
-                  //         ),
-                  //       ),
-                  //       label: AppString.textMessage,
-                  //       icon: Padding(
-                  //         padding: const EdgeInsets.only(bottom: 5),
-                  //         child: Image.asset(
-                  //           'assets/images/chatt.png',
-                  //           width: SizeExtension.safeBlockVertical! * 8,
-                  //           height: SizeExtension.safeBlockHorizontal! * 6,
-                  //         ),
-                  //       )),
+                  if (auth.IsView('social'))
+                    BottomNavigationBarItem(
+                        activeIcon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset(
+                            'assets/images/chatt.png',
+                            color: kBlueColor,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                        ),
+                        label: AppString.textMessage,
+                        icon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset(
+                            'assets/images/chatt.png',
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                        )),
                   // ANCAMS
                   BottomNavigationBarItem(
                       activeIcon: Padding(
@@ -257,8 +279,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Future getDeviceToken() async {
     //request user permission for push notification
     FirebaseMessaging.instance.requestPermission();
-    FirebaseMessaging _firebaseMessage = FirebaseMessaging.instance;
-    String? deviceToken = await _firebaseMessage.getToken();
+    FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
+    String? deviceToken = await firebaseMessage.getToken();
     return (deviceToken == null) ? "" : deviceToken;
   }
 
@@ -307,6 +329,7 @@ class _HomeScreenState extends State<HomeScreen> {
   _buildBody() {
     bool isCheckMess = (auth.IsView('social'));
     if (isCheckMess == false) {
+      int index = selectedIndex + 1;
       final SIPUAHelper helper = SIPUAHelper();
       if (selectedIndex == 0) {
         return TicketScreen(scrollController: scrollController);
@@ -316,6 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // }
       else if (selectedIndex == 1) {
         return ContactScreen(
+          helper,
           controllerScroll: scrollController,
         );
       }
@@ -331,26 +355,24 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       }
     } else {
-      // int index = selectedIndex + 1;
-      final SIPUAHelper _helper = SIPUAHelper();
+      int index = selectedIndex + 1;
+      final SIPUAHelper helper = SIPUAHelper();
       if (selectedIndex == 0) {
         return TicketScreen(scrollController: scrollController);
       }
-      // if (selectedIndex == 1) {
-      // return ChatsScreen(
-      //   scrollController: scrollController,
-      // );
-      //return ChatsScreen();
-      // }
-      else if (selectedIndex == 1) {
-        return ContactScreen(
-          controllerScroll: scrollController,
-        );
+      if (selectedIndex == 1) {
+        return ChatsScreen(helper, scrollController: scrollController);
+        //return ChatsScreen();
       } else if (selectedIndex == 2) {
-        return NotifiScreen(
+        return ContactScreen(
+          helper,
           controllerScroll: scrollController,
         );
       } else if (selectedIndex == 3) {
+        return NotifiScreen(
+          controllerScroll: scrollController,
+        );
+      } else if (selectedIndex == 4) {
         return const SettingScreen();
       } else {
         return TicketScreen(scrollController: scrollController);

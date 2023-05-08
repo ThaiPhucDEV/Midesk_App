@@ -32,7 +32,7 @@ bool isSocket(dynamic socket) {
 
   // Check Properties.
   try {
-    if (!Utils.isString(socket.baseV3)) {
+    if (!Utils.isString(socket.url)) {
       logger.error('missing or invalid DartSIP.Socket url property');
       throw Error();
     }

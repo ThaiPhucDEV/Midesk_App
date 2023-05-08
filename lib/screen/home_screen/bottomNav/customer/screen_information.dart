@@ -8,6 +8,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
+import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
@@ -22,9 +23,11 @@ import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
 
 class ScreenInformation extends StatefulWidget {
-  ScreenInformation({Key? key, required this.id, required this.contact})
+  SIPUAHelper _helper;
+  ScreenInformation(this._helper ,{Key? key, required this.id, required this.contact})
       : super(key: key);
   int id;
+  
   Contact contact;
   late ContactsRepo contactsRepo;
   @override
@@ -33,6 +36,7 @@ class ScreenInformation extends StatefulWidget {
 
 class _ScreenInformationState extends State<ScreenInformation> {
   late ContactsCubit _cubit;
+  SIPUAHelper get helper => widget._helper;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var auth = Authorize();
   final _dbTab1 = [
@@ -66,7 +70,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
               onPressed: () {
                 Navigator.pop(context);
               },
-              icon: Icon(
+              icon: const Icon(
                 Icons.keyboard_backspace_rounded,
                 color: Colors.white,
               ),
@@ -132,12 +136,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
             if (state.status == StateStatusContact.success) {
               return Center(
                 child: TabBarView(
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   // onPageChanged: (value) {
                   //   context.read<ContactsCubit>().fetchDetailContacts();
                   // },
                   children: [
                     ScreenProfile(
+                      helper,
                       contact: state.contact,
                       type: typeScreen.fromTicket,
                     ),
@@ -193,7 +198,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       child: Center(
                         child: Text(
                           state.contact.fullname,
-                          style: TextStyle(
+                          style: const TextStyle(
                               fontSize: 16.0,
                               fontWeight: FontWeight.bold,
                               color: Colors.white),
@@ -223,9 +228,9 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                 BlocProvider.of<ContactsCubit>(context)
                                     .isEdit(state.isEdit);
                               },
-                              child: Row(
+                              child: const Row(
                                 mainAxisSize: MainAxisSize.min,
-                                children: const [
+                                children: [
                                   Text('Edit'),
                                   Icon(
                                     Icons.edit,
@@ -327,7 +332,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       width: MediaQuery.of(context).size.width * 0.85,
                       decoration: BoxDecoration(
                           color: Colors.grey[100],
-                          borderRadius: BorderRadius.all(Radius.circular(15))),
+                          borderRadius: const BorderRadius.all(Radius.circular(15))),
                       child: Column(
                         children: [
                           Padding(

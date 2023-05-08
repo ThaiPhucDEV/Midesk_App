@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/theme/avatar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,8 +11,9 @@ import 'widgets/action_button.dart';
 
 class DialPadWidget extends StatefulWidget {
   final SIPUAHelper? _helper;
-  DialPadWidget(this._helper, {Key? key}) : super(key: key);
+  const DialPadWidget(this._helper, {Key? key}) : super(key: key);
   @override
+  // ignore: library_private_types_in_public_api
   _MyDialPadWidget createState() => _MyDialPadWidget();
 }
 
@@ -87,8 +89,8 @@ class _MyDialPadWidget extends State<DialPadWidget>
       mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
     }
 
-    helper!.call(dest, voiceonly: voiceonly, mediaStream: mediaStream);
-    _preferences.setString('dest', dest);
+    widget._helper!
+        .call(dest, voiceonly: voiceonly, mediaStream: mediaStream);
     return null;
   }
 
@@ -157,8 +159,8 @@ class _MyDialPadWidget extends State<DialPadWidget>
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: row
                     .map((label) => ActionButton(
-                          title: '${label.keys.first}',
-                          subTitle: '${label.values.first}',
+                          title: label.keys.first,
+                          subTitle: label.values.first,
                           onPressed: () => _handleNum(label.keys.first),
                           number: true,
                         ))
@@ -224,12 +226,11 @@ class _MyDialPadWidget extends State<DialPadWidget>
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
-          backgroundColor: Colors.green,
+          backgroundColor: kAppBar,
           title: const Text("Dial"),
           leadingWidth: 54,
-          leading: const Align(
-              alignment: Alignment.centerRight,
-              child: Icon(Icons.arrow_back_sharp)),
+          // leading: const BackButton(),
+          elevation: 0.0, //No shadow
           actions: [
             Padding(
               padding: const EdgeInsets.only(right: 24.0),

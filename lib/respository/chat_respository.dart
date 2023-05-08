@@ -7,6 +7,7 @@ import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/chat/QuickChat.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/network/app_exception.dart';
+import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
 import 'package:midesk/service/service_location.dart';
@@ -25,7 +26,7 @@ class ChatRepository {
         "orderby": "id:DESC",
       };
       final response =
-          await apiDioHttpProvider.dioGetRequest('chat', params: params);
+          await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: params);
       return response;
     } on TimeOutException catch (e) {
       return Future.error(AppString.textInternetFail);
@@ -52,7 +53,7 @@ class ChatRepository {
       };
       print(params);
       var response =
-          await apiDioHttpProvider.dioGetRequest(url, params: params);
+          await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
       return ResponseMessage.fromJson(response);
     } on TimeoutException catch (e) {
       return Future.error(AppString.textInternetFail);
@@ -70,7 +71,7 @@ class ChatRepository {
   Future<QuickChat>? fetchQuickChat(int? page, int? limit) async {
     final _apiDioHttpProvider = DioHttpProvider();
 
-    var url = 'quickchat?';
+    var url = 'v3/quickchat?';
     Map<String, dynamic>? params = {
       "page": '1',
       "limit": '20',

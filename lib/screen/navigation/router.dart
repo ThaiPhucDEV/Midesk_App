@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/libs/src/sip_ua_helper.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
@@ -19,15 +20,20 @@ import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'Argument/agrument.dart';
 
+typedef PageContentBuilder = Widget Function(
+    [SIPUAHelper? helper, Object? arguments]);
+
 class AppRoute {
   final ticketRepo = TicketRepository();
   final userRepo = UserRepository();
   final seemoreRepo = SeemoreRepository();
   final contactRepo = ContactsRepo();
+  final SIPUAHelper helper = SIPUAHelper();
+
+ 
+
   Route<dynamic>? generateRoute(RouteSettings settings) {
     final TicketNewCubit cubit = TicketNewCubit(ticketRepo: ticketRepo);
-    final TicketDetailCubit cubit2 = TicketDetailCubit(ticketRepo, seemoreRepo);
-
     switch (settings.name) {
       case RoutePaths.screen_ticketDetail:
         return MaterialPageRoute(
@@ -67,7 +73,7 @@ class AppRoute {
               create: (context) => ContactsCubit(contactRepo),
               // value: BlocProvider.of<ContactsCubit>(context),
               child:
-                  ScreenInformation(contact: agrument.contact, id: agrument.id),
+                  ScreenInformation(helper, contact: agrument.contact, id: agrument.id),
             );
           },
         );
@@ -108,7 +114,7 @@ class AppRoute {
         return MaterialPageRoute<String>(
           settings: settings,
           builder: (context) {
-            return ScreenNewContact();
+            return const ScreenNewContact();
           },
         );
     }
@@ -131,4 +137,5 @@ class RoutePaths {
   static const String screen_setting = '/setting';
   static const String screen_createTicket = '/create_ticket';
   static const String screen_webView = '/webview';
+  static const String screen_callContent = '';
 }

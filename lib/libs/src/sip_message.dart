@@ -1,3 +1,5 @@
+// ignore_for_file: curly_braces_in_flow_control_structures
+
 import 'dart:convert' show utf8;
 
 import 'package:midesk/libs/src/transactions/transaction_base.dart';
@@ -16,16 +18,14 @@ import 'ua.dart';
 import 'uri.dart';
 import 'utils.dart' as utils;
 
-/**
- * -param {String} method request method
- * -param {String} ruri request uri
- * -param {UA} ua
- * -param {Object} params parameters that will have priority over ua.configuration parameters:
- * <br>
- *  - cseq, call_id, from_tag, from_uri, from_display_name, to_uri, to_tag, route_set
- * -param {Object} [headers] extra headers
- * -param {String} [body]
- */
+/// -param {String} method request method
+/// -param {String} ruri request uri
+/// -param {UA} ua
+/// -param {Object} params parameters that will have priority over ua.configuration parameters:
+/// <br>
+///  - cseq, call_id, from_tag, from_uri, from_display_name, to_uri, to_tag, route_set
+/// -param {Object} [headers] extra headers
+/// -param {String} [body]
 class OutgoingRequest {
   OutgoingRequest(this.method, this.ruri, this.ua,
       [Map<String, dynamic>? params,
@@ -39,8 +39,9 @@ class OutgoingRequest {
     params = params ?? <String, dynamic>{};
     // ignore: prefer_initializing_formals
     this.body = body;
-    if (extraHeaders != null)
+    if (extraHeaders != null) {
       this.extraHeaders = utils.cloneArray(extraHeaders);
+    }
 
     // Fill the Common SIP Request Headers.
 
@@ -114,11 +115,9 @@ class OutgoingRequest {
   Map<String, dynamic>? sdp;
   dynamic transaction;
 
-  /**
-   * Replace the the given header by the given value.
-   * -param {String} name header name
-   * -param {String | Array} value header value
-   */
+  /// Replace the the given header by the given value.
+  /// -param {String} name header name
+  /// -param {String | Array} value header value
   void setHeader(String name, dynamic value) {
     // Remove the header from extraHeaders if present.
     RegExp regexp = RegExp('^\\s*$name\\s*:', caseSensitive: false);
@@ -132,11 +131,9 @@ class OutgoingRequest {
     headers[utils.headerize(name)] = (value is List) ? value : <dynamic>[value];
   }
 
-  /**
-   * Get the value of the given header name at the given position.
-   * -param {String} name header name
-   * -returns {String|null} Returns the specified header, null if header doesn't exist.
-   */
+  /// Get the value of the given header name at the given position.
+  /// -param {String} name header name
+  /// -returns {String|null} Returns the specified header, null if header doesn't exist.
   dynamic getHeader(String name) {
     List<dynamic>? headers = this.headers[utils.headerize(name)];
 
@@ -156,11 +153,9 @@ class OutgoingRequest {
     return null;
   }
 
-  /**
-   * Get the header/s of the given name.
-   * -param {String} name header name
-   * -returns {Array} Array with all the headers of the specified name.
-   */
+  /// Get the header/s of the given name.
+  /// -param {String} name header name
+  /// -returns {Array} Array with all the headers of the specified name.
   List<dynamic> getHeaders(String name) {
     List<dynamic>? headers = this.headers[utils.headerize(name)];
     List<dynamic> result = <dynamic>[];
@@ -184,11 +179,9 @@ class OutgoingRequest {
     }
   }
 
-  /**
-   * Verify the existence of the given header.
-   * -param {String} name header name
-   * -returns {boolean} true if header with given name exists, false otherwise
-   */
+  /// Verify the existence of the given header.
+  /// -param {String} name header name
+  /// -returns {boolean} true if header with given name exists, false otherwise
   bool hasHeader(String name) {
     if (headers[utils.headerize(name)]) {
       return true;
@@ -205,13 +198,11 @@ class OutgoingRequest {
     return false;
   }
 
-  /**
-   * Parse the current body as a SDP and store the resulting object
-   * into sdp.
-   * -param {Boolean} force: Parse even if sdp already exists.
-   *
-   * Returns sdp.
-   */
+  /// Parse the current body as a SDP and store the resulting object
+  /// into sdp.
+  /// -param {Boolean} force: Parse even if sdp already exists.
+  ///
+  /// Returns sdp.
   Map<String, dynamic>? parseSDP({bool force = false}) {
     if (!force && sdp != null) {
       return sdp;
@@ -373,10 +364,8 @@ class IncomingMessage {
   late ParsedData replaces;
   dynamic refer_to;
 
-  /**
-  * Insert a header of the given name and value into the last position of the
-  * header array.
-  */
+  /// Insert a header of the given name and value into the last position of the
+  /// header array.
   void addHeader(String name, dynamic value) {
     Map<String, dynamic> header = <String, dynamic>{'raw': value};
 
@@ -389,9 +378,7 @@ class IncomingMessage {
     }
   }
 
-  /**
-   * Get the value of the given header name at the given position.
-   */
+  /// Get the value of the given header name at the given position.
   dynamic getHeader(String name) {
     dynamic header = headers![utils.headerize(name)];
 
@@ -404,9 +391,7 @@ class IncomingMessage {
     }
   }
 
-  /**
-   * Get the header/s of the given name.
-   */
+  /// Get the header/s of the given name.
   List<dynamic> getHeaders(String name) {
     List<dynamic>? headers = this.headers![utils.headerize(name)];
     List<dynamic> result = <dynamic>[];
@@ -422,20 +407,16 @@ class IncomingMessage {
     return result;
   }
 
-  /**
-   * Verify the existence of the given header.
-   */
+  /// Verify the existence of the given header.
   bool hasHeader(String name) {
     return headers!.containsKey(utils.headerize(name));
   }
 
-  /**
-  * Parse the given header on the given index.
-  * -param {String} name header name
-  * -param {Number} [idx=0] header index
-  * -returns {Object|null} Parsed header object, null if the header
-  *  is not present or in case of a parsing error.
-  */
+  /// Parse the given header on the given index.
+  /// -param {String} name header name
+  /// -param {Number} [idx=0] header index
+  /// -returns {Object|null} Parsed header object, null if the header
+  ///  is not present or in case of a parsing error.
   dynamic parseHeader(String name, {int idx = 0}) {
     name = utils.headerize(name);
 
@@ -467,38 +448,32 @@ class IncomingMessage {
     }
   }
 
-  /**
-   * Message Header attribute selector. Alias of parseHeader.
-   * -param {String} name header name
-   * -param {Number} [idx=0] header index
-   * -returns {Object|null} Parsed header object, null if the header
-   *  is not present or in case of a parsing error.
-   *
-   * -example
-   * message.s('via',3).port
-   */
+  /// Message Header attribute selector. Alias of parseHeader.
+  /// -param {String} name header name
+  /// -param {Number} [idx=0] header index
+  /// -returns {Object|null} Parsed header object, null if the header
+  ///  is not present or in case of a parsing error.
+  ///
+  /// -example
+  /// message.s('via',3).port
   dynamic s(String name, {int idx = 0}) {
     return parseHeader(name, idx: idx);
   }
 
-  /**
-  * Replace the value of the given header by the value.
-  * -param {String} name header name
-  * -param {String} value header value
-  */
+  /// Replace the value of the given header by the value.
+  /// -param {String} name header name
+  /// -param {String} value header value
   void setHeader(String name, dynamic value) {
     Map<String, dynamic> header = <String, dynamic>{'raw': value};
 
     headers![utils.headerize(name)] = <dynamic>[header];
   }
 
-  /**
-   * Parse the current body as a SDP and store the resulting object
-   * into sdp.
-   * -param {Boolean} force: Parse even if sdp already exists.
-   *
-   * Returns sdp.
-   */
+  /// Parse the current body as a SDP and store the resulting object
+  /// into sdp.
+  /// -param {Boolean} force: Parse even if sdp already exists.
+  ///
+  /// Returns sdp.
   Map<String, dynamic>? parseSDP({bool force = false}) {
     if (!force && sdp != null) {
       return sdp;
@@ -525,15 +500,13 @@ class IncomingRequest extends IncomingMessage {
   URI? ruri;
   Transport? transport;
   TransactionBase? server_transaction;
-  /**
-  * Stateful reply.
-  * -param {Number} code status code
-  * -param {String} reason reason phrase
-  * -param {Object} headers extra headers
-  * -param {String} body body
-  * -param {Function} [onSuccess] onSuccess callback
-  * -param {Function} [onFailure] onFailure callback
-  */
+  /// Stateful reply.
+  /// -param {Number} code status code
+  /// -param {String} reason reason phrase
+  /// -param {Object} headers extra headers
+  /// -param {String} body body
+  /// -param {Function} [onSuccess] onSuccess callback
+  /// -param {Function} [onFailure] onFailure callback
   void reply(int code,
       [String? reason,
       List<dynamic>? extraHeaders,
@@ -643,16 +616,14 @@ class IncomingRequest extends IncomingMessage {
         onSuccess as void Function()?, onFailure as void Function()?);
   }
 
-  /**
-  * Stateless reply.
-  * -param {Number} code status code
-  * -param {String} reason reason phrase
-  */
+  /// Stateless reply.
+  /// -param {Number} code status code
+  /// -param {String} reason reason phrase
   void reply_sl(int code, [String? reason]) {
     List<dynamic> vias = getHeaders('via');
 
     // Validate code and reason values.
-    if (code == null || (code < 100 || code > 699)) {
+    if ((code < 100 || code > 699)) {
       throw Exceptions.TypeError('Invalid status_code: $code');
     } else if (reason != null) {
       throw Exceptions.TypeError('Invalid reason_phrase: $reason');

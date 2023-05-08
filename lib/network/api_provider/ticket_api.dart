@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
-import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
@@ -88,7 +87,7 @@ class TicketAPI {
     try {
       var result =
           await _apiDioHttpProvider.dioDeleteRequest('${ConstantBase.deleteTicketNewApi}$id');
-      print('Result from server ' + result.toString());
+      print('Result from server $result');
     } on AppException catch (e) {
       return Future.error(e);
     }
@@ -268,7 +267,7 @@ class TicketAPI {
       // })
     }); //body: json.encode(object.toJson)
 
-    print('KET QUA' + result.toString());
+    print('KET QUA$result');
     return result;
     // params: {'status': status},
   }
@@ -284,7 +283,7 @@ class TicketAPI {
         // })
       }); //body: json.encode(object.toJson)
 
-      print('KET QUA' + result.toString());
+      print('KET QUA$result');
       return result;
     } on AppException catch (e) {
       return Future.error(e);
@@ -306,7 +305,7 @@ class TicketAPI {
       "user_id": idRequester
     });
 
-    print('KET QUA' + result.toString());
+    print('KET QUA$result');
     return result;
     // params: {'status': status},
   }
@@ -351,7 +350,7 @@ class TicketAPI {
            .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket',
               body: formData);
 
-      print('KET QUA' + result.toString());
+      print('KET QUA$result');
       return result;
     } on AppException catch (e) {
       return Future.error(e);
@@ -611,7 +610,7 @@ class TicketAPI {
       print(respone.toString());
       return respone;
     } on AppException catch (e) {
-      print('day la status code ' + e.errorCode.toString());
+      print('day la status code ${e.errorCode}');
       return Future.error(e);
     }
   }
@@ -670,9 +669,18 @@ class TicketAPI {
 
   Future getCategorys({int idParent = 0, String name = '', int? level}) async {
     url = 'ticketCategory';
-    Map<String, dynamic> params = {
-      "search": "parent<=>$idParent,name<like>$name,level<=>$level"
-    };
+    // Map<String, dynamic> params = {
+    //   "search": "parent<=>$idParent,name<like>$name,level<=>$level"
+    // };
+
+    Map<String, dynamic> params;
+
+    if(name == ''){
+      params = {"search": "parent<=>$idParent"};
+    }else{
+      params = {"search": "parent<=>$idParent,name<like>$name"};
+    }
+
     try {
       //var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       var result = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getCategorys, params: params);
@@ -705,7 +713,7 @@ class TicketAPI {
       var result = await _apiDioHttpProvider.dioPostRequest("${ConstantBase.updateTags}$idTicket", body: params);
       return result;
     } on AppException catch (e) {
-      Future.error(e.toString() + "aaaaaaaaaaaaaaaaaaaaaa");
+      Future.error("${e}aaaaaaaaaaaaaaaaaaaaaa");
     }
   }
 
