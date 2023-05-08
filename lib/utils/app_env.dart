@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -10,11 +9,12 @@ class AppEnvironment {
   String url_dev = dotenv.get('DEV_URL', fallback: '');
 
   String getApiURL() {
-    if (kReleaseMode) {
-        return url;
-      } else {
-        return url_dev;
-      }
+    // if (kReleaseMode) {
+    //   return url;
+    // } else {
+    //   return url_dev;
+    // }
+    return url_dev;
   }
 
   Future<Map<String, String>> parseStringToMap(
