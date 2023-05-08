@@ -14,6 +14,7 @@ import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import 'package:midesk/service/rtc_service/connected_rtc_service.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
@@ -26,7 +27,8 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({Key? key}) : super(key: key);
+  final SIPUAHelper? _helper;
+  const HomeScreen(this._helper ,{Key? key}) : super(key: key);
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -70,9 +72,28 @@ class _HomeScreenState extends State<HomeScreen> {
         .then((value) => {
               print("###### PRINT SUCCSESSFULLY PUSH TOKEN TO SERVER ######"),
               print(value),
+              
               print(
                   "############################################################")
             });
+    // ConnectedRTCService().initial(
+    //       routerProxy: 'https://sipproxy02-2020.mipbx.vn',
+    //       webHost: 'sipproxy03-2020.mipbx.vn:4533',
+    //       webSocketUrl: 'wss://sipproxy03-2020.mipbx.vn:4533/ws',
+    //       sip_uri: 'sip:1223@pbx57.mipbx.vn',
+    //       auth_user: '1223',
+    //       password: '5353bc6962959e2a10e449ca642a5ac',
+    //       display_name: '1223');
+
+    // await ConnectedRTCService().connectSIP(routerProxy: 'https://sipproxy02-2020.mipbx.vn',
+    //       webHost: 'sipproxy03-2020.mipbx.vn:4533',
+    //       webSocketUrl: 'wss://sipproxy03-2020.mipbx.vn:4533/ws',
+    //       sip_uri: 'sip:1223@pbx57.mipbx.vn',
+    //       auth_user: '1223',
+    //       password: '5353bc6962959e2a10e449ca642a5ac',
+    //       display_name: '1223');
+
+    // print('GET STARTED:::: ${ConnectedRTCService().helper?.registerState.state}');
   }
 
   // void logout() {
@@ -321,6 +342,7 @@ class _HomeScreenState extends State<HomeScreen> {
       // }
       else if (selectedIndex == 1) {
         return ContactScreen(
+          helper,
           controllerScroll: scrollController,
         );
       }
@@ -342,15 +364,11 @@ class _HomeScreenState extends State<HomeScreen> {
         return TicketScreen(scrollController: scrollController);
       }
       if (selectedIndex == 1) {
-      return ChatsScreen(
-        helper,
-        scrollController: scrollController
-        
-      );
-      //return ChatsScreen();
-      }
-      else if (selectedIndex == 2) {
+        return ChatsScreen(helper, scrollController: scrollController);
+        //return ChatsScreen();
+      } else if (selectedIndex == 2) {
         return ContactScreen(
+          helper,
           controllerScroll: scrollController,
         );
       } else if (selectedIndex == 3) {

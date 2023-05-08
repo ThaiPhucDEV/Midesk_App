@@ -1,5 +1,4 @@
-import 'package:flutter/foundation.dart'
-    show debugDefaultTargetPlatformOverride;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/libs/sip_ua.dart';
@@ -42,10 +41,6 @@ class CallContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        primarySwatch: Colors.blue,
-        fontFamily: 'Roboto',
-      ),
       initialRoute: '/',
       onGenerateRoute: _onGenerateRoute,
     );

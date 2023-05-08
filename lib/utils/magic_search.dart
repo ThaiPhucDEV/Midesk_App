@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
 import 'package:flutter/cupertino.dart';
+import 'package:midesk/libs/sip_ua.dart';
 import '../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../model/home/contacts/contacts.dart';
 import '../screen/home_screen/bottomNav/customer/screen_information.dart';
@@ -57,7 +58,7 @@ class MagicSearch extends SearchDelegate<String> {
   @override
   Widget buildResults(BuildContext context) {
     // TODO: implement buildResults
-
+    final SIPUAHelper _helper = SIPUAHelper();
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     // TODO: implement buildSuggestions
@@ -90,6 +91,7 @@ class MagicSearch extends SearchDelegate<String> {
                               Navigator.push(context,
                                   CupertinoPageRoute(builder: (context) {
                                 return ScreenInformation(
+                                  _helper,
                                   contact: state.contact,
                                   id: suggestionList2[index].id,
                                 );
@@ -127,11 +129,12 @@ class MagicSearch extends SearchDelegate<String> {
   Widget buildSuggestions(BuildContext context) {
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
+    final SIPUAHelper _helper = SIPUAHelper();
     // TODO: implement buildSuggestions
     List<DataContacts> suggestionList2 = query.isEmpty
         ? recentCity
         : data.where((element) {
-            return element.fullname!
+            return element.fullname
                 .toLowerCase()
                 .startsWith(query.toLowerCase());
           }).toList();
@@ -147,6 +150,7 @@ class MagicSearch extends SearchDelegate<String> {
                         Navigator.push(context,
                             CupertinoPageRoute(builder: (context) {
                           return ScreenInformation(
+                            _helper,
                             contact: state.contact,
                             id: suggestionList2[index].id,
                           );
@@ -160,21 +164,21 @@ class MagicSearch extends SearchDelegate<String> {
                           RichText(
                             text: TextSpan(
                                 text: suggestionList2[index]
-                                    .fullname!
+                                    .fullname
                                     .substring(0, query.length),
                                 style: const TextStyle(color: Colors.black),
                                 children: [
                                   TextSpan(
                                       text: suggestionList2[index]
-                                          .fullname!
+                                          .fullname
                                           .toLowerCase()
                                           .substring(query.length),
                                       style: TextStyle(color: Colors.grey[600]))
                                 ]),
                           ),
-                          SizedBox(height: 4.0),
+                          const SizedBox(height: 4.0),
                           Text(
-                            "\t" + suggestionList2[index].email,
+                            "\t${suggestionList2[index].email}",
                             style: Theme.of(context)
                                 .textTheme
                                 .bodySmall

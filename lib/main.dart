@@ -132,7 +132,7 @@ class _MyAppState extends State<MyApp> {
             child: ChatsScreen(_helper)),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
-          child: ContactScreen(),
+          child: ContactScreen(_helper),
         ),
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo),
@@ -164,7 +164,7 @@ class _MyAppState extends State<MyApp> {
                   userRepository: userRepository,
                 );
               case AuthenticationPage.main:
-                return const HomeScreen();
+                return HomeScreen(_helper);
             }
           },
         ),

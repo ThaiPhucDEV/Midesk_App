@@ -1,8 +1,4 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:midesk/model/user/User.dart';
-import 'package:midesk/utils/preference_utils.dart';
 
 const kPrimaryColor = Color.fromARGB(255, 1, 238, 135);
 const kSecondaryColor = Color(0xFFFE9901);

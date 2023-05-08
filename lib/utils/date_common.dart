@@ -2,7 +2,6 @@ import 'package:intl/intl.dart';
 
 class DateCommon {
   static String getVerboseDateTimeRepresentation(int timestamp) {
-    var format = DateFormat('dd/MM/yyyy HH:mm ');
     var date = DateTime.fromMillisecondsSinceEpoch(timestamp * 1000);
     DateTime now = DateTime.now().toLocal();
 
@@ -121,11 +120,8 @@ class DateCommon {
   }
 
   static formatTime(int time) {
-    if (time != null) {
-      var dateString = DateTime.fromMillisecondsSinceEpoch(time * 1000);
-      return DateFormat.yMMMd().format(dateString);
-    }
-    return 'n/a';
+    var dateString = DateTime.fromMillisecondsSinceEpoch(time * 1000);
+    return DateFormat.yMMMd().format(dateString);
   }
 
   static String readTimestampToHumanDate(int timestamp) {

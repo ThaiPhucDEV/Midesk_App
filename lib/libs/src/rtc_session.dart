@@ -1,3 +1,5 @@
+// ignore_for_file: unnecessary_null_comparison
+
 import 'dart:async';
 
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -901,7 +903,7 @@ class RTCSession extends EventManager implements Owner {
     }
 
     // Check duration.
-    if (duration != null && !utils.isDecimal(duration)) {
+    if (!utils.isDecimal(duration)) {
       throw Exceptions.TypeError(
           'Invalid tone duration: ${duration.toString()}');
     } else if (duration == null) {
@@ -920,7 +922,7 @@ class RTCSession extends EventManager implements Owner {
     options['duration'] = duration;
 
     // Check interToneGap.
-    if (interToneGap != null && !utils.isDecimal(interToneGap)) {
+    if (!utils.isDecimal(interToneGap)) {
       throw Exceptions.TypeError(
           'Invalid interToneGap: ${interToneGap.toString()}');
     } else if (interToneGap == null) {
@@ -1699,18 +1701,16 @@ class RTCSession extends EventManager implements Owner {
 
     bool hasCandidate = false;
     _connection!.onIceCandidate = (RTCIceCandidate candidate) {
-      if (candidate != null) {
-        emit(EventIceCandidate(candidate, ready));
-        if (!hasCandidate) {
-          hasCandidate = true;
-          /**
-           *  Just wait for 0.5 seconds. In the case of multiple network connections,
-           *  the RTCIceGatheringStateComplete event needs to wait for 10 ~ 30 seconds.
-           *  Because trickle ICE is not defined in the sip protocol, the delay of
-           * initiating a call to answer the call waiting will be unacceptable.
-           */
-          setTimeout(() => ready(), ua!.configuration!.ice_gathering_timeout);
-        }
+      emit(EventIceCandidate(candidate, ready));
+      if (!hasCandidate) {
+        hasCandidate = true;
+        /**
+         *  Just wait for 0.5 seconds. In the case of multiple network connections,
+         *  the RTCIceGatheringStateComplete event needs to wait for 10 ~ 30 seconds.
+         *  Because trickle ICE is not defined in the sip protocol, the delay of
+         * initiating a call to answer the call waiting will be unacceptable.
+         */
+        setTimeout(() => ready(), ua!.configuration!.ice_gathering_timeout);
       }
     };
 
@@ -2501,37 +2501,9 @@ class RTCSession extends EventManager implements Owner {
       sendRequest(SipMethod.ACK);
 
       // If it is a 2XX retransmission exit now.
-      if (succeeded != null) {
-        return;
-      }
+      return;
 
       // Handle Session Timers.
-      _handleSessionTimersInIncomingResponse(response);
-
-      // Must have SDP answer.
-      if (response!.body == null || response.body!.isEmpty) {
-        onFailed();
-        return;
-      } else if (response.getHeader('Content-Type') != 'application/sdp') {
-        onFailed();
-        return;
-      }
-
-      logger.debug('emit "sdp"');
-      emit(EventSdp(originator: 'remote', type: 'answer', sdp: response.body));
-
-      RTCSessionDescription answer =
-          RTCSessionDescription(response.body, 'answer');
-
-      try {
-        await _connection!.setRemoteDescription(answer);
-        eventHandlers.emit(EventSucceeded(response: response));
-      } catch (error) {
-        onFailed();
-        logger.error(
-            'emit "peerconnection:setremotedescriptionfailed" [error:${error.toString()}]');
-        emit(EventSetRemoteDescriptionFailed(exception: error));
-      }
     }
 
     try {
@@ -2609,41 +2581,9 @@ class RTCSession extends EventManager implements Owner {
       _handleSessionTimersInIncomingResponse(response);
 
       // If it is a 2XX retransmission exit now.
-      if (succeeded != null) {
-        return;
-      }
+      return;
 
       // Must have SDP answer.
-      if (sdpOffer) {
-        if (response!.body != null && response.body!.trim().isNotEmpty) {
-          onFailed();
-          return;
-        } else if (response.getHeader('Content-Type') != 'application/sdp') {
-          onFailed();
-          return;
-        }
-
-        logger.debug('emit "sdp"');
-        emit(
-            EventSdp(originator: 'remote', type: 'answer', sdp: response.body));
-
-        RTCSessionDescription answer =
-            RTCSessionDescription(response.body, 'answer');
-
-        try {
-          await _connection!.setRemoteDescription(answer);
-          eventHandlers.emit(EventSucceeded(response: response));
-        } catch (error) {
-          onFailed(error);
-          logger.error(
-              'emit "peerconnection:setremotedescriptionfailed" [error:${error.toString()}]');
-          emit(EventSetRemoteDescriptionFailed(exception: error));
-        }
-      }
-      // No SDP answer.
-      else {
-        eventHandlers.emit(EventSucceeded(response: response));
-      }
     }
 
     if (sdpOffer) {

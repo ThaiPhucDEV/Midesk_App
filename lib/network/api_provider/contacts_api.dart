@@ -15,7 +15,7 @@ class ContactAPI {
       };
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
       //     params: params);
-      var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getContactsV2,
+      var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getAllContact,
           params: params);
       
       return res;
@@ -35,7 +35,7 @@ class ContactAPI {
     };
     try {
       // await _apiDioHttpProvider.dioPostRequest(url, body: body);
-      await _apiDioHttpProvider.dioPostRequest(ConstantBase.getContacts, body: body);
+      await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact, body: body);
     } on AppException catch (e) {
       print(e.toString());
       return Future.error(e);

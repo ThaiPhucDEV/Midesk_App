@@ -1,8 +1,11 @@
+// ignore_for_file: library_private_types_in_public_api, non_constant_identifier_names
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/sip_ua.dart';
 // import 'package:sip_ua/sip_ua.dart';
 
@@ -11,7 +14,7 @@ import 'widgets/action_button.dart';
 class CallScreenWidget extends StatefulWidget {
   final SIPUAHelper? _helper;
   final Call? _call;
-  CallScreenWidget(this._helper, this._call, {Key? key}) : super(key: key);
+  const CallScreenWidget(this._helper, this._call, {Key? key}) : super(key: key);
   @override
   _MyCallScreenWidget createState() => _MyCallScreenWidget();
 }
@@ -63,7 +66,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _startTimer() {
-    _timer = Timer.periodic(Duration(seconds: 1), (Timer timer) {
+    _timer = Timer.periodic(const Duration(seconds: 1), (Timer timer) {
       Duration duration = Duration(seconds: timer.tick);
       if (mounted) {
         setState(() {
@@ -103,21 +106,21 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
         callState.state == CallStateEnum.UNHOLD) {
       _hold = callState.state == CallStateEnum.HOLD;
       _holdOriginator = callState.originator;
-      this.setState(() {});
+      setState(() {});
       return;
     }
 
     if (callState.state == CallStateEnum.MUTED) {
       if (callState.audio!) _audioMuted = true;
       if (callState.video!) _videoMuted = true;
-      this.setState(() {});
+      setState(() {});
       return;
     }
 
     if (callState.state == CallStateEnum.UNMUTED) {
       if (callState.audio!) _audioMuted = false;
       if (callState.video!) _videoMuted = false;
-      this.setState(() {});
+      setState(() {});
       return;
     }
 
@@ -164,7 +167,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
 
   void _backToDialPad() {
     _timer.cancel();
-    Timer(Duration(seconds: 2), () {
+    Timer(const Duration(seconds: 2), () {
       Navigator.of(context).pop();
     });
     _cleanUp();
@@ -188,15 +191,15 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
       _remoteStream = stream;
     }
 
-    this.setState(() {
+    setState(() {
       _resizeLocalVideo();
     });
   }
 
   void _resizeLocalVideo() {
     _localVideoMargin = _remoteStream != null
-        ? EdgeInsets.only(top: 15, right: 15)
-        : EdgeInsets.all(0);
+        ? const EdgeInsets.only(top: 15, right: 15)
+        : const EdgeInsets.all(0);
     _localVideoWidth = _remoteStream != null
         ? MediaQuery.of(context).size.width / 4
         : MediaQuery.of(context).size.width;
@@ -211,14 +214,14 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _handleAccept() async {
-    bool remote_has_video = call!.remote_has_video;
+    bool remoteHasVideo = call!.remote_has_video;
     final mediaConstraints = <String, dynamic>{
       'audio': true,
-      'video': remote_has_video
+      'video': remoteHasVideo
     };
     MediaStream mediaStream;
 
-    if (kIsWeb && remote_has_video) {
+    if (kIsWeb && remoteHasVideo) {
       mediaStream =
           await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
       mediaConstraints['video'] = false;
@@ -226,11 +229,11 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
           await navigator.mediaDevices.getUserMedia(mediaConstraints);
       mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
     } else {
-      mediaConstraints['video'] = remote_has_video;
+      mediaConstraints['video'] = remoteHasVideo;
       mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
     }
 
-    call!.answer(helper!.buildCallOptions(!remote_has_video),
+    call!.answer(helper!.buildCallOptions(!remoteHasVideo),
         mediaStream: mediaStream);
   }
 
@@ -271,28 +274,28 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
       barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Enter target to transfer.'),
+          title: const Text('Enter target to transfer.'),
           content: TextField(
             onChanged: (String text) {
               setState(() {
                 _tansfer_target = text;
               });
             },
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: 'URI or Username',
             ),
             textAlign: TextAlign.center,
           ),
           actions: <Widget>[
             TextButton(
-              child: Text('Ok'),
+              child: const Text('Ok'),
               onPressed: () {
                 call!.refer(_tansfer_target);
                 Navigator.of(context).pop();
               },
             ),
             TextButton(
-              child: Text('Cancel'),
+              child: const Text('Cancel'),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -304,12 +307,11 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _handleDtmf(String tone) {
-    print('Dtmf tone => $tone');
     call!.sendDTMF(tone);
   }
 
   void _handleKeyPad() {
-    this.setState(() {
+    setState(() {
       _showNumPad = !_showNumPad;
     });
   }
@@ -354,8 +356,8 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: row
                     .map((label) => ActionButton(
-                          title: '${label.keys.first}',
-                          subTitle: '${label.values.first}',
+                          title: label.keys.first,
+                          subTitle: label.values.first,
                           onPressed: () => _handleDtmf(label.keys.first),
                           number: true,
                         ))
@@ -468,7 +470,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
         basicActions.add(hangupBtn);
         break;
       default:
-        print('Other state => $_state');
         break;
     }
 
@@ -509,15 +510,16 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
 
     if (!voiceonly && _localStream != null) {
       stackWidgets.add(Container(
+        alignment: Alignment.topRight,
         child: AnimatedContainer(
+          // ignore: sort_child_properties_last
           child: RTCVideoView(_localRenderer!),
           height: _localVideoHeight,
           width: _localVideoWidth,
           alignment: Alignment.topRight,
-          duration: Duration(milliseconds: 300),
+          duration: const Duration(milliseconds: 300),
           margin: _localVideoMargin,
         ),
-        alignment: Alignment.topRight,
       ));
     }
 
@@ -537,22 +539,22 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
                     child: Text(
                       (voiceonly ? 'VOICE CALL' : 'VIDEO CALL') +
                           (_hold
-                              ? ' PAUSED BY ${this._holdOriginator!.toUpperCase()}'
+                              ? ' PAUSED BY ${_holdOriginator!.toUpperCase()}'
                               : ''),
-                      style: TextStyle(fontSize: 24, color: Colors.black54),
+                      style: const TextStyle(fontSize: 24, color: Colors.black54),
                     ))),
             Center(
                 child: Padding(
                     padding: const EdgeInsets.all(6),
                     child: Text(
                       '$remote_identity',
-                      style: TextStyle(fontSize: 18, color: Colors.black54),
+                      style: const TextStyle(fontSize: 18, color: Colors.black54),
                     ))),
             Center(
                 child: Padding(
                     padding: const EdgeInsets.all(6),
                     child: Text(_timeLabel,
-                        style: TextStyle(fontSize: 14, color: Colors.black54))))
+                        style: const TextStyle(fontSize: 14, color: Colors.black54))))
           ],
         )),
       ),
@@ -567,15 +569,17 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   Widget build(BuildContext context) {
     return Scaffold(
         appBar: AppBar(
+            backgroundColor: kAppBar,
             automaticallyImplyLeading: false,
-            title: Text('[$direction] ${EnumHelper.getName(_state)}')),
+            //title: Text('[$direction] ${EnumHelper.getName(_state)}')),
+        title: Text(EnumHelper.getName(_state))),
         body: Container(
           child: _buildContent(),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
         floatingActionButton: Padding(
-            padding: EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0),
-            child: Container(width: 320, child: _buildActionButtons())));
+            padding: const EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0),
+            child: SizedBox(width: 320, child: _buildActionButtons())));
   }
 
   @override

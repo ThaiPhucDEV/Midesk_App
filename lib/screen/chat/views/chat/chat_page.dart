@@ -1,17 +1,12 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
-import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
-import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/utils/app_string.dart';
@@ -27,15 +22,14 @@ import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
-import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../../../model/chat/QuickChat.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
-  //final SIPUAHelper? _helper;
-  ChatPage({Key? key, required this.chats, required this.idKey})
+  final SIPUAHelper? _helper;
+  ChatPage(this._helper, {Key? key, required this.chats, required this.idKey})
       : super(key: key);
   ChatMessage chats;
   String idKey;
@@ -45,13 +39,14 @@ class ChatPage extends StatefulWidget {
 }
 
 class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
-  //SIPUAHelper? get helper => widget._helper;
+  SIPUAHelper? get helper => widget._helper;
   late ChatPageCubit _cubit;
   List<List<BaseMessenger>> messageChat = [];
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
   //
+  final SIPUAHelper? _helper = SIPUAHelper();
   final List<types.Message> _messages = [];
   bool typing = false;
   @override
@@ -341,6 +336,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   if (menu == 1) {
                     Navigator.of(context).push(CupertinoPageRoute(
                         builder: (context) => ScreenProfile(
+                            helper,
                             type: typeScreen.fromChat,
                             contact: convertModel(state.chatContact))));
                   }
@@ -467,7 +463,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     style: const TextStyle(color: Colors.blue),
                   ),
             onPressed: (context) {
-              // _handleCall(context, '8007');
+              _handleCall(context, '8007');
               // Navigator.of(context).pop();
             }),
       ],
