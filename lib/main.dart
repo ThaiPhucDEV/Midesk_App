@@ -1,7 +1,9 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
@@ -92,6 +94,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   DioHttpProvider api = DioHttpProvider();
   final _firebase = ServiceFireBase();
+  final SIPUAHelper _helper = SIPUAHelper();
   @override
   void initState() {
     _firebase.init();
@@ -107,7 +110,7 @@ class _MyAppState extends State<MyApp> {
     final notifiRepo = NotificationRepo();
     final socket = SocketService();
     PreferenceUtils.init();
-    final SIPUAHelper _helper = SIPUAHelper();
+    
 
 
     return MultiBlocProvider(
@@ -171,6 +174,49 @@ class _MyAppState extends State<MyApp> {
       ),
     );
   }
+}
+
+void handleCall(SIPUAHelper helper,String? phoneNumber, [bool voiceonly = false]) async {
+  if (phoneNumber == null || phoneNumber.isEmpty) {
+      showDialog(
+        context: locator<NavigationService>().navigatorKey.currentContext!,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Target is empty.'),
+            content: const Text('Please enter a SIP URI or username!'),
+            actions: <Widget>[
+              TextButton(
+                child: const Text('Ok'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          );
+        },
+      );
+      return null;
+    }
+
+    final mediaConstraints = <String, dynamic>{'audio': true, 'video': true};
+
+    MediaStream mediaStream;
+
+    if (kIsWeb && !voiceonly) {
+      mediaStream =
+          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+      mediaConstraints['video'] = false;
+      MediaStream userStream =
+          await navigator.mediaDevices.getUserMedia(mediaConstraints);
+      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
+    } else {
+      mediaConstraints['video'] = !voiceonly;
+      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    }
+
+    helper
+        .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
 }
 
 void showMyDialog({String message = ''}) {

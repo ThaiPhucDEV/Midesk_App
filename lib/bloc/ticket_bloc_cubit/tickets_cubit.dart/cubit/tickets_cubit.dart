@@ -84,6 +84,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) return;
     emit(state.copyWith(page: state.page + 1));
+    print('[TEST LOADMORE:::] + ${state.page}');
     var data = await repository.fetchTicketsRepo(
       id: id ?? 0,
       filter: state.filter,

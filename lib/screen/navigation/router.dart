@@ -9,6 +9,7 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview.dart';
@@ -73,7 +74,7 @@ class AppRoute {
               create: (context) => ContactsCubit(contactRepo),
               // value: BlocProvider.of<ContactsCubit>(context),
               child:
-                  ScreenInformation(helper, contact: agrument.contact, id: agrument.id),
+                  ScreenInformation(helper, id: agrument.id),
             );
           },
         );
@@ -117,6 +118,12 @@ class AppRoute {
             return const ScreenNewContact();
           },
         );
+      case RoutePaths.screen_callContent:
+        return CupertinoPageRoute<Widget>(
+          settings: settings,
+            builder: (context) =>
+                CallScreenWidget(helper, settings.arguments as Call?)
+        );
     }
     return null;
   }
@@ -137,5 +144,5 @@ class RoutePaths {
   static const String screen_setting = '/setting';
   static const String screen_createTicket = '/create_ticket';
   static const String screen_webView = '/webview';
-  static const String screen_callContent = '';
+  static const String screen_callContent = '/callscreen';
 }

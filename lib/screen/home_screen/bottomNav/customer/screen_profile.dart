@@ -1,4 +1,3 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,9 +11,11 @@ import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
 import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
+import 'package:midesk/screen/chat/call/call_router.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/service/context_service.dart';
 import 'package:midesk/utils/date_common.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../utils/app_string.dart';
@@ -57,6 +58,7 @@ class _ScreenProfileState extends State<ScreenProfile>
   void initState() {
     // TODO: implement initState
     super.initState();
+    ContextService.init(context);
     helper!.addSipUaHelperListener(this);
     initialSIPVoip();
     companyController.text =
@@ -513,15 +515,18 @@ class _ScreenProfileState extends State<ScreenProfile>
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
-                  child: 
-                  // InkWell(
+                  child:
+                  //  InkWell(
                   //   child: const Icon(
                   //     Icons.phone,
                   //     size: 15.0,
                   //   ),
-                  //   onTap: () {_handleCall(context, number);},
+                  //   onTap: () {
+                  //     _handleCall(context, number);
+                      
+                  //   },
                   // ),
-                  PopupMenuButton(
+                      PopupMenuButton(
                     icon: const Icon(
                       Icons.phone,
                       // null,
@@ -660,13 +665,18 @@ class _ScreenProfileState extends State<ScreenProfile>
   void callStateChanged(Call call, CallState state) {
     //NO OP
     if (state.state == CallStateEnum.CALL_INITIATION) {
-      // Navigator.pushNamed(context, '/callscreen', arguments: call);
-      Navigator.push(
-          context,
-          CupertinoPageRoute(
-            builder: (context) => CallScreenWidget(helper, call),
-          ),
-        );
+      // Navigator.push(
+      //   context,
+      //   CupertinoPageRoute(
+      //     builder: (context) => CallScreenWidget(helper, call),
+      //   ),
+      // );
+      ContextService.pushNamed('/callscreen', arguments: call);
+
+
+      // Navigator.of(context).push(CallRoute(
+      //                   title: 'Call Screen',helper: helper!, call: call
+      //                 ));
     }
   }
 
@@ -752,7 +762,7 @@ class _ScreenProfileState extends State<ScreenProfile>
 
     widget._helper!
         .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
-  
+
     return null;
   }
 }
