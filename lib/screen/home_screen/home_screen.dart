@@ -1,22 +1,19 @@
+// ignore_for_file: unused_local_variable
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 // import 'package:hidable/hidable.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
-import 'package:midesk/service/rtc_service/connected_rtc_service.dart';
 import '../../model/user/User.dart';
-import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
@@ -49,7 +46,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void initState() {
-    var data = User.fromJson(userMap);
     //getEnv();
     scrollController = ScrollController();
     //logout();
@@ -114,7 +110,6 @@ class _HomeScreenState extends State<HomeScreen> {
     auth.init(userMap);
     SizeExtension().init(context);
 
-    var data = User.fromJson(userMap);
 
     return WillPopScope(
         onWillPop: () async {
@@ -313,6 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
       AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
       return androidDeviceInfo.androidId; // unique ID on Android
     }
+    return null;
   }
 
   // get device name
@@ -327,6 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
       var androidDeviceInfo = await deviceInfo.androidInfo;
       return androidDeviceInfo.device;
     }
+    return null;
   }
 
   _buildBody() {

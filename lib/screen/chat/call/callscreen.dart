@@ -1,14 +1,9 @@
-// ignore_for_file: library_private_types_in_public_api, non_constant_identifier_names
-
 import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/sip_ua.dart';
-// import 'package:sip_ua/sip_ua.dart';
-
 import 'widgets/action_button.dart';
 
 class CallScreenWidget extends StatefulWidget {

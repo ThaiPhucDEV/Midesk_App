@@ -1,3 +1,5 @@
+// ignore_for_file: must_be_immutable
+
 import 'dart:convert';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -24,11 +26,11 @@ import 'screen_tickets_contact.dart';
 
 class ScreenInformation extends StatefulWidget {
   SIPUAHelper _helper;
-  ScreenInformation(this._helper ,{Key? key, required this.id, required this.contact})
+  ScreenInformation(this._helper ,{Key? key, required this.id})
       : super(key: key);
   int id;
   
-  Contact contact;
+  //Contact contact;
   late ContactsRepo contactsRepo;
   @override
   State<ScreenInformation> createState() => _ScreenInformationState();
@@ -50,7 +52,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
     _cubit = context.read<ContactsCubit>();
     _cubit.fetchDetailContacts(id: widget.id);
     super.initState();
-    bool Editmode = false;
   }
 
   @override
@@ -205,7 +206,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         ),
                       ),
                     ),
-                    if (DefaultTabController.of(context)?.index == 1)
+                    if (DefaultTabController.of(context).index == 1)
                       IconButton(
                         icon: SvgPicture.asset(
                           "assets/icon/filter.svg",
@@ -216,7 +217,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
-                    if (DefaultTabController.of(context)?.index == 0)
+                    if (DefaultTabController.of(context).index == 0)
                       PopupMenuButton(
                         padding: EdgeInsets.zero,
                         enabled: true,
@@ -256,7 +257,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           //       )),
                         ],
                       ),
-                    if (DefaultTabController.of(context)?.index == 2)
+                    if (DefaultTabController.of(context).index == 2)
                       const IconButton(
                         onPressed: null,
                         icon: Icon(null),
@@ -417,6 +418,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                                 padding: const EdgeInsets.only(
                                                     left: 10.0),
                                                 child: Text(
+                                                  // ignore: unnecessary_string_interpolations
                                                   '${itemm.nameStatusTicketContact}',
                                                   maxLines: 3,
                                                   style: const TextStyle(

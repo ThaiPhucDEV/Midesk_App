@@ -120,10 +120,8 @@ class Contact {
     data['relation_color'] = this.relationColor;
     data['group_title'] = this.groupTitle;
     data['group_color'] = this.groupColor;
-    if (this.getAssginAgent != null) {
-      data['get_assgin_agent'] =
-          this.getAssginAgent.map((v) => v.toJson()).toList();
-    }
+    data['get_assgin_agent'] =
+        this.getAssginAgent.map((v) => v.toJson()).toList();
 
     data['get_customer'] = this.getCustomer.map((v) => v.toJson()).toList();
 

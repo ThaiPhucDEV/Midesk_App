@@ -83,8 +83,9 @@ android {
         applicationId "mitek.midesk.omi.build"
         minSdkVersion 23
         targetSdkVersion 32
-        versionCode 184
+        versionCode 188
         versionName "1.03.19"
+        //versionName "1.0.1"
         // PRD 1.0.0
         multiDexEnabled true
 
@@ -105,7 +106,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "midesk-android-${variant.buildType.name}-1.03.12.apk"
+            outputFileName = "midesk-android-${variant.buildType.name}-debug-1.03.19.apk"
         }
 
        /* if (variant.buildType.name == "release") {
@@ -143,7 +144,7 @@ dependencies {
     //implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.android.support:multidex:1.0.3'
     implementation "com.google.firebase:firebase-messaging:20.0.1"
-    implementation 'com.google.firebase:firebase-analytics-ktx'
+//    implementation 'com.google.firebase:firebase-analytics-ktx'
     implementation 'com.google.firebase:firebase-auth'
     implementation "androidx.core:core-splashscreen:1.0.0"
 }

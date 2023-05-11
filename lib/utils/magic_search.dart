@@ -92,7 +92,7 @@ class MagicSearch extends SearchDelegate<String> {
                                   CupertinoPageRoute(builder: (context) {
                                 return ScreenInformation(
                                   _helper,
-                                  contact: state.contact,
+                                  //contact: state.contact,
                                   id: suggestionList2[index].id,
                                 );
                               }));
@@ -151,7 +151,7 @@ class MagicSearch extends SearchDelegate<String> {
                             CupertinoPageRoute(builder: (context) {
                           return ScreenInformation(
                             _helper,
-                            contact: state.contact,
+                            //contact: state.contact,
                             id: suggestionList2[index].id,
                           );
                         }));

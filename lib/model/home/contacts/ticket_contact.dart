@@ -13,9 +13,7 @@ class Datas1 {
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.data != null) {
-      data['data'] = this.data.map((v) => v.toJson()).toList();
-    }
+    data['data'] = this.data.map((v) => v.toJson()).toList();
     return data;
   }
 }
@@ -151,19 +149,13 @@ class Datas2 {
     data['assign_agent'] = assignAgent;
     data['channel'] = channel;
     data['type'] = type;
-    if (getTicketCreator != null) {
-      data['get_ticket_assign'] = getTicketCreator.toJson();
-    }
-    if (getTicketAssigncontact != null) {
-      data['get_ticket_assign'] = getTicketAssigncontact.toJson();
-    }
+    data['get_ticket_assign'] = getTicketCreator.toJson();
+    data['get_ticket_assign'] = getTicketAssigncontact.toJson();
     data['datecreate'] = datecreate;
     data['dateupdate'] = dateupdate;
     data['requester'] = requester;
-    if (getTicketsDetail != null) {
-      data['get_tickets_detail'] =
-          getTicketsDetail.map((v) => v.toJson()).toList();
-    }
+    data['get_tickets_detail'] =
+        getTicketsDetail.map((v) => v.toJson()).toList();
     return data;
   }
 
@@ -175,7 +167,7 @@ class Datas2 {
 
 class GetTicketsContent {
   int? ticketId;
-  Null? content;
+  Null content;
 
   GetTicketsContent({this.ticketId, this.content});
 

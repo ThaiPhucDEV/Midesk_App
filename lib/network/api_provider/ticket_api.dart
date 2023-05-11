@@ -102,12 +102,11 @@ class TicketAPI {
       int page = 1,
       required int id}) async {
     Map<String, dynamic> params = {
-      'page': 1,
+      'page': page,
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
-    print('page.toInt()');
-    print(page.toInt());
+    print('[TEST FILTER TICKET]  +++  ${params}');
 
     Map<String, dynamic> params2;
     url = 'ticket';

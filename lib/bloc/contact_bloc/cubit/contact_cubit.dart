@@ -1,12 +1,7 @@
 import 'package:bloc/bloc.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
-import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/contacts_repository.dart';
-
-import '../../../libs/src/ua.dart';
 import '../../../model/home/contacts/contact.dart';
-import '../../../model/home/contacts/contacts.dart';
-import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
 

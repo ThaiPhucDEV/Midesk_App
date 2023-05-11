@@ -2,7 +2,6 @@
 
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
 import '../home/contacts/contact.dart';

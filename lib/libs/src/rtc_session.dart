@@ -624,6 +624,9 @@ class RTCSession extends EventManager implements Owner {
       }
     }
 
+
+
+
     if (_status == C.STATUS_TERMINATED) {
       throw Exceptions.InvalidStateError('terminated');
     }
