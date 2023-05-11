@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
@@ -232,6 +233,9 @@ class _ContactScreenState extends State<ContactScreen> {
                         arguments: ArgInforContact(
                             contact: state.contact,
                             id: state.contacts[index].id));
+                    context
+                        .read<TicketsCubit>()
+                        .changeIdcontact(state.contacts[index].id);
                   },
                   child: ItemContact(
                     name: state.contacts[index].fullname,

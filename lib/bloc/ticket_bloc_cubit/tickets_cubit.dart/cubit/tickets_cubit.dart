@@ -49,9 +49,7 @@ class TicketsCubit extends Cubit<TicketsState> {
               id: idticket,
               title: title,
               ticketId: ticketId,
-              getTicketsComment: GetTicketsComment.empty(
-                content: content,
-              ),
+              getTicketsComment: GetTicketsComment.empty(content: content),
               requesterInfo: RequesterInfo.empty(fullname: nameRequest),
               priority: priority,
               dateupdate: dateupdate,
@@ -68,13 +66,9 @@ class TicketsCubit extends Cubit<TicketsState> {
         }
       },
     );
-    // socket.listenMessageTicket((newMessages) {
-    //   print('data jsonnn' + newMessages.toString());
-    // });
   }
 
-  // var a = PreferenceUtils.init();
-  fetchTicketsDetail(String id) async {
+  Future fetchTicketsDetail(String id) async {
     return await repository.fetchTicketDetail(id).then((value) {
       return value;
     });
@@ -169,6 +163,11 @@ class TicketsCubit extends Cubit<TicketsState> {
   reloadName({String? data, String? data2}) {
     emit(state.copyWith(
         status: StateStatus.success, department: data, agent: data2));
+  }
+
+//change id contact
+  changeIdcontact(int id) {
+    emit(state.copyWith(idcontact: id));
   }
 
 //no loading
@@ -303,7 +302,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     await repository
         .fetchTicketContacts(
       id: id,
-      limit: limit,
+      page: state.page,
       filter: filterTimeTicket,
       filterTicketStatus: filterTicketStatus,
     )
@@ -327,7 +326,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     await repository
         .fetchTicketContacts(
-            limit: limit,
+            page: state.page,
             id: id!,
             filter: filter,
             filterTicketStatus: filterTicketStatus)

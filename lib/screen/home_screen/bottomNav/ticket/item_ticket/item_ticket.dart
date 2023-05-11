@@ -45,6 +45,7 @@ class ItemTicket extends StatefulWidget {
   int priority, id;
   int datecreate;
   int isDeleted;
+  int? idcontact;
 
   var ticketId;
   int indexx;

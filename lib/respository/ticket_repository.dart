@@ -362,13 +362,13 @@ class TicketRepository {
 
   Future<Datas1> fetchTicketContacts(
       {int? id,
-      required int limit,
+      required int page,
       required FilterTimeTicketContact filter,
       required FilterTicketStatus filterTicketStatus}) async {
     try {
       var response = await api.filterTicketsContactApi(
           id: id ?? 0,
-          limit: limit,
+          page: page,
           filterTimeFilter: filter,
           filterTicketStatus: filterTicketStatus);
       var data = Datas1.fromJson(response['data']);

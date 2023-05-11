@@ -20,7 +20,7 @@ class TicketAPI {
 
   Future<dynamic> filterTicketsContactApi(
       {FilterTimeTicketContact filterTimeFilter = FilterTimeTicketContact.home,
-      required int limit,
+      required int page,
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
     try {
@@ -157,8 +157,12 @@ class TicketAPI {
         params.addAll(params2);
         break;
       default:
-        url;
-        params;
+        url = 'deleteList/ticket';
+        params2 = {
+          'order_by': 'id:DESC',
+        };
+        params.addAll(params2);
+
         break;
     }
     try {
