@@ -141,20 +141,20 @@ class _ChatsScreenState extends State<ChatsScreen> {
                         ),
                         hintText: "Search...",
                         contentPadding: EdgeInsets.fromLTRB(0, 15.0, 0, 0),
-                        hintStyle: TextStyle(color: Colors.white),
-                        enabledBorder: UnderlineInputBorder(
+                        hintStyle: const TextStyle(color: Colors.white),
+                        enabledBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white),
                         ),
-                        focusedBorder: UnderlineInputBorder(
+                        focusedBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white),
                         ),
                       ),
                     );
                   } else {
-                    this.actionIcon = const Icon(Icons.search);
-                    this.appBarTitle = const Text("Messenger");
+                    actionIcon = const Icon(Icons.search);
+                    appBarTitle = const Text("Messenger");
                     _controller.text = "";
-                    _cubit.fetchChats(refresh: false);
+                    _cubit.fetchChats(refresh: true);
                   }
                 });
               })
@@ -229,7 +229,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
     }
 
     return RefreshIndicator(onRefresh: () async {
-      BlocProvider.of<ChatCubit>(context).fetchChats(
+      _cubit.fetchChats(
         refresh: true,
       );
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
@@ -266,38 +266,46 @@ class _ChatsScreenState extends State<ChatsScreen> {
         );
       }
 
-      return ListView.builder(
-        key: refreshKey,
-        shrinkWrap: true,
-        controller: widget.scrollController,
-        itemBuilder: (context, index) {
-          if (index == posts.length) {
-            if (state.canLoadmore == true) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8.0),
-                child: Align(
-                    alignment: Alignment.center,
-                    child: CircularProgressIndicator(
-                      color: kThemeApp,
-                    )),
-              );
-            } else {
-              return Container(
-                  padding: const EdgeInsets.all(10.0),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'No chat to load!',
-                    style: TextStyle(fontSize: 14.0, color: Colors.black54),
-                  ));
-            }
-          }
-          return ChatCard(
-              chats: posts[index],
-              press: () {
-                onTap(posts[index]);
-              });
-        },
-        itemCount: posts.length + 1,
+      return Container(
+        color: Colors.white,
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                key: refreshKey,
+                shrinkWrap: true,
+                controller: widget.scrollController,
+                itemBuilder: (context, index) {
+                  if (index == posts.length) {
+                    return Container(
+                      color: Colors.white,
+                      child: Align(
+                          alignment: Alignment.center,
+                          child: (state.canLoadmore == true)
+                              ? const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                                  child: CircularProgressIndicator(
+                                    color: kThemeApp,
+                                  ),
+                                )
+                              : const Text(
+                                  'No chat to load!',
+                                  style: TextStyle(
+                                      fontSize: 14.0, color: Colors.black54),
+                                )),
+                    );
+                  }
+                  return ChatCard(
+                      chats: posts[index],
+                      press: () {
+                        onTap(posts[index]);
+                      });
+                },
+                itemCount: posts.length + 1,
+              ),
+            ),
+          ],
+        ),
       );
     }));
   }

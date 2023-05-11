@@ -312,18 +312,18 @@ class _ScreenProfileState extends State<ScreenProfile> {
         //   ]),
         // ),
 
+        // _buildItem(
+        //     AppString.textPhone + ' :'.toString(),
+        //     Column(
+        //       children: [...itemPhone],
+        //     ),
+        //     dialogEdit(context,
+        //         title: AppString.textPhone,
+        //         controller: phoneController,
+        //         submit: () {}),
+        //     state),
         _buildItem(
-            AppString.textPhone + ' :'.toString(),
-            Column(
-              children: [...itemPhone],
-            ),
-            dialogEdit(context,
-                title: AppString.textPhone,
-                controller: phoneController,
-                submit: () {}),
-            state),
-        _buildItem(
-            AppString.textEmail + ':',
+            '${AppString.textEmail}:',
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [...itemEmail],

@@ -171,8 +171,6 @@ class DioHttpProvider {
             message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
-      print('value responseJson');
-      print(responseJson.toString());
     }
   }
 
@@ -281,8 +279,17 @@ class DioHttpProvider {
     Response res = await dio!.delete(
       url + constantBase,
       data: body,
+      options: Options(
+        followRedirects: false,
+        validateStatus: (status) {
+          return status! < 500;
+        },
+      ),
       queryParameters: params,
     );
+    if (res != null) {
+      responseJson = _returnResponse(res);
+    }
     print("POST RESPONSE ${res.statusCode}");
     responseJson = _returnResponse(res);
     return responseJson;

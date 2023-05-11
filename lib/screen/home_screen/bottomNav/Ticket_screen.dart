@@ -49,12 +49,10 @@ class _TicketScreenState extends State<TicketScreen> {
     print(data.toString());
     var id = data.data_user.agent_id;
     authPermission.init(userMap);
-    _bloc = context.read<TicketsCubit>();
-    authorize.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
-
+    authorize.init(userMap);
     _bloc.initial(id);
-
+    // _bloc.fetchTickets(id: id);
     widget.scrollController?.addListener(_scrollListener);
   }
 
@@ -62,7 +60,7 @@ class _TicketScreenState extends State<TicketScreen> {
   void dispose() {
     // TODO: implement dispose
     super.dispose();
-    // _bloc.dispore();
+    _bloc.dispose();
     widget.scrollController?.removeListener(_scrollListener);
   }
 
@@ -82,57 +80,75 @@ class _TicketScreenState extends State<TicketScreen> {
   Widget build(BuildContext context) {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
-    return BlocBuilder<TicketsCubit, TicketsState>(
-      builder: (context, state) {
-        return Scaffold(
-          appBar: AppBar(
-            elevation: 0,
-            centerTitle: true,
-            title: buildAppBar(state),
-            backgroundColor: kAppBar,
-            // actions: [
-            //   IconButton(
-            //       padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
-            //       icon: const Icon(Icons.filter_alt),
-            //       onPressed: () {
-            //         return showdialog();
-            //         // ticketDropdownKey.currentContext.callTap();
-            //       })
-            // ],
-          ),
-          floatingActionButton: (authPermission.IsAdd('timeline'))
-              ? FloatingActionButton(
-                  backgroundColor: Colors.green,
-                  onPressed: () {
-                    ArgNewTicket data = ArgNewTicket();
-                    Navigator.pushNamed<String>(
-                            context, RoutePaths.screen_createTicket,
-                            arguments: data)
-                        .whenComplete(() => _bloc.loadTicketBack(id: id));
-                  },
-                  child: const Icon(
-                    Icons.add,
-                    color: Colors.white,
-                  ),
-                )
-              : null,
-          body: SafeArea(child: buildBody()),
-          // body: NestedScrollView(
-          //     floatHeaderSlivers: true,
-          //     headerSliverBuilder: (context, innerBoxIsScrolled) {
-          //       return <Widget>[
-          //         SliverAppBar(
-          //           floating: true,
-          //           centerTitle: true,
-          //           title: Item_DropDown(
-          //               value: state.filter, value2: state.dataTotal),
-          //         )
-          //       ];
-          //     },
-          //     body: buildBody()),
-        );
-      },
-    );
+    return BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
+      return Scaffold(
+        appBar: AppBar(
+          elevation: 0,
+          centerTitle: true,
+          title: buildAppBar(state),
+          backgroundColor: kAppBar,
+          // actions: [
+          //   IconButton(
+          //       padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
+          //       icon: const Icon(Icons.filter_alt),
+          //       onPressed: () {
+          //         return showdialog();
+          //         // ticketDropdownKey.currentContext.callTap();
+          //       })
+          // ],
+        ),
+        floatingActionButton: (authPermission.IsAdd('timeline'))
+            ? FloatingActionButton(
+                backgroundColor: Colors.green,
+                onPressed: () {
+                  ArgNewTicket data = ArgNewTicket();
+                  Navigator.pushNamed<String>(
+                          context, RoutePaths.screen_createTicket,
+                          arguments: data)
+                      .whenComplete(() => _bloc.loadTicketBack(id: id));
+                },
+                child: const Icon(
+                  Icons.add,
+                  color: Colors.white,
+                ),
+              )
+            : null,
+        body: BlocBuilder<TicketsCubit, TicketsState>(
+          builder: (context, state) {
+            if (state.status == StateStatus.failureToken) {
+              return handleRefreshToken(state);
+            }
+            if (state.status == StateStatus.loading) {
+              return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
+            }
+            if (state.status == StateStatus.failure) {
+              return Center(
+                  child: Text(
+                state.message,
+                style: TextStyleCustom.dynamicLightTextStyle(
+                    fontStyle: FontStyle.italic,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w300),
+              ));
+            }
+            return SafeArea(child: buildBody());
+          },
+        ),
+        // body: NestedScrollView(
+        //     floatHeaderSlivers: true,
+        //     headerSliverBuilder: (context, innerBoxIsScrolled) {
+        //       return <Widget>[
+        //         SliverAppBar(
+        //           floating: true,
+        //           centerTitle: true,
+        //           title: Item_DropDown(
+        //               value: state.filter, value2: state.dataTotal),
+        //         )
+        //       ];
+        //     },
+        //     body: buildBody()),
+      );
+    });
   }
 
   buildAppBar(TicketsState state) {
@@ -274,27 +290,9 @@ class _TicketScreenState extends State<TicketScreen> {
                             ));
                           }
                           if (state.status == StateStatus.failureToken) {
-                            return Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Text(state.message),
-                                  const SizedBox(
-                                    height: 15.0,
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.replay),
-                                    onPressed: () {
-                                      Future.wait([
-                                        _bloc.fetchTickets(refresh: true),
-                                        _bloc.getTotalTicketcubit()
-                                      ]);
-                                    },
-                                  )
-                                ],
-                              ),
-                            );
-                          } else if (state.status == StateStatus.loading) {
+                            return handleRefreshToken(state);
+                          }
+                          if (state.status == StateStatus.loading) {
                             return LoadingShimmer.loadingShimmer(
                                 type: TypeLoading.ticket);
                             // return Stack(children: [
@@ -302,9 +300,77 @@ class _TicketScreenState extends State<TicketScreen> {
                             // loadingWidget(title: strings.textLoadingWait),
                             // ]);
                           }
+                          if (state.status == StateStatus.success) {
+                            return Container(
+                              color: kWhiteColor,
+                              child: Column(
+                                children: [
+                                  Expanded(
+                                    child: ListView.builder(
+                                      // physics: BouncingScrollPhysics(),
+                                      padding: const EdgeInsets.only(top: 10.0),
+                                      controller: widget.scrollController,
+                                      itemBuilder: (context, index) {
+                                        if (index == state.tickets.length) {
+                                          if (state.canLoadmore) {
+                                            return const Padding(
+                                              padding: EdgeInsets.symmetric(
+                                                  vertical: 8.0),
+                                              child: Align(
+                                                  alignment: Alignment.center,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                    color: kThemeApp,
+                                                  )),
+                                            );
+                                          } else {
+                                            return Container(
+                                                padding:
+                                                    const EdgeInsets.all(10.0),
+                                                alignment: Alignment.center,
+                                                child: const Text(
+                                                  'No more ticket to load!',
+                                                  style: TextStyle(
+                                                      fontSize: 14.0,
+                                                      color: Colors.black54),
+                                                ));
+                                          }
+                                        }
 
-                          return _buildTicketsLoaded(state);
-
+                                        var item = state.tickets[index];
+                                        return ItemTicket(
+                                            isDeleted: item.isDeleted,
+                                            indexx: index,
+                                            ticket: item.title,
+                                            channel: item.channel,
+                                            status: item.status,
+                                            fullnameAssign:
+                                                item.getTicketsAssign.fullname,
+                                            fullnameContact:
+                                                item.requesterInfo.fullname,
+                                            type: item.type,
+                                            priority: item.priority,
+                                            title: item.title,
+                                            id: item.id,
+                                            ticketId: item.ticketId,
+                                            content:
+                                                item.getTicketsComment.content,
+                                            contentSystem: item
+                                                .getTicketsComment
+                                                .contentSystem,
+                                            datecreate: item.dateupdate);
+                                      },
+                                      shrinkWrap: true,
+                                      itemCount: state.tickets.length + 1,
+                                    ),
+                                  )
+                                ],
+                              ),
+                            );
+                          }
+                          return const Center(
+                            child: Text('Failed'),
+                          );
                           // return const Center(
                           //     child: Padding(
                           //   padding: EdgeInsets.symmetric(vertical: 8.0),
@@ -327,67 +393,88 @@ class _TicketScreenState extends State<TicketScreen> {
     );
   }
 
-  _buildTicketsLoaded(
-    TicketsState state,
-  ) {
-    return Container(
-      color: kWhiteColor,
+  Center handleRefreshToken(TicketsState state) {
+    return Center(
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Expanded(
-            child: ListView.builder(
-              // physics: BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(top: 10.0),
-              controller: widget.scrollController,
-              itemBuilder: (context, index) {
-                if (index == state.tickets.length) {
-                  if (state.canLoadmore) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8.0),
-                      child: Align(
-                          alignment: Alignment.center,
-                          child: CircularProgressIndicator(
-                            color: kThemeApp,
-                          )),
-                    );
-                  } else {
-                    return Container(
-                        padding: const EdgeInsets.all(10.0),
-                        alignment: Alignment.center,
-                        child: const Text(
-                          'No more ticket to load!',
-                          style:
-                              TextStyle(fontSize: 14.0, color: Colors.black54),
-                        ));
-                  }
-                }
-
-                var item = state.tickets[index];
-                return ItemTicket(
-                    isDeleted: item.isDeleted,
-                    indexx: index,
-                    ticket: item.title,
-                    channel: item.channel,
-                    status: item.status,
-                    fullnameAssign: item.getTicketsAssign.fullname,
-                    fullnameContact: item.requesterInfo.fullname,
-                    type: item.type,
-                    priority: item.priority,
-                    title: item.title,
-                    id: item.id,
-                    ticketId: item.ticketId,
-                    content: item.getTicketsComment.content,
-                    contentSystem: item.getTicketsComment.contentSystem,
-                    datecreate: item.getTicketsComment.datecreate);
-              },
-              shrinkWrap: true,
-              itemCount: state.tickets.length + 1,
-            ),
+          Text(state.message),
+          const SizedBox(
+            height: 15.0,
+          ),
+          IconButton(
+            icon: const Icon(Icons.replay),
+            onPressed: () {
+              Future.wait([
+                _bloc.fetchTickets(refresh: true),
+                _bloc.getTotalTicketcubit()
+              ]);
+            },
           )
         ],
       ),
     );
   }
+
+  // _buildTicketsLoaded(TicketsState state) {
+  //   return Container(
+  //     color: kWhiteColor,
+  //     child: Column(
+  //       children: [
+  //         Expanded(
+  //           child: ListView.builder(
+  //             // physics: BouncingScrollPhysics(),
+  //             padding: const EdgeInsets.only(top: 10.0),
+  //             controller: widget.scrollController,
+  //             itemBuilder: (context, index) {
+  //               if (index == state.tickets.length) {
+  //                 if (state.canLoadmore) {
+  //                   return const Padding(
+  //                     padding: EdgeInsets.symmetric(vertical: 8.0),
+  //                     child: Align(
+  //                         alignment: Alignment.center,
+  //                         child: CircularProgressIndicator(
+  //                           color: kThemeApp,
+  //                         )),
+  //                   );
+  //                 } else {
+  //                   return Container(
+  //                       padding: const EdgeInsets.all(10.0),
+  //                       alignment: Alignment.center,
+  //                       child: const Text(
+  //                         'No more ticket to load!',
+  //                         style:
+  //                             TextStyle(fontSize: 14.0, color: Colors.black54),
+  //                       ));
+  //                 }
+  //               }
+
+  //               var item = state.tickets[index];
+  //               return ItemTicket(
+  //                   isDeleted: item.isDeleted,
+  //                   indexx: index,
+  //                   ticket: item.title,
+  //                   channel: item.channel,
+  //                   status: item.status,
+  //                   fullnameAssign: item.getTicketsAssign.fullname,
+  //                   fullnameContact: item.requesterInfo.fullname,
+  //                   type: item.type,
+  //                   priority: item.priority,
+  //                   title: item.title,
+  //                   id: item.id,
+  //                   ticketId: item.ticketId,
+  //                   content: item.getTicketsComment.content,
+  //                   contentSystem: item.getTicketsComment.contentSystem,
+  //                   datecreate: item.getTicketsComment.datecreate);
+  //             },
+  //             shrinkWrap: true,
+  //             itemCount: state.tickets.length + 1,
+  //           ),
+  //         )
+  //       ],
+  //     ),
+  //   );
+  // }
 
   void showdialog() {
     showDialog(

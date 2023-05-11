@@ -26,7 +26,7 @@ class TicketAPI {
     try {
       var param = {
         'page': '1',
-        'limit': 20,
+        'order_by': "id:desc",
         'datetime': filterTimeFilter.time,
         'search_or': 'status<like>${filterTicketStatus.status}'
       };
@@ -306,7 +306,7 @@ class TicketAPI {
         "status": status,
         'category': category,
         "private": classifys?.index,
-        "$data": idRequester,
+        data: idRequester,
         'assign_agent': idAgent,
         'file[]': files
         // 'file[]': dataImage,
@@ -663,7 +663,7 @@ class TicketAPI {
       var result = await _apiDioHttpProvider.dioPostRequest(url, body: params);
       return result;
     } on AppException catch (e) {
-      Future.error(e.toString() + "aaaaaaaaaaaaaaaaaaaaaa");
+      return Future.error(e);
     }
   }
 
@@ -675,7 +675,7 @@ class TicketAPI {
       print(rs.toString());
       return rs;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 }

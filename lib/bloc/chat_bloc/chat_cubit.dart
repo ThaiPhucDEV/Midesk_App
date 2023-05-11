@@ -1,15 +1,7 @@
-import 'dart:convert';
-
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
-import 'package:midesk/model/user/User.dart';
-import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/socket/socket_service.dart';
-import 'package:midesk/utils/preference_utils.dart';
-import '../../network/app_exception.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
@@ -40,6 +32,7 @@ class ChatCubit extends Cubit<ChatState> {
       return;
     }
     emit(state.copyWith(page: state.page + 1));
+    print('pageToInt ' + state.page.toString());
     await ChatRepository().fetchChat(page: state.page).then((value) {
       var data = value['data']['data'] != null
           ? (value['data']['data'] as List)
@@ -50,13 +43,12 @@ class ChatCubit extends Cubit<ChatState> {
       int lengthTo = (value['data']['to']) != null
           ? value['data']['to']
           : value['data']['total'];
-      emit(
-        state.copyWith(
-            status: StateStatus.loaded,
-            chats: [...state.chats, ...data],
-            canLoadmore: true,
-            page: state.page),
-      );
+      emit(state.copyWith(
+          status: StateStatus.loaded,
+          chats: [...state.chats, ...data],
+          canLoadmore: true,
+          page: state.page));
+
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
@@ -99,6 +91,7 @@ class ChatCubit extends Cubit<ChatState> {
   }
 
   Future searchContactsCubit({required String data}) async {
+    emit(state.copyWith(status: StateStatus.loading));
     ChatRepository().fetchChat(searched: data).then((newsChat) {
       List<ChatMessage> data = newsChat['data']['data'] != null
           ? (newsChat['data']['data'] as List)
@@ -116,7 +109,7 @@ class ChatCubit extends Cubit<ChatState> {
       } else {
         emit(state.copyWith(canLoadmore: true));
       }
-      if (data.isEmpty || data == [] || data == null) {
+      if (data.isEmpty || data == []) {
         emit(
           state.copyWith(
               status: StateStatus.searchFailure,

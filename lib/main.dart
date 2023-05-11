@@ -7,8 +7,8 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/core/observe.dart';
+import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
@@ -54,17 +54,11 @@ Future main() async {
   runApp(
     MultiRepositoryProvider(
       providers: [
-        RepositoryProvider(
-          create: (context) {
-            return UserRepository();
-          },
-        ),
-        RepositoryProvider(
-          create: (context) => TicketRepository(),
-        ),
-        RepositoryProvider(
-          create: (context) => NotificationRepo(),
-        )
+        RepositoryProvider(create: (context) => UserRepository()),
+        RepositoryProvider(create: (context) => TicketRepository()),
+        RepositoryProvider(create: (context) => NotificationRepo()),
+        RepositoryProvider(create: (context) => SeemoreRepository()),
+        RepositoryProvider(create: (context) => ChatRepository()),
       ],
       child: BlocProvider<AuthenticationBloc>(
           create: (context) {
@@ -111,10 +105,6 @@ class _MyAppState extends State<MyApp> {
       providers: [
         BlocProvider<TicketBloc>(
           create: (context) => TicketBloc(),
-        ),
-        BlocProvider<TicketSeemoreCubit>(
-          create: (context) => TicketSeemoreCubit(
-              ticketRepo: ticketRepo, seemoreRepo: seemoreRepo),
         ),
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo, socket),

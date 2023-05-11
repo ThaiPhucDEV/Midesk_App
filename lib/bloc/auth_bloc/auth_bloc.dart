@@ -17,7 +17,8 @@ class AuthenticationBloc
     on<AuthenticationTokenSaved>(saveToken);
   }
 
-  initial(AuthenticationInited event, Emitter<AuthenticationState> emit) async {
+  Future initial(
+      AuthenticationInited event, Emitter<AuthenticationState> emit) async {
     SharedPreferences shref = await SharedPreferences.getInstance();
     var keyFirstLogin = shref.getBool('keyIsFirstLaunch');
     var token = shref.getString('token');

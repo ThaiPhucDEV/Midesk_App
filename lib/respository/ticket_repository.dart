@@ -233,17 +233,15 @@ class TicketRepository {
       var result = await api.filterTicket(filter: filter, id: id, page: page);
       return result;
     } on PageNotFoundException catch (e) {
-      print(e.message);
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {
-      print(e.message);
       return Future.error('Many requester to Server');
     } on BadRequestException catch (e) {
-      print(e.message);
       return Future.error("Bad Request");
     } on TimeOutException catch (e) {
-      print(e.message);
       return Future.error(AppString.textInternetFail);
+    } on UnauthorisedException catch (e) {
+      return Future.error(e);
     }
   }
 
@@ -329,7 +327,7 @@ class TicketRepository {
       var rs = await api.updateTicketAPI(
           category: category!,
           files: data,
-          classifys: classifys,
+          classifys: classifys ?? ClassifyComment.internal,
           content: content,
           idAgent: idAgent,
           idRequester: idRequester,
@@ -391,8 +389,21 @@ class TicketRepository {
     try {
       var response = await api.fetchDepartmentsApi();
       return response['data']['data'];
-    } on AppException catch (e) {
-      print("---this is bug---" + e.toString());
+    } on PageNotFoundException catch (e) {
+      print(e.message);
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      print(e.message);
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      print(e.message);
+      return Future.error("Bad Request");
+    } on TimeOutException catch (e) {
+      print(e.message);
+      return Future.error(AppString.textInternetFail);
+    } on UnauthorisedException catch (e) {
+      print(e.message);
+      return Future.error(e);
     }
   }
 
@@ -424,11 +435,26 @@ class TicketRepository {
   Future getTicketByDepartmentRepo({required int id}) async {
     try {
       var response = await api.getTicketByDepartment(id: id);
-      var data = ListTicket.fromRawJson(response['data']);
-      return ListTicket(data: data.data, to: data.to);
+      var data = (response['data']['data'] as List)
+          .map((e) => Tickets.fromRawJson(e))
+          .toList();
+      return data;
       // return response['data']['data'];
-    } on AppException catch (e) {
-      Future.error(e.toString());
+    } on PageNotFoundException catch (e) {
+      print(e.message);
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      print(e.message);
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      print(e.message);
+      return Future.error("Bad Request");
+    } on TimeOutException catch (e) {
+      print(e.message);
+      return Future.error(AppString.textInternetFail);
+    } on UnauthorisedException catch (e) {
+      print(e.message);
+      return Future.error(e);
     }
   }
 

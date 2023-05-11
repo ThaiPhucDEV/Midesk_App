@@ -174,14 +174,14 @@ class _ProfilePageState extends State<ProfilePage> {
             child: _buildItemPhone(number: e)))
         .toList();
 
-    var relation = widget.contact.relation
-        .map<Widget>((e) => Padding(
-              padding:
-                  const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child:
-                  itemRelation(e.relation_title, e.relation_color.HextoColor()),
-            ))
-        .toList();
+    // var relation = widget.contact.relation
+    //     .map<Widget>((e) => Padding(
+    //           padding:
+    //               const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+    //           child:
+    //               itemRelation(e.relation_title, e.relation_color.HextoColor()),
+    //         ))
+    //     .toList();
 
     var itemTags = widget.contact.tagList
         .map<Widget>((e) => Padding(
@@ -292,15 +292,21 @@ class _ProfilePageState extends State<ProfilePage> {
             )),
         _buildItem(
             'Relationship:',
-            widget.contact.relation.isEmpty
+            widget.contact.relation == null
                 ? const Text(
                     'Unknown',
                     style:
                         TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
                   )
-                : Column(
-                    children: [...relation],
+                : Padding(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 2.0, horizontal: 3.0),
+                    child: itemRelation(widget.contact.relation.relation_title,
+                        widget.contact.relation.relation_color.HextoColor()),
                   )),
+        // Column(
+        //     children: [...relation],
+        //   )),
         _buildItem(
             'Group:',
             Text(

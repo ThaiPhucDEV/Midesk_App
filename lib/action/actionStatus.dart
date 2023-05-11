@@ -9,6 +9,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/components/text_customize.dart';
 
 import '../libs/item_loading.dart';
+import '../model/home/ticket/ticket/ticket_model.dart';
 import '../utils/app_string.dart';
 
 class actionChangeStatus {
@@ -201,7 +202,7 @@ class actionChangeStatus {
                               padding: const EdgeInsets.only(
                                   top: 20.0, bottom: 15.0),
                             ),
-                            Divider(
+                            const Divider(
                               thickness: 1,
                               indent: 20.0,
                               color: kBlackColor,
@@ -215,9 +216,8 @@ class actionChangeStatus {
                             )
                           ],
                         )),
-                    decoration: BoxDecoration(
-                      borderRadius:
-                          const BorderRadius.all(Radius.circular(15.0)),
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
                       color: kF4F4F4,
                     )),
               ),
@@ -274,19 +274,20 @@ class actionChangeStatus {
                                   },
                                   controller: txtLabelController,
                                   decoration: InputDecoration(
-                                      enabledBorder: UnderlineInputBorder(
+                                      enabledBorder: const UnderlineInputBorder(
                                         borderSide:
                                             BorderSide(color: kBlackColor),
                                       ),
-                                      focusedBorder: UnderlineInputBorder(
+                                      focusedBorder: const UnderlineInputBorder(
                                         borderSide:
                                             BorderSide(color: kBlackColor),
                                       ),
                                       hintText: AppString.textSearch,
-                                      hintStyle: TextStyle(color: kCFCFCF),
+                                      hintStyle:
+                                          const TextStyle(color: kCFCFCF),
                                       suffixIcon: IconButton(
-                                        icon:
-                                            Icon(Icons.highlight_remove_sharp),
+                                        icon: const Icon(
+                                            Icons.highlight_remove_sharp),
                                         onPressed: () {
                                           txtLabelController.clear();
                                         },
@@ -331,7 +332,7 @@ class actionChangeStatus {
                                           },
                                           child: Container(
                                             color: Colors.white,
-                                            margin: EdgeInsets.symmetric(
+                                            margin: const EdgeInsets.symmetric(
                                                 horizontal: 20.0,
                                                 vertical: 5.0),
                                             padding: EdgeInsets.all(10.0),
@@ -343,8 +344,9 @@ class actionChangeStatus {
                                                 Text(item['name'].toString()),
                                                 (item['childs'] == null ||
                                                         item['childs'].isEmpty)
-                                                    ? Icon(null)
-                                                    : Icon(Icons.arrow_right)
+                                                    ? const Icon(null)
+                                                    : const Icon(
+                                                        Icons.arrow_right)
                                               ],
                                             ),
                                           ),
@@ -403,34 +405,32 @@ class actionChangeStatus {
                               child: Card(
                                 elevation: 0,
                                 color: kF4F4F4,
-                                child: Container(
-                                  // padding: const EdgeInsets.all(10.0),
-                                  child: TextFormField(
-                                    onChanged: (_) {
-                                      _onSearchTag();
-                                    },
-                                    controller: txtTagController,
-                                    decoration: InputDecoration(
-                                        enabledBorder: UnderlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: kBlackColor),
-                                        ),
-                                        focusedBorder: UnderlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: kBlackColor),
-                                        ),
-                                        hintText: AppString.textSearch,
-                                        hintStyle: TextStyle(color: kCFCFCF),
-                                        suffixIcon: IconButton(
-                                          icon: Icon(
-                                              Icons.highlight_remove_sharp),
-                                          onPressed: () {
-                                            txtTagController.clear();
+                                child: TextFormField(
+                                  onChanged: (_) {
+                                    _onSearchTag();
+                                  },
+                                  controller: txtTagController,
+                                  decoration: InputDecoration(
+                                      enabledBorder: const UnderlineInputBorder(
+                                        borderSide:
+                                            BorderSide(color: kBlackColor),
+                                      ),
+                                      focusedBorder: const UnderlineInputBorder(
+                                        borderSide:
+                                            BorderSide(color: kBlackColor),
+                                      ),
+                                      hintText: AppString.textSearch,
+                                      hintStyle:
+                                          const TextStyle(color: kCFCFCF),
+                                      suffixIcon: IconButton(
+                                        icon: const Icon(
+                                            Icons.highlight_remove_sharp),
+                                        onPressed: () {
+                                          txtTagController.clear();
 
-                                            cubit.getTagsCubit();
-                                          },
-                                        )),
-                                  ),
+                                          cubit.getTagsCubit();
+                                        },
+                                      )),
                                 ),
                               ),
                             ),
@@ -439,12 +439,12 @@ class actionChangeStatus {
                                     MediaQuery.of(context).size.height * 0.266,
                                 padding: const EdgeInsets.only(bottom: 15.0),
                                 child: Padding(
-                                  padding: EdgeInsets.only(bottom: 6.0),
+                                  padding: const EdgeInsets.only(bottom: 6.0),
                                   child: BlocBuilder<TicketDetailCubit,
                                       TicketDetailState>(
                                     builder: (context, state) {
                                       if (state.ticketstatus ==
-                                          TicketDetailStatus.failure) {
+                                          StatusDetail.failure) {
                                         return Center(
                                           child: Text(
                                             AppString.textSearchFailNameContact,
@@ -456,42 +456,39 @@ class actionChangeStatus {
                                         );
                                       }
                                       if (state.ticketstatus ==
-                                          TicketDetailStatus.loadingTag) {
+                                          StatusDetail.loadingTag) {
                                         return ItemLoading(title: '');
                                       }
                                       if (state.ticketstatus ==
-                                          TicketDetailStatus.success) {
+                                          StatusDetail.success) {
                                         return loading
                                             ? ListView.builder(
                                                 padding: EdgeInsets.zero,
                                                 itemBuilder: (context, index) {
                                                   return GestureDetector(
                                                     onTap: () {
-                                                      cubit
-                                                          .updateTagCubit(
-                                                              idTag: state.tags[
-                                                                  index]['id'],
-                                                              idTicket: state
-                                                                  .ticket.id)
-                                                          .whenComplete(() =>
-                                                              cubit
-                                                                  .getTagsCubit())
-                                                          .whenComplete(() => cubit
-                                                              .fetchTicketNoLoading(
-                                                                  id: state
-                                                                      .ticket.id
-                                                                      .toString()));
+                                                      var db = state.tags
+                                                          .map((e) =>
+                                                              Tags.fromJson(e))
+                                                          .toList();
+                                                      cubit.updateTagCubit(
+                                                          tag: db[index],
+                                                          idTag:
+                                                              state.tags[index]
+                                                                  ['id'],
+                                                          idTicket:
+                                                              state.ticket.id);
                                                       Navigator.pop(context);
                                                     },
                                                     child: Container(
                                                         color: Colors.white,
-                                                        margin: EdgeInsets
-                                                            .symmetric(
-                                                                horizontal:
-                                                                    20.0,
-                                                                vertical: 5.0),
-                                                        padding: EdgeInsets.all(
-                                                            10.0),
+                                                        margin: const EdgeInsets
+                                                                .symmetric(
+                                                            horizontal: 20.0,
+                                                            vertical: 5.0),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(10.0),
                                                         child: Row(
                                                           children: [
                                                             Text(state

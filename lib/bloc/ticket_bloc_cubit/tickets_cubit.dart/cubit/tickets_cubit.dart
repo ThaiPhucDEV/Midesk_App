@@ -37,14 +37,13 @@ class TicketsCubit extends Cubit<TicketsState> {
           var title = dbTicket.title;
           var nameRequest = dbTicket.requesterInfo.fullname;
           var ticketId = dbTicket.ticketId;
+          int dateupdate = dbTicket.dateupdate;
           var idticket = dbTicket.id;
           var priority = dbTicket.priority;
           var status = dbTicket.status;
-          var datecreate = dbTicket.getTicketsDetail.last.dateCreate;
           String nameAssign = dbTicket.getTicketAssign.fullname;
           String content = dbTicket.getTicketsDetail.last.content;
           // String contentSymstem = dbTicket.getTicketsComment.contentSystem;
-
           Tickets msgNew = Tickets.empty(
               channel: channel,
               id: idticket,
@@ -55,7 +54,7 @@ class TicketsCubit extends Cubit<TicketsState> {
               ),
               requesterInfo: RequesterInfo.empty(fullname: nameRequest),
               priority: priority,
-              datecreate: datecreate,
+              dateupdate: dateupdate,
               getTicketsAssign: GetTicketsAssign.empty(fullname: nameAssign),
               status: status);
 
@@ -215,13 +214,23 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future getTicketByDepartmentCubit({required int id}) async {
     emit(state.copyWith(status: StateStatus.loading));
-    List<Tickets> data = await repository.getTicketByDepartmentRepo(id: id);
-    emit(state.copyWith(tickets: data, status: StateStatus.success));
+    await repository.getTicketByDepartmentRepo(id: id).then((value) {
+      emit(state.copyWith(tickets: value, status: StateStatus.success));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    });
   }
 
   Future fetchDepartmentsCubit() async {
-    var data = await repository.fetchDepartmentsRepo();
-    emit(state.copyWith(status: StateStatus.success, departments: data));
+    await repository.fetchDepartmentsRepo().then((value) {
+      emit(state.copyWith(status: StateStatus.success, departments: value));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    }).onError((UnauthorisedException error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatus.failureToken,
+          message: 'Please refresh layout !'));
+    });
   }
 
   Future<void> fetchTickets(
@@ -252,23 +261,27 @@ class TicketsCubit extends Cubit<TicketsState> {
       }
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
-    }).onError((AppException error, stackTrace) {
-      print(error.message); //no khong log ra
-      print(error.message);
-      print(error.message);
-      if (error is TimeoutException) {
-        emit(state.copyWith(
-          message: error.message,
-          tickets: [],
-        ));
-      }
-      if (error is UnauthorisedException) {
-        emit(state.copyWith(
-            status: StateStatus.failureToken,
-            message: 'Please refresh layout !'));
-      } else
-        emit(state.copyWith(
-            status: StateStatus.failure, message: error.message));
+    }).onError((String error, stackTrace) {
+      // print(error.message);
+      // print(error.message);
+      // print(error.message);
+      // if (error is TimeoutException) {
+      //   emit(state.copyWith(
+      //     message: error.errorCode.toString(),
+      //     status: StateStatus.failure,
+      //   ));
+      // }
+      // if (error is UnauthorisedException) {
+      //   emit(state.copyWith(
+      //       status: StateStatus.failureToken,
+      //       message: 'Please refresh layout !'));
+      // }
+
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    }).onError((UnauthorisedException error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatus.failureToken,
+          message: 'Please refresh layout !'));
     });
   }
 
@@ -278,8 +291,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(
         filterTicketStatus: filterTicketStatus,
         filterTimeTicketContact: filterTimeTicketContact));
-  } // mơi tìm dc kèo SEO cho dục, t ăn hoa hồng
-  //mấy màn hình kia cug v mà ko sao ,có th này là bị quài à
+  }
 
   /*----ticket contacts---*/
   Future actionChangeFilter({

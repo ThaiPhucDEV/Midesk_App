@@ -46,8 +46,11 @@ class _ActionPriorityChangeState extends State<ActionPriorityChange> {
                     if (widget.status.isNotEmpty) {
                       cubit.updateStatusPriority(
                           dataStatus: widget.status[index].toString());
+
                       cubit.changeStatus();
-                      cubit.isSend(valueNew: true);
+                      cubit.isSend(
+                        valueNew: true,
+                      );
                       // cubit
                       //     .updateTicketCubitStatusPriority(
                       //         data: widget.ticket.copyWith(

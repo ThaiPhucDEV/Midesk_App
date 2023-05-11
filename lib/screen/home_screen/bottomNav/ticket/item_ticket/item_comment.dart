@@ -23,7 +23,6 @@ class ItemComment extends StatefulWidget {
       {Key? key,
       required this.name,
       required this.title,
-      required this.ticket,
       required this.date,
       this.file,
       required this.private,
@@ -32,7 +31,6 @@ class ItemComment extends StatefulWidget {
   dynamic name, title, date, image;
   int private;
   List<Attaments>? file;
-  Ticketdetail ticket;
   @override
   State<ItemComment> createState() => _ItemCommentState();
 }

@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:bloc/bloc.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/libs/src/subscriber.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
@@ -22,8 +24,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future fetchDepartmentsCubit() async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data = await ticketRepo.fetchDepartmentsRepo();
-    emit(state.copyWith(
-        ticketstatus: TicketDetailStatus.success, departments: data));
+    emit(state.copyWith(status: StatusDetail.success, departments: data));
   }
 
   setLoading(bool load) {
@@ -33,20 +34,17 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future fetchRequester() async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data = await ticketRepo.fetchRequester();
-    emit(state.copyWith(
-        contacts: data, ticketstatus: TicketDetailStatus.success));
+    emit(state.copyWith(contacts: data, status: StatusDetail.success));
   }
 
   Future searchContactsCubit({required String data}) async {
     await ticketRepo.searchContactsRepo(data).then((value) {
       emit(
-        state.copyWith(
-            ticketstatus: TicketDetailStatus.success, contacts: value),
+        state.copyWith(status: StatusDetail.success, contacts: value),
       );
     }).onError((String error, stackTrace) {
       emit(
-        state.copyWith(
-            ticketstatus: TicketDetailStatus.failureSearch, mess: error),
+        state.copyWith(status: StatusDetail.failureSearch, mess: error),
       );
     });
   }
@@ -58,10 +56,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       this.getCategorysCubit(),
       this.fetchDepartmentsCubit(),
     ]).then((value) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+      emit(state.copyWith(status: StatusDetail.success));
     }).onError((error, stackTrace) {
-      emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.failure, mess: error.toString()));
+      emit(
+          state.copyWith(status: StatusDetail.failure, mess: error.toString()));
     });
   }
 
@@ -83,9 +81,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   initSeemore(String id) async {
     await Future.wait([
-      this.fetchTicket(id: id),
+      fetchTicket(id: id),
     ]).then((value) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+      emit(state.copyWith(status: StatusDetail.success));
     });
   }
 
@@ -94,13 +92,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(
         ticket: ticket.copyWith(
             requesterInfo: ticket.requesterInfo.copyWith(fullname: name)),
-        ticketstatus: TicketDetailStatus.success,
+        status: StatusDetail.success,
         idRequester: idAgent));
   }
 
   Future changeIdAgent({int? idAgent}) async {
-    emit(state.copyWith(
-        ticketstatus: TicketDetailStatus.success, idAgent: idAgent));
+    emit(state.copyWith(status: StatusDetail.success, idAgent: idAgent));
   }
 
   //ticket-detail
@@ -120,8 +117,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     List<XFile> images = state.images;
     value.addAll(images);
 
-    emit(state.copyWith(
-        ticketstatus: TicketDetailStatus.loadingImage, images: [], files: []));
+    emit(state
+        .copyWith(status: StatusDetail.loadingImage, images: [], files: []));
     // await ticketRepo.uploadImage(dataImage, id).whenComplete(() async {
     print('POST IMAGE');
     return await ticketRepo.uploadFile(value, id).whenComplete(() async {
@@ -129,10 +126,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
 
       emit(state.copyWith(
-          images: [],
-          files: [],
-          ticketstatus: TicketDetailStatus.success,
-          ticket: data));
+          images: [], files: [], status: StatusDetail.success, ticket: data));
     });
   }
 
@@ -141,9 +135,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     dataImage.addAll(imagePatch);
     emit(state.copyWith(isSend: true));
     emit(state.copyWith(
-        images: dataImage,
-        ticketstatus: TicketDetailStatus.success,
-        isSend: true));
+        images: dataImage, status: StatusDetail.success, isSend: true));
   }
 
   loadingFile(List<XFile>? imagePatch) async {
@@ -152,55 +144,48 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(isSendFile: true));
     print(dataImage.toList());
     emit(state.copyWith(
-        files: dataImage,
-        ticketstatus: TicketDetailStatus.success,
-        isSend: true));
+        files: dataImage, status: StatusDetail.success, isSend: true));
   }
 
   loadingImageCamera({required XFile imagePatch}) async {
     var dataImage = state.images.toList();
     dataImage.add(imagePatch);
-    emit(state.copyWith(
-        images: dataImage, ticketstatus: TicketDetailStatus.success));
+    emit(state.copyWith(images: dataImage, status: StatusDetail.success));
     print(state.images);
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
-    emit(
-        state.copyWith(ticketstatus: TicketDetailStatus.success, agents: data));
+    emit(state.copyWith(status: StatusDetail.success, agents: data));
   }
 
   Future fetchTicket({required String id, bool refresh = false}) async {
     if (refresh == true) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+      emit(state.copyWith(status: StatusDetail.loading));
     }
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    emit(state.copyWith(status: StatusDetail.loading));
     //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
 
     await ticketRepo
         .fetchTicketDetail(id)
-        .then((value) => emit(state.copyWith(
-            ticketstatus: TicketDetailStatus.success, ticket: value)))
+        .then((value) =>
+            emit(state.copyWith(status: StatusDetail.success, ticket: value)))
         .onError((String error, stackTrace) {
-      emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.failure, mess: error));
+      emit(state.copyWith(status: StatusDetail.failure, mess: error));
     });
   }
 
-  Future reStoreTicket(int id) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+  Future restoreTicket(int id) async {
+    emit(state.copyWith(status: StatusDetail.loadingImage));
     await ticketRepo.reStoreTicketRepo(id).then((value) {
       if (value['status'] == true) {
-        emit(state.copyWith(ticketstatus: TicketDetailStatus.reStoresuccess));
+        emit(state.copyWith(status: StatusDetail.reStoresuccess));
       }
       if (value['status'] == false) {
-        emit(state.copyWith(
-            ticketstatus: TicketDetailStatus.failure, mess: state.mess));
+        emit(state.copyWith(status: StatusDetail.failure, mess: state.mess));
       }
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.failure, mess: error));
+      emit(state.copyWith(status: StatusDetail.failure, mess: error));
     });
   }
 
@@ -208,10 +193,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       {required String id, bool refresh = false}) async {
     await ticketRepo
         .fetchTicketDetail(id)
-        .then((value) => emit(state.copyWith(
-            ticketstatus: TicketDetailStatus.success, ticket: value)))
+        .then((value) =>
+            emit(state.copyWith(status: StatusDetail.success, ticket: value)))
         .onError((String e, stackTrace) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.failure, mess: e));
+      emit(state.copyWith(status: StatusDetail.failure, mess: e));
     });
   }
 
@@ -234,23 +219,22 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   removeImage(int index) {
     if (state.images.isNotEmpty) {
       state.images.removeAt(index);
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+      emit(state.copyWith(status: StatusDetail.success));
     }
   }
 
   removeFiles(int index) {
     if (state.files.isNotEmpty) {
       state.files.removeAt(index);
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+      emit(state.copyWith(status: StatusDetail.success));
     }
   }
 
   Future removeTicket({required int id}) async {
     await ticketRepo.removeTicketRepo(id: id).then((value) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.removeSuccess));
+      emit(state.copyWith(status: StatusDetail.removeSuccess));
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.failure, mess: error));
+      emit(state.copyWith(status: StatusDetail.failure, mess: error));
     });
   }
 
@@ -268,7 +252,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       required String content,
       required String id,
       required int idTicket}) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
+    emit(state.copyWith(status: StatusDetail.loadingImage));
     await ticketRepo
         .classComment(
             classifyComment: classifyComment,
@@ -277,7 +261,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         .whenComplete(() => emit(state.copyWith(isComment: false)));
     fetchTicketNoLoading(id: idTicket.toString());
     print('action Comment no IMAGE');
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+    emit(state.copyWith(status: StatusDetail.success));
   }
 
   changeStatus() {
@@ -298,15 +282,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future updateTicketCubit(
       {String? title, required int id, int? idLabel, int? idRequester}) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
+    emit(state.copyWith(
+      status: StatusDetail.loadingImage,
+    ));
     await ticketRepo
         .updateTicketRepo(
             id: id, data: title, idLabel: idLabel, idRequester: idRequester)
         .then((value) {
-      print('updateTitle Cubit ' + value.toString());
       fetchTicketNoLoading(id: id.toString());
-      emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.success, isUpdateTitle: false));
+      emit(state.copyWith(status: StatusDetail.success, isUpdateTitle: false));
     });
   }
 
@@ -319,27 +303,23 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     int? idCategory,
     Ticketdetail? ticket,
   }) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingImage));
+    emit(state.copyWith(status: StatusDetail.loadingImage));
     await ticketRepo
         .updateTicketRepo(id: id, idCategory: idCategory)
         .then((value) async {
       Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
       emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.success,
-          ticket: data,
-          idCategory: idCategory));
+          status: StatusDetail.success, ticket: data, idCategory: idCategory));
     }).onError((AppException error, stackTrace) {
       emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.failure,
-          mess: 'Please check data!'));
+          status: StatusDetail.failure, mess: 'Please check data!'));
     });
   }
 
   changeClassifyComment(ClassifyComment classifys) async {
     print('------------classity data------------');
     print(classifys.toString());
-    emit(state.copyWith(
-        classify: classifys, ticketstatus: TicketDetailStatus.success));
+    emit(state.copyWith(classify: classifys, status: StatusDetail.success));
   }
 
   Future updateTicketAll(
@@ -358,7 +338,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     dataImage.addAll(value);
     db = dataImage;
     emit(state.copyWith(
-      ticketstatus: TicketDetailStatus.loadingImage,
+      status: StatusDetail.loadingImage,
     ));
     await ticketRepo
         .updateTicket(
@@ -373,18 +353,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             status: status ?? state.ticket.status,
             title: title ?? "")
         .then((value) async {
-      emit(state.copyWith(
-        images: [],
-        files: [],
-        ticketstatus: TicketDetailStatus.success,
-      ));
+      emit(state.copyWith(images: [], files: []));
       Ticketdetail data =
           await ticketRepo.fetchTicketDetail(idTicket.toString());
-      emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.success, ticket: data));
+      emit(state.copyWith(status: StatusDetail.success, ticket: data));
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(
-          ticketstatus: TicketDetailStatus.failure, mess: error));
+      emit(state.copyWith(status: StatusDetail.failure, mess: error));
     });
   }
 
@@ -394,7 +368,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     var tags = await ticketRepo.getTagsRepo();
     // db.add(tags['id']);
     print('===============id=============');
-    emit(state.copyWith(tags: tags, ticketstatus: TicketDetailStatus.success));
+    emit(state.copyWith(tags: tags, status: StatusDetail.success));
   }
 
   //-get labels
@@ -407,22 +381,20 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   //search label
 
   Future searchLabelsCubit(String data) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingLabel));
+    emit(state.copyWith(status: StatusDetail.loadingLabel));
     await seemoreRepo.searchLabelsRepo(data).then((value) {
-      emit(state.copyWith(
-          labels: value, ticketstatus: TicketDetailStatus.success));
+      emit(state.copyWith(labels: value, status: StatusDetail.success));
     }).onError((error, stackTrace) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.failure));
+      emit(state.copyWith(status: StatusDetail.failure));
     });
   }
 
   Future searchTagCubit(String data) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loadingTag));
+    emit(state.copyWith(status: StatusDetail.loadingTag));
     await seemoreRepo.searchTagRepo(data).then((value) {
-      emit(state.copyWith(
-          tags: value, ticketstatus: TicketDetailStatus.success));
+      emit(state.copyWith(tags: value, status: StatusDetail.success));
     }).onError((error, stackTrace) {
-      emit(state.copyWith(ticketstatus: TicketDetailStatus.failure));
+      emit(state.copyWith(status: StatusDetail.failure));
     });
   }
 
@@ -463,20 +435,69 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   // update tag
-  Future updateTagCubit({required int idTicket, required int idTag}) async {
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
-
-    await seemoreRepo.updateTagRepo(idTag: idTag, idTicket: idTicket);
-
-    emit(state.copyWith(ticketstatus: TicketDetailStatus.success));
+  Future updateTagCubit({
+    required int idTicket,
+    required int idTag,
+    required Tags tag,
+  }) async {
+    emit(state.copyWith(status: StatusDetail.loadingImage));
+    await seemoreRepo
+        .updateTagRepo(idTag: idTag, idTicket: idTicket)
+        .then((value) {
+      if (value['status'] == true) {
+        List<Tags> tagsOld = state.ticket.tags.toList();
+        if (tagsOld.map((e) => e.name).contains(tag.name)) {
+          emit(state.copyWith(
+              status: StatusDetail.exitsTag,
+              ticket: state.ticket.copyWith(tags: state.ticket.tags)));
+        } else {
+          tagsOld.add(tag);
+          emit(state.copyWith(
+              status: StatusDetail.success,
+              ticket: state.ticket.copyWith(tags: tagsOld)));
+        }
+        if (tagsOld.isEmpty) {
+          tagsOld.add(tag);
+          emit(state.copyWith(
+              status: StatusDetail.success,
+              ticket: state.ticket.copyWith(tags: tagsOld)));
+        }
+      }
+    }).onError((AppException error, stackTrace) {
+      if (error is PageNotFoundException) {
+        emit(state.copyWith(
+            status: StatusDetail.failure, mess: 'Page not found,try again!'));
+      }
+    });
   }
 
   //delete tag
-  Future deleteTagCubit({required int idTicket, required int idTag}) async {
-    var data =
-        await seemoreRepo.deleteTagRepo(idTicket: idTicket, idTag: idTag);
-    emit(state.copyWith(
-        tags: data['data'], ticketstatus: TicketDetailStatus.success));
+  Future deleteTagCubit(
+      {required int idTicket, required int idTag, required Tags tag}) async {
+    emit(state.copyWith(status: StatusDetail.loadingImage));
+    await seemoreRepo
+        .deleteTagRepo(idTicket: idTicket, idTag: idTag)
+        .then((value) {
+      var data = value['status'] == true;
+      if (data) {
+        List<Tags> msg = state.ticket.tags.toList();
+        int index = msg.indexOf(tag);
+        state.ticket.tags.removeAt(index);
+        emit(state.copyWith(
+            status: StatusDetail.success,
+            ticket: state.ticket.copyWith(tags: state.ticket.tags)));
+      } else {
+        emit(state.copyWith(
+            status: StatusDetail.failure,
+            mess: 'Delete tag failed,try again!'));
+      }
+      // fetchTicketNoLoading(id: idTicket.toString());
+    }).onError((AppException error, stackTrace) {
+      if (error is PageNotFoundException) {
+        emit(state.copyWith(
+            status: StatusDetail.failure, mess: 'Page not found,try again!'));
+      }
+    });
   }
 
   selectCategory(String category) {

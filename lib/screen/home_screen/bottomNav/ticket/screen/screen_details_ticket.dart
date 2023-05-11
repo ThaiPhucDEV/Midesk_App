@@ -162,10 +162,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
             listener: (context, state) {
-          if (state.ticketstatus == TicketDetailStatus.reStoresuccess) {
+          if (state.ticketstatus == StatusDetail.reStoresuccess) {
             Navigator.of(context).popUntil((route) => route.isFirst);
 
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               width: 250,
               content: Text(
                 textAlign: TextAlign.center,
@@ -176,7 +176,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   borderRadius: BorderRadius.all(Radius.circular(20.0))),
             ));
           }
-          if (state.ticketstatus == TicketDetailStatus.removeSuccess) {
+          if (state.ticketstatus == StatusDetail.removeSuccess) {
             Navigator.of(context).popUntil((route) => route.isFirst);
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               width: 200,
@@ -191,10 +191,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           }
           print(state.ticket.status);
         }, builder: (context, state) {
-          if (state.ticketstatus == TicketDetailStatus.loadingImage) {
+          if (state.ticketstatus == StatusDetail.loadingImage) {
             return buildLoadingImage(context, state);
           }
-          if (state.ticketstatus == TicketDetailStatus.loading) {
+          if (state.ticketstatus == StatusDetail.loading) {
             // return buildLoading(context, state);
             // return LoadingShimmer.loadingShimmer(type: TypeLoading.tickdetail);
             return Scaffold(
@@ -208,17 +208,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 body: LoadingShimmer.loadingShimmer(
                     type: TypeLoading.tickdetail));
           }
-          if (state.ticketstatus == TicketDetailStatus.failure) {
+          if (state.ticketstatus == StatusDetail.failure) {
             return appbar(
                 body: Center(
                   child: Text(state.mess),
                 ),
                 title: "FAILURE!");
           }
-          if (state.ticketstatus == TicketDetailStatus.failureSearch) {
+          if (state.ticketstatus == StatusDetail.failureSearch) {
             return buildSuccess(context, state);
           }
-          if (state.ticketstatus == TicketDetailStatus.success) {
+          if (state.ticketstatus == StatusDetail.success) {
             return buildSuccess(context, state);
           }
           return Card(
@@ -355,7 +355,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
                         if (state.isSend == true) {
-                          handelSubmited(state);
+                          handleSubmited(state);
                         }
                       }
                     },
@@ -936,17 +936,17 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return auth.IsDelete('timeline');
   }
 
-  bool requestAPI = false;
   void handleOneTapCategory(
       BuildContext context, TicketDetailState state) async {
-    if (requestAPI == false) {
+    bool callAPI = false;
+    if (callAPI == false) {
       try {
-        requestAPI = true;
+        callAPI = true;
         var list = await _cubit.getCategorysCubit();
         // ignore: use_build_context_synchronously
         showCategories(parentId: 0, list: list, ticketId: state.ticket.id);
       } finally {
-        requestAPI = false;
+        callAPI = false;
       }
     }
   }
@@ -1074,9 +1074,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             style: TextStyle(color: Colors.black),
                           ),
                           onPressed: () async {
-                            await _cubit
-                                .reStoreTicket(state.ticket.id)
-                                .then((value) => Navigator.pop(context));
+                            Navigator.pop(context);
+                            await _cubit.restoreTicket(state.ticket.id);
                           },
                         ),
                         ElevatedButton(
@@ -1405,8 +1404,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                         maxLines: 2,
                                       ),
                                     ),
-                                    SizedBox(width: 5),
-                                    Icon(
+                                    const SizedBox(width: 5),
+                                    const Icon(
                                       Icons.edit,
                                       color: k9E9E9E,
                                       size: 15,
@@ -1423,8 +1422,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                 children: [
                                   Row(
                                     children: [
-                                      Text(
-                                        AppString.textStatus + ' ',
+                                      const Text(
+                                        '${AppString.textStatus} ',
                                         style: TextStyle(
                                             fontSize: 13.0, color: k9E9E9E),
                                       ),
@@ -1676,7 +1675,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     .ticket.getTicketsDetail.first.dateCreate,
                                 private: state
                                     .ticket.getTicketsDetail.first.private,
-                                ticket: state.ticket,
                                 image: state.ticket
                                             .getTicketsDetail.first.getTicketCreator !=
                                         null
@@ -1765,7 +1763,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             .getTicketsDetail[index].dateCreate,
                                         private: state.ticket
                                             .getTicketsDetail[index].private,
-                                        ticket: state.ticket,
                                         name: state
                                             .ticket
                                             .getTicketsDetail[index]
@@ -1811,7 +1808,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       .ticket.getTicketsDetail.last.dateCreate,
                                   private: state
                                       .ticket.getTicketsDetail.last.private,
-                                  ticket: state.ticket,
                                   image: state.ticket.getTicketsDetail.last
                                               .getTicketCreator !=
                                           null
@@ -2204,7 +2200,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         if (_formKey.currentState!.validate()) {
                           // _cubit.changeUpdate(isComment: true);
                           if (state.isSend == true) {
-                            handelSubmited(state);
+                            handleSubmited(state);
                           }
                         }
                       },
@@ -2236,7 +2232,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  void handelSubmited(TicketDetailState state) {
+  void handleSubmited(TicketDetailState state) {
     _cubit.updateTicketAll(
         category: state.idCategory,
         content: txtWriteReplyController.text,
@@ -2517,7 +2513,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             ),
                           ),
                           const SizedBox(height: 6.0),
-                          SizedBox(
+                          const SizedBox(
                             height: 8.0,
                           )
                         ],

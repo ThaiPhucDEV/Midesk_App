@@ -39,10 +39,11 @@ class ItemTicket extends StatefulWidget {
     required this.content,
     required this.datecreate,
   }) : super(key: key);
-  final String ticket;
+  String ticket;
   String fullnameContact, title, content, contentSystem, type;
-  final String status, channel, fullnameAssign;
-  final int datecreate, priority, id;
+  String status, channel, fullnameAssign;
+  int priority, id;
+  int datecreate;
   int isDeleted;
 
   var ticketId;
@@ -219,7 +220,8 @@ class _ItemTicketState extends State<ItemTicket>
                                   Padding(
                                     padding: const EdgeInsets.only(left: 3.0),
                                     child: Text(
-                                      '${DateCommon.readTimestamp(widget.datecreate.toInt())}',
+                                      DateCommon.readTimestamp(
+                                          widget.datecreate.toInt()),
                                       style: TextStyle(
                                           color: colors, fontSize: textTime),
                                     ),

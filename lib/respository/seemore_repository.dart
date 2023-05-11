@@ -61,7 +61,7 @@ class SeemoreRepository {
     try {
       return await api.updateTags(idTag: idTag, idTicket: idTicket);
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 
@@ -70,7 +70,7 @@ class SeemoreRepository {
     try {
       return await api.deleteTag(idTicket: idTicket, idTag: idTag);
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 }

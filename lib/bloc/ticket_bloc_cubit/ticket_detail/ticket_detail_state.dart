@@ -1,12 +1,12 @@
 part of 'ticket_detail_cubit.dart';
 
-enum TicketDetailStatus {
+enum StatusDetail {
   init,
   loading,
   success,
   reStoresuccess,
   removeSuccess,
-
+  exitsTag,
   failure,
   failureSearch,
   loadingImage,
@@ -51,7 +51,7 @@ class TicketDetailState {
   final String agent;
   List<XFile> images;
   final List<XFile> files;
-  final TicketDetailStatus ticketstatus;
+  final StatusDetail ticketstatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
   final List<dynamic> tags;
@@ -70,7 +70,7 @@ class TicketDetailState {
   final List<dynamic> searchedCategories;
 
   TicketDetailState(
-      {this.ticketstatus = TicketDetailStatus.init,
+      {this.ticketstatus = StatusDetail.init,
       this.mess = '',
       this.idLabel = 0,
       this.loading = true,
@@ -110,7 +110,7 @@ class TicketDetailState {
 
   TicketDetailState copyWith(
       {Ticketdetail? ticket,
-      TicketDetailStatus? ticketstatus,
+      StatusDetail? status,
       List<String>? selectedCategories,
       List<dynamic>? searchedCategories,
       String? mess,
@@ -185,7 +185,7 @@ class TicketDetailState {
         idRequester: idRequester ?? this.idRequester,
         departments: departments ?? this.departments,
         agents: agents ?? this.agents,
-        ticketstatus: ticketstatus ?? this.ticketstatus);
+        ticketstatus: status ?? this.ticketstatus);
   }
 
   @override
