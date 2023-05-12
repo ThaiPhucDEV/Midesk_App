@@ -17,6 +17,7 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../action/actionDialogAssignee.dart';
@@ -52,6 +53,7 @@ class _TicketScreenState extends State<TicketScreen> {
     _bloc = BlocProvider.of<TicketsCubit>(context);
     authorize.init(userMap);
     _bloc.initial(id);
+    _bloc.initSocket();
     // _bloc.fetchTickets(id: id);
     widget.scrollController?.addListener(_scrollListener);
   }

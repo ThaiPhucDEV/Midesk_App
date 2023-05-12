@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
-import 'package:midesk/service/socket/socket_service.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
-  final SocketService socket;
+  final SocketChat socket;
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
     socket.listenMessages((messages) {

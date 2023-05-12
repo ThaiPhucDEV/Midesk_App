@@ -365,12 +365,14 @@ class Tags {
   final int id;
   final String name;
   final String color;
-  const Tags.empty({this.id = -1, this.name = "", this.color = ''});
+  const Tags.empty({this.id = -1, this.name = "", this.color = '#FF0000'});
   Tags({required this.id, required this.name, required this.color});
 
   factory Tags.fromJson(Map<String, dynamic> json) {
     return Tags(
-        id: json['id'] ?? -1, name: json['name'] ?? "", color: json['color']);
+        id: json['id'] ?? -1,
+        name: json['name'] ?? "",
+        color: json['color'] ?? "#FF0000");
   }
 
   Map<String, dynamic> toJson() {

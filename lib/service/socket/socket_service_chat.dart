@@ -16,8 +16,8 @@ import '../../model/home/ticket/ticket/tickets.dart';
 import '../../network/rest_api.dart';
 import '../../respository/chat_respository.dart';
 
-class SocketService {
-  io.Socket _socket = io.io(serverUrl, {
+class SocketChat {
+  io.Socket _socket = io.io(serverUrlChat, {
     "transports": ['websocket'],
     "autoConnect": false
   });
@@ -30,11 +30,11 @@ class SocketService {
       Map<String, dynamic>? userMap =
           jsonDecode(PreferenceUtils.getString("profile")!);
       var user = User.fromJson(userMap!);
-      String? fullname = user.data_user.fullname;
-      _socket = io.io(serverUrl, {
-        "transports": ['websocket'],
-        "autoConnect": false
-      });
+      String fullname = user.data_user.fullname;
+      // _socket = io.io(serverUrl, {
+      //   "transports": ['websocket'],
+      //   "autoConnect": false
+      // });
       _socket.connect();
       _socket.on('connect', (data) {
         _socket.emit('room', {
@@ -72,6 +72,18 @@ class SocketService {
     _socket.on('TYPING_SOCIAL', (data) {
       print('typing...' + data.toString());
       onData(data);
+      // if (data['action'] == 'typing') {
+      //   return true;
+      // } else if (data['action'] == 'stop') {
+      //   return false;
+      // }
+    });
+  }
+
+  handleUpdate() {
+    _socket.on("NEW_UPDATE_TICKET", (data) {
+      print('UPDATE TICKETTTT' + data.toString());
+
       // if (data['action'] == 'typing') {
       //   return true;
       // } else if (data['action'] == 'stop') {
@@ -231,6 +243,8 @@ class SocketService {
         (data) => {
               print(data),
             });
+    _socket.on(
+        'VIEWING_TICKET', (data) => print('00000000000' + data.toString()));
 
     // ====== đây là các tin nhấn đang có
     // _socket.on(

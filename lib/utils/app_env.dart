@@ -3,9 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AppEnvironment {
-  AppEnvironment({required this.version});
+  AppEnvironment({required this.version, required this.type});
 
   String? version;
+  String type = '';
   //DEV
   String url = dotenv.get('DEV_URL_V3', fallback: '');
   String baseV2 = dotenv.get('DEV_URL_V2', fallback: '');

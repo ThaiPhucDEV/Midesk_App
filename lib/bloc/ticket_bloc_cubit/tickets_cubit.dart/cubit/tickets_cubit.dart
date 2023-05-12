@@ -8,16 +8,17 @@ import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../../model/user/User.dart';
 import '../../../../network/app_exception.dart';
-import '../../../../service/socket/socket_service.dart';
+import '../../../../service/socket/socket_service_chat.dart';
 import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
-  final SocketService socket;
+  final SocketChat socket;
   final TicketRepository repository;
 
-  TicketsCubit(this.repository, this.socket) : super(TicketsState()) {
+  TicketsCubit(this.repository, this.socket) : super(TicketsState());
+  initSocket() {
     socket.connect();
     socket.listenMessageTicket(
       (newData) async {
@@ -30,7 +31,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
         if (int.tryParse(id) == idUser) {
           Ticketdetail dbTicket = await fetchTicketsDetail(idTicket.toString());
-
           // content: item.getTicketsComment.content,
           // contentSystem: item.getTicketsComment.contentSystem,
           var channel = dbTicket.channel;
@@ -301,17 +301,17 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.loading));
     await repository
         .fetchTicketContacts(
-      id: id,
-      page: state.page,
-      filter: filterTimeTicket,
-      filterTicketStatus: filterTicketStatus,
-    )
+            id: id,
+            page: state.page,
+            filter: filterTimeTicket,
+            filterTicketStatus: filterTicketStatus)
         .then((value) {
       emit(state.copyWith(
-          contacts: value,
-          filterTimeTicketContact: FilterTimeTicketContact.home,
-          filterTicketStatus: FilterTicketStatus.statusDefault,
-          status: StateStatus.success));
+        contacts: value,
+        status: StateStatus.success,
+        filterTimeTicketContact: FilterTimeTicketContact.home,
+        filterTicketStatus: FilterTicketStatus.statusDefault,
+      ));
     });
   }
 

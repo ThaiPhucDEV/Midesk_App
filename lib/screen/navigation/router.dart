@@ -14,9 +14,11 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../service/socket/socket_service_viewticket.dart';
 import 'Argument/agrument.dart';
 
 class AppRoute {
@@ -26,7 +28,6 @@ class AppRoute {
   final contactRepo = ContactsRepo();
   Route<dynamic>? generateRoute(RouteSettings settings) {
     final TicketNewCubit cubit = TicketNewCubit(ticketRepo: ticketRepo);
-    final TicketDetailCubit cubit2 = TicketDetailCubit(ticketRepo, seemoreRepo);
 
     switch (settings.name) {
       case RoutePaths.screen_ticketDetail:
@@ -35,7 +36,8 @@ class AppRoute {
           builder: (context) {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo),
+              create: (context) => TicketDetailCubit(
+                  ticketRepo, seemoreRepo, SocketTicket(), SocketChat()),
               child: DetailTicketScreen(
                   id: arg.id, indexx: arg.index, isDeleted: arg.isDeleted),
             );

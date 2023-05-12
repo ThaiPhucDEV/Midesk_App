@@ -13,7 +13,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/app_env.dart';
 
 class UserRepository {
-  static String mainUrl = AppEnvironment(version: 'v3').getApiURL();
+  static String mainUrl =
+      AppEnvironment(version: 'v3', type: 'chat').getApiURL();
 
   var loginUrl = '${mainUrl + 'auth/login'}';
   bool isLogin = false;

@@ -1,25 +1,83 @@
 import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
-import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/libs/src/subscriber.dart';
+
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../model/home/contacts/contacts.dart';
+import '../../../model/user/User.dart';
+import '../../../service/socket/socket_service_chat.dart';
+import '../../../service/socket/socket_service_viewticket.dart';
+import '../../../utils/preference_utils.dart';
 
 part 'ticket_detail_state.dart';
 
 class TicketDetailCubit extends Cubit<TicketDetailState> {
+  final SocketTicket socketTicket;
+  final SocketChat socketChat;
   final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
-  TicketDetailCubit(this.ticketRepo, this.seemoreRepo)
+
+  TicketDetailCubit(
+      this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat)
       : super(TicketDetailState());
+  initSocketChat() {
+    socketChat.connect();
+    socketChat.handleUpdate();
+  }
+
+  initSocketTicket(int data) {
+    //emit change id socket
+    emit(state.copyWith(ticket: state.ticket.copyWith(id: data)));
+
+    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap);
+    socketTicket.connect();
+    socketTicket.hanldeViewAdd({
+      "user_id": user.data_user.agent_id.toString(),
+      "fullname": user.data_user.fullname.toString(),
+      "ticket_id": state.ticket.id.toString(),
+      "type": "add"
+    });
+    socketTicket.hanldeLisent(
+      (p0) {
+        if (p0['type'] == 'add') {
+          if (p0['view'].values.length > 1) {
+            emit(state.copyWith(
+                isView: state.isView = true,
+                dataIsView: [p0['view'].values.toString()]));
+          } else if (p0['view'].values.length == 1) {
+            emit(state.copyWith(isView: state.isView = false));
+          }
+        } else if (p0['type'] == 'remove') {
+          if (p0['view'].values.length > 1) {
+            emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
+          } else if (p0['view'].values.length <= 1) {
+            emit(state.copyWith(isView: state.isView = false));
+          }
+        }
+      },
+    );
+  }
+
+  removeSocket() {
+    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap);
+    socketTicket.hanldeViewRemove({
+      "user_id": user.data_user.agent_id.toString(),
+      "fullname": user.data_user.fullname.toString(),
+      "ticket_id": state.ticket.id.toString(),
+      "type": "remove"
+    });
+  }
+
+  dispose() {
+    socketTicket.dispose();
+  }
 
   Future fetchDepartmentsCubit() async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));

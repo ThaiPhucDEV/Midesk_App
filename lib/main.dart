@@ -23,7 +23,8 @@ import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:midesk/service/socket/socket_service.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
+import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
@@ -98,7 +99,7 @@ class _MyAppState extends State<MyApp> {
     final customersRepo = ContactsRepo();
     final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
-    final socket = SocketService();
+    final SocketChat socket = SocketChat();
     PreferenceUtils.init();
 
     return MultiBlocProvider(
@@ -111,12 +112,12 @@ class _MyAppState extends State<MyApp> {
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<TicketDetailCubit>(
-            create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo),
+            create: (context) => TicketDetailCubit(
+                ticketRepo, seemoreRepo, SocketTicket(), SocketChat()),
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(SocketService()),
-            child: ChatsScreen()),
+            create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
           child: ContactScreen(),

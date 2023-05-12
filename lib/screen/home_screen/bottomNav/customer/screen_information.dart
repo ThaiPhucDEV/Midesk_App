@@ -11,7 +11,7 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
-import 'package:midesk/service/socket/socket_service.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/src/auths/authorize.dart';
@@ -143,7 +143,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     ),
                     BlocProvider(
                         create: (context) =>
-                            TicketsCubit(TicketRepository(), SocketService()),
+                            TicketsCubit(TicketRepository(), SocketChat()),
                         child: ScreenTicketsContact(
                           contact: state.contact,
                           filterTicketStatus: FilterTicketStatus.statusDefault,

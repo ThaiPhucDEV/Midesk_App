@@ -10,6 +10,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/date_common.dart';
 
@@ -108,6 +109,8 @@ class _ItemTicketState extends State<ItemTicket>
                 //         titleTicket: widget.title),
                 //   );
                 // }
+                var onTap = BlocProvider.of<TicketDetailCubit>(context);
+                onTap.initSocketTicket(widget.id);
                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                         arguments: ArgDetailTicket(
                             index: widget.indexx,

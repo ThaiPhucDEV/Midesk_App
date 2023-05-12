@@ -60,9 +60,6 @@ class _HomeScreenState extends State<HomeScreen> {
     String deviceToken = await getDeviceToken();
     print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
     print(deviceToken);
-    String api_url = AppEnvironment(version: 'v3').getApiURL();
-    print("API Env $api_url");
-    print("############################################################");
     String platformDevice = await getPlatform();
     String? deviceId = await _getId();
     String? deviceName = await _getDeviceName();
@@ -145,26 +142,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  // if (auth.IsView('social'))
-                  //   BottomNavigationBarItem(
-                  //       activeIcon: Padding(
-                  //         padding: const EdgeInsets.only(bottom: 5),
-                  //         child: Image.asset(
-                  //           'assets/images/chatt.png',
-                  //           color: kBlueColor,
-                  //           width: SizeExtension.safeBlockVertical! * 8,
-                  //           height: SizeExtension.safeBlockHorizontal! * 6,
-                  //         ),
-                  //       ),
-                  //       label: AppString.textMessage,
-                  //       icon: Padding(
-                  //         padding: const EdgeInsets.only(bottom: 5),
-                  //         child: Image.asset(
-                  //           'assets/images/chatt.png',
-                  //           width: SizeExtension.safeBlockVertical! * 8,
-                  //           height: SizeExtension.safeBlockHorizontal! * 6,
-                  //         ),
-                  //       )),
+                  if (auth.IsView('social'))
+                    BottomNavigationBarItem(
+                        activeIcon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset(
+                            'assets/images/chatt.png',
+                            color: kBlueColor,
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                        ),
+                        label: AppString.textMessage,
+                        icon: Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Image.asset(
+                            'assets/images/chatt.png',
+                            width: SizeExtension.safeBlockVertical! * 8,
+                            height: SizeExtension.safeBlockHorizontal! * 6,
+                          ),
+                        )),
                   // ANCAMS
                   BottomNavigationBarItem(
                       activeIcon: Padding(
@@ -345,21 +342,20 @@ class _HomeScreenState extends State<HomeScreen> {
       if (selectedIndex == 0) {
         return TicketScreen(scrollController: scrollController);
       }
-      // if (selectedIndex == 1) {
-      // return ChatsScreen(
-      //   scrollController: scrollController,
-      // );
-      //return ChatsScreen();
-      // }
-      else if (selectedIndex == 1) {
+      if (selectedIndex == 1) {
+        return ChatsScreen(
+          scrollController: scrollController,
+        );
+        //return ChatsScreen();
+      } else if (selectedIndex == 2) {
         return ContactScreen(
           controllerScroll: scrollController,
         );
-      } else if (selectedIndex == 2) {
+      } else if (selectedIndex == 3) {
         return NotifiScreen(
           controllerScroll: scrollController,
         );
-      } else if (selectedIndex == 3) {
+      } else if (selectedIndex == 4) {
         return const SettingScreen();
       } else {
         return TicketScreen(scrollController: scrollController);

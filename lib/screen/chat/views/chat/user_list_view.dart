@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:midesk/service/socket/socket_service.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 
 class UserListView extends StatelessWidget {
   const UserListView({Key? key}) : super(key: key);

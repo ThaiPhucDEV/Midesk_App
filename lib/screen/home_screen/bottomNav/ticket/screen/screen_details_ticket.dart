@@ -35,6 +35,7 @@ import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
+import '../../../../../service/socket/socket_service_chat.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
@@ -118,10 +119,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     kSolvedStatus
   ];
   final _formKey = GlobalKey<FormState>();
-
   @override
   void initState() {
     super.initState();
+
     auth.init(userMap);
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
@@ -132,8 +133,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         _cubit.changeStateIsShowOption(false);
       }
     });
+    _cubit.initSocketTicket(widget.id);
+    _cubit.initSocketChat();
   }
 
+  @override
   Widget appbar({required String title, required Widget body}) {
     return Scaffold(
       appBar: AppBar(
@@ -346,6 +350,37 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   TextStyle(fontWeight: FontWeight.bold, fontSize: textMedium),
             ),
           ),
+          if (state.isView == true)
+            Expanded(
+                flex: 2,
+                child: IconButton(
+                  icon: const Icon(Icons.remove_red_eye_sharp),
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertDialog(
+                            title: Text('Danh sách người đang xem cùng bạn'),
+                            actions: [
+                              TextButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  child: Text('OK'))
+                            ],
+                            content: SizedBox(
+                              height: 200.0,
+                              width: 400.0,
+                              child: ListView(
+                                children: [
+                                  for (var i in state.dataIsView) Text(i)
+                                ],
+                              ),
+                            ));
+                      },
+                    );
+                  },
+                )),
           Expanded(
             flex: (checkPerDelete()) ? 2 : 1,
             child: Stack(
@@ -1205,6 +1240,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   void dispose() {
     _debounce?.cancel();
     focusNode.removeListener(() {});
+    // _cubit.removeSocket();
+    _cubit.removeSocket();
+    _cubit.dispose();
     super.dispose();
   }
 

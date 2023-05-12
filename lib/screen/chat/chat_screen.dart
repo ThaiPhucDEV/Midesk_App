@@ -27,7 +27,7 @@ import 'package:midesk/utils/magic_search.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
 import '../../components/text_customize.dart';
-import '../../service/socket/socket_service.dart';
+import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
@@ -218,8 +218,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
         context,
         CupertinoPageRoute(
           builder: (context) => BlocProvider(
-            create: (context) =>
-                ChatPageCubit(SocketService(), ChatRepository()),
+            create: (context) => ChatPageCubit(SocketChat(), ChatRepository()),
             child: ChatPage(chats: chats, idKey: chats.id_key),
           ),
         ),

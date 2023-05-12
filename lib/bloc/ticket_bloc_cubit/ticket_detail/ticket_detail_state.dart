@@ -32,6 +32,8 @@ enum ClassifyComment {
 
 class TicketDetailState {
   bool isSend;
+  List<String> dataIsView;
+  bool isView;
   bool isVisible;
   bool isComment;
   bool isSendRequester;
@@ -73,6 +75,8 @@ class TicketDetailState {
       {this.ticketstatus = StatusDetail.init,
       this.mess = '',
       this.idLabel = 0,
+      this.dataIsView = const [],
+      this.isView = true,
       this.loading = true,
       this.dataStatus = '',
       this.dataPriority,
@@ -118,6 +122,8 @@ class TicketDetailState {
       bool? isComment,
       bool? isSendRequester,
       bool? isSendFile,
+      bool? isView,
+      List<String>? dataIsView,
       bool? isUpdateTitle,
       bool? loadingCategory,
       ClassifyComment? classify,
@@ -155,6 +161,7 @@ class TicketDetailState {
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
         tabLevel: tabLevel ?? this.tabLevel,
+        dataIsView: dataIsView ?? this.dataIsView,
         contacts: contacts ?? this.contacts,
         isAssigne: isAssigne ?? this.isAssigne,
         isVisible: isVisible ?? this.isVisible,
@@ -171,6 +178,7 @@ class TicketDetailState {
         isSendRequester: isSendRequester ?? this.isSendRequester,
         isSend: isSend ?? this.isSend,
         images: images ?? this.images,
+        isView: isView ?? this.isView,
         files: files ?? this.files,
         classify: classify ?? this.classify,
         labels: labels ?? this.labels,
