@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -21,13 +19,13 @@ class TicketRepository {
   Future getTotalTicketRepo() async {
     try {
       return await api.getTotalTicket();
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error(AppString.textInternetFail);
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error('Data already exists!');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to server');
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     }
   }
@@ -66,15 +64,15 @@ class TicketRepository {
       var rs = await api.searchContactAPI(data);
       var res = Contacts.fromJson(rs['data']);
       return res;
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error(AppString.textInternetFail);
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error('Data already exists!');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to server');
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
-    } on SyntaxRequestException catch (e) {
+    } on SyntaxRequestException {
       return Future.error(
           'Character length error! Characters must be more than 6');
     }
@@ -163,8 +161,6 @@ class TicketRepository {
     try {
       var response =
           await _apiDioHttpProvider.dioPostRequest(url, body: reqData);
-      print('-data-');
-      print(response.toString());
       return response;
     } on AppException catch (e) {
       return Future.error(e);
@@ -183,8 +179,6 @@ class TicketRepository {
     try {
       var response =
           await _apiDioHttpProvider.dioPostRequest(url, body: reqData);
-      print('-data-');
-      print(response.toString());
       return response;
     } on AppException catch (e) {
       return Future.error(e);
@@ -196,16 +190,14 @@ class TicketRepository {
       var rs = await api.getTicketDetail(id);
 
       var tickets = Ticketdetail.fromJson(rs['data']);
-      print('data TicketDetail');
-      print(tickets.toString());
       return tickets;
     } on TimeOutException catch (e) {
       return Future.error(e.message);
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error('Page not found');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error("Bad Request");
     }
   }
@@ -214,13 +206,13 @@ class TicketRepository {
     try {
       var result = await api.reStoreTicketApi(id);
       return result;
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error(AppString.textInternetFail);
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error('Restore failed !');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error("Bad Request");
     }
   }
@@ -233,7 +225,6 @@ class TicketRepository {
       var result = await api.filterTicket(filter: filter, id: id, page: page);
       return result;
     } on AppException catch (e) {
-      print(e.errorCode);
       return Future.error(e);
     }
   }
@@ -245,8 +236,6 @@ class TicketRepository {
     try {
       var rs = await api.classifyCommentApi(
           classify: classifyComment, content: content, idTicket: idTicket);
-      print('-ket qua class comment-');
-      print(rs.toString());
       return rs;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -259,11 +248,11 @@ class TicketRepository {
       return rs;
     } on TimeOutException catch (e) {
       return Future.error(e.message);
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error('Page not found');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error("Bad Request");
     } catch (e) {
       return Future.error(e);
@@ -275,8 +264,7 @@ class TicketRepository {
     try {
       var rs = await api.updateTicketApi(status: data, id: id);
       return rs;
-    } on Exception catch (e) {
-      print('error' + e.toString());
+    } on Exception {
     }
   }
 
@@ -294,8 +282,7 @@ class TicketRepository {
           idCategory: idCategory,
           idRequester: idRequester);
       return rs;
-    } on Exception catch (e) {
-      print('error' + e.toString());
+    } on Exception {
     }
   }
 
@@ -331,11 +318,11 @@ class TicketRepository {
       return rs;
     } on TimeOutException catch (e) {
       return Future.error(e.message);
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error('Page not found');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error("Bad Request");
     } catch (e) {
       return Future.error(e);
@@ -347,7 +334,6 @@ class TicketRepository {
     var rs = await api
         .updateAssignAgentTicket(id: id, idAgent: idAgent)
         .onError((AppException e, stackTrace) {
-      print('error' + e.toString());
       return Future.error(e);
     });
     return rs;
@@ -366,13 +352,13 @@ class TicketRepository {
           filterTicketStatus: filterTicketStatus);
       var data = Datas1.fromJson(response['data']);
       return data;
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error('Cannot communication to server');
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error('Page not found');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error("Bad Request");
     }
   }
@@ -382,8 +368,7 @@ class TicketRepository {
     try {
       var response = await api.fetchDepartmentsApi();
       return response['data']['data'];
-    } on AppException catch (e) {
-      print("---this is bug---" + e.toString());
+    } on AppException {
     }
   }
 

@@ -1,31 +1,24 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/size/size.dart';
-import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/model/home/contacts/contacts.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/action/actionStatus.dart';
 import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:open_file/open_file.dart';
-
 import 'package:midesk/accessories/style/HexColor.dart';
 import '../../../../../accessories/size/scale_size.dart';
-import '../../../../../action/actionDialogAssignee.dart';
 import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../components/text_customize.dart';
 import '../../../../../model/home/contacts/contact.dart';
@@ -37,6 +30,7 @@ enum NewScreen { newticket, ticketprofile }
 
 const kGreenColor = Color(0xFF6FC859);
 
+// ignore: must_be_immutable
 class ScreenNewTicket extends StatefulWidget {
   ScreenNewTicket(
       {Key? key,
@@ -72,29 +66,19 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   Object? selectedRadioStatus;
   bool? resultShowItemFile;
   Object? selectedRadioPriority;
-  var _dbStatus = ValueNotifier<String>('');
-  late List<XFile> _image = [];
   late List<File> _files = [];
   final ImagePicker imagePicker = ImagePicker();
   List<XFile>? imageFileList = [];
   File? provider;
   var result;
   final _key = GlobalKey<FormState>();
-  // String? _dbStatus = '';R
-  String _dbCategory = '';
-  String _dbLabel = '';
   final List<String> items = [
     AppString.textPublicReply,
     AppString.textInternalReply
   ];
   String? selectedValue;
+  String _dbLabel = '';
 
-  final _status = [
-    "New",
-    "Open",
-    "Pending",
-    "Solved",
-  ];
 
   final _priority = ["Urgent", "High", "Normal", "Low"];
   final _colorPri = [
@@ -135,7 +119,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       imageFileList!.addAll(selectedImages);
     }
     setState(() {
-      _image = imageFileList!;
     });
   }
 
@@ -220,13 +203,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
+                            alignment: Alignment.center,
+                            padding:
+                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
                             child: const Text(AppString.textCategory,
                                 style: TextStyle(
                                     fontSize: 16.0,
                                     fontWeight: FontWeight.bold)),
-                            alignment: Alignment.center,
-                            padding:
-                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
                           ),
                           Container(
                             margin:
@@ -457,6 +440,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           minLines: 1,
                           maxLines: 2,
                           validator: (value) {
+                            return null;
+                          
                             // if (_formKey.currentState!.validate()) {
 
                             // }
@@ -464,10 +449,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           decoration: InputDecoration(
                             focusedBorder: UnderlineInputBorder(
                                 borderSide:
-                                    new BorderSide(color: Colors.grey[350]!)),
+                                    BorderSide(color: Colors.grey[350]!)),
                             enabledBorder: UnderlineInputBorder(
                                 borderSide:
-                                    new BorderSide(color: Colors.grey[350]!)),
+                                    BorderSide(color: Colors.grey[350]!)),
                             // hintText: AppString.textWriteSubject,
                             fillColor: Colors.grey[50],
                             filled: true,
@@ -596,9 +581,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       state.department.isEmpty
                                           ? ElevatedButton(
                                               onPressed: () {},
-                                              child: const Text(AppString.textAssign),
                                               style: ElevatedButton.styleFrom(
                                                   primary: kBlueColor),
+                                              child: const Text(AppString.textAssign),
                                             )
                                           : Column(
                                               crossAxisAlignment:
@@ -767,12 +752,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       if (value!.isEmpty) {
                         return AppString.textPleaseEnterSubject;
                       }
+                      return null;
                     },
                     decoration: InputDecoration(
                       focusedBorder: UnderlineInputBorder(
-                          borderSide: new BorderSide(color: Colors.grey[350]!)),
+                          borderSide: BorderSide(color: Colors.grey[350]!)),
                       enabledBorder: UnderlineInputBorder(
-                          borderSide: new BorderSide(color: Colors.grey[350]!)),
+                          borderSide: BorderSide(color: Colors.grey[350]!)),
                       hintText: AppString.textWriteSubject,
                       fillColor: Colors.grey[50],
                       filled: true,
@@ -897,6 +883,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           dialogAssigneeCreate(
                                               state: state, contextt: context);
                                         },
+                                        style: ElevatedButton.styleFrom(
+                                            primary: kBlueColor),
                                         child: RichText(
                                             text: const TextSpan(children: [
                                           TextSpan(
@@ -908,8 +896,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           //       color: kRedColor,
                                           //     ))
                                         ])),
-                                        style: ElevatedButton.styleFrom(
-                                            primary: kBlueColor),
                                       )
                                     : Column(
                                         crossAxisAlignment:
@@ -1177,10 +1163,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 leading: CircleAvatar(
+                                    backgroundColor: Colors.amber,
                                     child: Text(state.departments[index]
                                             ['team_name']
-                                        .toString()[0]),
-                                    backgroundColor: Colors.amber),
+                                        .toString()[0])),
                                 subtitle: Text(
                                   state.departments[index]['countAgent']
                                           .toString() +
@@ -1587,9 +1573,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   if (state.state ==
                                       StateStatus.loadingDepartment) {
                                     return const SizedBox(
+                                        height: 400.0,
                                         child: Center(
-                                            child: CircularProgressIndicator()),
-                                        height: 400.0);
+                                            child: CircularProgressIndicator()));
                                   }
                                   if (state.state == StateStatus.success) {
                                     return SizedBox(
@@ -1631,13 +1617,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                           TextOverflow.ellipsis,
                                                     ),
                                                     leading: CircleAvatar(
+                                                      backgroundColor:
+                                                          Colors.blue,
                                                       child: Text(state
                                                           .contacts
                                                           .data[index]
                                                           .fullname[0]
                                                           .toString()),
-                                                      backgroundColor:
-                                                          Colors.blue,
                                                     ),
                                                     subtitle: Text(
                                                       state.contacts.data[index]
@@ -1672,9 +1658,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     );
                                   }
                                   return const SizedBox(
+                                      height: 400.0,
                                       child: Center(
-                                          child: CircularProgressIndicator()),
-                                      height: 400.0);
+                                          child: CircularProgressIndicator()));
                                 },
                               ),
                               Padding(
@@ -1698,9 +1684,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                   Icon(Icons.add, size: 14.0),
                                             ),
                                             Padding(
-                                              child: Text(AppString.btnAddnew),
                                               padding:
                                                   EdgeInsets.only(left: 5.0),
+                                              child: Text(AppString.btnAddnew),
                                             )
                                           ],
                                         )),
@@ -1887,9 +1873,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     icon: const Icon(Icons.highlight_remove_sharp)),
                 isDense: true,
                 focusedBorder: UnderlineInputBorder(
-                    borderSide: new BorderSide(color: Colors.grey[350]!)),
+                    borderSide: BorderSide(color: Colors.grey[350]!)),
                 enabledBorder: UnderlineInputBorder(
-                    borderSide: new BorderSide(color: Colors.grey[350]!)))),
+                    borderSide: BorderSide(color: Colors.grey[350]!)))),
       ),
     );
   }
@@ -1914,9 +1900,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     icon: const Icon(Icons.highlight_remove_sharp)),
                 isDense: true,
                 focusedBorder: UnderlineInputBorder(
-                    borderSide: new BorderSide(color: Colors.grey[350]!)),
+                    borderSide: BorderSide(color: Colors.grey[350]!)),
                 enabledBorder: UnderlineInputBorder(
-                    borderSide: new BorderSide(color: Colors.grey[350]!)))),
+                    borderSide: BorderSide(color: Colors.grey[350]!)))),
       ),
     );
   }
@@ -1938,6 +1924,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: kEFEFEF,
+                  ),
                   child: DefaultTextStyle(
                       style: const TextStyle(color: Colors.black),
                       child: Column(
@@ -1983,11 +1973,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             ),
                           )
                         ],
-                      )),
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kEFEFEF,
-                  )),
+                      ))),
             ),
           );
         });
@@ -2008,6 +1994,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Container(
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                      color: kF4F4F4,
+                    ),
                     child: DefaultTextStyle(
                         style: const TextStyle(color: Colors.black),
                         child: Column(
@@ -2052,11 +2042,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               ),
                             )
                           ],
-                        )),
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                      color: kF4F4F4,
-                    )),
+                        ))),
               ),
             ),
           );
@@ -2077,6 +2063,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: kF4F4F4,
+                  ),
                   child: DefaultTextStyle(
                       style: const TextStyle(color: Colors.black),
                       child: Column(
@@ -2100,11 +2090,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             child: widget,
                           )
                         ],
-                      )),
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kF4F4F4,
-                  )),
+                      ))),
             ),
           );
         });
@@ -2112,7 +2098,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   _buildItemLabel(BuildContext context, dynamic title, List<dynamic> data,
       TicketNewState state) {
-    return ListView(children: [
+    return ListView(shrinkWrap: true, children: [
       for (var item in data)
         GestureDetector(
           onTap: () async {
@@ -2151,7 +2137,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             ),
           ),
         )
-    ], shrinkWrap: true);
+    ]);
   }
 
   _buildItemLabelChild(
@@ -2231,6 +2217,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
                 padding: const EdgeInsets.all(10.0),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(item['name'].toString()),
                     Container(
@@ -2239,7 +2226,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       width: 20.0,
                     )
                   ],
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 )),
           ),
       ],
@@ -2267,6 +2253,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             horizontal: 20.0, vertical: 5.0),
                         padding: const EdgeInsets.all(10.0),
                         child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(status[index].toString()),
                             Container(
@@ -2275,7 +2262,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               width: 20.0,
                             )
                           ],
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         )),
                   );
                 },
@@ -2349,9 +2335,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     minLines: 1,
                     decoration: InputDecoration(
                       focusedBorder: UnderlineInputBorder(
-                          borderSide: new BorderSide(color: Colors.grey[350]!)),
+                          borderSide: BorderSide(color: Colors.grey[350]!)),
                       enabledBorder: UnderlineInputBorder(
-                          borderSide: new BorderSide(color: Colors.grey[350]!)),
+                          borderSide: BorderSide(color: Colors.grey[350]!)),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                       hintText: AppString.textEnteradescription,
                       hintStyle: const TextStyle(fontSize: 13.0, color: kD9D9D9),
@@ -2409,12 +2395,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             child: HeroMode(
                                               enabled: false,
                                               child: Hero(
+                                                  tag: 'photo',
                                                   child: Image.file(
                                                     File(state
                                                         .images[index].path),
                                                     fit: BoxFit.contain,
-                                                  ),
-                                                  tag: 'photo'),
+                                                  )),
                                             ),
                                           ),
                                         ],

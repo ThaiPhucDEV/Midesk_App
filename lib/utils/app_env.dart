@@ -8,6 +8,9 @@ class AppEnvironment {
   //DEV
   String url_dev = dotenv.get('DEV_URL', fallback: '');
 
+  String url_chat_base = dotenv.get('SOCKET_URL', fallback: '');
+  String url_view_base = dotenv.get('SOCKET_URL_VIEW', fallback: '');
+
   String getApiURL() {
     // if (kReleaseMode) {
     //   return url;
@@ -15,6 +18,14 @@ class AppEnvironment {
     //   return url_dev;
     // }
     return url_dev;
+  }
+
+  String getSocketURL(String type){
+    if(type.contains('chat')){
+      return url_chat_base;
+    }else{
+      return url_view_base;
+    }
   }
 
   Future<Map<String, String>> parseStringToMap(

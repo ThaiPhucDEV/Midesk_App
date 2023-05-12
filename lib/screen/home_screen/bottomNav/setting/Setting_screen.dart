@@ -1,7 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +8,6 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
-import 'package:midesk/network/rest_api.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/preference_utils.dart';
@@ -63,7 +60,6 @@ class _SettingScreenState extends State<SettingScreen> {
               print(value),
               BlocProvider.of<AuthenticationBloc>(context)
                   .add(AuthenticationLoggedOut()),
-              DioHttpProvider().performLogout(),
               PreferenceUtils.remove("profile"),
               print("#########################################")
             });
@@ -81,6 +77,7 @@ class _SettingScreenState extends State<SettingScreen> {
       AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
       return androidDeviceInfo.androidId; // unique ID on Android
     }
+    return null;
   }
 
   @override
@@ -99,13 +96,13 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Widget info({required String value1, required dynamic widget}) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 5.0),
+      padding: const EdgeInsets.symmetric(vertical: 5.0),
       child: Row(
         children: [
           Expanded(
             child: Text(
               value1,
-              style: TextStyle(fontWeight: FontWeight.w500),
+              style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
           Expanded(
@@ -146,7 +143,7 @@ class _SettingScreenState extends State<SettingScreen> {
                   children: [
                     checkimg
                         ? Container(
-                            padding: EdgeInsets.only(top: 8.0, bottom: 15.0),
+                            padding: const EdgeInsets.only(top: 8.0, bottom: 15.0),
                             child: itemAvatar(
                               heigth: 80,
                               width: 80,
@@ -167,7 +164,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         value1: AppString.textName,
                         widget: Text(
                           user.data_user.fullname,
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         )),
                     // user.departments.length == 1 || user.departments.isEmpty
                     // info(
@@ -206,7 +203,7 @@ class _SettingScreenState extends State<SettingScreen> {
                       // text(data: AppString.btnChangePassword),
                       ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            shape: StadiumBorder(),
+                            shape: const StadiumBorder(),
                             // side: BorderSide(color: Colors.black, width: 0.6),
                             primary: kGreenColor,
                           ),
@@ -243,7 +240,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         fontWeight: FontWeight.bold),
                   ),
                 ),
-                Align(
+                const Align(
                   alignment: Alignment.topLeft,
                   child: Text(
                     AppString.textPowerby,
@@ -256,12 +253,12 @@ class _SettingScreenState extends State<SettingScreen> {
                   children: [
                     RichText(
                         text: TextSpan(children: <TextSpan>[
-                      TextSpan(
+                      const TextSpan(
                           text: AppString.textVersion,
                           style: TextStyle(color: kBlackColor)),
                       TextSpan(
                           text: _packageInfo.version,
-                          style: TextStyle(color: kBlackColor))
+                          style: const TextStyle(color: kBlackColor))
                     ])),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -273,7 +270,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                   AppString.urlTextPrivacy,
                                   AppString.textPrivacy);
                             },
-                            child: Text(
+                            child: const Text(
                               AppString.textPrivacy,
                               style: TextStyle(
                                   fontWeight: FontWeight.normal,
@@ -281,13 +278,13 @@ class _SettingScreenState extends State<SettingScreen> {
                                   fontSize: 12,
                                   decoration: TextDecoration.underline),
                             )),
-                        Text('|'),
+                        const Text('|'),
                         TextButton(
                             onPressed: () {
                               _handleURLButtonPress(context,
                                   AppString.urlTextTerms, AppString.textTerms);
                             },
-                            child: Text(
+                            child: const Text(
                               AppString.textTerms,
                               style: TextStyle(
                                   fontWeight: FontWeight.normal,
@@ -317,7 +314,7 @@ class _SettingScreenState extends State<SettingScreen> {
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Text(
         data.toString(),
-        style: TextStyle(
+        style: const TextStyle(
             color: Color.fromARGB(255, 93, 153, 95),
             fontWeight: FontWeight.w600),
       ),

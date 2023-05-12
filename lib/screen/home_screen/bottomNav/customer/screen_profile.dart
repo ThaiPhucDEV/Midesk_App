@@ -665,7 +665,18 @@ class _ScreenProfileState extends State<ScreenProfile>
   void callStateChanged(Call call, CallState state) {
     //NO OP
     if (state.state == CallStateEnum.CALL_INITIATION) {
+      // Navigator.push(
+      //   context,
+      //   CupertinoPageRoute(
+      //     builder: (context) => CallScreenWidget(helper, call),
+      //   ),
+      // );
       ContextService.pushNamed('/callscreen', arguments: call);
+
+
+      // Navigator.of(context).push(CallRoute(
+      //                   title: 'Call Screen',helper: helper!, call: call
+      //                 ));
     }
   }
 

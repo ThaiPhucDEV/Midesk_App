@@ -1,5 +1,5 @@
-import 'dart:async';
 import 'dart:convert';
+import 'dart:core';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/constants.dart';
@@ -11,14 +11,27 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../network/rest_api.dart';
 
 class SocketService {
+
+  // static String? type;
+  
+  // static void setType(String value) {
+  //   type = value;
+  // }
+
   io.Socket _socket = io.io(serverUrl, {
     "transports": ['websocket'],
     "autoConnect": false
   });
+  
+  String _userName = '';
 
   String? get userId => _socket.id;
 
   connect() async {
+    _socket = io.io(serverUrl, {
+    "transports": ['websocket'],
+    "autoConnect": false
+  });
     try {
       Map<String, dynamic>? userMap =
           jsonDecode(PreferenceUtils.getString("profile")!);
@@ -47,6 +60,7 @@ class SocketService {
   }
 
   void setUserName(String name) {
+    _userName = name;
   }
 
   // typing() {
@@ -91,7 +105,7 @@ class SocketService {
   listenMessage(Function(List<BaseMessenger>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      print('this is data :$value');
+      print('this is data :' + value.toString());
       if (json.isEmpty) {
         onData([]);
       } else {
@@ -174,6 +188,7 @@ class SocketService {
   }
 
   Future<List<dynamic>> fileUpload(List<String> filepath) async {
+    List uploadList = [];
     var formData = FormData();
     for (var file in filepath) {
       formData.files.addAll([

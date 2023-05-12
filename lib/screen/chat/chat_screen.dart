@@ -1,30 +1,21 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_speed_dial/flutter_speed_dial.dart';
-import 'package:jwt_decode/jwt_decode.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
-import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/chat_bloc/chat_cubit.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
-import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
-import 'package:midesk/screen/chat/views/widget/bottom_loader.dart';
-import 'package:midesk/service/rtc_service/connected_rtc_service.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:midesk/theme/avatar.dart';
 import 'package:midesk/theme/image.dart';
-import 'package:midesk/utils/magic_search.dart';
-import 'package:midesk/utils/preference_utils.dart';
 
 import '../../components/text_customize.dart';
 import '../../libs/sip_ua.dart';
@@ -41,8 +32,7 @@ class ChatsScreen extends StatefulWidget {
   _ChatsScreenState createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen>
-    implements SipUaHelperListener {
+class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListener {
   final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
@@ -213,50 +203,50 @@ class _ChatsScreenState extends State<ChatsScreen>
           ]),
         ]),
       )),
-      floatingActionButton: SpeedDial(
-        // visible: authorize.IsView(
-        //     'dashboard_cskh'), // Check isView not show floating
-        icon: Icons.call,
-        spacing: 3,
-        overlayColor: Colors.white,
-        backgroundColor: Colors.green,
-        animatedIconTheme: const IconThemeData.fallback(),
-        shape: const CircleBorder(),
-        onPress: () => Navigator.push(
-          context,
-          CupertinoPageRoute(
-            builder: (context) => CallContent(helper),
-          ),
-        ),
-        // children: [
-        //   SpeedDialChild(
-        //     child: !rmIcons ? const Icon(Icons.call) : null,
-        //     backgroundColor: const Color.fromARGB(255, 98, 59, 241),
-        //     foregroundColor: Colors.white,
-        //     onTap: () => Navigator.push(
-        //       context,
-        //       CupertinoPageRoute(
-        //         builder: (context) => CallContent(helper),
-        //       ),
-        //     ),
-        //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-        //   ),
-        //   SpeedDialChild(
-        //     child: !rmIcons ? const Icon(Icons.account_circle) : null,
-        //     backgroundColor: Colors.red,
-        //     foregroundColor: Colors.white,
-        //     //label: 'First',
-        //     onTap: () => setState(() => rmIcons = !rmIcons),
-        //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-        //   ),
-        //   SpeedDialChild(
-        //     child: !rmIcons ? const Icon(Icons.brush) : null,
-        //     backgroundColor: Colors.deepOrange,
-        //     foregroundColor: Colors.white,
-        //     onTap: () => debugPrint('SECOND CHILD'),
-        //   ),
-        // ],
-      ),
+      // floatingActionButton: SpeedDial(
+      //   // visible: authorize.IsView(
+      //   //     'dashboard_cskh'), // Check isView not show floating
+      //   icon: Icons.call,
+      //   spacing: 3,
+      //   overlayColor: Colors.white,
+      //   backgroundColor: Colors.green,
+      //   animatedIconTheme: const IconThemeData.fallback(),
+      //   shape: const CircleBorder(),
+      //   onPress: () => Navigator.push(
+      //     context,
+      //     CupertinoPageRoute(
+      //       builder: (context) => CallContent(helper),
+      //     ),
+      //   ),
+      //   // children: [
+      //   //   SpeedDialChild(
+      //   //     child: !rmIcons ? const Icon(Icons.call) : null,
+      //   //     backgroundColor: const Color.fromARGB(255, 98, 59, 241),
+      //   //     foregroundColor: Colors.white,
+      //   //     onTap: () => Navigator.push(
+      //   //       context,
+      //   //       CupertinoPageRoute(
+      //   //         builder: (context) => CallContent(helper),
+      //   //       ),
+      //   //     ),
+      //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+      //   //   ),
+      //   //   SpeedDialChild(
+      //   //     child: !rmIcons ? const Icon(Icons.account_circle) : null,
+      //   //     backgroundColor: Colors.red,
+      //   //     foregroundColor: Colors.white,
+      //   //     //label: 'First',
+      //   //     onTap: () => setState(() => rmIcons = !rmIcons),
+      //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+      //   //   ),
+      //   //   SpeedDialChild(
+      //   //     child: !rmIcons ? const Icon(Icons.brush) : null,
+      //   //     backgroundColor: Colors.deepOrange,
+      //   //     foregroundColor: Colors.white,
+      //   //     onTap: () => debugPrint('SECOND CHILD'),
+      //   //   ),
+      //   // ],
+      // ),
     );
   }
 

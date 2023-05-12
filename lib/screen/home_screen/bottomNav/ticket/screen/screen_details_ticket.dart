@@ -1,9 +1,6 @@
-// ignore_for_file: unnecessary_null_comparison
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 import 'dart:ui';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
@@ -12,9 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_connect/http/src/utils/utils.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
@@ -34,7 +29,6 @@ import 'package:path/path.dart' as p;
 import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
 import '../../../../../utils/app_string.dart';
@@ -1165,7 +1159,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     try {
       XFile? image = await ImagePicker().pickImage(source: ImageSource.camera);
       _cubit.loadingImageCamera(imagePatch: image!);
-    } on PlatformException catch (e) {
+    } on PlatformException {
       print('object error');
     }
   }

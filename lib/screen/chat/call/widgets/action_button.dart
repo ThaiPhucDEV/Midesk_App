@@ -36,8 +36,8 @@ class _ActionButtonState extends State<ActionButton> {
       mainAxisAlignment: MainAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        GestureDetector(
-            onLongPress: widget.onLongPress,
+        InkWell(
+            //onLongPress: widget.onLongPress,
             onTap: widget.onPressed,
             child: RawMaterialButton(
               onPressed: widget.onPressed,
@@ -47,6 +47,7 @@ class _ActionButtonState extends State<ActionButton> {
                   (widget.checked ? Colors.blue : Colors.white),
               elevation: 10.0,
               shape: const CircleBorder(),
+              highlightColor: Colors.white,
               child: Padding(
                 padding: const EdgeInsets.all(15.0),
                 child: widget.number
@@ -56,14 +57,15 @@ class _ActionButtonState extends State<ActionButton> {
                             Text('${widget.title}',
                                 style: TextStyle(
                                   fontSize: 18,
-                                  color: widget.fillColor ?? Colors.grey[500],
+                                  color: widget.fillColor ?? Colors.white,
                                 )),
                             Text('${widget.subTitle}'.toUpperCase(),
                                 style: TextStyle(
                                   fontSize: 8,
-                                  color: widget.fillColor ?? Colors.grey[500],
+                                  color: widget.fillColor ?? Colors.white,
                                 ))
                           ])
+                    // ignore: avoid_unnecessary_containers
                     : Container(
                         child: Icon(
                           widget.icon,
@@ -88,7 +90,7 @@ class _ActionButtonState extends State<ActionButton> {
                         widget.title!,
                         style: TextStyle(
                           fontSize: 15.0,
-                          color: widget.fillColor ?? Colors.grey[500],
+                          color: widget.fillColor ?? Colors.white,
                         ),
                       ),
               )

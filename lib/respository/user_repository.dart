@@ -1,10 +1,6 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'dart:convert' show jsonDecode, jsonEncode;
-// ignore: import_of_legacy_library_into_null_safe
-import 'package:midesk/constants.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
-import 'package:midesk/main.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:midesk/network/rest_api.dart';

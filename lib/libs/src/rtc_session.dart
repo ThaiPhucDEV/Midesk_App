@@ -624,9 +624,6 @@ class RTCSession extends EventManager implements Owner {
       }
     }
 
-
-
-
     if (_status == C.STATUS_TERMINATED) {
       throw Exceptions.InvalidStateError('terminated');
     }
@@ -764,7 +761,7 @@ class RTCSession extends EventManager implements Owner {
           _is_canceled = true;
           _cancel_reason = cancel_reason;
         } else if (_status == C.STATUS_1XX_RECEIVED) {
-          _request.cancel(cancel_reason);
+          _request.cancel(cancel_reason ?? 'Canceled');
         }
 
         _status = C.STATUS_CANCELED;
@@ -1063,9 +1060,9 @@ class RTCSession extends EventManager implements Owner {
       return false;
     }
 
-    if (!_isReadyToReOffer()) {
-      return false;
-    }
+    // if (!_isReadyToReOffer()) {
+    //   return false;
+    // }
 
     _localHold = true;
     _onhold('local');
@@ -1114,9 +1111,9 @@ class RTCSession extends EventManager implements Owner {
       return false;
     }
 
-    if (!_isReadyToReOffer()) {
-      return false;
-    }
+    // if (!_isReadyToReOffer()) {
+    //   return false;
+    // }
 
     _localHold = false;
     _onunhold('local');

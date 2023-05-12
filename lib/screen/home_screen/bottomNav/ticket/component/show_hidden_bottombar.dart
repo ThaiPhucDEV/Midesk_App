@@ -1,9 +1,6 @@
-// ignore_for_file: unused_import
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/src/widgets/framework.dart';
-// ignore: implementation_imports
 import 'package:flutter/src/widgets/placeholder.dart';
 
 class ShowHideBottomBar extends StatefulWidget {

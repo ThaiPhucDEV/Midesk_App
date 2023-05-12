@@ -1,7 +1,4 @@
-// ignore_for_file: must_be_immutable
-
 import 'dart:convert';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,12 +15,12 @@ import 'package:midesk/service/socket/socket_service.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/src/auths/authorize.dart';
-import '../../../../model/home/contacts/contact.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
 
+// ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
   SIPUAHelper _helper;
   ScreenInformation(this._helper ,{Key? key, required this.id})
@@ -514,5 +511,3 @@ class _ScreenInformationState extends State<ScreenInformation> {
     Navigator.pop(context);
   }
 }
-
-// all change

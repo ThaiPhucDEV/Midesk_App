@@ -11,11 +11,8 @@ import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../bloc/auth_bloc/auth_bloc.dart';
-import '../bloc/auth_bloc/auth_event.dart';
 import '../utils/app_env.dart';
 import 'app_exception.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../main.dart';
 
 class DioHttpProvider {
