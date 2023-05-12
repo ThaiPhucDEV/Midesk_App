@@ -1060,9 +1060,9 @@ class RTCSession extends EventManager implements Owner {
       return false;
     }
 
-    if (!_isReadyToReOffer()) {
-      return false;
-    }
+    // if (!_isReadyToReOffer()) {
+    //   return false;
+    // }
 
     _localHold = true;
     _onhold('local');
@@ -1111,9 +1111,9 @@ class RTCSession extends EventManager implements Owner {
       return false;
     }
 
-    if (!_isReadyToReOffer()) {
-      return false;
-    }
+    // if (!_isReadyToReOffer()) {
+    //   return false;
+    // }
 
     _localHold = false;
     _onunhold('local');
