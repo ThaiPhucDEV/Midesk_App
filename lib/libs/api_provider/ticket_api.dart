@@ -332,7 +332,9 @@ class TicketAPI {
     try {
       var result =
           await _apiDioHttpProvider.dioDeleteRequestWithV2('ticket/$id');
+
       print('Result from server ' + result.toString());
+      return result;
     } on AppException catch (e) {
       return Future.error(e);
     }

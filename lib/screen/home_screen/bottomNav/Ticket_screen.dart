@@ -133,7 +133,10 @@ class _TicketScreenState extends State<TicketScreen> {
                     fontWeight: FontWeight.w300),
               ));
             }
-            return SafeArea(child: buildBody());
+            if (state.status == StateStatus.success) {
+              return SafeArea(child: buildBody());
+            }
+            return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
           },
         ),
         // body: NestedScrollView(

@@ -241,7 +241,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
       limit = 10;
     }
-    emit(state.copyWith(status: StateStatus.loading, page: state.page = 1));
+    emit(state.copyWith(page: 1));
     await repository
         .fetchTicketsRepo(id: id ?? 0, filter: state.filter, page: 1)
         .then((value) {
@@ -293,26 +293,37 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   /*----ticket contacts---*/
-  Future actionChangeFilter({
+  actionChangeFilter({
     required FilterTimeTicketContact filterTimeTicket,
     required int id,
     required FilterTicketStatus filterTicketStatus,
   }) async {
     emit(state.copyWith(status: StateStatus.loading));
-    await repository
-        .fetchTicketContacts(
-            id: id,
-            page: state.page,
-            filter: filterTimeTicket,
-            filterTicketStatus: filterTicketStatus)
-        .then((value) {
+    try {
+      await repository
+          .fetchTicketContacts(
+              id: id,
+              page: state.page,
+              filter: filterTimeTicket,
+              filterTicketStatus: filterTicketStatus)
+          .then((value) {
+        emit(state.copyWith(
+          contacts: value,
+          status: StateStatus.success,
+          filterTimeTicketContact: FilterTimeTicketContact.home,
+          filterTicketStatus: FilterTicketStatus.statusDefault,
+        ));
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(status: StateStatus.failure, message: error));
+      });
+    } catch (e) {
       emit(state.copyWith(
-        contacts: value,
-        status: StateStatus.success,
+        status: StateStatus.failure,
+        message: e.toString(),
         filterTimeTicketContact: FilterTimeTicketContact.home,
         filterTicketStatus: FilterTicketStatus.statusDefault,
       ));
-    });
+    }
   }
 
   Future<void> loadTicketsContact(
@@ -324,6 +335,9 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(
           status: StateStatus.loading, message: "loading status"));
     }
+    emit(state.copyWith(
+      status: StateStatus.loading,
+    ));
     await repository
         .fetchTicketContacts(
             page: state.page,

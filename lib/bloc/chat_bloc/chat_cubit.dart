@@ -63,31 +63,19 @@ class ChatCubit extends Cubit<ChatState> {
     int page = 1;
     var oldChats = <ChatMessage>[];
     if (refresh == true) {
-      emit(state.copyWith(status: StateStatus.loading, page: 1));
-      emit(state.copyWith(chats: oldChats));
-      ChatRepository().fetchChat(page: page).then((response) {
-        var newData = response['data']['data'] != null
-            ? (response['data']['data'] as List)
-                .map((e) => ChatMessage.fromRawJson(e))
-                .toList()
-            : (response['data']['data']);
-        emit(state.copyWith(chats: newData, status: StateStatus.loaded));
-      }).onError((String error, stackTrace) {
-        emit(state.copyWith(status: StateStatus.failure, mess: error));
-      });
+      emit(state.copyWith(
+          status: StateStatus.loading, page: 1, chats: oldChats));
     }
-    if (refresh == false) {
-      ChatRepository().fetchChat(page: page).then((response) {
-        var newData = response['data']['data'] != null
-            ? (response['data']['data'] as List)
-                .map((e) => ChatMessage.fromRawJson(e))
-                .toList()
-            : (response['data']['data']);
-        emit(state.copyWith(chats: newData, status: StateStatus.loaded));
-      }).onError((String error, stackTrace) {
-        emit(state.copyWith(status: StateStatus.failure, mess: error));
-      });
-    }
+    ChatRepository().fetchChat(page: page).then((response) {
+      var newData = response['data']['data'] != null
+          ? (response['data']['data'] as List)
+              .map((e) => ChatMessage.fromRawJson(e))
+              .toList()
+          : (response['data']['data']);
+      emit(state.copyWith(chats: newData, status: StateStatus.loaded));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, mess: error));
+    });
   }
 
   Future searchContactsCubit({required String data}) async {

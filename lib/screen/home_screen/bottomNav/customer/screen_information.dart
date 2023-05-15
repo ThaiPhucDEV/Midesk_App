@@ -33,6 +33,7 @@ class ScreenInformation extends StatefulWidget {
 
 class _ScreenInformationState extends State<ScreenInformation> {
   late ContactsCubit _cubit;
+  late TicketsCubit _ticketsCubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var auth = Authorize();
   final _dbTab1 = [
@@ -44,6 +45,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
+    _ticketsCubit = context.read<TicketsCubit>();
     _cubit.fetchDetailContacts(id: widget.id);
     super.initState();
     bool Editmode = false;
@@ -66,7 +68,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
               onPressed: () {
                 Navigator.pop(context);
               },
-              icon: Icon(
+              icon: const Icon(
                 Icons.keyboard_backspace_rounded,
                 color: Colors.white,
               ),
@@ -141,14 +143,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       contact: state.contact,
                       type: typeScreen.fromTicket,
                     ),
-                    BlocProvider(
-                        create: (context) =>
-                            TicketsCubit(TicketRepository(), SocketChat()),
-                        child: ScreenTicketsContact(
-                          contact: state.contact,
-                          filterTicketStatus: FilterTicketStatus.statusDefault,
-                          filterTimeTicketContact: FilterTimeTicketContact.home,
-                        ))
+                    ScreenTicketsContact(
+                        contact: state.contact,
+                        filterTicketStatus: FilterTicketStatus.statusDefault,
+                        filterTimeTicketContact: FilterTimeTicketContact.home)
                     // if ((auth.IsView('social')))
                     //   ScreenActivity(
                     //     ticket: state.contact,
@@ -470,7 +468,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                 ),
                                 ElevatedButton(
                                   onPressed: () {
-                                    handleSubmitFilter(context, state);
+                                    _ticketsCubit.actionChangeFilter(
+                                        filterTicketStatus:
+                                            state.filterTicketStatus,
+                                        id: state.idcontact,
+                                        filterTimeTicket:
+                                            state.filterTimeTicketContact);
+                                    Navigator.pop(context);
                                   },
                                   style: ElevatedButton.styleFrom(
                                       shape: const StadiumBorder(),
@@ -507,5 +511,3 @@ class _ScreenInformationState extends State<ScreenInformation> {
     Navigator.pop(context);
   }
 }
-
-// all change

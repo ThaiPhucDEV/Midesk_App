@@ -12,8 +12,10 @@ class NotificationCubit extends Cubit<NotificationState> {
   NotificationCubit(this.repo) : super(const NotificationState());
   NotificationRepo repo;
 
-  fetchNotifications({required int id}) async {
-    emit(state.copyWith(state: StateNotifiCation.loading));
+  fetchNotifications({required int id, bool refresh = false}) async {
+    if (refresh == true) {
+      emit(state.copyWith(state: StateNotifiCation.loading));
+    }
     await repo.fetchNotifications(id: id).then((value) {
       var lengthTo = value['to'] ?? 0;
       int lengthTotal = value['total'] ?? 0;

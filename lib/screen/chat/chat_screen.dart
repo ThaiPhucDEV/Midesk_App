@@ -71,7 +71,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChats(refresh: true);
+    _cubit.fetchChats();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
   }
@@ -228,20 +228,58 @@ class _ChatsScreenState extends State<ChatsScreen> {
     }
 
     return RefreshIndicator(onRefresh: () async {
-      _cubit.fetchChats(
-        refresh: true,
-      );
+      _cubit.fetchChats(refresh: true);
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       List<ChatMessage> posts = [];
       bool isLoading = false;
       if (state.status == StateStatus.loading) {
-        // posts = state.chats;
-        // return _loadingIndicator();
         return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
       }
       isLoading = true;
       if (state.status == StateStatus.loaded) {
         posts = state.chats;
+        return Container(
+          color: Colors.white,
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView.builder(
+                  key: refreshKey,
+                  shrinkWrap: true,
+                  controller: widget.scrollController,
+                  itemBuilder: (context, index) {
+                    if (index == posts.length) {
+                      return Container(
+                        color: Colors.white,
+                        child: Align(
+                            alignment: Alignment.center,
+                            child: (state.canLoadmore == true)
+                                ? const Padding(
+                                    padding:
+                                        EdgeInsets.symmetric(vertical: 8.0),
+                                    child: CircularProgressIndicator(
+                                      color: kThemeApp,
+                                    ),
+                                  )
+                                : const Text(
+                                    'No chat to load!',
+                                    style: TextStyle(
+                                        fontSize: 14.0, color: Colors.black54),
+                                  )),
+                      );
+                    }
+                    return ChatCard(
+                        chats: posts[index],
+                        press: () {
+                          onTap(posts[index]);
+                        });
+                  },
+                  itemCount: posts.length + 1,
+                ),
+              ),
+            ],
+          ),
+        );
       }
       if (state.status == StateStatus.failure) {
         return Center(
@@ -264,48 +302,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
           ),
         );
       }
-
-      return Container(
-        color: Colors.white,
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView.builder(
-                key: refreshKey,
-                shrinkWrap: true,
-                controller: widget.scrollController,
-                itemBuilder: (context, index) {
-                  if (index == posts.length) {
-                    return Container(
-                      color: Colors.white,
-                      child: Align(
-                          alignment: Alignment.center,
-                          child: (state.canLoadmore == true)
-                              ? const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 8.0),
-                                  child: CircularProgressIndicator(
-                                    color: kThemeApp,
-                                  ),
-                                )
-                              : const Text(
-                                  'No chat to load!',
-                                  style: TextStyle(
-                                      fontSize: 14.0, color: Colors.black54),
-                                )),
-                    );
-                  }
-                  return ChatCard(
-                      chats: posts[index],
-                      press: () {
-                        onTap(posts[index]);
-                      });
-                },
-                itemCount: posts.length + 1,
-              ),
-            ),
-          ],
-        ),
-      );
+      return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
     }));
   }
 

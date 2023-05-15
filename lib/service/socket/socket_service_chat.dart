@@ -31,10 +31,6 @@ class SocketChat {
           jsonDecode(PreferenceUtils.getString("profile")!);
       var user = User.fromJson(userMap!);
       String fullname = user.data_user.fullname;
-      // _socket = io.io(serverUrl, {
-      //   "transports": ['websocket'],
-      //   "autoConnect": false
-      // });
       _socket.connect();
       _socket.on('connect', (data) {
         _socket.emit('room', {
@@ -57,38 +53,17 @@ class SocketChat {
     _userName = name;
   }
 
-  // typing() {
-  //   _socket.on('TYPING_SOCIAL', (data) {
-  //     // print('typing...' + data.toString());
-  //     // if (data['action'] == 'typing') {
-  //     //   return true;
-  //     // } else if (data['action'] == 'stop') {
-  //     //   return false;
-  //     // }
-  //   });
-  // }
-
   handleTyping(Function(Map<String, dynamic>) onData) {
     _socket.on('TYPING_SOCIAL', (data) {
       print('typing...' + data.toString());
       onData(data);
-      // if (data['action'] == 'typing') {
-      //   return true;
-      // } else if (data['action'] == 'stop') {
-      //   return false;
-      // }
     });
   }
 
-  handleUpdate() {
+  handleUpdate(Function(List<dynamic>) onData) {
     _socket.on("NEW_UPDATE_TICKET", (data) {
+      onData(data);
       print('UPDATE TICKETTTT' + data.toString());
-
-      // if (data['action'] == 'typing') {
-      //   return true;
-      // } else if (data['action'] == 'stop') {
-      //   return false;
-      // }
     });
   }
 

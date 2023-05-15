@@ -11,7 +11,9 @@ enum StatusDetail {
   failureSearch,
   loadingImage,
   loadingLabel,
-  loadingTag
+  loadingTag,
+  alertUpdateTicket,
+  deleteTag
 }
 
 enum ClassifyComment {
@@ -114,7 +116,7 @@ class TicketDetailState {
 
   TicketDetailState copyWith(
       {Ticketdetail? ticket,
-      StatusDetail? status,
+      StatusDetail? ticketstatus,
       List<String>? selectedCategories,
       List<dynamic>? searchedCategories,
       String? mess,
@@ -193,7 +195,7 @@ class TicketDetailState {
         idRequester: idRequester ?? this.idRequester,
         departments: departments ?? this.departments,
         agents: agents ?? this.agents,
-        ticketstatus: status ?? this.ticketstatus);
+        ticketstatus: ticketstatus ?? this.ticketstatus);
   }
 
   @override

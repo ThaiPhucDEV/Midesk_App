@@ -31,18 +31,19 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
   void initState() {
     cubit = context.read<TicketsCubit>();
     cubit.loadTicketsContact(
-        id: widget.contact.id,
-        filter: FilterTimeTicketContact.home,
-        filterTicketStatus: FilterTicketStatus.statusDefault,
-        refresh: true);
+      id: widget.contact.id,
+      filter: FilterTimeTicketContact.home,
+      filterTicketStatus: FilterTicketStatus.statusDefault,
+    );
     super.initState();
   }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 5.0, vertical: 10.0),
-      child: BlocBuilder<TicketsCubit, TicketsState>(
+      padding: const EdgeInsets.symmetric(horizontal: 5.0, vertical: 10.0),
+      child: BlocConsumer<TicketsCubit, TicketsState>(
+        listener: (context, state) => print(state.contacts),
         builder: (context, state) {
           if (state.status == StateStatus.loading) {
             // return ItemLoading();

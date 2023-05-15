@@ -1,3 +1,5 @@
+import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/newcontact.dart';
 import '../../home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
@@ -27,9 +29,17 @@ class ArgInforContact {
 
 class ArgSeemore {
   final String id;
+  final List<Tags> tag;
+  final int is_isdelete;
+  final String label;
   final bool checkPer;
 
-  ArgSeemore({this.id = '', this.checkPer = false});
+  ArgSeemore(
+      {this.id = '',
+      this.checkPer = false,
+      this.tag = const [],
+      this.is_isdelete = -1,
+      this.label = ''});
 }
 
 class ArgDetailTicket {

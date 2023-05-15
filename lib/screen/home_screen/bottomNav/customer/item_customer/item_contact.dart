@@ -8,16 +8,16 @@ import 'package:midesk/constants.dart';
 import '../../../../../utils/date_common.dart';
 
 class ItemContact extends StatelessWidget {
-  String? nameCircel;
   String email;
   String name;
+  String phone;
   int date;
   ItemContact(
       {Key? key,
-      this.nameCircel,
       required this.email,
       required this.name,
-      required this.date})
+      required this.date,
+      required this.phone})
       : super(key: key);
 
   @override
@@ -51,12 +51,14 @@ class ItemContact extends StatelessWidget {
                         style: TextStyle(fontWeight: FontWeight.bold),
                         maxLines: 1,
                       ),
-                      const SizedBox(
-                        height: 5.0,
-                      ),
                       Text(
                         email,
-                        style: TextStyle(color: Colors.grey),
+                        style: TextStyle(color: Colors.grey, fontSize: 13.0),
+                        maxLines: 1,
+                      ),
+                      Text(
+                        phone,
+                        style: TextStyle(color: Colors.grey, fontSize: 13.0),
                         maxLines: 1,
                       )
                     ],

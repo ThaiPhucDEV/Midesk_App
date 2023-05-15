@@ -40,10 +40,18 @@ class _ContactScreenState extends State<ContactScreen> {
     widget.controllerScroll?.addListener(_scrollListener);
   }
 
+  Icon actionIcon = const Icon(Icons.search, color: Colors.white);
+  Widget appBarTitle = const Text(
+    AppString.textContact,
+    style: TextStyle(color: Colors.white),
+  );
   void onSearch() {
     // ignore: avoid_print
     print('get search from keyword: ${_controller.text}');
-    _bloc.searchContactsCubit(data: _controller.text);
+
+    Future.delayed(Duration(seconds: 3), () {
+      _bloc.searchContactsCubit(data: _controller.text);
+    });
   }
 
   void _scrollListener() {
@@ -69,11 +77,51 @@ class _ContactScreenState extends State<ContactScreen> {
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
-        title: const Text(
-          AppString.textContact,
-        ),
-        centerTitle: true,
         backgroundColor: kAppBar,
+        title: appBarTitle,
+        centerTitle: true,
+        leadingWidth: 54,
+        actions: <Widget>[
+          IconButton(
+              icon: actionIcon,
+              onPressed: () {
+                setState(() {
+                  if (this.actionIcon.icon == Icons.search) {
+                    this.actionIcon = const Icon(Icons.close);
+                    this.appBarTitle = TextField(
+                      onChanged: (value) {
+                        onSearch();
+                      },
+                      controller: _controller,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: InputDecoration(
+                        prefixIcon: IconButton(
+                          icon: const Icon(Icons.search),
+                          onPressed: () {
+                            onSearch();
+                          },
+                          color: Colors.white,
+                        ),
+                        hintText: "Search...",
+                        contentPadding: EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                        hintStyle: const TextStyle(color: Colors.white),
+                        enabledBorder: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.white),
+                        ),
+                        focusedBorder: const UnderlineInputBorder(
+                          borderSide: BorderSide(color: Colors.white),
+                        ),
+                      ),
+                    );
+                  } else {
+                    actionIcon = const Icon(Icons.search);
+                    appBarTitle = const Text(AppString.textContact);
+                    _controller.text = "";
+                    _bloc.fetchContacts();
+                  }
+                });
+              })
+        ],
       ),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Colors.green,
@@ -89,66 +137,66 @@ class _ContactScreenState extends State<ContactScreen> {
           return SafeArea(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                padding: const EdgeInsets.only(bottom: 5.0),
-                color: kAppBar,
-                child: Column(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8.0),
-                      child: Container(
-                        height: SizeExtension.safeBlockHorizontal! * 10,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 20.0, vertical: 2.0),
-                        child: TextFormField(
-                          onChanged: (value) {
-                            if (value.isEmpty) {
-                              onSearch();
-                            }
-                          },
-                          controller: _controller,
-                          cursorColor: Colors.black,
-                          decoration: InputDecoration(
-                            hintText: AppString.textSearch,
-                            hintStyle: const TextStyle(color: kCFCFCF),
-                            contentPadding:
-                                const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16.0),
-                              borderSide: const BorderSide(
-                                color: kF6F6F6,
-                                width: 2.0,
-                              ),
-                            ),
-                            suffixIcon: IconButton(
-                              onPressed: () {
-                                if (_controller.text.isNotEmpty) {
-                                  onSearch();
-                                }
-                                return;
-                              },
-                              icon: const Icon(Icons.search),
-                              color: Colors.black,
-                            ),
+              // Container(
+              //   padding: const EdgeInsets.only(bottom: 5.0),
+              //   color: kAppBar,
+              //   child: Column(
+              //     children: [
+              //       Padding(
+              //         padding: const EdgeInsets.only(bottom: 8.0),
+              //         child: Container(
+              //           height: SizeExtension.safeBlockHorizontal! * 10,
+              //           padding: const EdgeInsets.symmetric(
+              //               horizontal: 20.0, vertical: 2.0),
+              //           child: TextFormField(
+              //             onChanged: (value) {
+              //               if (value.isEmpty) {
+              //                 onSearch();
+              //               }
+              //             },
+              //             controller: _controller,
+              //             cursorColor: Colors.black,
+              //             decoration: InputDecoration(
+              //               hintText: AppString.textSearch,
+              //               hintStyle: const TextStyle(color: kCFCFCF),
+              //               contentPadding:
+              //                   const EdgeInsets.fromLTRB(20.0, 0, 0, 12.0),
+              //               focusedBorder: OutlineInputBorder(
+              //                 borderRadius: BorderRadius.circular(16.0),
+              //                 borderSide: const BorderSide(
+              //                   color: kF6F6F6,
+              //                   width: 2.0,
+              //                 ),
+              //               ),
+              //               suffixIcon: IconButton(
+              //                 onPressed: () {
+              //                   if (_controller.text.isNotEmpty) {
+              //                     onSearch();
+              //                   }
+              //                   return;
+              //                 },
+              //                 icon: const Icon(Icons.search),
+              //                 color: Colors.black,
+              //               ),
 
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(16.0),
-                              borderSide: const BorderSide(
-                                color: kF6F6F6,
-                                width: 10.0,
-                              ),
-                            ),
-                            fillColor: kF6F6F6,
-                            filled: true,
-                            // border: OutlineInputBorder(
-                            //     borderRadius: BorderRadius.circular(15.0)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              //               enabledBorder: OutlineInputBorder(
+              //                 borderRadius: BorderRadius.circular(16.0),
+              //                 borderSide: const BorderSide(
+              //                   color: kF6F6F6,
+              //                   width: 10.0,
+              //                 ),
+              //               ),
+              //               fillColor: kF6F6F6,
+              //               filled: true,
+              //               // border: OutlineInputBorder(
+              //               //     borderRadius: BorderRadius.circular(15.0)),
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
               Expanded(
                 child: BlocBuilder<ContactsCubit, ContactsState>(
                   builder: (context, state) {
@@ -174,7 +222,12 @@ class _ContactScreenState extends State<ContactScreen> {
                     if (state.status == StateStatusContact.loadingSearch) {
                       return ItemLoading();
                     }
-                    return itemLoaded();
+                    if (state.status == StateStatusContact.success) {
+                      return itemLoaded();
+                    }
+                    return LoadingShimmer.loadingShimmer(
+                        type: TypeLoading.contact);
+
                     // return Column(
                     //   children: [
                     //     Expanded(
@@ -199,7 +252,7 @@ class _ContactScreenState extends State<ContactScreen> {
         return Stack(children: [
           RefreshIndicator(
             onRefresh: () async {
-              _bloc.fetchContacts();
+              _bloc.fetchContacts(refresh: true);
             },
             child: ListView.builder(
               controller: widget.controllerScroll,
@@ -239,8 +292,11 @@ class _ContactScreenState extends State<ContactScreen> {
                   },
                   child: ItemContact(
                     name: state.contacts[index].fullname,
+                    phone: state.contacts[index].phone.isEmpty
+                        ? "No phone"
+                        : state.contacts[index].phone,
                     email: state.contacts[index].email == ""
-                        ? "No Email"
+                        ? "No email"
                         : state.contacts[index].email.toString(),
                     date: state.contacts[index].dateupdate,
                   ),

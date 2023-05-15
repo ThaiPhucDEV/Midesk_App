@@ -371,8 +371,7 @@ class TicketRepository {
           page: page,
           filterTimeFilter: filter,
           filterTicketStatus: filterTicketStatus);
-      var data = Datas1.fromJson(response['data']);
-      return data;
+      return Datas1.fromJson(response['data']);
     } on TimeOutException catch (e) {
       return Future.error('Cannot communication to server');
     } on PageNotFoundException catch (e) {
