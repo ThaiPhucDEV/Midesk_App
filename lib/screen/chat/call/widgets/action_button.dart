@@ -57,7 +57,7 @@ class _ActionButtonState extends State<ActionButton> {
                             Text('${widget.title}',
                                 style: TextStyle(
                                   fontSize: 18,
-                                  color: widget.fillColor ?? Colors.white,
+                                  color: widget.fillColor ?? Colors.black,
                                 )),
                             Text('${widget.subTitle}'.toUpperCase(),
                                 style: TextStyle(
