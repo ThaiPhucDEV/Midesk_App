@@ -5,10 +5,10 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/service/socket/socket_service.dart';
 
 import '../../../../model/user/User.dart';
 import '../../../../network/app_exception.dart';
-import '../../../../service/socket/socket_service.dart';
 import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
@@ -17,7 +17,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   final SocketService socket;
   final TicketRepository repository;
 
-  TicketsCubit(this.repository, this.socket) : super(TicketsState()) {
+  TicketsCubit(this.repository, this.socket) : super(TicketsState());
+  initSocket() {
     socket.connect();
     socket.listenMessageTicket(
       (newData) async {
@@ -30,18 +31,19 @@ class TicketsCubit extends Cubit<TicketsState> {
 
         if (int.tryParse(id) == idUser) {
           Ticketdetail dbTicket = await fetchTicketsDetail(idTicket.toString());
-          String channel = dbTicket.channel;
-          String title = dbTicket.title;
-          String nameRequest = dbTicket.requesterInfo.fullname;
-          String ticketId = dbTicket.ticketId;
-          int idticket = dbTicket.id;
-          int priority = dbTicket.priority;
-          String status = dbTicket.status;
-          int datecreate = dbTicket.getTicketsDetail.last.dateCreate;
+          // content: item.getTicketsComment.content,
+          // contentSystem: item.getTicketsComment.contentSystem,
+          var channel = dbTicket.channel;
+          var title = dbTicket.title;
+          var nameRequest = dbTicket.requesterInfo.fullname;
+          var ticketId = dbTicket.ticketId;
+          int dateupdate = dbTicket.dateupdate;
+          var idticket = dbTicket.id;
+          var priority = dbTicket.priority;
+          var status = dbTicket.status;
           String nameAssign = dbTicket.getTicketAssign.fullname;
           String content = dbTicket.getTicketsDetail.last.content;
-          // String contentSymstem = dbTicket.getTicketsDetail.contentSystem;
-
+          // String contentSymstem = dbTicket.getTicketsComment.contentSystem;
           Tickets msgNew = Tickets.empty(
               channel: channel,
               id: idticket,
@@ -50,7 +52,7 @@ class TicketsCubit extends Cubit<TicketsState> {
               getTicketsComment: GetTicketsComment.empty(content: content),
               requesterInfo: RequesterInfo.empty(fullname: nameRequest),
               priority: priority,
-              datecreate: datecreate,
+              dateupdate: dateupdate,
               getTicketsAssign: GetTicketsAssign.empty(fullname: nameAssign),
               status: status);
 
@@ -84,7 +86,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) return;
     emit(state.copyWith(page: state.page + 1));
-    print('[TEST LOADMORE:::] + ${state.page}');
     var data = await repository.fetchTicketsRepo(
       id: id ?? 0,
       filter: state.filter,
@@ -212,13 +213,23 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future getTicketByDepartmentCubit({required int id}) async {
     emit(state.copyWith(status: StateStatus.loading));
-    List<Tickets> data = await repository.getTicketByDepartmentRepo(id: id);
-    emit(state.copyWith(tickets: data, status: StateStatus.success));
+    await repository.getTicketByDepartmentRepo(id: id).then((value) {
+      emit(state.copyWith(tickets: value, status: StateStatus.success));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    });
   }
 
   Future fetchDepartmentsCubit() async {
-    var data = await repository.fetchDepartmentsRepo();
-    emit(state.copyWith(status: StateStatus.success, departments: data));
+    await repository.fetchDepartmentsRepo().then((value) {
+      emit(state.copyWith(status: StateStatus.success, departments: value));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    }).onError((UnauthorisedException error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatus.failureToken,
+          message: 'Please refresh layout !'));
+    });
   }
 
   Future<void> fetchTickets(
@@ -249,24 +260,27 @@ class TicketsCubit extends Cubit<TicketsState> {
       }
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
-    }).onError((AppException error, stackTrace) {
-      if (error is TimeoutException) {
-        emit(state.copyWith(
-            tickets: [], status: StateStatus.failure, message: error.message));
-      }
+    }).onError((String error, stackTrace) {
+      // print(error.message);
+      // print(error.message);
+      // print(error.message);
+      // if (error is TimeoutException) {
+      //   emit(state.copyWith(
+      //     message: error.errorCode.toString(),
+      //     status: StateStatus.failure,
+      //   ));
+      // }
+      // if (error is UnauthorisedException) {
+      //   emit(state.copyWith(
+      //       status: StateStatus.failureToken,
+      //       message: 'Please refresh layout !'));
+      // }
 
-      if (error is PageNotFoundException) {
-        emit(state.copyWith(
-            status: StateStatus.failure, message: 'page not found'));
-      } else if (error is ManyRequestException) {
-        emit(state.copyWith(
-            status: StateStatus.failure, message: 'Many requester to Server'));
-      }
-      if (error is UnauthorisedException) {
-        emit(state.copyWith(
-            status: StateStatus.failureToken,
-            message: 'Please refresh layout !'));
-      }
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    }).onError((UnauthorisedException error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatus.failureToken,
+          message: 'Please refresh layout !'));
     });
   }
 
@@ -287,17 +301,17 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.loading));
     await repository
         .fetchTicketContacts(
-      id: id,
-      page: state.page,
-      filter: filterTimeTicket,
-      filterTicketStatus: filterTicketStatus,
-    )
+            id: id,
+            page: state.page,
+            filter: filterTimeTicket,
+            filterTicketStatus: filterTicketStatus)
         .then((value) {
       emit(state.copyWith(
-          contacts: value,
-          filterTimeTicketContact: FilterTimeTicketContact.home,
-          filterTicketStatus: FilterTicketStatus.statusDefault,
-          status: StateStatus.success));
+        contacts: value,
+        status: StateStatus.success,
+        filterTimeTicketContact: FilterTimeTicketContact.home,
+        filterTicketStatus: FilterTicketStatus.statusDefault,
+      ));
     });
   }
 
