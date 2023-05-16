@@ -98,6 +98,10 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
 
   @override
   void callStateChanged(Call call, CallState callState) {
+
+    print('\n------------------------------------------------------\n');
+    print('[TEST] callStateChanged: ${callState.state.toString()}');
+
     if (callState.state == CallStateEnum.HOLD ||
         callState.state == CallStateEnum.UNHOLD) {
       _hold = callState.state == CallStateEnum.HOLD;
@@ -125,6 +129,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
     }
 
     switch (callState.state) {
+      
       case CallStateEnum.STREAM:
         _handelStreams(callState);
         break;

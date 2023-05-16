@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +8,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_imagemore.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:open_file/open_file.dart';
@@ -22,7 +24,6 @@ class ItemComment extends StatefulWidget {
       {Key? key,
       required this.name,
       required this.title,
-      required this.ticket,
       required this.date,
       this.file,
       required this.private,
@@ -31,7 +32,6 @@ class ItemComment extends StatefulWidget {
   dynamic name, title, date, image;
   int private;
   List<Attaments>? file;
-  Ticketdetail ticket;
   @override
   State<ItemComment> createState() => _ItemCommentState();
 }
@@ -158,7 +158,9 @@ class _ItemCommentState extends State<ItemComment> {
                       itemBuilder: (context, index) {
                         return InkWell(
                           onTap: () async {
-                            await openFile(
+                            print("[TEST]");
+                            await openFile(context,
+                                name: widget.file![index].fileName,
                                 url: widget.file![index].link.toString(),
                                 fileName: widget.file![index].fileName);
                           },
@@ -189,11 +191,24 @@ class _ItemCommentState extends State<ItemComment> {
   }
 }
 
-Future openFile({required String url, String? fileName}) async {
-  final file = await downloadFile(url, fileName!);
-  if (file == null) return;
-  print('Path:${file.path}');
-  OpenFile.open(file.path);
+Future openFile(BuildContext context,
+    {required String name, required String url, String? fileName}) async {
+  print('[TEST] onTab:  $url');
+  if (name.contains('png')|| name.contains('jpg')) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => ImageMore(
+          src: url,
+        ),
+      ),
+    );
+  } else {
+    final file = await downloadFile(url, fileName!);
+    if (file == null) return;
+    print('Path:${file.path}');
+    OpenFile.open(file.path);
+  }
 }
 
 Future<File?> downloadFile(String url, String name) async {

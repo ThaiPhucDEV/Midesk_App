@@ -11,36 +11,20 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../network/rest_api.dart';
 
 class SocketService {
-
-  // static String? type;
-  
-  // static void setType(String value) {
-  //   type = value;
-  // }
-
-  io.Socket _socket = io.io(serverUrl, {
+io.Socket _socket = io.io(serverUrl, {
     "transports": ['websocket'],
     "autoConnect": false
   });
-  
   String _userName = '';
 
   String? get userId => _socket.id;
 
   connect() async {
-    _socket = io.io(serverUrl, {
-    "transports": ['websocket'],
-    "autoConnect": false
-  });
     try {
       Map<String, dynamic>? userMap =
           jsonDecode(PreferenceUtils.getString("profile")!);
       var user = User.fromJson(userMap!);
-      String? fullname = user.data_user.fullname;
-      _socket = io.io(serverUrl, {
-        "transports": ['websocket'],
-        "autoConnect": false
-      });
+      String fullname = user.data_user.fullname;
       _socket.connect();
       _socket.on('connect', (data) {
         _socket.emit('room', {
@@ -63,26 +47,17 @@ class SocketService {
     _userName = name;
   }
 
-  // typing() {
-  //   _socket.on('TYPING_SOCIAL', (data) {
-  //     // print('typing...' + data.toString());
-  //     // if (data['action'] == 'typing') {
-  //     //   return true;
-  //     // } else if (data['action'] == 'stop') {
-  //     //   return false;
-  //     // }
-  //   });
-  // }
-
   handleTyping(Function(Map<String, dynamic>) onData) {
     _socket.on('TYPING_SOCIAL', (data) {
       print('typing...' + data.toString());
       onData(data);
-      // if (data['action'] == 'typing') {
-      //   return true;
-      // } else if (data['action'] == 'stop') {
-      //   return false;
-      // }
+    });
+  }
+
+  handleUpdate(Function(List<dynamic>) onData) {
+    _socket.on("NEW_UPDATE_TICKET", (data) {
+      onData(data);
+      print('UPDATE TICKETTTT' + data.toString());
     });
   }
 
@@ -237,6 +212,8 @@ class SocketService {
         (data) => {
               print(data),
             });
+    _socket.on(
+        'VIEWING_TICKET', (data) => print('00000000000' + data.toString()));
 
     // ====== đây là các tin nhấn đang có
     // _socket.on(

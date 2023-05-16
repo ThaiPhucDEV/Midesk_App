@@ -10,7 +10,10 @@ class ImageMore extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.black,
       body: Center(
-        child: Image.network(src),
+        child: Image.network(
+          src,
+          fit: BoxFit.contain,
+        ),
       ),
     );
   }

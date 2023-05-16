@@ -1,5 +1,3 @@
-import 'package:midesk/model/home/contacts/ticket_contact.dart';
-
 class TicketDetails {
   final String message;
   final Ticketdetail ticketdetail;
@@ -86,7 +84,7 @@ class Ticketdetail {
       this.status = '',
       this.assignAgent,
       this.assignTeam = -1,
-      this.category = -1,
+      this.category = 0,
       this.label = -1,
       this.channel = '',
       this.labelCreby = -1,
@@ -366,11 +364,15 @@ class ChildrenLevel {
 class Tags {
   final int id;
   final String name;
-  const Tags.empty({this.id = -1, this.name = ""});
-  Tags({required this.id, required this.name});
+  final String color;
+  const Tags.empty({this.id = -1, this.name = "", this.color = '#FF0000'});
+  Tags({required this.id, required this.name, required this.color});
 
   factory Tags.fromJson(Map<String, dynamic> json) {
-    return Tags(id: json['id'] ?? -1, name: json['name'] ?? "");
+    return Tags(
+        id: json['id'] ?? -1,
+        name: json['name'] ?? "",
+        color: json['color'] ?? "#FF0000");
   }
 
   Map<String, dynamic> toJson() {
@@ -393,7 +395,7 @@ class GetTicketsDetail {
       {this.id = -1,
       this.content = "",
       this.type = "",
-      this.dateCreate = 1661223786,
+      this.dateCreate = -1,
       this.attaments = const [],
       this.private = -1,
       this.getTicketCreator = const GetTicketsCreator.empty()});

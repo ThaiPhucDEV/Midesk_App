@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/ticket_seemore/ticket_seemore_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/user/User.dart';
@@ -18,7 +17,6 @@ import 'actionStatus.dart';
 
 class DialogAssignee {
   late TicketsCubit cubitTickets;
-  late TicketSeemoreCubit cubitSeemore;
   late TicketDetailCubit cubitDetails;
   late TicketNewCubit cubitNew;
   var action = actionChangeStatus();
@@ -89,11 +87,10 @@ class DialogAssignee {
                             itemBuilder: (context, index) => Card(
                               child: ListTile(
                                 onTap: () {
-                                  context.read<TicketsCubit>().reloadName(
-                                        data: state.departments[index]
-                                                ['team_name']
-                                            .toString(),
-                                      );
+                                  cubitTickets.reloadName(
+                                    data: state.departments[index]['team_name']
+                                        .toString(),
+                                  );
                                   context
                                       .read<TicketsCubit>()
                                       .getTicketByDepartmentCubit(
@@ -174,9 +171,8 @@ class DialogAssignee {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
                 child: Container(
-                  decoration: BoxDecoration(
-                      borderRadius:
-                          const BorderRadius.all(Radius.circular(15.0)),
+                  decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
                       color: kF4F4F4),
                   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
                   child: DefaultTextStyle(
@@ -184,14 +180,12 @@ class DialogAssignee {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            child: Text(
-                              title.toString(),
-                              style: const TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 18.0,
-                                  fontWeight: FontWeight.bold),
-                            ),
+                          Text(
+                            title.toString(),
+                            style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.bold),
                           ),
                           Card(
                             elevation: 0,
@@ -234,8 +228,7 @@ class DialogAssignee {
                                 );
                               }
 
-                              if (state.ticketstatus ==
-                                  TicketDetailStatus.success) {
+                              if (state.ticketstatus == StatusDetail.success) {
                                 return SizedBox(
                                   height: 400,
                                   child: ListView.builder(
@@ -272,10 +265,10 @@ class DialogAssignee {
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                           leading: CircleAvatar(
+                                            backgroundColor: Colors.blue,
                                             child: Text(state.contacts
                                                 .data[index].fullname[0]
                                                 .toString()),
-                                            backgroundColor: Colors.blue,
                                           ),
                                           subtitle: Text(
                                             state.contacts.data[index].email,
@@ -291,8 +284,9 @@ class DialogAssignee {
                                 );
                               }
                               if (state.ticketstatus ==
-                                  TicketDetailStatus.failureSearch) {
+                                  StatusDetail.failureSearch) {
                                 return SizedBox(
+                                    height: 400.0,
                                     child: Center(
                                         child: Text(
                                       state.mess,
@@ -301,13 +295,12 @@ class DialogAssignee {
                                               fontStyle: FontStyle.italic,
                                               fontSize: 13,
                                               fontWeight: FontWeight.w300),
-                                    )),
-                                    height: 400.0);
+                                    )));
                               }
                               return SizedBox(
+                                  height: 400.0,
                                   child: Center(
-                                      child: CircularProgressIndicator()),
-                                  height: 400.0);
+                                      child: CircularProgressIndicator()));
                             },
                           ),
                           Padding(
@@ -327,8 +320,8 @@ class DialogAssignee {
                                           child: Icon(Icons.add, size: 14.0),
                                         ),
                                         Padding(
-                                          child: Text(AppString.btnAddnew),
                                           padding: EdgeInsets.only(left: 5.0),
+                                          child: Text(AppString.btnAddnew),
                                         )
                                       ],
                                     )),
@@ -466,9 +459,9 @@ class DialogAssignee {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     leading: CircleAvatar(
+                                        backgroundColor: Colors.amber,
                                         child: Text(state.departments[index]
-                                            ['team_name'][0]),
-                                        backgroundColor: Colors.amber),
+                                            ['team_name'][0])),
                                     subtitle: Text(
                                       state.departments[index]['countAgent']
                                               .toString() +
@@ -632,9 +625,9 @@ class DialogAssignee {
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                             leading: CircleAvatar(
+                                                backgroundColor: Colors.red,
                                                 child: Text(state.agents[index]
-                                                    ['fullname'][0]),
-                                                backgroundColor: Colors.red),
+                                                    ['fullname'][0])),
                                             subtitle: Text(
                                               state.agents[index]['email'] ??
                                                   "null email",
@@ -669,10 +662,10 @@ class DialogAssignee {
       padding: EdgeInsets.only(bottom: 6.0),
       child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
         builder: (context, state) {
-          if (state.ticketstatus == TicketDetailStatus.loading) {
+          if (state.ticketstatus == StatusDetail.loading) {
             return ItemLoading(title: 'title');
           }
-          if (state.ticketstatus == TicketDetailStatus.success) {
+          if (state.ticketstatus == StatusDetail.success) {
             return ListView.builder(
                 padding: EdgeInsets.zero,
                 itemBuilder: (context, index) {
@@ -705,52 +698,6 @@ class DialogAssignee {
           }
           return ItemLoading(title: 'title');
         },
-      ),
-    );
-  }
-
-  buildItemCategory(
-      {required List<dynamic> categorys, required BuildContext context}) async {
-    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    var list = await cubitDetails.getCategorysCubit();
-    return BlocProvider.value(
-      value: cubitDetails,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 6.0),
-        child: ListView.builder(
-            padding: EdgeInsets.zero,
-            itemBuilder: (context, index) {
-              return GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                  action.actionshowDialog(
-                      context, AppString.textCategory, list);
-                  //  await   DialogAssignee().itemCategoryLevel2(
-                  //                             ticketId: state.ticket.id,
-                  //                             idparent: categorys[index]['id'],
-                  //                             context: context)
-                  // _buildActionLabelChild(context, categorys[index].toString());
-                },
-                child: Container(
-                  color: Colors.white,
-                  margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                  padding: EdgeInsets.all(10.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(
-                        width: 250,
-                        child: Text(categorys[index]['name'],
-                            overflow: TextOverflow.ellipsis),
-                      ),
-                      const Icon(Icons.arrow_right)
-                    ],
-                  ),
-                ),
-              );
-            },
-            itemCount: categorys.length,
-            shrinkWrap: true),
       ),
     );
   }
@@ -791,38 +738,33 @@ class DialogAssignee {
     cubitDetails = context.read<TicketDetailCubit>();
 
     return SizedBox(
-        child: ListView.builder(
-            padding: EdgeInsets.zero,
-            itemBuilder: (context, index) {
-              return GestureDetector(
-                onTap: () {
-                  cubitDetails
-                      .updateTagCubit(
-                          idTag: tags[index]['id'], idTicket: idTicket)
-                      .whenComplete(() => cubitDetails.getTagsCubit())
-                      .whenComplete(
-                          () => cubitDetails.fetchTicketNoLoading(id: id));
-                  Navigator.pop(context);
-                },
-                child: Container(
-                    color: Colors.white,
-                    margin:
-                        EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                    padding: EdgeInsets.all(10.0),
-                    child: Row(
-                      children: [
-                        Text(tags[index]['name'].toString()),
-                        Container(
-                          color: color[index]['color'].toString().HextoColor(),
-                          height: 20.0,
-                          width: 20.0,
-                        )
-                      ],
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    )),
-              );
-            },
-            itemCount: tags.length,
-            shrinkWrap: true));
+        child: ListView(padding: EdgeInsets.zero, shrinkWrap: true, children: [
+      for (var item in tags)
+        GestureDetector(
+          onTap: () {
+            cubitDetails
+                .updateTagCubit(
+                    tag: item, idTag: item['id'], idTicket: idTicket)
+                .whenComplete(() => cubitDetails.getTagsCubit())
+                .whenComplete(() => cubitDetails.fetchTicketNoLoading(id: id));
+            Navigator.pop(context);
+          },
+          child: Container(
+              color: Colors.white,
+              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: EdgeInsets.all(10.0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(item['name'].toString()),
+                  Container(
+                    color: item['color'].toString().HextoColor(),
+                    height: 20.0,
+                    width: 20.0,
+                  )
+                ],
+              )),
+        )
+    ]));
   }
 }

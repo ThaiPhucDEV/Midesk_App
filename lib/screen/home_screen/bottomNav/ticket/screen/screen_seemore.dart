@@ -7,6 +7,7 @@ import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
@@ -54,7 +55,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           elevation: 0,
           backgroundColor: kAppBar,
           leading: IconButton(
-            icon: Icon(Icons.keyboard_backspace_rounded, color: kWhiteColor),
+            icon: const Icon(Icons.keyboard_backspace_rounded,
+                color: kWhiteColor),
             onPressed: () {
               Navigator.pop(context);
             },
@@ -76,31 +78,50 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             borderRadius: BorderRadius.all(Radius.circular(8.0))),
         backgroundColor: Colors.black87,
         content: SizedBox(
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 10.0),
-            Text(text, style: TextStyle(color: Colors.white))
-          ]),
           width: 200,
           height: 200,
+          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const CircularProgressIndicator(),
+            const SizedBox(height: 10.0),
+            Text(text, style: const TextStyle(color: Colors.white))
+          ]),
         ),
       )
     ]);
   }
 
   buildBody(BuildContext context) {
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
-        builder: (context, state) {
-      return Stack(
-        children: [
-          buidSuccess(state, context),
-          if (state.ticketstatus == TicketDetailStatus.loading)
-            loadingWidget(
-              title: AppString.textLoading,
-            )
-        ],
-      );
-    });
+    return BlocListener<TicketDetailCubit, TicketDetailState>(
+      listener: (context, state) {
+        if (state.ticketstatus == StatusDetail.exitsTag) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+              content: Text('Please try again! This tag already exists')));
+        }
+        // TODO: implement listener
+      },
+      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
+          builder: (context, state) {
+        if (state.ticketstatus == StatusDetail.loading) {
+          return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
+        }
+        if (state.ticketstatus == StatusDetail.failure) {
+          return Center(
+            child: Text(
+              state.mess,
+              style: const TextStyle(fontStyle: FontStyle.italic),
+            ),
+          );
+        }
+        return Stack(
+          children: [
+            buidSuccess(state, context),
+            if (state.ticketstatus == StatusDetail.loadingImage)
+              loadingWidget(title: AppString.textUpdating)
+          ],
+        );
+        // return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
+      }),
+    );
   }
 
   buidSuccess(TicketDetailState state, BuildContext context) {
@@ -110,10 +131,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(
+            const SizedBox(
               height: 10.0,
             ),
-            SizedBox(
+            const SizedBox(
               height: 10.0,
             ),
             Row(
@@ -137,7 +158,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                             checkPer: auth.IsEdit('timeline'),
                                             id: widget.id.toString(),
                                             state: state,
-                                            index: state.ticket.tags[index].id,
+                                            tagg: state.ticket.tags[index],
+                                            idTag: state.ticket.tags[index].id,
                                             itemtag:
                                                 state.ticket.tags[index].name));
                                   },
@@ -145,7 +167,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                   shrinkWrap: true,
                                 ),
                               )
-                            : Text('-'))),
+                            : const Text('-'))),
                 IconButton(
                     onPressed: state.ticket.isDeleted == 0
                         ? () {
@@ -173,12 +195,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                       var data = await cubit.getLabelsCubit();
                                       if (widget.checkPer!) {
                                         // ignore: use_build_context_synchronously
-                                        action.actionshowDialogLabel(
-                                          context,
-                                          AppString.textLabel,
-                                          data,
-                                          state,
-                                        );
+                                        action.actionshowDialogLabel(context,
+                                            AppString.textLabel, data, state);
                                       }
                                     }
                                   : null,
@@ -191,6 +209,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                           var list =
                                               await cubit.getLabelsCubit();
                                           if (widget.checkPer!) {
+                                            // ignore: use_build_context_synchronously
                                             action.actionshowDialogLabel(
                                                 context,
                                                 AppString.textLabel,
@@ -200,9 +219,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                           }
                                         }
                                       : () => null,
-                                  label: Text(
-                                      '${state.ticket.getTicketLabel.name}',
-                                      style: TextStyle(color: kWhiteColor))),
+                                  label: Text(state.ticket.getTicketLabel.name,
+                                      style:
+                                          const TextStyle(color: kWhiteColor))),
                             )
                           : const Text('-'))),
               state.ticket.getTicketLabel.name.isEmpty
@@ -244,7 +263,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                             fontSize: 14.0, textColor: k9E9E9E))
                   ],
                 )),
-            SizedBox(
+            const SizedBox(
               height: 10,
             ),
             _ItemRow(
@@ -260,7 +279,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         'Mặc định/Chế Anh',
                         kNewStatus),
                     Padding(
-                      padding: EdgeInsets.only(top: 10.0),
+                      padding: const EdgeInsets.only(top: 10.0),
                       child: _buildLinkTicket(
                           'Open',
                           '#1992',
@@ -293,31 +312,34 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                 width: MediaQuery.of(context).size.width * 0.12,
                 color: color,
                 child: DefaultTextStyle(
-                  style: TextStyle(),
+                  style: const TextStyle(),
                   child: DefaultTextStyle(
-                    style: TextStyle(),
+                    style: const TextStyle(),
                     child: Center(
                       child: Text(
                         status,
-                        style: TextStyle(color: Colors.white, fontSize: 12.0),
+                        style: const TextStyle(
+                            color: Colors.white, fontSize: 12.0),
                       ),
                     ),
                   ),
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 4.0, vertical: 2.0),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 8.0),
                 child: Text(
                   id,
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.only(left: 8.0),
                 child: Text(
                   minutes,
-                  style: TextStyle(fontStyle: FontStyle.italic, fontSize: 12.0),
+                  style: const TextStyle(
+                      fontStyle: FontStyle.italic, fontSize: 12.0),
                 ),
               )
             ],
@@ -326,7 +348,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             padding: const EdgeInsets.symmetric(vertical: 8.0),
             child: Text(
               title,
-              style: TextStyle(
+              style: const TextStyle(
                   fontSize: 16.0,
                   fontWeight: FontWeight.w500,
                   color: kBlackColor),
@@ -336,10 +358,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(right: 10.0),
-                child: Text(action, style: TextStyle(color: kBlackColor)),
+                child: Text(action, style: const TextStyle(color: kBlackColor)),
               ),
               Text(nameAssignee,
-                  style: TextStyle(fontWeight: FontWeight.w500, color: k242424))
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w500, color: k242424))
             ],
           )
         ]),
@@ -349,16 +372,16 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
 
   _ItemRow({required String text, required Widget widget}) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 0.0, vertical: 0.0),
+      padding: const EdgeInsets.symmetric(horizontal: 0.0, vertical: 0.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             text,
-            style: TextStyle(fontWeight: FontWeight.w500),
+            style: const TextStyle(fontWeight: FontWeight.w500),
           ),
           Padding(
-            padding: EdgeInsets.only(top: 5.0),
+            padding: const EdgeInsets.only(top: 5.0),
             child: widget,
           ),
         ],

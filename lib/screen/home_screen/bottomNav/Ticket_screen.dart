@@ -45,11 +45,14 @@ class _TicketScreenState extends State<TicketScreen> {
   void initState() {
     super.initState();
     var data = User.fromJson(userMap);
+    print('data of Shared');
+    print(data.toString());
     var id = data.data_user.agent_id;
     authPermission.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
     authorize.init(userMap);
     _bloc.initial(id);
+    _bloc.initSocket();
     // _bloc.fetchTickets(id: id);
     widget.scrollController?.addListener(_scrollListener);
   }
@@ -129,7 +132,10 @@ class _TicketScreenState extends State<TicketScreen> {
                     fontWeight: FontWeight.w300),
               ));
             }
-            return SafeArea(child: buildBody());
+            if (state.status == StateStatus.success) {
+              return SafeArea(child: buildBody());
+            }
+            return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
           },
         ),
         // body: NestedScrollView(

@@ -9,12 +9,15 @@ import '../../../../../action/actionDialogAssignee.dart';
 import '../../../../../action/actionStatus.dart';
 import 'package:flutter/scheduler.dart';
 
+import '../../../../../model/home/ticket/ticket/ticket_model.dart';
+
 class ItemTag extends StatelessWidget {
   ItemTag(
       {Key? key,
       required this.itemtag,
-      required this.index,
+      required this.idTag,
       required this.id,
+      required this.tagg,
       required this.checkPer,
       required this.isDeleted,
       required this.state})
@@ -22,13 +25,14 @@ class ItemTag extends StatelessWidget {
   String itemtag;
   String id;
   bool checkPer;
-  int index;
+  int idTag;
   int isDeleted;
+  Tags tagg;
   TicketDetailState state;
   @override
   Widget build(BuildContext context) {
     return Column(children: [
-      if (itemtag == [] || itemtag == null || itemtag == "") ...[
+      if (tagg == [] || tagg == null || itemtag == "") ...[
         const Padding(
           padding: EdgeInsets.symmetric(horizontal: 6.0, vertical: 3.0),
           child: Text(
@@ -36,42 +40,27 @@ class ItemTag extends StatelessWidget {
             style: TextStyle(color: Colors.black),
           ),
         )
-      ] else if (itemtag == AppString.textMidesk) ...[
-        item(value: AppString.textMidesk, color: kMideskTag, context: context)
-      ] else if (itemtag == AppString.textMiCXM) ...[
-        item(value: AppString.textMiCXM, color: kMiCXMTag, context: context)
-      ] else if (itemtag == AppString.textMiPCX) ...[
-        item(value: AppString.textMiPCX, color: kMiPBXTag, context: context)
-      ] else if (itemtag == AppString.textMisscall) ...[
-        item(
-            value: AppString.textMisscall,
-            color: kMisscallTag,
-            context: context)
       ] else ...[
-        item(value: itemtag, color: Colors.blue, context: context)
+        item(value: tagg.name, color: tagg.color, context: context)
       ]
     ]);
   }
 
   Widget item(
       {required String value,
-      required Color color,
+      required String color,
       required BuildContext context}) {
+    var cubitt = BlocProvider.of<TicketDetailCubit>(context);
     return InputChip(
       deleteIconColor: kWhiteColor,
-      backgroundColor: color,
+      backgroundColor: color.HextoColor(),
       labelPadding: EdgeInsets.zero,
       onDeleted: isDeleted == 0
           ? () {
               if (checkPer == true) {
-                BlocProvider.of<TicketDetailCubit>(context)
-                    .deleteTagCubit(idTicket: state.ticket.id, idTag: index)
-                    .then((value) =>
-                        context.read<TicketDetailCubit>().fetchTicket(id: id))
-                    .then((value) =>
-                        context.read<TicketDetailCubit>().getTagsCubit());
+                cubitt.deleteTagCubit(
+                    idTicket: state.ticket.id, idTag: idTag, tag: tagg);
               }
-
               // .then((value) => contextt.read<TicketDetailCubit>().getTagsCubit());
             }
           : () => null,

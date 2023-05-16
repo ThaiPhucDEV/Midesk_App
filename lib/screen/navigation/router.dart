@@ -3,26 +3,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/libs/src/sip_ua_helper.dart';
+import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
+import 'package:midesk/service/socket/socket_service.dart';
+import 'package:midesk/service/socket/socket_ticket.dart';
 
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'Argument/agrument.dart';
-
-typedef PageContentBuilder = Widget Function(
-    [SIPUAHelper? helper, Object? arguments]);
 
 class AppRoute {
   final ticketRepo = TicketRepository();
@@ -31,10 +29,9 @@ class AppRoute {
   final contactRepo = ContactsRepo();
   final SIPUAHelper helper = SIPUAHelper();
 
- 
-
   Route<dynamic>? generateRoute(RouteSettings settings) {
     final TicketNewCubit cubit = TicketNewCubit(ticketRepo: ticketRepo);
+
     switch (settings.name) {
       case RoutePaths.screen_ticketDetail:
         return MaterialPageRoute(
@@ -42,7 +39,8 @@ class AppRoute {
           builder: (context) {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
-              create: (context) => TicketDetailCubit(ticketRepo, seemoreRepo),
+              create: (context) => TicketDetailCubit(
+                  ticketRepo, seemoreRepo, SocketTicket(), SocketService()),
               child: DetailTicketScreen(
                   id: arg.id, indexx: arg.index, isDeleted: arg.isDeleted),
             );
@@ -115,14 +113,8 @@ class AppRoute {
         return MaterialPageRoute<String>(
           settings: settings,
           builder: (context) {
-            return const ScreenNewContact();
+            return ScreenNewContact();
           },
-        );
-      case RoutePaths.screen_callContent:
-        return CupertinoPageRoute<Widget>(
-          settings: settings,
-            builder: (context) =>
-                CallScreenWidget(helper, settings.arguments as Call?)
         );
     }
     return null;
@@ -144,5 +136,4 @@ class RoutePaths {
   static const String screen_setting = '/setting';
   static const String screen_createTicket = '/create_ticket';
   static const String screen_webView = '/webview';
-  static const String screen_callContent = '/callscreen';
 }

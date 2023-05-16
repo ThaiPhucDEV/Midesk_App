@@ -1,17 +1,19 @@
 part of 'ticket_detail_cubit.dart';
 
-enum TicketDetailStatus {
+enum StatusDetail {
   init,
   loading,
   success,
   reStoresuccess,
   removeSuccess,
-
+  exitsTag,
   failure,
   failureSearch,
   loadingImage,
   loadingLabel,
-  loadingTag
+  loadingTag,
+  alertUpdateTicket,
+  deleteTag
 }
 
 enum ClassifyComment {
@@ -32,6 +34,8 @@ enum ClassifyComment {
 
 class TicketDetailState {
   bool isSend;
+  List<String> dataIsView;
+  bool isView;
   bool isVisible;
   bool isComment;
   bool isSendRequester;
@@ -51,7 +55,7 @@ class TicketDetailState {
   final String agent;
   List<XFile> images;
   final List<XFile> files;
-  final TicketDetailStatus ticketstatus;
+  final StatusDetail ticketstatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
   final List<dynamic> tags;
@@ -70,9 +74,11 @@ class TicketDetailState {
   final List<dynamic> searchedCategories;
 
   TicketDetailState(
-      {this.ticketstatus = TicketDetailStatus.init,
-      this.mess = '',
+      {this.ticketstatus = StatusDetail.init,
+      this.mess = ' ',
       this.idLabel = 0,
+      this.dataIsView = const [],
+      this.isView = true,
       this.loading = true,
       this.dataStatus = '',
       this.dataPriority,
@@ -110,7 +116,7 @@ class TicketDetailState {
 
   TicketDetailState copyWith(
       {Ticketdetail? ticket,
-      TicketDetailStatus? ticketstatus,
+      StatusDetail? ticketstatus,
       List<String>? selectedCategories,
       List<dynamic>? searchedCategories,
       String? mess,
@@ -118,6 +124,8 @@ class TicketDetailState {
       bool? isComment,
       bool? isSendRequester,
       bool? isSendFile,
+      bool? isView,
+      List<String>? dataIsView,
       bool? isUpdateTitle,
       bool? loadingCategory,
       ClassifyComment? classify,
@@ -155,6 +163,7 @@ class TicketDetailState {
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
         tabLevel: tabLevel ?? this.tabLevel,
+        dataIsView: dataIsView ?? this.dataIsView,
         contacts: contacts ?? this.contacts,
         isAssigne: isAssigne ?? this.isAssigne,
         isVisible: isVisible ?? this.isVisible,
@@ -171,6 +180,7 @@ class TicketDetailState {
         isSendRequester: isSendRequester ?? this.isSendRequester,
         isSend: isSend ?? this.isSend,
         images: images ?? this.images,
+        isView: isView ?? this.isView,
         files: files ?? this.files,
         classify: classify ?? this.classify,
         labels: labels ?? this.labels,

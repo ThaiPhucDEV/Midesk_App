@@ -203,50 +203,50 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
           ]),
         ]),
       )),
-      // floatingActionButton: SpeedDial(
-      //   // visible: authorize.IsView(
-      //   //     'dashboard_cskh'), // Check isView not show floating
-      //   icon: Icons.call,
-      //   spacing: 3,
-      //   overlayColor: Colors.white,
-      //   backgroundColor: Colors.green,
-      //   animatedIconTheme: const IconThemeData.fallback(),
-      //   shape: const CircleBorder(),
-      //   onPress: () => Navigator.push(
-      //     context,
-      //     CupertinoPageRoute(
-      //       builder: (context) => CallContent(helper),
-      //     ),
-      //   ),
-      //   // children: [
-      //   //   SpeedDialChild(
-      //   //     child: !rmIcons ? const Icon(Icons.call) : null,
-      //   //     backgroundColor: const Color.fromARGB(255, 98, 59, 241),
-      //   //     foregroundColor: Colors.white,
-      //   //     onTap: () => Navigator.push(
-      //   //       context,
-      //   //       CupertinoPageRoute(
-      //   //         builder: (context) => CallContent(helper),
-      //   //       ),
-      //   //     ),
-      //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-      //   //   ),
-      //   //   SpeedDialChild(
-      //   //     child: !rmIcons ? const Icon(Icons.account_circle) : null,
-      //   //     backgroundColor: Colors.red,
-      //   //     foregroundColor: Colors.white,
-      //   //     //label: 'First',
-      //   //     onTap: () => setState(() => rmIcons = !rmIcons),
-      //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-      //   //   ),
-      //   //   SpeedDialChild(
-      //   //     child: !rmIcons ? const Icon(Icons.brush) : null,
-      //   //     backgroundColor: Colors.deepOrange,
-      //   //     foregroundColor: Colors.white,
-      //   //     onTap: () => debugPrint('SECOND CHILD'),
-      //   //   ),
-      //   // ],
-      // ),
+      floatingActionButton: SpeedDial(
+        // visible: authorize.IsView(
+        //     'dashboard_cskh'), // Check isView not show floating
+        icon: Icons.call,
+        spacing: 3,
+        overlayColor: Colors.white,
+        backgroundColor: Colors.green,
+        animatedIconTheme: const IconThemeData.fallback(),
+        shape: const CircleBorder(),
+        onPress: () => Navigator.push(
+          context,
+          CupertinoPageRoute(
+            builder: (context) => CallContent(helper),
+          ),
+        ),
+        // children: [
+        //   SpeedDialChild(
+        //     child: !rmIcons ? const Icon(Icons.call) : null,
+        //     backgroundColor: const Color.fromARGB(255, 98, 59, 241),
+        //     foregroundColor: Colors.white,
+        //     onTap: () => Navigator.push(
+        //       context,
+        //       CupertinoPageRoute(
+        //         builder: (context) => CallContent(helper),
+        //       ),
+        //     ),
+        //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+        //   ),
+        //   SpeedDialChild(
+        //     child: !rmIcons ? const Icon(Icons.account_circle) : null,
+        //     backgroundColor: Colors.red,
+        //     foregroundColor: Colors.white,
+        //     //label: 'First',
+        //     onTap: () => setState(() => rmIcons = !rmIcons),
+        //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+        //   ),
+        //   SpeedDialChild(
+        //     child: !rmIcons ? const Icon(Icons.brush) : null,
+        //     backgroundColor: Colors.deepOrange,
+        //     foregroundColor: Colors.white,
+        //     onTap: () => debugPrint('SECOND CHILD'),
+        //   ),
+        // ],
+      ),
     );
   }
 
