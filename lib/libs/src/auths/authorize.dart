@@ -38,7 +38,10 @@ class Authorize {
   bool IsViewDepartment(String key) {
     var temp = _roles[key];
     return temp?.any(
-            (element) => element == "Admin_Mitek" || element == "Supervisor") ??
+            (element) => element == "Admin_Mitek" || element == "Supervisor"
+            //  ||
+            // element == "Admin"
+            ) ??
         false;
   }
 

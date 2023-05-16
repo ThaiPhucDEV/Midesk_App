@@ -8,6 +8,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 
+import '../libs/debounce.dart';
 import '../libs/item_loading.dart';
 import '../model/home/ticket/ticket/ticket_model.dart';
 import '../utils/app_string.dart';
@@ -23,6 +24,13 @@ class actionChangeStatus {
   void debouncing({required Function() function, int waitForMs = 1000}) {
     _debounce?.cancel();
     _debounce = Timer(Duration(milliseconds: waitForMs), function);
+  }
+
+  var debouncer = Debouncer();
+  search() {
+    debouncer.run(() {
+      cubit.searchLabelsCubit(txtLabelController.text);
+    }, second: 2500);
   }
 
   void _onSearchChange() {
@@ -86,6 +94,7 @@ class actionChangeStatus {
     );
   }
 
+//no use
   dynamic actionshowDialog(BuildContext context, String txt, Widget widget) {
     cubit = BlocProvider.of<TicketDetailCubit>(context);
     return showGeneralDialog(
@@ -131,11 +140,13 @@ class actionChangeStatus {
                                     },
                                     controller: txtLabelController,
                                     decoration: InputDecoration(
-                                        enabledBorder: UnderlineInputBorder(
+                                        enabledBorder:
+                                            const UnderlineInputBorder(
                                           borderSide:
                                               BorderSide(color: kBlackColor),
                                         ),
-                                        focusedBorder: UnderlineInputBorder(
+                                        focusedBorder:
+                                            const UnderlineInputBorder(
                                           borderSide:
                                               BorderSide(color: kBlackColor),
                                         ),
@@ -270,7 +281,7 @@ class actionChangeStatus {
                                 // padding: const EdgeInsets.all(10.0),
                                 child: TextFormField(
                                   onChanged: (_) {
-                                    // _onSearchChange();
+                                    _onSearchChange();
                                   },
                                   controller: txtLabelController,
                                   decoration: InputDecoration(
@@ -303,56 +314,87 @@ class actionChangeStatus {
                               height:
                                   MediaQuery.of(context).size.height * 0.266,
                               padding: const EdgeInsets.only(bottom: 15.0),
-                              child: Padding(
-                                padding: EdgeInsets.only(bottom: 6.0),
-                                child: ListView(
-                                    padding: EdgeInsets.zero,
-                                    children: [
-                                      for (var item in data)
-                                        GestureDetector(
-                                          onTap: () async {
-                                            if (item['childs'].isEmpty ||
-                                                item['childs'] == null ||
-                                                item['childs'] == 0 ||
-                                                item['childs'] == []) {
-                                              cubit.updateTicketCubit(
-                                                  idLabel: item['id'],
-                                                  id: state.ticket.id);
-                                              Navigator.pop(context);
-                                            } else {
-                                              Navigator.pop(context);
-                                              var list2 =
-                                                  await cubit.getLabelsCubit(
-                                                      parent: item['id']);
-                                              // ignore: use_build_context_synchronously
-                                              actionshowDialogLabel(context,
-                                                  item['name'], list2, state,
-                                                  parent: item['id']);
-                                            }
-                                          },
-                                          child: Container(
-                                            color: Colors.white,
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: 20.0,
-                                                vertical: 5.0),
-                                            padding: EdgeInsets.all(10.0),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text(item['name'].toString()),
-                                                (item['childs'] == null ||
-                                                        item['childs'].isEmpty)
-                                                    ? const Icon(null)
-                                                    : const Icon(
-                                                        Icons.arrow_right)
-                                              ],
-                                            ),
-                                          ),
-                                        )
-                                    ],
-                                    shrinkWrap: true),
+                              child: BlocBuilder<TicketDetailCubit,
+                                  TicketDetailState>(
+                                builder: (contextt, state) {
+                                  if (state.ticketstatus ==
+                                      StatusDetail.failureSearch) {
+                                    return Center(
+                                      child: Text(
+                                        AppString.textSearchFailNameContact,
+                                        style: TextStyleCustom
+                                            .dynamicLightTextStyle(
+                                          fontStyle: FontStyle.italic,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  if (state.ticketstatus ==
+                                      StatusDetail.loadingTag) {
+                                    return ItemLoading(title: '');
+                                  }
+                                  if (state.ticketstatus ==
+                                      StatusDetail.success) {
+                                    return Padding(
+                                      padding: EdgeInsets.only(bottom: 6.0),
+                                      child: ListView(
+                                          padding: EdgeInsets.zero,
+                                          children: [
+                                            for (var item in data)
+                                              GestureDetector(
+                                                onTap: () async {
+                                                  if (item['childs'].isEmpty ||
+                                                      item['childs'] == null ||
+                                                      item['childs'] == 0 ||
+                                                      item['childs'] == []) {
+                                                    cubit.updateTicketCubit(
+                                                        idLabel: item['id'],
+                                                        id: state.ticket.id);
+                                                    Navigator.pop(context);
+                                                  } else {
+                                                    Navigator.pop(context);
+                                                    var list2 = await cubit
+                                                        .getLabelsCubit(
+                                                            parent: item['id']);
+                                                    // ignore: use_build_context_synchronously
+                                                    actionshowDialogLabel(
+                                                        context,
+                                                        item['name'],
+                                                        list2,
+                                                        state,
+                                                        parent: item['id']);
+                                                  }
+                                                },
+                                                child: Container(
+                                                  color: Colors.white,
+                                                  margin: const EdgeInsets
+                                                          .symmetric(
+                                                      horizontal: 20.0,
+                                                      vertical: 5.0),
+                                                  padding: EdgeInsets.all(10.0),
+                                                  child: Row(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .spaceBetween,
+                                                    children: [
+                                                      Text(item['name']
+                                                          .toString()),
+                                                      (item['childs'] == null ||
+                                                              item['childs']
+                                                                  .isEmpty)
+                                                          ? const Icon(null)
+                                                          : const Icon(
+                                                              Icons.arrow_right)
+                                                    ],
+                                                  ),
+                                                ),
+                                              )
+                                          ],
+                                          shrinkWrap: true),
+                                    );
+                                  }
+                                  return ItemLoading(title: ' ');
+                                },
                               ))
                         ],
                       )),
@@ -440,11 +482,15 @@ class actionChangeStatus {
                                 padding: const EdgeInsets.only(bottom: 15.0),
                                 child: Padding(
                                   padding: const EdgeInsets.only(bottom: 6.0),
-                                  child: BlocBuilder<TicketDetailCubit,
+                                  child: BlocConsumer<TicketDetailCubit,
                                       TicketDetailState>(
+                                    listener: (context, state) {
+                                      print('listent ========' +
+                                          state.ticketstatus.toString());
+                                    },
                                     builder: (context, state) {
                                       if (state.ticketstatus ==
-                                          StatusDetail.failure) {
+                                          StatusDetail.failureSearch) {
                                         return Center(
                                           child: Text(
                                             AppString.textSearchFailNameContact,

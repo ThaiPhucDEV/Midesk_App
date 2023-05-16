@@ -702,52 +702,6 @@ class DialogAssignee {
     );
   }
 
-  buildItemCategory(
-      {required List<dynamic> categorys, required BuildContext context}) async {
-    cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    var list = await cubitDetails.getCategorysCubit();
-    return BlocProvider.value(
-      value: cubitDetails,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 6.0),
-        child: ListView.builder(
-            padding: EdgeInsets.zero,
-            itemBuilder: (context, index) {
-              return GestureDetector(
-                onTap: () {
-                  Navigator.pop(context);
-                  action.actionshowDialog(
-                      context, AppString.textCategory, list);
-                  //  await   DialogAssignee().itemCategoryLevel2(
-                  //                             ticketId: state.ticket.id,
-                  //                             idparent: categorys[index]['id'],
-                  //                             context: context)
-                  // _buildActionLabelChild(context, categorys[index].toString());
-                },
-                child: Container(
-                  color: Colors.white,
-                  margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                  padding: EdgeInsets.all(10.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(
-                        width: 250,
-                        child: Text(categorys[index]['name'],
-                            overflow: TextOverflow.ellipsis),
-                      ),
-                      const Icon(Icons.arrow_right)
-                    ],
-                  ),
-                ),
-              );
-            },
-            itemCount: categorys.length,
-            shrinkWrap: true),
-      ),
-    );
-  }
-
   buildItemLabelChild(
       BuildContext context, List title, List<dynamic> length, Widget widget) {
     return ListView.builder(

@@ -473,11 +473,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   //search label
 
   Future searchLabelsCubit(String data) async {
-    emit(state.copyWith(ticketstatus: StatusDetail.loadingLabel));
+    emit(state.copyWith(ticketstatus: StatusDetail.loadingTag));
     await seemoreRepo.searchLabelsRepo(data).then((value) {
       emit(state.copyWith(labels: value, ticketstatus: StatusDetail.success));
+      return value;
     }).onError((error, stackTrace) {
-      emit(state.copyWith(ticketstatus: StatusDetail.failure));
+      emit(state.copyWith(ticketstatus: StatusDetail.failureSearch));
     });
   }
 
@@ -486,7 +487,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     await seemoreRepo.searchTagRepo(data).then((value) {
       emit(state.copyWith(tags: value, ticketstatus: StatusDetail.success));
     }).onError((error, stackTrace) {
-      emit(state.copyWith(ticketstatus: StatusDetail.failure));
+      emit(state.copyWith(ticketstatus: StatusDetail.failureSearch));
     });
   }
 

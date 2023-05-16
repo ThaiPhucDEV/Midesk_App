@@ -35,6 +35,7 @@ import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../../libs/debounce.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
 import '../../../../../service/socket/socket_service_chat.dart';
@@ -59,19 +60,6 @@ class DetailTicketScreen extends StatefulWidget {
 
   @override
   State<DetailTicketScreen> createState() => _DetailTicketScreenState();
-}
-
-// tao file cho no
-class Debouncer {
-  final int milliseconds;
-  Timer? _timer;
-
-  Debouncer({required this.milliseconds});
-
-  run(VoidCallback action) {
-    _timer?.cancel();
-    _timer = Timer(Duration(milliseconds: milliseconds), action);
-  }
 }
 
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
@@ -175,7 +163,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     );
   }
 
-  final _debounce = Debouncer(milliseconds: 2500);
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -183,7 +170,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
             listenWhen: (previous, current) {
           return (current.ticketstatus == StatusDetail.alertUpdateTicket ||
-              current.ticketstatus == StatusDetail.removeSuccess);
+              current.ticketstatus == StatusDetail.removeSuccess ||
+              current.ticketstatus == StatusDetail.reStoresuccess);
         }, listener: (context, state) {
           if (state.ticketstatus == StatusDetail.reStoresuccess) {
             Navigator.of(context).popUntil((route) => route.isFirst);
@@ -814,8 +802,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           FontWeight.w500),
                                                 ),
                                                 onTap: () {
-                                                 
-
                                                   ArgSeemore argument =
                                                       ArgSeemore(
                                                           id: widget.id
@@ -1148,19 +1134,20 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                     showDialog(
                       context: context,
                       builder: (context) {
-                        return AlertDialog(
-                            title:
-                                const Text('Danh sách người đang xem cùng bạn'),
+                        return CupertinoAlertDialog(
+                            title: const Text('List of people watching'),
                             actions: [
-                              TextButton(
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                  },
-                                  child: Text('OK'))
+                              SizedBox(
+                                child: TextButton(
+                                    onPressed: () {
+                                      Navigator.pop(context);
+                                    },
+                                    child: Text('OK')),
+                              )
                             ],
                             content: SizedBox(
-                              height: 200.0,
-                              width: 400.0,
+                              height: 50.0,
+                              width: 200.0,
                               child: ListView(
                                 children: [
                                   for (var i in state.dataIsView) Text(i)
@@ -1816,9 +1803,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             style: TextStyle(color: Colors.black),
                           ),
                           onPressed: () async {
-                            await context
-                                .read<TicketDetailCubit>()
-                                .removeTicket(id: states.id);
+                            Navigator.pop(context);
+                            await _cubit.removeTicket(id: states.id);
                           },
                         ),
                         ElevatedButton(
@@ -1878,7 +1864,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           PopupMenuItem(
             onTap: () async {
               Future(() => showDialog(
-                  context: context, //vi  de no init
+                  context: context,
                   builder: (BuildContext contextt) {
                     return AlertDialog(
                       title: const Text(AppString.textAlertRestore),

@@ -13,6 +13,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../../../libs/debounce.dart';
 import '../../../utils/app_string.dart';
 import '../../navigation/Argument/agrument.dart';
 import 'customer/screen_information.dart';
@@ -33,29 +34,31 @@ class _ContactScreenState extends State<ContactScreen> {
   @override
   void initState() {
     _controller = TextEditingController();
-    // _controller.addListener(_onSearchChange);
+    _controller.addListener(onSearch);
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
     widget.controllerScroll?.addListener(_scrollListener);
   }
 
+  var _debounce = Debouncer();
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
   Widget appBarTitle = const Text(
     AppString.textContact,
     style: TextStyle(color: Colors.white),
   );
-  void onSearch() {
-    // ignore: avoid_print
+  void onSearch({String data = ''}) {
     print('get search from keyword: ${_controller.text}');
-
-    Future.delayed(Duration(seconds: 3), () {
+    _debounce.run(() {
       _bloc.searchContactsCubit(data: _controller.text);
-    });
+    }, second: 2500);
+    // if (_debounce?.isActive ?? false) _debounce!.cancel();
+    // _debounce = Timer(Duration(seconds: 3), () {
+    //   _bloc.searchContactsCubit(data: _controller.text);
+    // });
   }
 
   void _scrollListener() {
-    // ignore: avoid_print
     print(widget.controllerScroll?.position.extentAfter);
     if (widget.controllerScroll?.position.pixels ==
         widget.controllerScroll?.position.maxScrollExtent) {
@@ -66,6 +69,7 @@ class _ContactScreenState extends State<ContactScreen> {
   @override
   void dispose() {
     _controller.removeListener(onSearch);
+    _debounce.dispose();
     widget.controllerScroll?.removeListener(_scrollListener);
     super.dispose();
   }
@@ -90,7 +94,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     this.actionIcon = const Icon(Icons.close);
                     this.appBarTitle = TextField(
                       onChanged: (value) {
-                        onSearch();
+                        onSearch(data: value);
                       },
                       controller: _controller,
                       style: const TextStyle(color: Colors.white),
@@ -98,7 +102,7 @@ class _ContactScreenState extends State<ContactScreen> {
                         prefixIcon: IconButton(
                           icon: const Icon(Icons.search),
                           onPressed: () {
-                            onSearch();
+                            // onSearch();
                           },
                           color: Colors.white,
                         ),

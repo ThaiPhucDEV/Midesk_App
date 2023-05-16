@@ -75,7 +75,7 @@ class TicketDetailState {
 
   TicketDetailState(
       {this.ticketstatus = StatusDetail.init,
-      this.mess = '',
+      this.mess = ' ',
       this.idLabel = 0,
       this.dataIsView = const [],
       this.isView = true,
