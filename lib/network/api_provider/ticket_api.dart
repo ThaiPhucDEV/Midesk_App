@@ -14,12 +14,11 @@ import '../../model/user/User.dart';
 import '../../utils/preference_utils.dart';
 
 class TicketAPI {
-  
   final _apiDioHttpProvider = DioHttpProvider();
   String url = '';
 
   Future<dynamic> filterTicketsContactApi(
-       {FilterTimeTicketContact filterTimeFilter = FilterTimeTicketContact.home,
+      {FilterTimeTicketContact filterTimeFilter = FilterTimeTicketContact.home,
       required int page,
       FilterTicketStatus filterTicketStatus = FilterTicketStatus.statusDefault,
       required int id}) async {
@@ -30,8 +29,9 @@ class TicketAPI {
         'datetime': filterTimeFilter.time,
         'search_or': 'status<like>${filterTicketStatus.status}'
       };
-      var res = await _apiDioHttpProvider
-          .dioGetRequest('${ConstantBase.filterTicketsContactApi}$id', params: param);
+      var res = await _apiDioHttpProvider.dioGetRequest(
+          '${ConstantBase.filterTicketsContactApi}$id',
+          params: param);
       if (res != null) {
         return res;
       }
@@ -72,11 +72,12 @@ class TicketAPI {
     }
   }
 
-  // insert 
+  // insert
   reStoreTicketApi(int id) async {
     try {
       url = 'ticket/revive/$id';
-      var rs = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.reStoreTicketApi}$id');
+      var rs = await _apiDioHttpProvider
+          .dioGetRequest('${ConstantBase.reStoreTicketApi}$id');
       return rs;
     } on AppException catch (e) {
       return Future.error(e);
@@ -85,15 +86,14 @@ class TicketAPI {
 
   Future removeTicketApi({required int id}) async {
     try {
-      var result =
-          await _apiDioHttpProvider.dioDeleteRequest('${ConstantBase.deleteTicketNewApi}$id');
+      var result = await _apiDioHttpProvider
+          .dioDeleteRequest('${ConstantBase.deleteTicketNewApi}$id');
       print('Result from server $result');
     } on AppException catch (e) {
       return Future.error(e);
     }
     // params: {'status': status},
   }
-
 
   var subfield = {"sub_field": "field:contact,field:creator,field:assign"};
   Future filterTicket(
@@ -106,7 +106,6 @@ class TicketAPI {
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
-    print('[TEST FILTER TICKET]  +++  ${params}');
 
     Map<String, dynamic> params2;
     url = 'ticket';
@@ -190,8 +189,9 @@ class TicketAPI {
     try {
       // var res =
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.filterTicket, params: params);
-      var res =
-          await _apiDioHttpProvider.dioGetRequest(ConstantBase.filterTicket, params: params);
+      var res = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.filterTicket, params: params);
+      print('[TEST] Ticket params::::\n + {$params}');
       print('[TEST] Ticket Data::::\n + {$res}');
       // if (res != null) {
       return res;
@@ -207,8 +207,8 @@ class TicketAPI {
 // new ticket - fetch requester
   Future fetchRequesterAPI() async {
     var params = {'order_by': 'id:asc,contact_id:desc', 'limit': 100};
-    var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchRequesterAPI,
-        params: params);
+    var res = await _apiDioHttpProvider
+        .dioGetRequest(ConstantBase.fetchRequesterAPI, params: params);
     if (res != null) {
       print('result api contacts');
       print(res.toString());
@@ -223,7 +223,9 @@ class TicketAPI {
     bool? db;
     try {
       var body = {'contact_id': id};
-      await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateRequesterDetail}$idTicket', body: body);
+      await _apiDioHttpProvider.dioPutRequest(
+          '${ConstantBase.updateRequesterDetail}$idTicket',
+          body: body);
       db = true;
     } on AppException catch (e) {
       db = false;
@@ -259,7 +261,8 @@ class TicketAPI {
     required Ticketdetail status,
     required int id,
   }) async {
-    var result = await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateTicketApi}$id', body: {
+    var result = await _apiDioHttpProvider
+        .dioPutRequest('${ConstantBase.updateTicketApi}$id', body: {
       // jsonEncode({
       "priority": status.priority,
       "status": status.status,
@@ -276,7 +279,8 @@ class TicketAPI {
     required int id,
   }) async {
     try {
-      var result = await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateAssignAgentTicket}$id', body: {
+      var result = await _apiDioHttpProvider
+          .dioPutRequest('${ConstantBase.updateAssignAgentTicket}$id', body: {
         // jsonEncode({
         "assign_agent": idAgent,
         // })
@@ -297,7 +301,8 @@ class TicketAPI {
       required int id,
       int? idCategory,
       int? idRequester}) async {
-    var result = await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateTicketApi2}$id', body: {
+    var result = await _apiDioHttpProvider
+        .dioPutRequest('${ConstantBase.updateTicketApi2}$id', body: {
       "title": status,
       "label": idLabel,
       "category": idCategory,
@@ -346,7 +351,7 @@ class TicketAPI {
           // .dioPutRequest('ticket/$idTicket', body: {
           // .dioPostRequestWithV2('${ConstantBase.updateTicketAPI}$idTicket',
           //     body: formData);
-           .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket',
+          .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket',
               body: formData);
 
       print('KET QUA$result');
@@ -359,7 +364,8 @@ class TicketAPI {
 //{{url}}api/v3/ticket/5770
   Future deleteTicketApi({required int id}) async {
     // var result = await _apiDioHttpProvider.dioDeleteRequestWithV2('${ConstantBase.deleteTicketApi}$id');
-    var result = await _apiDioHttpProvider.dioDeleteRequest('${ConstantBase.deleteTicketApi}$id');
+    var result = await _apiDioHttpProvider
+        .dioDeleteRequest('${ConstantBase.deleteTicketApi}$id');
     print('KET QUA ' + '\t' + result.toString());
     // params: {'status': status},
   }
@@ -372,8 +378,8 @@ class TicketAPI {
     };
     // var res = await _apiDioHttpProvider.dioPostRequestWithV2(ConstantBase.filterTicketAPI,
     //     params: params);
-    var res = await _apiDioHttpProvider.dioPostRequest(ConstantBase.filterTicketAPI,
-        params: params);
+    var res = await _apiDioHttpProvider
+        .dioPostRequest(ConstantBase.filterTicketAPI, params: params);
     print('ketqua');
     print(res.toString());
     if (res != null) {
@@ -385,7 +391,8 @@ class TicketAPI {
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
     try {
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('${ConstantBase.getTicketDetail}$id');
-      var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.getTicketDetail}$id');
+      var res = await _apiDioHttpProvider
+          .dioGetRequest('${ConstantBase.getTicketDetail}$id');
       return res;
     } on AppException catch (e) {
       return Future.error(e);
@@ -396,7 +403,8 @@ class TicketAPI {
   getTotalTicket() async {
     //url = 'total/ticket';
     // var res = await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.getTotalTicket);
-    var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getTotalTicket);
+    var res =
+        await _apiDioHttpProvider.dioGetRequest(ConstantBase.getTotalTicket);
     return res;
   }
 
@@ -415,8 +423,8 @@ class TicketAPI {
       // var res =
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.getTicketByDepartment, params: params);
 
-      var res =
-          await _apiDioHttpProvider.dioGetRequest(ConstantBase.getTicketByDepartment, params: params);
+      var res = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.getTicketByDepartment, params: params);
       return res;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -431,7 +439,8 @@ class TicketAPI {
       "limit": 10,
       "order_by": "team_id:asc,groupid:desc"
     };
-    var response = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchDepartmentsApi, params: params);
+    var response = await _apiDioHttpProvider
+        .dioGetRequest(ConstantBase.fetchDepartmentsApi, params: params);
     if (response != null) {
       return response;
     }
@@ -446,7 +455,8 @@ class TicketAPI {
       'search': 'type<like>ticket'
     };
     try {
-      var data = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags, params: param);
+      var data = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags,
+          params: param);
       return Tags.fromJson(data['data']);
     } on AppException catch (e) {
       return Future.error(e.toString());
@@ -457,7 +467,8 @@ class TicketAPI {
   Future fetchAgentByDepartmentApi({required int id}) async {
     url = 'team/agent/$id';
     try {
-      var response = await _apiDioHttpProvider.dioGetRequest("${ConstantBase.fetchAgentByDepartmentApi}$id");
+      var response = await _apiDioHttpProvider
+          .dioGetRequest("${ConstantBase.fetchAgentByDepartmentApi}$id");
       return response;
     } on AppException catch (e) {
       return Future.error(e.toString());
@@ -481,8 +492,8 @@ class TicketAPI {
       // var response =
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.fetchTicketAgent, params: params);
 
-      var response =
-          await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTicketAgent, params: params);
+      var response = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.fetchTicketAgent, params: params);
       return response;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -499,7 +510,8 @@ class TicketAPI {
       "search": "type<like>ticket"
     };
     try {
-      var db = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags, params: params);
+      var db = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags,
+          params: params);
       return db;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -515,7 +527,8 @@ class TicketAPI {
       "search": "parent<=>$parent"
     };
     try {
-      var result = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getLabels, params: params);
+      var result = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.getLabels, params: params);
       return result;
     } on AppException catch (e) {
       return Future.error(e);
@@ -530,7 +543,8 @@ class TicketAPI {
       "search": "name<like>$data"
     };
     try {
-      var result = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getLabels, params: params);
+      var result = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.getLabels, params: params);
       return result;
     } on AppException catch (e) {
       return Future.error(e.toString());
@@ -546,7 +560,8 @@ class TicketAPI {
       "search": "type<like>ticket,name<like>$data",
     };
     try {
-      var result = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags, params: params);
+      var result = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.fetchTags, params: params);
       return result;
     } on AppException catch (e) {
       return Future.error(e.toString());
@@ -560,8 +575,8 @@ class TicketAPI {
       // var res =
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.searchContactAPI, params: params);
 
-       var res =
-          await _apiDioHttpProvider.dioGetRequest(ConstantBase.searchContactAPI, params: params);
+      var res = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.searchContactAPI, params: params);
 
       return res;
     } on AppException catch (e) {
@@ -603,8 +618,8 @@ class TicketAPI {
     try {
       // var respone =
       //     await _apiDioHttpProvider.dioPostRequestWithV2(ConstantBase.createTicketTakeMeAPI, body: formData);
-      var respone =
-          await _apiDioHttpProvider.dioPostRequest(ConstantBase.createTicketTakeMeAPI, body: formData);
+      var respone = await _apiDioHttpProvider
+          .dioPostRequest(ConstantBase.createTicketTakeMeAPI, body: formData);
       print('data response');
       print(respone.toString());
       return respone;
@@ -651,13 +666,13 @@ class TicketAPI {
 
     try {
       //var respone =
-      //    await _apiDioHttpProvider.dioPostRequestWithV2(url, body: formData); 
-      
+      //    await _apiDioHttpProvider.dioPostRequestWithV2(url, body: formData);
+
       // var respone =
       //     await _apiDioHttpProvider.dioPostRequestWithV2(ConstantBase.createTicketTakeMeAPI, body: formData);
 
-       var respone =
-          await _apiDioHttpProvider.dioPostRequest(ConstantBase.createTicketTakeMeAPI, body: formData);
+      var respone = await _apiDioHttpProvider
+          .dioPostRequest(ConstantBase.createTicketTakeMeAPI, body: formData);
       print('data response');
       print(respone.toString());
       return respone;
@@ -674,15 +689,16 @@ class TicketAPI {
 
     Map<String, dynamic> params;
 
-    if(name == ''){
+    if (name == '') {
       params = {"search": "parent<=>$idParent"};
-    }else{
+    } else {
       params = {"search": "parent<=>$idParent,name<like>$name"};
     }
 
     try {
       //var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
-      var result = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getCategorys, params: params);
+      var result = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.getCategorys, params: params);
       return result;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -694,7 +710,8 @@ class TicketAPI {
     Map<String, dynamic> params = {"search": " name<like>$name,level<=>$level"};
     try {
       //var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);
-      var result = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getCategorys, params: params);
+      var result = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.getCategorys, params: params);
       return result;
     } on AppException catch (e) {
       Future.error(e.toString());
@@ -709,7 +726,8 @@ class TicketAPI {
     };
     try {
       //var result = await _apiDioHttpProvider.dioPostRequest(url, body: params);
-      var result = await _apiDioHttpProvider.dioPostRequest("${ConstantBase.updateTags}$idTicket", body: params);
+      var result = await _apiDioHttpProvider
+          .dioPostRequest("${ConstantBase.updateTags}$idTicket", body: params);
       return result;
     } on AppException catch (e) {
       Future.error("${e}aaaaaaaaaaaaaaaaaaaaaa");
@@ -721,7 +739,8 @@ class TicketAPI {
     url = 'tag/delete/$idTicket/$idTag';
     try {
       //var rs = await _apiDioHttpProvider.dioDeleteRequest(url);
-      var rs = await _apiDioHttpProvider.dioDeleteRequest('${ConstantBase.deleteTags}$idTicket/$idTag');
+      var rs = await _apiDioHttpProvider
+          .dioDeleteRequest('${ConstantBase.deleteTags}$idTicket/$idTag');
       print(rs.toString());
       return rs;
     } on AppException catch (e) {

@@ -1,3 +1,6 @@
+// ignore_for_file: non_constant_identifier_names
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -12,12 +15,12 @@ class AppEnvironment {
   String url_view_base = dotenv.get('SOCKET_URL_VIEW', fallback: '');
 
   String getApiURL() {
-    // if (kReleaseMode) {
-    //   return url;
-    // } else {
-    //   return url_dev;
-    // }
-    return url_dev;
+    if (kReleaseMode) {
+      return url;
+    } else {
+      return url_dev;
+    }
+    //return url_dev;
   }
 
   String getSocketURL(String type){

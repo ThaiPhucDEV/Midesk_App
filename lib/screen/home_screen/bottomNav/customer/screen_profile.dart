@@ -1,3 +1,5 @@
+// ignore_for_file: camel_case_types
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -11,8 +13,6 @@ import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
 import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
-import 'package:midesk/screen/chat/call/call_router.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/service/context_service.dart';
@@ -59,8 +59,8 @@ class _ScreenProfileState extends State<ScreenProfile>
     // TODO: implement initState
     super.initState();
     ContextService.init(context);
-    helper!.addSipUaHelperListener(this);
-    initialSIPVoip();
+    //helper!.addSipUaHelperListener(this);
+    //initialSIPVoip();
     companyController.text =
         widget.contact.getCustomer.map((e) => (e.fullname)).join(", ");
     positionController.text = widget.contact.position;
@@ -541,7 +541,7 @@ class _ScreenProfileState extends State<ScreenProfile>
                           // print("GET STATUS:::: ${ConnectedRTCService().state!.state}");
                           // ConnectedRTCService()
                           //     .handlerCallOut(dest: number, voiceonly: false);
-                          _handleCall(context, number, true);
+                          //_handleCall(context, number, true);
                         },
                       ),
                       const PopupMenuItem(child: Text(AppString.textZalo)),
