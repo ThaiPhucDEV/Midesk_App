@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/screen/chat/call/call_failed.dart';
 import 'widgets/action_button.dart';
 
 class CallScreenWidget extends StatefulWidget {
@@ -98,7 +100,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
 
   @override
   void callStateChanged(Call call, CallState callState) {
-
     print('\n------------------------------------------------------\n');
     print('[TEST] callStateChanged: ${callState.state.toString()}');
 
@@ -129,11 +130,12 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
     }
 
     switch (callState.state) {
-      
       case CallStateEnum.STREAM:
         _handelStreams(callState);
         break;
       case CallStateEnum.ENDED:
+        _backToBackDial();
+        break;
       case CallStateEnum.FAILED:
         _backToDialPad();
         break;
@@ -169,9 +171,62 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   void _backToDialPad() {
     _timer.cancel();
     Timer(const Duration(seconds: 2), () {
+      //Navigator.of(context).pop();
+      Navigator.push(
+          context,
+          CupertinoPageRoute(
+            builder: (context) => CallFailed(),
+          ),
+        );
+      //_buildWidgetOpps(context);
+    });
+    _cleanUp();
+  }
+
+
+  void _backToBackDial(){
+    _timer.cancel();
+    Timer(const Duration(seconds: 2), () {
       Navigator.of(context).pop();
     });
     _cleanUp();
+  }
+
+  Widget _buildWidgetOpps(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          "assets/images/modern-call-center.png",
+          fit: BoxFit.cover,
+        ),
+        Positioned(
+          bottom: MediaQuery.of(context).size.height * 0.14,
+          left: MediaQuery.of(context).size.width * 0.065,
+          child: Container(
+            decoration: BoxDecoration(
+              boxShadow: [
+                BoxShadow(
+                  offset: const Offset(0, 5),
+                  blurRadius: 25,
+                  color: Colors.black.withOpacity(0.17),
+                ),
+              ],
+            ),
+            child: TextButton(
+              style: ButtonStyle(
+                  backgroundColor: MaterialStateProperty.all(Colors.red),
+                  shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                      RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(50.0),
+                          side: const BorderSide(color: Colors.red)))),
+              onPressed: () {},
+              child: Text("Back".toUpperCase()),
+            ),
+          ),
+        )
+      ],
+    );
   }
 
   void _handelStreams(CallState event) async {
@@ -554,7 +609,10 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
                     padding: const EdgeInsets.all(6),
                     child: Text(
                       '$remote_identity',
-                      style: const TextStyle(fontSize: 32, color: Colors.white, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                          fontSize: 32,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600),
                     ))),
             Center(
                 child: Padding(

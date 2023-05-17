@@ -1,4 +1,4 @@
-// ignore_for_file: unnecessary_null_comparison
+// ignore_for_file: unnecessary_null_comparison, slash_for_doc_comments
 
 import 'dart:async';
 
@@ -1060,9 +1060,9 @@ class RTCSession extends EventManager implements Owner {
       return false;
     }
 
-    // if (!_isReadyToReOffer()) {
-    //   return false;
-    // }
+    if (!_isReadyToReOffer()) {
+      return false;
+    }
 
     _localHold = true;
     _onhold('local');
@@ -2744,6 +2744,8 @@ class RTCSession extends EventManager implements Owner {
     if (_videoMuted!) {
       enableVideo = false;
     }
+
+    // add play music hold
 
     _toggleMuteAudio(!enableAudio);
     _toggleMuteVideo(!enableVideo);

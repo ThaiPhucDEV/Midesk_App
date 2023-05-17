@@ -459,7 +459,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future getTagsCubit() async {
     var tags = await ticketRepo.getTagsRepo();
     // db.add(tags['id']);
-    print('===============id=============');
+    print('===============id============= +   $tags');
     emit(state.copyWith(tags: tags, ticketstatus: StatusDetail.success));
   }
 

@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_is_empty, must_be_immutable
+
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
@@ -71,7 +73,7 @@ class _ItemCommentState extends State<ItemComment> {
                       child: CircleAvatar(
                           child: Image.asset('assets/images/userunknow.png')),
                     )
-                  : Container(
+                  : SizedBox(
                       child: itemAvatar(
                         heigth: 40,
                         image: widget.image,
@@ -132,23 +134,23 @@ class _ItemCommentState extends State<ItemComment> {
                 },
               )),
           widget.file?.length != 0
-              ? Padding(
-                  padding: const EdgeInsets.only(bottom: 5.0),
+              ? const Padding(
+                  padding: EdgeInsets.only(bottom: 5.0),
                   child: Text(
                     "File đính kèm",
                     style:
                         TextStyle(fontSize: 12.0, fontWeight: FontWeight.w300),
                   ),
                 )
-              : SizedBox(),
+              : const SizedBox(),
           widget.file?.length != 0
-              ? Container(
+              ? SizedBox(
                   height: SizeExtension.maxHeight * 0.075,
                   child: GridView.builder(
                       padding: EdgeInsets.zero,
-                      physics: BouncingScrollPhysics(),
+                      physics: const BouncingScrollPhysics(),
                       scrollDirection: Axis.horizontal,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 1,
                         mainAxisSpacing: 4.0,
                         mainAxisExtent: 70.0,
@@ -169,7 +171,7 @@ class _ItemCommentState extends State<ItemComment> {
                               functionCommon()
                                   .iconFile(widget.file?[index].fileExtension),
                               Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 4.0),
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
                                 child: Text(
                                     widget.file?[index].fileOriginal
                                             .toString() ??
@@ -184,7 +186,7 @@ class _ItemCommentState extends State<ItemComment> {
                         );
                       }),
                 )
-              : SizedBox()
+              : const SizedBox()
         ]),
       ),
     );

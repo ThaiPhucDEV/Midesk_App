@@ -1,3 +1,5 @@
+// ignore_for_file: unnecessary_string_interpolations
+
 import 'package:flutter/material.dart';
 
 class ActionButton extends StatefulWidget {
@@ -37,7 +39,6 @@ class _ActionButtonState extends State<ActionButton> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         InkWell(
-            //onLongPress: widget.onLongPress,
             onTap: widget.onPressed,
             child: RawMaterialButton(
               onPressed: widget.onPressed,
@@ -62,7 +63,7 @@ class _ActionButtonState extends State<ActionButton> {
                             Text('${widget.subTitle}'.toUpperCase(),
                                 style: TextStyle(
                                   fontSize: 8,
-                                  color: widget.fillColor ?? Colors.white,
+                                  color: widget.fillColor ?? Colors.black,
                                 ))
                           ])
                     // ignore: avoid_unnecessary_containers

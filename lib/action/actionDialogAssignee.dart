@@ -46,7 +46,7 @@ class DialogAssignee {
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
                   color: kF4F4F4,
                 ),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
                 child: DefaultTextStyle(
                     style: const TextStyle(),
                     child: Column(
@@ -67,12 +67,12 @@ class DialogAssignee {
                           elevation: 0,
                           color: kF4F4F4,
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            padding: const EdgeInsets.symmetric(horizontal: 10.0),
                             child: TextFormField(
                               controller: editingController,
                               decoration: InputDecoration(
                                   hintText: AppString.textSearch,
-                                  hintStyle: TextStyle(color: kCFCFCF),
+                                  hintStyle: const TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     icon: const Icon(Icons.search),
                                     onPressed: () {},
@@ -174,7 +174,7 @@ class DialogAssignee {
                   decoration: const BoxDecoration(
                       borderRadius: BorderRadius.all(Radius.circular(15.0)),
                       color: kF4F4F4),
-                  padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                  padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
                   child: DefaultTextStyle(
                       style: const TextStyle(),
                       child: Column(
@@ -191,7 +191,7 @@ class DialogAssignee {
                             elevation: 0,
                             color: kF4F4F4,
                             child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10.0),
+                              padding: const EdgeInsets.symmetric(horizontal: 10.0),
                               // padding: const EdgeInsets.all(10.0),
                               child: TextFormField(
                                 controller: textController2,
@@ -201,9 +201,9 @@ class DialogAssignee {
                                 // controller: txtQuery,
                                 decoration: InputDecoration(
                                     hintText: AppString.textSearch,
-                                    hintStyle: TextStyle(color: kCFCFCF),
+                                    hintStyle: const TextStyle(color: kCFCFCF),
                                     suffixIcon: IconButton(
-                                      icon: Icon(Icons.search),
+                                      icon: const Icon(Icons.search),
                                       onPressed: () {
                                         cubitDetails.setLoading(true);
                                         cubitDetails
@@ -257,7 +257,7 @@ class DialogAssignee {
                                           },
                                           title: Text(
                                             state.contacts.data[index].fullname,
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               color: kAppBar,
                                               fontSize: 16.0,
                                             ),
@@ -297,7 +297,7 @@ class DialogAssignee {
                                               fontWeight: FontWeight.w300),
                                     )));
                               }
-                              return SizedBox(
+                              return const SizedBox(
                                   height: 400.0,
                                   child: Center(
                                       child: CircularProgressIndicator()));
@@ -312,8 +312,8 @@ class DialogAssignee {
                                     onPressed: () {
                                       // addnewdialog();
                                     },
-                                    child: Row(
-                                      children: const [
+                                    child: const Row(
+                                      children: [
                                         CircleAvatar(
                                           backgroundColor: Colors.blue,
                                           radius: 10.0,
@@ -391,7 +391,7 @@ class DialogAssignee {
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
                   color: kF4F4F4,
                 ),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
                 child: DefaultTextStyle(
                     style: const TextStyle(),
                     child: Column(
@@ -431,7 +431,7 @@ class DialogAssignee {
                             if (loading) {
                               return SizedBox(
                                   height: size.height * 0.4,
-                                  child: Center(
+                                  child: const Center(
                                       child: CircularProgressIndicator()));
                             }
                             return SizedBox(
@@ -540,7 +540,7 @@ class DialogAssignee {
                     ),
 
                     //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                    padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                    padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
 
                     child: DefaultTextStyle(
                         style: const TextStyle(),
@@ -562,7 +562,7 @@ class DialogAssignee {
                               elevation: 0,
                               color: '#F4F4F4'.HextoColor(),
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+                                padding: const EdgeInsets.symmetric(horizontal: 10.0),
 
                                 //    padding: const EdgeInsets.all(10.0),
                                 child: TextFormField(
@@ -581,12 +581,12 @@ class DialogAssignee {
                             SizedBox(
                               height: MediaQuery.of(context).size.height * 0.4,
                               child: check == true
-                                  ? Center(
+                                  ? const Center(
                                       child: CircularProgressIndicator(),
                                     )
                                   : ListView.builder(
                                       padding:
-                                          EdgeInsets.symmetric(vertical: 5),
+                                          const EdgeInsets.symmetric(vertical: 5),
                                       itemBuilder: (context, index) {
                                         return Card(
                                           child: ListTile(
@@ -659,7 +659,7 @@ class DialogAssignee {
       required TicketDetailState state}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 6.0),
+      padding: const EdgeInsets.only(bottom: 6.0),
       child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
         builder: (context, state) {
           if (state.ticketstatus == StatusDetail.loading) {
@@ -681,13 +681,13 @@ class DialogAssignee {
                     child: Container(
                       color: Colors.white,
                       margin:
-                          EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                      padding: EdgeInsets.all(10.0),
+                          const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                      padding: const EdgeInsets.all(10.0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(labels[index]['name'].toString()),
-                          Icon(Icons.arrow_right)
+                          const Icon(Icons.arrow_right)
                         ],
                       ),
                     ),
@@ -716,8 +716,8 @@ class DialogAssignee {
             },
             child: Container(
               color: Colors.white,
-              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-              padding: EdgeInsets.all(10.0),
+              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: const EdgeInsets.all(10.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [Text(title[index].toString()), widget],
@@ -751,8 +751,8 @@ class DialogAssignee {
           },
           child: Container(
               color: Colors.white,
-              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-              padding: EdgeInsets.all(10.0),
+              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: const EdgeInsets.all(10.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

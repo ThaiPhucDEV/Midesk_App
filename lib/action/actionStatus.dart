@@ -1,4 +1,4 @@
-// ignore_for_file: sort_child_properties_last
+// ignore_for_file: sort_child_properties_last, void_checks, avoid_unnecessary_containers
 
 import 'dart:async';
 
@@ -151,9 +151,10 @@ class actionChangeStatus {
                                               BorderSide(color: kBlackColor),
                                         ),
                                         hintText: AppString.textSearch,
-                                        hintStyle: TextStyle(color: kCFCFCF),
+                                        hintStyle:
+                                            const TextStyle(color: kCFCFCF),
                                         suffixIcon: IconButton(
-                                          icon: Icon(Icons.clear_sharp),
+                                          icon: const Icon(Icons.clear_sharp),
                                           onPressed: () {
                                             txtLabelController.clear();
                                           },
@@ -170,9 +171,8 @@ class actionChangeStatus {
                             )
                           ],
                         )),
-                    decoration: BoxDecoration(
-                      borderRadius:
-                          const BorderRadius.all(Radius.circular(15.0)),
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
                       color: kF4F4F4,
                     )),
               ),
@@ -336,7 +336,7 @@ class actionChangeStatus {
                                   if (state.ticketstatus ==
                                       StatusDetail.success) {
                                     return Padding(
-                                      padding: EdgeInsets.only(bottom: 6.0),
+                                      padding: const EdgeInsets.only(bottom: 6.0),
                                       child: ListView(
                                           padding: EdgeInsets.zero,
                                           children: [
@@ -371,7 +371,7 @@ class actionChangeStatus {
                                                           .symmetric(
                                                       horizontal: 20.0,
                                                       vertical: 5.0),
-                                                  padding: EdgeInsets.all(10.0),
+                                                  padding: const EdgeInsets.all(10.0),
                                                   child: Row(
                                                     mainAxisAlignment:
                                                         MainAxisAlignment
@@ -398,8 +398,8 @@ class actionChangeStatus {
                               ))
                         ],
                       )),
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
                     color: kF4F4F4,
                   )),
             ),
@@ -484,10 +484,7 @@ class actionChangeStatus {
                                   padding: const EdgeInsets.only(bottom: 6.0),
                                   child: BlocConsumer<TicketDetailCubit,
                                       TicketDetailState>(
-                                    listener: (context, state) {
-                                      print('listent ========' +
-                                          state.ticketstatus.toString());
-                                    },
+                                    listener: (context, state) {},
                                     builder: (context, state) {
                                       if (state.ticketstatus ==
                                           StatusDetail.failureSearch) {
@@ -567,9 +564,8 @@ class actionChangeStatus {
                                 ))
                           ],
                         )),
-                    decoration: BoxDecoration(
-                      borderRadius:
-                          const BorderRadius.all(Radius.circular(15.0)),
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
                       color: kF4F4F4,
                     )),
               ),

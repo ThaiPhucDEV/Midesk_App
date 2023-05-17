@@ -266,7 +266,7 @@ class TicketAPI {
       // })
     }); //body: json.encode(object.toJson)
 
-    print('KET QUA$result');
+    print('KET QUA $result');
     return result;
     // params: {'status': status},
   }
