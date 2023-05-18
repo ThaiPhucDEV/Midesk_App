@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
@@ -9,15 +8,11 @@ import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
-import 'package:socket_io_client/socket_io_client.dart';
 
-import '../../bloc/chat_bloc/page/chat_page_cubit.dart';
-import '../../model/home/ticket/ticket/tickets.dart';
 import '../../network/rest_api.dart';
-import '../../respository/chat_respository.dart';
 
 class SocketChat {
-  io.Socket _socket = io.io(serverUrlChat, {
+  io.Socket _socket = io.io(serverUrlChatPrd, {
     "transports": ['websocket'],
     "autoConnect": false
   });

@@ -33,6 +33,7 @@ import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionStatus.dart';
+import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../libs/debounce.dart';
@@ -169,8 +170,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
             listenWhen: (previous, current) {
-          return (current.ticketstatus == StatusDetail.alertUpdateTicket ||
-              current.ticketstatus == StatusDetail.removeSuccess ||
+          return (current.ticketstatus == StatusDetail.removeSuccess ||
               current.ticketstatus == StatusDetail.reStoresuccess);
         }, listener: (context, state) {
           if (state.ticketstatus == StatusDetail.reStoresuccess) {
@@ -201,10 +201,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ));
           }
           print(state.ticket.status);
-        },
-            // buildWhen: (previous, current) =>
-            //     current.ticketstatus != StatusDetail.alertUpdateTicket,
-            builder: (context, state) {
+        }, builder: (context, state) {
           if (state.ticketstatus == StatusDetail.loadingImage) {
             return buildLoadingImage(context, state);
           }
@@ -232,8 +229,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           if (state.ticketstatus == StatusDetail.failureSearch) {
             return buildSuccess(context, state);
           }
-          if (state.ticketstatus == StatusDetail.success ||
-              state.ticketstatus == StatusDetail.alertUpdateTicket) {
+          if (state.ticketstatus == StatusDetail.success) {
             return buildSuccess(context, state);
           }
           return Scaffold(
@@ -504,8 +500,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       _cubit
                                                           .removeSelectedCategories();
                                                     }
-                                                    handleOneTapCategory(
-                                                        context, state);
+                                                    handleOneTapCategory(state);
                                                   }
                                                 }
                                               : null,
@@ -1065,7 +1060,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               buildBottom(context, state)
             ],
           )),
-      if (state.ticketstatus == StatusDetail.alertUpdateTicket)
+      if (state.checkLoad == true)
+//no nam o dau ta // co cai state nao o giua
         Container(
           color: Colors.black.withOpacity(.5),
           child: Center(
@@ -1753,15 +1749,15 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     return auth.IsDelete('timeline');
   }
 
-  void handleOneTapCategory(
-      BuildContext context, TicketDetailState state) async {
-    bool callAPI = false;
+  bool callAPI = false;
+  void handleOneTapCategory(TicketDetailState state) async {
     if (callAPI == false) {
       try {
         callAPI = true;
         var list = await _cubit.getCategorysCubit();
         // ignore: use_build_context_synchronously
         showCategories(parentId: 0, list: list, ticketId: state.ticket.id);
+      } catch (e) {
       } finally {
         callAPI = false;
       }
@@ -2034,10 +2030,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           children: [
             BlocConsumer<TicketDetailCubit, TicketDetailState>(
               listener: (context, state) {},
-              buildWhen: (previous, current) {
-                return current.ticketstatus != StatusDetail.alertUpdateTicket &&
-                    previous.ticketstatus != current.ticketstatus;
-              },
+              // buildWhen: (previous, current) {
+              //   return current.ticketstatus != StatusDetail.alertUpdateTicket &&
+              //       previous.ticketstatus != current.ticketstatus;
+              // },
               builder: (context, state) {
                 return Column(
                   mainAxisSize: MainAxisSize.min,
@@ -2181,7 +2177,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                               .selectedCategories.isNotEmpty) {
                                             _cubit.removeSelectedCategories();
                                           }
-                                          handleOneTapCategory(context, state);
+                                          handleOneTapCategory(state);
                                         }
                                       }
                                     : null,
@@ -3254,7 +3250,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                       },
                                       child: Container(
                                         color: Colors.white,
-                                        margin: EdgeInsets.symmetric(
+                                        margin: const EdgeInsets.symmetric(
                                             horizontal: 5.0, vertical: 5.0),
                                         padding: EdgeInsets.all(10.0),
                                         child: Row(

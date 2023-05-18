@@ -165,6 +165,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                     Text('*', style: TextStyle(color: kRedColor))
                   ]),
                   _buildTextFormField(
+                      type: TextInputType.text,
                       controller: editName,
                       validator1: AppString.textPleaseEnterName,
                       validator2: null),
@@ -196,15 +197,19 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   }
 
   _buildStyleTitle(String title) => Text(title,
-      style: TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
+      style: const TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
   _buildTextFormField(
-      {required controller, required validator1, required validator2}) {
+      {required controller,
+      required validator1,
+      required validator2,
+      TextInputType? type}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextFormField(
+          keyboardType: type ?? TextInputType.phone,
           textInputAction: TextInputAction.next,
           controller: controller,
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(fontWeight: FontWeight.bold),
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please enter value';
@@ -215,9 +220,9 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
           decoration: InputDecoration(
               isDense: true,
               focusedBorder: UnderlineInputBorder(
-                  borderSide: new BorderSide(color: Colors.grey[350]!)),
+                  borderSide: BorderSide(color: Colors.grey[350]!)),
               enabledBorder: UnderlineInputBorder(
-                  borderSide: new BorderSide(color: Colors.grey[350]!)))),
+                  borderSide: BorderSide(color: Colors.grey[350]!)))),
     );
   }
 }

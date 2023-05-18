@@ -644,7 +644,7 @@ class AssignAgent {
   String name;
 
   factory AssignAgent.fromJson(Map<String, dynamic> json) => AssignAgent(
-        id: json["id"] ?? "",
+        id: json["id"]?.toString() ?? "",
         name: json["name"] ?? "",
       );
 }
@@ -705,7 +705,7 @@ class Priority {
   String color;
 
   factory Priority.fromJson(Map<String, dynamic> json) => Priority(
-        id: json["id"] ?? "0",
+        id: json["id"].toString() ?? "0",
         name: json["name"] ?? "-",
         color: json["color"] ?? '',
       );

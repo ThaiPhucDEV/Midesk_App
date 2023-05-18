@@ -9,6 +9,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dar
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../../../libs/widgets/widget_emptydata.dart';
 import '../../../../model/home/contacts/contact.dart';
 
 class ScreenTicketsContact extends StatefulWidget {
@@ -87,22 +88,9 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                     itemCount: state.contacts.data.length,
                     shrinkWrap: true,
                   )
-                : Center(
-                    child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SvgPicture.asset('assets/icon/nulldata.svg',
-                          color: kGreyText),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8.0),
-                        child: Text(
-                          'No Tickets Found!',
-                          style: TextStyleCustom.dynamicLightTextStyle(
-                              textColor: kGreyText),
-                        ),
-                      )
-                    ],
-                  ));
+                : EmptyDataWidget(
+                    title: 'Ticket Not Found!',
+                  );
           } else {
             return ItemLoading();
           }

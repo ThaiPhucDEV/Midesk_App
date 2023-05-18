@@ -93,12 +93,18 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   buildBody(BuildContext context) {
     return BlocListener<TicketDetailCubit, TicketDetailState>(
       listener: (context, state) {
+        print('state.ticketstatus');
+        print(state.ticketstatus);
         if (state.ticketstatus == StatusDetail.exitsTag) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
               content: Text('Please try again! This tag already exists')));
         }
+
         // TODO: implement listener
       },
+      // listenWhen: (previous, current) {
+      //   return (current.ticketstatus == StatusDetail.exitsTag);
+      // },
       child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
           builder: (context, state) {
         if (state.ticketstatus == StatusDetail.loading) {
@@ -195,6 +201,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                       var data = await cubit.getLabelsCubit();
                                       if (widget.checkPer!) {
                                         // ignore: use_build_context_synchronously
+                                        if (state.selectedLabels.isNotEmpty) {
+                                          cubit.removeLabels();
+                                        }
+                                        // ignore: use_build_context_synchronously
                                         action.actionshowDialogLabel(context,
                                             AppString.textLabel, data, state);
                                       }
@@ -209,6 +219,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                           var list =
                                               await cubit.getLabelsCubit();
                                           if (widget.checkPer!) {
+                                            if (state
+                                                .selectedLabels.isNotEmpty) {
+                                              cubit.removeLabels();
+                                            }
                                             // ignore: use_build_context_synchronously
                                             action.actionshowDialogLabel(
                                                 context,
@@ -229,10 +243,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       onPressed: state.ticket.isDeleted == 0
                           ? () async {
                               if (widget.checkPer!) {
-                                var list = await cubit.getLabelsCubit();
-                                action.actionshowDialogLabel(
-                                    context, AppString.textLabel, list, state,
-                                    parent: 0);
+                                if (state.selectedLabels.isNotEmpty) {
+                                  cubit.removeLabels();
+                                }
+                                await handleCallAPI(context, state);
                               }
                             }
                           : null,
@@ -243,59 +257,68 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       ))
                   : Container()
             ]),
-            _ItemRow(
-                text: AppString.textEvents,
-                widget: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Tư vấn(Meeting)',
-                        style: TextStyleCustom.dynamicRegularTextStyle(
-                          fontSize: 14.0,
-                        )),
-                    Text('2022-07-23 00:00 (2 days)',
-                        style: TextStyleCustom.dynamicRegularTextStyle(
-                            fontSize: 14.0, textColor: k9E9E9E)),
-                    Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
-                        style: TextStyleCustom.dynamicRegularTextStyle(
-                            fontSize: 14.0, textColor: k9E9E9E)),
-                    Text('Ghi chú: Tư vẫn khách hàng',
-                        style: TextStyleCustom.dynamicRegularTextStyle(
-                            fontSize: 14.0, textColor: k9E9E9E))
-                  ],
-                )),
-            const SizedBox(
-              height: 10,
-            ),
-            _ItemRow(
-                text: AppString.textLinkticket,
-                widget: Column(
-                  children: [
-                    _buildLinkTicket(
-                        'New',
-                        '#1941',
-                        '39 minutes ago',
-                        'Gọi điện hỗ trợ khách hàng ',
-                        'Chỉ định xử lí:',
-                        'Mặc định/Chế Anh',
-                        kNewStatus),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10.0),
-                      child: _buildLinkTicket(
-                          'Open',
-                          '#1992',
-                          '11 minutes ago',
-                          'Tư vấn chăm sóc khách hàng',
-                          'Chỉ định xử lí:',
-                          'Mặc định/Ngọc Thùy',
-                          kOpenStatus),
-                    ),
-                  ],
-                ))
+            // _ItemRow(
+            //     text: AppString.textEvents,
+            //     widget: Column(
+            //       crossAxisAlignment: CrossAxisAlignment.start,
+            //       children: [
+            //         Text('Tư vấn(Meeting)',
+            //             style: TextStyleCustom.dynamicRegularTextStyle(
+            //               fontSize: 14.0,
+            //             )),
+            //         Text('2022-07-23 00:00 (2 days)',
+            //             style: TextStyleCustom.dynamicRegularTextStyle(
+            //                 fontSize: 14.0, textColor: k9E9E9E)),
+            //         Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
+            //             style: TextStyleCustom.dynamicRegularTextStyle(
+            //                 fontSize: 14.0, textColor: k9E9E9E)),
+            //         Text('Ghi chú: Tư vẫn khách hàng',
+            //             style: TextStyleCustom.dynamicRegularTextStyle(
+            //                 fontSize: 14.0, textColor: k9E9E9E))
+            //       ],
+            //     )),
+            // const SizedBox(
+            //   height: 10,
+            // ),
+            // _ItemRow(
+            //     text: AppString.textLinkticket,
+            //     widget: Column(
+            //       children: [
+            //         _buildLinkTicket(
+            //             'New',
+            //             '#1941',
+            //             '39 minutes ago',
+            //             'Gọi điện hỗ trợ khách hàng ',
+            //             'Chỉ định xử lí:',
+            //             'Mặc định/Chế Anh',
+            //             kNewStatus),
+            //         Padding(
+            //           padding: const EdgeInsets.only(top: 10.0),
+            //           child: _buildLinkTicket(
+            //               'Open',
+            //               '#1992',
+            //               '11 minutes ago',
+            //               'Tư vấn chăm sóc khách hàng',
+            //               'Chỉ định xử lí:',
+            //               'Mặc định/Ngọc Thùy',
+            //               kOpenStatus),
+            //         ),
+            //       ],
+            //     ))
           ],
         ),
       ),
     );
   }
+
+  Future<void> handleCallAPI(
+      BuildContext context, TicketDetailState state) async {
+    var data = await cubit.getLabelsCubit();
+    // ignore: use_build_context_synchronously
+    action.actionshowDialogLabel(context, AppString.textLabel, data, state,
+        parent: 0);
+  }
+  // ignore: use_build_context_synchronously
 
   _buildLinkTicket(String status, String id, String minutes, String title,
       String action, String nameAssignee, Color color) {

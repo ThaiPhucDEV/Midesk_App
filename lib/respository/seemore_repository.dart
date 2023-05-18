@@ -21,9 +21,9 @@ class SeemoreRepository {
     }
   }
 
-  Future searchLabelsRepo(String value) async {
+  Future searchLabelsRepo(String value, int level, int parent) async {
     try {
-      var data = await api.searchLablesAPI(value);
+      var data = await api.searchLablesAPI(value, level, parent);
       return data['data']['data'];
     } on AppException catch (e) {
       return Future.error(e.toString());

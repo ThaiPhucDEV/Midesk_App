@@ -143,6 +143,182 @@ class DialogAssignee {
         });
   }
 
+  _buildStyleTitle(String title) => Text(title,
+      style: TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
+
+  _TextFieldNewRequester(
+      {required TextEditingController controller, TextInputType? type}) {
+    return SizedBox(
+      child: Card(
+        elevation: 0,
+        color: kF4F4F4,
+        child: TextFormField(
+            keyboardType: type,
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Please enter value';
+              }
+              return null;
+            },
+            textInputAction: TextInputAction.next,
+            controller: controller,
+            style: TextStyle(fontWeight: FontWeight.bold),
+            onChanged: (_) {},
+            decoration: InputDecoration(
+                suffixIcon: IconButton(
+                    onPressed: () {
+                      controller.clear();
+                    },
+                    icon: Icon(Icons.highlight_remove_sharp)),
+                isDense: true,
+                focusedBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)),
+                enabledBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)))),
+      ),
+    );
+  }
+
+  _TextFieldNoCondition(
+      {required TextEditingController controller, TextInputType? type}) {
+    return SizedBox(
+      child: Card(
+        elevation: 0,
+        color: kF4F4F4,
+        child: TextFormField(
+            keyboardType: type,
+            textInputAction: TextInputAction.next,
+            controller: controller,
+            style: TextStyle(fontWeight: FontWeight.bold),
+            onChanged: (_) {},
+            decoration: InputDecoration(
+                suffixIcon: IconButton(
+                    onPressed: () {
+                      controller.clear();
+                    },
+                    icon: Icon(Icons.highlight_remove_sharp)),
+                isDense: true,
+                focusedBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)),
+                enabledBorder: UnderlineInputBorder(
+                    borderSide: new BorderSide(color: Colors.grey[350]!)))),
+      ),
+    );
+  }
+
+  addnewdialog(BuildContext context) {
+    return showDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel:
+            MaterialLocalizations.of(context).modalBarrierDismissLabel,
+        barrierColor: Colors.black45,
+        builder: (context) {
+          return BlocBuilder<TicketNewCubit, TicketNewState>(
+            builder: (context, state) {
+              return Dialog(
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(20.0))),
+                  backgroundColor: kF4F4F4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(15),
+                    child: DefaultTextStyle(
+                        style: const TextStyle(),
+                        child: Form(
+                          child: SingleChildScrollView(
+                            child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    alignment: Alignment.center,
+                                    child: const Text(
+                                      AppString.textNewRequester,
+                                      style: TextStyle(
+                                          color: kBlackColor,
+                                          fontSize: 18.0,
+                                          fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom: 12.0),
+                                    child: Divider(
+                                      color: kBlackColor,
+                                      thickness: 2,
+                                    ),
+                                  ),
+                                  Row(
+                                    children: [
+                                      _buildStyleTitle(AppString.textFullName),
+                                      const Text('*',
+                                          style: TextStyle(color: kRedColor))
+                                    ],
+                                  ),
+                                  _TextFieldNewRequester(
+                                      controller: TextEditingController()),
+                                  Row(
+                                    children: [
+                                      _buildStyleTitle(AppString.textPhone),
+                                      Text('*',
+                                          style: TextStyle(color: kRedColor))
+                                    ],
+                                  ),
+                                  _TextFieldNewRequester(
+                                      type: TextInputType.number,
+                                      controller: TextEditingController()),
+                                  _buildStyleTitle(AppString.textEmail),
+                                  _TextFieldNoCondition(
+                                      controller: TextEditingController()),
+                                  _buildStyleTitle(AppString.textAddress),
+                                  _TextFieldNoCondition(
+                                      controller: TextEditingController()),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Container(),
+                                      TextButton(
+                                          onPressed: () {
+                                            // if (_formKey.currentState!
+                                            //     .validate()) {
+                                            //   NewContact data = NewContact(
+                                            //       fullname:
+                                            //           txtRequesterName.text,
+                                            //       phone: txtRequesterPhone.text,
+                                            //       email: txtRequesterEmail.text,
+                                            //       address:
+                                            //           txtRequesterAddress.text);
+
+                                            //   cubit
+                                            //       .createRequester(data)
+                                            //       .then((value) {
+                                            //     // cubit.changeRequest(
+                                            //     //     data: data.fullname);
+
+                                            //     txtRequesterName.clear();
+                                            //     txtRequesterPhone.clear();
+                                            //     txtRequesterEmail.clear();
+                                            //     txtRequesterAddress.clear();
+                                            //     Navigator.pop(context);
+                                            //   });
+                                            // }
+                                          },
+                                          child: const Text(
+                                            AppString.textSubmit,
+                                            style:
+                                                TextStyle(color: Colors.blue),
+                                          )),
+                                    ],
+                                  )
+                                ]),
+                          ),
+                        )),
+                  ));
+            },
+          );
+        });
+  }
+
   buildActionRequest(
       {required BuildContext context,
       required String title,
@@ -265,9 +441,13 @@ class DialogAssignee {
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                           leading: CircleAvatar(
-                                            child: Text(state.contacts
-                                                .data[index].fullname[0]
-                                                .toString()),
+                                            child: (state.contacts.data[index]
+                                                        .fullname !=
+                                                    null)
+                                                ? Text(state.contacts
+                                                    .data[index].fullname[0]
+                                                    .toString())
+                                                : Text('1'),
                                             backgroundColor: Colors.blue,
                                           ),
                                           subtitle: Text(
@@ -308,23 +488,26 @@ class DialogAssignee {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                TextButton(
-                                    onPressed: () {
-                                      // addnewdialog();
-                                    },
-                                    child: Row(
-                                      children: const [
-                                        CircleAvatar(
-                                          backgroundColor: Colors.blue,
-                                          radius: 10.0,
-                                          child: Icon(Icons.add, size: 14.0),
-                                        ),
-                                        Padding(
-                                          child: Text(AppString.btnAddnew),
-                                          padding: EdgeInsets.only(left: 5.0),
-                                        )
-                                      ],
-                                    )),
+                                Text(''),
+                                // TextButton(
+                                //     onPressed: () {
+                                //       // addnewdialog();
+                                //       Navigator.of(context).pop();
+                                //       addnewdialog(context);
+                                //     },
+                                //     child: Row(
+                                //       children: const [
+                                //         CircleAvatar(
+                                //           backgroundColor: Colors.blue,
+                                //           radius: 10.0,
+                                //           child: Icon(Icons.add, size: 14.0),
+                                //         ),
+                                //         Padding(
+                                //           child: Text(AppString.btnAddnew),
+                                //           padding: EdgeInsets.only(left: 5.0),
+                                //         )
+                                //       ],
+                                //     )),
                                 TextButton(
                                     onPressed: () async {
                                       cubitDetails.changeIdRequester(
@@ -412,19 +595,23 @@ class DialogAssignee {
                           elevation: 0,
                           color: kF4F4F4,
                           child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10.0),
-                            child: TextFormField(
-                              controller: editingController,
-                              decoration: InputDecoration(
-                                  hintText: AppString.textSearch,
-                                  hintStyle: const TextStyle(color: kCFCFCF),
-                                  suffixIcon: IconButton(
-                                    icon: const Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
-                            ),
-                          ),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 10.0),
+                              child: Divider(
+                                thickness: 1.0,
+                                color: Colors.black26,
+                              )
+                              // TextFormField(
+                              //   controller: editingController,
+                              //   decoration: InputDecoration(
+                              //       hintText: AppString.textSearch,
+                              //       hintStyle: const TextStyle(color: kCFCFCF),
+                              //       suffixIcon: IconButton(
+                              //         icon: const Icon(Icons.search),
+                              //         onPressed: () {},
+                              //       )),
+                              // ),
+                              ),
                         ),
                         BlocBuilder<TicketDetailCubit, TicketDetailState>(
                           builder: (context, state) {
@@ -531,7 +718,7 @@ class DialogAssignee {
               builder: (context, state) {
                 return Container(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: 20.0, vertical: 150.0),
+                      horizontal: 20.0, vertical: 170.0),
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius:
@@ -549,6 +736,7 @@ class DialogAssignee {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Container(
+                              margin: EdgeInsets.only(bottom: 10),
                               alignment: Alignment.center,
                               child: const Text(
                                 'Agent',
@@ -558,26 +746,27 @@ class DialogAssignee {
                                     fontWeight: FontWeight.bold),
                               ),
                             ),
-                            Card(
-                              elevation: 0,
-                              color: '#F4F4F4'.HextoColor(),
-                              child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            Divider(thickness: 1.0, color: Colors.black26),
+                            // Card(
+                            //   elevation: 0,
+                            //   color: '#F4F4F4'.HextoColor(),
+                            //   child: Container(
+                            //     padding: EdgeInsets.symmetric(horizontal: 10.0),
 
-                                //    padding: const EdgeInsets.all(10.0),
-                                child: TextFormField(
-                                  decoration: InputDecoration(
-                                      hintText: 'Search',
-                                      hintStyle: TextStyle(
-                                          color: '#CFCFCF'.HextoColor()),
-                                      suffixIcon: IconButton(
-                                        color: Colors.green,
-                                        icon: const Icon(Icons.search),
-                                        onPressed: () {},
-                                      )),
-                                ),
-                              ),
-                            ),
+                            //     //    padding: const EdgeInsets.all(10.0),
+                            //     child: TextFormField(
+                            //       decoration: InputDecoration(
+                            //           hintText: 'Search',
+                            //           hintStyle: TextStyle(
+                            //               color: '#CFCFCF'.HextoColor()),
+                            //           suffixIcon: IconButton(
+                            //             color: Colors.green,
+                            //             icon: const Icon(Icons.search),
+                            //             onPressed: () {},
+                            //           )),
+                            //     ),
+                            //   ),
+                            // ),
                             SizedBox(
                               height: MediaQuery.of(context).size.height * 0.4,
                               child: check == true
@@ -672,7 +861,7 @@ class DialogAssignee {
                   return GestureDetector(
                     onTap: () {
                       cubitDetails
-                          .updateTicketCubit(
+                          .updateLabelTicketCubit(
                               idLabel: labels[index]['id'], id: state.ticket.id)
                           .whenComplete(() => cubitDetails.fetchTicket(id: id));
 

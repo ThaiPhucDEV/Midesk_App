@@ -19,8 +19,8 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import '../main.dart';
 
 class DioHttpProvider {
-  String url = AppEnvironment(version: 'v3',type: 'chat').getApiURL();
-  String baseV2 = AppEnvironment(version: 'v2',type:'chat').getApiURL();
+  String url = AppEnvironment(version: 'v3').getApiURL();
+  String baseV2 = AppEnvironment(version: 'v2').getApiURL();
 
   Dio? dio;
   var fakeToken =
@@ -86,8 +86,10 @@ class DioHttpProvider {
       if (res != null) {
         responseJson = _returnResponse(res);
       }
+      print('STATUS CODE ' + res.toString());
       return responseJson;
-    } catch (_) {
+    } catch (e) {
+      print('STATUS CODE ' + e.toString());
       print("No internet");
     }
     return responseJson;

@@ -274,13 +274,14 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   Future createRequester(DataContacts contact) async {
     await ticketRepo.createRequesterRepo(contact).then((value) async {
+      emit(state.copyWith(state: StateStatus.createRequesterSuccess));
       var data = await ticketRepo.fetchRequester();
       emit(state.copyWith(
           contacts: data,
           state: StateStatus.success,
           request: contact.fullname));
-    }).onError((error, stackTrace) {
-      emit(state.copyWith(state: StateStatus.failure));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(state: StateStatus.failure, message: error));
     });
   }
 

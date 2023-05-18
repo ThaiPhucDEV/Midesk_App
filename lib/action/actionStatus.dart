@@ -27,11 +27,6 @@ class actionChangeStatus {
   }
 
   var debouncer = Debouncer();
-  search() {
-    debouncer.run(() {
-      cubit.searchLabelsCubit(txtLabelController.text);
-    }, second: 2500);
-  }
 
   void _onSearchChange() {
     debouncing(
@@ -95,92 +90,6 @@ class actionChangeStatus {
   }
 
 //no use
-  dynamic actionshowDialog(BuildContext context, String txt, Widget widget) {
-    cubit = BlocProvider.of<TicketDetailCubit>(context);
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return BlocProvider.value(
-            value: cubit,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Container(
-                    child: DefaultTextStyle(
-                        style: const TextStyle(color: Colors.black),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              child: Text(txt,
-                                  style: const TextStyle(
-                                      fontSize: 16.0,
-                                      fontWeight: FontWeight.bold)),
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.only(
-                                  top: 20.0, bottom: 15.0),
-                            ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 16.0),
-                              child: Card(
-                                elevation: 0,
-                                color: kF4F4F4,
-                                child: Container(
-                                  // padding: const EdgeInsets.all(10.0),
-                                  child: TextFormField(
-                                    onChanged: (_) {
-                                      _onSearchChange();
-                                    },
-                                    controller: txtLabelController,
-                                    decoration: InputDecoration(
-                                        enabledBorder:
-                                            const UnderlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: kBlackColor),
-                                        ),
-                                        focusedBorder:
-                                            const UnderlineInputBorder(
-                                          borderSide:
-                                              BorderSide(color: kBlackColor),
-                                        ),
-                                        hintText: AppString.textSearch,
-                                        hintStyle: TextStyle(color: kCFCFCF),
-                                        suffixIcon: IconButton(
-                                          icon: Icon(Icons.clear_sharp),
-                                          onPressed: () {
-                                            txtLabelController.clear();
-                                          },
-                                        )),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Container(
-                              height:
-                                  MediaQuery.of(context).size.height * 0.266,
-                              padding: const EdgeInsets.only(bottom: 15.0),
-                              child: widget,
-                            )
-                          ],
-                        )),
-                    decoration: BoxDecoration(
-                      borderRadius:
-                          const BorderRadius.all(Radius.circular(15.0)),
-                      color: kF4F4F4,
-                    )),
-              ),
-            ),
-          );
-        });
-  }
-
   dynamic showDialogStatusPriority(
       BuildContext context, String txt, Widget widget) {
     cubit = BlocProvider.of<TicketDetailCubit>(context);
@@ -242,8 +151,8 @@ class actionChangeStatus {
       {int parent = 0}) {
     cubit = BlocProvider.of<TicketDetailCubit>(context);
     // bool loading = false;
-
-    // cubit.getLabelsCubit().then((value) => loading = true);
+    txtLabelController.clear();
+    cubit.clearSearchLabel();
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -271,45 +180,49 @@ class actionChangeStatus {
                             padding:
                                 const EdgeInsets.only(top: 20.0, bottom: 15.0),
                           ),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Card(
-                              elevation: 0,
-                              color: kF4F4F4,
-                              child: Container(
-                                // padding: const EdgeInsets.all(10.0),
-                                child: TextFormField(
-                                  onChanged: (_) {
-                                    _onSearchChange();
-                                  },
-                                  controller: txtLabelController,
-                                  decoration: InputDecoration(
-                                      enabledBorder: const UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: kBlackColor),
-                                      ),
-                                      focusedBorder: const UnderlineInputBorder(
-                                        borderSide:
-                                            BorderSide(color: kBlackColor),
-                                      ),
-                                      hintText: AppString.textSearch,
-                                      hintStyle:
-                                          const TextStyle(color: kCFCFCF),
-                                      suffixIcon: IconButton(
-                                        icon: const Icon(
-                                            Icons.highlight_remove_sharp),
-                                        onPressed: () {
-                                          txtLabelController.clear();
-                                        },
-                                      )),
-                                ),
+                          const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16.0),
+                              child: Divider(
+                                color: Colors.black,
+                                thickness: 1.5,
+                              )
+                              // Card(
+                              //   elevation: 0,
+                              //   color: kF4F4F4,
+                              //   child: Container(
+                              //     // padding: const EdgeInsets.all(10.0),
+                              //     child: TextFormField(
+                              //       onChanged: (_) {
+                              //         _onSearchChange();
+                              //       },
+                              //       controller: txtLabelController,
+                              //       decoration: InputDecoration(
+                              //           enabledBorder: const UnderlineInputBorder(
+                              //             borderSide:
+                              //                 BorderSide(color: kBlackColor),
+                              //           ),
+                              //           focusedBorder: const UnderlineInputBorder(
+                              //             borderSide:
+                              //                 BorderSide(color: kBlackColor),
+                              //           ),
+                              //           hintText: AppString.textSearch,
+                              //           hintStyle:
+                              //               const TextStyle(color: kCFCFCF),
+                              //           suffixIcon: IconButton(
+                              //             icon: const Icon(
+                              //                 Icons.highlight_remove_sharp),
+                              //             onPressed: () {
+                              //               txtLabelController.clear();
+                              //               _onSearchChange();
+                              //             },
+                              //           )),
+                              //     ),
+                              //   ),
+                              // ),
                               ),
-                            ),
-                          ),
                           // loading == false
                           //     ? CircularProgressIndicator()
-                          // :
+                          //     :
                           Container(
                               height:
                                   MediaQuery.of(context).size.height * 0.266,
@@ -340,55 +253,136 @@ class actionChangeStatus {
                                       child: ListView(
                                           padding: EdgeInsets.zero,
                                           children: [
-                                            for (var item in data)
-                                              GestureDetector(
-                                                onTap: () async {
-                                                  if (item['childs'].isEmpty ||
-                                                      item['childs'] == null ||
-                                                      item['childs'] == 0 ||
-                                                      item['childs'] == []) {
-                                                    cubit.updateTicketCubit(
-                                                        idLabel: item['id'],
-                                                        id: state.ticket.id);
-                                                    Navigator.pop(context);
-                                                  } else {
-                                                    Navigator.pop(context);
-                                                    var list2 = await cubit
-                                                        .getLabelsCubit(
-                                                            parent: item['id']);
-                                                    // ignore: use_build_context_synchronously
-                                                    actionshowDialogLabel(
-                                                        context,
-                                                        item['name'],
-                                                        list2,
-                                                        state,
-                                                        parent: item['id']);
-                                                  }
-                                                },
-                                                child: Container(
-                                                  color: Colors.white,
-                                                  margin: const EdgeInsets
-                                                          .symmetric(
-                                                      horizontal: 20.0,
-                                                      vertical: 5.0),
-                                                  padding: EdgeInsets.all(10.0),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .spaceBetween,
-                                                    children: [
-                                                      Text(item['name']
-                                                          .toString()),
-                                                      (item['childs'] == null ||
-                                                              item['childs']
-                                                                  .isEmpty)
-                                                          ? const Icon(null)
-                                                          : const Icon(
-                                                              Icons.arrow_right)
-                                                    ],
+                                            if (state.labels.isEmpty)
+                                              for (var item in data)
+                                                GestureDetector(
+                                                  onTap: () async {
+                                                    if (item['childs'].isEmpty ||
+                                                        item['childs'] ==
+                                                            null ||
+                                                        item['childs'] == 0 ||
+                                                        item['childs'] == []) {
+                                                      cubit
+                                                          .updateLabelTicketCubit(
+                                                              idLabel:
+                                                                  item['id'],
+                                                              id: state
+                                                                  .ticket.id);
+                                                      cubit.selectLabel(
+                                                          item['name']);
+                                                      Navigator.pop(context);
+                                                    } else {
+                                                      Navigator.pop(context);
+                                                      var list2 = await cubit
+                                                          .getLabelsCubit(
+                                                              parent:
+                                                                  item['id']);
+                                                      cubit.selectLabel(
+                                                          item['name']);
+                                                      cubit.changeIdLabel(
+                                                          id: item['id']);
+
+                                                      cubit.plusLevelLabel();
+
+                                                      // ignore: use_build_context_synchronously
+                                                      actionshowDialogLabel(
+                                                          context,
+                                                          item['name'],
+                                                          list2,
+                                                          state,
+                                                          parent: item['id']);
+                                                    }
+                                                  },
+                                                  child: Container(
+                                                    color: Colors.white,
+                                                    margin: const EdgeInsets
+                                                            .symmetric(
+                                                        horizontal: 20.0,
+                                                        vertical: 5.0),
+                                                    padding:
+                                                        EdgeInsets.all(10.0),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        Text(item['name']
+                                                            .toString()),
+                                                        (item['childs'] ==
+                                                                    null ||
+                                                                item['childs']
+                                                                    .isEmpty)
+                                                            ? const Icon(null)
+                                                            : const Icon(Icons
+                                                                .arrow_right)
+                                                      ],
+                                                    ),
                                                   ),
-                                                ),
-                                              )
+                                                )
+                                            else if (state.labels.isNotEmpty)
+                                              for (var item in state.labels)
+                                                GestureDetector(
+                                                  onTap: () async {
+                                                    if (item['childs'].isEmpty ||
+                                                        item['childs'] ==
+                                                            null ||
+                                                        item['childs'] == 0 ||
+                                                        item['childs'] == []) {
+                                                      cubit
+                                                          .updateLabelTicketCubit(
+                                                              idLabel:
+                                                                  item['id'],
+                                                              id: state
+                                                                  .ticket.id);
+                                                      cubit.selectLabel(
+                                                          item['name']);
+                                                      Navigator.pop(context);
+                                                    } else {
+                                                      Navigator.pop(context);
+                                                      var list2 = await cubit
+                                                          .getLabelsCubit(
+                                                              parent:
+                                                                  item['id']);
+                                                      cubit.selectLabel(
+                                                          item['name']);
+                                                      cubit.changeIdLabel(
+                                                          id: item['id']);
+                                                      cubit.plusLevelLabel();
+                                                      // ignore: use_build_context_synchronously
+                                                      actionshowDialogLabel(
+                                                          context,
+                                                          item['name'],
+                                                          list2,
+                                                          state,
+                                                          parent: item['id']);
+                                                    }
+                                                  },
+                                                  child: Container(
+                                                    color: Colors.white,
+                                                    margin: const EdgeInsets
+                                                            .symmetric(
+                                                        horizontal: 20.0,
+                                                        vertical: 5.0),
+                                                    padding:
+                                                        EdgeInsets.all(10.0),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .spaceBetween,
+                                                      children: [
+                                                        Text(item['name']
+                                                            .toString()),
+                                                        (item['childs'] ==
+                                                                    null ||
+                                                                item['childs']
+                                                                    .isEmpty)
+                                                            ? const Icon(null)
+                                                            : const Icon(Icons
+                                                                .arrow_right)
+                                                      ],
+                                                    ),
+                                                  ),
+                                                )
                                           ],
                                           shrinkWrap: true),
                                     );
@@ -398,13 +392,15 @@ class actionChangeStatus {
                               ))
                         ],
                       )),
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
                     color: kF4F4F4,
                   )),
             ),
           );
-        }).whenComplete(() => txtLabelController.text = '');
+        }).whenComplete(() {
+      return txtLabelController.text = '';
+    });
   }
 
   dynamic actionshowDialogTag(BuildContext context, String txt) {

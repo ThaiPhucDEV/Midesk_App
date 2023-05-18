@@ -224,7 +224,7 @@ class TicketAPI {
     try {
       await _apiDioHttpProvider.dioPostRequest('contact', body: body);
     } on AppException catch (e) {
-      return Future.error(e.toString());
+      return Future.error(e);
     }
   }
 
@@ -270,7 +270,8 @@ class TicketAPI {
       required int id,
       int? idCategory,
       int? idRequester}) async {
-    var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
+    var result =
+        await _apiDioHttpProvider.dioPutRequestWithV2('ticket/$id', body: {
       "title": status,
       "label": idLabel,
       "category": idCategory,
@@ -501,12 +502,12 @@ class TicketAPI {
     }
   }
 
-  Future searchLablesAPI(String data) async {
+  Future searchLablesAPI(String data, int level, int parent) async {
     url = 'label';
     Map<String, dynamic> params = {
       "page": 1,
       "limit": 13,
-      "search": "name<like>$data"
+      "search": "level<=>$level,parent<=>$parent,name<like>$data"
     };
     try {
       var result = await _apiDioHttpProvider.dioGetRequest(url, params: params);

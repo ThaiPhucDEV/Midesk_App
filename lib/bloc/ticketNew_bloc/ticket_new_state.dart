@@ -4,6 +4,7 @@ enum StateStatus {
   init,
   loading,
   success,
+  createRequesterSuccess,
   failure,
   loadDepartmentFailed,
   submitted,

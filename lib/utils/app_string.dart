@@ -113,6 +113,7 @@ class AppString {
       'Do you want to delete this Ticket?';
   static const String textContentAlertDeleteContract =
       'Do you want to delete this Contract? This process cannot be undone.';
+  static const String dataExists = "Data already exists!";
   static const String textAlertDeleteContract = 'Delete Contract?';
   static const String btnOK = 'OK';
   static const String textErrorNull = 'The data is invalid!';

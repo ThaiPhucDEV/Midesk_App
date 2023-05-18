@@ -401,12 +401,16 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     'Email and Phone is empty, please choose another contact!')));
           }
         }
+        if (state.state == StateStatus.createRequesterSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text('Create Requester Successfully!')));
+        }
         if (state.state == StateStatus.failure) {
           showDialog(
               context: context,
               builder: (context) {
                 return CupertinoAlertDialog(
-                  title: Text('Ticket creation failed'),
+                  title: Text('Failed'),
                   content: Text(state.message),
                   actions: <Widget>[
                     TextButton(
@@ -1119,6 +1123,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Container(
+                          margin: EdgeInsets.only(bottom: 10.0),
                           alignment: Alignment.center,
                           child: const Text(
                             AppString.textAssignee,
@@ -1128,24 +1133,25 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 fontWeight: FontWeight.bold),
                           ),
                         ),
-                        Card(
-                          elevation: 0,
-                          color: kF4F4F4,
-                          child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10.0),
-                            child: TextFormField(
-                              controller: editingController,
-                              decoration: InputDecoration(
-                                  hintText: AppString.textSearch,
-                                  hintStyle: const TextStyle(color: kCFCFCF),
-                                  suffixIcon: IconButton(
-                                    icon: const Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
-                            ),
-                          ),
-                        ),
+                        // Card(
+                        //   elevation: 0,
+                        //   color: kF4F4F4,
+                        //   child: Container(
+                        //     padding:
+                        //         const EdgeInsets.symmetric(horizontal: 10.0),
+                        //     child: TextFormField(
+                        //       controller: editingController,
+                        //       decoration: InputDecoration(
+                        //           hintText: AppString.textSearch,
+                        //           hintStyle: const TextStyle(color: kCFCFCF),
+                        //           suffixIcon: IconButton(
+                        //             icon: const Icon(Icons.search),
+                        //             onPressed: () {},
+                        //           )),
+                        //     ),
+                        //   ),
+                        // )
+                        Divider(thickness: 1.0, color: Colors.black38),
                         SizedBox(
                           height: size.height * 0.4,
                           child: ListView.builder(
@@ -1431,6 +1437,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Container(
+                          margin: EdgeInsets.only(bottom: 10.0),
                           alignment: Alignment.center,
                           child: const Text(
                             'Agent',
@@ -1440,62 +1447,71 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 fontWeight: FontWeight.bold),
                           ),
                         ),
-                        Card(
-                          elevation: 0,
-                          color: '#F4F4F4'.HextoColor(),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                        Divider(thickness: 1.0, color: Colors.black26),
+                        // Card(
+                        //   elevation: 0,
+                        //   color: '#F4F4F4'.HextoColor(),
+                        //   child: Container(
+                        //     padding: EdgeInsets.symmetric(horizontal: 10.0),
 
-                            //    padding: const EdgeInsets.all(10.0),
-                            child: TextFormField(
-                              decoration: InputDecoration(
-                                  hintText: 'Search',
-                                  hintStyle:
-                                      TextStyle(color: '#CFCFCF'.HextoColor()),
-                                  suffixIcon: IconButton(
-                                    color: Colors.green,
-                                    icon: const Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
-                            ),
-                          ),
-                        ),
+                        //     //    padding: const EdgeInsets.all(10.0),
+                        //     child: TextFormField(
+                        //       decoration: InputDecoration(
+                        //           hintText: 'Search',
+                        //           hintStyle:
+                        //               TextStyle(color: '#CFCFCF'.HextoColor()),
+                        //           suffixIcon: IconButton(
+                        //             color: Colors.green,
+                        //             icon: const Icon(Icons.search),
+                        //             onPressed: () {},
+                        //           )),
+                        //     ),
+                        //   ),
+                        // ),
                         SizedBox(
                           height: MediaQuery.of(context).size.height * 0.4,
-                          child: ListView.builder(
-                            padding: EdgeInsets.symmetric(vertical: 5),
-                            itemBuilder: (context, index) {
-                              return Card(
-                                child: ListTile(
-                                  onTap: () {
-                                    cubit.changeAssign(
-                                        data: data[index]['fullname'],
-                                        id: data[index]['id']);
-                                    Navigator.pop(context);
+                          child: Column(
+                            children: [
+                              Expanded(
+                                child: ListView.builder(
+                                  padding: EdgeInsets.symmetric(vertical: 5),
+                                  itemBuilder: (context, index) {
+                                    return Card(
+                                      child: ListTile(
+                                        onTap: () {
+                                          cubit.changeAssign(
+                                              data: data[index]['fullname'],
+                                              id: data[index]['id']);
+                                          Navigator.pop(context);
+                                        },
+                                        title: Text(
+                                          data[index]['fullname'] ??
+                                              "null name",
+                                          style: TextStyle(
+                                            color: '#69BC86'.HextoColor(),
+                                            fontSize: 16.0,
+                                          ),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        leading: CircleAvatar(
+                                            backgroundColor: Colors.red,
+                                            child: Text(data[index]['fullname']
+                                                .toString()[0])),
+                                        subtitle: Text(
+                                          data[index]['email'] ?? "null email",
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    );
                                   },
-                                  title: Text(
-                                    data[index]['fullname'] ?? "null name",
-                                    style: TextStyle(
-                                      color: '#69BC86'.HextoColor(),
-                                      fontSize: 16.0,
-                                    ),
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  leading: CircleAvatar(
-                                      backgroundColor: Colors.red,
-                                      child: Text(data[index]['fullname']
-                                          .toString()[0])),
-                                  subtitle: Text(
-                                    data[index]['email'] ?? "null email",
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                                  itemCount: data.length,
+                                  shrinkWrap: true,
                                 ),
-                              );
-                            },
-                            itemCount: data.length,
-                            shrinkWrap: true,
+                              ),
+                              const SizedBox(height: 16.0)
+                            ],
                           ),
                         ),
                       ],
@@ -1772,17 +1788,16 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 children: [
                                   Container(
                                     alignment: Alignment.center,
-                                    child: Text(
+                                    child: const Text(
                                       AppString.textNewRequester,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                           color: kBlackColor,
                                           fontSize: 18.0,
                                           fontWeight: FontWeight.bold),
                                     ),
                                   ),
-                                  Padding(
-                                    padding:
-                                        const EdgeInsets.only(bottom: 12.0),
+                                  const Padding(
+                                    padding: EdgeInsets.only(bottom: 12.0),
                                     child: Divider(
                                       color: kBlackColor,
                                       thickness: 2,
@@ -1791,7 +1806,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   Row(
                                     children: [
                                       _buildStyleTitle(AppString.textFullName),
-                                      Text('*',
+                                      const Text('*',
                                           style: TextStyle(color: kRedColor))
                                     ],
                                   ),

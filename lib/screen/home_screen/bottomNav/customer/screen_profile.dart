@@ -201,7 +201,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
         SizedBox(height: 5),
         InkWell(
           onTap: () {
-            if (widget.contact.email.isEmpty && widget.contact.phone.isEmpty) {
+            if (widget.contact.email.isEmpty && widget.contact.phone.isEmpty ||
+                widget.contact.phone.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
