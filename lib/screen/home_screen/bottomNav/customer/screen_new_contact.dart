@@ -198,6 +198,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
 
   _buildStyleTitle(String title) => Text(title,
       style: const TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
+
   _buildTextFormField(
       {required controller,
       required validator1,
