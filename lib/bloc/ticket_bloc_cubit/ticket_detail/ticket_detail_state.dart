@@ -12,7 +12,7 @@ enum StatusDetail {
   loadingImage,
   loadingLabel,
   loadingTag,
-  alertUpdateTicket,
+  // alertUpdateTicket,
   deleteTag
 }
 
@@ -33,10 +33,12 @@ enum ClassifyComment {
 }
 
 class TicketDetailState {
+  bool checkLoad;
   bool isSend;
   List<String> dataIsView;
   bool isView;
   bool isVisible;
+  int tabLevelLabel = 1;
   bool isComment;
   bool isSendRequester;
   bool isSendFile;
@@ -60,6 +62,7 @@ class TicketDetailState {
   final List<dynamic> agents;
   final List<dynamic> tags;
   final List<dynamic> labels;
+  final List<dynamic> selectedLabels;
   final List<dynamic> categorys;
   final bool isShowOption;
   final ClassifyComment classify;
@@ -77,7 +80,10 @@ class TicketDetailState {
       {this.ticketstatus = StatusDetail.init,
       this.mess = ' ',
       this.idLabel = 0,
+      this.checkLoad = false,
+      this.tabLevelLabel = 1,
       this.dataIsView = const [],
+      this.selectedLabels = const [],
       this.isView = true,
       this.loading = true,
       this.dataStatus = '',
@@ -118,7 +124,9 @@ class TicketDetailState {
       {Ticketdetail? ticket,
       StatusDetail? ticketstatus,
       List<String>? selectedCategories,
+      List<dynamic>? selectedLabels,
       List<dynamic>? searchedCategories,
+      bool? checkLoad,
       String? mess,
       bool? isVisible,
       bool? isComment,
@@ -142,6 +150,7 @@ class TicketDetailState {
       int? idParentCategory,
       int? idCategory,
       int? idAgent,
+      int? tabLevelLabel,
       int? tabLevel,
       int? idRequester,
       List<dynamic>? departments,
@@ -160,11 +169,14 @@ class TicketDetailState {
         ticket: ticket ?? this.ticket,
         loading: loading ?? this.loading,
         idParentCategory: idParentCategory ?? this.idParentCategory,
+        checkLoad: checkLoad ?? this.checkLoad,
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
         tabLevel: tabLevel ?? this.tabLevel,
+        tabLevelLabel: tabLevelLabel ?? this.tabLevelLabel,
         dataIsView: dataIsView ?? this.dataIsView,
         contacts: contacts ?? this.contacts,
+        selectedLabels: selectedLabels ?? this.selectedLabels,
         isAssigne: isAssigne ?? this.isAssigne,
         isVisible: isVisible ?? this.isVisible,
         loadingCategory: loadingCategory ?? this.loadingCategory,

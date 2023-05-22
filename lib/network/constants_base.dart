@@ -58,6 +58,8 @@ class ConstantBase {
       "v2/ticket"; // Future createTicketTakeMeAPI
   static String  reStoreTicketApi = "v2/ticket/revive/";
 
+  static String updateTicketWithID = "v2/ticket/";
+
   // Contact v2
   static String getContactsV2 = 'v2/contact/';
 

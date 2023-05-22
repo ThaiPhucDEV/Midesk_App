@@ -1,7 +1,5 @@
+import 'package:midesk/network/api_provider/ticket_api.dart';
 import 'package:midesk/network/app_exception.dart';
-
-import '../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import '../network/api_provider/ticket_api.dart';
 
 // bool checkAction = false;
 
@@ -21,9 +19,9 @@ class SeemoreRepository {
     }
   }
 
-  Future searchLabelsRepo(String value) async {
+  Future searchLabelsRepo(String value, int level, int parent) async {
     try {
-      var data = await api.searchLablesAPI(value);
+      var data = await api.searchLablesAPI(value, level, parent);
       return data['data']['data'];
     } on AppException catch (e) {
       return Future.error(e.toString());
@@ -61,7 +59,7 @@ class SeemoreRepository {
     try {
       return await api.updateTags(idTag: idTag, idTicket: idTicket);
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 
@@ -70,7 +68,7 @@ class SeemoreRepository {
     try {
       return await api.deleteTag(idTicket: idTicket, idTag: idTag);
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 }

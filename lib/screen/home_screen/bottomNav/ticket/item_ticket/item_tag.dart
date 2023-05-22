@@ -3,11 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/utils/app_string.dart';
-
-import '../../../../../action/actionDialogAssignee.dart';
-import '../../../../../action/actionStatus.dart';
-import 'package:flutter/scheduler.dart';
 
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 

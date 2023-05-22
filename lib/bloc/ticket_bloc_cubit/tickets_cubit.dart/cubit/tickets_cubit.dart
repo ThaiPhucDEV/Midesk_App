@@ -130,6 +130,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future getTotalTicketcubit() async {
     await repository.getTotalTicketRepo().then((value) {
+      print('[TEST] +++++   ${value}');
       emit(state.copyWith(
           status: StateStatus.success, dataTotal: value['data']['data2']));
     }).onError((String error, stackTrace) {

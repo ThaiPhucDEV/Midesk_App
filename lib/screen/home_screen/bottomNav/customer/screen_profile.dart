@@ -1,3 +1,5 @@
+// ignore_for_file: camel_case_types
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -57,8 +59,8 @@ class _ScreenProfileState extends State<ScreenProfile>
     // TODO: implement initState
     super.initState();
     ContextService.init(context);
-    helper!.addSipUaHelperListener(this);
-    initialSIPVoip();
+    //helper!.addSipUaHelperListener(this);
+    //initialSIPVoip();
     companyController.text =
         widget.contact.getCustomer.map((e) => (e.fullname)).join(", ");
     positionController.text = widget.contact.position;
@@ -539,7 +541,7 @@ class _ScreenProfileState extends State<ScreenProfile>
                           // print("GET STATUS:::: ${ConnectedRTCService().state!.state}");
                           // ConnectedRTCService()
                           //     .handlerCallOut(dest: number, voiceonly: false);
-                          _handleCall(context, number, true);
+                          //_handleCall(context, number, true);
                         },
                       ),
                       const PopupMenuItem(child: Text(AppString.textZalo)),
