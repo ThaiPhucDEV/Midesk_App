@@ -21,6 +21,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       return;
     }
     emit(state.copyWith(page: state.page + 1));
+
     await contactsRepo.fetchContacts(page: state.page).then((value) {
       var data2 = value['data']['data'] != null
           ? (value['data']['data'] as List)

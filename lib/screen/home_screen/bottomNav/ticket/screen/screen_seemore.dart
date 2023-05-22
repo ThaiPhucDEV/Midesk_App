@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -91,43 +92,59 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   buildBody(BuildContext context) {
-    return BlocListener<TicketDetailCubit, TicketDetailState>(
-      listener: (context, state) {
-        print('state.ticketstatus');
-        print(state.ticketstatus);
-        if (state.ticketstatus == StatusDetail.exitsTag) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Please try again! This tag already exists')));
-        }
-
-        // TODO: implement listener
-      },
-      // listenWhen: (previous, current) {
-      //   return (current.ticketstatus == StatusDetail.exitsTag);
-      // },
-      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-          builder: (context, state) {
-        if (state.ticketstatus == StatusDetail.loading) {
-          return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
-        }
-        if (state.ticketstatus == StatusDetail.failure) {
-          return Center(
-            child: Text(
-              state.mess,
-              style: const TextStyle(fontStyle: FontStyle.italic),
-            ),
-          );
-        }
-        return Stack(
-          children: [
-            buidSuccess(state, context),
-            if (state.ticketstatus == StatusDetail.loadingImage)
-              loadingWidget(title: AppString.textUpdating)
-          ],
+    return BlocConsumer<TicketDetailCubit, TicketDetailState>(
+        listener: (context, state) {
+      if (state.ticketstatus == StatusDetail.updateTagLabelFail ||
+          state.ticketstatus == StatusDetail.exitsTagLabel) {
+        showDialog(
+            context: context,
+            builder: (contextt) {
+              return CupertinoAlertDialog(
+                  actions: [
+                    TextButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: const Text(AppString.btnOK))
+                  ],
+                  title: const Text('Update Failed!'),
+                  content: SizedBox(
+                    height: 50,
+                    width: 200,
+                    child: Center(
+                      child: Text(
+                        state.mess,
+                        style: const TextStyle(fontStyle: FontStyle.italic),
+                      ),
+                    ),
+                  ));
+            });
+      }
+    }, builder: (context, state) {
+      if (state.ticketstatus == StatusDetail.loading) {
+        return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
+      }
+      if (state.ticketstatus == StatusDetail.failure) {
+        return Center(
+          child: Text(
+            state.mess,
+            style: const TextStyle(fontStyle: FontStyle.italic),
+          ),
         );
-        // return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
-      }),
-    );
+      }
+      if (state.ticketstatus == StatusDetail.success) {
+        return buidSuccess(state, context);
+      }
+
+      return Stack(
+        children: [
+          buidSuccess(state, context),
+          if (state.ticketstatus == StatusDetail.loadingImage)
+            loadingWidget(title: AppString.textUpdating)
+        ],
+      );
+      // return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
+    });
   }
 
   buidSuccess(TicketDetailState state, BuildContext context) {

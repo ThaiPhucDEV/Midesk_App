@@ -115,10 +115,16 @@ class DioHttpProvider {
         responseJson = _returnResponse(res);
       }
       return responseJson;
-    } catch (_) {
-      print("No internet");
+    } on DioError catch (e) {
+      print(e.error);
+      if (e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.connectTimeout) {
+        print('Exception connecttimout or timeout');
+        throw TimeOutException(
+            message: "No internet!!! connectimeout or timeout");
+      }
+      responseJson = _returnResponse(e.response);
     }
-    return responseJson;
   }
 
   Future<dynamic> dioPatchRequest(

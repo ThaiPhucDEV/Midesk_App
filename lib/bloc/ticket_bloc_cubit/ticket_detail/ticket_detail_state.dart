@@ -6,13 +6,14 @@ enum StatusDetail {
   success,
   reStoresuccess,
   removeSuccess,
-  exitsTag,
+  exitsTagLabel,
+  updateTagLabelFail,
   failure,
   failureSearch,
   loadingImage,
   loadingLabel,
   loadingTag,
-  // alertUpdateTicket,
+  alertUpdateTicket,
   deleteTag
 }
 

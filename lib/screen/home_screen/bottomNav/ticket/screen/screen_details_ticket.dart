@@ -244,41 +244,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   LoadingShimmer.loadingShimmer(type: TypeLoading.tickdetail));
         }));
   }
-
-  Stack buildLoading(BuildContext context, TicketDetailState state) {
-    return Stack(
-      children: [
-        Scaffold(
-            appBar: AppBar(
-              elevation: 0,
-              backgroundColor: kAppBar,
-              leading: IconButton(
-                icon: const Icon(
-                  Icons.keyboard_backspace_rounded,
-                ),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-              //   automaticallyImplyLeading: false,
-              title: _buildAppbar(
-                context,
-                state.ticket,
-                state,
-              ),
-            ),
-            key: key,
-            body: Column(
-              children: [
-                buildContent(context),
-                buildBottom(context, state),
-              ],
-            )),
-        Scaffold(
-          body: loadingWidget(title: AppString.textLoading),
-          backgroundColor: Colors.transparent,
-        )
-      ],
-    );
-  }
+ 
 
   Stack buildLoadingImage(BuildContext context, TicketDetailState state) {
     return Stack(
@@ -1060,8 +1026,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
               buildBottom(context, state)
             ],
           )),
-      if (state.checkLoad == true)
-//no nam o dau ta // co cai state nao o giua
+      if (state.checkLoad == true) 
         Container(
           color: Colors.black.withOpacity(.5),
           child: Center(

@@ -12,7 +12,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../network/rest_api.dart';
 
 class SocketChat {
-  io.Socket _socket = io.io(serverUrlChatPrd, {
+  io.Socket _socket = io.io(serverUrlChat, {
     "transports": ['websocket'],
     "autoConnect": false
   });
@@ -234,9 +234,6 @@ class SocketChat {
   }
 
   void dispose() {
-    _socket.dispose();
-    //   _socket.destroy();
-    //   _socket.close();
-    _socket.disconnect();
+    _socket.dispose(); 
   }
 }

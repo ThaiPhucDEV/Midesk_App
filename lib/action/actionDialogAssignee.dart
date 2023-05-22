@@ -862,7 +862,9 @@ class DialogAssignee {
                     onTap: () {
                       cubitDetails
                           .updateLabelTicketCubit(
-                              idLabel: labels[index]['id'], id: state.ticket.id)
+                              newName: labels[index]['name'],
+                              idLabel: labels[index]['id'],
+                              id: state.ticket.id)
                           .whenComplete(() => cubitDetails.fetchTicket(id: id));
 
                       Navigator.pop(context);

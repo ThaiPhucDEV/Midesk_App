@@ -12,6 +12,7 @@ import '../../../model/home/contacts/contacts.dart';
 import '../../../model/user/User.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../service/socket/socket_service_viewticket.dart';
+import '../../../utils/app_string.dart';
 import '../../../utils/preference_utils.dart';
 
 part 'ticket_detail_state.dart';
@@ -35,19 +36,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         // String id = p0[0]['ticket_id'].toString();
         // fetchTicket(id: id);
         print("handle update");
-        print(state.ticketstatus);
-        print(state.ticketstatus);
-        print(state.ticketstatus);
-        print("handle update");
         if (state.ticketstatus == StatusDetail.loadingImage ||
             state.ticketstatus == StatusDetail.success ||
             state.ticketstatus == StatusDetail.failure) {
           print("not true");
           print(state.ticketstatus);
           emit(state.copyWith(checkLoad: false));
-        } else if (state.ticketstatus == StatusDetail.loadingImage ||
-            state.ticketstatus == StatusDetail.success ||
-            state.ticketstatus == StatusDetail.failure) {
+        } else if (state.ticketstatus != StatusDetail.loadingImage ||
+            state.ticketstatus != StatusDetail.success ||
+            state.ticketstatus != StatusDetail.failure) {
           emit(state.copyWith(checkLoad: true));
         }
         id = data[0]['ticket_id'].toString();
@@ -88,6 +85,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       (p0) {
         if (p0['type'] == 'add') {
           if (p0['view'].values.length > 1) {
+            List<String> views = [p0['view'].values.toString()];
             emit(state.copyWith(
                 isView: state.isView = true,
                 dataIsView: [p0['view'].values.toString()]));
@@ -387,22 +385,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         dataPriority: dataPriority ?? state.dataPriority));
   }
 
-  Future updateLabelTicketCubit(
-      {String? title, required int id, int? idLabel, int? idRequester}) async {
-    emit(state.copyWith(
-      ticketstatus: StatusDetail.loadingImage,
-    ));
-    await ticketRepo
-        .updateTicketRepo(
-            id: id, data: title, idLabel: idLabel, idRequester: idRequester)
-        .then((value) {
-      if (value['status'] == true) {}
-      fetchTicketNoLoading(id: id.toString());
-      emit(state.copyWith(
-          ticketstatus: StatusDetail.success, isUpdateTitle: false));
-    });
-  }
-
   changeIdCategory(int category) {
     emit(state.copyWith(idCategory: category));
   }
@@ -471,9 +453,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: error));
     });
   }
-  //chỗ nào,lioading quay vòng tròn khi update à?uhm
-
-  //seemore
 
   Future getTagsCubit() async {
     var tags = await ticketRepo.getTagsRepo();
@@ -565,6 +544,40 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         isComment: isComment, isSend: isSend, isUpdateTitle: isUpdateTitle));
   }
 
+// update label
+  Future updateLabelTicketCubit(
+      {String? title,
+      required int id,
+      int? idLabel,
+      String label = '',
+      int? idRequester,
+      required String newName}) async {
+    emit(state.copyWith(ticketstatus: StatusDetail.loadingImage));
+    await ticketRepo
+        .updateTicketRepo(
+            id: id, data: title, idLabel: idLabel, idRequester: idRequester)
+        .then((value) {
+      bool check = label.contains(newName);
+      if (check) {
+        emit(state.copyWith(
+          ticketstatus: StatusDetail.exitsTagLabel,
+          mess: AppString.textLabelExists,
+        ));
+      }
+      if (value['status'] == true) {
+        emit(state.copyWith(
+            ticketstatus: StatusDetail.success,
+            isUpdateTitle: false,
+            ticket: state.ticket.copyWith(
+                getTicketLabel:
+                    state.ticket.getTicketLabel.copyWith(name: newName))));
+      }
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          ticketstatus: StatusDetail.updateTagLabelFail, mess: error));
+    });
+  }
+
   // update tag
   Future updateTagCubit({
     required int idTicket,
@@ -579,8 +592,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         List<Tags> tagsOld = state.ticket.tags.toList();
         if (tagsOld.map((e) => e.name).contains(tag.name)) {
           emit(state.copyWith(
-              ticketstatus: StatusDetail.exitsTag,
-              ticket: state.ticket.copyWith(tags: state.ticket.tags)));
+            ticketstatus: StatusDetail.exitsTagLabel,
+            mess: AppString.textTagExists,
+          ));
         } else {
           tagsOld.add(tag);
           emit(state.copyWith(
@@ -597,8 +611,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     }).onError((AppException error, stackTrace) {
       if (error is PageNotFoundException) {
         emit(state.copyWith(
-            ticketstatus: StatusDetail.failure,
-            mess: 'Page not found,try again!'));
+            ticketstatus: StatusDetail.updateTagLabelFail,
+            mess: AppString.textUpdateTagFailed));
       }
     });
   }

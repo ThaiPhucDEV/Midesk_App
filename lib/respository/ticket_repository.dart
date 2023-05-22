@@ -300,8 +300,14 @@ class TicketRepository {
           idCategory: idCategory,
           idRequester: idRequester);
       return rs;
-    } on Exception catch (e) {
-      print('error' + e.toString());
+    } on TimeOutException catch (e) {
+      return Future.error('Cannot communication to server');
+    } on PageNotFoundException catch (e) {
+      return Future.error(AppString.textUpdateLabelFailed);
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
     }
   }
 

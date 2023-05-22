@@ -270,16 +270,20 @@ class TicketAPI {
       required int id,
       int? idCategory,
       int? idRequester}) async {
-    var result =
-        await _apiDioHttpProvider.dioPutRequestWithV2('ticket/$id', body: {
-      "title": status,
-      "label": idLabel,
-      "category": idCategory,
-      "user_id": idRequester
-    });
+    try {
+      var result =
+          await _apiDioHttpProvider.dioPutRequestWithV2('ticket/$id', body: {
+        "title": status,
+        "label": idLabel,
+        "category": idCategory,
+        "user_id": idRequester
+      });
+      print('KET QUA' + result.toString());
+      return result;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
 
-    print('KET QUA' + result.toString());
-    return result;
     // params: {'status': status},
   }
 

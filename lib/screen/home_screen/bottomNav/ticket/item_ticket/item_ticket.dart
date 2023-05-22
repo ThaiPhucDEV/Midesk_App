@@ -178,7 +178,7 @@ class _ItemTicketState extends State<ItemTicket>
                           radius: 18.0,
                           backgroundColor: Colors.blue,
                           child: Text(
-                            splitString('${widget.fullnameContact}'),
+                            splitString(widget.fullnameContact),
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white),
