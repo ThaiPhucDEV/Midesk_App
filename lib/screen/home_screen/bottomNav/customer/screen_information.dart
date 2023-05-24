@@ -210,44 +210,49 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         },
                       ),
                     if (DefaultTabController.of(context)?.index == 0)
-                      PopupMenuButton(
-                        padding: EdgeInsets.zero,
-                        enabled: true,
-                        offset: const Offset(-10, 50.0),
-                        itemBuilder: (BuildContext context) => [
-                          // if (checkPerEdit())
-                          PopupMenuItem(
-                              onTap: () {
-                                BlocProvider.of<ContactsCubit>(context)
-                                    .isEdit(state.isEdit);
-                              },
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: const [
-                                  Text('Edit'),
-                                  Icon(
-                                    Icons.edit,
-                                    color: kBlackColor,
-                                    size: 18,
-                                  )
-                                ],
-                              )),
-                          // if (checkPerDelete())
-                          //   PopupMenuItem(
-                          //       onTap: () {
-                          //         Future.delayed(const Duration(seconds: 0),
-                          //             () => _dialogDelete(context));
-                          //       },
-                          //       child: Row(
-                          //         children: const [
-                          //           Icon(
-                          //             Icons.delete_forever_outlined,
-                          //             color: kBlackColor,
-                          //           ),
-                          //           Text('Delete'),
-                          //         ],
-                          //       )),
-                        ],
+                      // PopupMenuButton(
+                      //   padding: EdgeInsets.zero,
+                      //   enabled: true,
+                      //   offset: const Offset(-10, 50.0),
+                      //   itemBuilder: (BuildContext context) => [
+                      // if (checkPerEdit())
+                      // PopupMenuItem(
+                      //     onTap: () {
+                      //       BlocProvider.of<ContactsCubit>(context)
+                      //           .isEdit(state.isEdit);
+                      //           null;
+                      //     },
+                      //     child: Row(
+                      //       mainAxisSize: MainAxisSize.min,
+                      //       children: const [
+                      //         Text('Edit'),
+                      //         Icon(
+                      //           Icons.edit,
+                      //           color: kBlackColor,
+                      //           size: 18,
+                      //         )
+                      //       ],
+                      //     )),
+                      // if (checkPerDelete())
+                      //   PopupMenuItem(
+                      //       onTap: () {
+                      //         Future.delayed(const Duration(seconds: 0),
+                      //             () => _dialogDelete(context));
+                      //       },
+                      //       child: Row(
+                      //         children: const [
+                      //           Icon(
+                      //             Icons.delete_forever_outlined,
+                      //             color: kBlackColor,
+                      //           ),
+                      //           Text('Delete'),
+                      //         ],
+                      //       )),
+                      // ],
+                      // ),
+                      const IconButton(
+                        onPressed: null,
+                        icon: Icon(null),
                       ),
                     if (DefaultTabController.of(context)?.index == 2)
                       const IconButton(

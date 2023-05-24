@@ -71,37 +71,41 @@ class _ScreenProfileState extends State<ScreenProfile> {
         return Scaffold(
           appBar: widget.type == typeScreen.fromChat
               ? AppBar(
-                  actions: [
-                    PopupMenuButton<int>(
-                      itemBuilder: (context) => [
-                        const PopupMenuItem(
-                          value: 1,
-                          child: Text(
-                            "Edit",
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                      ],
-                      onSelected: (int menu) {
-                        if (menu == 1) {
-                          BlocProvider.of<ContactsCubit>(context)
-                              .isEdit(state.isEdit);
-                        }
-                        // else if (menu == 2) {
-                        //   Navigator.of(context).push(
-                        //       CupertinoPageRoute(builder: (context) => TicketPage()));
-                        // } else if (menu == 3) {
-                        //   _buildActionPriority(context, 'Leave Conversation',
-                        //       _buildItemPriority(context, priority, colorPri));
-                        // }
-                      },
-                      icon: const Icon(
-                        Icons.more_vert_rounded,
-                        color: Colors.white,
-                      ),
-                      offset: const Offset(40, 50.0),
+                  actions: const [
+                    // PopupMenuButton<int>(
+                    //   itemBuilder: (context) => [
+                    //     const PopupMenuItem(
+                    //       value: 1,
+                    //       child: Text(
+                    //         "Edit",
+                    //         style: TextStyle(
+                    //             color: Colors.black,
+                    //             fontWeight: FontWeight.w500),
+                    //       ),
+                    //     ),
+                    //   ],
+                    //   onSelected: (int menu) {
+                    //     if (menu == 1) {
+                    //       BlocProvider.of<ContactsCubit>(context)
+                    //           .isEdit(state.isEdit);
+                    //     }
+                    //     // else if (menu == 2) {
+                    //     //   Navigator.of(context).push(
+                    //     //       CupertinoPageRoute(builder: (context) => TicketPage()));
+                    //     // } else if (menu == 3) {
+                    //     //   _buildActionPriority(context, 'Leave Conversation',
+                    //     //       _buildItemPriority(context, priority, colorPri));
+                    //     // }
+                    //   },
+                    //   icon: const Icon(
+                    //     Icons.more_vert_rounded,
+                    //     color: Colors.white,
+                    //   ),
+                    //   offset: const Offset(40, 50.0),
+                    // )
+                    IconButton(
+                      onPressed: null,
+                      icon: Icon(null),
                     )
                   ],
                   elevation: 0,

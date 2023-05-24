@@ -230,23 +230,25 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           Container(
                             margin:
                                 const EdgeInsets.symmetric(horizontal: 30.0),
-                            child: Card(
-                              elevation: 0,
-                              color: kEFEFEF,
-                              child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.0),
-                                child: TextFormField(
-                                  controller: edittingSearch,
-                                  decoration: InputDecoration(
-                                      hintText: AppString.textSearch,
-                                      hintStyle: TextStyle(color: kCFCFCF),
-                                      suffixIcon: IconButton(
-                                        icon: Icon(Icons.search),
-                                        onPressed: () {},
-                                      )),
-                                ),
-                              ),
-                            ),
+                            child:
+                                Divider(thickness: 1.5, color: Colors.black26),
+                            // child: Card(
+                            //   elevation: 0,
+                            //   color: kEFEFEF,
+                            //   child: Container(
+                            //     padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            //     child: TextFormField(
+                            //       controller: edittingSearch,
+                            //       decoration: InputDecoration(
+                            //           hintText: AppString.textSearch,
+                            //           hintStyle: TextStyle(color: kCFCFCF),
+                            //           suffixIcon: IconButton(
+                            //             icon: Icon(Icons.search),
+                            //             onPressed: () {},
+                            //           )),
+                            //     ),
+                            //   ),
+                            // ),
                           ),
                           Container(
                             height: MediaQuery.of(context).size.height * 0.286,
@@ -603,19 +605,19 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                       dialogAssigneeCreate(
                                           state: state, contextt: context);
                                     },
+                                    style: ElevatedButton.styleFrom(
+                                        primary: kBlueColor),
                                     child: RichText(
-                                        text: TextSpan(children: [
+                                        text: const TextSpan(children: [
                                       TextSpan(
                                         text: AppString.textAssign,
                                       ),
                                       // TextSpan(
-                                      //     text: "*",
+                                      //     text: " *",
                                       //     style: TextStyle(
                                       //       color: kRedColor,
                                       //     ))
                                     ])),
-                                    style: ElevatedButton.styleFrom(
-                                        primary: kBlueColor),
                                   )
                                 : Column(
                                     crossAxisAlignment:
@@ -786,7 +788,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       TextEditingController? editingController}) {
     var size = MediaQuery.of(context).size;
     var user = User.fromJson(userMap);
-    int idContact = user.data_user.contactId;
     int idAgent = user.data_user.agent_id;
     bool loading = false;
     cubit.fetchDepartmentsCubit().then((value) => loading = true);
@@ -807,7 +808,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
                   color: kF4F4F4,
                 ),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
                 child: DefaultTextStyle(
                     style: const TextStyle(),
                     child: Column(
@@ -815,7 +816,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         Container(
-                          margin: EdgeInsets.only(bottom: 10.0),
+                          margin: const EdgeInsets.only(bottom: 10.0),
                           alignment: Alignment.center,
                           child: const Text(
                             AppString.textAssignee,
@@ -858,6 +859,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                   id: state.departments[index]
                                                       ['team_id']);
                                           Navigator.pop(context);
+                                          // ignore: use_build_context_synchronously
                                           dialogAgent(
                                             id: state.departments[index]
                                                 ['team_id'],
@@ -895,7 +897,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   itemCount: state.departments.length,
                                   shrinkWrap: true,
                                 )
-                              : Center(child: CircularProgressIndicator()),
+                              : const Center(
+                                  child: CircularProgressIndicator(
+                                      color: kThemeApp)),
                         ),
                         TextButton(
                             onPressed: () {
@@ -1649,19 +1653,23 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: kEFEFEF,
+                  ),
                   child: DefaultTextStyle(
                       style: const TextStyle(color: Colors.black),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            child: Text(title,
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
                             alignment: Alignment.center,
                             padding:
                                 const EdgeInsets.only(top: 20.0, bottom: 0.0),
+                            child: Text(title,
+                                style: const TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
                           ),
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 20.0),
@@ -1669,18 +1677,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               elevation: 0,
                               color: kEFEFEF,
                               child: Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10.0),
-                                child: TextFormField(
-                                  controller: edittingSearch,
-                                  decoration: InputDecoration(
-                                      hintText: AppString.textSearch,
-                                      hintStyle: TextStyle(color: kCFCFCF),
-                                      suffixIcon: IconButton(
-                                        icon: Icon(Icons.search),
-                                        onPressed: () {},
-                                      )),
-                                ),
-                              ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10.0),
+                                  child: const Divider(
+                                      thickness: 1.5, color: Colors.black26)
+                                  // child: TextFormField(
+                                  //   controller: edittingSearch,
+                                  //   decoration: InputDecoration(
+                                  //       hintText: AppString.textSearch,
+                                  //       hintStyle:const  TextStyle(color: kCFCFCF),
+                                  //       suffixIcon: IconButton(
+                                  //         icon:const  Icon(Icons.search),
+                                  //         onPressed: () {},
+                                  //       )),
+                                  // ),
+                                  ),
                             ),
                           ),
                           Container(
@@ -1694,11 +1705,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             ),
                           )
                         ],
-                      )),
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                    color: kEFEFEF,
-                  )),
+                      ))),
             ),
           );
         });
@@ -1719,18 +1726,23 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.0),
                 child: Container(
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                      color: kF4F4F4,
+                    ),
                     child: DefaultTextStyle(
                         style: TextStyle(color: Colors.black),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Container(
-                              child: Text(AppString.textTag,
+                              alignment: Alignment.center,
+                              padding:
+                                  const EdgeInsets.only(top: 20.0, bottom: 0.0),
+                              child: const Text(AppString.textTag,
                                   style: TextStyle(
                                       fontSize: 16.0,
                                       fontWeight: FontWeight.bold)),
-                              alignment: Alignment.center,
-                              padding: EdgeInsets.only(top: 20.0, bottom: 0.0),
                             ),
                             Padding(
                               padding:
@@ -1739,19 +1751,23 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 elevation: 0,
                                 color: kF4F4F4,
                                 child: Container(
-                                  padding:
-                                      EdgeInsets.symmetric(horizontal: 10.0),
-                                  child: TextFormField(
-                                    controller: edittingSearch,
-                                    decoration: InputDecoration(
-                                        hintText: AppString.textSearch,
-                                        hintStyle: TextStyle(color: kCFCFCF),
-                                        suffixIcon: IconButton(
-                                          icon: Icon(Icons.search),
-                                          onPressed: () {},
-                                        )),
-                                  ),
-                                ),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10.0),
+                                    child: Divider(
+                                      thickness: 1.5,
+                                      color: Colors.black26,
+                                    )
+                                    // child: TextFormField(
+                                    //   controller: edittingSearch,
+                                    //   decoration: InputDecoration(
+                                    //       hintText: AppString.textSearch,
+                                    //       hintStyle: TextStyle(color: kCFCFCF),
+                                    //       suffixIcon: IconButton(
+                                    //         icon: Icon(Icons.search),
+                                    //         onPressed: () {},
+                                    //       )),
+                                    // ),
+                                    ),
                               ),
                             ),
                             SizedBox(
@@ -1763,11 +1779,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               ),
                             )
                           ],
-                        )),
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                      color: kF4F4F4,
-                    )),
+                        ))),
               ),
             ),
           );
@@ -1788,34 +1800,34 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Container(
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: kF4F4F4,
+                  ),
                   child: DefaultTextStyle(
-                      style: TextStyle(color: Colors.black),
+                      style: const TextStyle(color: Colors.black),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            child: Text(txt,
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
                             alignment: Alignment.center,
                             padding: EdgeInsets.only(top: 20.0, bottom: 15.0),
+                            child: Text(txt,
+                                style: const TextStyle(
+                                    fontSize: 16.0,
+                                    fontWeight: FontWeight.bold)),
                           ),
-                          Padding(
+                          const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 20.0),
                             child: Divider(color: Colors.black),
                           ),
                           Container(
-                            height: MediaQuery.of(context).size.height * 0.266,
+                            height: MediaQuery.of(context).size.height * 0.285,
                             padding: const EdgeInsets.only(bottom: 15.0),
                             child: widget,
                           )
                         ],
-                      )),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kF4F4F4,
-                  )),
+                      ))),
             ),
           );
         });
@@ -1823,7 +1835,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
   _buildItemLabel(BuildContext context, dynamic title, List<dynamic> data,
       TicketNewState state) {
-    return ListView(children: [
+    return ListView(shrinkWrap: true, padding: EdgeInsets.zero, children: [
       for (var item in data)
         GestureDetector(
           onTap: () async {
@@ -1862,7 +1874,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             ),
           ),
         )
-    ], shrinkWrap: true);
+    ]);
   }
 
   _buildItemLabelChild(

@@ -13,7 +13,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:package_info/package_info.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
@@ -32,7 +32,7 @@ class _SettingScreenState extends State<SettingScreen> {
   PackageInfo _packageInfo = PackageInfo(
     appName: 'Unknown',
     packageName: 'Unknown',
-    version: 'Unknown',
+    version: '1.0.1',
     buildNumber: 'Unknown',
   );
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);

@@ -35,7 +35,6 @@ class _ContactScreenState extends State<ContactScreen> {
   @override
   void initState() {
     _controller = TextEditingController();
-    _controller.addListener(onSearch);
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
@@ -48,15 +47,9 @@ class _ContactScreenState extends State<ContactScreen> {
     AppString.textContact,
     style: TextStyle(color: Colors.white),
   );
-  void onSearch({String data = ''}) {
+  void onSearch() {
     print('get search from keyword: ${_controller.text}');
-    _debounce.run(() {
-      _bloc.searchContactsCubit(data: _controller.text);
-    }, second: 2500);
-    // if (_debounce?.isActive ?? false) _debounce!.cancel();
-    // _debounce = Timer(Duration(seconds: 3), () {
-    //   _bloc.searchContactsCubit(data: _controller.text);
-    // });
+    _bloc.searchContactsCubit(data: _controller.text);
   }
 
   void _scrollListener() {
@@ -94,16 +87,13 @@ class _ContactScreenState extends State<ContactScreen> {
                   if (this.actionIcon.icon == Icons.search) {
                     this.actionIcon = const Icon(Icons.close);
                     this.appBarTitle = TextField(
-                      onChanged: (value) {
-                        onSearch(data: value);
-                      },
                       controller: _controller,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
                         prefixIcon: IconButton(
                           icon: const Icon(Icons.search),
                           onPressed: () {
-                            // onSearch();
+                            onSearch();
                           },
                           color: Colors.white,
                         ),

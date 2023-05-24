@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/libs/debounce.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
@@ -31,6 +33,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   late final TicketDetailCubit cubit;
   var action = actionChangeStatus();
   final auth = Authorize();
+  Debouncer timer = Debouncer();
 
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
@@ -47,6 +50,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   void dispose() {
     // TODO: implement dispose
     super.dispose();
+    timer.dispose();
   }
 
   @override
@@ -94,31 +98,32 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   buildBody(BuildContext context) {
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(
         listener: (context, state) {
-      if (state.ticketstatus == StatusDetail.updateTagLabelFail ||
-          state.ticketstatus == StatusDetail.exitsTagLabel) {
-        showDialog(
-            context: context,
-            builder: (contextt) {
-              return CupertinoAlertDialog(
-                  actions: [
-                    TextButton(
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                        child: const Text(AppString.btnOK))
-                  ],
-                  title: const Text('Update Failed!'),
-                  content: SizedBox(
-                    height: 50,
-                    width: 200,
-                    child: Center(
-                      child: Text(
-                        state.mess,
-                        style: const TextStyle(fontStyle: FontStyle.italic),
+      if (state.ticketstatus == StatusDetail.exitsTagLabel) {
+        timer.run(() {
+          showDialog(
+              context: context,
+              builder: (contextt) {
+                return CupertinoAlertDialog(
+                    actions: [
+                      TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text(AppString.btnOK))
+                    ],
+                    title: const Text('Update Failed!'),
+                    content: SizedBox(
+                      height: 50,
+                      width: 200,
+                      child: Center(
+                        child: Text(
+                          state.mess,
+                          style: const TextStyle(fontStyle: FontStyle.italic),
+                        ),
                       ),
-                    ),
-                  ));
-            });
+                    ));
+              });
+        }, milisecon: 50);
       }
     }, builder: (context, state) {
       if (state.ticketstatus == StatusDetail.loading) {
@@ -132,6 +137,9 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
           ),
         );
       }
+      // if (state.ticketstatus == StatusDetail.success) {
+      //   return buidSuccess(state, context);
+      // }
       if (state.ticketstatus == StatusDetail.success) {
         return buidSuccess(state, context);
       }

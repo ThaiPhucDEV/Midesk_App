@@ -41,6 +41,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
     widget.controllerScroll?.addListener(_scrollListener);
     bloc = BlocProvider.of<NotificationCubit>(context);
     bloc.fetchNotifications(id: initUser());
+    // bloc.initTotal();
   }
 
   void _scrollListener() {
@@ -75,7 +76,21 @@ class _NotifiScreenState extends State<NotifiScreen> {
         centerTitle: true,
         backgroundColor: kAppBar,
       ),
-      body: BlocBuilder<NotificationCubit, NotificationState>(
+      body: BlocConsumer<NotificationCubit, NotificationState>(
+        listener: (context, state) {
+          if (state.state == StateNotifiCation.successMarkAsRead) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                width: 150,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                content: const Text(
+                  AppString.textMarkSuccess,
+                  textAlign: TextAlign.center,
+                )));
+          }
+        },
         builder: (context, state) {
           if (state.state == StateNotifiCation.failure) {
             return Center(
@@ -101,21 +116,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                      onPressed: () {
-                        context
-                            .read<NotificationCubit>()
-                            .maskReadAllCubit(id: id)
-                            .whenComplete(() => ScaffoldMessenger.of(context)
-                                .showSnackBar(SnackBar(
-                                    width: 150,
-                                    behavior: SnackBarBehavior.floating,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10.0),
-                                    ),
-                                    content: const Text(
-                                      AppString.textMarkSuccess,
-                                      textAlign: TextAlign.center,
-                                    ))));
+                      onPressed: () async {
+                        await bloc.maskReadAllCubit(id: id);
                       },
                       child: Text(
                         AppString.textMarkasread,

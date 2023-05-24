@@ -48,6 +48,13 @@ class SocketChat {
     _userName = name;
   }
 
+  handleNotification(Function(List<dynamic>) onData) {
+    _socket.on('NEW NOTIFI', (data) {
+      print('DATA NOFITICATION:  ' + data.toString());
+      onData(data);
+    });
+  }
+
   handleTyping(Function(Map<String, dynamic>) onData) {
     _socket.on('TYPING_SOCIAL', (data) {
       print('typing...' + data.toString());
@@ -56,7 +63,7 @@ class SocketChat {
   }
 
   handleUpdate(Function(List<dynamic>) onData) {
-    _socket.on("NEW_UPDATE_TICKET", (data) {
+    _socket.on("NEW_UPDATE_TICKETxx", (data) {
       onData(data);
       print('UPDATE TICKETTTT' + data.toString());
     });
@@ -234,6 +241,6 @@ class SocketChat {
   }
 
   void dispose() {
-    _socket.dispose(); 
+    _socket.dispose();
   }
 }

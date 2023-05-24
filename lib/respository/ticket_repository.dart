@@ -332,7 +332,7 @@ class TicketRepository {
       var rs = await api.updateTicketAPI(
           category: category!,
           files: data,
-          classifys: classifys ?? ClassifyComment.internal,
+          classifys: classifys ?? ClassifyComment.public,
           content: content,
           idAgent: idAgent,
           idRequester: idRequester,

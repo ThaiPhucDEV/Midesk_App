@@ -35,28 +35,17 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         //event from server
         // String id = p0[0]['ticket_id'].toString();
         // fetchTicket(id: id);
-        print("handle update");
-        if (state.ticketstatus == StatusDetail.loadingImage ||
-            state.ticketstatus == StatusDetail.success ||
-            state.ticketstatus == StatusDetail.failure) {
-          print("not true");
-          print(state.ticketstatus);
+        if (state.ticketstatus == StatusDetail.loadingImage) {
           emit(state.copyWith(checkLoad: false));
-        } else if (state.ticketstatus != StatusDetail.loadingImage ||
-            state.ticketstatus != StatusDetail.success ||
-            state.ticketstatus != StatusDetail.failure) {
+        } else {
           emit(state.copyWith(checkLoad: true));
         }
+        print('status listent :' + state.ticketstatus.toString());
         id = data[0]['ticket_id'].toString();
         name = data[0]["content"];
-
         print('NAME ' + name);
       },
     );
-  }
-
-  checkLoadd() {
-    emit(state.copyWith(checkLoad: false));
   }
 
   closeAlert() {
@@ -81,22 +70,21 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       "ticket_id": state.ticket.id.toString(),
       "type": "add"
     });
-    socketTicket.hanldeLisent(
+    socketTicket.handleLisent(
       (p0) {
         if (p0['type'] == 'add') {
           if (p0['view'].values.length > 1) {
-            List<String> views = [p0['view'].values.toString()];
             emit(state.copyWith(
-                isView: state.isView = true,
-                dataIsView: [p0['view'].values.toString()]));
-          } else if (p0['view'].values.length == 1) {
-            emit(state.copyWith(isView: state.isView = false));
+                isView: true, dataIsView: [p0['view'].values.toString()]));
+          } else if (p0['view'].values.length == 1 ||
+              p0['view'].values.toString().isEmpty) {
+            emit(state.copyWith(isView: false));
           }
         } else if (p0['type'] == 'remove') {
           if (p0['view'].values.length > 1) {
             emit(state.copyWith(dataIsView: [p0['view'].values.toString()]));
           } else if (p0['view'].values.length <= 1) {
-            emit(state.copyWith(isView: state.isView = false));
+            emit(state.copyWith(isView: false));
           }
         }
       },
@@ -265,9 +253,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     if (refresh == true) {
       emit(state.copyWith(ticketstatus: StatusDetail.loading));
     }
-    // emit(state.copyWith(ticketstatus: StatusDetail.loading));
-    //TicketDetails abc = await ticketRepository.fetchTicketDetail(id);//
-
     await ticketRepo
         .fetchTicketDetail(id)
         .then((value) => emit(
@@ -553,29 +538,30 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       int? idRequester,
       required String newName}) async {
     emit(state.copyWith(ticketstatus: StatusDetail.loadingImage));
-    await ticketRepo
-        .updateTicketRepo(
-            id: id, data: title, idLabel: idLabel, idRequester: idRequester)
-        .then((value) {
-      bool check = label.contains(newName);
-      if (check) {
-        emit(state.copyWith(
-          ticketstatus: StatusDetail.exitsTagLabel,
-          mess: AppString.textLabelExists,
-        ));
-      }
-      if (value['status'] == true) {
-        emit(state.copyWith(
-            ticketstatus: StatusDetail.success,
-            isUpdateTitle: false,
-            ticket: state.ticket.copyWith(
-                getTicketLabel:
-                    state.ticket.getTicketLabel.copyWith(name: newName))));
-      }
-    }).onError((String error, stackTrace) {
+    bool check = label.contains(newName);
+    if (check == true) {
       emit(state.copyWith(
-          ticketstatus: StatusDetail.updateTagLabelFail, mess: error));
-    });
+        ticketstatus: StatusDetail.exitsTagLabel,
+        mess: AppString.textLabelExists,
+      ));
+    } else if (check == false) {
+      await ticketRepo
+          .updateTicketRepo(
+              id: id, data: title, idLabel: idLabel, idRequester: idRequester)
+          .then((value) {
+        if (value['status'] == true) {
+          emit(state.copyWith(
+              ticketstatus: StatusDetail.success,
+              isUpdateTitle: false,
+              ticket: state.ticket.copyWith(
+                  getTicketLabel:
+                      state.ticket.getTicketLabel.copyWith(name: newName))));
+        }
+      }).onError((String error, stackTrace) {
+        emit(state.copyWith(
+            ticketstatus: StatusDetail.updateTagLabelFail, mess: error));
+      });
+    }
   }
 
   // update tag

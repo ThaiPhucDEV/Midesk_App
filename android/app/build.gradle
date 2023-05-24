@@ -97,7 +97,7 @@ android {
     signingConfigs {
         release {
             storeFile file("release-key.keystore")
-            storePassword 'passwotd'
+            storePassword 'password'
             keyAlias 'alias'
             keyPassword 'password'
         }

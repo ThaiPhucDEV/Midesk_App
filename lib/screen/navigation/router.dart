@@ -51,7 +51,7 @@ class AppRoute {
             ArgSeemore seemoreArgument = settings.arguments as ArgSeemore;
             return BlocProvider.value(
               //get value từ cubit ở screen1 và hiển thị ở screen2
-              value: BlocProvider.of<TicketsCubit>(context),
+              value: BlocProvider.of<TicketDetailCubit>(context),
               child: SeemoreScreen(
                 id: seemoreArgument.id,
                 checkPer: seemoreArgument.checkPer,

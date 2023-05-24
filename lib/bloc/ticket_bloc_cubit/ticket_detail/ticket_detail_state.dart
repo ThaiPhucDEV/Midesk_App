@@ -13,20 +13,19 @@ enum StatusDetail {
   loadingImage,
   loadingLabel,
   loadingTag,
-  alertUpdateTicket,
   deleteTag
 }
 
 enum ClassifyComment {
-  internal,
-  public;
+  public,
+  internal;
 
   String get classify {
     switch (this) {
-      case ClassifyComment.internal:
-        return 'Internal Note';
       case ClassifyComment.public:
         return 'Public Reply';
+      case ClassifyComment.internal:
+        return 'Internal Note';
       default:
         return 'data error comment classify';
     }
@@ -85,7 +84,7 @@ class TicketDetailState {
       this.tabLevelLabel = 1,
       this.dataIsView = const [],
       this.selectedLabels = const [],
-      this.isView = true,
+      this.isView = false,
       this.loading = true,
       this.dataStatus = '',
       this.dataPriority,

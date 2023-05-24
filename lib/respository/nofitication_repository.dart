@@ -29,6 +29,7 @@ class NotificationRepo {
     try {
       await api.maskReadAll(id: id);
     } catch (e) {
+      print(e.toString());
       throw (e);
     }
   }

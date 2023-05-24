@@ -114,22 +114,26 @@ class _MyAppState extends State<MyApp> {
             child: TicketScreen()),
         BlocProvider<TicketDetailCubit>(
             create: (context) => TicketDetailCubit(
-                ticketRepo, seemoreRepo, SocketTicket(), SocketChat()),
+                ticketRepo, seemoreRepo, SocketTicket(), socket),
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
+            create: (context) => ChatCubit(socket), child: ChatsScreen()),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
           child: ContactScreen(),
         ),
         BlocProvider<NotificationCubit>(
-          create: (context) => NotificationCubit(notifiRepo),
+          create: (context) => NotificationCubit(notifiRepo, socket),
         ),
         BlocProvider<TicketNewCubit>(
           create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
           child: ScreenNewTicket(newContact: const Contact.empty()),
         ),
+        BlocProvider<NotificationCubit>(
+          create: (context) => NotificationCubit(notifiRepo, socket),
+          child: HomeScreen(),
+        )
       ],
       child: MaterialApp(
         onGenerateRoute: AppRoute().generateRoute,

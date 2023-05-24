@@ -14,7 +14,6 @@ enum StateStatus {
 
 class TicketNewState {
   bool isSend;
-
   final StateStatus state;
   final String message;
   final String request;

@@ -327,7 +327,7 @@ class DialogAssignee {
     var user = User.fromJson(userMap!);
     var id = user.data_user.agent_id;
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
-    state.loading = true;
+    // state.loading = true;
     cubitDetails
         .fetchRequester()
         .then((value) => cubitDetails.setLoading(false));
@@ -548,7 +548,6 @@ class DialogAssignee {
     var size = MediaQuery.of(context).size;
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     bool loading = true;
-
     cubitDetails.fetchDepartmentsCubit().then((value) => loading = false);
 
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
@@ -564,129 +563,128 @@ class DialogAssignee {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          return Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 20.0, vertical: 150.0),
-            child: BlocProvider.value(
-              value: cubitDetails,
-              child: Container(
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                  color: kF4F4F4,
-                ),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
-                child: DefaultTextStyle(
-                    style: const TextStyle(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Text(
-                            AppString.textAssignee,
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        Card(
-                          elevation: 0,
-                          color: kF4F4F4,
-                          child: Container(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10.0),
-                              child: Divider(
-                                thickness: 1.0,
-                                color: Colors.black26,
-                              )
-                              // TextFormField(
-                              //   controller: editingController,
-                              //   decoration: InputDecoration(
-                              //       hintText: AppString.textSearch,
-                              //       hintStyle: const TextStyle(color: kCFCFCF),
-                              //       suffixIcon: IconButton(
-                              //         icon: const Icon(Icons.search),
-                              //         onPressed: () {},
-                              //       )),
-                              // ),
-                              ),
-                        ),
-                        BlocBuilder<TicketDetailCubit, TicketDetailState>(
-                          builder: (context, state) {
-                            if (loading) {
-                              return SizedBox(
-                                  height: size.height * 0.4,
-                                  child: Center(
-                                      child: CircularProgressIndicator()));
-                            }
-                            return SizedBox(
-                              height: size.height * 0.4,
-                              child: ListView.builder(
-                                padding: EdgeInsets.zero,
-                                itemBuilder: (context, index) => Card(
-                                  child: ListTile(
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      dialogAgent(
-                                          idTicket: idTicket,
-                                          id: state.departments[index]
-                                              ['team_id'],
-                                          context: context);
-                                    },
-                                    title: Text(
-                                      state.departments[index]['team_name']
-                                          .toString(),
-                                      style: const TextStyle(
-                                        color: kAppBar,
-                                        fontSize: 16.0,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    leading: CircleAvatar(
-                                        child: Text(state.departments[index]
-                                            ['team_name'][0]),
-                                        backgroundColor: Colors.amber),
-                                    subtitle: Text(
-                                      state.departments[index]['countAgent']
-                                              .toString() +
-                                          "\tMembers",
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    //     trailing: const Icon(Icons.arrow_right_sharp),
-                                  ),
-                                ),
-                                itemCount: state.departments.length,
-                                shrinkWrap: true,
-                              ),
-                            );
-                          },
-                        ),
-                        TextButton(
-                            onPressed: () {
-                              cubitDetails.changeName(
-                                  ticket: state.ticket,
-                                  name: user.data_user.fullname);
-                              cubitDetails.changeIdAgent(
-                                idAgent: id,
-                              );
-                              cubitDetails.isSend(valueNew: true);
-                              //     .then((value) {
-                              //   cubitDetails.updateAssignAgent(
-                              //       id: int.parse(idTicket), idAgent: id);
-                              // }
-                              // );
-                              Navigator.pop(context);
-                            },
+          return BlocProvider.value(
+            value: cubitDetails,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                    color: kF4F4F4,
+                  ),
+                  child: DefaultTextStyle(
+                      style: const TextStyle(),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Container(
+                            alignment: Alignment.center,
                             child: const Text(
-                              AppString.btnTakeme,
-                              style: TextStyle(color: Colors.blue),
-                            ))
-                      ],
-                    )),
+                              AppString.textAssignee,
+                              style: TextStyle(
+                                  color: Colors.black,
+                                  fontSize: 18.0,
+                                  fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          Card(
+                            elevation: 0,
+                            color: kF4F4F4,
+                            child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10.0),
+                                child: const Divider(
+                                  thickness: 1.0,
+                                  color: Colors.black26,
+                                )
+                                // TextFormField(
+                                //   controller: editingController,
+                                //   decoration: InputDecoration(
+                                //       hintText: AppString.textSearch,
+                                //       hintStyle: const TextStyle(color: kCFCFCF),
+                                //       suffixIcon: IconButton(
+                                //         icon: const Icon(Icons.search),
+                                //         onPressed: () {},
+                                //       )),
+                                // ),
+                                ),
+                          ),
+                          BlocBuilder<TicketDetailCubit, TicketDetailState>(
+                            builder: (context, state) {
+                              if (loading) {
+                                return SizedBox(
+                                    height: size.height * 0.4,
+                                    child: const Center(
+                                        child: CircularProgressIndicator()));
+                              }
+                              return SizedBox(
+                                height: size.height * 0.4,
+                                child: ListView.builder(
+                                  padding: EdgeInsets.zero,
+                                  itemBuilder: (context, index) => Card(
+                                    child: ListTile(
+                                      onTap: () {
+                                        Navigator.pop(context);
+                                        dialogAgent(
+                                            idTicket: idTicket,
+                                            id: state.departments[index]
+                                                ['team_id'],
+                                            context: context);
+                                      },
+                                      title: Text(
+                                        state.departments[index]['team_name']
+                                            .toString(),
+                                        style: const TextStyle(
+                                          color: kAppBar,
+                                          fontSize: 16.0,
+                                        ),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      leading: CircleAvatar(
+                                          backgroundColor: Colors.amber,
+                                          child: Text(state.departments[index]
+                                              ['team_name'][0])),
+                                      subtitle: Text(
+                                        "${state.departments[index]['countAgent']}\tMembers",
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                      //     trailing: const Icon(Icons.arrow_right_sharp),
+                                    ),
+                                  ),
+                                  itemCount: state.departments.length,
+                                  shrinkWrap: true,
+                                ),
+                              );
+                            },
+                          ),
+                          TextButton(
+                              onPressed: () {
+                                cubitDetails.changeName(
+                                    ticket: state.ticket,
+                                    name: user.data_user.fullname);
+                                cubitDetails.changeIdAgent(
+                                  idAgent: id,
+                                );
+                                cubitDetails.isSend(valueNew: true);
+                                //     .then((value) {
+                                //   cubitDetails.updateAssignAgent(
+                                //       id: int.parse(idTicket), idAgent: id);
+                                // }
+                                // );
+                                Navigator.pop(context);
+                              },
+                              child: const Text(
+                                AppString.btnTakeme,
+                                style: TextStyle(color: Colors.blue),
+                              ))
+                        ],
+                      )),
+                ),
               ),
             ),
           );

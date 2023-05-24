@@ -43,9 +43,10 @@ class SocketTicket {
     print('TYPE ADD SOCKET TICKET' + data.toString());
   }
 
-  hanldeLisent(Function(Map<String, dynamic>) onData) {
+  handleLisent(Function(Map<String, dynamic>) onData) {
     _socket.on('VIEWING_TICKET', (data) {
       print('TYPE ON SOCKET TICKET:' + data['view'].values.toString());
+      print('TYPE ON SOCKET TICKET2:' + data.toString());
       onData(data);
     });
   }

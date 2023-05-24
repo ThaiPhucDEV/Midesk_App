@@ -1,21 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:hidable/hidable.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import '../../bloc/notification_cubit/notification_cubit.dart';
+import '../../components/text_customize.dart';
 import '../../model/user/User.dart';
-import '../../utils/app_env.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
@@ -38,6 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
   var auth = Authorize();
   ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+  late NotificationCubit cubit;
   @override
   void dispose() {
     // TODO: implement dispose
@@ -52,6 +49,9 @@ class _HomeScreenState extends State<HomeScreen> {
     scrollController = ScrollController();
     //logout();
     init();
+    cubit = context.read<NotificationCubit>();
+    cubit.initSocketChat();
+
     super.initState();
   }
 
@@ -142,26 +142,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  if (auth.IsView('social'))
-                    BottomNavigationBarItem(
-                        activeIcon: Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset(
-                            'assets/images/chatt.png',
-                            color: kBlueColor,
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6,
-                          ),
-                        ),
-                        label: AppString.textMessage,
-                        icon: Padding(
-                          padding: const EdgeInsets.only(bottom: 5),
-                          child: Image.asset(
-                            'assets/images/chatt.png',
-                            width: SizeExtension.safeBlockVertical! * 8,
-                            height: SizeExtension.safeBlockHorizontal! * 6,
-                          ),
-                        )),
+                  // if (auth.IsView('social'))
+                  //   BottomNavigationBarItem(
+                  //       activeIcon: Padding(
+                  //         padding: const EdgeInsets.only(bottom: 5),
+                  //         child: Image.asset(
+                  //           'assets/images/chatt.png',
+                  //           color: kBlueColor,
+                  //           width: SizeExtension.safeBlockVertical! * 8,
+                  //           height: SizeExtension.safeBlockHorizontal! * 6,
+                  //         ),
+                  //       ),
+                  //       label: AppString.textMessage,
+                  //       icon: Padding(
+                  //         padding: const EdgeInsets.only(bottom: 5),
+                  //         child: Image.asset(
+                  //           'assets/images/chatt.png',
+                  //           width: SizeExtension.safeBlockVertical! * 8,
+                  //           height: SizeExtension.safeBlockHorizontal! * 6,
+                  //         ),
+                  //       )),
                   BottomNavigationBarItem(
                       activeIcon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
@@ -208,6 +208,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             //         : Positioned(
                             //             left: 28.0,
                             //             child: Container(
+                            //               decoration: BoxDecoration(
+                            //                   color: Colors.red,
+                            //                   borderRadius:
+                            //                       BorderRadius.circular(24)),
+                            //               height: 12.0,
+                            //               width: 12.0,
                             //               child: Text(
                             //                 state.total.toString(),
                             //                 style: TextStyleCustom
@@ -216,12 +222,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             //                         textColor: kWhiteColor),
                             //                 textAlign: TextAlign.center,
                             //               ),
-                            //               decoration: BoxDecoration(
-                            //                   color: Colors.red,
-                            //                   borderRadius:
-                            //                       BorderRadius.circular(24)),
-                            //               height: 12.0,
-                            //               width: 12.0,
                             //             ));
                             //   },
                             // )
@@ -341,17 +341,16 @@ class _HomeScreenState extends State<HomeScreen> {
       if (selectedIndex == 0) {
         return TicketScreen(scrollController: scrollController);
       }
+      // if (selectedIndex == 1) {
+      //   return ChatsScreen(
+      //     scrollController: scrollController,
+      //   );
+      // }
       if (selectedIndex == 1) {
-        return ChatsScreen(
-          scrollController: scrollController,
-        );
-        //   //return ChatsScreen();
-      }
-      if (selectedIndex == 2) {
         return ContactScreen(
           controllerScroll: scrollController,
         );
-      } else if (selectedIndex == 23) {
+      } else if (selectedIndex == 2) {
         return NotifiScreen(
           controllerScroll: scrollController,
         );

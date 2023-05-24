@@ -130,7 +130,7 @@ class actionChangeStatus {
                             ),
                             Container(
                               height:
-                                  MediaQuery.of(context).size.height * 0.266,
+                                  MediaQuery.of(context).size.height * 0.285,
                               padding: const EdgeInsets.only(bottom: 15.0),
                               child: widget,
                             )

@@ -74,7 +74,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       // this.fetchRequester(),
       this.fetchDepartmentsCubit(),
       this.getCategorysCubit(),
-      this.getLabelsCubit(),
+      // this.getLabelsCubit(),
       this.getTags()
     ]).then((value) {
       emit(state.copyWith(state: StateStatus.success));
@@ -187,8 +187,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   void onChange(Change<TicketNewState> change) {
     // TODO: implement onChange
     super.onChange(change);
-    a++;
-    print('COUNT CHANGE FROM ACTION : ' + a.toString());
   }
 
   //aget lable
