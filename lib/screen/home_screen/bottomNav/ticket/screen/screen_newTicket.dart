@@ -84,8 +84,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   String _dbCategory = '';
   String _dbLabel = '';
   final List<String> items = [
+    AppString.textInternalReply,
     AppString.textPublicReply,
-    AppString.textInternalReply
   ];
   String? selectedValue;
 
@@ -1069,6 +1069,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       if (state.checkKindSend == true) {
                         cubit.createTicketTakeMe(
                             idAgent: idAgent,
+                            private: state.private,
                             content: edittingAnswer.text,
                             idAssign: state.idAgent,
                             idCategory: state.idCategory,
@@ -2013,7 +2014,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           itemPadding: const EdgeInsets.only(left: 10),
           iconEnabledColor: Colors.blue,
           hint: const Text(
-            AppString.textPublicReply,
+            AppString.textInternalReply,
             style: TextStyle(
               fontSize: 12,
               color: Colors.blue,
@@ -2033,8 +2034,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               .toList(),
           value: selectedValue,
           onChanged: (value) {
+            int data = (value == "Internal Note") ? 0 : 1;
             setState(() {
               selectedValue = value.toString();
+              cubit.changePrivate(data: data);
             });
           },
           buttonHeight: 30,
@@ -2375,6 +2378,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             if (state.checkKindSend == true) {
                               cubit.createTicketTakeMe(
                                   idAgent: idAgent,
+                                  private: state.private,
                                   content: edittingAnswer.text,
                                   idAssign: state.idAgent,
                                   idCategory: state.idCategory,

@@ -132,7 +132,6 @@ flutter:
     - assets/icon/
     - assets/images/
     - assets/
-    - assets/lottie/
     - .env
 
   # An image asset can refer to one or more resolution-specific "variants", see

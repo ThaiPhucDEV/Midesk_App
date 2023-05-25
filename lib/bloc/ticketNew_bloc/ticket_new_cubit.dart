@@ -49,6 +49,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(files: dataImage, state: StateStatus.success));
   }
 
+  changePrivate({int data = 0}) {
+    emit(state.copyWith(private: state.private = data));
+  }
+
   loadingImageCamera({required XFile imagePatch}) async {
     var dataImage = state.images.toList();
     dataImage.add(imagePatch);
@@ -112,6 +116,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idAssign: idAssign,
             content: content,
             file: db,
+            private: state.private,
             // images: dataImage,
             idPriority: idPriority,
             idCategory: idCategory,
@@ -136,6 +141,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       required int idPriority,
       required String idCategory,
       required String idTag,
+      required int private,
       required String idLabel}) async {
     var dataImage = state.images;
 
@@ -148,6 +154,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     await ticketRepo
         .createTicketTakeMeRepo(
             title: title,
+            private: state.private,
             idAgent: idAgent,
             idAssign: idAssign,
             content: content,
