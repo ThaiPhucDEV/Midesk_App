@@ -3,6 +3,7 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -11,7 +12,7 @@ import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
-import 'package:midesk/service/socket/socket_service.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/src/auths/authorize.dart';
@@ -23,10 +24,10 @@ import 'screen_tickets_contact.dart';
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
   SIPUAHelper _helper;
-  ScreenInformation(this._helper ,{Key? key, required this.id})
+  ScreenInformation(this._helper, {Key? key, required this.id})
       : super(key: key);
   int id;
-  
+
   //Contact contact;
   late ContactsRepo contactsRepo;
   @override
@@ -35,7 +36,7 @@ class ScreenInformation extends StatefulWidget {
 
 class _ScreenInformationState extends State<ScreenInformation> {
   late ContactsCubit _cubit;
-  SIPUAHelper get helper => widget._helper;
+  late TicketsCubit _ticketsCubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var auth = Authorize();
   final _dbTab1 = [
@@ -47,6 +48,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   @override
   void initState() {
     _cubit = context.read<ContactsCubit>();
+    _ticketsCubit = context.read<TicketsCubit>();
     _cubit.fetchDetailContacts(id: widget.id);
     super.initState();
   }
@@ -140,18 +142,14 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   // },
                   children: [
                     ScreenProfile(
-                      helper,
+                      SIPUAHelper(),
                       contact: state.contact,
                       type: typeScreen.fromTicket,
                     ),
-                    BlocProvider(
-                        create: (context) =>
-                            TicketsCubit(TicketRepository(), SocketService()),
-                        child: ScreenTicketsContact(
-                          contact: state.contact,
-                          filterTicketStatus: FilterTicketStatus.statusDefault,
-                          filterTimeTicketContact: FilterTimeTicketContact.home,
-                        ))
+                    ScreenTicketsContact(
+                        contact: state.contact,
+                        filterTicketStatus: FilterTicketStatus.statusDefault,
+                        filterTimeTicketContact: FilterTimeTicketContact.home)
                     // if ((auth.IsView('social')))
                     //   ScreenActivity(
                     //     ticket: state.contact,
@@ -214,45 +212,50 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
-                    if (DefaultTabController.of(context).index == 0)
-                      PopupMenuButton(
-                        padding: EdgeInsets.zero,
-                        enabled: true,
-                        offset: const Offset(-10, 50.0),
-                        itemBuilder: (BuildContext context) => [
-                          // if (checkPerEdit())
-                          PopupMenuItem(
-                              onTap: () {
-                                BlocProvider.of<ContactsCubit>(context)
-                                    .isEdit(state.isEdit);
-                              },
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text('Edit'),
-                                  Icon(
-                                    Icons.edit,
-                                    color: kBlackColor,
-                                    size: 18,
-                                  )
-                                ],
-                              )),
-                          // if (checkPerDelete())
-                          //   PopupMenuItem(
-                          //       onTap: () {
-                          //         Future.delayed(const Duration(seconds: 0),
-                          //             () => _dialogDelete(context));
-                          //       },
-                          //       child: Row(
-                          //         children: const [
-                          //           Icon(
-                          //             Icons.delete_forever_outlined,
-                          //             color: kBlackColor,
-                          //           ),
-                          //           Text('Delete'),
-                          //         ],
-                          //       )),
-                        ],
+                    if (DefaultTabController.of(context)?.index == 0)
+                      // PopupMenuButton(
+                      //   padding: EdgeInsets.zero,
+                      //   enabled: true,
+                      //   offset: const Offset(-10, 50.0),
+                      //   itemBuilder: (BuildContext context) => [
+                      // if (checkPerEdit())
+                      // PopupMenuItem(
+                      //     onTap: () {
+                      //       BlocProvider.of<ContactsCubit>(context)
+                      //           .isEdit(state.isEdit);
+                      //           null;
+                      //     },
+                      //     child: Row(
+                      //       mainAxisSize: MainAxisSize.min,
+                      //       children: const [
+                      //         Text('Edit'),
+                      //         Icon(
+                      //           Icons.edit,
+                      //           color: kBlackColor,
+                      //           size: 18,
+                      //         )
+                      //       ],
+                      //     )),
+                      // if (checkPerDelete())
+                      //   PopupMenuItem(
+                      //       onTap: () {
+                      //         Future.delayed(const Duration(seconds: 0),
+                      //             () => _dialogDelete(context));
+                      //       },
+                      //       child: Row(
+                      //         children: const [
+                      //           Icon(
+                      //             Icons.delete_forever_outlined,
+                      //             color: kBlackColor,
+                      //           ),
+                      //           Text('Delete'),
+                      //         ],
+                      //       )),
+                      // ],
+                      // ),
+                      const IconButton(
+                        onPressed: null,
+                        icon: Icon(null),
                       ),
                     if (DefaultTabController.of(context).index == 2)
                       const IconButton(
@@ -330,7 +333,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       width: MediaQuery.of(context).size.width * 0.85,
                       decoration: BoxDecoration(
                           color: Colors.grey[100],
-                          borderRadius: const BorderRadius.all(Radius.circular(15))),
+                          borderRadius:
+                              const BorderRadius.all(Radius.circular(15))),
                       child: Column(
                         children: [
                           Padding(
@@ -474,7 +478,13 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                 ),
                                 ElevatedButton(
                                   onPressed: () {
-                                    handleSubmitFilter(context, state);
+                                    _ticketsCubit.actionChangeFilter(
+                                        filterTicketStatus:
+                                            state.filterTicketStatus,
+                                        id: state.idcontact,
+                                        filterTimeTicket:
+                                            state.filterTimeTicketContact);
+                                    Navigator.pop(context);
                                   },
                                   style: ElevatedButton.styleFrom(
                                       shape: const StadiumBorder(),

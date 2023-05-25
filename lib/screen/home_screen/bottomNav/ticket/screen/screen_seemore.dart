@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/libs/debounce.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
@@ -30,6 +33,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   late final TicketDetailCubit cubit;
   var action = actionChangeStatus();
   final auth = Authorize();
+  Debouncer timer = Debouncer();
 
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
@@ -46,6 +50,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   void dispose() {
     // TODO: implement dispose
     super.dispose();
+    timer.dispose();
   }
 
   @override
@@ -91,37 +96,63 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   buildBody(BuildContext context) {
-    return BlocListener<TicketDetailCubit, TicketDetailState>(
-      listener: (context, state) {
-        if (state.ticketstatus == StatusDetail.exitsTag) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              content: Text('Please try again! This tag already exists')));
-        }
-        // TODO: implement listener
-      },
-      child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
-          builder: (context, state) {
-        if (state.ticketstatus == StatusDetail.loading) {
-          return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
-        }
-        if (state.ticketstatus == StatusDetail.failure) {
-          return Center(
-            child: Text(
-              state.mess,
-              style: const TextStyle(fontStyle: FontStyle.italic),
-            ),
-          );
-        }
-        return Stack(
-          children: [
-            buidSuccess(state, context),
-            if (state.ticketstatus == StatusDetail.loadingImage)
-              loadingWidget(title: AppString.textUpdating)
-          ],
+    return BlocConsumer<TicketDetailCubit, TicketDetailState>(
+        listener: (context, state) {
+      if (state.ticketstatus == StatusDetail.exitsTagLabel) {
+        timer.run(() {
+          showDialog(
+              context: context,
+              builder: (contextt) {
+                return CupertinoAlertDialog(
+                    actions: [
+                      TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text(AppString.btnOK))
+                    ],
+                    title: const Text('Update Failed!'),
+                    content: SizedBox(
+                      height: 50,
+                      width: 200,
+                      child: Center(
+                        child: Text(
+                          state.mess,
+                          style: const TextStyle(fontStyle: FontStyle.italic),
+                        ),
+                      ),
+                    ));
+              });
+        }, milisecon: 50);
+      }
+    }, builder: (context, state) {
+      if (state.ticketstatus == StatusDetail.loading) {
+        return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
+      }
+      if (state.ticketstatus == StatusDetail.failure) {
+        return Center(
+          child: Text(
+            state.mess,
+            style: const TextStyle(fontStyle: FontStyle.italic),
+          ),
         );
-        // return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
-      }),
-    );
+      }
+      // if (state.ticketstatus == StatusDetail.success) {
+      //   return buidSuccess(state, context);
+      // }
+      if (state.ticketstatus == StatusDetail.success) {
+        return buidSuccess(state, context);
+      }
+
+      return Stack(
+        children: [
+          buidSuccess(state, context),
+          if (state.ticketstatus == StatusDetail.loadingImage)
+            loadingWidget(title: AppString.textUpdating)
+        ],
+      );
+      // return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
+    });
   }
 
   buidSuccess(TicketDetailState state, BuildContext context) {
@@ -195,6 +226,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                       var data = await cubit.getLabelsCubit();
                                       if (widget.checkPer!) {
                                         // ignore: use_build_context_synchronously
+                                        if (state.selectedLabels.isNotEmpty) {
+                                          cubit.removeLabels();
+                                        }
+                                        // ignore: use_build_context_synchronously
                                         action.actionshowDialogLabel(context,
                                             AppString.textLabel, data, state);
                                       }
@@ -209,6 +244,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                           var list =
                                               await cubit.getLabelsCubit();
                                           if (widget.checkPer!) {
+                                            if (state
+                                                .selectedLabels.isNotEmpty) {
+                                              cubit.removeLabels();
+                                            }
                                             // ignore: use_build_context_synchronously
                                             action.actionshowDialogLabel(
                                                 context,
@@ -229,10 +268,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       onPressed: state.ticket.isDeleted == 0
                           ? () async {
                               if (widget.checkPer!) {
-                                var list = await cubit.getLabelsCubit();
-                                action.actionshowDialogLabel(
-                                    context, AppString.textLabel, list, state,
-                                    parent: 0);
+                                if (state.selectedLabels.isNotEmpty) {
+                                  cubit.removeLabels();
+                                }
+                                await handleCallAPI(context, state);
                               }
                             }
                           : null,
@@ -243,59 +282,68 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                       ))
                   : Container()
             ]),
-            _ItemRow(
-                text: AppString.textEvents,
-                widget: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Tư vấn(Meeting)',
-                        style: TextStyleCustom.dynamicRegularTextStyle(
-                          fontSize: 14.0,
-                        )),
-                    Text('2022-07-23 00:00 (2 days)',
-                        style: TextStyleCustom.dynamicRegularTextStyle(
-                            fontSize: 14.0, textColor: k9E9E9E)),
-                    Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
-                        style: TextStyleCustom.dynamicRegularTextStyle(
-                            fontSize: 14.0, textColor: k9E9E9E)),
-                    Text('Ghi chú: Tư vẫn khách hàng',
-                        style: TextStyleCustom.dynamicRegularTextStyle(
-                            fontSize: 14.0, textColor: k9E9E9E))
-                  ],
-                )),
-            const SizedBox(
-              height: 10,
-            ),
-            _ItemRow(
-                text: AppString.textLinkticket,
-                widget: Column(
-                  children: [
-                    _buildLinkTicket(
-                        'New',
-                        '#1941',
-                        '39 minutes ago',
-                        'Gọi điện hỗ trợ khách hàng ',
-                        'Chỉ định xử lí:',
-                        'Mặc định/Chế Anh',
-                        kNewStatus),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 10.0),
-                      child: _buildLinkTicket(
-                          'Open',
-                          '#1992',
-                          '11 minutes ago',
-                          'Tư vấn chăm sóc khách hàng',
-                          'Chỉ định xử lí:',
-                          'Mặc định/Ngọc Thùy',
-                          kOpenStatus),
-                    ),
-                  ],
-                ))
+            // _ItemRow(
+            //     text: AppString.textEvents,
+            //     widget: Column(
+            //       crossAxisAlignment: CrossAxisAlignment.start,
+            //       children: [
+            //         Text('Tư vấn(Meeting)',
+            //             style: TextStyleCustom.dynamicRegularTextStyle(
+            //               fontSize: 14.0,
+            //             )),
+            //         Text('2022-07-23 00:00 (2 days)',
+            //             style: TextStyleCustom.dynamicRegularTextStyle(
+            //                 fontSize: 14.0, textColor: k9E9E9E)),
+            //         Text('Địa điểm: 271/10 An Dương Vương P3, Q5',
+            //             style: TextStyleCustom.dynamicRegularTextStyle(
+            //                 fontSize: 14.0, textColor: k9E9E9E)),
+            //         Text('Ghi chú: Tư vẫn khách hàng',
+            //             style: TextStyleCustom.dynamicRegularTextStyle(
+            //                 fontSize: 14.0, textColor: k9E9E9E))
+            //       ],
+            //     )),
+            // const SizedBox(
+            //   height: 10,
+            // ),
+            // _ItemRow(
+            //     text: AppString.textLinkticket,
+            //     widget: Column(
+            //       children: [
+            //         _buildLinkTicket(
+            //             'New',
+            //             '#1941',
+            //             '39 minutes ago',
+            //             'Gọi điện hỗ trợ khách hàng ',
+            //             'Chỉ định xử lí:',
+            //             'Mặc định/Chế Anh',
+            //             kNewStatus),
+            //         Padding(
+            //           padding: const EdgeInsets.only(top: 10.0),
+            //           child: _buildLinkTicket(
+            //               'Open',
+            //               '#1992',
+            //               '11 minutes ago',
+            //               'Tư vấn chăm sóc khách hàng',
+            //               'Chỉ định xử lí:',
+            //               'Mặc định/Ngọc Thùy',
+            //               kOpenStatus),
+            //         ),
+            //       ],
+            //     ))
           ],
         ),
       ),
     );
   }
+
+  Future<void> handleCallAPI(
+      BuildContext context, TicketDetailState state) async {
+    var data = await cubit.getLabelsCubit();
+    // ignore: use_build_context_synchronously
+    action.actionshowDialogLabel(context, AppString.textLabel, data, state,
+        parent: 0);
+  }
+  // ignore: use_build_context_synchronously
 
   _buildLinkTicket(String status, String id, String minutes, String title,
       String action, String nameAssignee, Color color) {

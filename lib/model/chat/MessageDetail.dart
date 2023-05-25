@@ -243,7 +243,7 @@ class ChatContact {
   final String zaloAvatar;
   // final Group group;
   final List<Company> company;
-  final List<Relationship> relation;
+  final Relationship relation;
   final List<Tag> tagList;
   final List<GetAssginAgent> owner;
   final String groupTitle;
@@ -273,7 +273,7 @@ class ChatContact {
     this.zaloAvatar = '',
     // this.group = const Group.empty(),
     this.company = const [],
-    this.relation = const [],
+    this.relation = const Relationship.empty(),
     this.tagList = const [],
     this.owner = const [],
   });
@@ -336,11 +336,9 @@ class ChatContact {
                 .map((e) => Company.fromRawJson(e))
                 .toList()
             : [],
-        relation: (jsonData['relation'] != null
-            ? (jsonData['relation'] as List<dynamic>)
-                .map((e) => Relationship.fromRawJson(e))
-                .toList()
-            : []),
+        relation: jsonData['relation'] != null
+            ? Relationship.fromRawJson(jsonData['relation'])
+            : const Relationship.empty(),
         tagList: (jsonData['get_all_tag'] != null)
             ? (jsonData['get_all_tag'] as List<dynamic>)
                 .map((e) => Tag.fromRawJson(e))
@@ -513,7 +511,8 @@ class Relationship {
       {required this.id,
       required this.relation_title,
       required this.relation_color});
-
+  const Relationship.empty(
+      {this.id = 0, this.relation_color = '', this.relation_title = ''});
   factory Relationship.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Relationship(
         id: jsonData['id'],
@@ -644,7 +643,7 @@ class AssignAgent {
   String name;
 
   factory AssignAgent.fromJson(Map<String, dynamic> json) => AssignAgent(
-        id: json["id"] ?? "",
+        id: json["id"]?.toString() ?? "",
         name: json["name"] ?? "",
       );
 }
@@ -705,9 +704,9 @@ class Priority {
   String color;
 
   factory Priority.fromJson(Map<String, dynamic> json) => Priority(
-        id: json["id"] ?? "0",
+        id: json["id"].toString() ?? "0",
         name: json["name"] ?? "-",
-        color: json["color"] ?? kGreyText,
+        color: json["color"] ?? '',
       );
 
   Map<String, dynamic> toJson() => {

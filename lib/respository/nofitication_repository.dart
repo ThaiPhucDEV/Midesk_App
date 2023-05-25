@@ -12,7 +12,7 @@ class NotificationRepo {
   Future fetchNotifications({required int id, int page = 0}) async {
     try {
       var rs = await api.fetchNotificationsAPI(id: id, page: page);
-      // return Notification.fromJson(rs['data']);
+      //  return Notification.fromJson(rs['data']);
       return rs['data'];
     } on TimeOutException catch (e) {
       return Future.error(AppString.textInternetFail);
@@ -29,6 +29,7 @@ class NotificationRepo {
     try {
       await api.maskReadAll(id: id);
     } catch (e) {
+      print(e.toString());
       throw (e);
     }
   }

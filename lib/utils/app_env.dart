@@ -23,10 +23,10 @@ class AppEnvironment {
     //return url_dev;
   }
 
-  String getSocketURL(String type){
-    if(type.contains('chat')){
+  String getSocketURL(String type) {
+    if (type.contains('chat')) {
       return url_chat_base;
-    }else{
+    } else {
       return url_view_base;
     }
   }

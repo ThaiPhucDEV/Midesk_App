@@ -6,6 +6,8 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 
+import '../../../../../model/home/ticket/ticket/ticket_model.dart';
+
 class ItemTag extends StatelessWidget {
   ItemTag(
       {Key? key,

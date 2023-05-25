@@ -16,6 +16,7 @@ class ContactsCubit extends Cubit<ContactsState> {
       return;
     }
     emit(state.copyWith(page: state.page + 1));
+
     await contactsRepo.fetchContacts(page: state.page).then((value) {
       var data2 = value['data']['data'] != null
           ? (value['data']['data'] as List)
@@ -45,8 +46,10 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(isEdit: !state.isEdit));
   }
 
-  Future fetchContacts({int page = 1}) async {
-    emit(state.copyWith(status: StateStatusContact.loading, contacts: []));
+  Future fetchContacts({int page = 1, bool refresh = false}) async {
+    if (refresh == true) {
+      emit(state.copyWith(status: StateStatusContact.loading, contacts: []));
+    }
     await contactsRepo.fetchContacts(page: page).then((value) {
       int lengthTotal = value['data']['total'] ?? 0;
       int lengthTo = value['data']['to'] ?? 0;

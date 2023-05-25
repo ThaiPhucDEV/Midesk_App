@@ -18,8 +18,8 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
 
 import '../../components/text_customize.dart';
-import '../../libs/sip_ua.dart';
-import '../../service/socket/socket_service.dart';
+import '../../libs/src/sip_ua_helper.dart';
+import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
@@ -32,7 +32,8 @@ class ChatsScreen extends StatefulWidget {
   _ChatsScreenState createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListener {
+class _ChatsScreenState extends State<ChatsScreen>
+    implements SipUaHelperListener {
   final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
@@ -72,7 +73,7 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChats(refresh: true);
+    _cubit.fetchChats();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
     helper!.addSipUaHelperListener(this);
@@ -84,9 +85,9 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
     //     auth_user: '1223',
     //     password: '5353bc6962959e2a10e449ca642a5ac',
     //     display_name: '1223');
-    
+
     // print('Day la trang thai:   ${EnumHelper.getName(ConnectedRTCService().helper?.registerState.state)}');
-    
+
     initialRegister();
   }
 
@@ -171,8 +172,7 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
                           color: Colors.white,
                         ),
                         hintText: "Search...",
-                        contentPadding:
-                            const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                        contentPadding: EdgeInsets.fromLTRB(0, 15.0, 0, 0),
                         hintStyle: const TextStyle(color: Colors.white),
                         enabledBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white),
@@ -183,10 +183,10 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
                       ),
                     );
                   } else {
-                    this.actionIcon = const Icon(Icons.search);
-                    this.appBarTitle = const Text("Messenger");
+                    actionIcon = const Icon(Icons.search);
+                    appBarTitle = const Text("Messenger");
                     _controller.text = "";
-                    _cubit.fetchChats(refresh: false);
+                    _cubit.fetchChats(refresh: true);
                   }
                 });
               })
@@ -256,9 +256,8 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
         context,
         CupertinoPageRoute(
           builder: (context) => BlocProvider(
-            create: (context) =>
-                ChatPageCubit(SocketService(), ChatRepository()),
-            child: ChatPage(helper ,chats: chats, idKey: chats.id_key),
+            create: (context) => ChatPageCubit(SocketChat(), ChatRepository()),
+            child: ChatPage(helper, chats: chats, idKey: chats.id_key),
           ),
         ),
       ).then((value) {
@@ -267,20 +266,58 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
     }
 
     return RefreshIndicator(onRefresh: () async {
-      BlocProvider.of<ChatCubit>(context).fetchChats(
-        refresh: true,
-      );
+      _cubit.fetchChats(refresh: true);
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
       List<ChatMessage> posts = [];
       bool isLoading = false;
       if (state.status == StateStatus.loading) {
-        // posts = state.chats;
-        // return _loadingIndicator();
         return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
       }
       isLoading = true;
       if (state.status == StateStatus.loaded) {
         posts = state.chats;
+        return Container(
+          color: Colors.white,
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView.builder(
+                  key: refreshKey,
+                  shrinkWrap: true,
+                  controller: widget.scrollController,
+                  itemBuilder: (context, index) {
+                    if (index == posts.length) {
+                      return Container(
+                        color: Colors.white,
+                        child: Align(
+                            alignment: Alignment.center,
+                            child: (state.canLoadmore == true)
+                                ? const Padding(
+                                    padding:
+                                        EdgeInsets.symmetric(vertical: 8.0),
+                                    child: CircularProgressIndicator(
+                                      color: kThemeApp,
+                                    ),
+                                  )
+                                : const Text(
+                                    'No chat to load!',
+                                    style: TextStyle(
+                                        fontSize: 14.0, color: Colors.black54),
+                                  )),
+                      );
+                    }
+                    return ChatCard(
+                        chats: posts[index],
+                        press: () {
+                          onTap(posts[index]);
+                        });
+                  },
+                  itemCount: posts.length + 1,
+                ),
+              ),
+            ],
+          ),
+        );
       }
       if (state.status == StateStatus.failure) {
         return Center(
@@ -303,40 +340,7 @@ class _ChatsScreenState extends State<ChatsScreen> implements SipUaHelperListene
           ),
         );
       }
-
-      return ListView.builder(
-        key: refreshKey,
-        shrinkWrap: true,
-        controller: widget.scrollController,
-        itemBuilder: (context, index) {
-          if (index == posts.length) {
-            if (state.canLoadmore == true) {
-              return const Padding(
-                padding: EdgeInsets.symmetric(vertical: 8.0),
-                child: Align(
-                    alignment: Alignment.center,
-                    child: CircularProgressIndicator(
-                      color: kThemeApp,
-                    )),
-              );
-            } else {
-              return Container(
-                  padding: const EdgeInsets.all(10.0),
-                  alignment: Alignment.center,
-                  child: const Text(
-                    'No chat to load!',
-                    style: TextStyle(fontSize: 14.0, color: Colors.black54),
-                  ));
-            }
-          }
-          return ChatCard(
-              chats: posts[index],
-              press: () {
-                onTap(posts[index]);
-              });
-        },
-        itemCount: posts.length + 1,
-      );
+      return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
     }));
   }
 

@@ -5,13 +5,15 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../../../libs/debounce.dart';
+import '../../../libs/src/sip_ua_helper.dart';
 import '../../../utils/app_string.dart';
 import '../../navigation/Argument/agrument.dart';
 
@@ -41,7 +43,6 @@ class _ContactScreenState extends State<ContactScreen>
   @override
   void initState() {
     _controller = TextEditingController();
-    // _controller.addListener(_onSearchChange);
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
@@ -82,11 +83,14 @@ class _ContactScreenState extends State<ContactScreen>
     });
   }
 
+  var _debounce = Debouncer();
   void onSearch() {
+    print('get search from keyword: ${_controller.text}');
     _bloc.searchContactsCubit(data: _controller.text);
   }
 
   void _scrollListener() {
+    print(widget.controllerScroll?.position.extentAfter);
     if (widget.controllerScroll?.position.pixels ==
         widget.controllerScroll?.position.maxScrollExtent) {
       _bloc.loadMoreContacts();
@@ -96,6 +100,7 @@ class _ContactScreenState extends State<ContactScreen>
   @override
   void dispose() {
     _controller.removeListener(onSearch);
+    _debounce.dispose();
     widget.controllerScroll?.removeListener(_scrollListener);
     super.dispose();
   }
@@ -119,9 +124,6 @@ class _ContactScreenState extends State<ContactScreen>
                   if (this.actionIcon.icon == Icons.search) {
                     this.actionIcon = const Icon(Icons.close);
                     this.appBarTitle = TextField(
-                      onChanged: (value) {
-                        onSearch();
-                      },
                       controller: _controller,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
@@ -252,7 +254,12 @@ class _ContactScreenState extends State<ContactScreen>
                     if (state.status == StateStatusContact.loadingSearch) {
                       return ItemLoading();
                     }
-                    return itemLoaded();
+                    if (state.status == StateStatusContact.success) {
+                      return itemLoaded();
+                    }
+                    return LoadingShimmer.loadingShimmer(
+                        type: TypeLoading.contact);
+
                     // return Column(
                     //   children: [
                     //     Expanded(
@@ -277,55 +284,61 @@ class _ContactScreenState extends State<ContactScreen>
         return Stack(children: [
           RefreshIndicator(
             onRefresh: () async {
-              _bloc.fetchContacts();
+              _bloc.fetchContacts(refresh: true);
             },
-            child: ListView.builder(
-              controller: widget.controllerScroll,
-              padding: const EdgeInsets.only(top: 10.0),
-              shrinkWrap: true,
-              itemBuilder: (context, index) {
-                if (index == state.contacts.length) {
-                  if (state.canLoadmore) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 8.0),
-                      child: Align(
-                          alignment: Alignment.center,
-                          child: CircularProgressIndicator(
-                            color: kThemeApp,
-                          )),
-                    );
-                  } else {
-                    return Container(
-                        padding: const EdgeInsets.all(10.0),
-                        alignment: Alignment.center,
-                        child: const Text(
-                          'No more ticket to load!',
-                          style:
-                              TextStyle(fontSize: 14.0, color: Colors.black54),
-                        ));
-                  }
-                }
-                return InkWell(
-                  onTap: () {
-                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
-                        arguments: ArgInforContact(helper,
-                            contact: state.contact,
-                            id: state.contacts[index].id));
-                    context
-                        .read<TicketsCubit>()
-                        .changeIdcontact(state.contacts[index].id);
-                  },
-                  child: ItemContact(
-                    name: state.contacts[index].fullname,
-                    email: state.contacts[index].email == ""
-                        ? "No Email"
-                        : state.contacts[index].email.toString(),
-                    date: state.contacts[index].dateupdate,
-                  ),
-                );
-              },
-              itemCount: state.contacts.length + 1,
-            ),
+            child: (state.contacts.isNotEmpty)
+                ? ListView.builder(
+                    controller: widget.controllerScroll,
+                    padding: const EdgeInsets.only(top: 10.0),
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) {
+                      if (index == state.contacts.length) {
+                        if (state.canLoadmore) {
+                          return const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 8.0),
+                            child: Align(
+                                alignment: Alignment.center,
+                                child: CircularProgressIndicator(
+                                  color: kThemeApp,
+                                )),
+                          );
+                        } else {
+                          return Container(
+                              padding: const EdgeInsets.all(10.0),
+                              alignment: Alignment.center,
+                              child: const Text(
+                                'No more ticket to load!',
+                                style: TextStyle(
+                                    fontSize: 14.0, color: Colors.black54),
+                              ));
+                        }
+                      }
+                      return InkWell(
+                        onTap: () {
+                          Navigator.pushNamed(
+                              context, RoutePaths.screen_inforContact,
+                              arguments: ArgInforContact(helper,
+                                  contact: state.contact,
+                                  id: state.contacts[index].id));
+                          context
+                              .read<TicketsCubit>()
+                              .changeIdcontact(state.contacts[index].id);
+                        },
+                        child: ItemContact(
+                          name: state.contacts[index].fullname,
+                          phone: state.contacts[index].phone.isEmpty
+                              ? "No phone"
+                              : state.contacts[index].phone,
+                          email: state.contacts[index].email == ""
+                              ? "No email"
+                              : state.contacts[index].email.toString(),
+                          date: state.contacts[index].dateupdate,
+                        ),
+                      );
+                    },
+                    itemCount: state.contacts.length + 1,
+                  )
+                : EmptyDataWidget(),
           ),
           // if (state.status == StateStatusContact.loading)
           //   LoadingWidget(title: AppString.textLoadingWait)

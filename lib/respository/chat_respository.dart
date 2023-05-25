@@ -12,7 +12,7 @@ class ChatRepository {
     try {
       final apiDioHttpProvider = DioHttpProvider();
       Map<String, dynamic>? params = {
-        "page": '$page',
+        "page": page,
         "limit": 10,
         "search": "name<like>$searched",
         "orderby": "id:DESC",

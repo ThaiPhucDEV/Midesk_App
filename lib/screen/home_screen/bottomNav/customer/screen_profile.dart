@@ -106,37 +106,41 @@ class _ScreenProfileState extends State<ScreenProfile>
         return Scaffold(
           appBar: widget.type == typeScreen.fromChat
               ? AppBar(
-                  actions: [
-                    PopupMenuButton<int>(
-                      itemBuilder: (context) => [
-                        const PopupMenuItem(
-                          value: 1,
-                          child: Text(
-                            "Edit",
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                      ],
-                      onSelected: (int menu) {
-                        if (menu == 1) {
-                          BlocProvider.of<ContactsCubit>(context)
-                              .isEdit(state.isEdit);
-                        }
-                        // else if (menu == 2) {
-                        //   Navigator.of(context).push(
-                        //       CupertinoPageRoute(builder: (context) => TicketPage()));
-                        // } else if (menu == 3) {
-                        //   _buildActionPriority(context, 'Leave Conversation',
-                        //       _buildItemPriority(context, priority, colorPri));
-                        // }
-                      },
-                      icon: const Icon(
-                        Icons.more_vert_rounded,
-                        color: Colors.white,
-                      ),
-                      offset: const Offset(40, 50.0),
+                  actions: const [
+                    // PopupMenuButton<int>(
+                    //   itemBuilder: (context) => [
+                    //     const PopupMenuItem(
+                    //       value: 1,
+                    //       child: Text(
+                    //         "Edit",
+                    //         style: TextStyle(
+                    //             color: Colors.black,
+                    //             fontWeight: FontWeight.w500),
+                    //       ),
+                    //     ),
+                    //   ],
+                    //   onSelected: (int menu) {
+                    //     if (menu == 1) {
+                    //       BlocProvider.of<ContactsCubit>(context)
+                    //           .isEdit(state.isEdit);
+                    //     }
+                    //     // else if (menu == 2) {
+                    //     //   Navigator.of(context).push(
+                    //     //       CupertinoPageRoute(builder: (context) => TicketPage()));
+                    //     // } else if (menu == 3) {
+                    //     //   _buildActionPriority(context, 'Leave Conversation',
+                    //     //       _buildItemPriority(context, priority, colorPri));
+                    //     // }
+                    //   },
+                    //   icon: const Icon(
+                    //     Icons.more_vert_rounded,
+                    //     color: Colors.white,
+                    //   ),
+                    //   offset: const Offset(40, 50.0),
+                    // )
+                    IconButton(
+                      onPressed: null,
+                      icon: Icon(null),
                     )
                   ],
                   elevation: 0,
@@ -168,7 +172,7 @@ class _ScreenProfileState extends State<ScreenProfile>
                 const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
             child: Row(
               children: [
-                Flexible(
+                Expanded(
                   child: Text(
                     title,
                     textAlign: TextAlign.center,
@@ -176,11 +180,9 @@ class _ScreenProfileState extends State<ScreenProfile>
                     style: const TextStyle(color: kWhiteColor),
                   ),
                 ),
-                // const SizedBox(width: 5),
-                state.isEdit == false
-                    ? const SizedBox()
-                    : const Icon(Icons.highlight_remove_outlined,
-                        size: 15, color: kWhiteColor)
+                if (state.isEdit == true)
+                  const Icon(Icons.highlight_remove_outlined,
+                      size: 15, color: kWhiteColor)
               ],
             )),
       ),
@@ -238,7 +240,8 @@ class _ScreenProfileState extends State<ScreenProfile>
         const SizedBox(height: 5),
         InkWell(
           onTap: () {
-            if (widget.contact.email.isEmpty && widget.contact.phone.isEmpty) {
+            if (widget.contact.email.isEmpty && widget.contact.phone.isEmpty ||
+                widget.contact.phone.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
@@ -309,34 +312,10 @@ class _ScreenProfileState extends State<ScreenProfile>
         //     Column(
         //       children: [...itemPhone],
         //     )),
-        // Container(
-        //   padding: const EdgeInsets.all(10.0),
-        //   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        //     Expanded(
-        //       child: Padding(
-        //         padding: const EdgeInsets.only(top: 4.0),
-        //         child: Text(AppString.textPhone + ' :'.toString(),
-        //             style: const TextStyle(fontWeight: FontWeight.bold)),
-        //       ),
-        //     ),
-        //     Expanded(
-        //         child: Padding(
-        //             padding: const EdgeInsets.only(left: 15.0),
-        //             child: Column(
-        //               children: [...itemPhone],
-        //             ))),
-        //     if (state.isEdit == true)
-        //       Expanded(
-        //           child: dialogEdit(context,
-        //               title: AppString.textPhone,
-        //               controller: phoneController,
-        //               submit: () {}))
-        //   ]),
-        // ),
-
         _buildItem(
-            AppString.textPhone + ' :'.toString(),
+            AppString.textPhone + ':',
             Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [...itemPhone],
             ),
             dialogEdit(context,
@@ -344,6 +323,45 @@ class _ScreenProfileState extends State<ScreenProfile>
                 controller: phoneController,
                 submit: () {}),
             state),
+        // Container(
+        //   padding: const EdgeInsets.all(10.0),
+        //   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        //     Expanded(
+        //         flex: 2,
+        //         child: Padding(
+        //           padding: const EdgeInsets.only(top: 16),
+        //           child: Text(AppString.textPhone + ' :'.toString(),
+        //               style: const TextStyle(fontWeight: FontWeight.bold)),
+        //         )),
+        //     Expanded(
+        //         flex: 4,
+        //         child: Padding(
+        //             padding: const EdgeInsets.only(left: 15.0),
+        //             child: Column(
+        //               children: [...itemPhone],
+        //             ))),
+        //     Expanded(
+        //         child: Padding(
+        //             padding: const EdgeInsets.only(top: 16),
+        //             child: state.isEdit == true
+        //                 ? dialogEdit(context,
+        //                     title: AppString.textPhone,
+        //                     controller: phoneController,
+        //                     submit: () {})
+        //                 : Text('')))
+        //   ]),
+        // ),
+
+        // _buildItem(
+        //     AppString.textPhone + ' :'.toString(),
+        //     Column(
+        //       children: [...itemPhone],
+        //     ),
+        //     dialogEdit(context,
+        //         title: AppString.textPhone,
+        //         controller: phoneController,
+        //         submit: () {}),
+        //     state),
         _buildItem(
             '${AppString.textEmail}:',
             Column(
@@ -388,7 +406,7 @@ class _ScreenProfileState extends State<ScreenProfile>
               '${AppString.textRelationship}:',
               Wrap(children: [
                 itemTags('${widget.contact.relationTitle} ',
-                    widget.contact.relationColor.HextoColor(), state),
+                    widget.contact.relationColor.HextoColor(), state)
               ]),
               Container(),
               state
@@ -433,7 +451,7 @@ class _ScreenProfileState extends State<ScreenProfile>
             Wrap(
               children: [...itemOwner],
             ),
-            Container(),
+            SizedBox(),
             state),
         _buildItem(
             AppString.textCreatedTime,
@@ -472,15 +490,14 @@ class _ScreenProfileState extends State<ScreenProfile>
           padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
           child: Row(
             children: [
-              Flexible(
+              Expanded(
                 child: Text(
                   title.toString(),
-                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: kWhiteColor),
                 ),
               ),
-              // const SizedBox(width: 5),
               state.isEdit == false
                   ? const SizedBox()
                   : const Icon(Icons.highlight_remove_sharp,
@@ -495,70 +512,44 @@ class _ScreenProfileState extends State<ScreenProfile>
   _buildItemPhone(BuildContext context, {required String number}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 0.0),
-      child:
-          // Text(
-          //   '${number}',
-          //   style: const TextStyle(fontSize: 13.0),
-          //   overflow: TextOverflow.ellipsis,
-          // ),
-          Row(
+      child: Row(
         children: [
           Expanded(
             child: Text(
-              number,
+              '${number}',
               style: const TextStyle(fontSize: 13.0),
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          Expanded(
-            child: Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 0.0, right: 8.0),
-                  child:
-                  //  InkWell(
-                  //   child: const Icon(
-                  //     Icons.phone,
-                  //     size: 15.0,
-                  //   ),
-                  //   onTap: () {
-                  //     _handleCall(context, number);
-                      
-                  //   },
-                  // ),
-                      PopupMenuButton(
-                    icon: const Icon(
-                      Icons.phone,
-                      // null,
-                      size: 15.0,
-                    ),
-                    offset: const Offset(-10, 50),
-                    itemBuilder: (BuildContext context) => [
-                      PopupMenuItem(
-                        child: const Text(AppString.textDiDong),
-                        onTap: () {
-                          print("object  $number");
-                          // print("GET STATUS:::: ${ConnectedRTCService().state!.state}");
-                          // ConnectedRTCService()
-                          //     .handlerCallOut(dest: number, voiceonly: false);
-                          //_handleCall(context, number, true);
-                        },
-                      ),
-                      const PopupMenuItem(child: Text(AppString.textZalo)),
-                    ],
-                  ),
-                ),
-                InkWell(
-                  child: SvgPicture.asset(
-                    'assets/icon/chat-profile.svg',
-                    width: 20.0,
-                    height: 20.0,
-                  ),
-                  onTap: () {},
-                ),
-              ],
-            ),
-          )
+          // Expanded(
+          //   child: Row(
+          //     children: [
+          //       // Padding(
+          //       //   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
+          //       //   child: PopupMenuButton(
+          //       //     icon: const Icon(
+          //       //       Icons.phone,
+          //       //       // null,
+          //       //       size: 15.0,
+          //       //     ),
+          //       //     offset: const Offset(-10, 50),
+          //       //     itemBuilder: (BuildContext context) => [
+          //       //       PopupMenuItem(child: Text(strings.textDiDong)),
+          //       //       PopupMenuItem(child: Text(strings.textZalo)),
+          //       //     ],
+          //       //   ),
+          //       // ),
+          //       // InkWell(
+          //       //   child: SvgPicture.asset(
+          //       //     'assets/icon/chat-profile.svg',
+          //       //     width: 20.0,
+          //       //     height: 20.0,
+          //       //   ),
+          //       //   onTap: () {},
+          //       // ),
+          //     ],
+          //   ),
+          // )
         ],
       ),
     );
@@ -672,7 +663,6 @@ class _ScreenProfileState extends State<ScreenProfile>
       //   ),
       // );
       ContextService.pushNamed('/callscreen', arguments: call);
-
 
       // Navigator.of(context).push(CallRoute(
       //                   title: 'Call Screen',helper: helper!, call: call

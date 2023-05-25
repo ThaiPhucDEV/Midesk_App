@@ -52,15 +52,15 @@ class loadingWidget extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(
+              const CircularProgressIndicator(
                 color: kThemeApp,
               ),
-              SizedBox(height: 8.0),
+              const SizedBox(height: 8.0),
               DefaultTextStyle(
                 style: const TextStyle(color: Colors.black),
                 child: Text(
                   title,
-                  style: TextStyle(fontSize: 12.0),
+                  style: const TextStyle(fontSize: 12.0),
                 ),
               ),
             ],

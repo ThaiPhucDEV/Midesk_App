@@ -14,7 +14,12 @@ class EmptyDataWidget extends StatelessWidget {
         child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SvgPicture.asset('assets/icon/nulldata.svg', color: kGreyText),
+        Image.asset(
+          'assets/images/nulldata.png',
+          color: kGreyText,
+          width: 80.0,
+          height: 80.0,
+        ),
         Padding(
           padding: const EdgeInsets.only(top: 8.0),
           child: Text(

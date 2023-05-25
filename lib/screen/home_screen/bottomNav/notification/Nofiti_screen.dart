@@ -7,7 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
-import 'package:midesk/libs/widgets/empty_data_widget.dart';
+import 'package:midesk/libs/item_loading.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 
@@ -42,6 +43,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
     widget.controllerScroll?.addListener(_scrollListener);
     bloc = BlocProvider.of<NotificationCubit>(context);
     bloc.fetchNotifications(id: initUser());
+    // bloc.initTotal();
   }
 
   void _scrollListener() {
@@ -76,7 +78,21 @@ class _NotifiScreenState extends State<NotifiScreen> {
         centerTitle: true,
         backgroundColor: kAppBar,
       ),
-      body: BlocBuilder<NotificationCubit, NotificationState>(
+      body: BlocConsumer<NotificationCubit, NotificationState>(
+        listener: (context, state) {
+          if (state.state == StateNotifiCation.successMarkAsRead) {
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                width: 150,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                content: const Text(
+                  AppString.textMarkSuccess,
+                  textAlign: TextAlign.center,
+                )));
+          }
+        },
         builder: (context, state) {
           if (state.state == StateNotifiCation.failure) {
             return Center(
@@ -102,21 +118,8 @@ class _NotifiScreenState extends State<NotifiScreen> {
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
                     TextButton(
-                      onPressed: () {
-                        context
-                            .read<NotificationCubit>()
-                            .maskReadAllCubit(id: id)
-                            .whenComplete(() => ScaffoldMessenger.of(context)
-                                .showSnackBar(SnackBar(
-                                    width: 150,
-                                    behavior: SnackBarBehavior.floating,
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(10.0),
-                                    ),
-                                    content: const Text(
-                                      AppString.textMarkSuccess,
-                                      textAlign: TextAlign.center,
-                                    ))));
+                      onPressed: () async {
+                        await bloc.maskReadAllCubit(id: id);
                       },
                       child: Text(
                         AppString.textMarkasread,
@@ -152,28 +155,27 @@ class _NotifiScreenState extends State<NotifiScreen> {
                       controller: widget.controllerScroll,
                       padding: EdgeInsets.only(top: 5.0),
                       itemBuilder: (context, index) {
-                        // if (index == state.notifications.length) {
-                        //   if (state.canLoadmore) {
-                        //     return const Padding(
-                        //       padding: EdgeInsets.symmetric(vertical: 8.0),
-                        //       child: Align(
-                        //           alignment: Alignment.center,
-                        //           child: CircularProgressIndicator(
-                        //             color: Colors.red,
-                        //             // color: kThemeApp,
-                        //           )),
-                        //     );
-                        //   } else {
-                        //     return Container(
-                        //         padding: const EdgeInsets.all(10.0),
-                        //         alignment: Alignment.center,
-                        //         child: const Text(
-                        //           'No more ticket to load!',
-                        //           style: TextStyle(
-                        //               fontSize: 14.0, color: Colors.black54),
-                        //         ));
-                        //   }
-                        // }
+                        if (index == state.notifications.length) {
+                          if (state.canLoadmore) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8.0),
+                              child: Align(
+                                  alignment: Alignment.center,
+                                  child: CircularProgressIndicator(
+                                    color: kThemeApp,
+                                  )),
+                            );
+                          } else {
+                            return Container(
+                                padding: const EdgeInsets.all(10.0),
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  'No more ticket to load!',
+                                  style: TextStyle(
+                                      fontSize: 14.0, color: Colors.black54),
+                                ));
+                          }
+                        }
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12.0),
                           child: ItemNotifications(
@@ -202,7 +204,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                   "Unknown"),
                         );
                       },
-                      itemCount: state.notifications.length)
+                      itemCount: state.notifications.length + 1)
                   : EmptyDataWidget(),
             ),
           ),

@@ -1,19 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-// import 'package:hidable/hidable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/screen/chat/chat_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import '../../bloc/notification_cubit/notification_cubit.dart';
+import '../../components/text_customize.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
+import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
@@ -23,7 +24,7 @@ import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
 class HomeScreen extends StatefulWidget {
   final SIPUAHelper? _helper;
-  const HomeScreen(this._helper ,{Key? key}) : super(key: key);
+  const HomeScreen(this._helper, {Key? key}) : super(key: key);
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -35,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   var auth = Authorize();
   ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+  late NotificationCubit cubit;
   @override
   void dispose() {
     // TODO: implement dispose
@@ -48,6 +50,9 @@ class _HomeScreenState extends State<HomeScreen> {
     scrollController = ScrollController();
     //logout();
     init();
+    cubit = context.read<NotificationCubit>();
+    cubit.initSocketChat();
+
     super.initState();
   }
 
@@ -56,7 +61,6 @@ class _HomeScreenState extends State<HomeScreen> {
     String deviceToken = await getDeviceToken();
     print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
     print(deviceToken);
-    print("############################################################");
     String platformDevice = await getPlatform();
     String? deviceId = await _getId();
     String? deviceName = await _getDeviceName();
@@ -66,7 +70,6 @@ class _HomeScreenState extends State<HomeScreen> {
         .then((value) => {
               print("###### PRINT SUCCSESSFULLY PUSH TOKEN TO SERVER ######"),
               print(value),
-              
               print(
                   "############################################################")
             });
@@ -107,7 +110,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     auth.init(userMap);
     SizeExtension().init(context);
-
 
     return WillPopScope(
         onWillPop: () async {
@@ -175,7 +177,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   //           height: SizeExtension.safeBlockHorizontal! * 6,
                   //         ),
                   //       )),
-                  // ANCAMS
                   BottomNavigationBarItem(
                       activeIcon: Padding(
                         padding: const EdgeInsets.only(bottom: 5),
@@ -222,6 +223,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             //         : Positioned(
                             //             left: 28.0,
                             //             child: Container(
+                            //               decoration: BoxDecoration(
+                            //                   color: Colors.red,
+                            //                   borderRadius:
+                            //                       BorderRadius.circular(24)),
+                            //               height: 12.0,
+                            //               width: 12.0,
                             //               child: Text(
                             //                 state.total.toString(),
                             //                 style: TextStyleCustom
@@ -230,12 +237,6 @@ class _HomeScreenState extends State<HomeScreen> {
                             //                         textColor: kWhiteColor),
                             //                 textAlign: TextAlign.center,
                             //               ),
-                            //               decoration: BoxDecoration(
-                            //                   color: Colors.red,
-                            //                   borderRadius:
-                            //                       BorderRadius.circular(24)),
-                            //               height: 12.0,
-                            //               width: 12.0,
                             //             ));
                             //   },
                             // )
@@ -359,10 +360,11 @@ class _HomeScreenState extends State<HomeScreen> {
         return TicketScreen(scrollController: scrollController);
       }
       // if (selectedIndex == 1) {
-      //   return ChatsScreen(helper, scrollController: scrollController);
-      //   //return ChatsScreen();
-      // } 
-      else if (selectedIndex == 1) {
+      //   return ChatsScreen(
+      //     scrollController: scrollController,
+      //   );
+      // }
+      if (selectedIndex == 1) {
         return ContactScreen(
           helper,
           controllerScroll: scrollController,

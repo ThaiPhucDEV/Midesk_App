@@ -12,11 +12,13 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../action/actionDialogAssignee.dart';
@@ -310,63 +312,75 @@ class _TicketScreenState extends State<TicketScreen> {
                               child: Column(
                                 children: [
                                   Expanded(
-                                    child: ListView.builder(
-                                      // physics: BouncingScrollPhysics(),
-                                      padding: const EdgeInsets.only(top: 10.0),
-                                      controller: widget.scrollController,
-                                      itemBuilder: (context, index) {
-                                        if (index == state.tickets.length) {
-                                          if (state.canLoadmore) {
-                                            return const Padding(
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: 8.0),
-                                              child: Align(
-                                                  alignment: Alignment.center,
-                                                  child:
-                                                      CircularProgressIndicator(
-                                                    color: kThemeApp,
-                                                  )),
-                                            );
-                                          } else {
-                                            return Container(
-                                                padding:
-                                                    const EdgeInsets.all(10.0),
-                                                alignment: Alignment.center,
-                                                child: const Text(
-                                                  'No more ticket to load!',
-                                                  style: TextStyle(
-                                                      fontSize: 14.0,
-                                                      color: Colors.black54),
-                                                ));
-                                          }
-                                        }
+                                    child: state.tickets.length != 0
+                                        ? ListView.builder(
+                                            // physics: BouncingScrollPhysics(),
+                                            padding: const EdgeInsets.only(
+                                                top: 10.0),
+                                            controller: widget.scrollController,
+                                            itemBuilder: (context, index) {
+                                              if (index ==
+                                                  state.tickets.length) {
+                                                if (state.canLoadmore) {
+                                                  return const Padding(
+                                                    padding:
+                                                        EdgeInsets.symmetric(
+                                                            vertical: 8.0),
+                                                    child: Align(
+                                                        alignment:
+                                                            Alignment.center,
+                                                        child:
+                                                            CircularProgressIndicator(
+                                                          color: kThemeApp,
+                                                        )),
+                                                  );
+                                                } else {
+                                                  return Container(
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              10.0),
+                                                      alignment:
+                                                          Alignment.center,
+                                                      child: const Text(
+                                                        'No more ticket to load!',
+                                                        style: TextStyle(
+                                                            fontSize: 14.0,
+                                                            color:
+                                                                Colors.black54),
+                                                      ));
+                                                }
+                                              }
 
-                                        var item = state.tickets[index];
-                                        return ItemTicket(
-                                            isDeleted: item.isDeleted,
-                                            indexx: index,
-                                            ticket: item.title,
-                                            channel: item.channel,
-                                            status: item.status,
-                                            fullnameAssign:
-                                                item.getTicketsAssign.fullname,
-                                            fullnameContact:
-                                                item.requesterInfo.fullname,
-                                            type: item.type,
-                                            priority: item.priority,
-                                            title: item.title,
-                                            id: item.id,
-                                            ticketId: item.ticketId,
-                                            content:
-                                                item.getTicketsComment.content,
-                                            contentSystem: item
-                                                .getTicketsComment
-                                                .contentSystem,
-                                            datecreate: item.dateupdate);
-                                      },
-                                      shrinkWrap: true,
-                                      itemCount: state.tickets.length + 1,
-                                    ),
+                                              var item = state.tickets[index];
+                                              return ItemTicket(
+                                                  isDeleted: item.isDeleted,
+                                                  indexx: index,
+                                                  ticket: item.title,
+                                                  channel: item.channel,
+                                                  status: item.status,
+                                                  fullnameAssign: item
+                                                      .getTicketsAssign
+                                                      .fullname,
+                                                  fullnameContact: item
+                                                      .requesterInfo.fullname,
+                                                  type: item.type,
+                                                  priority: item.priority,
+                                                  title: item.title,
+                                                  id: item.id,
+                                                  ticketId: item.ticketId,
+                                                  content: item
+                                                      .getTicketsComment
+                                                      .content,
+                                                  contentSystem: item
+                                                      .getTicketsComment
+                                                      .contentSystem,
+                                                  datecreate: item.dateupdate);
+                                            },
+                                            shrinkWrap: true,
+                                            itemCount: state.tickets.length + 1,
+                                          )
+                                        : EmptyDataWidget(
+                                            title: 'Ticket not found!'),
                                   )
                                 ],
                               ),

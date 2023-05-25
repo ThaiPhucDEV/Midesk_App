@@ -1,5 +1,3 @@
-// ignore_for_file: unused_field
-
 import 'dart:convert';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/user/User.dart';
@@ -7,14 +5,10 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 class SocketTicket {
-  
   final io.Socket _socket = io.io(serverUrlTicket, {
     "transports": ['websocket'],
     "autoConnect": false
   });
-  String _userName = '';
-
-  String? get userId => _socket.id;
 
   connect() async {
     try {
@@ -44,18 +38,15 @@ class SocketTicket {
     }
   }
 
-  void setUserName(String name) {
-    _userName = name;
-  }
-
   hanldeViewAdd(Map<String, dynamic> data) {
     _socket.emit('VIEWING_TICKET', data);
     print('TYPE ADD SOCKET TICKET' + data.toString());
   }
 
-  hanldeLisent(Function(Map<String, dynamic>) onData) {
+  handleLisent(Function(Map<String, dynamic>) onData) {
     _socket.on('VIEWING_TICKET', (data) {
       print('TYPE ON SOCKET TICKET:' + data['view'].values.toString());
+      print('TYPE ON SOCKET TICKET2:' + data.toString());
       onData(data);
     });
   }
@@ -68,8 +59,8 @@ class SocketTicket {
 
   void dispose() {
     _socket.dispose();
-    //   _socket.destroy();
-    //   _socket.close();
-    _socket.disconnect();
+    // _socket.destroy();
+    // _socket.close();
+    //_socket.disconnect();
   }
 }

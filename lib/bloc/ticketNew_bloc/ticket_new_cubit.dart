@@ -74,7 +74,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       // this.fetchRequester(),
       this.fetchDepartmentsCubit(),
       this.getCategorysCubit(),
-      this.getLabelsCubit(),
+      // this.getLabelsCubit(),
       this.getTags()
     ]).then((value) {
       emit(state.copyWith(state: StateStatus.success));
@@ -187,8 +187,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   void onChange(Change<TicketNewState> change) {
     // TODO: implement onChange
     super.onChange(change);
-    a++;
-    print('COUNT CHANGE FROM ACTION : ' + a.toString());
   }
 
   //aget lable
@@ -274,13 +272,14 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   Future createRequester(DataContacts contact) async {
     await ticketRepo.createRequesterRepo(contact).then((value) async {
+      emit(state.copyWith(state: StateStatus.createRequesterSuccess));
       var data = await ticketRepo.fetchRequester();
       emit(state.copyWith(
           contacts: data,
           state: StateStatus.success,
           request: contact.fullname));
-    }).onError((error, stackTrace) {
-      emit(state.copyWith(state: StateStatus.failure));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(state: StateStatus.failure, message: error));
     });
   }
 

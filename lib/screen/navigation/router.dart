@@ -15,11 +15,11 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
-import 'package:midesk/service/socket/socket_service.dart';
-import 'package:midesk/service/socket/socket_ticket.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
+import '../../service/socket/socket_service_viewticket.dart';
 import 'Argument/agrument.dart';
 
 class AppRoute {
@@ -40,7 +40,7 @@ class AppRoute {
             ArgDetailTicket arg = settings.arguments as ArgDetailTicket;
             return BlocProvider(
               create: (context) => TicketDetailCubit(
-                  ticketRepo, seemoreRepo, SocketTicket(), SocketService()),
+                  ticketRepo, seemoreRepo, SocketTicket(), SocketChat()),
               child: DetailTicketScreen(
                   id: arg.id, indexx: arg.index, isDeleted: arg.isDeleted),
             );
@@ -54,7 +54,7 @@ class AppRoute {
             ArgSeemore seemoreArgument = settings.arguments as ArgSeemore;
             return BlocProvider.value(
               //get value từ cubit ở screen1 và hiển thị ở screen2
-              value: BlocProvider.of<TicketsCubit>(context),
+              value: BlocProvider.of<TicketDetailCubit>(context),
               child: SeemoreScreen(
                 id: seemoreArgument.id,
                 checkPer: seemoreArgument.checkPer,
@@ -71,8 +71,7 @@ class AppRoute {
             return BlocProvider(
               create: (context) => ContactsCubit(contactRepo),
               // value: BlocProvider.of<ContactsCubit>(context),
-              child:
-                  ScreenInformation(helper, id: agrument.id),
+              child: ScreenInformation(helper, id: agrument.id),
             );
           },
         );

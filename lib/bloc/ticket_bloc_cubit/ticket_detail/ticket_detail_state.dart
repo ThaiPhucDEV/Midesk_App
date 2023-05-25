@@ -1,35 +1,36 @@
 part of 'ticket_detail_cubit.dart';
 
+enum ClassifyComment {
+  public,
+  internal;
+
+  String get classify {
+    switch (this) {
+      case ClassifyComment.public:
+        return 'Public Reply';
+      case ClassifyComment.internal:
+        return 'Internal Note';
+      default:
+        return 'data error comment classify';
+    }
+  }
+}
+
 enum StatusDetail {
   init,
   loading,
   success,
   reStoresuccess,
   removeSuccess,
-  exitsTag,
+  exitsTagLabel,
+  updateTagLabelFail,
   failure,
   failureSearch,
   loadingImage,
   loadingLabel,
   loadingTag,
-  // alertUpdateTicket,
-  deleteTag
-}
-
-enum ClassifyComment {
-  internal,
-  public;
-
-  String get classify {
-    switch (this) {
-      case ClassifyComment.internal:
-        return 'Internal Note';
-      case ClassifyComment.public:
-        return 'Public Reply';
-      default:
-        return 'data error comment classify';
-    }
-  }
+  public,
+  internal;
 }
 
 class TicketDetailState {
@@ -84,7 +85,7 @@ class TicketDetailState {
       this.tabLevelLabel = 1,
       this.dataIsView = const [],
       this.selectedLabels = const [],
-      this.isView = true,
+      this.isView = false,
       this.loading = true,
       this.dataStatus = '',
       this.dataPriority,

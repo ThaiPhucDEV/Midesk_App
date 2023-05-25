@@ -13,9 +13,9 @@ class ServiceFireBase {
       //print('[FCM] Tab in run when kill:  ${message!.data}');
       if (message != null) {
         var route = message.data['screen'];
-        var dataid = message.data["code"];
+        var dataId = message.data["code"];
         var datatitle = message.data["title"];
-        print('123123' + dataid.toString());
+        print('123123' + dataId.toString());
         if (route != null) {
           locator<NavigationService>()
               .navigatorKey
@@ -23,7 +23,7 @@ class ServiceFireBase {
               ?.pushNamed('/$route',
                   arguments: ArgDetailTicket(
                     index: 2,
-                    id: int.parse(dataid),
+                    id: int.parse(dataId),
                   ));
         }
       }

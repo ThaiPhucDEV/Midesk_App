@@ -141,11 +141,10 @@ class TicketRepository {
 
   //new ticket - post requester
   Future createRequesterRepo(DataContacts contact) async {
-    var data = await api.createRequesterAPI(contact);
     try {
-      return data;
-    } on AppException catch (e) {
-      return Future.error(e.toString());
+      return await api.createRequesterAPI(contact);
+    } on BadRequestException catch (e) {
+      return Future.error(AppString.dataExists);
     }
   }
 
@@ -224,7 +223,15 @@ class TicketRepository {
     try {
       var result = await api.filterTicket(filter: filter, id: id, page: page);
       return result;
-    } on AppException catch (e) {
+    } on PageNotFoundException catch (e) {
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
+    } on TimeOutException catch (e) {
+      return Future.error(AppString.textInternetFail);
+    } on UnauthorisedException catch (e) {
       return Future.error(e);
     }
   }
@@ -264,8 +271,7 @@ class TicketRepository {
     try {
       var rs = await api.updateTicketApi(status: data, id: id);
       return rs;
-    } on Exception {
-    }
+    } on Exception {}
   }
 
   Future updateTicketRepo(
@@ -282,7 +288,14 @@ class TicketRepository {
           idCategory: idCategory,
           idRequester: idRequester);
       return rs;
-    } on Exception {
+    } on TimeOutException catch (e) {
+      return Future.error('Cannot communication to server');
+    } on PageNotFoundException catch (e) {
+      return Future.error(AppString.textUpdateLabelFailed);
+    } on ManyRequestException catch (e) {
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      return Future.error("Bad Request");
     }
   }
 
@@ -307,7 +320,7 @@ class TicketRepository {
       var rs = await api.updateTicketAPI(
           category: category!,
           files: data,
-          classifys: classifys,
+          classifys: classifys ?? ClassifyComment.public,
           content: content,
           idAgent: idAgent,
           idRequester: idRequester,
@@ -350,9 +363,8 @@ class TicketRepository {
           page: page,
           filterTimeFilter: filter,
           filterTicketStatus: filterTicketStatus);
-      var data = Datas1.fromJson(response['data']);
-      return data;
-    } on TimeOutException {
+      return Datas1.fromJson(response['data']);
+    } on TimeOutException catch (e) {
       return Future.error('Cannot communication to server');
     } on PageNotFoundException {
       return Future.error('Page not found');
@@ -368,7 +380,21 @@ class TicketRepository {
     try {
       var response = await api.fetchDepartmentsApi();
       return response['data']['data'];
-    } on AppException {
+    } on PageNotFoundException catch (e) {
+      print(e.message);
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      print(e.message);
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      print(e.message);
+      return Future.error("Bad Request");
+    } on TimeOutException catch (e) {
+      print(e.message);
+      return Future.error(AppString.textInternetFail);
+    } on UnauthorisedException catch (e) {
+      print(e.message);
+      return Future.error(e);
     }
   }
 
@@ -400,11 +426,26 @@ class TicketRepository {
   Future getTicketByDepartmentRepo({required int id}) async {
     try {
       var response = await api.getTicketByDepartment(id: id);
-      var data = ListTicket.fromRawJson(response['data']);
-      return ListTicket(data: data.data, to: data.to);
+      var data = (response['data']['data'] as List)
+          .map((e) => Tickets.fromRawJson(e))
+          .toList();
+      return data;
       // return response['data']['data'];
-    } on AppException catch (e) {
-      Future.error(e.toString());
+    } on PageNotFoundException catch (e) {
+      print(e.message);
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      print(e.message);
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      print(e.message);
+      return Future.error("Bad Request");
+    } on TimeOutException catch (e) {
+      print(e.message);
+      return Future.error(AppString.textInternetFail);
+    } on UnauthorisedException catch (e) {
+      print(e.message);
+      return Future.error(e);
     }
   }
 

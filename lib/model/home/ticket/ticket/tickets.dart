@@ -130,25 +130,23 @@ class ListTicket {
 }
 
 class Tickets {
-  int id;
-  String type;
-  var ticketId;
-  String title;
-  int priority;
-  String status;
-  int assignAgent;
-  int assignTeam;
-  String channel;
-  int datecreate;
-  int dateupdate;
-  int isDeleted;
+  final int id;
+  final String type;
+  final ticketId;
+  final String title;
+  final int priority;
+  final String status;
+  final int assignAgent;
+  final int assignTeam;
+  final String channel;
+  final int datecreate;
+  final int dateupdate;
+  final int isDeleted;
 
-  RequesterInfo requesterInfo;
-
-  GetTicketsAssign getTicketsAssign;
-
-  GetTicketsComment getTicketsComment;
-  GetTicketContact getTicketContact;
+  final RequesterInfo requesterInfo;
+  final GetTicketsAssign getTicketsAssign;
+  final GetTicketsComment getTicketsComment;
+  final GetTicketContact getTicketContact;
   Tickets(
       {required this.id,
       required this.type,
@@ -166,7 +164,7 @@ class Tickets {
       required this.getTicketsAssign,
       required this.getTicketsComment,
       required this.getTicketContact});
-  Tickets.empty(
+  const Tickets.empty(
       {this.id = 1,
       this.type = '',
       this.isDeleted = 0,

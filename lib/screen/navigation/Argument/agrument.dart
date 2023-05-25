@@ -1,6 +1,6 @@
-import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 
+import '../../../libs/src/sip_ua_helper.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/newcontact.dart';
 import '../../home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
@@ -26,7 +26,8 @@ class ArgInforContact {
   final Contact contact;
   final int id;
 
-  ArgInforContact(this._helper, {this.contact = const Contact.empty(), this.id = -1});
+  ArgInforContact(this._helper,
+      {this.contact = const Contact.empty(), this.id = -1});
 }
 
 class ArgSeemore {

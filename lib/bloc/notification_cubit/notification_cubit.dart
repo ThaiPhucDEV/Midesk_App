@@ -1,11 +1,14 @@
 import 'package:bloc/bloc.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 
 part 'notification_state.dart';
 
 class NotificationCubit extends Cubit<NotificationState> {
-  NotificationCubit(this.repo) : super(const NotificationState());
+  NotificationCubit(this.repo, this.socketChat)
+      : super(const NotificationState());
   NotificationRepo repo;
+  final SocketChat? socketChat;
 
   fetchNotifications({required int id, bool refresh = false}) async {
     if (refresh == true) {
@@ -14,6 +17,7 @@ class NotificationCubit extends Cubit<NotificationState> {
     await repo.fetchNotifications(id: id).then((value) {
       var lengthTo = value['to'] ?? 0;
       int lengthTotal = value['total'] ?? 0;
+      print('value from api' + value.toString());
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
@@ -28,15 +32,26 @@ class NotificationCubit extends Cubit<NotificationState> {
     });
   }
 
+  initSocketChat() {
+    socketChat?.connect();
+    socketChat?.handleNotification((data) {
+      print("data.toString()");
+      print(data.toString());
+      emit(state.copyWith(
+          state: StateNotifiCation.success, total: state.total + 1));
+    });
+  }
+
+  initTotal() {
+    emit(state.copyWith(total: 0));
+  }
+
 //loadmore
   loadMoreNotifications({required int id}) async {
     emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) {
-      return;
-    }
-    emit(state.copyWith(
-      page: state.page + 1,
-    ));
+    if (state.canLoadmore == false) return;
+    emit(state.copyWith(page: state.page + 1));
+
     await repo.fetchNotifications(id: id, page: state.page).then((value) {
       int lengthTotal = value['total'];
       int lengthTo = value['to'];
@@ -65,12 +80,21 @@ class NotificationCubit extends Cubit<NotificationState> {
   }
 
   Future maskReadAllCubit({required int id}) async {
+    emit(state.copyWith(state: StateNotifiCation.successMarkAsRead));
+    var oldData = state.notifications;
+    for (var item in oldData) {
+      if (item['hasView'] == false) {
+        item['hasView'] = true;
+      }
+    }
+    emit(state.copyWith(state: StateNotifiCation.success));
     await repo.maskReadAllRepo(id: id);
-    var data = await repo.fetchNotifications(id: id);
-    emit(state.copyWith(
-        state: StateNotifiCation.success,
-        notifications: data['data'],
-        total: data['countUnread'] ?? 0));
+    emit(state.copyWith(state: StateNotifiCation.success));
+    // var data = await repo.fetchNotifications(id: id);
+    // emit(state.copyWith(
+    //     state: StateNotifiCation.success,
+    //     notifications: data['data'],
+    //     total: data['countUnread'] ?? 0));
   }
 
   Future maskReadCubit({required int id, required int idNoti}) async {

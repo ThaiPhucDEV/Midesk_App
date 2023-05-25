@@ -8,10 +8,11 @@ import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
+
 import '../../network/rest_api.dart';
 
-class SocketService {
-io.Socket _socket = io.io(serverUrl, {
+class SocketChat {
+  io.Socket _socket = io.io(serverUrlChat, {
     "transports": ['websocket'],
     "autoConnect": false
   });
@@ -47,6 +48,13 @@ io.Socket _socket = io.io(serverUrl, {
     _userName = name;
   }
 
+  handleNotification(Function(List<dynamic>) onData) {
+    _socket.on('NEW NOTIFI', (data) {
+      print('DATA NOFITICATION:  ' + data.toString());
+      onData(data);
+    });
+  }
+
   handleTyping(Function(Map<String, dynamic>) onData) {
     _socket.on('TYPING_SOCIAL', (data) {
       print('typing...' + data.toString());
@@ -55,7 +63,7 @@ io.Socket _socket = io.io(serverUrl, {
   }
 
   handleUpdate(Function(List<dynamic>) onData) {
-    _socket.on("NEW_UPDATE_TICKET", (data) {
+    _socket.on("NEW_UPDATE_TICKETxx", (data) {
       onData(data);
       print('UPDATE TICKETTTT' + data.toString());
     });
@@ -234,8 +242,5 @@ io.Socket _socket = io.io(serverUrl, {
 
   void dispose() {
     _socket.dispose();
-    //   _socket.destroy();
-    //   _socket.close();
-    _socket.disconnect();
   }
 }

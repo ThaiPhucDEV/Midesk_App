@@ -18,14 +18,15 @@ import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_tickets_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:midesk/service/socket/socket_service.dart';
-import 'package:midesk/service/socket/socket_ticket.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
+import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
@@ -100,8 +101,7 @@ class _MyAppState extends State<MyApp> {
     final customersRepo = ContactsRepo();
     final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
-    final SocketService socket = SocketService();
-    final SIPUAHelper _helper = SIPUAHelper();
+    final SocketChat socket = SocketChat();
     PreferenceUtils.init();
 
     return MultiBlocProvider(
@@ -115,22 +115,27 @@ class _MyAppState extends State<MyApp> {
             child: TicketScreen()),
         BlocProvider<TicketDetailCubit>(
             create: (context) => TicketDetailCubit(
-                ticketRepo, seemoreRepo, SocketTicket(), SocketService()),
+                ticketRepo, seemoreRepo, SocketTicket(), socket),
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(SocketService()), child: ChatsScreen(_helper)),
+            create: (context) => ChatCubit(socket),
+            child: ChatsScreen(SIPUAHelper())),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
-          child: ContactScreen(_helper),
+          child: ContactScreen(SIPUAHelper()),
         ),
         BlocProvider<NotificationCubit>(
-          create: (context) => NotificationCubit(notifiRepo),
+          create: (context) => NotificationCubit(notifiRepo, socket),
         ),
         BlocProvider<TicketNewCubit>(
           create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
           child: ScreenNewTicket(newContact: const Contact.empty()),
         ),
+        BlocProvider<NotificationCubit>(
+          create: (context) => NotificationCubit(notifiRepo, socket),
+          child: HomeScreen(SIPUAHelper()),
+        )
       ],
       child: MaterialApp(
         onGenerateRoute: AppRoute().generateRoute,
@@ -154,7 +159,7 @@ class _MyAppState extends State<MyApp> {
                   userRepository: userRepository,
                 );
               case AuthenticationPage.main:
-                return HomeScreen(_helper);
+                return HomeScreen(SIPUAHelper());
             }
           },
         ),

@@ -365,7 +365,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   }
 
   Contact convertModel(ChatContact chat) {
-    String data1 = '';
     List<String> listAddress = [];
     List<String> listRelationTitle = [];
     List<String> listRelationColor = [];
@@ -395,8 +394,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         zaloName: chat.zaloName,
         firstname: chat.firstname,
         id: chat.id,
-        createByUpdate: chat.createByUpdate, //
-        dateCreate: chat.groupid, //
+        createByUpdate: chat.createByUpdate,
+        dateCreate: chat.groupid,
         lastname: chat.lastname,
         fullname: chat.fullname,
         phone: chat.phone,
@@ -406,7 +405,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         facebookName: chat.facebookName,
         position: chat.position,
         relationTitle: resultRelationTitle,
-        relationColor: resultRelationColor, //
+        relationColor: resultRelationColor,
         groupTitle: chat.groupTitle,
         groupColor: chat.groupColor,
         getAssginAgent: chat.owner,

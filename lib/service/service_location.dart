@@ -36,7 +36,7 @@ class NavigationService {
         barrierDismissible: false,
         context: navigatorKey.currentContext!,
         builder: (_) {
-          return const Dialog(
+          return Dialog(
             // The background color
             backgroundColor: Colors.white,
             child: Padding(

@@ -12,6 +12,9 @@ const kDefaultPaddingScale = 5.0;
 
 const appName = 'Midesk Chat';
 const serverUrlTicket = 'https://callcenter-ami-dev2022-p5007.midesk.vn/';
-const serverUrl = 'https://socket-dev-2022.midesk.vn/';
+const serverUrlChat = 'https://socket-dev-2022.midesk.vn/';
+
+const serverUrlTicketPrd = 'https://callcenter-07ami-2021.midesk.vn/';
+const serverUrlChatPrd = 'https://socket-2021.midesk.vn/';
 const uri_server_image = 'https://cskh.midesk.vn/upload/facebook_image_2021/';
 const path = 'https://dev2022.midesk.vn/upload/images/userthumb/';

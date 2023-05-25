@@ -24,8 +24,8 @@ class TicketAPI {
       required int id}) async {
     try {
       var param = {
-        'page': page,
-        'limit': 20,
+        'page': '1',
+        'order_by': "id:desc",
         'datetime': filterTimeFilter.time,
         'search_or': 'status<like>${filterTicketStatus.status}'
       };
@@ -253,7 +253,7 @@ class TicketAPI {
     try {
       await _apiDioHttpProvider.dioPostRequest('contact', body: body);
     } on AppException catch (e) {
-      return Future.error(e.toString());
+      return Future.error(e);
     }
   }
 
@@ -301,16 +301,19 @@ class TicketAPI {
       required int id,
       int? idCategory,
       int? idRequester}) async {
-    var result = await _apiDioHttpProvider
-        .dioPutRequest('${ConstantBase.updateTicketWithID}$id', body: {
-      "title": status,
-      "label": idLabel,
-      "category": idCategory,
-      "user_id": idRequester
-    });
+    try {
+      var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
+        "title": status,
+        "label": idLabel,
+        "category": idCategory,
+        "user_id": idRequester
+      });
+      print('KET QUA' + result.toString());
+      return result;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
 
-    print('KET QUA$result');
-    return result;
     // params: {'status': status},
   }
 
@@ -342,7 +345,7 @@ class TicketAPI {
         "status": status,
         'category': category,
         "private": classifys?.index,
-        "$data": idRequester,
+        data: idRequester,
         'assign_agent': idAgent,
         'file[]': files
         // 'file[]': dataImage,
@@ -362,13 +365,18 @@ class TicketAPI {
   }
 
 //{{url}}api/v3/ticket/5770
-  Future deleteTicketApi({required int id}) async {
-    // var result = await _apiDioHttpProvider.dioDeleteRequestWithV2('${ConstantBase.deleteTicketApi}$id');
-    var result = await _apiDioHttpProvider
-        .dioDeleteRequest('${ConstantBase.deleteTicketApi}$id');
-    print('KET QUA ' + '\t' + result.toString());
-    // params: {'status': status},
-  }
+  // Future removeTicketApi({required int id}) async {
+  //   try {
+  //     var result =
+  //         await _apiDioHttpProvider.dioDeleteRequest('ticket/$id');
+
+  //     print('Result from server ' + result.toString());
+  //     return result;
+  //   } on AppException catch (e) {
+  //     return Future.error(e);
+  //   }
+  //   // params: {'status': status},
+  // }
 
   Future filterTicketAPI(TicketsFilter filter, int limit) async {
     var params = {
@@ -746,7 +754,7 @@ class TicketAPI {
           .dioPostRequest("${ConstantBase.updateTags}$idTicket", body: params);
       return result;
     } on AppException catch (e) {
-      Future.error("${e}aaaaaaaaaaaaaaaaaaaaaa");
+      return Future.error(e);
     }
   }
 
@@ -760,7 +768,7 @@ class TicketAPI {
       print(rs.toString());
       return rs;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 }

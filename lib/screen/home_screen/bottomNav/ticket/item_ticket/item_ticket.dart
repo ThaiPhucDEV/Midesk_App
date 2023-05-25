@@ -9,6 +9,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/date_common.dart';
 
@@ -20,29 +21,29 @@ import '../../../../navigation/Argument/agrument.dart';
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
-  ItemTicket(
-      {Key? key,
-      required this.indexx,
-      required this.ticket,
-      required this.contentSystem,
-      required this.channel,
-      required this.status,
-      required this.fullnameContact,
-      required this.type,
-      required this.priority,
-      required this.isDeleted,
-      required this.title,
-      required this.id,
-      required this.fullnameAssign,
-      required this.ticketId,
-      required this.content,
-      required this.datecreate,
-      this.idcontact})
-      : super(key: key);
-  final String ticket;
+  ItemTicket({
+    Key? key,
+    required this.indexx,
+    required this.ticket,
+    required this.contentSystem,
+    required this.channel,
+    required this.status,
+    required this.fullnameContact,
+    required this.type,
+    required this.priority,
+    required this.isDeleted,
+    required this.title,
+    required this.id,
+    required this.fullnameAssign,
+    required this.ticketId,
+    required this.content,
+    required this.datecreate,
+  }) : super(key: key);
+  String ticket;
   String fullnameContact, title, content, contentSystem, type;
-  final String status, channel, fullnameAssign;
-  final int datecreate, priority, id;
+  String status, channel, fullnameAssign;
+  int priority, id;
+  int datecreate;
   int isDeleted;
   int? idcontact;
 
@@ -107,6 +108,8 @@ class _ItemTicketState extends State<ItemTicket>
                 //         titleTicket: widget.title),
                 //   );
                 // }
+                var onTap = BlocProvider.of<TicketDetailCubit>(context);
+                onTap.initSocketTicket(widget.id);
                 Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
                         arguments: ArgDetailTicket(
                             index: widget.indexx,
@@ -174,7 +177,7 @@ class _ItemTicketState extends State<ItemTicket>
                           radius: 18.0,
                           backgroundColor: Colors.blue,
                           child: Text(
-                            splitString('${widget.fullnameContact}'),
+                            splitString(widget.fullnameContact),
                             style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white),
@@ -220,7 +223,8 @@ class _ItemTicketState extends State<ItemTicket>
                                   Padding(
                                     padding: const EdgeInsets.only(left: 3.0),
                                     child: Text(
-                                      '${DateCommon.readTimestamp(widget.datecreate.toInt())}',
+                                      DateCommon.readTimestamp(
+                                          widget.datecreate.toInt()),
                                       style: TextStyle(
                                           color: colors, fontSize: textTime),
                                     ),

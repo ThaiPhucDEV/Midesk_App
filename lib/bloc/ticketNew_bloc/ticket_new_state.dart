@@ -4,6 +4,7 @@ enum StateStatus {
   init,
   loading,
   success,
+  createRequesterSuccess,
   failure,
   loadDepartmentFailed,
   submitted,
@@ -13,7 +14,6 @@ enum StateStatus {
 
 class TicketNewState {
   bool isSend;
-
   final StateStatus state;
   final String message;
   final String request;
@@ -32,6 +32,7 @@ class TicketNewState {
   final String idTag;
   final int idAgent;
   final String email;
+  final String colorTag;
   final List<dynamic> labels;
   final List<dynamic> departments;
   final List<dynamic> agents;
@@ -55,6 +56,7 @@ class TicketNewState {
       this.departments = const [],
       this.phone = "",
       this.email = "",
+      this.colorTag = "",
       this.request = "Requester",
       this.dbPriority = "",
       this.tag = "",
@@ -87,6 +89,7 @@ class TicketNewState {
       String? label,
       List<dynamic>? labels,
       String? tag,
+      String? colorTag,
       int? idAgent,
       int? idRequester,
       String? idCategory,
@@ -110,6 +113,7 @@ class TicketNewState {
         checkKindSend: checkKindSend ?? this.checkKindSend,
         idCategory: idCategory ?? this.idCategory,
         idLabel: idLabel ?? this.idLabel,
+        colorTag: colorTag ?? this.colorTag,
         idTag: idTag ?? this.idTag,
         dbPriority: dbPriority ?? this.dbPriority,
         categorys: categorys ?? this.categorys,

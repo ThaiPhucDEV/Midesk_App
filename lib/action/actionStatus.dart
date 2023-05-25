@@ -130,7 +130,7 @@ class actionChangeStatus {
                             ),
                             Container(
                               height:
-                                  MediaQuery.of(context).size.height * 0.266,
+                                  MediaQuery.of(context).size.height * 0.285,
                               padding: const EdgeInsets.only(bottom: 15.0),
                               child: widget,
                             )
@@ -262,12 +262,15 @@ class actionChangeStatus {
                                                             null ||
                                                         item['childs'] == 0 ||
                                                         item['childs'] == []) {
-                                                      cubit
-                                                          .updateLabelTicketCubit(
-                                                              idLabel:
-                                                                  item['id'],
-                                                              id: state
-                                                                  .ticket.id);
+                                                      cubit.updateLabelTicketCubit(
+                                                          idLabel: item['id'],
+                                                          id: state.ticket.id,
+                                                          label: state
+                                                              .ticket
+                                                              .getTicketLabel
+                                                              .name,
+                                                          newName:
+                                                              item['name']);
                                                       cubit.selectLabel(
                                                           item['name']);
                                                       Navigator.pop(context);
@@ -328,12 +331,15 @@ class actionChangeStatus {
                                                             null ||
                                                         item['childs'] == 0 ||
                                                         item['childs'] == []) {
-                                                      cubit
-                                                          .updateLabelTicketCubit(
-                                                              idLabel:
-                                                                  item['id'],
-                                                              id: state
-                                                                  .ticket.id);
+                                                      cubit.updateLabelTicketCubit(
+                                                          idLabel: item['id'],
+                                                          id: state.ticket.id,
+                                                          label: state
+                                                              .ticket
+                                                              .getTicketLabel
+                                                              .name,
+                                                          newName:
+                                                              item['name']);
                                                       cubit.selectLabel(
                                                           item['name']);
                                                       Navigator.pop(context);

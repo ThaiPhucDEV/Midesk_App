@@ -381,6 +381,18 @@ class Tags {
     data['name'] = this.name;
     return data;
   }
+
+  Tags copyWith({
+    int? id,
+    String? name,
+    String? color,
+  }) {
+    return Tags(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+    );
+  }
 }
 
 class GetTicketsDetail {

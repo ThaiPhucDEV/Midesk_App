@@ -90,7 +90,4 @@ class ContactsRepo {
       return Future.error(e.toString());
     }
   }
-  //tickets contact
-
-  //activity contact
 }

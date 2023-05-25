@@ -81,10 +81,16 @@ class DioHttpProvider {
         responseJson = _returnResponse(res);
       }
       return responseJson;
-    } catch (_) {
-      print("No internet");
+    } on DioError catch (e) {
+      print(e.error);
+      if (e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.connectionTimeout) {
+        print('Exception connecttimout or timeout');
+        throw TimeOutException(
+            message: "No internet!!! connectimeout or timeout");
+      }
+      responseJson = _returnResponse(e.response);
     }
-    return responseJson;
   }
 
   Future<dynamic> dioPatchRequest(
@@ -138,8 +144,6 @@ class DioHttpProvider {
             message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
-      print('value responseJson');
-      print(responseJson.toString());
     }
   }*/
 
@@ -251,8 +255,17 @@ class DioHttpProvider {
     Response res = await dio!.delete(
       constantBase,
       data: body,
+      options: Options(
+        followRedirects: false,
+        validateStatus: (status) {
+          return status! < 500;
+        },
+      ),
       queryParameters: params,
     );
+    if (res != null) {
+      responseJson = _returnResponse(res);
+    }
     print("POST RESPONSE ${res.statusCode}");
     responseJson = _returnResponse(res);
     return responseJson;

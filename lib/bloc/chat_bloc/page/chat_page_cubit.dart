@@ -4,7 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
-import 'package:midesk/service/socket/socket_service.dart';
+import 'package:midesk/service/socket/socket_service_chat.dart';
 
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../model/chat/MessageDetail.dart';
@@ -12,7 +12,7 @@ import '../../../model/chat/MessageDetail.dart';
 part 'chat_page_state.dart';
 
 class ChatPageCubit extends Cubit<ChatsPageState> {
-  final SocketService _socket;
+  final SocketChat _socket;
   int chatId = 0;
   int page = 1;
   int limit = 20;
