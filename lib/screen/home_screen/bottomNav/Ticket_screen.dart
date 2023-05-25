@@ -379,7 +379,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                             shrinkWrap: true,
                                             itemCount: state.tickets.length + 1,
                                           )
-                                        : EmptyDataWidget(),
+                                        : EmptyDataWidget(
+                                            title: 'Ticket not found!'),
                                   )
                                 ],
                               ),

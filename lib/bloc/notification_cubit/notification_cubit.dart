@@ -54,12 +54,9 @@ class NotificationCubit extends Cubit<NotificationState> {
 //loadmore
   loadMoreNotifications({required int id}) async {
     emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) {
-      return;
-    }
-    emit(state.copyWith(
-      page: state.page + 1,
-    ));
+    if (state.canLoadmore == false) return;
+    emit(state.copyWith(page: state.page + 1));
+
     await repo.fetchNotifications(id: id, page: state.page).then((value) {
       int lengthTotal = value['total'];
       int lengthTo = value['to'];

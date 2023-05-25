@@ -153,28 +153,27 @@ class _NotifiScreenState extends State<NotifiScreen> {
                       controller: widget.controllerScroll,
                       padding: EdgeInsets.only(top: 5.0),
                       itemBuilder: (context, index) {
-                        // if (index == state.notifications.length) {
-                        //   if (state.canLoadmore) {
-                        //     return const Padding(
-                        //       padding: EdgeInsets.symmetric(vertical: 8.0),
-                        //       child: Align(
-                        //           alignment: Alignment.center,
-                        //           child: CircularProgressIndicator(
-                        //             color: Colors.red,
-                        //             // color: kThemeApp,
-                        //           )),
-                        //     );
-                        //   } else {
-                        //     return Container(
-                        //         padding: const EdgeInsets.all(10.0),
-                        //         alignment: Alignment.center,
-                        //         child: const Text(
-                        //           'No more ticket to load!',
-                        //           style: TextStyle(
-                        //               fontSize: 14.0, color: Colors.black54),
-                        //         ));
-                        //   }
-                        // }
+                        if (index == state.notifications.length) {
+                          if (state.canLoadmore) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8.0),
+                              child: Align(
+                                  alignment: Alignment.center,
+                                  child: CircularProgressIndicator(
+                                    color: kThemeApp,
+                                  )),
+                            );
+                          } else {
+                            return Container(
+                                padding: const EdgeInsets.all(10.0),
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  'No more ticket to load!',
+                                  style: TextStyle(
+                                      fontSize: 14.0, color: Colors.black54),
+                                ));
+                          }
+                        }
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12.0),
                           child: ItemNotifications(
@@ -203,7 +202,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                   "Unknown"),
                         );
                       },
-                      itemCount: state.notifications.length)
+                      itemCount: state.notifications.length + 1)
                   : EmptyDataWidget(),
             ),
           ),

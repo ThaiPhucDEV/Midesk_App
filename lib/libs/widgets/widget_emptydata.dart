@@ -15,13 +15,17 @@ class EmptyDataWidget extends StatelessWidget {
         child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SvgPicture.asset('assets/icon/nulldata.svg', color: kGreyText),
-        Padding(
-          padding: const EdgeInsets.only(top: 8.0),
-          child: Text(
-            title ?? 'Empty Data !',
-            style: TextStyleCustom.dynamicLightTextStyle(textColor: kGreyText),
-          ),
+        Image.asset(
+          'assets/images/nulldata.png',
+          color: kGreyText,
+          width: 80.0,
+          height: 80.0,
+        ),
+        const SizedBox(height: 6.0),
+        Text(
+          title ?? 'Empty data!',
+          style: TextStyleCustom.dynamicLightTextStyle(
+              textColor: kGreyText, fontSize: 14.0),
         )
       ],
     ));
