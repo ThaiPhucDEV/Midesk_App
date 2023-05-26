@@ -25,7 +25,7 @@ class TicketAPI {
       required int id}) async {
     try {
       var param = {
-        'page': '1',
+        'page': page,
         'order_by': "id:desc",
         'datetime': filterTimeFilter.time,
         'search_or': 'status<like>${filterTicketStatus.status}'

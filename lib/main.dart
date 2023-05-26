@@ -30,7 +30,6 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'bloc/ticket_bloc/ticket_bloc.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'model/home/contacts/contact.dart';
@@ -105,9 +104,6 @@ class _MyAppState extends State<MyApp> {
 
     return MultiBlocProvider(
       providers: [
-        BlocProvider<TicketBloc>(
-          create: (context) => TicketBloc(),
-        ),
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo, socket),
             // lazy: false,

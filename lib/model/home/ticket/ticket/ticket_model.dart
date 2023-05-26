@@ -249,7 +249,7 @@ class RequesterInfo {
   const RequesterInfo.empty({this.fullname = "Unknow", this.phone = ""});
   factory RequesterInfo.fromJson(Map<String, dynamic> json) {
     return RequesterInfo(
-        fullname: json['fullname'] ?? "", phone: json['phone'] ?? "");
+        fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
   }
 
   Map<String, dynamic> toJson() {

@@ -63,7 +63,7 @@ class SocketChat {
   }
 
   handleUpdate(Function(List<dynamic>) onData) {
-    _socket.on("NEW_UPDATE_TICKETxx", (data) {
+    _socket.on("NEW_UPDATE_TICKET1", (data) {
       onData(data);
       print('UPDATE TICKETTTT' + data.toString());
     });

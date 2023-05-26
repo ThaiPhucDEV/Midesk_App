@@ -26,24 +26,28 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   TicketDetailCubit(
       this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat)
       : super(TicketDetailState());
-  String id = '';
+  int idTicket = 0;
   var name = '';
   initSocketChat() {
     socketChat.connect();
     socketChat.handleUpdate(
       (data) {
+        idTicket = data[0]['ticket_id'];
+        name = data[0]["content"];
+        print('NAME ' + name);
         //event from server
         // String id = p0[0]['ticket_id'].toString();
         // fetchTicket(id: id);
-        if (state.ticketstatus == StatusDetail.loadingImage) {
-          emit(state.copyWith(checkLoad: false));
-        } else {
-          emit(state.copyWith(checkLoad: true));
+        if (idTicket == state.ticket.id) {
+          if (state.ticketstatus == StatusDetail.success) {
+            emit(state.copyWith(checkLoad: true));
+          } else if (state.ticketstatus == StatusDetail.loadingImage) {
+            emit(state.copyWith(checkLoad: false));
+          } else {
+            emit(state.copyWith(checkLoad: false));
+          }
+          print('checkload listent :' + state.ticketstatus.toString());
         }
-        print('status listent :' + state.ticketstatus.toString());
-        id = data[0]['ticket_id'].toString();
-        name = data[0]["content"];
-        print('NAME ' + name);
       },
     );
   }
@@ -52,8 +56,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketstatus: StatusDetail.success, checkLoad: false));
   }
 
-  alertUpdateTicket() {
-    fetchTicket(id: id);
+  actionAlertUpdate() {
+    fetchTicket(id: '$idTicket');
   }
 
   initSocketTicket(int data) {
