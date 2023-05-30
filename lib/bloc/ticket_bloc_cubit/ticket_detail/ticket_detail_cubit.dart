@@ -91,6 +91,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     );
   }
 
+  Ticketdetail getInFoTicket() {
+    return state.ticket;
+  }
+
   removeSocket() {
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap);
@@ -320,6 +324,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   Future removeTicket({required int id}) async {
     await ticketRepo.removeTicketRepo(id: id).then((value) {
+      print('================== [TEST] =================');
+      print(value);
       if (value['status'] == true) {
         emit(state.copyWith(ticketstatus: StatusDetail.removeSuccess));
       }
@@ -438,7 +444,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: error));
     });
   }
-  //chỗ nào,lioading quay vòng tròn khi update à?uhm
 
   Future getTagsCubit() async {
     var tags = await ticketRepo.getTagsRepo();

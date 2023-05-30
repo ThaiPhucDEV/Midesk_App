@@ -46,7 +46,7 @@ class DialogAssignee {
                   borderRadius: BorderRadius.all(Radius.circular(15.0)),
                   color: kF4F4F4,
                 ),
-                padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
                 child: DefaultTextStyle(
                     style: const TextStyle(),
                     child: Column(
@@ -67,12 +67,12 @@ class DialogAssignee {
                           elevation: 0,
                           color: kF4F4F4,
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 10.0),
+                            padding: const EdgeInsets.symmetric(horizontal: 10.0),
                             child: TextFormField(
                               controller: editingController,
                               decoration: InputDecoration(
                                   hintText: AppString.textSearch,
-                                  hintStyle: TextStyle(color: kCFCFCF),
+                                  hintStyle: const TextStyle(color: kCFCFCF),
                                   suffixIcon: IconButton(
                                     icon: const Icon(Icons.search),
                                     onPressed: () {},
@@ -144,7 +144,7 @@ class DialogAssignee {
   }
 
   _buildStyleTitle(String title) => Text(title,
-      style: TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
+      style: const TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
 
   _TextFieldNewRequester(
       {required TextEditingController controller, TextInputType? type}) {
@@ -162,14 +162,14 @@ class DialogAssignee {
             },
             textInputAction: TextInputAction.next,
             controller: controller,
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.bold),
             onChanged: (_) {},
             decoration: InputDecoration(
                 suffixIcon: IconButton(
                     onPressed: () {
                       controller.clear();
                     },
-                    icon: Icon(Icons.highlight_remove_sharp)),
+                    icon: const Icon(Icons.highlight_remove_sharp)),
                 isDense: true,
                 focusedBorder: UnderlineInputBorder(
                     borderSide: new BorderSide(color: Colors.grey[350]!)),
@@ -189,14 +189,14 @@ class DialogAssignee {
             keyboardType: type,
             textInputAction: TextInputAction.next,
             controller: controller,
-            style: TextStyle(fontWeight: FontWeight.bold),
+            style: const TextStyle(fontWeight: FontWeight.bold),
             onChanged: (_) {},
             decoration: InputDecoration(
                 suffixIcon: IconButton(
                     onPressed: () {
                       controller.clear();
                     },
-                    icon: Icon(Icons.highlight_remove_sharp)),
+                    icon: const Icon(Icons.highlight_remove_sharp)),
                 isDense: true,
                 focusedBorder: UnderlineInputBorder(
                     borderSide: new BorderSide(color: Colors.grey[350]!)),
@@ -217,7 +217,7 @@ class DialogAssignee {
           return BlocBuilder<TicketNewCubit, TicketNewState>(
             builder: (context, state) {
               return Dialog(
-                  shape: RoundedRectangleBorder(
+                  shape: const RoundedRectangleBorder(
                       borderRadius: BorderRadius.all(Radius.circular(20.0))),
                   backgroundColor: kF4F4F4,
                   child: Padding(
@@ -259,7 +259,7 @@ class DialogAssignee {
                                   Row(
                                     children: [
                                       _buildStyleTitle(AppString.textPhone),
-                                      Text('*',
+                                      const Text('*',
                                           style: TextStyle(color: kRedColor))
                                     ],
                                   ),
@@ -350,7 +350,7 @@ class DialogAssignee {
                   decoration: const BoxDecoration(
                       borderRadius: BorderRadius.all(Radius.circular(15.0)),
                       color: kF4F4F4),
-                  padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
+                  padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
                   child: DefaultTextStyle(
                       style: const TextStyle(),
                       child: Column(
@@ -367,7 +367,7 @@ class DialogAssignee {
                             elevation: 0,
                             color: kF4F4F4,
                             child: Container(
-                              padding: EdgeInsets.symmetric(horizontal: 10.0),
+                              padding: const EdgeInsets.symmetric(horizontal: 10.0),
                               // padding: const EdgeInsets.all(10.0),
                               child: TextFormField(
                                 controller: textController2,
@@ -377,9 +377,9 @@ class DialogAssignee {
                                 // controller: txtQuery,
                                 decoration: InputDecoration(
                                     hintText: AppString.textSearch,
-                                    hintStyle: TextStyle(color: kCFCFCF),
+                                    hintStyle: const TextStyle(color: kCFCFCF),
                                     suffixIcon: IconButton(
-                                      icon: Icon(Icons.search),
+                                      icon: const Icon(Icons.search),
                                       onPressed: () {
                                         cubitDetails.setLoading(true);
                                         cubitDetails
@@ -433,7 +433,7 @@ class DialogAssignee {
                                           },
                                           title: Text(
                                             state.contacts.data[index].fullname,
-                                            style: TextStyle(
+                                            style: const TextStyle(
                                               color: kAppBar,
                                               fontSize: 16.0,
                                             ),
@@ -441,14 +441,14 @@ class DialogAssignee {
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                           leading: CircleAvatar(
+                                            backgroundColor: Colors.blue,
                                             child: (state.contacts.data[index]
                                                         .fullname !=
                                                     null)
                                                 ? Text(state.contacts
                                                     .data[index].fullname[0]
                                                     .toString())
-                                                : Text('1'),
-                                            backgroundColor: Colors.blue,
+                                                : const Text('1'),
                                           ),
                                           subtitle: Text(
                                             state.contacts.data[index].email,
@@ -466,6 +466,7 @@ class DialogAssignee {
                               if (state.ticketstatus ==
                                   StatusDetail.failureSearch) {
                                 return SizedBox(
+                                    height: 400.0,
                                     child: Center(
                                         child: Text(
                                       state.mess,
@@ -474,13 +475,12 @@ class DialogAssignee {
                                               fontStyle: FontStyle.italic,
                                               fontSize: 13,
                                               fontWeight: FontWeight.w300),
-                                    )),
-                                    height: 400.0);
+                                    )));
                               }
-                              return SizedBox(
+                              return const SizedBox(
+                                  height: 400.0,
                                   child: Center(
-                                      child: CircularProgressIndicator()),
-                                  height: 400.0);
+                                      child: CircularProgressIndicator()));
                             },
                           ),
                           Padding(
@@ -488,7 +488,7 @@ class DialogAssignee {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(''),
+                                const Text(''),
                                 // TextButton(
                                 //     onPressed: () {
                                 //       // addnewdialog();
@@ -725,7 +725,7 @@ class DialogAssignee {
                     ),
 
                     //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                    padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
+                    padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
 
                     child: DefaultTextStyle(
                         style: const TextStyle(),
@@ -734,7 +734,7 @@ class DialogAssignee {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Container(
-                              margin: EdgeInsets.only(bottom: 10),
+                              margin: const EdgeInsets.only(bottom: 10),
                               alignment: Alignment.center,
                               child: const Text(
                                 'Agent',
@@ -744,7 +744,7 @@ class DialogAssignee {
                                     fontWeight: FontWeight.bold),
                               ),
                             ),
-                            Divider(thickness: 1.0, color: Colors.black26),
+                            const Divider(thickness: 1.0, color: Colors.black26),
                             // Card(
                             //   elevation: 0,
                             //   color: '#F4F4F4'.HextoColor(),
@@ -768,12 +768,12 @@ class DialogAssignee {
                             SizedBox(
                               height: MediaQuery.of(context).size.height * 0.4,
                               child: check == true
-                                  ? Center(
+                                  ? const Center(
                                       child: CircularProgressIndicator(),
                                     )
                                   : ListView.builder(
                                       padding:
-                                          EdgeInsets.symmetric(vertical: 5),
+                                          const EdgeInsets.symmetric(vertical: 5),
                                       itemBuilder: (context, index) {
                                         return Card(
                                           child: ListTile(
@@ -812,9 +812,9 @@ class DialogAssignee {
                                               overflow: TextOverflow.ellipsis,
                                             ),
                                             leading: CircleAvatar(
+                                                backgroundColor: Colors.red,
                                                 child: Text(state.agents[index]
-                                                    ['fullname'][0]),
-                                                backgroundColor: Colors.red),
+                                                    ['fullname'][0])),
                                             subtitle: Text(
                                               state.agents[index]['email'] ??
                                                   "null email",
@@ -846,7 +846,7 @@ class DialogAssignee {
       required TicketDetailState state}) {
     cubitDetails = BlocProvider.of<TicketDetailCubit>(context);
     return Padding(
-      padding: EdgeInsets.only(bottom: 6.0),
+      padding: const EdgeInsets.only(bottom: 6.0),
       child: BlocBuilder<TicketDetailCubit, TicketDetailState>(
         builder: (context, state) {
           if (state.ticketstatus == StatusDetail.loading) {
@@ -870,13 +870,13 @@ class DialogAssignee {
                     child: Container(
                       color: Colors.white,
                       margin:
-                          EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                      padding: EdgeInsets.all(10.0),
+                          const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                      padding: const EdgeInsets.all(10.0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(labels[index]['name'].toString()),
-                          Icon(Icons.arrow_right)
+                          const Icon(Icons.arrow_right)
                         ],
                       ),
                     ),
@@ -905,8 +905,8 @@ class DialogAssignee {
             },
             child: Container(
               color: Colors.white,
-              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-              padding: EdgeInsets.all(10.0),
+              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: const EdgeInsets.all(10.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [Text(title[index].toString()), widget],
@@ -940,9 +940,10 @@ class DialogAssignee {
           },
           child: Container(
               color: Colors.white,
-              margin: EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-              padding: EdgeInsets.all(10.0),
+              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              padding: const EdgeInsets.all(10.0),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(item['name'].toString()),
                   Container(
@@ -951,7 +952,6 @@ class DialogAssignee {
                     width: 20.0,
                   )
                 ],
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
               )),
         )
     ]));

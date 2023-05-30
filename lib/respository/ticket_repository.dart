@@ -143,7 +143,7 @@ class TicketRepository {
   Future createRequesterRepo(DataContacts contact) async {
     try {
       return await api.createRequesterAPI(contact);
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error(AppString.dataExists);
     }
   }
@@ -223,13 +223,13 @@ class TicketRepository {
     try {
       var result = await api.filterTicket(filter: filter, id: id, page: page);
       return result;
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error('Page not found');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error("Bad Request");
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on UnauthorisedException catch (e) {
       return Future.error(e);
@@ -288,13 +288,13 @@ class TicketRepository {
           idCategory: idCategory,
           idRequester: idRequester);
       return rs;
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error('Cannot communication to server');
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error(AppString.textUpdateLabelFailed);
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error("Bad Request");
     }
   }
@@ -364,7 +364,7 @@ class TicketRepository {
           filterTimeFilter: filter,
           filterTicketStatus: filterTicketStatus);
       return Datas1.fromJson(response['data']);
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error('Cannot communication to server');
     } on PageNotFoundException {
       return Future.error('Page not found');

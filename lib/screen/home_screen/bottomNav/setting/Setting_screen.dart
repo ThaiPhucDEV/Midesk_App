@@ -11,7 +11,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+//import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
 import '../../../navigation/Argument/agrument.dart';
@@ -26,28 +26,28 @@ class SettingScreen extends StatefulWidget {
 
 class _SettingScreenState extends State<SettingScreen> {
   late AuthenticationBloc _authBloc;
-  PackageInfo _packageInfo = PackageInfo(
-    appName: 'Unknown',
-    packageName: 'Unknown',
-    version: '1.0.1',
-    buildNumber: 'Unknown',
-  );
+  // PackageInfo _packageInfo = PackageInfo(
+  //   appName: 'Unknown',
+  //   packageName: 'Unknown',
+  //   version: '1.0.1',
+  //   buildNumber: 'Unknown',
+  // );
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    _initPackageInfo();
+    //_initPackageInfo();
 
     _authBloc = context.read<AuthenticationBloc>();
   }
 
-  Future<void> _initPackageInfo() async {
-    final PackageInfo info = await PackageInfo.fromPlatform();
-    setState(() {
-      _packageInfo = info;
-    });
-  }
+  // Future<void> _initPackageInfo() async {
+  //   final PackageInfo info = await PackageInfo.fromPlatform();
+  //   setState(() {
+  //     _packageInfo = info;
+  //   });
+  // }
 
   void removeToken() async {
     var data = User.fromJson(userMap);
@@ -257,7 +257,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           text: AppString.textVersion,
                           style: TextStyle(color: kBlackColor)),
                       TextSpan(
-                          text: _packageInfo.version,
+                          text: '1.0.1',
                           style: const TextStyle(color: kBlackColor))
                     ])),
                     Row(

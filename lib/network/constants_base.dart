@@ -41,6 +41,7 @@ class ConstantBase {
   static String filterTicketsContactApi =
       "v2/contact/ticket/"; // Future filterTicketsContactApi
   static String filterTicket = "v2/getall/ticket"; // Future filterTicket
+  static String filterTicketFollow = "v2/ticket";
   static String fetchRequesterAPI =
       "v2/contact"; // new ticket - fetch requester
   static String updateTicketAPI =

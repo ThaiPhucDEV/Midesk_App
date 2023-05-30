@@ -1,3 +1,5 @@
+// ignore_for_file: sort_child_properties_last, use_build_context_synchronously, prefer_const_constructors
+
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
@@ -10,6 +12,7 @@ import 'package:midesk/constants.dart';
 import 'package:midesk/libs/debounce.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../utils/app_string.dart';
@@ -223,15 +226,32 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                           ? GestureDetector(
                               onTap: state.ticket.isDeleted == 0
                                   ? () async {
-                                      var data = await cubit.getLabelsCubit();
                                       if (widget.checkPer!) {
                                         // ignore: use_build_context_synchronously
                                         if (state.selectedLabels.isNotEmpty) {
                                           cubit.removeLabels();
                                         }
                                         // ignore: use_build_context_synchronously
-                                        action.actionshowDialogLabel(context,
-                                            AppString.textLabel, data, state);
+                                        // action.actionshowDialogLabel(context,
+                                        //     AppString.textLabel, data, state);
+
+                                         List<dynamic> data =
+                                                await cubit.getLabelsCubit();
+                                            List<NestedMenuItem>
+                                                nestedMenuItems = data
+                                                    .map((item) =>
+                                                        NestedMenuItem.fromJson(
+                                                            item))
+                                                    .toList();
+
+                                        showDialog(
+                                          context: context,
+                                          builder: (BuildContext context) {
+                                            return NestedMenuPage(
+                                              menuItems: nestedMenuItems,
+                                            );
+                                          },
+                                        );
                                       }
                                     }
                                   : null,
@@ -248,13 +268,23 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                                 .selectedLabels.isNotEmpty) {
                                               cubit.removeLabels();
                                             }
+                                            List<dynamic> data =
+                                                await cubit.getLabelsCubit();
+                                            List<NestedMenuItem>
+                                                nestedMenuItems = data
+                                                    .map((item) =>
+                                                        NestedMenuItem.fromJson(
+                                                            item))
+                                                    .toList();
                                             // ignore: use_build_context_synchronously
-                                            action.actionshowDialogLabel(
-                                                context,
-                                                AppString.textLabel,
-                                                list,
-                                                state,
-                                                parent: 0);
+                                            showDialog(
+                                              context: context,
+                                              builder: (BuildContext context) {
+                                                return NestedMenuPage(
+                                                  menuItems: nestedMenuItems,
+                                                );
+                                              },
+                                            );
                                           }
                                         }
                                       : () => null,
@@ -338,10 +368,21 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
 
   Future<void> handleCallAPI(
       BuildContext context, TicketDetailState state) async {
-    var data = await cubit.getLabelsCubit();
+    List<dynamic> data = await cubit.getLabelsCubit();
+    List<NestedMenuItem> nestedMenuItems =
+        data.map((item) => NestedMenuItem.fromJson(item)).toList();
+
     // ignore: use_build_context_synchronously
-    action.actionshowDialogLabel(context, AppString.textLabel, data, state,
-        parent: 0);
+    // action.actionshowDialogLabel(context, AppString.textLabel, data, state,
+    //     parent: 0);
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return NestedMenuPage(
+          menuItems: nestedMenuItems,
+        );
+      },
+    );
   }
   // ignore: use_build_context_synchronously
 

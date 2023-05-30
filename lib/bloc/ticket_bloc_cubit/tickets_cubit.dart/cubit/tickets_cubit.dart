@@ -211,6 +211,41 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.success, agents: data));
   }
 
+  Future<void> loadMoreTicketsContact(
+      {bool refresh = true,
+      int? id,
+      required FilterTimeTicketContact filter,
+      required FilterTicketStatus filterTicketStatus}) async {
+    emit(state.copyWith(canLoadmore: true));
+    if (state.canLoadmore == false) return;
+    emit(state.copyWith(page: state.page + 1));
+    await repository
+        .fetchTicketContacts(
+            page: state.page,
+            id: id!,
+            filter: filter,
+            filterTicketStatus: filterTicketStatus)
+        .then((value) {
+      int lengthTotal = value.total;
+      int lengthTo = value.to;
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
+      var data1 = state.contacts;
+      data1.data.addAll(value.data);
+      emit(state.copyWith(
+          contacts: data1,
+          status: StateStatus.success,
+          filterTimeTicketContact: filter,
+          filterTicketStatus: filterTicketStatus));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    });
+  }
+
+
   Future getTicketByDepartmentCubit({required int id}) async {
     emit(state.copyWith(status: StateStatus.loading));
     await repository.getTicketByDepartmentRepo(id: id).then((value) {

@@ -1,19 +1,28 @@
+// ignore_for_file: unnecessary_null_comparison
+
+import '../ticket/ticket/ticket_model.dart';
+
 class Datas1 {
   final List<Datas2> data;
+  final int total;
+  final int to;
+  Datas1({required this.data, this.to = 0, this.total = 0});
 
-  Datas1({required this.data});
-
-  const Datas1.empty({this.data = const []});
+  const Datas1.empty({this.data = const [], this.to = 0, this.total = 0});
   factory Datas1.fromJson(Map<String, dynamic> json) {
     return Datas1(
         data: json['data'] != null
             ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList()
-            : []);
+            : [],
+        to: json['to'] ?? 0,
+        total: json['total'] ?? 0);
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['data'] = this.data.map((v) => v.toJson()).toList();
+    if (this.data != null) {
+      data['data'] = this.data.map((v) => v.toJson()).toList();
+    }
     return data;
   }
 }
@@ -73,7 +82,7 @@ class Datas2 {
   final int dateupdate;
   final int requester;
   final int isDeleted;
-
+  final RequesterInfo requesterInfo;
   final List<GetTicketsDetail> getTicketsDetail;
   final GetTicketAssignContact getTicketAssigncontact;
   final GetTicketCreator getTicketCreator;
@@ -87,6 +96,7 @@ class Datas2 {
       required this.title,
       required this.isDeleted,
       required this.priority,
+      required this.requesterInfo,
       required this.status,
       required this.assignAgent,
       required this.channel,
@@ -99,6 +109,7 @@ class Datas2 {
       {this.id = 0,
       this.getTicketsDetail = const [],
       this.getTicketAssigncontact = const GetTicketAssignContact.empty(),
+      this.requesterInfo = const RequesterInfo.empty(),
       this.getTicketCreator = const GetTicketCreator.empty(),
       this.ticketId = 0,
       this.isDeleted = 0,
@@ -119,6 +130,9 @@ class Datas2 {
         isDeleted: json['is_delete'] ?? 0,
         title: json['title'] ?? "",
         priority: json['priority'] ?? 0,
+        requesterInfo: json['requester_info'] != null
+            ? RequesterInfo.fromJson(json['requester_info'])
+            : const RequesterInfo.empty(),
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
         channel: json['channel'] ?? "",
@@ -128,10 +142,10 @@ class Datas2 {
         requester: json['requester'] ?? 0,
         getTicketCreator: json['get_ticket_creator'] != null
             ? GetTicketCreator.fromJson(json['get_ticket_creator'])
-            : GetTicketCreator.empty(),
+            : const GetTicketCreator.empty(),
         getTicketAssigncontact: json['get_ticket_assign'] != null
             ? GetTicketAssignContact.fromJson(json['get_ticket_assign'])
-            : GetTicketAssignContact.empty(),
+            : const GetTicketAssignContact.empty(),
         getTicketsDetail: json['get_tickets_detail'] != null
             ? (json['get_tickets_detail'] as List)
                 .map((e) => GetTicketsDetail.fromJson(e))
@@ -149,13 +163,19 @@ class Datas2 {
     data['assign_agent'] = assignAgent;
     data['channel'] = channel;
     data['type'] = type;
-    data['get_ticket_assign'] = getTicketCreator.toJson();
-    data['get_ticket_assign'] = getTicketAssigncontact.toJson();
+    if (getTicketCreator != null) {
+      data['get_ticket_assign'] = getTicketCreator.toJson();
+    }
+    if (getTicketAssigncontact != null) {
+      data['get_ticket_assign'] = getTicketAssigncontact.toJson();
+    }
     data['datecreate'] = datecreate;
     data['dateupdate'] = dateupdate;
     data['requester'] = requester;
-    data['get_tickets_detail'] =
-        getTicketsDetail.map((v) => v.toJson()).toList();
+    if (getTicketsDetail != null) {
+      data['get_tickets_detail'] =
+          getTicketsDetail.map((v) => v.toJson()).toList();
+    }
     return data;
   }
 
@@ -167,7 +187,7 @@ class Datas2 {
 
 class GetTicketsContent {
   int? ticketId;
-  Null content;
+  Null? content;
 
   GetTicketsContent({this.ticketId, this.content});
 

@@ -1,3 +1,5 @@
+// ignore_for_file: unused_local_variable, unused_element, avoid_print, prefer_typing_uninitialized_variables
+
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
@@ -50,6 +52,7 @@ class DioHttpProvider {
         onError: (DioError error, handler) async {
           if (error.response?.statusCode == 401) {
             await refreshToken(); // {1 }
+
             return handler.resolve(await _retry(error.requestOptions));
           }
           return handler.next(error);
@@ -69,17 +72,15 @@ class DioHttpProvider {
     // var responseJson;
     var responseJson;
     try {
-      print('dioPutRequest ' + url);
+      print('dioPutRequest $url');
       Response res = await dio!.put(constantBase!,
           data: body,
           options: Options(headers: {
             HttpHeaders.contentTypeHeader: "application/json",
           }),
           queryParameters: params);
-      print('HTTP STATUS CODE ' + res.statusCode.toString());
-      if (res != null) {
-        responseJson = _returnResponse(res);
-      }
+      print('HTTP STATUS CODE ${res.statusCode}');
+      responseJson = _returnResponse(res);
       return responseJson;
     } on DioError catch (e) {
       print(e.error);
@@ -107,9 +108,7 @@ class DioHttpProvider {
             HttpHeaders.contentTypeHeader: "application/json",
           }),
           queryParameters: params);
-      if (res != null) {
-        responseJson = _returnResponse(res);
-      }
+      responseJson = _returnResponse(res);
       return responseJson;
     } catch (_) {
       print("No internet");
@@ -156,10 +155,8 @@ class DioHttpProvider {
         constantBase!,
         queryParameters: params,
       );
-      if (res != null) {
-        responseJson = _returnResponse(res);
-        print(responseJson.toString());
-      }
+      responseJson = _returnResponse(res);
+      print(responseJson.toString());
     } on DioError catch (e) {
       print(e.response?.statusCode.toString());
       print('try catch Api:::');
@@ -222,7 +219,7 @@ class DioHttpProvider {
             message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
-      print('status code ' + e.response!.statusCode.toString());
+      print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
     }
     return responseJson;
@@ -263,9 +260,7 @@ class DioHttpProvider {
       ),
       queryParameters: params,
     );
-    if (res != null) {
-      responseJson = _returnResponse(res);
-    }
+    responseJson = _returnResponse(res);
     print("POST RESPONSE ${res.statusCode}");
     responseJson = _returnResponse(res);
     return responseJson;
@@ -322,7 +317,7 @@ class DioHttpProvider {
               errorCode: 500, message: response.data.toString());
 
         default:
-          print("status code: " + response.data.toString());
+          print("status code: ${response.data}");
           throw FetchDataException(
               message: 'Eror occured while Communication with Server');
       }
@@ -343,6 +338,10 @@ class DioHttpProvider {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
+
+    print('------------------------ [TEST] ------------------------------');
+    print(requestOptions.data.toString());
+
     return dio!.request<dynamic>(requestOptions.path,
         data: requestOptions.data,
         queryParameters: requestOptions.queryParameters,
@@ -350,20 +349,27 @@ class DioHttpProvider {
   }
 
   Future<bool> refreshToken() async {
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
-    var id = user.data_user.agent_id;
-    Response response = await dio!.post('$url' 'v3/auth/refresh/' + ' $id');
-    var jsonInput = jsonDecode(response.toString());
-
-    if (response.statusCode == 200) {
-      SharedPreferences storage = await SharedPreferences.getInstance();
-      await storage.setString(
-          'token', jsonInput['data']['original']['access_token']);
-      return true;
-    } else {
-      showMyDialog(message: "Login expired! Please log in again");
+    try {
+      Map<String, dynamic>? userMap =
+          jsonDecode(PreferenceUtils.getString("profile")!);
+      var user = User.fromJson(userMap!);
+      var id = user.data_user.agent_id;
+      Response response = await dio!.post('$url' 'v3/auth/refresh/' + ' $id');
+      var jsonInput = jsonDecode(response.toString());
+      print('------------------------ [TEST jsonInput] ------------------------------');
+      print(jsonInput['data']['original']['access_token']);
+      if (response.statusCode == 200) {
+        SharedPreferences storage = await SharedPreferences.getInstance();
+        await storage.setString(
+            'token', jsonInput['data']['original']['access_token']);
+        return true;
+      } else {
+        showMyDialog(message: "Login expired! Please log in again");
+        return false;
+      }
+    } catch (e) {
+      print('-------------------------- [TEST] ------------------------');
+      print(e.toString());
       return false;
     }
   }

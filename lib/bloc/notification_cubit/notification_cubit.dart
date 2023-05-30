@@ -79,7 +79,25 @@ class NotificationCubit extends Cubit<NotificationState> {
         total: data['countUnread'] ?? 0));
   }
 
-  Future maskReadAllCubit({required int id}) async {
+  // Future maskReadAllCubit({required int id}) async {
+  //   emit(state.copyWith(state: StateNotifiCation.successMarkAsRead));
+  //   var oldData = state.notifications;
+  //   for (var item in oldData) {
+  //     if (item['hasView'] == false) {
+  //       item['hasView'] = true;
+  //     }
+  //   }
+  //   emit(state.copyWith(state: StateNotifiCation.success));
+  //   await repo.maskReadAllRepo(id: id);
+  //   emit(state.copyWith(state: StateNotifiCation.success));
+  //   // var data = await repo.fetchNotifications(id: id);
+  //   // emit(state.copyWith(
+  //   //     state: StateNotifiCation.success,
+  //   //     notifications: data['data'],
+  //   //     total: data['countUnread'] ?? 0));
+  // }
+
+   Future maskReadAllCubit({required int id}) async {
     emit(state.copyWith(state: StateNotifiCation.successMarkAsRead));
     var oldData = state.notifications;
     for (var item in oldData) {

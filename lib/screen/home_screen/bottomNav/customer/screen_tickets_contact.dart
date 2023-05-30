@@ -28,6 +28,7 @@ class ScreenTicketsContact extends StatefulWidget {
 
 class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
   late TicketsCubit cubit;
+  ScrollController scrollController = ScrollController();
   @override
   void initState() {
     cubit = context.read<TicketsCubit>();
@@ -37,6 +38,19 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
       filterTicketStatus: FilterTicketStatus.statusDefault,
     );
     super.initState();
+    scrollController.addListener(_scrollListener);
+  }
+
+  void _scrollListener() {
+    print(scrollController.position.extentAfter);
+    if (scrollController.position.pixels ==
+        scrollController.position.maxScrollExtent) {
+      cubit.loadMoreTicketsContact(
+        id: widget.contact.id,
+        filter: FilterTimeTicketContact.home,
+        filterTicketStatus: FilterTicketStatus.statusDefault,
+      );
+    }
   }
 
   @override
@@ -65,8 +79,30 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                 ? Container(
                     color: kWhiteColor,
                     child: ListView.builder(
+                      controller: scrollController,
                       padding: EdgeInsets.zero,
                       itemBuilder: (context, index) {
+                        if (index == state.contacts.data.length) {
+                          if (state.canLoadmore) {
+                            return const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 8.0),
+                              child: Align(
+                                  alignment: Alignment.center,
+                                  child: CircularProgressIndicator(
+                                    color: kThemeApp,
+                                  )),
+                            );
+                          } else {
+                            return Container(
+                                padding: const EdgeInsets.all(10.0),
+                                alignment: Alignment.center,
+                                child: const Text(
+                                  'No more ticket to load!',
+                                  style: TextStyle(
+                                      fontSize: 14.0, color: Colors.black54),
+                                ));
+                          }
+                        }
                         var item = state.contacts.data[index];
                         // return ItemTicket(ticket: state.tickets.data[index]);
                         return ItemTicket(
@@ -78,7 +114,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                                 item.getTicketsDetail.last.contentSystem,
                             channel: item.channel,
                             status: item.status,
-                            fullnameContact: item.getTicketCreator.fullname,
+                            fullnameContact: item.requesterInfo.fullname,
                             type: item.type,
                             ticket: item.title,
                             priority: item.priority,
@@ -88,7 +124,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                             content: item.getTicketsDetail.last.content,
                             datecreate: item.datecreate);
                       },
-                      itemCount: state.contacts.data.length,
+                      itemCount: state.contacts.data.length + 1,
                       shrinkWrap: true,
                     ),
                   )

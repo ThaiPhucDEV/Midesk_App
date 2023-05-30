@@ -89,6 +89,7 @@ class TicketAPI {
       var result = await _apiDioHttpProvider
           .dioDeleteRequest('${ConstantBase.deleteTicketNewApi}$id');
       print('Result from server $result');
+      return result;
     } on AppException catch (e) {
       return Future.error(e);
     }
@@ -108,7 +109,7 @@ class TicketAPI {
     };
 
     Map<String, dynamic> params2;
-    url = 'ticket';
+    url = 'v2/ticket';
 
     switch (filter) {
       case TicketsFilter.unassigned:
@@ -136,7 +137,7 @@ class TicketAPI {
           'search_or':
               'status<like>pending,status<like>open,status<like>new,createby<=>$id'
         };
-        url = 'getall/ticket';
+        url = 'v2/getall/ticket';
         params.addAll(params2);
         break;
       case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
@@ -155,7 +156,7 @@ class TicketAPI {
         break;
       case TicketsFilter.follow:
         params2 = {};
-        url = 'ticket/ticketFollow/$id';
+        url = 'v2/ticket/ticketFollow/$id';
         params.addAll(params2);
         break;
       case TicketsFilter.created:
@@ -178,7 +179,7 @@ class TicketAPI {
         params2 = {
           'order_by': 'id:DESC',
         };
-        url = 'deleteList/ticket';
+        url = 'v2/deleteList/ticket';
         params.addAll(params2);
         break;
       default:
@@ -190,7 +191,7 @@ class TicketAPI {
       // var res =
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.filterTicket, params: params);
       var res = await _apiDioHttpProvider
-          .dioGetRequest(ConstantBase.filterTicket, params: params);
+          .dioGetRequest(url, params: params);
       print('[TEST] Ticket params::::\n + {$params}');
       print('[TEST] Ticket Data::::\n + {$res}');
       // if (res != null) {
@@ -302,7 +303,7 @@ class TicketAPI {
       int? idCategory,
       int? idRequester}) async {
     try {
-      var result = await _apiDioHttpProvider.dioPutRequest('ticket/$id', body: {
+      var result = await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateTicketWithID}$id', body: {
         "title": status,
         "label": idLabel,
         "category": idCategory,
