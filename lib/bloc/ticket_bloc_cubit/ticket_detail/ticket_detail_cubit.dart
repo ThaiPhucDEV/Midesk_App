@@ -9,6 +9,7 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../model/home/contacts/contacts.dart';
+import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/user/User.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../service/socket/socket_service_viewticket.dart';
@@ -26,27 +27,26 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   TicketDetailCubit(
       this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat)
       : super(TicketDetailState());
-  int idTicket = 0;
-  var name = '';
+  int idTickett = 0;
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
   initSocketChat() {
+    var data = User.fromJson(userMap);
+    dynamic idAgent = data.data_user.agent_id;
     socketChat.connect();
     socketChat.handleUpdate(
       (data) {
-        idTicket = data[0]['ticket_id'];
-        name = data[0]["content"];
-        print('NAME ' + name);
-        //event from server
-        // String id = p0[0]['ticket_id'].toString();
-        // fetchTicket(id: id);
-        if (idTicket == state.ticket.id) {
-          if (state.ticketstatus == StatusDetail.success) {
-            emit(state.copyWith(checkLoad: true));
-          } else if (state.ticketstatus == StatusDetail.loadingImage) {
+        idTickett = data[0]['ticket_id'];
+        var rs = Content.fromJson(jsonDecode(data[0]['content']));
+        print('RESULT SOCKET ALERT UPDATE + ' + rs.toString());
+
+        idTickett = data[0]['ticket_id'];
+        if (idTickett == state.ticket.id) {
+          if (idAgent == rs.createby.id) {
             emit(state.copyWith(checkLoad: false));
           } else {
-            emit(state.copyWith(checkLoad: false));
+            emit(state.copyWith(checkLoad: true));
           }
-          print('checkload listent :' + state.ticketstatus.toString());
         }
       },
     );
@@ -57,7 +57,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   actionAlertUpdate() {
-    fetchTicket(id: '$idTicket');
+    fetchTicket(id: '$idTickett');
   }
 
   initSocketTicket(int data) {

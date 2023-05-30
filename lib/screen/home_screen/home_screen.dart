@@ -35,7 +35,6 @@ class _HomeScreenState extends State<HomeScreen> {
   var auth = Authorize();
   ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-  late NotificationCubit cubit;
   @override
   void dispose() {
     // TODO: implement dispose
@@ -50,9 +49,6 @@ class _HomeScreenState extends State<HomeScreen> {
     scrollController = ScrollController();
     //logout();
     init();
-    cubit = context.read<NotificationCubit>();
-    cubit.initSocketChat();
-
     super.initState();
   }
 

@@ -12,7 +12,7 @@ class Datas1 {
         data: json['data'] != null
             ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList()
             : [],
-        to: json['to'] ?? 0,
+        to: json['to'] ?? json['total'],
         total: json['total'] ?? 0);
   }
 

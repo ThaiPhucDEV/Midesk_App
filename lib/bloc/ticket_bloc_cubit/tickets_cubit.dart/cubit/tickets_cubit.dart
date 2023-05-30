@@ -365,7 +365,9 @@ class TicketsCubit extends Cubit<TicketsState> {
       required FilterTimeTicketContact filter,
       required FilterTicketStatus filterTicketStatus}) async {
     emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) return;
+    if (state.canLoadmore == false) {
+      return;
+    }
     emit(state.copyWith(page: state.page + 1));
     await repository
         .fetchTicketContacts(

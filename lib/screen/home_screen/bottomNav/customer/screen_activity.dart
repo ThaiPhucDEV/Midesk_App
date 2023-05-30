@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
-
-import '../../../../model/home/contacts/contacts.dart';
 
 class ScreenActivity extends StatefulWidget {
   ScreenActivity({Key? key, required this.ticket}) : super(key: key);

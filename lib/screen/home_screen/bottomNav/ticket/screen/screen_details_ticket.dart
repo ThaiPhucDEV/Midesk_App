@@ -170,7 +170,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
             listenWhen: (previous, current) {
-          print('checkload listent CURRENT: ${current.ticketstatus}');
+          print('STATE IN listent CURRENT: ${current.ticketstatus}');
           return (current.ticketstatus == StatusDetail.removeSuccess ||
               current.ticketstatus == StatusDetail.reStoresuccess);
         }, listener: (context, state) {
@@ -810,9 +810,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                               arguments:
                                                                   argument)
                                                           .then((data) async {
-                                                        await _cubit.fetchTicket(
-                                                            id: widget.id
-                                                                .toString());
+                                                        await _cubit
+                                                            .fetchTicketNoLoading(
+                                                                id: widget.id
+                                                                    .toString());
                                                       });
 
                                                       // Navigator.push(
@@ -2482,34 +2483,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             fontSize: textSeemore,
                                             fontWeight: FontWeight.w500),
                                       ),
-                                      onTap: () {
-                                        ArgSeemore argument = ArgSeemore(
-                                            id: widget.id.toString(),
-                                            checkPer: auth.IsEdit('timeline'));
-                                        Navigator.pushNamed(context,
-                                            RoutePaths.screen_ticketSeemore,
-                                            arguments: argument);
-
-                                        // Navigator.push(
-                                        //     context,
-                                        //     MaterialPageRoute(
-                                        //         builder: (_) => BlocProvider.value(
-                                        //             value:
-                                        //                 BlocProvider.of<TicketsCubit>(
-                                        //                     context),
-                                        //             child: SeemoreScreen(
-                                        //                 checkPer:
-                                        //                     auth.IsEdit('timeline'),
-                                        //                 id: widget.id.toString()))
-
-                                        //         // SeemoreScreen();
-                                        //         ));
+                                      onTap: () {  
                                       },
                                     ),
                                   )
                                 ],
                               ),
-                              SizedBox(height: 10)
+                           const SizedBox(height: 10)
                             ],
                           ),
                         ),

@@ -9,8 +9,6 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 //import 'package:midesk/model/chat/Message.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
-import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
