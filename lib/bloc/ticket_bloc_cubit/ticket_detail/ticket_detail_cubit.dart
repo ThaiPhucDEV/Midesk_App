@@ -545,6 +545,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       required String newName}) async {
     emit(state.copyWith(ticketstatus: StatusDetail.loadingImage));
     bool check = label.contains(newName);
+    print('====================  ${newName}');
     if (check == true) {
       emit(state.copyWith(
         ticketstatus: StatusDetail.exitsTagLabel,

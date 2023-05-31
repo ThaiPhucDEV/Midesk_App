@@ -63,12 +63,14 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
             if (item.children.isNotEmpty) {
               updateMenu(item.children);
             } else {
+              // print('==============================================');
+              // print(menuItems[index].name);
               widget.cubit.updateLabelTicketCubit(
                   idLabel: item.id,
                   id: widget.cubit.getInFoTicket().id,
                   label: widget.cubit.getInFoTicket().getTicketLabel.name,
-                  newName: menuItems[menuItems.length - 1].name);
-              widget.cubit.selectLabel(menuItems[menuItems.length - 1].name);
+                  newName: menuItems[index].name);
+              widget.cubit.selectLabel(menuItems[index].name);
               Navigator.of(context).pop();
             }
           },
