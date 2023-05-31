@@ -306,15 +306,15 @@ class TicketsCubit extends Cubit<TicketsState> {
       await repository
           .fetchTicketContacts(
               id: id,
-              page: state.page,
-              filter: filterTimeTicket,
-              filterTicketStatus: filterTicketStatus)
+              page: state.page = 1,
+              filter: state.filterTimeTicketContact,
+              filterTicketStatus: state.filterTicketStatus)
           .then((value) {
         emit(state.copyWith(
           contacts: value,
           status: StateStatus.success,
-          filterTimeTicketContact: FilterTimeTicketContact.home,
-          filterTicketStatus: FilterTicketStatus.statusDefault,
+          filterTimeTicketContact: state.filterTimeTicketContact,
+          filterTicketStatus: state.filterTicketStatus,
         ));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(status: StateStatus.failure, message: error));
@@ -359,11 +359,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     // print('data from servec' + repository.filerPhysic().toString());
   }
 
-  Future<void> loadMoreTicketsContact(
-      {bool refresh = true,
-      int? id,
-      required FilterTimeTicketContact filter,
-      required FilterTicketStatus filterTicketStatus}) async {
+  Future<void> loadMoreTicketsContact({bool refresh = true, int? id}) async {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) {
       return;
@@ -373,8 +369,8 @@ class TicketsCubit extends Cubit<TicketsState> {
         .fetchTicketContacts(
             page: state.page,
             id: id!,
-            filter: filter,
-            filterTicketStatus: filterTicketStatus)
+            filter: state.filterTimeTicketContact,
+            filterTicketStatus: state.filterTicketStatus)
         .then((value) {
       int lengthTotal = value.total;
       int lengthTo = value.to;
@@ -388,8 +384,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(
           contacts: data1,
           status: StateStatus.success,
-          filterTimeTicketContact: filter,
-          filterTicketStatus: filterTicketStatus));
+          filterTimeTicketContact: state.filterTimeTicketContact,
+          filterTicketStatus: state.filterTicketStatus));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });

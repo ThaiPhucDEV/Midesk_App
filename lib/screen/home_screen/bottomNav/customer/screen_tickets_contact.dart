@@ -47,8 +47,6 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
         scrollController.position.maxScrollExtent) {
       cubit.loadMoreTicketsContact(
         id: widget.contact.id,
-        filter: FilterTimeTicketContact.home,
-        filterTicketStatus: FilterTicketStatus.statusDefault,
       );
     }
   }

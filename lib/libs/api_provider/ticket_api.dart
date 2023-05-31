@@ -28,7 +28,7 @@ class TicketAPI {
         'page': page,
         'order_by': "id:desc",
         'datetime': filterTimeFilter.time,
-        'search_or': 'status<like>${filterTicketStatus.status}'
+        'search': 'status<like>${filterTicketStatus.status}'
       };
       var res = await _apiDioHttpProvider
           .dioGetRequestWithV2('contact/ticket/$id', params: param);

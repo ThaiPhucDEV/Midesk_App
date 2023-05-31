@@ -384,7 +384,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     }).toList(),
                                     value: state.filterTimeTicketContact,
                                     onChanged: (value) {
-                                      context.read<TicketsCubit>().changeFilter(
+                                      _ticketsCubit.changeFilter(
                                           filterTicketStatus:
                                               state.filterTicketStatus,
                                           filterTimeTicketContact: value);
@@ -437,12 +437,10 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                     value: state.filterTicketStatus,
                                     onChanged: (value) {
                                       if (value != null) {
-                                        context
-                                            .read<TicketsCubit>()
-                                            .changeFilter(
-                                                filterTicketStatus: value,
-                                                filterTimeTicketContact: state
-                                                    .filterTimeTicketContact);
+                                        _ticketsCubit.changeFilter(
+                                            filterTicketStatus: value,
+                                            filterTimeTicketContact:
+                                                state.filterTimeTicketContact);
                                       }
                                     },
                                     itemHeight: 35.0,
@@ -520,7 +518,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   }
 
   void handleSubmitFilter(BuildContext context, TicketsState state) {
-    context.read<TicketsCubit>().actionChangeFilter(
+    _ticketsCubit.actionChangeFilter(
         filterTicketStatus: state.filterTicketStatus,
         id: state.idcontact,
         filterTimeTicket: state.filterTimeTicketContact);

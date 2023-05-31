@@ -23,6 +23,9 @@ class Datas1 {
     }
     return data;
   }
+
+  @override
+  String toString() => 'Datas1(data: $data, total: $total, to: $to)';
 }
 
 class GetTicketCreator {
