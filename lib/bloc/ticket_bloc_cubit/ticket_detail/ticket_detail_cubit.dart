@@ -454,6 +454,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   //-get labels
   Future getLabelsCubit({int parent = 0}) async {
+    emit(state.copyWith(ticketstatus: StatusDetail.loadingData));
     var db = await seemoreRepo.getLabels(parent: parent);
     emit(state.copyWith(
         idLabel: parent, labels: db, ticketstatus: StatusDetail.success));
@@ -550,6 +551,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       emit(state.copyWith(
         ticketstatus: StatusDetail.exitsTagLabel,
         mess: AppString.textLabelExists,
+      ));
+      emit(state.copyWith(
+        ticketstatus: StatusDetail.success,
       ));
     } else if (check == false) {
       await ticketRepo

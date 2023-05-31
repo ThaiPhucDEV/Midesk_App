@@ -9,6 +9,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/action/actionStatus.dart';
+import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:path/path.dart' as p;
@@ -717,10 +718,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       ),
                       InkWell(
                         onTap: () async {
-                          await cubit.getLabelsCubit().then((value) {
-                            _buildActionLabel(
-                                context, state, value, AppString.textLabel);
-                          });
+                          await handleCallAPILabel(context, state);
                         },
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
@@ -748,6 +746,38 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           ),
           _buildBottom(context, state)
         ]));
+  }
+
+  Future<void> handleCallAPILabel(
+      BuildContext context, TicketNewState state) async {
+    if (requestAPI == false) {
+      try {
+        //new
+        requestAPI = true;
+        List<dynamic> data = await cubit.getLabelsCubit();
+        List<NestedMenuItem> nestedMenuItems =
+            data.map((item) => NestedMenuItem.fromJson(item)).toList();
+        // ignore: use_build_context_synchronously
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return BlocProvider.value(
+              value: cubit,
+              child: NestedMenuPage(
+                cubit: state,
+                menuItems: nestedMenuItems,
+              ),
+            );
+          },
+        );
+        //old
+        // await cubit.getLabelsCubit().then((value) {
+        //   _buildActionLabel(context, state, value, AppString.textLabel);
+        // });
+      } finally {
+        requestAPI = false;
+      }
+    }
   }
 
   void handleOneTapCategory(BuildContext context) async {

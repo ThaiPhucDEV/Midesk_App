@@ -14,6 +14,7 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
+import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
@@ -99,8 +100,11 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
   }
 
   buildBody(BuildContext context) {
+    SizeExtension().init(context);
     return BlocConsumer<TicketDetailCubit, TicketDetailState>(
-        listener: (context, state) {
+        listenWhen: (previous, current) {
+      return current.ticketstatus == StatusDetail.exitsTagLabel;
+    }, listener: (context, state) {
       if (state.ticketstatus == StatusDetail.exitsTagLabel) {
         timer.run(() {
           showDialog(
@@ -151,7 +155,27 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
         children: [
           buidSuccess(state, context),
           if (state.ticketstatus == StatusDetail.loadingImage)
-            loadingWidget(title: AppString.textUpdating)
+            loadingWidget(title: AppString.textUpdating),
+          if (state.ticketstatus == StatusDetail.loadingData)
+            Scaffold(
+              backgroundColor: Color.fromARGB(179, 17, 16, 16),
+              body: Center(
+                child: Container(
+                  height: 200,
+                  width: 300,
+                  child: Dialog(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25)),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 22.0),
+                      child: ItemLoading(
+                        title: '',
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            )
         ],
       );
       // return LoadingShimmer.loadingShimmer(type: TypeLoading.seemoreTicket);
@@ -234,21 +258,21 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                         // ignore: use_build_context_synchronously
                                         // action.actionshowDialogLabel(context,
                                         //     AppString.textLabel, data, state);
-
-                                         List<dynamic> data =
-                                                await cubit.getLabelsCubit();
-                                            List<NestedMenuItem>
-                                                nestedMenuItems = data
-                                                    .map((item) =>
-                                                        NestedMenuItem.fromJson(
-                                                            item))
-                                                    .toList();
+                                        List<dynamic> data =
+                                            await cubit.getLabelsCubit();
+                                        List<NestedMenuItem> nestedMenuItems =
+                                            data
+                                                .map((item) =>
+                                                    NestedMenuItem.fromJson(
+                                                        item))
+                                                .toList();
 
                                         showDialog(
                                           context: context,
                                           builder: (BuildContext context) {
                                             return NestedMenuPage(
                                               menuItems: nestedMenuItems,
+                                              cubit: state,
                                             );
                                           },
                                         );
@@ -282,6 +306,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                               builder: (BuildContext context) {
                                                 return NestedMenuPage(
                                                   menuItems: nestedMenuItems,
+                                                  cubit: state,
                                                 );
                                               },
                                             );
@@ -366,23 +391,36 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     );
   }
 
+  bool checkCall = false;
+
   Future<void> handleCallAPI(
       BuildContext context, TicketDetailState state) async {
-    List<dynamic> data = await cubit.getLabelsCubit();
-    List<NestedMenuItem> nestedMenuItems =
-        data.map((item) => NestedMenuItem.fromJson(item)).toList();
+    if (checkCall == false) {
+      try {
+        checkCall = true;
+        List<dynamic> data = await cubit.getLabelsCubit();
+        List<NestedMenuItem> nestedMenuItems =
+            data.map((item) => NestedMenuItem.fromJson(item)).toList();
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return BlocProvider.value(
+              value: cubit,
+              child: NestedMenuPage(
+                menuItems: nestedMenuItems,
+                cubit: state,
+              ),
+            );
+          },
+        );
+      } finally {
+        checkCall = false;
+      }
+    }
 
     // ignore: use_build_context_synchronously
     // action.actionshowDialogLabel(context, AppString.textLabel, data, state,
     //     parent: 0);
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return NestedMenuPage(
-          menuItems: nestedMenuItems,
-        );
-      },
-    );
   }
   // ignore: use_build_context_synchronously
 

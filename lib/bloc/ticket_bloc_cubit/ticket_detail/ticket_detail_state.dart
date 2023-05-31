@@ -27,6 +27,7 @@ enum StatusDetail {
   failure,
   failureSearch,
   loadingImage,
+  loadingData,
   loadingLabel,
   loadingTag,
   public,
