@@ -31,10 +31,10 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'bloc/ticket_bloc/ticket_bloc.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'model/home/contacts/contact.dart';
+import 'model/home/ticket/ticket/tickets.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -51,8 +51,10 @@ Future main() async {
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
-
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  //handle event when in open,in use
+  //FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  //handle event when have listen
+  FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
 
   runApp(
     MultiRepositoryProvider(
@@ -101,14 +103,11 @@ class _MyAppState extends State<MyApp> {
     final customersRepo = ContactsRepo();
     final seemoreRepo = SeemoreRepository();
     final notifiRepo = NotificationRepo();
-    final SocketChat socket = SocketChat();
+    final socket = SocketChat();
     PreferenceUtils.init();
 
     return MultiBlocProvider(
       providers: [
-        BlocProvider<TicketBloc>(
-          create: (context) => TicketBloc(),
-        ),
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo, socket),
             // lazy: false,
@@ -123,7 +122,7 @@ class _MyAppState extends State<MyApp> {
             child: ChatsScreen(SIPUAHelper())),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
-          child: ContactScreen(SIPUAHelper()),
+          child: ContactScreen(),
         ),
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo, socket),

@@ -14,6 +14,7 @@ enum StateStatus {
 
 class TicketNewState {
   bool isSend;
+  int private;
   final StateStatus state;
   final String message;
   final String request;
@@ -50,6 +51,7 @@ class TicketNewState {
       this.onTapCategory = const [],
       this.checkKindSend = false,
       this.isSend = false,
+      this.private = 0,
       this.files = const [],
       this.contacts = const Contacts.empty(),
       this.labels = const [],
@@ -80,6 +82,7 @@ class TicketNewState {
       List<XFile>? images,
       List<String>? onTapCategory,
       bool? isSend,
+      int? private,
       bool? checkKindSend,
       Contacts? contacts,
       String? message,
@@ -118,6 +121,7 @@ class TicketNewState {
         dbPriority: dbPriority ?? this.dbPriority,
         categorys: categorys ?? this.categorys,
         category1: category1 ?? this.category1,
+        private: private ?? this.private,
         category: category ?? this.category,
         request: request ?? this.request,
         idRequester: idRequester ?? this.idRequester,

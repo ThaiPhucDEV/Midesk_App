@@ -20,6 +20,7 @@ enum StatusDetail {
   init,
   loading,
   success,
+  update,
   reStoresuccess,
   removeSuccess,
   exitsTagLabel,

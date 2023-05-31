@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -5,6 +7,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
+import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 
@@ -13,32 +16,22 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dar
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../libs/debounce.dart';
-import '../../../libs/src/sip_ua_helper.dart';
 import '../../../utils/app_string.dart';
 import '../../navigation/Argument/agrument.dart';
+import 'customer/screen_information.dart';
+import 'customer/screen_new_contact.dart';
 
 class ContactScreen extends StatefulWidget {
-  final SIPUAHelper? _helper;
-  ContactScreen(this._helper, {Key? key, this.controllerScroll})
-      : super(key: key);
+  ContactScreen({Key? key, this.controllerScroll}) : super(key: key);
   ScrollController? controllerScroll;
   @override
   State<ContactScreen> createState() => _ContactScreenState();
 }
 
-class _ContactScreenState extends State<ContactScreen>
-    implements SipUaHelperListener {
+class _ContactScreenState extends State<ContactScreen> {
   bool? isVisib = false;
   late ContactsCubit _bloc;
   TextEditingController _controller = TextEditingController();
-  SIPUAHelper? get helper => widget._helper;
-  late RegistrationState registerState;
-
-  Icon actionIcon = const Icon(Icons.search, color: Colors.white);
-  Widget appBarTitle = const Text(
-    AppString.textContact,
-    style: TextStyle(color: Colors.white),
-  );
 
   @override
   void initState() {
@@ -47,43 +40,14 @@ class _ContactScreenState extends State<ContactScreen>
     _bloc.fetchContacts();
     super.initState();
     widget.controllerScroll?.addListener(_scrollListener);
-    // helper!.addSipUaHelperListener(this);
-    // initialRegister();
-  }
-
-  @override
-  deactivate() {
-    super.deactivate();
-    helper!.removeSipUaHelperListener(this);
-  }
-
-  void initialRegister() {
-    final Map<String, String> _wsExtraHeaders = {
-      'Origin': ' https://sipproxy02-2020.mipbx.vn',
-      'Host': 'sipproxy03-2020.mipbx.vn:4533'
-    };
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
-    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:1223@pbx57.mipbx.vn";
-    settings.authorizationUser = "1223";
-    settings.password = "5353bc6962959e2a10e449ca642a5ac";
-    settings.displayName = "1223";
-    settings.userAgent = 'Sip Client';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    helper!.start(settings);
-  }
-
-  @override
-  void registrationStateChanged(RegistrationState state) {
-    print("[TAG] + $state");
-    setState(() {
-      registerState = state;
-    });
   }
 
   var _debounce = Debouncer();
+  Icon actionIcon = const Icon(Icons.search, color: Colors.white);
+  Widget appBarTitle = const Text(
+    AppString.textContact,
+    style: TextStyle(color: Colors.white),
+  );
   void onSearch() {
     print('get search from keyword: ${_controller.text}');
     _bloc.searchContactsCubit(data: _controller.text);
@@ -317,7 +281,7 @@ class _ContactScreenState extends State<ContactScreen>
                         onTap: () {
                           Navigator.pushNamed(
                               context, RoutePaths.screen_inforContact,
-                              arguments: ArgInforContact(helper,
+                              arguments: ArgInforContact(SIPUAHelper(),
                                   contact: state.contact,
                                   id: state.contacts[index].id));
                           context
@@ -345,23 +309,5 @@ class _ContactScreenState extends State<ContactScreen>
         ]);
       },
     );
-  }
-
-  @override
-  void callStateChanged(Call call, CallState state) {
-    //NO OP
-  }
-
-  @override
-  void transportStateChanged(TransportState state) {}
-
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    // NO OP
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // NO OP
   }
 }

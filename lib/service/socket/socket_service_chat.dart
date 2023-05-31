@@ -14,7 +14,7 @@ import '../../network/rest_api.dart';
 class SocketChat {
   io.Socket _socket = io.io(serverUrlChat, {
     "transports": ['websocket'],
-    "autoConnect": false
+    "autoConnect": true
   });
   String _userName = '';
 
@@ -22,9 +22,9 @@ class SocketChat {
 
   connect() async {
     try {
-      Map<String, dynamic>? userMap =
-          jsonDecode(PreferenceUtils.getString("profile")!);
-      var user = User.fromJson(userMap!);
+      Map<String, dynamic> userMap =
+          jsonDecode(PreferenceUtils.getString("profile") ?? "");
+      var user = User.fromJson(userMap);
       String fullname = user.data_user.fullname;
       _socket.connect();
       _socket.on('connect', (data) {
@@ -37,22 +37,15 @@ class SocketChat {
           'array_team': "",
           'exten': 888888
         });
-        print('connected');
+        print('=========XXX=======socket connected=========XXX=======');
       });
     } catch (e) {
-      print(e);
+      print('CANNOT CONNECT WITH SOCKET ' + e.toString());
     }
   }
 
   void setUserName(String name) {
     _userName = name;
-  }
-
-  handleNotification(Function(List<dynamic>) onData) {
-    _socket.on('NEW NOTIFI', (data) {
-      print('DATA NOFITICATION:  ' + data.toString());
-      onData(data);
-    });
   }
 
   handleTyping(Function(Map<String, dynamic>) onData) {
@@ -63,7 +56,7 @@ class SocketChat {
   }
 
   handleUpdate(Function(List<dynamic>) onData) {
-    _socket.on("NEW_UPDATE_TICKETxx", (data) {
+    _socket.on("NEW_UPDATE_TICKET", (data) {
       onData(data);
       print('UPDATE TICKETTTT' + data.toString());
     });
@@ -241,6 +234,7 @@ class SocketChat {
   }
 
   void dispose() {
+    print('===dispore/disconnect socket====');
     _socket.dispose();
   }
 }

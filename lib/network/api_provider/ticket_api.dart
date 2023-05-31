@@ -24,10 +24,10 @@ class TicketAPI {
       required int id}) async {
     try {
       var param = {
-        'page': '1',
+        'page': page,
         'order_by': "id:desc",
         'datetime': filterTimeFilter.time,
-        'search_or': 'status<like>${filterTicketStatus.status}'
+        'search': 'status<like>${filterTicketStatus.status}'
       };
       var res = await _apiDioHttpProvider.dioGetRequest(
           '${ConstantBase.filterTicketsContactApi}$id',
@@ -615,6 +615,7 @@ class TicketAPI {
       required int idAssign,
       required String content,
       required int idPriority,
+      required int private,
       required String idCategory,
       // List<XFile>? images,
       List<XFile>? files,
@@ -632,6 +633,7 @@ class TicketAPI {
       'content': content,
       'label': idLabel,
       'priority': idPriority,
+      'private': private,
       'category': idCategory,
       'tags': idTag,
       'assign_agent': idAssign,
@@ -660,6 +662,7 @@ class TicketAPI {
       required int idAssign,
       required String content,
       required int idPriority,
+      required int private,
       required String idCategory,
       // List<XFile>? images,
       List<XFile>? files,
@@ -679,6 +682,7 @@ class TicketAPI {
       'priority': idPriority,
       'category': idCategory,
       'tags': idTag,
+      'private': private,
       'assign_agent': idAssign,
       'contact[name]': contact.fullname,
       'contact[phone]': contact.phone,

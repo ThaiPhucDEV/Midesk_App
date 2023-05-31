@@ -9,6 +9,7 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../model/home/contacts/contacts.dart';
+import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/user/User.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../service/socket/socket_service_viewticket.dart';
@@ -26,24 +27,27 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   TicketDetailCubit(
       this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat)
       : super(TicketDetailState());
-  String id = '';
-  var name = '';
+  int idTickett = 0;
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
   initSocketChat() {
+    var data = User.fromJson(userMap);
+    dynamic idAgent = data.data_user.agent_id;
     socketChat.connect();
     socketChat.handleUpdate(
       (data) {
-        //event from server
-        // String id = p0[0]['ticket_id'].toString();
-        // fetchTicket(id: id);
-        if (state.ticketstatus == StatusDetail.loadingImage) {
-          emit(state.copyWith(checkLoad: false));
-        } else {
-          emit(state.copyWith(checkLoad: true));
+        idTickett = data[0]['ticket_id'];
+        var rs = Content.fromJson(jsonDecode(data[0]['content']));
+        print('RESULT SOCKET ALERT UPDATE + ' + rs.toString());
+
+        idTickett = data[0]['ticket_id'];
+        if (idTickett == state.ticket.id) {
+          if (idAgent == rs.createby.id) {
+            emit(state.copyWith(checkLoad: false));
+          } else {
+            emit(state.copyWith(checkLoad: true));
+          }
         }
-        print('status listent :' + state.ticketstatus.toString());
-        id = data[0]['ticket_id'].toString();
-        name = data[0]["content"];
-        print('NAME ' + name);
       },
     );
   }
@@ -52,8 +56,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketstatus: StatusDetail.success, checkLoad: false));
   }
 
-  alertUpdateTicket() {
-    fetchTicket(id: id);
+  actionAlertUpdate() {
+    fetchTicket(id: '$idTickett');
   }
 
   initSocketTicket(int data) {

@@ -8,8 +8,6 @@ import 'package:html/parser.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/date_common.dart';
 
@@ -85,62 +83,16 @@ class _ItemTicketState extends State<ItemTicket>
     return ValueListenableBuilder<bool>(
         valueListenable: isVisible,
         builder: (_, value, child) => InkWell(
-            onLongPress: () {
-              isVisible.value = !value;
-              // kiểm tra value == false vì sau khi onPress value trong hàm này chưa đổi
-              if (value == false) {
-                // context.read<TicketBloc>().selected.add(widget.ticket);
-                BlocProvider.of<TicketBloc>(context).add(onLoadingTicket());
-              } else {
-                // context.read<TicketBloc>().selected.remove(widget.ticket);
-              }
-              // context.read<TicketBloc>().add(onLoadingTicket());
-            },
             onTap: () {
-              if (context.read<TicketBloc>().selected.isEmpty) {
-                // Navigator.push(_, MaterialPageRoute(builder: (context) {
-                //   return BlocProvider.value(
-                //     value: BlocProvider.of<TicketDetailCubit>(context),
-                //     // create: (context) => context.read<TicketRepository>(),
-                //     child: DetailTicketScreen(
-                //         id: widget.id,
-                //         indexx: widget.indexx,
-                //         titleTicket: widget.title),
-                //   );
-                // }
-                var onTap = BlocProvider.of<TicketDetailCubit>(context);
-                onTap.initSocketTicket(widget.id);
-                Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                        arguments: ArgDetailTicket(
-                            index: widget.indexx,
-                            id: widget.id,
-                            isDeleted: widget.isDeleted))
-                    .then((e) => setState(() {
-                          isCount = isCount + 1;
-                          _cubit.loadTicketBack(id: id);
-                          // _cubit.loadTicketBack(id: id);
-                          // context
-                          //     .read<NotificationCubit>()
-                          //     .fetchNotifications(id: id);
-                        }));
-              }
-
-              // nếu selected không chứa ticket và selected không rỗng
-              if (!context
-                      .read<TicketBloc>()
-                      .selected
-                      .contains(widget.ticket) &&
-                  context.read<TicketBloc>().selected.isNotEmpty) {
-                // context.read<TicketBloc>().selected.add(widget.ticket);
-                isVisible.value = true;
-              } else {
-                context.read<TicketBloc>().selected.remove(widget.ticket);
-                context.read<TicketBloc>().add(onLoadingTicket());
-                isVisible.value = false;
-              }
-
-              print('danh sách đang đc chọn');
-              print(context.read<TicketBloc>().selected);
+              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                      arguments: ArgDetailTicket(
+                          index: widget.indexx,
+                          id: widget.id,
+                          isDeleted: widget.isDeleted))
+                  .then((e) => setState(() {
+                        isCount = isCount + 1;
+                        _cubit.loadTicketBack(id: id);
+                      }));
             },
             child: _buildBody(context)));
   }
