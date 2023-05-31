@@ -63,7 +63,7 @@ class ConstantBase {
   // Contact v2
   static String getContactsV2 = 'v2/contact/';
 
-  static String getAllContact = 'v2/contact';
+  static String getAllContact = 'v3/contact';
 
   // Notification v2
   static String getAllNotification = "v2/notification/"; // GET ALL NOTIFICATION
