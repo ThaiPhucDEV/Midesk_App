@@ -338,9 +338,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(
           status: StateStatus.loading, message: "loading status"));
     }
-    emit(state.copyWith(
-      status: StateStatus.loading,
-    ));
+    emit(state.copyWith(status: StateStatus.loading));
     await repository
         .fetchTicketContacts(
             page: 1,
@@ -348,6 +346,13 @@ class TicketsCubit extends Cubit<TicketsState> {
             filter: filter,
             filterTicketStatus: filterTicketStatus)
         .then((value) {
+      int lengthTotal = value.total;
+      int lengthTo = value.to;
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
       emit(state.copyWith(
           contacts: value,
           status: StateStatus.success,
