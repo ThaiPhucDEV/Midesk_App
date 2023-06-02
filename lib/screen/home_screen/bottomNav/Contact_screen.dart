@@ -271,7 +271,7 @@ class _ContactScreenState extends State<ContactScreen> {
                               padding: const EdgeInsets.all(10.0),
                               alignment: Alignment.center,
                               child: const Text(
-                                'No more ticket to load!',
+                                'No more contact to load!',
                                 style: TextStyle(
                                     fontSize: 14.0, color: Colors.black54),
                               ));

@@ -178,7 +178,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                 padding: const EdgeInsets.all(10.0),
                                 alignment: Alignment.center,
                                 child: const Text(
-                                  'No more ticket to load!',
+                                  'No more notification to load!',
                                   style: TextStyle(
                                       fontSize: 14.0, color: Colors.black54),
                                 ));

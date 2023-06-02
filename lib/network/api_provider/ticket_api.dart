@@ -142,7 +142,7 @@ class TicketAPI {
         break;
       case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
         params2 = {'order_by': 'id:desc'};
-        url = 'pending/ticket';
+        url = 'v2/pending/ticket';
         params.addAll(params2);
         break;
       case TicketsFilter.processed:
