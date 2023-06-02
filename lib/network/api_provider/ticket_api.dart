@@ -190,8 +190,7 @@ class TicketAPI {
     try {
       // var res =
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.filterTicket, params: params);
-      var res = await _apiDioHttpProvider
-          .dioGetRequest(url, params: params);
+      var res = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       print('[TEST] Ticket params::::\n + {$params}');
       print('[TEST] Ticket Data::::\n + {$res}');
       // if (res != null) {
@@ -303,7 +302,8 @@ class TicketAPI {
       int? idCategory,
       int? idRequester}) async {
     try {
-      var result = await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateTicketWithID}$id', body: {
+      var result = await _apiDioHttpProvider
+          .dioPutRequest('${ConstantBase.updateTicketWithID}$id', body: {
         "title": status,
         "label": idLabel,
         "category": idCategory,

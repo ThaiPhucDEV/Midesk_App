@@ -168,9 +168,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                         borderRadius: BorderRadius.circular(25)),
                     child: Padding(
                       padding: const EdgeInsets.only(top: 22.0),
-                      child: ItemLoading(
-                        title: '',
-                      ),
+                      child: ItemLoading(title: ''),
                     ),
                   ),
                 ),

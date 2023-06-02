@@ -212,7 +212,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                           _filterdialogticket();
                         },
                       ),
-                    if (DefaultTabController.of(context)?.index == 0)
+                    if (DefaultTabController.of(context).index == 0)
                       // PopupMenuButton(
                       //   padding: EdgeInsets.zero,
                       //   enabled: true,

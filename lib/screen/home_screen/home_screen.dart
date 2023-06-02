@@ -350,7 +350,7 @@ class _HomeScreenState extends State<HomeScreen> {
           return TicketScreen(scrollController: scrollController);
           break;
         case 1:
-          return ContactScreen();
+          return ContactScreen(controllerScroll: scrollController);
           break;
         case 2:
           return NotifiScreen(controllerScroll: scrollController);

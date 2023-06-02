@@ -96,7 +96,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("release-key.keystore")
+            storeFile file("midesk_key.keystore")
             storePassword 'password'
             keyAlias 'alias'
             keyPassword 'password'
