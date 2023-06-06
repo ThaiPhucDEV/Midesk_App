@@ -76,8 +76,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
     await Future.wait([
       // this.fetchRequester(),
-      this.fetchDepartmentsCubit(),
-      this.getCategorysCubit(),
+      // this.fetchDepartmentsCubit(),
+      // this.getCategorysCubit(),
       // this.getLabelsCubit(),
       this.getTags()
     ]).then((value) {
@@ -198,9 +198,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   //aget lable
   Future getLabelsCubit({int idParent = 0}) async {
+    emit(state.copyWith(state: StateStatus.loadingData));
     var labels = await ticketRepo.getLabels(idParent: idParent);
+    emit(state.copyWith(state: StateStatus.success));
     return labels;
-    // emit(state.copyWith(labels: labels, state: StateStatus.success));
   }
 
   changePriority(String data) {
@@ -253,8 +254,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   Future getTags() async {
-    await ticketRepo.getTagsRepo().then((value) =>
-        emit(state.copyWith(state: StateStatus.success, tags: value)));
+    // emit(state.copyWith(state: StateStatus.loadingData));
+    await ticketRepo.getTagsRepo().then((value) {
+      emit(state.copyWith(state: StateStatus.success, tags: value));
+    });
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
@@ -288,6 +291,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   //-get category
   Future getCategorysCubit({int idParent = 0, String data = ''}) async {
+    emit(state.copyWith(state: StateStatus.loadingData));
     var categorys = await ticketRepo.getCategorys(idParent: idParent);
     emit(state.copyWith(categorys: categorys, state: StateStatus.success));
     return categorys;

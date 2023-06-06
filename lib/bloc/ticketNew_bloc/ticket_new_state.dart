@@ -9,7 +9,8 @@ enum StateStatus {
   loadDepartmentFailed,
   submitted,
   loadingImage,
-  loadingDepartment
+  loadingDepartment,
+  loadingData
 }
 
 class TicketNewState {

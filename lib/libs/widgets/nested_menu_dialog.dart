@@ -10,6 +10,7 @@ import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/app_string.dart';
 
 import '../../components/text_customize.dart';
+import '../debounce.dart';
 
 class NestedMenuItem {
   final int id;
@@ -44,14 +45,18 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
   List<NestedMenuItem> currentMenuItems = [];
   List<NestedMenuItem> resultSearch = <NestedMenuItem>[];
   var getDataEmpty = <NestedMenuItem>[];
+  bool check = false;
   List<NestedMenuItem> original = [];
   TextEditingController controller = TextEditingController();
   void updateMenu(List<NestedMenuItem> menu) {
     setState(() {
       currentMenuItems = menu;
       original = currentMenuItems;
+      controller.text = '';
     });
   }
+
+  var time = Debouncer();
 
   Widget buildMenu(List<NestedMenuItem> menuItems) {
     var bloc;
@@ -59,58 +64,80 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
         ? bloc = BlocProvider.of<TicketNewCubit>(context)
         : bloc = BlocProvider.of<TicketDetailCubit>(context);
 
-    return ListView.builder(
-      itemCount: menuItems.length,
-      itemBuilder: (BuildContext context, int index) {
-        var item = menuItems[index];
-        bool next_arrow = menuItems[index].children.isNotEmpty ? false : true;
-        return GestureDetector(
-          onTap: () {
-            if (item.children.isNotEmpty) {
-              updateMenu(item.children);
-            } else {
-              // print('==============================================');
-              // print(menuItems[index].name);
-              if (widget.cubit is TicketNewState) {
-                bloc.changeLabel(
-                  idLabel: item.id.toString(),
-                  data: item.name,
-                );
-                Navigator.of(context).pop();
-              } else {
-                bloc.updateLabelTicketCubit(
-                    idLabel: item.id,
-                    id: bloc.getInFoTicket().id,
-                    label: bloc.getInFoTicket().getTicketLabel.name,
-                    newName: menuItems[index].name);
-                bloc.selectLabel(menuItems[index].name);
-                Navigator.of(context).pop();
-              }
-            }
-          },
-          child: Container(
-            margin: const EdgeInsets.symmetric(vertical: 4.0),
-            color: Colors.white,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Text(item.name),
-                ),
-                IconButton(
-                    onPressed: () {},
-                    icon: next_arrow
-                        ? const SizedBox()
-                        : const Icon(
-                            Icons.arrow_right,
-                            size: 25,
-                          ))
-              ],
-            ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (check == true)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              SizedBox(),
+              Text(
+                'Suggest',
+                style: TextStyleCustom.dynamicLightTextStyle(
+                    fontStyle: FontStyle.italic,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400),
+              ),
+            ],
           ),
-        );
-      },
+        Expanded(
+          child: ListView.builder(
+            itemCount: menuItems.length,
+            itemBuilder: (BuildContext context, int index) {
+              var item = menuItems[index];
+              bool next_arrow =
+                  menuItems[index].children.isNotEmpty ? false : true;
+              return GestureDetector(
+                onTap: () {
+                  if (item.children.isNotEmpty) {
+                    updateMenu(item.children);
+                  } else {
+                    // print('==============================================');
+                    // print(menuItems[index].name);
+                    if (widget.cubit is TicketNewState) {
+                      bloc.changeLabel(
+                        idLabel: item.id.toString(),
+                        data: item.name,
+                      );
+                      Navigator.of(context).pop();
+                    } else {
+                      bloc.updateLabelTicketCubit(
+                          idLabel: item.id,
+                          id: bloc.getInFoTicket().id,
+                          label: bloc.getInFoTicket().getTicketLabel.name,
+                          newName: menuItems[index].name);
+                      bloc.selectLabel(menuItems[index].name);
+                      Navigator.of(context).pop();
+                    }
+                  }
+                },
+                child: Container(
+                  margin: const EdgeInsets.symmetric(vertical: 4.0),
+                  color: Colors.white,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Text(item.name),
+                      ),
+                      IconButton(
+                          onPressed: () {},
+                          icon: next_arrow
+                              ? const SizedBox()
+                              : const Icon(
+                                  Icons.arrow_right,
+                                  size: 25,
+                                ))
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 
@@ -119,7 +146,21 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
     super.initState();
     currentMenuItems = widget.menuItems;
     original = currentMenuItems;
+    controller.addListener(
+      () {
+        print('text SEARCH' + controller.text);
+        if (controller.text.isEmpty) {
+          check = false;
+        }
+      },
+    );
     print('example original ' + original.toString());
+  }
+
+  @override
+  void dispose() {
+    time.dispose();
+    super.dispose();
   }
 
   @override
@@ -162,24 +203,14 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                   child: TextFormField(
                     onSaved: (data) {},
                     onChanged: (value) {
-                      // Future.delayed(Duration(seconds: 3), () {
-                      String query = value.toLowerCase();
-                      if (value.isEmpty || value == "") {
+                      String query = controller.text.toLowerCase();
+                      if (query.isEmpty || query == "") {
                         widget.menuItems = original;
-                        print('DATA EMPTY' + widget.menuItems.toString());
                         updateMenu(widget.menuItems);
-                        setState(() {});
                       }
-                      currentMenuItems.forEach(
-                        (element) {
-                          var data = element.name.toLowerCase();
-                          if (data.contains(query)) {
-                            resultSearch.add(element);
-                          }
-                        },
-                      );
-                      currentMenuItems = resultSearch;
-                      setState(() {});
+                      time.run(milisecon: 2000, () {
+                        hanldeSearch();
+                      });
                     },
                     controller: controller,
                     decoration: InputDecoration(
@@ -187,10 +218,24 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                         hintStyle: const TextStyle(color: kCFCFCF),
                         suffixIcon: IconButton(
                           icon: const Icon(Icons.search),
-                          onPressed: () {},
+                          onPressed: () {
+                            hanldeSearch();
+                          },
                         )),
                   ),
                 ),
+                if (check == true)
+                  Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.only(top: 10.0),
+                    child: Text(
+                      AppString.textSearchFailNameContact,
+                      style: TextStyleCustom.dynamicLightTextStyle(
+                          fontStyle: FontStyle.italic,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w300),
+                    ),
+                  ),
                 if (currentMenuItems.isEmpty)
                   Expanded(
                     child: Center(
@@ -215,5 +260,32 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
         ),
       ),
     );
+  }
+
+  void hanldeSearch() {
+    String query = controller.text.toLowerCase();
+
+    currentMenuItems.forEach(
+      (element) {
+        var data = element.name.toLowerCase();
+        if (data.contains(query)) {
+          resultSearch.add(element);
+        }
+      },
+    );
+    currentMenuItems = resultSearch;
+
+    setState(() {});
+    if (currentMenuItems.isEmpty) {
+      currentMenuItems = original;
+    }
+    if (currentMenuItems.length == original.length) {
+      setState(() {
+        check = true;
+      });
+    }
+    if (resultSearch.isNotEmpty || controller.text.isEmpty) {
+      check = false;
+    }
   }
 }

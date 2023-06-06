@@ -278,12 +278,32 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               Scaffold(
                 body: loadingWidget(title: AppString.textUpdating),
                 backgroundColor: Colors.transparent,
-              )
+              ),
             ],
           );
         }
 
-        return buildBody(context, state);
+        return Stack(children: [
+          buildBody(context, state),
+          if (state.state == StateStatus.loadingData)
+            Scaffold(
+              backgroundColor: Color.fromARGB(179, 17, 16, 16),
+              body: Center(
+                child: Container(
+                  height: 200,
+                  width: 300,
+                  child: Dialog(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25)),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 22.0),
+                      child: ItemLoading(title: 'Loading...'),
+                    ),
+                  ),
+                ),
+              ),
+            )
+        ]);
       }),
     );
   }

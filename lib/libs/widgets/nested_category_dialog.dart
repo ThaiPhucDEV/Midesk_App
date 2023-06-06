@@ -51,6 +51,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
     setState(() {
       currentMenuItems = menu;
       original = currentMenuItems;
+      controller.text = '';
     });
   }
 
@@ -65,63 +66,85 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
-      child: ListView.builder(
-        itemCount: menuItems.length,
-        itemBuilder: (BuildContext context, int index) {
-          var item = menuItems[index];
-          bool next_arrow = menuItems[index].children.isNotEmpty ? false : true;
-          return GestureDetector(
-            onTap: () {
-              var item = menuItems[index];
-              bool next_arrow =
-                  menuItems[index].children.isNotEmpty ? false : true;
-              if (item.children.isNotEmpty) {
-                bloc is TicketNewCubit
-                    ? bloc.onTapCategoryCubit(item.name)
-                    : bloc.selectCategory(item.name);
-
-                updateMenu(item.children);
-              } else {
-                if (widget.state is TicketNewState) {
-                  listCategorySelected.add(item.name);
-                  bloc.onTapCategoryCubit(item.name);
-                  bloc
-                      .changeCategory(
-                          data: item.name, idcate: item.id.toString())
-                      .whenComplete(() => Navigator.of(context).pop());
-                  bloc.onTapCategoryCubit(item.name);
-                } else {
-                  bloc.isSend(valueNew: true);
-                  bloc.changeIdCategory(item.id);
-                  bloc.selectCategory(item.name);
-                  Navigator.of(context).pop();
-                }
-              }
-            },
-            child: Container(
-              margin: const EdgeInsets.symmetric(vertical: 4.0),
-              color: Colors.white,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    width: SizeExtension.maxWidth * 0.7,
-                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                    child: Text(item.name),
-                  ),
-                  IconButton(
-                      onPressed: () {},
-                      icon: next_arrow
-                          ? const SizedBox()
-                          : const Icon(
-                              Icons.arrow_right,
-                              size: 25,
-                            ))
-                ],
-              ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (check == true)
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                SizedBox(),
+                Text(
+                  'Suggest',
+                  style: TextStyleCustom.dynamicLightTextStyle(
+                      fontStyle: FontStyle.italic,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w400),
+                ),
+              ],
             ),
-          );
-        },
+          Expanded(
+            child: ListView.builder(
+              itemCount: menuItems.length,
+              itemBuilder: (BuildContext context, int index) {
+                var item = menuItems[index];
+                bool next_arrow =
+                    menuItems[index].children.isNotEmpty ? false : true;
+                return GestureDetector(
+                  onTap: () {
+                    var item = menuItems[index];
+                    bool next_arrow =
+                        menuItems[index].children.isNotEmpty ? false : true;
+                    if (item.children.isNotEmpty) {
+                      bloc is TicketNewCubit
+                          ? bloc.onTapCategoryCubit(item.name)
+                          : bloc.selectCategory(item.name);
+
+                      updateMenu(item.children);
+                    } else {
+                      if (widget.state is TicketNewState) {
+                        listCategorySelected.add(item.name);
+                        bloc.onTapCategoryCubit(item.name);
+                        bloc
+                            .changeCategory(
+                                data: item.name, idcate: item.id.toString())
+                            .whenComplete(() => Navigator.of(context).pop());
+                        bloc.onTapCategoryCubit(item.name);
+                      } else {
+                        bloc.isSend(valueNew: true);
+                        bloc.changeIdCategory(item.id);
+                        bloc.selectCategory(item.name);
+                        Navigator.of(context).pop();
+                      }
+                    }
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 4.0),
+                    color: Colors.white,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          width: SizeExtension.maxWidth * 0.7,
+                          padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                          child: Text(item.name),
+                        ),
+                        IconButton(
+                            onPressed: () {},
+                            icon: next_arrow
+                                ? const SizedBox()
+                                : const Icon(
+                                    Icons.arrow_right,
+                                    size: 25,
+                                  ))
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -134,6 +157,9 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
     controller.addListener(
       () {
         print('text SEARCH' + controller.text);
+        if (controller.text.isEmpty) {
+          check = false;
+        }
       },
     );
     print('example original ' + original.toString());
@@ -145,6 +171,8 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
     time.dispose();
     super.dispose();
   }
+
+  bool check = false;
 
   @override
   Widget build(BuildContext context) {
@@ -191,23 +219,9 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         widget.menuItems = original;
                         updateMenu(widget.menuItems);
                       }
-                      // time.run(milisecon: 2000, () {
-                      //   String query = controller.text.toLowerCase();
-                      //   if (value.isEmpty || value == "") {
-                      //     widget.menuItems = original;
-                      //     updateMenu(widget.menuItems);
-                      //   }
-                      //   currentMenuItems.forEach(
-                      //     (element) {
-                      //       var data = element.name.toLowerCase();
-                      //       if (data.contains(query)) {
-                      //         resultSearch.add(element);
-                      //       }
-                      //     },
-                      //   );
-                      //   currentMenuItems = resultSearch;
-                      //   setState(() {});
-                      // });
+                      time.run(milisecon: 2000, () {
+                        hanldeSearch();
+                      });
                     },
                     controller: controller,
                     decoration: InputDecoration(
@@ -216,32 +230,21 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         suffixIcon: IconButton(
                           icon: const Icon(Icons.search),
                           onPressed: () {
-                            String query = controller.text.toLowerCase();
-
-                            currentMenuItems.forEach(
-                              (element) {
-                                var data = element.name.toLowerCase();
-                                if (data.contains(query)) {
-                                  resultSearch.add(element);
-                                }
-                              },
-                            );
-                            currentMenuItems = resultSearch;
-                            setState(() {});
+                            hanldeSearch();
                           },
                         )),
                   ),
                 ),
-                if (currentMenuItems.isEmpty)
-                  Expanded(
-                    child: Center(
-                      child: Text(
-                        AppString.textSearchFailNameContact,
-                        style: TextStyleCustom.dynamicLightTextStyle(
-                            fontStyle: FontStyle.italic,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w300),
-                      ),
+                if (check == true)
+                  Container(
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.only(top: 10.0),
+                    child: Text(
+                      AppString.textSearchFailNameContact,
+                      style: TextStyleCustom.dynamicLightTextStyle(
+                          fontStyle: FontStyle.italic,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w300),
                     ),
                   ),
                 Expanded(
@@ -256,5 +259,32 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
         ),
       ),
     );
+  }
+
+  void hanldeSearch() {
+    String query = controller.text.toLowerCase();
+
+    currentMenuItems.forEach(
+      (element) {
+        var data = element.name.toLowerCase();
+        if (data.contains(query)) {
+          resultSearch.add(element);
+        }
+      },
+    );
+    currentMenuItems = resultSearch;
+
+    setState(() {});
+    if (currentMenuItems.isEmpty) {
+      currentMenuItems = original;
+    }
+    if (currentMenuItems.length == original.length) {
+      setState(() {
+        check = true;
+      });
+    }
+    if (resultSearch.isNotEmpty || controller.text.isEmpty) {
+      check = false;
+    }
   }
 }
