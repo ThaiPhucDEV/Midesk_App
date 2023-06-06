@@ -19,6 +19,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/libs/widgets/nested_category_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_comment.dart';
@@ -1793,10 +1794,24 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     if (callAPI == false) {
       try {
         callAPI = true;
-        var list = await _cubit.getCategorysCubit();
+        List<dynamic> list = await _cubit.getCategorysCubit();
+        List<NestedCategoryItem> nestedMenuItems =
+            list.map((item) => NestedCategoryItem.fromJson(item)).toList();
         // ignore: use_build_context_synchronously
-        showCategories(parentId: 0, list: list, ticketId: state.ticket.id);
+        // showCategories(parentId: 0, list: list, ticketId: state.ticket.id);
+        // ignore: use_build_context_synchronously
+        showDialog(
+            context: context,
+            builder: (context) {
+              return BlocProvider.value(
+                  value: _cubit,
+                  child: NestedCategoryPage(
+                    menuItems: nestedMenuItems,
+                    state: state,
+                  ));
+            });
       } catch (e) {
+        print(e.toString());
       } finally {
         callAPI = false;
       }
@@ -2483,13 +2498,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                             fontSize: textSeemore,
                                             fontWeight: FontWeight.w500),
                                       ),
-                                      onTap: () {  
-                                      },
+                                      onTap: () {},
                                     ),
                                   )
                                 ],
                               ),
-                           const SizedBox(height: 10)
+                              const SizedBox(height: 10)
                             ],
                           ),
                         ),
@@ -3138,223 +3152,4 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   //     },
   //   );
   // }
-
-  void showCategories(
-      {required int ticketId,
-      required int parentId,
-      required List<dynamic> list}) {
-    _cubit = context.read<TicketDetailCubit>();
-    _cubit.clearSearchCategory();
-    txtSearchCategory.clear();
-    // _cubit.getCategorysCubit();
-    showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
-      barrierColor: Colors.black45,
-      transitionDuration: const Duration(milliseconds: 200),
-      pageBuilder: (BuildContext buildContext, Animation animation,
-          Animation secondaryAnimation) {
-        return BlocConsumer<TicketDetailCubit, TicketDetailState>(
-          bloc: _cubit,
-          listener: (context, state) {
-            print(state.searchedCategories);
-          },
-          builder: (contextt, state) {
-            return Dialog(
-              backgroundColor: Color(0xFFEFEFEF),
-              shape: const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(10.0))),
-              alignment: Alignment.center,
-              child: Container(
-                height: 350,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration:
-                    BoxDecoration(borderRadius: BorderRadius.circular(20)),
-                child: state.loadingCategory
-                    ? Column(mainAxisSize: MainAxisSize.min, children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12.0),
-                          child: Text(
-                            AppString.textCategory,
-                            style: TextStyleCustom.dynamicRegularTextStyle(
-                                fontSize: 18, fontWeight: FontWeight.w500),
-                          ),
-                        ),
-                        Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 8.0),
-                            child: TextFormField(
-                              controller: txtSearchCategory,
-                              decoration: InputDecoration(
-                                hintText: '\t\tSearch',
-                                suffixIcon: IconButton(
-                                  onPressed: () async {
-                                    _cubit.searchCategoryCubit(
-                                        name: txtSearchCategory.text);
-                                  },
-                                  icon: Icon(Icons.search),
-                                ),
-                              ),
-                              onChanged: (_) async {},
-                            )),
-                        Container(
-                          padding: EdgeInsets.only(top: 12.0),
-                          child: CircularProgressIndicator(),
-                          alignment: Alignment.center,
-                        )
-                      ])
-                    : Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12.0),
-                            child: Text(
-                              AppString.textCategory,
-                              style: TextStyleCustom.dynamicRegularTextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 8.0),
-                            child: TextFormField(
-                              controller: txtSearchCategory,
-                              decoration: InputDecoration(
-                                hintText: '\t\tSearch',
-                                suffixIcon: IconButton(
-                                  onPressed: () async {
-                                    _cubit.searchCategoryCubit(
-                                        name: txtSearchCategory.text);
-                                  },
-                                  icon: Icon(Icons.search),
-                                ),
-                              ),
-                              onChanged: (_) async {},
-                            ),
-                          ),
-                          Expanded(
-                            child: ListView(
-                              padding: EdgeInsets.only(top: 5.0),
-                              shrinkWrap: true,
-                              children: [
-                                if (state.searchedCategories.isEmpty)
-                                  for (var item in list)
-                                    InkWell(
-                                      onTap: () async {
-                                        _cubit.isSend(valueNew: true);
-                                        if (item['childs'] == null ||
-                                            item['childs'].isEmpty) {
-                                          _cubit.changeIdCategory(item['id']);
-                                          _cubit.selectCategory(item['name']);
-                                          Navigator.of(context).pop();
-                                        } else {
-                                          Navigator.of(context).pop();
-                                          var list2 = await _cubit
-                                              .getCategorysCubit(
-                                                  idParent: item['id'])
-                                              .whenComplete(() {
-                                            return _cubit.isSend(
-                                                valueNew: true);
-                                          });
-                                          _cubit.selectCategory(item['name']);
-                                          _cubit.plusLevel();
-                                          showCategories(
-                                              ticketId: ticketId,
-                                              parentId: item['id'],
-                                              list: list2);
-                                        }
-                                      },
-                                      child: Container(
-                                        color: Colors.white,
-                                        margin: const EdgeInsets.symmetric(
-                                            horizontal: 5.0, vertical: 5.0),
-                                        padding: EdgeInsets.all(10.0),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            SizedBox(
-                                              width:
-                                                  SizeExtension.maxWidth * 0.55,
-                                              child: Text(item['name'],
-                                                  overflow:
-                                                      TextOverflow.ellipsis),
-                                            ),
-                                            (item['childs'] == null ||
-                                                    item['childs'].isEmpty)
-                                                ? Icon(null)
-                                                : Icon(Icons.arrow_right)
-                                          ],
-                                        ),
-                                      ),
-                                    )
-                                else
-                                  for (var item in state.searchedCategories)
-                                    InkWell(
-                                      onTap: () async {
-                                        if (item['childs'] == null ||
-                                            item['childs'].isEmpty) {
-                                          _cubit.changeIdCategory(item['id']);
-                                          _cubit.selectCategory(item['name']);
-
-                                          Navigator.of(context).pop();
-                                        } else {
-                                          Navigator.of(context).pop();
-                                          var list2 = await _cubit
-                                              .getCategorysCubit(
-                                                  idParent: item['id'])
-                                              .whenComplete(() {
-                                            return _cubit.isSend(
-                                                valueNew: true);
-                                          });
-                                          _cubit.selectCategory(item['name']);
-                                          _cubit.plusLevel();
-                                          showCategories(
-                                              ticketId: ticketId,
-                                              parentId: item['id'],
-                                              list: list2);
-                                        }
-                                      },
-                                      child: Container(
-                                        color: Colors.white,
-                                        margin: EdgeInsets.symmetric(
-                                            horizontal: 5.0, vertical: 5.0),
-                                        padding: EdgeInsets.all(10.0),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
-                                          children: [
-                                            SizedBox(
-                                              width:
-                                                  SizeExtension.maxWidth * 0.55,
-                                              child: Text(item['name'],
-                                                  overflow:
-                                                      TextOverflow.ellipsis),
-                                            ),
-                                            (item['childs'] == null ||
-                                                    item['childs'].isEmpty)
-                                                ? Icon(null)
-                                                : Icon(Icons.arrow_right)
-                                          ],
-                                        ),
-                                      ),
-                                    )
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 6.0),
-                          const SizedBox(
-                            height: 8.0,
-                          )
-                        ],
-                      ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
 }

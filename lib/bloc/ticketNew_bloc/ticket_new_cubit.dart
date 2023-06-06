@@ -248,10 +248,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(onTapCategory: select));
   }
 
-  Future changeCategory1({required String data, String? idcate}) async {
-    emit(state.copyWith(category1: data, state: StateStatus.success));
-  }
-
   removeSelectedCategories() {
     emit(state.copyWith(onTapCategory: [], tabLevel: 1));
   }
