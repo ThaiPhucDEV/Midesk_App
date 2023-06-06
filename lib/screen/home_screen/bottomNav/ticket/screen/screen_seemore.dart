@@ -1,4 +1,4 @@
-// ignore_for_file: sort_child_properties_last, use_build_context_synchronously, prefer_const_constructors
+// ignore_for_file: sort_child_properties_last, use_build_context_synchronously, prefer_const_constructors, avoid_returning_null_for_void
 
 import 'dart:async';
 import 'dart:convert';
@@ -261,8 +261,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                   deleteIconColor: kWhiteColor,
                                   onDeleted: state.ticket.isDeleted == 0
                                       ? () async {
-                                          var list =
-                                              await cubit.getLabelsCubit();
                                           if (widget.checkPer!) {
                                             if (state
                                                 .selectedLabels.isNotEmpty) {

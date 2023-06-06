@@ -544,14 +544,36 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       int? idRequester,
       required String newName}) async {
     emit(state.copyWith(ticketstatus: StatusDetail.loadingImage));
-    bool check = label.contains(newName);
-    print('====================  ${newName}');
-    if (check == true) {
-      emit(state.copyWith(
-        ticketstatus: StatusDetail.exitsTagLabel,
-        mess: AppString.textLabelExists,
-      ));
-    } else if (check == false) {
+    // bool check = label.contains(newName);
+    // print('====================  ${newName}');
+    // if (check == true) {
+    //   emit(state.copyWith(
+    //     ticketstatus: StatusDetail.exitsTagLabel,
+    //     mess: AppString.textLabelExists,
+    //   ));
+    //   emit(state.copyWith(
+    //     ticketstatus: StatusDetail.success,
+    //   ));
+    // } else {
+    //   await ticketRepo
+    //       .updateTicketRepo(
+    //           id: id, data: title, idLabel: idLabel, idRequester: idRequester)
+    //       .then((value) {
+    //     if (value['status'] == true) {
+    //       emit(state.copyWith(
+    //           ticketstatus: StatusDetail.success,
+    //           isUpdateTitle: false,
+    //           ticket: state.ticket.copyWith(
+    //               getTicketLabel:
+    //                   state.ticket.getTicketLabel.copyWith(name: newName))));
+    //     }
+    //   }).onError((String error, stackTrace) {
+    //     emit(state.copyWith(
+    //         ticketstatus: StatusDetail.updateTagLabelFail, mess: error));
+    //   });
+    // }
+
+    if (!label.contains(newName)) {
       await ticketRepo
           .updateTicketRepo(
               id: id, data: title, idLabel: idLabel, idRequester: idRequester)
@@ -568,6 +590,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         emit(state.copyWith(
             ticketstatus: StatusDetail.updateTagLabelFail, mess: error));
       });
+    } else {
+      emit(state.copyWith(
+        ticketstatus: StatusDetail.exitsTagLabel,
+        mess: AppString.textLabelExists,
+      ));
+      emit(state.copyWith(
+        ticketstatus: StatusDetail.success,
+      ));
     }
   }
 
