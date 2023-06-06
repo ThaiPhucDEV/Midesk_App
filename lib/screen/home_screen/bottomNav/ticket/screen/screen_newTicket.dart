@@ -49,7 +49,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   // var actions = action();
   late TicketNewCubit cubit;
-  late TicketDetailCubit cubitDetails;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final GlobalKey<FormState> _formKey2 = GlobalKey<FormState>();
   List persons = [];
@@ -178,10 +177,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   showCategories(
-      {int? ticketId,
-      required int parentId,
-      required List<dynamic> list,
-      required BuildContext context}) {
+      {int? ticketId, required int parentId, required List<dynamic> list}) {
+    cubit = context.read<TicketNewCubit>();
+    cubit.clearSearchCategory();
+    edittingSearch.clear();
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -192,130 +191,283 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
           return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                  // ignore: sort_child_properties_last
-                  child: DefaultTextStyle(
-                      style: const TextStyle(color: Colors.black),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            alignment: Alignment.center,
-                            padding:
-                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
-                            child: const Text(AppString.textCategory,
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                          Container(
-                            margin:
-                                const EdgeInsets.symmetric(horizontal: 30.0),
-                            child:
-                                Divider(thickness: 1.5, color: Colors.black26),
-                            // child: Card(
-                            //   elevation: 0,
-                            //   color: kEFEFEF,
-                            //   child: Container(
-                            //     padding: EdgeInsets.symmetric(horizontal: 10.0),
-                            //     child: TextFormField(
-                            //       controller: edittingSearch,
-                            //       decoration: InputDecoration(
-                            //           hintText: AppString.textSearch,
-                            //           hintStyle: TextStyle(color: kCFCFCF),
-                            //           suffixIcon: IconButton(
-                            //             icon: Icon(Icons.search),
-                            //             onPressed: () {},
-                            //           )),
-                            //     ),
-                            //   ),
-                            // ),
-                          ),
-                          Container(
-                            height: MediaQuery.of(context).size.height * 0.286,
-                            padding: const EdgeInsets.only(bottom: 15.0),
-                            child: ListView(
-                              padding: const EdgeInsets.only(top: 5.0),
-                              shrinkWrap: true,
-                              children: [
-                                for (var item in list)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 20.0),
-                                    child: Card(
-                                      child: InkWell(
-                                        onTap: () async {
-                                          if (item['childs'] == null ||
-                                              item['childs'].isEmpty) {
-                                            cubit.onTapCategoryCubit(
-                                              item['name'].toString(),
-                                            );
-                                            cubit
-                                                .changeCategory(
-                                                    data:
-                                                        item['name'].toString(),
-                                                    idcate:
-                                                        item['id'].toString())
-                                                .whenComplete(() =>
-                                                    Navigator.of(context)
-                                                        .pop());
-                                            cubit.onTapCategoryCubit(
-                                              item['name'].toString(),
-                                            );
-                                          } else {
-                                            Navigator.of(context).pop();
-                                            var list2 =
-                                                await cubit.getCategorysCubit(
-                                                    idParent: item['id']);
-                                            cubit.onTapCategoryCubit(
-                                              item['name'].toString(),
-                                            );
-                                            // ignore: use_build_context_synchronously
-                                            showCategories(
-                                                context: context,
-                                                ticketId: ticketId,
-                                                parentId: item['id'],
-                                                list: list2);
-                                          }
-                                        },
-                                        child: Container(
-                                          color: Colors.white,
-                                          margin: const EdgeInsets.symmetric(
-                                              horizontal: 5.0, vertical: 5.0),
-                                          padding: const EdgeInsets.all(10.0),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              SizedBox(
-                                                width: SizeExtension.maxWidth *
-                                                    0.55,
-                                                child: Text(item['name'],
-                                                    overflow:
-                                                        TextOverflow.ellipsis),
-                                              ),
-                                              (item['childs'] == null ||
-                                                      item['childs'].isEmpty)
-                                                  ? const Icon(null)
-                                                  : const Icon(
-                                                      Icons.arrow_right)
-                                            ],
-                                          ),
-                                        ),
-                                      ),
+            child: BlocBuilder<TicketNewCubit, TicketNewState>(
+              bloc: cubit,
+              builder: (context, state) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: Container(
+                      // ignore: sort_child_properties_last
+                      child: DefaultTextStyle(
+                          style: const TextStyle(color: Colors.black),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                alignment: Alignment.center,
+                                padding: const EdgeInsets.only(
+                                    top: 20.0, bottom: 0.0),
+                                child: const Text(AppString.textCategory,
+                                    style: TextStyle(
+                                        fontSize: 16.0,
+                                        fontWeight: FontWeight.bold)),
+                              ),
+                              Container(
+                                margin: const EdgeInsets.symmetric(
+                                    horizontal: 30.0),
+                                // child:
+                                // Divider(thickness: 1.5, color: Colors.black26),
+                                child: Card(
+                                  elevation: 0,
+                                  color: kEFEFEF,
+                                  child: Container(
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 10.0),
+                                    child: TextFormField(
+                                      onChanged: (value) {
+                                        if (value.isEmpty) {
+                                          // cubit.searchCategoryCubit(
+                                          //     name: edittingSearch.text);
+                                        }
+                                      },
+                                      controller: edittingSearch,
+                                      decoration: InputDecoration(
+                                          hintText: AppString.textSearch,
+                                          hintStyle:
+                                              const TextStyle(color: kCFCFCF),
+                                          suffixIcon: IconButton(
+                                            icon: const Icon(Icons.search),
+                                            onPressed: () {
+                                              cubit.searchCategoryCubit(
+                                                  name: edittingSearch.text);
+                                            },
+                                          )),
                                     ),
-                                  )
-                              ],
-                            ),
-                          )
-                        ],
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.286,
+                                padding: const EdgeInsets.only(bottom: 15.0),
+                                child: state.loadingCategory
+                                    ? Container(
+                                        alignment: Alignment.center,
+                                        child: CircularProgressIndicator(),
+                                      )
+                                    : ListView(
+                                        padding:
+                                            const EdgeInsets.only(top: 5.0),
+                                        shrinkWrap: true,
+                                        children: [
+                                          if (state.searchedCategories.isEmpty)
+                                            for (var item in list)
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 20.0),
+                                                child: Card(
+                                                  child: InkWell(
+                                                    onTap: () async {
+                                                      if (item['childs'] ==
+                                                              null ||
+                                                          item['childs']
+                                                              .isEmpty) {
+                                                        cubit
+                                                            .onTapCategoryCubit(
+                                                          item['name']
+                                                              .toString(),
+                                                        );
+                                                        cubit
+                                                            .changeCategory(
+                                                                data: item[
+                                                                        'name']
+                                                                    .toString(),
+                                                                idcate: item[
+                                                                        'id']
+                                                                    .toString())
+                                                            .whenComplete(() =>
+                                                                Navigator.of(
+                                                                        context)
+                                                                    .pop());
+                                                        cubit
+                                                            .onTapCategoryCubit(
+                                                          item['name']
+                                                              .toString(),
+                                                        );
+                                                        cubit.plusLevel();
+                                                      } else {
+                                                        Navigator.of(context)
+                                                            .pop();
+                                                        cubit.plusLevel();
+                                                        var list2 = await cubit
+                                                            .getCategorysCubit(
+                                                                idParent:
+                                                                    item['id']);
+                                                        cubit
+                                                            .onTapCategoryCubit(
+                                                          item['name']
+                                                              .toString(),
+                                                        );
+                                                        // ignore: use_build_context_synchronously
+
+                                                        showCategories(
+                                                            ticketId: ticketId,
+                                                            parentId:
+                                                                item['id'],
+                                                            list: list2);
+                                                      }
+                                                    },
+                                                    child: Container(
+                                                      color: Colors.white,
+                                                      margin: const EdgeInsets
+                                                              .symmetric(
+                                                          horizontal: 5.0,
+                                                          vertical: 5.0),
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              10.0),
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: [
+                                                          SizedBox(
+                                                            width: SizeExtension
+                                                                    .maxWidth *
+                                                                0.55,
+                                                            child: Text(
+                                                                item['name'],
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis),
+                                                          ),
+                                                          (item['childs'] ==
+                                                                      null ||
+                                                                  item['childs']
+                                                                      .isEmpty)
+                                                              ? const Icon(null)
+                                                              : const Icon(Icons
+                                                                  .arrow_right)
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              )
+                                          else
+                                            for (var item
+                                                in state.searchedCategories)
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 20.0),
+                                                child: Card(
+                                                  child: InkWell(
+                                                    onTap: () async {
+                                                      if (item['childs'] ==
+                                                              null ||
+                                                          item['childs']
+                                                              .isEmpty) {
+                                                        cubit
+                                                            .onTapCategoryCubit(
+                                                          item['name']
+                                                              .toString(),
+                                                        );
+                                                        cubit
+                                                            .changeCategory(
+                                                                data: item[
+                                                                        'name']
+                                                                    .toString(),
+                                                                idcate: item[
+                                                                        'id']
+                                                                    .toString())
+                                                            .whenComplete(() =>
+                                                                Navigator.of(
+                                                                        context)
+                                                                    .pop());
+                                                        cubit
+                                                            .onTapCategoryCubit(
+                                                          item['name']
+                                                              .toString(),
+                                                        );
+                                                        cubit.plusLevel();
+                                                      } else {
+                                                        Navigator.of(context)
+                                                            .pop();
+                                                        cubit.plusLevel();
+                                                        var list2 = await cubit
+                                                            .getCategorysCubit(
+                                                                idParent:
+                                                                    item['id']);
+                                                        cubit
+                                                            .onTapCategoryCubit(
+                                                          item['name']
+                                                              .toString(),
+                                                        );
+                                                        // ignore: use_build_context_synchronously
+                                                        // showCategories(
+                                                        //     ticketId: ticketId,
+                                                        //     parentId:
+                                                        //         item['id'],
+                                                        //     list: list2);
+
+                                                        child:
+                                                        showCategories(
+                                                            ticketId: ticketId,
+                                                            parentId:
+                                                                item['id'],
+                                                            list: list2);
+                                                      }
+                                                    },
+                                                    child: Container(
+                                                      color: Colors.white,
+                                                      margin: const EdgeInsets
+                                                              .symmetric(
+                                                          horizontal: 5.0,
+                                                          vertical: 5.0),
+                                                      padding:
+                                                          const EdgeInsets.all(
+                                                              10.0),
+                                                      child: Row(
+                                                        mainAxisAlignment:
+                                                            MainAxisAlignment
+                                                                .spaceBetween,
+                                                        children: [
+                                                          SizedBox(
+                                                            width: SizeExtension
+                                                                    .maxWidth *
+                                                                0.55,
+                                                            child: Text(
+                                                                item['name'],
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis),
+                                                          ),
+                                                          (item['childs'] ==
+                                                                      null ||
+                                                                  item['childs']
+                                                                      .isEmpty)
+                                                              ? const Icon(null)
+                                                              : const Icon(Icons
+                                                                  .arrow_right)
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              )
+                                        ],
+                                      ),
+                              )
+                            ],
+                          )),
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                        color: kEFEFEF,
                       )),
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kEFEFEF,
-                  )),
+                );
+              },
             ),
           );
         });
@@ -785,8 +937,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       try {
         requestAPI = true;
         var list = await cubit.getCategorysCubit();
+
         // ignore: use_build_context_synchronously
-        showCategories(parentId: 0, list: list, context: context);
+
+        showCategories(
+          parentId: 0,
+          list: list,
+        );
       } catch (e) {
         // Handle API call error
       } finally {

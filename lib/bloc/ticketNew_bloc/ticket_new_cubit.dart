@@ -253,7 +253,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   removeSelectedCategories() {
-    emit(state.copyWith(onTapCategory: []));
+    emit(state.copyWith(onTapCategory: [], tabLevel: 1));
   }
 
   Future getTags() async {
@@ -295,5 +295,28 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     var categorys = await ticketRepo.getCategorys(idParent: idParent);
     emit(state.copyWith(categorys: categorys, state: StateStatus.success));
     return categorys;
+  }
+
+  clearSearchCategory() {
+    emit(state.copyWith(searchedCategories: []));
+  }
+
+  Future searchCategoryCubit({String name = ''}) async {
+    emit(state.copyWith(loadingCategory: true));
+    var categorys =
+        await ticketRepo.searchCategorys(name: name, level: state.tabLevel);
+    print('state.tabLevel.toString()');
+    print(state.tabLevel.toString());
+
+    emit(state.copyWith(searchedCategories: categorys, loadingCategory: false));
+    print('state.searchedCategories');
+    print("DATA SEARCH CATEGORY " + state.searchedCategories.toString());
+    //  categorys;
+  }
+
+  plusLevel() {
+    emit(state.copyWith(tabLevel: state.tabLevel + 1));
+    print(state.tabLevel.toString());
+    print(state.tabLevel.toString());
   }
 }

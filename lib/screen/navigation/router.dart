@@ -30,7 +30,7 @@ class AppRoute {
   final SIPUAHelper helper = SIPUAHelper();
 
   Route<dynamic>? generateRoute(RouteSettings settings) {
-    final TicketNewCubit cubit = TicketNewCubit(ticketRepo: ticketRepo);
+    var cubit = TicketNewCubit(ticketRepo: ticketRepo);
 
     switch (settings.name) {
       case RoutePaths.screen_ticketDetail:

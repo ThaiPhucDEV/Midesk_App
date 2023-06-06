@@ -7,6 +7,9 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/utils/app_string.dart';
+
+import '../../components/text_customize.dart';
 
 class NestedMenuItem {
   final int id;
@@ -39,19 +42,22 @@ class NestedMenuPage extends StatefulWidget {
 
 class _NestedMenuPageState extends State<NestedMenuPage> {
   List<NestedMenuItem> currentMenuItems = [];
-
+  List<NestedMenuItem> resultSearch = <NestedMenuItem>[];
+  var getDataEmpty = <NestedMenuItem>[];
+  List<NestedMenuItem> original = [];
+  TextEditingController controller = TextEditingController();
   void updateMenu(List<NestedMenuItem> menu) {
     setState(() {
       currentMenuItems = menu;
+      original = currentMenuItems;
     });
   }
 
-  var cubit2;
-
   Widget buildMenu(List<NestedMenuItem> menuItems) {
+    var bloc;
     (widget.cubit is TicketNewState)
-        ? cubit2 = BlocProvider.of<TicketNewCubit>(context)
-        : cubit2 = BlocProvider.of<TicketDetailCubit>(context);
+        ? bloc = BlocProvider.of<TicketNewCubit>(context)
+        : bloc = BlocProvider.of<TicketDetailCubit>(context);
 
     return ListView.builder(
       itemCount: menuItems.length,
@@ -66,18 +72,18 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
               // print('==============================================');
               // print(menuItems[index].name);
               if (widget.cubit is TicketNewState) {
-                cubit2.changeLabel(
+                bloc.changeLabel(
                   idLabel: item.id.toString(),
                   data: item.name,
                 );
                 Navigator.of(context).pop();
               } else {
-                cubit2.updateLabelTicketCubit(
+                bloc.updateLabelTicketCubit(
                     idLabel: item.id,
-                    id: cubit2.getInFoTicket().id,
-                    label: cubit2.getInFoTicket().getTicketLabel.name,
+                    id: bloc.getInFoTicket().id,
+                    label: bloc.getInFoTicket().getTicketLabel.name,
                     newName: menuItems[index].name);
-                cubit2.selectLabel(menuItems[index].name);
+                bloc.selectLabel(menuItems[index].name);
                 Navigator.of(context).pop();
               }
             }
@@ -112,10 +118,14 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
   void initState() {
     super.initState();
     currentMenuItems = widget.menuItems;
+    original = currentMenuItems;
+    print('example original ' + original.toString());
   }
 
   @override
   Widget build(BuildContext context) {
+    resultSearch = [];
+    // currentMenuItems = widget.menuItems;
     SizeExtension().init(context);
     return GestureDetector(
       onTap: () {
@@ -139,7 +149,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(0, 10, 0, 0),
                     child: Text(
-                      'Label',
+                      AppString.textLabel,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -147,35 +157,58 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                     ),
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10.0),
-                  child: Divider(
-                    thickness: 1.5,
-                    color: Colors.black26,
-                    height: 10,
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.0),
+                  child: TextFormField(
+                    onSaved: (data) {},
+                    onChanged: (value) {
+                      // Future.delayed(Duration(seconds: 3), () {
+                      String query = value.toLowerCase();
+                      if (value.isEmpty || value == "") {
+                        widget.menuItems = original;
+                        print('DATA EMPTY' + widget.menuItems.toString());
+                        updateMenu(widget.menuItems);
+                        setState(() {});
+                      }
+                      currentMenuItems.forEach(
+                        (element) {
+                          var data = element.name.toLowerCase();
+                          if (data.contains(query)) {
+                            resultSearch.add(element);
+                          }
+                        },
+                      );
+                      currentMenuItems = resultSearch;
+                      setState(() {});
+                    },
+                    controller: controller,
+                    decoration: InputDecoration(
+                        hintText: AppString.textSearch,
+                        hintStyle: const TextStyle(color: kCFCFCF),
+                        suffixIcon: IconButton(
+                          icon: const Icon(Icons.search),
+                          onPressed: () {},
+                        )),
                   ),
                 ),
+                if (currentMenuItems.isEmpty)
+                  Expanded(
+                    child: Center(
+                      child: Text(
+                        AppString.textSearchFailNameContact,
+                        style: TextStyleCustom.dynamicLightTextStyle(
+                            fontStyle: FontStyle.italic,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w300),
+                      ),
+                    ),
+                  ),
                 Expanded(
                   child: Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 15.0, vertical: 8.0),
                       child: buildMenu(currentMenuItems)),
                 ),
-                // SizedBox(
-                //   width: SizeExtension.sizeBox(150.0),
-                //   child: Padding(
-                //     padding: const EdgeInsets.all(10.0),
-                //     child: ElevatedButton(
-                //       onPressed: () {
-                //         Navigator.of(context).pop(); // Đóng dialog
-                //       },
-                //       child: const Text(
-                //         'Close',
-                //         style: TextStyle(fontSize: 15.0),
-                //       ),
-                //     ),
-                //   ),
-                // ),
               ],
             ),
           ),

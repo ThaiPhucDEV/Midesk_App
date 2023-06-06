@@ -15,6 +15,7 @@ enum StateStatus {
 class TicketNewState {
   bool isSend;
   int private;
+  bool loadingCategory;
   final StateStatus state;
   final String message;
   final String request;
@@ -43,15 +44,20 @@ class TicketNewState {
   List<XFile> images;
   List<XFile> files;
   List<String> onTapCategory;
+  int tabLevel = 1;
+  List<dynamic> searchedCategories;
 
   TicketNewState(
       {this.state = StateStatus.init,
+      this.searchedCategories = const [],
       this.images = const [],
       this.tags = const [],
       this.onTapCategory = const [],
       this.checkKindSend = false,
       this.isSend = false,
+      this.loadingCategory = false,
       this.private = 0,
+      this.tabLevel = 1,
       this.files = const [],
       this.contacts = const Contacts.empty(),
       this.labels = const [],
@@ -83,7 +89,9 @@ class TicketNewState {
       List<String>? onTapCategory,
       bool? isSend,
       int? private,
+      int? tabLevel,
       bool? checkKindSend,
+      bool? loadingCategory,
       Contacts? contacts,
       String? message,
       String? dbPriority,
@@ -103,6 +111,7 @@ class TicketNewState {
       String? request,
       String? phone,
       String? email,
+      List<dynamic>? searchedCategories,
       List<dynamic>? departments,
       List<dynamic>? agents,
       List<dynamic>? tags,
@@ -110,7 +119,10 @@ class TicketNewState {
     return TicketNewState(
         state: state ?? this.state,
         images: images ?? this.images,
+        searchedCategories: searchedCategories ?? this.searchedCategories,
+        loadingCategory: loadingCategory ?? this.loadingCategory,
         files: files ?? this.files,
+        tabLevel: tabLevel ?? this.tabLevel,
         isSend: isSend ?? this.isSend,
         onTapCategory: onTapCategory ?? this.onTapCategory,
         checkKindSend: checkKindSend ?? this.checkKindSend,
