@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
+import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
@@ -354,8 +355,13 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                             contact: convertModel(state.chatContact))));
                   }
                   if (menu == 2) {
-                    Navigator.of(context).push(CupertinoPageRoute(
-                        builder: (context) => ScreenCloseChat()));
+                    Navigator.of(context)
+                        .push(CupertinoPageRoute(builder: (context) {
+                      return BlocProvider(
+                        create: (context) => CloseChatCubit(),
+                        child: ScreenCloseChat(),
+                      );
+                    }));
                   }
                   // else if (menu == 2) {
                   //   Navigator.of(context).push(

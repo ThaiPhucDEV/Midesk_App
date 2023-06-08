@@ -1,9 +1,12 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter/src/widgets/placeholder.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/widget/item_body.dart';
 
+import '../../../../../bloc/close_chat/close_chat_cubit.dart';
 import '../../../../../utils/app_string.dart';
 
 class ScreenCloseChat extends StatelessWidget {
@@ -22,15 +25,47 @@ class ScreenCloseChat extends StatelessWidget {
               //dosomething
             },
             child: ButtonBar(
-              children: [Text('Create')],
+              children: [
+                InkResponse(
+                  child: Text('Create'),
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return CupertinoAlertDialog(
+                          title: Text("Create Ticket"),
+                          content:
+                              Text("Do you want close chat and create ticket?"),
+                          actions: [
+                            TextButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                },
+                                child: Text('OK')),
+                            TextButton(
+                                onPressed: () {
+                                  Navigator.pop(context);
+                                },
+                                child: Text('CANCEL'))
+                          ],
+                        );
+                      },
+                    );
+                  },
+                )
+              ],
             ),
           )
         ],
         backgroundColor: kThemeApp,
       ),
       body: Padding(
-          child: BodyCloseChat(),
-          padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0)),
+          padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),
+          child: BlocBuilder<CloseChatCubit, CloseChatState>(
+            builder: (context, state) {
+              return BodyCloseChat();
+            },
+          )),
     );
   }
 }
