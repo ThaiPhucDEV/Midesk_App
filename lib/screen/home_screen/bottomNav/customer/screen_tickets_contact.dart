@@ -82,6 +82,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                       itemBuilder: (context, index) {
                         if (index == state.contacts.data.length) {
                           if (state.canLoadmore) {
+                            print('INDEX ' + index.toString());
                             return const Padding(
                               padding: EdgeInsets.symmetric(vertical: 8.0),
                               child: Align(

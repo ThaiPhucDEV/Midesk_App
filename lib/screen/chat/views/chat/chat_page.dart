@@ -25,6 +25,7 @@ import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../utils/date_common.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
+import 'close_chat/screen_close_chat.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -320,6 +321,14 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                           color: Colors.black, fontWeight: FontWeight.w500),
                     ),
                   ),
+                  const PopupMenuItem(
+                    value: 2,
+                    child: Text(
+                      "Close Chat",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ),
                   // const PopupMenuItem(
                   //   value: 2,
                   //   child: Text(
@@ -340,10 +349,13 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 onSelected: (int menu) {
                   if (menu == 1) {
                     Navigator.of(context).push(CupertinoPageRoute(
-                        builder: (context) => ScreenProfile(
-                            helper,
+                        builder: (context) => ScreenProfile(helper,
                             type: typeScreen.fromChat,
                             contact: convertModel(state.chatContact))));
+                  }
+                  if (menu == 2) {
+                    Navigator.of(context).push(CupertinoPageRoute(
+                        builder: (context) => ScreenCloseChat()));
                   }
                   // else if (menu == 2) {
                   //   Navigator.of(context).push(

@@ -107,7 +107,6 @@ dependencies:
   flutter_animate: ^4.1.1+1
   # package_info_plus: ^1.0.6
 
- 
 dev_dependencies:
   flutter_test:
     sdk: flutter

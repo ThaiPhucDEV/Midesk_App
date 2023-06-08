@@ -340,11 +340,6 @@ class _HomeScreenState extends State<HomeScreen> {
           return TicketScreen(scrollController: scrollController);
       }
     } else {
-      // if (selectedIndex == 1) {
-      // //   return ChatsScreen(
-      // //     scrollController: scrollController,
-      // //   );
-      // // }
       switch (selectedIndex) {
         case 0:
           return TicketScreen(scrollController: scrollController);
@@ -361,6 +356,28 @@ class _HomeScreenState extends State<HomeScreen> {
         default:
           return TicketScreen(scrollController: scrollController);
       }
+      // switch (selectedIndex) {
+      //   case 0:
+      //     return TicketScreen(scrollController: scrollController);
+      //     break;
+      //   case 1:
+      //     return ChatsScreen(
+      //       SIPUAHelper(),
+      //       scrollController: scrollController,
+      //     );
+      //     break;
+      //   case 2:
+      //     return ContactScreen(controllerScroll: scrollController);
+      //     break;
+      //   case 3:
+      //     return NotifiScreen(controllerScroll: scrollController);
+      //     break;
+      //   case 4:
+      //     return SettingScreen();
+      //     break;
+      //   default:
+      //     return TicketScreen(scrollController: scrollController);
+      // }
     }
   }
 }
