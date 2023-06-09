@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/debounce.dart';
@@ -63,9 +64,16 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
   List<String> listCategorySelected = [];
   Widget buildMenu(List<NestedCategoryItem> menuItems) {
     var bloc;
-    (widget.state is TicketNewState)
-        ? bloc = BlocProvider.of<TicketNewCubit>(context)
-        : bloc = BlocProvider.of<TicketDetailCubit>(context);
+    if (widget.state is TicketNewState) {
+      bloc = BlocProvider.of<TicketNewCubit>(context);
+    } else if (widget.state is CloseChatState) {
+      bloc = BlocProvider.of<CloseChatCubit>(context);
+    } else {
+      bloc = BlocProvider.of<TicketDetailCubit>(context);
+    }
+    // (widget.state is TicketNewState || widget.state is CloseChatState)
+    //     ? bloc = BlocProvider.of<TicketNewCubit>(context)
+    //     : bloc = BlocProvider.of<TicketDetailCubit>(context);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
@@ -99,13 +107,14 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                     bool next_arrow =
                         menuItems[index].children.isNotEmpty ? false : true;
                     if (item.children.isNotEmpty) {
-                      bloc is TicketNewCubit
+                      bloc is TicketNewCubit || bloc is CloseChatCubit
                           ? bloc.onTapCategoryCubit(item.name)
                           : bloc.selectCategory(item.name);
 
                       updateMenu(item.children);
                     } else {
-                      if (widget.state is TicketNewState) {
+                      if (widget.state is TicketNewState ||
+                          widget.state is CloseChatState) {
                         listCategorySelected.add(item.name);
                         bloc.onTapCategoryCubit(item.name);
                         bloc

@@ -463,6 +463,19 @@ class TicketRepository {
     }
   }
 
+  Future getTagsRepoCloseChat() async {
+    try {
+      var res = await api.getTags();
+      var rs =
+          (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+
+      return rs;
+      // return res['data']['data'];
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
   //get category
   Future getCategorys({int idParent = 0, String name = ''}) async {
     try {

@@ -134,7 +134,7 @@ class _MyAppState extends State<MyApp> {
           child: ScreenNewTicket(newContact: const Contact.empty()),
         ),
         BlocProvider<CloseChatCubit>(
-          create: (context) => CloseChatCubit(),
+          create: (context) => CloseChatCubit(TicketRepository()),
           child: ScreenCloseChat(),
         ),
         BlocProvider<NotificationCubit>(

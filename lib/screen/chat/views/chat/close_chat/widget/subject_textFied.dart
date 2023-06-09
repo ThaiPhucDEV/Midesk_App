@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/components/text_customize.dart';
 
 import '../../../../../../bloc/close_chat/close_chat_cubit.dart';
 
@@ -22,9 +23,12 @@ class dialogSubject extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(top: 12.0, bottom: 20.0),
-                  child: Text('Nhập tiêu đề'),
+                  child: Text(
+                    'Nhập tiêu đề',
+                    style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 18),
+                  ),
                 ),
                 TextFormField(
                   controller: controller,
@@ -36,13 +40,13 @@ class dialogSubject extends StatelessWidget {
                 ),
                 ButtonBar(
                   children: [
-                    ElevatedButton(
+                    TextButton(
                         onPressed: () {
                           cubit.changeDatSubject(controller.text);
                           Navigator.of(context).pop();
                         },
                         child: Text('OK')),
-                    ElevatedButton(onPressed: () {}, child: Text('CANCEL'))
+                    TextButton(onPressed: () {}, child: Text('CANCEL'))
                   ],
                 )
               ],

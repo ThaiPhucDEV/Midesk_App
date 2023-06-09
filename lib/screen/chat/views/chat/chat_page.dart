@@ -11,6 +11,7 @@ import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
+import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
 import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
@@ -358,7 +359,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     Navigator.of(context)
                         .push(CupertinoPageRoute(builder: (context) {
                       return BlocProvider(
-                        create: (context) => CloseChatCubit(),
+                        create: (context) => CloseChatCubit(TicketRepository()),
                         child: ScreenCloseChat(),
                       );
                     }));

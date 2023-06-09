@@ -5,48 +5,94 @@ enum StatusClose { init, loading, success, failure }
 class CloseChatState {
   StatusClose stateStatus;
   String subject;
-  String request;
+  Contacts request;
+  String nameRequester;
+  String nameAssign;
+  List<Tags> tags;
+  List<dynamic> departments;
+  List<dynamic> agents;
+  List<String> onTapCategory;
+
+  List<dynamic> categorys;
   String assign;
-  String priority;
   String category;
   String status;
-  String tag;
-
-  CloseChatState({
-    this.subject = '',
-    this.stateStatus = StatusClose.init,
-    this.request = '',
-    this.assign = '',
-    this.priority = '',
-    this.category = '',
-    this.status = '',
-    this.tag = '',
-  });
+  String namePri;
+  String nameStatus;
+  String nameTag;
+  String colorTag;
+  String idTag;
+  bool loading = false;
+  int idRequester;
+  CloseChatState(
+      {this.subject = '',
+      this.stateStatus = StatusClose.init,
+      this.request = const Contacts.empty(),
+      this.assign = '',
+      this.nameStatus = '',
+      this.namePri = '',
+      this.nameAssign = '',
+      this.colorTag = '',
+      this.tags = const [],
+      this.agents = const [],
+      this.categorys = const [],
+      this.departments = const [],
+      this.onTapCategory = const [],
+      this.category = '',
+      this.nameRequester = '',
+      this.status = '',
+      this.nameTag = '',
+      this.idTag = '',
+      this.loading = false,
+      this.idRequester = 0});
 
   @override
   String toString() {
-    return 'CloseChatState(subject: $subject, request: $request, assign: $assign, priority: $priority, category: $category, status: $status, tag: $tag)';
+    return 'CloseChatState(subject: $subject, request: $request, assign: $assign , category: $category, status: $status, tag: $nameTag)';
   }
 
-  CloseChatState copyWith({
-    String? subject,
-    String? request,
-    String? assign,
-    String? priority,
-    StatusClose? stateStatus,
-    String? category,
-    String? status,
-    String? tag,
-  }) {
+  CloseChatState copyWith(
+      {String? subject,
+      Contacts? request,
+      String? nameRequester,
+      String? colorTag,
+      String? namePri,
+      String? nameAssign,
+      List<Tags>? tags,
+      List<dynamic>? categorys,
+      List<dynamic>? agents,
+      List<dynamic>? departments,
+      List<String>? onTapCategory,
+      String? assign,
+      String? idTag,
+      String? nameStatus,
+      StatusClose? stateStatus,
+      String? category,
+      String? status,
+      String? nameTag,
+      int? idRequester,
+      bool? loading}) {
     return CloseChatState(
+      colorTag: colorTag ?? this.colorTag,
       subject: subject ?? this.subject,
+      tags: tags ?? this.tags,
+      nameAssign: nameAssign ?? this.nameAssign,
+      onTapCategory: onTapCategory ?? this.onTapCategory,
+      departments: departments ?? this.departments,
+      idTag: idTag ?? this.idTag,
+      categorys: categorys ?? this.categorys,
+      agents: agents ?? this.agents,
       request: request ?? this.request,
       stateStatus: stateStatus ?? this.stateStatus,
       assign: assign ?? this.assign,
-      priority: priority ?? this.priority,
+      nameRequester: nameRequester ?? this.nameRequester,
       category: category ?? this.category,
       status: status ?? this.status,
-      tag: tag ?? this.tag,
+      nameTag: nameTag ?? this.nameTag,
+      nameStatus: nameStatus ?? this.nameStatus,
+      namePri: namePri ?? this.namePri,
+      loading: loading ?? this.loading,
+      idRequester: idRequester ?? this.idRequester,
     );
   }
 }
