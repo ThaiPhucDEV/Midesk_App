@@ -4,12 +4,7 @@ enum AuthenticationPage { intro, login, main }
 
 class AuthenticationState {
   final AuthenticationPage page;
-  AuthenticationState({
-    this.page = AuthenticationPage.intro,
-  });
-//  @override//
-  // List<Object> get props => [];
-
+  AuthenticationState({this.page = AuthenticationPage.intro});
   AuthenticationState copyWith({
     AuthenticationPage? page,
   }) {
@@ -18,11 +13,3 @@ class AuthenticationState {
     );
   }
 }
-
-// class AuthenticationUninitialized extends AuthenticationState {}
-
-// /class AuthenticationAuthenticated extends AuthenticationState {}
-
-// class AuthenticationUnauthenticated extends AuthenticationState {}
-
-// class AuthenticationLoading extends AuthenticationState {}

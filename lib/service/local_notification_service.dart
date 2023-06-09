@@ -125,8 +125,8 @@ class LocalNotificationService {
     var data = jsonDecode(payload!);
 
 //SHow screen when have payload
-    var dataTitle = data['title'].toString().split('-');
-    var dataTitle2 = dataTitle.last.trim();
+    // var dataTitle = data['title'].toString().split('-');
+    // var dataTitle2 = dataTitle.last.trim();
     if (payload != null && payload.isNotEmpty) {
       var naviKey = locator<NavigationService>().navigatorKey;
       naviKey.currentState!.pushNamed('/' + data['name_router'],

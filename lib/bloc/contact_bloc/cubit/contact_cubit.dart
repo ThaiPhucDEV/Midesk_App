@@ -24,7 +24,8 @@ class ContactsCubit extends Cubit<ContactsState> {
               .toList()
           : [];
       int lengthTotal = value['data']['total'];
-      int lengthTo = value['data']['to'];
+      int lengthTo = value['data']['to'] ?? value['data']['total'];
+
       emit(
         state.copyWith(
             status: StateStatusContact.success,

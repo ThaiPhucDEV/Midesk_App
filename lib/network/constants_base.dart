@@ -1,5 +1,4 @@
 class ConstantBase {
-
   static String refreshToken = "v3/auth/refresh/";
 
   // defaults
@@ -31,7 +30,7 @@ class ConstantBase {
   static String getContacts = 'v3/contact';
 
   // Notification
-  static String maskReadAll = 'v3/notification/ViewAll/';
+  static String maskReadAll = 'v2/notification/ViewAll/';
   static String maskRead = 'v3/notification/View/';
 
   /* ================================================================================================ */
@@ -57,16 +56,15 @@ class ConstantBase {
   static String searchContactAPI = "v2/contact"; // Future searchContactAPI
   static String createTicketTakeMeAPI =
       "v2/ticket"; // Future createTicketTakeMeAPI
-  static String  reStoreTicketApi = "v2/ticket/revive/";
+  static String reStoreTicketApi = "v2/ticket/revive/";
 
   static String updateTicketWithID = "v2/ticket/";
 
   // Contact v2
   static String getContactsV2 = 'v2/contact/';
 
-  static String getAllContact = 'v2/contact';
+  static String getAllContact = 'v3/contact';
 
   // Notification v2
   static String getAllNotification = "v2/notification/"; // GET ALL NOTIFICATION
-
 }

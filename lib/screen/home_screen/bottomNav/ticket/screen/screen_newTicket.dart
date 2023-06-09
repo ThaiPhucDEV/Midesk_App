@@ -9,6 +9,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/action/actionStatus.dart';
+import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/newcontact.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:path/path.dart' as p;
@@ -21,6 +22,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../components/text_customize.dart';
+import '../../../../../libs/widgets/nested_category_dialog.dart';
 import '../../../../../model/home/contacts/contact.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
@@ -48,7 +50,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   // var actions = action();
   late TicketNewCubit cubit;
-  late TicketDetailCubit cubitDetails;
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final GlobalKey<FormState> _formKey2 = GlobalKey<FormState>();
   List persons = [];
@@ -73,8 +74,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   var result;
   final _key = GlobalKey<FormState>();
   final List<String> items = [
+    AppString.textInternalReply,
     AppString.textPublicReply,
-    AppString.textInternalReply
   ];
   String? selectedValue;
   String _dbLabel = '';
@@ -176,151 +177,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     selectedRadioPriority = '-';
   }
 
-  showCategories(
-      {int? ticketId,
-      required int parentId,
-      required List<dynamic> list,
-      required BuildContext context}) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                  // ignore: sort_child_properties_last
-                  child: DefaultTextStyle(
-                      style: const TextStyle(color: Colors.black),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            alignment: Alignment.center,
-                            padding:
-                                const EdgeInsets.only(top: 20.0, bottom: 0.0),
-                            child: const Text(AppString.textCategory,
-                                style: TextStyle(
-                                    fontSize: 16.0,
-                                    fontWeight: FontWeight.bold)),
-                          ),
-                          Container(
-                            margin:
-                                const EdgeInsets.symmetric(horizontal: 30.0),
-                            child:
-                                Divider(thickness: 1.5, color: Colors.black26),
-                            // child: Card(
-                            //   elevation: 0,
-                            //   color: kEFEFEF,
-                            //   child: Container(
-                            //     padding: EdgeInsets.symmetric(horizontal: 10.0),
-                            //     child: TextFormField(
-                            //       controller: edittingSearch,
-                            //       decoration: InputDecoration(
-                            //           hintText: AppString.textSearch,
-                            //           hintStyle: TextStyle(color: kCFCFCF),
-                            //           suffixIcon: IconButton(
-                            //             icon: Icon(Icons.search),
-                            //             onPressed: () {},
-                            //           )),
-                            //     ),
-                            //   ),
-                            // ),
-                          ),
-                          Container(
-                            height: MediaQuery.of(context).size.height * 0.286,
-                            padding: const EdgeInsets.only(bottom: 15.0),
-                            child: ListView(
-                              padding: const EdgeInsets.only(top: 5.0),
-                              shrinkWrap: true,
-                              children: [
-                                for (var item in list)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 20.0),
-                                    child: Card(
-                                      child: InkWell(
-                                        onTap: () async {
-                                          if (item['childs'] == null ||
-                                              item['childs'].isEmpty) {
-                                            cubit.onTapCategoryCubit(
-                                              item['name'].toString(),
-                                            );
-                                            cubit
-                                                .changeCategory(
-                                                    data:
-                                                        item['name'].toString(),
-                                                    idcate:
-                                                        item['id'].toString())
-                                                .whenComplete(() =>
-                                                    Navigator.of(context)
-                                                        .pop());
-                                            cubit.onTapCategoryCubit(
-                                              item['name'].toString(),
-                                            );
-                                          } else {
-                                            Navigator.of(context).pop();
-                                            var list2 =
-                                                await cubit.getCategorysCubit(
-                                                    idParent: item['id']);
-                                            cubit.onTapCategoryCubit(
-                                              item['name'].toString(),
-                                            );
-                                            // ignore: use_build_context_synchronously
-                                            showCategories(
-                                                context: context,
-                                                ticketId: ticketId,
-                                                parentId: item['id'],
-                                                list: list2);
-                                          }
-                                        },
-                                        child: Container(
-                                          color: Colors.white,
-                                          margin: const EdgeInsets.symmetric(
-                                              horizontal: 5.0, vertical: 5.0),
-                                          padding: const EdgeInsets.all(10.0),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              SizedBox(
-                                                width: SizeExtension.maxWidth *
-                                                    0.55,
-                                                child: Text(item['name'],
-                                                    overflow:
-                                                        TextOverflow.ellipsis),
-                                              ),
-                                              (item['childs'] == null ||
-                                                      item['childs'].isEmpty)
-                                                  ? const Icon(null)
-                                                  : const Icon(
-                                                      Icons.arrow_right)
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                              ],
-                            ),
-                          )
-                        ],
-                      )),
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.all(Radius.circular(15.0)),
-                    color: kEFEFEF,
-                  )),
-            ),
-          );
-        });
-  }
-
-  setSelectedRadioTitle(Object val) {
+  xsetSelectedRadioTitle(Object val) {
     setState(() {
       selectedRadioStatus = val;
       Navigator.pop(context);
@@ -421,12 +278,32 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               Scaffold(
                 body: loadingWidget(title: AppString.textUpdating),
                 backgroundColor: Colors.transparent,
-              )
+              ),
             ],
           );
         }
 
-        return buildBody(context, state);
+        return Stack(children: [
+          buildBody(context, state),
+          if (state.state == StateStatus.loadingData)
+            Scaffold(
+              backgroundColor: Color.fromARGB(179, 17, 16, 16),
+              body: Center(
+                child: Container(
+                  height: 200,
+                  width: 300,
+                  child: Dialog(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(25)),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 22.0),
+                      child: ItemLoading(title: 'Loading...'),
+                    ),
+                  ),
+                ),
+              ),
+            )
+        ]);
       }),
     );
   }
@@ -671,7 +548,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       InkWell(
                         onTap: () async {
                           // _buildActionCategory(context);
-                          handleOneTapCategory(context);
+                          handleOneTapCategory(context, state);
                           cubit.removeSelectedCategories();
                         },
                         child: Padding(
@@ -717,10 +594,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       ),
                       InkWell(
                         onTap: () async {
-                          await cubit.getLabelsCubit().then((value) {
-                            _buildActionLabel(
-                                context, state, value, AppString.textLabel);
-                          });
+                          await handleCallAPILabel(context, state);
                         },
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
@@ -750,13 +624,64 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         ]));
   }
 
-  void handleOneTapCategory(BuildContext context) async {
+  Future<void> handleCallAPILabel(
+      BuildContext context, TicketNewState state) async {
+    if (requestAPI == false) {
+      try {
+        //new
+        requestAPI = true;
+        List<dynamic> data = await cubit.getLabelsCubit();
+        List<NestedMenuItem> nestedMenuItems =
+            data.map((item) => NestedMenuItem.fromJson(item)).toList();
+        // ignore: use_build_context_synchronously
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return BlocProvider.value(
+              value: cubit,
+              child: NestedMenuPage(
+                cubit: state,
+                menuItems: nestedMenuItems,
+              ),
+            );
+          },
+        );
+        //old
+        // await cubit.getLabelsCubit().then((value) {
+        //   _buildActionLabel(context, state, value, AppString.textLabel);
+        // });
+      } finally {
+        requestAPI = false;
+      }
+    }
+  }
+
+  void handleOneTapCategory(BuildContext context, TicketNewState state) async {
     if (requestAPI == false) {
       try {
         requestAPI = true;
-        var list = await cubit.getCategorysCubit();
+        List<dynamic> list = await cubit.getCategorysCubit();
+        List<NestedCategoryItem> nestedMenuItems =
+            list.map((item) => NestedCategoryItem.fromJson(item)).toList();
+
         // ignore: use_build_context_synchronously
-        showCategories(parentId: 0, list: list, context: context);
+        // showCategories(
+        //   parentId: 0,
+        //   list: list,
+        // );
+        // ignore: use_build_context_synchronously
+        showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return BlocProvider.value(
+              value: cubit,
+              child: NestedCategoryPage(
+                state: state,
+                menuItems: nestedMenuItems,
+              ),
+            );
+          },
+        );
       } catch (e) {
         // Handle API call error
       } finally {
@@ -1053,6 +978,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       if (state.checkKindSend == true) {
                         cubit.createTicketTakeMe(
                             idAgent: idAgent,
+                            private: state.private,
                             content: edittingAnswer.text,
                             idAssign: state.idAgent,
                             idCategory: state.idCategory,
@@ -2001,7 +1927,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           itemPadding: const EdgeInsets.only(left: 10),
           iconEnabledColor: Colors.blue,
           hint: const Text(
-            AppString.textPublicReply,
+            AppString.textInternalReply,
             style: TextStyle(
               fontSize: 12,
               color: Colors.blue,
@@ -2021,8 +1947,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               .toList(),
           value: selectedValue,
           onChanged: (value) {
+            int data = (value == "Internal Note") ? 0 : 1;
             setState(() {
               selectedValue = value.toString();
+              cubit.changePrivate(data: data);
             });
           },
           buttonHeight: 30,
@@ -2366,6 +2294,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             if (state.checkKindSend == true) {
                               cubit.createTicketTakeMe(
                                   idAgent: idAgent,
+                                  private: state.private,
                                   content: edittingAnswer.text,
                                   idAssign: state.idAgent,
                                   idCategory: state.idCategory,

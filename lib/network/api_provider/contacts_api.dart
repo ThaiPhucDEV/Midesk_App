@@ -8,16 +8,16 @@ class ContactAPI {
   final _apiDioHttpProvider = DioHttpProvider();
   Future<Map<dynamic, dynamic>> getRawFetchcontacts({int page = 1}) async {
     try {
-     var params = {
+      var params = {
         'order_by': 'id:asc,contact_id:desc',
         'page': page,
         'limit': 15
       };
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
       //     params: params);
-      var res = await _apiDioHttpProvider.dioGetRequest(ConstantBase.getAllContact,
-          params: params);
-      
+      var res = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.getContacts, params: params);
+
       return res;
     } on AppException catch (e) {
       return Future.error(e);
@@ -35,7 +35,8 @@ class ContactAPI {
     };
     try {
       // await _apiDioHttpProvider.dioPostRequest(url, body: body);
-      await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact, body: body);
+      await _apiDioHttpProvider.dioPostRequest(ConstantBase.getAllContact,
+          body: body);
     } on AppException catch (e) {
       print(e.toString());
       return Future.error(e);
@@ -51,8 +52,8 @@ class ContactAPI {
       };
       // var res =
       //     await _apiDioHttpProvider.dioGetRequestWithV2(url, params: params);
-      var res =
-          await _apiDioHttpProvider.dioGetRequest(ConstantBase.getContactsV2, params: params);
+      var res = await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.getContactsV2, params: params);
 
       print('data search contact ' + res.toString());
       return res;
@@ -66,7 +67,8 @@ class ContactAPI {
     try {
       var Url = 'contact/$id';
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2(Url);
-      var res = await _apiDioHttpProvider.dioGetRequest('${ConstantBase.getContactsV2}$id');
+      var res = await _apiDioHttpProvider
+          .dioGetRequest('${ConstantBase.getContactsV2}$id');
       return res;
     } on AppException catch (e) {
       return Future.error(e);

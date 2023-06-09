@@ -1,5 +1,3 @@
-// ignore_for_file: unnecessary_null_comparison
-
 import '../ticket/ticket/ticket_model.dart';
 
 class Datas1 {
@@ -14,17 +12,11 @@ class Datas1 {
         data: json['data'] != null
             ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList()
             : [],
-        to: json['to'] ?? 0,
+        to: json['to'] ?? json['total'],
         total: json['total'] ?? 0);
   }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    if (this.data != null) {
-      data['data'] = this.data.map((v) => v.toJson()).toList();
-    }
-    return data;
-  }
+  @override
+  String toString() => 'Datas1(data: $data, total: $total, to: $to)';
 }
 
 class GetTicketCreator {
@@ -132,7 +124,7 @@ class Datas2 {
         priority: json['priority'] ?? 0,
         requesterInfo: json['requester_info'] != null
             ? RequesterInfo.fromJson(json['requester_info'])
-            : const RequesterInfo.empty(),
+            : RequesterInfo.empty(),
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
         channel: json['channel'] ?? "",

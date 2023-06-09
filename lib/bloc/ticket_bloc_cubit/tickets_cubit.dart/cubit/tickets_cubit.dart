@@ -5,6 +5,7 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+
 import '../../../../model/user/User.dart';
 import '../../../../network/app_exception.dart';
 import '../../../../service/socket/socket_service_chat.dart';
@@ -132,7 +133,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future getTotalTicketcubit() async {
     await repository.getTotalTicketRepo().then((value) {
-      print('[TEST] +++++   ${value}');
       emit(state.copyWith(
           status: StateStatus.success, dataTotal: value['data']['data2']));
     }).onError((String error, stackTrace) {
@@ -141,8 +141,11 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   initial(int id) async {
-    await Future.wait(
-        [fetchTickets(id: id), getTotalTicketcubit(), fetchDepartmentsCubit()]);
+    await Future.wait([
+      this.fetchTickets(id: id),
+      this.getTotalTicketcubit(),
+      this.fetchDepartmentsCubit()
+    ]);
   }
 
   changeTicketFilter(TicketsFilter filters, int? id) async {
@@ -211,41 +214,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.success, agents: data));
   }
 
-  Future<void> loadMoreTicketsContact(
-      {bool refresh = true,
-      int? id,
-      required FilterTimeTicketContact filter,
-      required FilterTicketStatus filterTicketStatus}) async {
-    emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) return;
-    emit(state.copyWith(page: state.page + 1));
-    await repository
-        .fetchTicketContacts(
-            page: state.page,
-            id: id!,
-            filter: filter,
-            filterTicketStatus: filterTicketStatus)
-        .then((value) {
-      int lengthTotal = value.total;
-      int lengthTo = value.to;
-      if (lengthTo == lengthTotal) {
-        emit(state.copyWith(canLoadmore: false));
-      } else {
-        emit(state.copyWith(canLoadmore: true));
-      }
-      var data1 = state.contacts;
-      data1.data.addAll(value.data);
-      emit(state.copyWith(
-          contacts: data1,
-          status: StateStatus.success,
-          filterTimeTicketContact: filter,
-          filterTicketStatus: filterTicketStatus));
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failure, message: error));
-    });
-  }
-
-
   Future getTicketByDepartmentCubit({required int id}) async {
     emit(state.copyWith(status: StateStatus.loading));
     await repository.getTicketByDepartmentRepo(id: id).then((value) {
@@ -285,9 +253,8 @@ class TicketsCubit extends Cubit<TicketsState> {
               .map((e) => Tickets.fromRawJson(e))
               .toList()
           : [];
-      int lengthTo = value['data']['to'] ?? 0;
+      int lengthTo = value['data']['to'] ?? value['data']['total'];
       int lengthTotal = value['data']['total'];
-
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
@@ -338,15 +305,15 @@ class TicketsCubit extends Cubit<TicketsState> {
       await repository
           .fetchTicketContacts(
               id: id,
-              page: state.page,
-              filter: filterTimeTicket,
-              filterTicketStatus: filterTicketStatus)
+              page: state.page = 1,
+              filter: state.filterTimeTicketContact,
+              filterTicketStatus: state.filterTicketStatus)
           .then((value) {
         emit(state.copyWith(
           contacts: value,
           status: StateStatus.success,
-          filterTimeTicketContact: FilterTimeTicketContact.home,
-          filterTicketStatus: FilterTicketStatus.statusDefault,
+          filterTimeTicketContact: state.filterTimeTicketContact,
+          filterTicketStatus: state.filterTicketStatus,
         ));
       }).onError((String error, stackTrace) {
         emit(state.copyWith(status: StateStatus.failure, message: error));
@@ -370,21 +337,59 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(
           status: StateStatus.loading, message: "loading status"));
     }
-    emit(state.copyWith(
-      status: StateStatus.loading,
-    ));
+    emit(state.copyWith(status: StateStatus.loading));
     await repository
         .fetchTicketContacts(
-            page: state.page,
+            page: 1,
             id: id!,
             filter: filter,
             filterTicketStatus: filterTicketStatus)
         .then((value) {
+      int lengthTotal = value.total;
+      int lengthTo = value.to;
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
       emit(state.copyWith(
           contacts: value,
           status: StateStatus.success,
           filterTimeTicketContact: filter,
           filterTicketStatus: filterTicketStatus));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatus.failure, message: error));
+    });
+    // print('data from servec' + repository.filerPhysic().toString());
+  }
+
+  Future<void> loadMoreTicketsContact({bool refresh = true, int? id}) async {
+    emit(state.copyWith(canLoadmore: true));
+    if (state.canLoadmore == false) {
+      return;
+    }
+    emit(state.copyWith(page: state.page + 1));
+    await repository
+        .fetchTicketContacts(
+            page: state.page,
+            id: id!,
+            filter: state.filterTimeTicketContact,
+            filterTicketStatus: state.filterTicketStatus)
+        .then((value) {
+      int lengthTotal = value.total;
+      int lengthTo = value.to;
+      if (lengthTo == lengthTotal) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
+      var data1 = state.contacts;
+      data1.data.addAll(value.data);
+      emit(state.copyWith(
+          contacts: data1,
+          status: StateStatus.success,
+          filterTimeTicketContact: state.filterTimeTicketContact,
+          filterTicketStatus: state.filterTicketStatus));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });

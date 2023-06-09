@@ -84,7 +84,7 @@ android {
         minSdkVersion 23
         targetSdkVersion 32
         versionCode 184
-        versionName "1.0.1"
+        versionName "1.03.21"
         // PRD 1.0.0
         multiDexEnabled true
 
@@ -96,16 +96,16 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("release-key.keystore")
+            storeFile file("midesk-app.jks")
             storePassword 'password'
-            keyAlias 'alias'
+            keyAlias 'key-midesk'
             keyPassword 'password'
         }
     }
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "midesk-android-${variant.buildType.name}-1.0.1.apk"
+            outputFileName = "midesk-android-${variant.buildType.name}-1.03.21.apk"
         }
 
        /* if (variant.buildType.name == "release") {

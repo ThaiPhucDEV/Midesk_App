@@ -49,6 +49,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(files: dataImage, state: StateStatus.success));
   }
 
+  changePrivate({int data = 0}) {
+    emit(state.copyWith(private: state.private = data));
+  }
+
   loadingImageCamera({required XFile imagePatch}) async {
     var dataImage = state.images.toList();
     dataImage.add(imagePatch);
@@ -72,8 +76,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
     await Future.wait([
       // this.fetchRequester(),
-      this.fetchDepartmentsCubit(),
-      this.getCategorysCubit(),
+      // this.fetchDepartmentsCubit(),
+      // this.getCategorysCubit(),
       // this.getLabelsCubit(),
       this.getTags()
     ]).then((value) {
@@ -112,6 +116,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
             idAssign: idAssign,
             content: content,
             file: db,
+            private: state.private,
             // images: dataImage,
             idPriority: idPriority,
             idCategory: idCategory,
@@ -136,6 +141,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       required int idPriority,
       required String idCategory,
       required String idTag,
+      required int private,
       required String idLabel}) async {
     var dataImage = state.images;
 
@@ -148,6 +154,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     await ticketRepo
         .createTicketTakeMeRepo(
             title: title,
+            private: state.private,
             idAgent: idAgent,
             idAssign: idAssign,
             content: content,
@@ -191,9 +198,10 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   //aget lable
   Future getLabelsCubit({int idParent = 0}) async {
+    emit(state.copyWith(state: StateStatus.loadingData));
     var labels = await ticketRepo.getLabels(idParent: idParent);
+    emit(state.copyWith(state: StateStatus.success));
     return labels;
-    // emit(state.copyWith(labels: labels, state: StateStatus.success));
   }
 
   changePriority(String data) {
@@ -241,17 +249,15 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(onTapCategory: select));
   }
 
-  Future changeCategory1({required String data, String? idcate}) async {
-    emit(state.copyWith(category1: data, state: StateStatus.success));
-  }
-
   removeSelectedCategories() {
-    emit(state.copyWith(onTapCategory: []));
+    emit(state.copyWith(onTapCategory: [], tabLevel: 1));
   }
 
   Future getTags() async {
-    await ticketRepo.getTagsRepo().then((value) =>
-        emit(state.copyWith(state: StateStatus.success, tags: value)));
+    // emit(state.copyWith(state: StateStatus.loadingData));
+    await ticketRepo.getTagsRepo().then((value) {
+      emit(state.copyWith(state: StateStatus.success, tags: value));
+    });
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
@@ -285,8 +291,32 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   //-get category
   Future getCategorysCubit({int idParent = 0, String data = ''}) async {
+    emit(state.copyWith(state: StateStatus.loadingData));
     var categorys = await ticketRepo.getCategorys(idParent: idParent);
     emit(state.copyWith(categorys: categorys, state: StateStatus.success));
     return categorys;
+  }
+
+  clearSearchCategory() {
+    emit(state.copyWith(searchedCategories: []));
+  }
+
+  Future searchCategoryCubit({String name = ''}) async {
+    emit(state.copyWith(loadingCategory: true));
+    var categorys =
+        await ticketRepo.searchCategorys(name: name, level: state.tabLevel);
+    print('state.tabLevel.toString()');
+    print(state.tabLevel.toString());
+
+    emit(state.copyWith(searchedCategories: categorys, loadingCategory: false));
+    print('state.searchedCategories');
+    print("DATA SEARCH CATEGORY " + state.searchedCategories.toString());
+    //  categorys;
+  }
+
+  plusLevel() {
+    emit(state.copyWith(tabLevel: state.tabLevel + 1));
+    print(state.tabLevel.toString());
+    print(state.tabLevel.toString());
   }
 }

@@ -6,29 +6,22 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/ticket_bloc/ticket_bloc.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
-import 'package:midesk/model/home/ticket/ticket.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
-import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../action/actionDialogAssignee.dart';
 import '../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../components/text_customize.dart';
-import '../../../libs/item_loading.dart';
-import '../../../main.dart';
 import '../../navigation/router.dart';
 import 'ticket/component/shimmer.dart';
-import 'ticket/screen/screen_newTicket.dart';
 
 class TicketScreen extends StatefulWidget {
   TicketScreen({Key? key, this.scrollController}) : super(key: key);
@@ -379,8 +372,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                             shrinkWrap: true,
                                             itemCount: state.tickets.length + 1,
                                           )
-                                        : EmptyDataWidget(
-                                            title: 'Ticket not found!'),
+                                        : EmptyDataWidget(title: 'Empty list!'),
                                   )
                                 ],
                               ),
@@ -1388,7 +1380,6 @@ class _TicketScreenState extends State<TicketScreen> {
   TextEditingController edittingSearch = TextEditingController();
 
   final _random = Random();
-  var dataAssignee = Ticket.fakeDataAssignee;
   List<String> Department = [
     'Chat,CSKH,CSKH 2,Hỗ Trợ Kỹ Thuật,Kế Toán,THN-Team1,Total'
   ];

@@ -36,7 +36,6 @@ class _HomeScreenState extends State<HomeScreen> {
   var auth = Authorize();
   ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-  late NotificationCubit cubit;
   @override
   void dispose() {
     // TODO: implement dispose
@@ -50,9 +49,6 @@ class _HomeScreenState extends State<HomeScreen> {
     scrollController = ScrollController();
     //logout();
     init();
-    cubit = context.read<NotificationCubit>();
-    cubit.initSocketChat();
-
     super.initState();
   }
 
@@ -327,56 +323,43 @@ class _HomeScreenState extends State<HomeScreen> {
 
   _buildBody() {
     bool isCheckMess = (auth.IsView('social'));
+    int index = selectedIndex + 1;
+    final SIPUAHelper _helper = SIPUAHelper();
     if (isCheckMess == false) {
-      int index = selectedIndex + 1;
-      final SIPUAHelper helper = SIPUAHelper();
-      if (selectedIndex == 0) {
-        return TicketScreen(scrollController: scrollController);
-      }
-      // if (selectedIndex == 1) {
-      //   return ChatsScreen(_helper);
-      // }
-      else if (selectedIndex == 1) {
-        return ContactScreen(
-          helper,
-          controllerScroll: scrollController,
-        );
-      }
-      //  else if (this.selectedIndex == 2) {
-      //   return const NotifiScreen(
-      // controllerScroll: scrollController);
-      // }
-      else if (selectedIndex == 2) {
-        return SettingScreen();
-      } else {
-        return TicketScreen(
-          scrollController: scrollController,
-        );
+      switch (selectedIndex) {
+        case 0:
+          return TicketScreen(scrollController: scrollController);
+          break;
+        case 1:
+          return ContactScreen(controllerScroll: scrollController);
+          break;
+        case 2:
+          return TicketScreen(scrollController: scrollController);
+          break;
+        default:
+          return TicketScreen(scrollController: scrollController);
       }
     } else {
-      int index = selectedIndex + 1;
-      final SIPUAHelper helper = SIPUAHelper();
-      if (selectedIndex == 0) {
-        return TicketScreen(scrollController: scrollController);
-      }
       // if (selectedIndex == 1) {
-      //   return ChatsScreen(
-      //     scrollController: scrollController,
-      //   );
-      // }
-      if (selectedIndex == 1) {
-        return ContactScreen(
-          helper,
-          controllerScroll: scrollController,
-        );
-      } else if (selectedIndex == 2) {
-        return NotifiScreen(
-          controllerScroll: scrollController,
-        );
-      } else if (selectedIndex == 3) {
-        return const SettingScreen();
-      } else {
-        return TicketScreen(scrollController: scrollController);
+      // //   return ChatsScreen(
+      // //     scrollController: scrollController,
+      // //   );
+      // // }
+      switch (selectedIndex) {
+        case 0:
+          return TicketScreen(scrollController: scrollController);
+          break;
+        case 1:
+          return ContactScreen(controllerScroll: scrollController);
+          break;
+        case 2:
+          return NotifiScreen(controllerScroll: scrollController);
+          break;
+        case 3:
+          return SettingScreen();
+          break;
+        default:
+          return TicketScreen(scrollController: scrollController);
       }
     }
   }

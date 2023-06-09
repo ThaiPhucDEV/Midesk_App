@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -8,8 +9,9 @@ import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/notification/item_notitication/item_notification.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
-
+import 'package:firebase_messaging/firebase_messaging.dart';
 import '../../../../model/user/User.dart';
+import '../../../../service/service_firebase.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import '../../../navigation/Argument/agrument.dart';
@@ -24,30 +26,41 @@ class NotifiScreen extends StatefulWidget {
 }
 
 class _NotifiScreenState extends State<NotifiScreen> {
-  late final NotificationCubit bloc;
+  late NotificationCubit cubit;
 
+  final _firebase = ServiceFireBase();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-
-  int initUser() {
-    var data = User.fromJson(userMap);
-    return data.data_user.agent_id;
-  }
+  int id = 0;
 
   @override
   void initState() {
     super.initState();
+    cubit = context.read<NotificationCubit>();
+    _firebase.init();
+    // await Firebase.initializeApp();
+    FirebaseMessaging.onMessage.listen(firebaseMessagingBackgroundHandler);
     initUser();
+    cubit.fetchNotifications(id: initUser());
     widget.controllerScroll?.addListener(_scrollListener);
-    bloc = BlocProvider.of<NotificationCubit>(context);
-    bloc.fetchNotifications(id: initUser());
+    cubit.initSocket();
     // bloc.initTotal();
+  }
+
+  int initUser() {
+    var data = User.fromJson(userMap);
+    return id = data.data_user.agent_id;
+  }
+
+  Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+    print("Handling a background message call API NOTIFI: ${message}");
+    cubit.fetchNotifications(id: id);
   }
 
   void _scrollListener() {
     print(widget.controllerScroll?.position.extentAfter);
     if (widget.controllerScroll?.position.pixels ==
         widget.controllerScroll?.position.maxScrollExtent) {
-      bloc.loadMoreNotifications(id: initUser());
+      cubit.loadMoreNotifications(id: initUser());
     }
   }
 
@@ -60,8 +73,6 @@ class _NotifiScreenState extends State<NotifiScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var data = User.fromJson(userMap);
-    int id = data.data_user.agent_id;
     return Scaffold(
       appBar: AppBar(
         elevation: 0,
@@ -116,7 +127,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                   children: [
                     TextButton(
                       onPressed: () async {
-                        await bloc.maskReadAllCubit(id: id);
+                        await cubit.maskReadAllCubit(id: id);
                       },
                       child: Text(
                         AppString.textMarkasread,
@@ -143,7 +154,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
         return Stack(children: [
           RefreshIndicator(
             onRefresh: () async {
-              bloc.fetchNotifications(id: data, refresh: true);
+              cubit.fetchNotifications(id: data, refresh: true);
             },
             child: Container(
               color: kWhiteColor,
@@ -167,7 +178,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                 padding: const EdgeInsets.all(10.0),
                                 alignment: Alignment.center,
                                 child: const Text(
-                                  'No more ticket to load!',
+                                  'No more notification to load!',
                                   style: TextStyle(
                                       fontSize: 14.0, color: Colors.black54),
                                 ));
@@ -192,7 +203,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                                         arguments: ArgDetailTicket(
                                             id: id['ticket_id']))
                                     .then((value) {
-                                  bloc.fetchNotificationAfterBack(id: data);
+                                  cubit.fetchNotifications(id: data);
                                 });
                               },
                               name: state.notifications[index]['id'].toString(),

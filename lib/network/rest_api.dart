@@ -95,19 +95,15 @@ class DioHttpProvider {
   }
 
   Future<dynamic> dioPatchRequest(
-    String? constantBase, {
+    String constantBase, {
     body,
     Map<String, dynamic>? params,
   }) async {
     // var responseJson;
     var responseJson;
     try {
-      Response res = await dio!.patch(constantBase!,
-          data: body,
-          options: Options(headers: {
-            HttpHeaders.contentTypeHeader: "application/json",
-          }),
-          queryParameters: params);
+      Response res =
+          await dio!.patch(constantBase, data: body, queryParameters: params);
       responseJson = _returnResponse(res);
       return responseJson;
     } catch (_) {
@@ -356,7 +352,8 @@ class DioHttpProvider {
       var id = user.data_user.agent_id;
       Response response = await dio!.post('$url' 'v3/auth/refresh/' + ' $id');
       var jsonInput = jsonDecode(response.toString());
-      print('------------------------ [TEST jsonInput] ------------------------------');
+      print(
+          '------------------------ [TEST jsonInput] ------------------------------');
       print(jsonInput['data']['original']['access_token']);
       if (response.statusCode == 200) {
         SharedPreferences storage = await SharedPreferences.getInstance();

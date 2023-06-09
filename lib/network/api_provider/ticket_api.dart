@@ -24,10 +24,10 @@ class TicketAPI {
       required int id}) async {
     try {
       var param = {
-        'page': '1',
+        'page': page,
         'order_by': "id:desc",
         'datetime': filterTimeFilter.time,
-        'search_or': 'status<like>${filterTicketStatus.status}'
+        'search': 'status<like>${filterTicketStatus.status}'
       };
       var res = await _apiDioHttpProvider.dioGetRequest(
           '${ConstantBase.filterTicketsContactApi}$id',
@@ -142,7 +142,7 @@ class TicketAPI {
         break;
       case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
         params2 = {'order_by': 'id:desc'};
-        url = 'pending/ticket';
+        url = 'v2/pending/ticket';
         params.addAll(params2);
         break;
       case TicketsFilter.processed:
@@ -190,8 +190,7 @@ class TicketAPI {
     try {
       // var res =
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.filterTicket, params: params);
-      var res = await _apiDioHttpProvider
-          .dioGetRequest(url, params: params);
+      var res = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       print('[TEST] Ticket params::::\n + {$params}');
       print('[TEST] Ticket Data::::\n + {$res}');
       // if (res != null) {
@@ -303,7 +302,8 @@ class TicketAPI {
       int? idCategory,
       int? idRequester}) async {
     try {
-      var result = await _apiDioHttpProvider.dioPutRequest('${ConstantBase.updateTicketWithID}$id', body: {
+      var result = await _apiDioHttpProvider
+          .dioPutRequest('${ConstantBase.updateTicketWithID}$id', body: {
         "title": status,
         "label": idLabel,
         "category": idCategory,
@@ -615,6 +615,7 @@ class TicketAPI {
       required int idAssign,
       required String content,
       required int idPriority,
+      required int private,
       required String idCategory,
       // List<XFile>? images,
       List<XFile>? files,
@@ -632,6 +633,7 @@ class TicketAPI {
       'content': content,
       'label': idLabel,
       'priority': idPriority,
+      'private': private,
       'category': idCategory,
       'tags': idTag,
       'assign_agent': idAssign,
@@ -660,6 +662,7 @@ class TicketAPI {
       required int idAssign,
       required String content,
       required int idPriority,
+      required int private,
       required String idCategory,
       // List<XFile>? images,
       List<XFile>? files,
@@ -679,6 +682,7 @@ class TicketAPI {
       'priority': idPriority,
       'category': idCategory,
       'tags': idTag,
+      'private': private,
       'assign_agent': idAssign,
       'contact[name]': contact.fullname,
       'contact[phone]': contact.phone,
