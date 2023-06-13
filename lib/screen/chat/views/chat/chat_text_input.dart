@@ -9,7 +9,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/network/rest_api.dart';
-import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
@@ -128,20 +127,20 @@ class _InputMessage extends State<ChatTextInput> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: EdgeInsets.only(
+                padding: const EdgeInsets.only(
                   left: 10.0,
                 ),
                 child: state.typing == false
                     ? null
                     : Stack(
                         children: [
-                          TypingIndicator(showIndicator: true),
+                          const TypingIndicator(showIndicator: true),
                           Positioned(
                             top: 30.0,
                             left: 15.0,
                             child: Text(
                               '${state.fullname} is typing...',
-                              style: TextStyle(
+                              style: const TextStyle(
                                   fontSize: 9.0,
                                   color: Colors.green,
                                   fontStyle: FontStyle.italic),
@@ -181,7 +180,7 @@ class _InputMessage extends State<ChatTextInput> {
                                 height: 120.0,
                                 child: GridView.builder(
                                   scrollDirection: Axis.horizontal,
-                                  itemCount: state.imageList!.length,
+                                  itemCount: state.imageList.length,
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 1,
@@ -372,7 +371,7 @@ class _InputMessage extends State<ChatTextInput> {
                           ],
                         ),
                       ),
-                      showEmoji ? showEmojiPicker() : SizedBox(),
+                      showEmoji ? showEmojiPicker() : const SizedBox(),
                     ],
                   ),
                 ),
@@ -380,7 +379,7 @@ class _InputMessage extends State<ChatTextInput> {
             ],
           );
         }
-        return CircularProgressIndicator();
+        return const CircularProgressIndicator();
       },
     );
   }
@@ -437,7 +436,7 @@ class _InputMessage extends State<ChatTextInput> {
           ]),
         );
       },
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
             topLeft: Radius.circular(14.0), topRight: Radius.circular(14.0)),
       ),
@@ -484,8 +483,8 @@ class _InputMessage extends State<ChatTextInput> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              padding: EdgeInsets.all(8.0),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.all(8.0),
+              decoration: const BoxDecoration(
                   color: Colors.grey,
                   borderRadius: BorderRadius.all(Radius.circular(24.0))),
               child: Image.asset(
@@ -516,7 +515,7 @@ class _InputMessage extends State<ChatTextInput> {
       androidBorderRadius: 30,
       actions: <BottomSheetAction>[
         BottomSheetAction(
-            leading: Icon(Icons.add),
+            leading: const Icon(Icons.add),
             title: const Center(
               child: Text(
                 'Select image from gallery',

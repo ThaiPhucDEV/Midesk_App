@@ -16,6 +16,7 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/screen/chat/views/chat/close_chat/screen_close_chat.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_tickets_contact.dart';
@@ -30,6 +31,7 @@ import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
+import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
@@ -130,6 +132,10 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<TicketNewCubit>(
           create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
           child: ScreenNewTicket(newContact: const Contact.empty()),
+        ),
+        BlocProvider<CloseChatCubit>(
+          create: (context) => CloseChatCubit(),
+          child: ScreenCloseChat(),
         ),
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo, socket),

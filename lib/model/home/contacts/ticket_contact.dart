@@ -13,7 +13,7 @@ class Datas1 {
             ? (json['data'] as List).map((e) => Datas2.fromJson(e)).toList()
             : [],
         to: json['to'] ?? json['total'],
-        total: json['total'] ?? 0);
+        total: json['total']);
   }
   @override
   String toString() => 'Datas1(data: $data, total: $total, to: $to)';

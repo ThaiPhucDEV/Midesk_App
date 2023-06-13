@@ -289,7 +289,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
       mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
     }
 
-    call!.answer(helper!.buildCallOptions(!remoteHasVideo),
+    call!.answer(helper!.buildCallOptions(false),
         mediaStream: mediaStream);
   }
 
@@ -640,11 +640,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        // appBar: AppBar(
-        //     backgroundColor: kAppBar,
-        //     automaticallyImplyLeading: false,
-        //     //title: Text('[$direction] ${EnumHelper.getName(_state)}')),
-        //     title: Text(EnumHelper.getName(_state))),
         body: Container(
           color: kAppBar,
           child: _buildContent(),

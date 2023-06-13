@@ -263,21 +263,6 @@ class TicketsCubit extends Cubit<TicketsState> {
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
     }).onError((String error, stackTrace) {
-      // print(error.message);
-      // print(error.message);
-      // print(error.message);
-      // if (error is TimeoutException) {
-      //   emit(state.copyWith(
-      //     message: error.errorCode.toString(),
-      //     status: StateStatus.failure,
-      //   ));
-      // }
-      // if (error is UnauthorisedException) {
-      //   emit(state.copyWith(
-      //       status: StateStatus.failureToken,
-      //       message: 'Please refresh layout !'));
-      // }
-
       emit(state.copyWith(status: StateStatus.failure, message: error));
     }).onError((UnauthorisedException error, stackTrace) {
       emit(state.copyWith(
@@ -309,6 +294,11 @@ class TicketsCubit extends Cubit<TicketsState> {
               filter: state.filterTimeTicketContact,
               filterTicketStatus: state.filterTicketStatus)
           .then((value) {
+        if (value.to == value.total) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
         emit(state.copyWith(
           contacts: value,
           status: StateStatus.success,
@@ -347,6 +337,10 @@ class TicketsCubit extends Cubit<TicketsState> {
         .then((value) {
       int lengthTotal = value.total;
       int lengthTo = value.to;
+      print('lengthTotal ' +
+          lengthTotal.toString() +
+          'lengthTo' +
+          lengthTo.toString());
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
