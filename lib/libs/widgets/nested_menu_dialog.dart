@@ -11,6 +11,7 @@ import 'package:midesk/utils/app_string.dart';
 
 import '../../components/text_customize.dart';
 import '../debounce.dart';
+import 'advanced_search.dart';
 
 class NestedMenuItem {
   final int id;
@@ -264,15 +265,21 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
 
   void hanldeSearch() {
     String query = controller.text.toLowerCase();
+    for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+      query = query.replaceAll(
+          AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+    }
+    for (var element in currentMenuItems) {
+      var data = element.name.toLowerCase();
+      for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+        data = data.replaceAll(
+            AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+      }
 
-    currentMenuItems.forEach(
-      (element) {
-        var data = element.name.toLowerCase();
-        if (data.contains(query)) {
-          resultSearch.add(element);
-        }
-      },
-    );
+      if (data.contains(query)) {
+        resultSearch.add(element);
+      }
+    }
     currentMenuItems = resultSearch;
 
     setState(() {});

@@ -51,6 +51,7 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
     super.initState();
     cubit = context.read<CloseChatCubit>();
     cubit.getTags();
+    cubit.fetchTicketClose(id: 109.toString());
   }
 
   bool visibility = false;
@@ -78,9 +79,10 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
               },
                   controller: controller,
                   state: state,
-                  widget: state.subject.isNotEmpty
+                  widget: state.ticket.title.isNotEmpty
                       ? TextFormField(
-                          controller: controller,
+                          // controller: controller,
+                          initialValue: state.ticket.title,
                           readOnly: true,
                           onChanged: (value) {},
                         )
@@ -93,8 +95,8 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
                     state: state);
               },
                   state: state,
-                  widget: state.nameRequester.isNotEmpty
-                      ? Text(state.nameRequester)
+                  widget: state.ticket.requesterInfo.fullname.isNotEmpty
+                      ? Text(state.ticket.requesterInfo.fullname)
                       : divider(context)),
               itemColumn(context, title: AppString.textAssign, function: () {
                 dialogAssigneeCreate(state: state, contextt: context);

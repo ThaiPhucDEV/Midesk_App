@@ -15,6 +15,7 @@ import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/app_string.dart';
 
 import '../../components/text_customize.dart';
+import 'advanced_search.dart';
 
 class NestedCategoryItem {
   final int id;
@@ -231,7 +232,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         widget.menuItems = original;
                         updateMenu(widget.menuItems);
                       }
-                      time.run(milisecon: 2000, () {
+                      time.run(milisecon: 1000, () {
                         hanldeSearch();
                       });
                     },
@@ -275,15 +276,22 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
 
   void hanldeSearch() {
     String query = controller.text.toLowerCase();
+    for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+      query = query.replaceAll(
+          AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+    }
 
-    currentMenuItems.forEach(
-      (element) {
-        var data = element.name.toLowerCase();
-        if (data.contains(query)) {
-          resultSearch.add(element);
-        }
-      },
-    );
+    for (var element in currentMenuItems) {
+      var data = element.name.toLowerCase();
+      for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+        data = data.replaceAll(
+            AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+      }
+
+      if (data.contains(query)) {
+        resultSearch.add(element);
+      }
+    }
     currentMenuItems = resultSearch;
 
     setState(() {});

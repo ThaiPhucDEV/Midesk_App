@@ -408,6 +408,17 @@ class TicketAPI {
     }
   }
 
+  Future<Map<String, dynamic>> getTicketDetailCloseChat(String id) async {
+    try {
+      // var res = await _apiDioHttpProvider.dioGetRequestWithV2('${ConstantBase.getTicketDetail}$id');
+      var res = await _apiDioHttpProvider
+          .dioGetRequest('v3/chat/ticket/109'); //{{url}}api/v3/chat/ticket/109
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
 //{{url}}api/v2/total/ticket
   getTotalTicket() async {
     //url = 'total/ticket';

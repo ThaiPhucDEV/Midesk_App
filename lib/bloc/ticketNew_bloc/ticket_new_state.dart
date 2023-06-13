@@ -39,7 +39,7 @@ class TicketNewState {
   final List<dynamic> labels;
   final List<dynamic> departments;
   final List<dynamic> agents;
-  final List<dynamic> tags;
+  final List<Tags> tags;
   final String department;
   bool checkKindSend;
   List<XFile> images;
@@ -115,7 +115,7 @@ class TicketNewState {
       List<dynamic>? searchedCategories,
       List<dynamic>? departments,
       List<dynamic>? agents,
-      List<dynamic>? tags,
+      List<Tags>? tags,
       List<dynamic>? categorys}) {
     return TicketNewState(
         state: state ?? this.state,

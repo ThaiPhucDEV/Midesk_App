@@ -33,20 +33,20 @@ class ScreenCloseChat extends StatelessWidget {
                       context: context,
                       builder: (context) {
                         return CupertinoAlertDialog(
-                          title: Text("Create Ticket"),
-                          content:
-                              Text("Do you want close chat and create ticket?"),
+                          title: const Text("Create Ticket"),
+                          content: const Text(
+                              "Do you want close chat and create ticket?"),
                           actions: [
                             TextButton(
                                 onPressed: () {
                                   Navigator.pop(context);
                                 },
-                                child: Text('OK')),
+                                child: const Text('OK')),
                             TextButton(
                                 onPressed: () {
                                   Navigator.pop(context);
                                 },
-                                child: Text('CANCEL'))
+                                child: const Text('CANCEL'))
                           ],
                         );
                       },
@@ -60,7 +60,7 @@ class ScreenCloseChat extends StatelessWidget {
         backgroundColor: kThemeApp,
       ),
       body: Padding(
-          padding: EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),
+          padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),
           child: BlocBuilder<CloseChatCubit, CloseChatState>(
             builder: (context, state) {
               return BodyCloseChat();

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 
 import '../../model/home/contacts/contacts.dart';
+import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../network/app_exception.dart';
 import '../../respository/ticket_repository.dart';
 import '../../utils/app_string.dart';
@@ -221,9 +222,13 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         label: data, state: StateStatus.success, idLabel: idLabel));
   }
 
-  changeTag({required String data, String? idTag}) {
+  changeTag({required String data, String? idTag, required String colorTag}) {
     print(idTag.toString());
-    emit(state.copyWith(tag: data, state: StateStatus.success, idTag: idTag));
+    emit(state.copyWith(
+        tag: data,
+        state: StateStatus.success,
+        idTag: idTag,
+        colorTag: colorTag));
   }
 
   changeRequest(

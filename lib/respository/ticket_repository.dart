@@ -188,6 +188,22 @@ class TicketRepository {
     }
   }
 
+  Future fetchTicketDetailCloseChat(String id) async {
+    try {
+      var rs = await api.getTicketDetailCloseChat(id);
+      var tickets = Ticketdetail.fromJson(rs['data']);
+      return tickets;
+    } on TimeOutException catch (e) {
+      return Future.error(e.message);
+    } on PageNotFoundException {
+      return Future.error('Page not found');
+    } on ManyRequestException {
+      return Future.error('Many requester to Server');
+    } on BadRequestException {
+      return Future.error("Bad Request");
+    }
+  }
+
   Future fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
@@ -457,7 +473,10 @@ class TicketRepository {
   Future getTagsRepo() async {
     try {
       var res = await api.getTags();
-      return res['data']['data'];
+      // return res['data']['data'];
+      var data =
+          (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      return data;
     } on AppException catch (e) {
       Future.error(e.toString());
     }

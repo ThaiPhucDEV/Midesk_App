@@ -13,7 +13,9 @@ class CloseChatCubit extends Cubit<CloseChatState> {
 
   final TicketRepository ticketRepo;
   changeDatSubject(String data) {
-    emit(state.copyWith(subject: data, stateStatus: StatusClose.success));
+    emit(state.copyWith(
+      subject: data,
+    ));
   }
 
   setLoading(bool load) {
@@ -68,6 +70,19 @@ class CloseChatCubit extends Cubit<CloseChatState> {
 
   changeTag({String? data, String? idTag, String? colorTag}) {
     emit(state.copyWith(nameTag: data, idTag: idTag, colorTag: colorTag));
+  }
+
+  Future fetchTicketClose({required String id, bool refresh = false}) async {
+    if (refresh == true) {
+      emit(state.copyWith());
+    }
+    await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
+      print('=====data Close Chat Detail=====');
+      print(value.toString());
+      emit(state.copyWith(ticket: value));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(messenger: error));
+    });
   }
 
   changeIdRequester({required int data}) {

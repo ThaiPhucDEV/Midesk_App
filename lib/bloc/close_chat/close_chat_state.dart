@@ -7,12 +7,13 @@ class CloseChatState {
   String subject;
   Contacts request;
   String nameRequester;
+  String messenger;
   String nameAssign;
   List<Tags> tags;
   List<dynamic> departments;
   List<dynamic> agents;
   List<String> onTapCategory;
-
+  Ticketdetail ticket;
   List<dynamic> categorys;
   String assign;
   String category;
@@ -30,6 +31,7 @@ class CloseChatState {
       this.request = const Contacts.empty(),
       this.assign = '',
       this.nameStatus = '',
+      this.messenger = '',
       this.namePri = '',
       this.nameAssign = '',
       this.colorTag = '',
@@ -39,6 +41,7 @@ class CloseChatState {
       this.departments = const [],
       this.onTapCategory = const [],
       this.category = '',
+      this.ticket = const Ticketdetail.empty(),
       this.nameRequester = '',
       this.status = '',
       this.nameTag = '',
@@ -55,7 +58,9 @@ class CloseChatState {
       {String? subject,
       Contacts? request,
       String? nameRequester,
+      Ticketdetail? ticket,
       String? colorTag,
+      String? messenger,
       String? namePri,
       String? nameAssign,
       List<Tags>? tags,
@@ -74,7 +79,9 @@ class CloseChatState {
       bool? loading}) {
     return CloseChatState(
       colorTag: colorTag ?? this.colorTag,
+      ticket: ticket ?? this.ticket,
       subject: subject ?? this.subject,
+      messenger: messenger ?? this.messenger,
       tags: tags ?? this.tags,
       nameAssign: nameAssign ?? this.nameAssign,
       onTapCategory: onTapCategory ?? this.onTapCategory,

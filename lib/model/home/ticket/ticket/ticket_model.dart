@@ -24,7 +24,7 @@ class TicketDetails {
 
 class Ticketdetail {
   final int id;
-  final String ticketId;
+  final dynamic ticketId;
   final String title;
   final int eventId;
   final int priority;
@@ -102,7 +102,7 @@ class Ticketdetail {
     return Ticketdetail(
         id: json['id'] ?? -1,
         isDeleted: json['is_delete'] ?? -1,
-        ticketId: json['ticket_id'] ?? "",
+        ticketId: json['ticket_id'] ?? -1,
         title: json['title'] ?? "",
         eventId: json['event_id'] ?? -1,
         priority: json['priority'] ?? -1,
@@ -125,7 +125,7 @@ class Ticketdetail {
                 .map((e) => GetTicketsDetail.fromJson(e))
                 .toList()
             : [],
-        tags: (json['tags']) != []
+        tags: (json['tags']) != null //|| (json['tags']) != []
             ? (json['tags'] as List).map((e) => Tags.fromJson(e)).toList()
             : [],
         getTicketCategory: json['get_ticket_category'] != null

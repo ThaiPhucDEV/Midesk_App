@@ -536,6 +536,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     title: _buildStyleTitle(
                                         AppString.textPriority))
                                 : ItemRow(context,
+                                    state: state,
                                     title: _buildStyleTitle(
                                         AppString.textPriority),
                                     widget: Text(state.dbPriority.toString(),
@@ -583,14 +584,16 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 ? ItemColumn(context,
                                     title: _buildStyleTitle(AppString.textTag))
                                 : ItemRow(context,
+                                    state: state,
                                     title: _buildStyleTitle(AppString.textTag),
+                                    isTag: true,
                                     widget: Text(state.tag,
                                         maxLines: 2,
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontSize: textSmall,
                                         )),
-                                    color: state.tag)),
+                                    color: state.colorTag)),
                       ),
                       InkWell(
                         onTap: () async {
@@ -603,6 +606,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     title:
                                         _buildStyleTitle(AppString.textLabel))
                                 : ItemRow(context,
+                                    state: state,
                                     title:
                                         _buildStyleTitle(AppString.textLabel),
                                     widget: Text(state.label,
@@ -864,7 +868,11 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   ItemRow(BuildContext context,
-      {required title, required widget, required color}) {
+      {required title,
+      required widget,
+      required color,
+      bool isTag = false,
+      required TicketNewState state}) {
     return Container(
       padding: const EdgeInsets.only(bottom: 20.0),
       width: MediaQuery.of(context).size.width - 100,
@@ -878,7 +886,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
             decoration: BoxDecoration(
-              color: buildColor(context, color),
+              color: isTag == false
+                  ? buildColor(context, color)
+                  : state.colorTag.HextoColor(),
               borderRadius: BorderRadius.circular(15),
             ),
             child: Row(
@@ -1869,7 +1879,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
           GestureDetector(
             onTap: () {
               cubit.changeTag(
-                  data: item['name'].toString(), idTag: item['id'].toString());
+                  data: item.name,
+                  idTag: item.id.toString(),
+                  colorTag: item.color);
               Navigator.pop(context);
             },
             child: Container(
@@ -1880,9 +1892,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(item['name'].toString()),
+                    Text(item.name),
                     Container(
-                      color: item['color'].toString().HextoColor(),
+                      color: item.color.toString().HextoColor(),
                       height: 20.0,
                       width: 20.0,
                     )
