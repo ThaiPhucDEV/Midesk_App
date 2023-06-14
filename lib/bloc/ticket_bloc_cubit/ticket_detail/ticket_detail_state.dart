@@ -23,6 +23,7 @@ enum StatusDetail {
   update,
   reStoresuccess,
   removeSuccess,
+  loadingDataCategory,
   exitsTagLabel,
   updateTagLabelFail,
   failure,

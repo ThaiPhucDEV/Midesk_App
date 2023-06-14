@@ -741,7 +741,7 @@ class TicketAPI {
           .dioGetRequest(ConstantBase.getCategorys, params: params);
       return result;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 

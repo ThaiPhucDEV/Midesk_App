@@ -7,6 +7,7 @@ enum StateStatus {
   createRequesterSuccess,
   failure,
   loadDepartmentFailed,
+
   submitted,
   loadingImage,
   loadingDepartment,

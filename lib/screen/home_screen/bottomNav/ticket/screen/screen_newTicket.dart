@@ -252,7 +252,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               context: context,
               builder: (context) {
                 return CupertinoAlertDialog(
-                  title: Text('Failed'),
+                  title: const Text('Failed'),
                   content: Text(state.message),
                   actions: <Widget>[
                     TextButton(
@@ -1304,6 +1304,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             ),
                                     );
                                   }
+
                                   if (state.state ==
                                       StateStatus.loadDepartmentFailed) {
                                     return SizedBox(

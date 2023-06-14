@@ -499,15 +499,24 @@ class TicketRepository {
   Future getCategorys({int idParent = 0, String name = ''}) async {
     try {
       var data = await api.getCategorys(idParent: idParent);
-      if (data['status'] == false) {
-        // state?.checkAction = false;
-        return Future.error(data.toString());
-      } else {
-        // state?.checkAction = true;
+      if (data['status'] == true) {
         return data['data']['data'];
       }
-    } on AppException catch (e) {
-      return Future.error(e.toString());
+    } on PageNotFoundException catch (e) {
+      print(e.message);
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      print(e.message);
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      print(e.message);
+      return Future.error("Bad Request");
+    } on TimeOutException catch (e) {
+      print(e.message);
+      return Future.error(AppString.textInternetFail);
+    } on UnauthorisedException catch (e) {
+      print(e.message);
+      return Future.error(e);
     }
   }
 

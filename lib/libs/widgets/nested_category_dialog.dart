@@ -1,26 +1,20 @@
 // ignore_for_file: must_be_immutable, library_private_types_in_public_api, non_constant_identifier_names
-
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/debounce.dart';
-import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/app_string.dart';
-
 import '../../components/text_customize.dart';
 import 'advanced_search.dart';
 
 class NestedCategoryItem {
-  final int id;
-  final String name;
-  final List<NestedCategoryItem> children;
+  int id;
+  String name;
+  List<NestedCategoryItem> children;
 
   NestedCategoryItem(
       {required this.id, required this.name, required this.children});

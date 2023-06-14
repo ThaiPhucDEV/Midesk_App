@@ -234,7 +234,30 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           if (state.ticketstatus == StatusDetail.success) {
             return buildSuccess(context);
           }
-
+          if (state.ticketstatus == StatusDetail.loadingDataCategory) {
+            return Stack(
+              children: [
+                buildSuccess(context),
+                Scaffold(
+                  backgroundColor: Color.fromARGB(179, 17, 16, 16),
+                  body: Center(
+                    child: Container(
+                      height: 200,
+                      width: 300,
+                      child: Dialog(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25)),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 22.0),
+                          child: ItemLoading(title: 'Loading...'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
           return Scaffold(
               appBar: AppBar(
                 elevation: 0,

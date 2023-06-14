@@ -148,7 +148,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     await Future.wait([
       this.fetchTicket(id: id),
       this.fetchRequester(),
-      this.getCategorysCubit(),
+      // this.getCategorysCubit(),
       this.fetchDepartmentsCubit(),
     ]).then((value) {
       emit(state.copyWith(ticketstatus: StatusDetail.success));
@@ -502,7 +502,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   //-get category
   Future getCategorysCubit({int idParent = 0, String name = ''}) async {
-    var categorys = await ticketRepo.getCategorys(idParent: idParent);
+    emit(state.copyWith(ticketstatus: StatusDetail.loadingDataCategory));
+    var categorys =
+        await ticketRepo.getCategorys(idParent: idParent).then((value) {
+      emit(
+          state.copyWith(ticketstatus: StatusDetail.success, categorys: value));
+      return value;
+    });
     // emit(state.copyWith(
     //     idParentCategory: idParent,
     //     categorys: categorys,
