@@ -10,6 +10,7 @@ import 'package:midesk/components/text_customize.dart';
 
 import '../libs/debounce.dart';
 import '../libs/item_loading.dart';
+import '../model/home/ticket/ticket/tags.dart';
 import '../model/home/ticket/ticket/ticket_model.dart';
 import '../utils/app_string.dart';
 
@@ -249,7 +250,8 @@ class actionChangeStatus {
                                   if (state.ticketstatus ==
                                       StatusDetail.success) {
                                     return Padding(
-                                      padding: const EdgeInsets.only(bottom: 6.0),
+                                      padding:
+                                          const EdgeInsets.only(bottom: 6.0),
                                       child: ListView(
                                           padding: EdgeInsets.zero,
                                           children: [
@@ -303,7 +305,8 @@ class actionChangeStatus {
                                                         horizontal: 20.0,
                                                         vertical: 5.0),
                                                     padding:
-                                                        const EdgeInsets.all(10.0),
+                                                        const EdgeInsets.all(
+                                                            10.0),
                                                     child: Row(
                                                       mainAxisAlignment:
                                                           MainAxisAlignment
@@ -370,7 +373,8 @@ class actionChangeStatus {
                                                         horizontal: 20.0,
                                                         vertical: 5.0),
                                                     padding:
-                                                        const EdgeInsets.all(10.0),
+                                                        const EdgeInsets.all(
+                                                            10.0),
                                                     child: Row(
                                                       mainAxisAlignment:
                                                           MainAxisAlignment
@@ -570,8 +574,7 @@ class actionChangeStatus {
                           ],
                         )),
                     decoration: const BoxDecoration(
-                      borderRadius:
-                          BorderRadius.all(Radius.circular(15.0)),
+                      borderRadius: BorderRadius.all(Radius.circular(15.0)),
                       color: kF4F4F4,
                     )),
               ),

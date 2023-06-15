@@ -1,3 +1,5 @@
+import 'tags.dart';
+
 class TicketDetails {
   final String message;
   final Ticketdetail ticketdetail;
@@ -357,40 +359,6 @@ class ChildrenLevel {
       id: id ?? this.id,
       name: name ?? this.name,
       parent: parent ?? this.parent,
-    );
-  }
-}
-
-class Tags {
-  final int id;
-  final String name;
-  final String color;
-  const Tags.empty({this.id = -1, this.name = "", this.color = '#FF0000'});
-  Tags({required this.id, required this.name, required this.color});
-
-  factory Tags.fromJson(Map<String, dynamic> json) {
-    return Tags(
-        id: json['id'] ?? -1,
-        name: json['name'] ?? "",
-        color: json['color'] ?? "#FF0000");
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
-    data['id'] = this.id;
-    data['name'] = this.name;
-    return data;
-  }
-
-  Tags copyWith({
-    int? id,
-    String? name,
-    String? color,
-  }) {
-    return Tags(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      color: color ?? this.color,
     );
   }
 }

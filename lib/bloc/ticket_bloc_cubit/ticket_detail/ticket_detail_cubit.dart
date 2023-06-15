@@ -9,6 +9,7 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../model/home/contacts/contacts.dart';
+import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/user/User.dart';
 import '../../../service/socket/socket_service_chat.dart';

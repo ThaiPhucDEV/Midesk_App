@@ -1,14 +1,13 @@
 import 'dart:async';
 
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/model/home/contacts/contact.dart';
 
 import '../../model/home/contacts/contacts.dart';
-import '../../model/home/ticket/ticket/ticket_model.dart';
+import '../../model/home/ticket/ticket/tags.dart';
 import '../../network/app_exception.dart';
 import '../../respository/ticket_repository.dart';
+import '../../service/isar_service/isar_service.dart';
 import '../../utils/app_string.dart';
 
 part 'ticket_new_state.dart';
@@ -258,11 +257,18 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(onTapCategory: [], tabLevel: 1));
   }
 
-  Future getTags() async {
-    // emit(state.copyWith(state: StateStatus.loadingData));
-    await ticketRepo.getTagsRepo().then((value) {
-      emit(state.copyWith(state: StateStatus.success, tags: value));
-    });
+  // Future getTags() async {
+  //   await ticketRepo.getTagsRepo().then((value) async {
+  //     emit(state.copyWith(state: StateStatus.loadingData));
+  //     await IsarService().saveTagToLocal(value);
+  //     var data = await IsarService().getAllTag();
+  //     print('DATA SAVE TAGS LOCAL $data');
+  //     emit(state.copyWith(state: StateStatus.success, tags: data));
+  //   });
+  // }
+
+  initIsar() async {
+    // await isarSerivce.openDB();
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
@@ -297,12 +303,31 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   //-get category
   Future getCategorysCubit({int idParent = 0, String data = ''}) async {
     emit(state.copyWith(state: StateStatus.loadingData));
-    return await ticketRepo.getCategorys(idParent: idParent).then((value) {
+    return await ticketRepo
+        .getCategorys(idParent: idParent)
+        .then((value) async {
+      // await IsarService().saveCategoryToLocal(value);
+      // var data = await IsarService().getAllCategory();
       emit(state.copyWith(categorys: value, state: StateStatus.success));
       return value;
     }).onError((String error, stackTrace) {
       emit(state.copyWith(state: StateStatus.failure, message: error));
     });
+  }
+
+  Future getTags() async {
+    if (await IsarService().isExistsTag() == true) {
+      await ticketRepo.getTagsRepo().then((value) async {
+        await IsarService().saveTagToLocal(value);
+        var data = await IsarService().getAllTag();
+        print('DATA SAVE TAGS LOCAL $data');
+        emit(state.copyWith(state: StateStatus.success, tags: data));
+      });
+    } else {
+      var data = await IsarService().getAllTag();
+      print('DATA SAVE TAGS LOCAL $data');
+      emit(state.copyWith(state: StateStatus.success, tags: data));
+    }
   }
 
   clearSearchCategory() {

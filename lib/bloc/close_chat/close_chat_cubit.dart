@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 
 import '../../model/chat/MessageDetail.dart';
 import '../../model/home/contacts/contacts.dart';
+import '../../model/home/ticket/ticket/tags.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../respository/ticket_repository.dart';
 

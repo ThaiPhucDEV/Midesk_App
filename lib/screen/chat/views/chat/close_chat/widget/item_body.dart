@@ -11,6 +11,7 @@ import '../../../../../../accessories/style/HexColor.dart';
 import '../../../../../../bloc/close_chat/close_chat_cubit.dart';
 import '../../../../../../components/text_customize.dart';
 import '../../../../../../libs/item_loading.dart';
+import '../../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../../model/user/User.dart';
 import '../../../../../../utils/app_string.dart';
 import '../../../../../../utils/preference_utils.dart';
@@ -938,7 +939,7 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
             onTap: () {
               cubit.changeTag(
                   data: item.name.toString(),
-                  idTag: item.id.toString(),
+                  idTag: item.idTag.toString(),
                   colorTag: item.color);
               Navigator.pop(context);
             },

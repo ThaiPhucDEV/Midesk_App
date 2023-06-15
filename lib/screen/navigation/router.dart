@@ -15,6 +15,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -30,7 +31,9 @@ class AppRoute {
   final SIPUAHelper helper = SIPUAHelper();
 
   Route<dynamic>? generateRoute(RouteSettings settings) {
-    var cubit = TicketNewCubit(ticketRepo: ticketRepo);
+    var cubit = TicketNewCubit(
+      ticketRepo: ticketRepo,
+    );
 
     switch (settings.name) {
       case RoutePaths.screen_ticketDetail:

@@ -10,6 +10,7 @@ import 'package:midesk/utils/app_string.dart';
 
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
+import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
 
 class TicketRepository {
@@ -470,16 +471,17 @@ class TicketRepository {
   }
 
 //--get tags --
-  Future getTagsRepo() async {
+  Future<List<Tags>> getTagsRepo() async {
     try {
       var res = await api.getTags();
       // return res['data']['data'];
-      var data =
+      List<Tags> data =
           (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
       return data;
     } on AppException catch (e) {
       Future.error(e.toString());
     }
+    return [];
   }
 
   Future getTagsRepoCloseChat() async {

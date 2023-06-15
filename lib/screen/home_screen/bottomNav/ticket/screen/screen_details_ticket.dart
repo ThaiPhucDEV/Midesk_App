@@ -40,6 +40,7 @@ import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_c
 import '../../../../../libs/debounce.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
+import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../service/socket/socket_service_chat.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';

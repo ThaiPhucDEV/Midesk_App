@@ -215,7 +215,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                             id: widget.id.toString(),
                                             state: state,
                                             tagg: state.ticket.tags[index],
-                                            idTag: state.ticket.tags[index].id,
+                                            idTag:
+                                                state.ticket.tags[index].idTag,
                                             itemtag:
                                                 state.ticket.tags[index].name));
                                   },

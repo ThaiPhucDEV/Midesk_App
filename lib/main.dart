@@ -2,6 +2,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:isar/isar.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
@@ -26,18 +27,21 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:path_provider/path_provider.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'model/home/contacts/contact.dart';
+import 'model/home/ticket/ticket/tags.dart';
 import 'model/home/ticket/ticket/tickets.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
@@ -55,6 +59,7 @@ Future main() async {
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
+  await IsarService().openDB();
   //handle event when in open,in use
   //FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   //handle event when have listen
@@ -132,7 +137,9 @@ class _MyAppState extends State<MyApp> {
           create: (context) => NotificationCubit(notifiRepo, socket),
         ),
         BlocProvider<TicketNewCubit>(
-          create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
+          create: (context) => TicketNewCubit(
+            ticketRepo: ticketRepo,
+          ),
           child: ScreenNewTicket(newContact: const Contact.empty()),
         ),
         BlocProvider<CloseChatCubit>(

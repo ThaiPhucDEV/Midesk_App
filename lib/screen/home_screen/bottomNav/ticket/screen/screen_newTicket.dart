@@ -24,6 +24,7 @@ import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../components/text_customize.dart';
 import '../../../../../libs/widgets/nested_category_dialog.dart';
 import '../../../../../model/home/contacts/contact.dart';
+import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
@@ -1706,10 +1707,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               ),
                             ),
                             SizedBox(
-                              // height: MediaQuery.of(context).size.height * 0.267,
+                              height:
+                                  MediaQuery.of(context).size.height * 0.270,
                               child: Padding(
                                 padding: const EdgeInsets.only(bottom: 15.0),
-                                child: _buildItemTag(context, state),
+                                child: BlocProvider.value(
+                                  value: cubit,
+                                  child: _buildItemTag(context, state),
+                                ),
                               ),
                             )
                           ],
@@ -1872,37 +1877,39 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   _buildItemTag(BuildContext context, TicketNewState state) {
-    return ListView(
-      padding: EdgeInsets.zero,
-      shrinkWrap: true,
-      children: [
-        for (final item in state.tags)
-          GestureDetector(
-            onTap: () {
-              cubit.changeTag(
-                  data: item.name,
-                  idTag: item.id.toString(),
-                  colorTag: item.color);
-              Navigator.pop(context);
-            },
-            child: Container(
-                color: Colors.white,
-                margin:
-                    const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
-                padding: const EdgeInsets.all(10.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(item.name),
-                    Container(
-                      color: item.color.toString().HextoColor(),
-                      height: 20.0,
-                      width: 20.0,
-                    )
-                  ],
-                )),
-          ),
-      ],
+    return Scrollbar(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        shrinkWrap: true,
+        children: [
+          for (var item in state.tags)
+            GestureDetector(
+              onTap: () {
+                cubit.changeTag(
+                    data: item.name,
+                    idTag: item.idTag.toString(),
+                    colorTag: item.color);
+                Navigator.pop(context);
+              },
+              child: Container(
+                  color: Colors.white,
+                  margin: const EdgeInsets.symmetric(
+                      horizontal: 20.0, vertical: 5.0),
+                  padding: const EdgeInsets.all(10.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(item.name),
+                      Container(
+                        color: item.color.toString().HextoColor(),
+                        height: 20.0,
+                        width: 20.0,
+                      )
+                    ],
+                  )),
+            ),
+        ],
+      ),
     );
   }
 

@@ -9,27 +9,9 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/libs/debounce.dart';
 import 'package:midesk/utils/app_string.dart';
 import '../../components/text_customize.dart';
+import '../../model/home/ticket/ticket/category.dart';
 import 'advanced_search.dart';
-
-class NestedCategoryItem {
-  int id;
-  String name;
-  List<NestedCategoryItem> children;
-
-  NestedCategoryItem(
-      {required this.id, required this.name, required this.children});
-
-  factory NestedCategoryItem.fromJson(Map<dynamic, dynamic> json) {
-    return NestedCategoryItem(
-        id: json['id'],
-        name: json['name'],
-        children: (json['childs'] == null)
-            ? []
-            : (json['childs'] as List<dynamic>)
-                .map((e) => NestedCategoryItem.fromJson(e))
-                .toList());
-  }
-}
+import 'package:isar/isar.dart';
 
 class NestedCategoryPage extends StatefulWidget {
   NestedCategoryPage({super.key, required this.menuItems, required this.state});
