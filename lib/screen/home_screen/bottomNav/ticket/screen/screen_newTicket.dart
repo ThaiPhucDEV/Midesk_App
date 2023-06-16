@@ -286,24 +286,24 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
 
         return Stack(children: [
           buildBody(context, state),
-          if (state.state == StateStatus.loadingData)
-            Scaffold(
-              backgroundColor: Color.fromARGB(179, 17, 16, 16),
-              body: Center(
-                child: Container(
-                  height: 200,
-                  width: 300,
-                  child: Dialog(
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(25)),
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 22.0),
-                      child: ItemLoading(title: 'Loading...'),
-                    ),
-                  ),
-                ),
-              ),
-            )
+          // if (state.state == StateStatus.loadingData)
+          //   Scaffold(
+          //     backgroundColor: Color.fromARGB(179, 17, 16, 16),
+          //     body: Center(
+          //       child: Container(
+          //         height: 200,
+          //         width: 300,
+          //         child: Dialog(
+          //           shape: RoundedRectangleBorder(
+          //               borderRadius: BorderRadius.circular(25)),
+          //           child: Padding(
+          //             padding: const EdgeInsets.only(top: 22.0),
+          //             child: ItemLoading(title: 'Loading...'),
+          //           ),
+          //         ),
+          //       ),
+          //     ),
+          //   )
         ]);
       }),
     );
@@ -665,15 +665,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     if (requestAPI == false) {
       try {
         requestAPI = true;
-        List<dynamic> list = await cubit.getCategorysCubit();
-        List<NestedCategoryItem> nestedMenuItems =
-            list.map((item) => NestedCategoryItem.fromJson(item)).toList();
+        List<NestedCategoryItem> list = await cubit.getCategorysCubit();
+        List<NestedCategoryItem> nestedMenuItems = list;
 
-        // ignore: use_build_context_synchronously
-        // showCategories(
-        //   parentId: 0,
-        //   list: list,
-        // );
         // ignore: use_build_context_synchronously
         showDialog(
           context: context,

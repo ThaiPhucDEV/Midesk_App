@@ -1,16 +1,12 @@
-import 'package:isar/isar.dart';
+// part 'category.g.dart';
 
-part 'category.g.dart';
-
-@embedded
+// @embedded
 class NestedCategoryItem {
-  final int id;
-  final String name;
+  int id;
+  String name;
+  List<NestedCategoryItem> children;
 
-  final List<NestedCategoryItem> children;
-
-  const NestedCategoryItem(
-      {this.id = -1, this.name = '', this.children = const []});
+  NestedCategoryItem({this.id = -1, this.name = '', this.children = const []});
 
   factory NestedCategoryItem.fromJson(Map<dynamic, dynamic> json) {
     return NestedCategoryItem(
@@ -22,27 +18,33 @@ class NestedCategoryItem {
                 .map((e) => NestedCategoryItem.fromJson(e))
                 .toList());
   }
-}
-
-@collection
-class CategoryCollection {
-  Id id = Isar.autoIncrement;
-  final int idCate;
-  final String name;
-  final List<NestedCategoryItem> child;
-
-  CategoryCollection({this.idCate = -1, this.name = '', this.child = const []});
-
-  factory CategoryCollection.fromSth(CategoryCollection item) {
-    return CategoryCollection(
-      child: item.child,
-      idCate: item.idCate,
-      name: item.name,
-    );
+  Map<String, dynamic> toJson() {
+    return {
+      'id': id,
+      'name': name,
+      'childs': children.map((x) => x.toJson()).toList(),
+    };
   }
 
-  static List<CategoryCollection> fromCategories(
-      List<CategoryCollection> items) {
-    return items.map((e) => CategoryCollection.fromSth(e)).toList();
-  }
+  @override
+  String toString() =>
+      'NestedCategoryItem(id: $id, name: $name, children: $children)';
 }
+
+// // @collection
+// class CategoryCollection {
+//   // Id id = Isar.autoIncrement;
+
+//   // var category=IsarLinks<NestedCategoryItem>();
+//   NestedCategoryItem category;
+//   CategoryCollection(this.category);
+
+//   factory CategoryCollection.fromSth(NestedCategoryItem item) {
+//     return CategoryCollection(item);
+//   }
+
+//   static List<CategoryCollection> fromCategories(
+//       List<NestedCategoryItem> items) {
+//     return items.map((e) => CategoryCollection.fromSth(e)).toList();
+//   }
+// }

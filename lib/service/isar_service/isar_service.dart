@@ -19,7 +19,7 @@ class IsarService {
   Future<void> openDB() async {
     final dir = await getApplicationDocumentsDirectory();
     this.isar = await Isar.open(
-      [TagsSchema, CategoryCollectionSchema],
+      [TagsSchema],
       inspector: true,
       directory: dir.path,
     );
@@ -43,27 +43,23 @@ class IsarService {
   }
 
   Future<bool> isExistsTag() async {
-    if ((await isar.tags.count()) == 0) {
-      return true;
-    }
-    return false;
+    return ((await isar.tags.count()) == 0) ? true : false;
   }
 
-  Future<void> saveCategoryToLocal(List<CategoryCollection> datas) async {
-    // var collection = CategoryCollection.fromCategories(datas);
-    // var newData = datas.map((e) => CategoryCollection.fromSth(e)).toList();
-    print('data colection==== $collection');
-    // final count = await isar.categoryCollections.count();
-    // if (count == 0) {
-    isar.writeTxn(() async {
-      await isar.categoryCollections.putAll(datas);
-    });
-    // }
-    print('VALUE COUNT $datas' + "DATA COLLECTION $collection");
-  }
+  // Future<void> saveCategoryToLocal(List<NestedCategoryItem> datas) async {
+  //   // var collection = CategoryCollection.fromCategories(datas);
+  //   var newData = datas.map((e) => CategoryCollection.fromSth(e)).toList();
+  //   // final count = await isar.categoryCollections.count();
+  //   // if (count == 0) {
+  //   isar.writeTxn(() async {
+  //     // await isar.categoryCollections.putAll(newData);
+  //   });
+  //   // }
+  //   print('VALUE COUNT $datas' + "DATA COLLECTION $collection");
+  // }
 
-  Future<List<CategoryCollection>> getAllCategory() async {
-    var data = isar.collection<CategoryCollection>();
-    return await data.where().findAll();
-  }
+  // Future<List<NestedCategoryItem>> getAllCategory() async {
+  //   var data = isar.collection<NestedCategoryItem>();
+  //   return await data.where().findAll();
+  // }
 }

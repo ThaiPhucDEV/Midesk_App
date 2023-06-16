@@ -39,7 +39,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   Future getCategorysCubit({int idParent = 0, String data = ''}) async {
     // emit(state.copyWith(state: StateStatus.loadingData));
     var categorys = await ticketRepo.getCategorys(idParent: idParent);
-    emit(state.copyWith(categorys: categorys));
+    // emit(state.copyWith(categorys: categorys));
     return categorys;
   }
 

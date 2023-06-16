@@ -519,15 +519,12 @@ class actionChangeStatus {
                                                 itemBuilder: (context, index) {
                                                   return GestureDetector(
                                                     onTap: () {
-                                                      var db = state.tags
-                                                          .map((e) =>
-                                                              Tags.fromJson(e))
-                                                          .toList();
+                                                      var db = state.tags;
                                                       cubit.updateTagCubit(
                                                           tag: db[index],
-                                                          idTag:
-                                                              state.tags[index]
-                                                                  ['id'],
+                                                          idTag: state
+                                                              .tags[index]
+                                                              .idTag,
                                                           idTicket:
                                                               state.ticket.id);
                                                       Navigator.pop(context);
@@ -545,12 +542,12 @@ class actionChangeStatus {
                                                           children: [
                                                             Text(state
                                                                 .tags[index]
-                                                                    ['name']
+                                                                .name
                                                                 .toString()),
                                                             Container(
                                                               color: state
                                                                   .tags[index]
-                                                                      ['color']
+                                                                  .color
                                                                   .toString()
                                                                   .HextoColor(),
                                                               height: 20.0,

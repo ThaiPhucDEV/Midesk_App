@@ -9,9 +9,11 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
 import '../../../model/home/contacts/contacts.dart';
+import '../../../model/home/ticket/ticket/category.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/user/User.dart';
+import '../../../service/file_local_txt/readwrite_service.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../service/socket/socket_service_viewticket.dart';
 import '../../../utils/app_string.dart';
@@ -503,19 +505,22 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   //-get category
   Future getCategorysCubit({int idParent = 0, String name = ''}) async {
-    emit(state.copyWith(ticketstatus: StatusDetail.loadingDataCategory));
-    var categorys =
-        await ticketRepo.getCategorys(idParent: idParent).then((value) {
-      emit(
-          state.copyWith(ticketstatus: StatusDetail.success, categorys: value));
-      return value;
-    });
-    // emit(state.copyWith(
-    //     idParentCategory: idParent,
-    //     categorys: categorys,
-    //     ticketstatus: TicketDetailStatus.success));
-
-    return categorys;
+    var readData = await ReadWriteService().readCategory();
+    if (readData.isEmpty) {
+      return await ticketRepo
+          .getCategorys(idParent: idParent)
+          .then((value) async {
+        List<NestedCategoryItem> data = value;
+        await ReadWriteService().writeCategory(data);
+        var readData = await ReadWriteService().readCategory();
+        emit(state.copyWith(ticketstatus: StatusDetail.success));
+        return readData;
+      });
+    } else {
+      var readData = await ReadWriteService().readCategory();
+      emit(state.copyWith(ticketstatus: StatusDetail.success));
+      return readData;
+    }
   }
 
   Future searchCategoryCubit({String name = ''}) async {

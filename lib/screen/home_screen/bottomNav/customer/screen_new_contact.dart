@@ -198,14 +198,14 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
           controller: controller,
           style: const TextStyle(fontWeight: FontWeight.bold),
           validator: (value) {
-            if (value == null || value.isEmpty) {
+            if (value == null || value.isEmpty && type == TextInputType.name) {
               return 'Please enter value';
             } else if (value.length < 10 && type == TextInputType.phone) {
               return 'Phone must be more than 9 characters';
             }
-            if (value.isNotEmpty &&
-                type == TextInputType.text &&
-                !value.contains("@")) {
+            if (type == TextInputType.text &&
+                !value.contains("@") &&
+                value.isNotEmpty) {
               return "Email should contains @";
             }
           },

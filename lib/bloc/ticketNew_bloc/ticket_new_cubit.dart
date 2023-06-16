@@ -1,12 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/model/home/ticket/ticket/category.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:universal_io/io.dart';
 
 import '../../model/home/contacts/contacts.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../network/app_exception.dart';
 import '../../respository/ticket_repository.dart';
+import '../../service/file_local_txt/readwrite_service.dart';
 import '../../service/isar_service/isar_service.dart';
 import '../../utils/app_string.dart';
 
@@ -302,30 +307,37 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   //-get category
   Future getCategorysCubit({int idParent = 0, String data = ''}) async {
-    emit(state.copyWith(state: StateStatus.loadingData));
-    return await ticketRepo
-        .getCategorys(idParent: idParent)
-        .then((value) async {
-      // await IsarService().saveCategoryToLocal(value);
-      // var data = await IsarService().getAllCategory();
-      emit(state.copyWith(categorys: value, state: StateStatus.success));
-      return value;
-    }).onError((String error, stackTrace) {
-      emit(state.copyWith(state: StateStatus.failure, message: error));
-    });
+    var readData = await ReadWriteService().readCategory();
+    if (readData.isEmpty) {
+      return await ticketRepo
+          .getCategorys(idParent: idParent)
+          .then((value) async {
+        List<NestedCategoryItem> data = value;
+        await ReadWriteService().writeCategory(data);
+        var readData = await ReadWriteService().readCategory();
+        emit(state.copyWith(state: StateStatus.success));
+        return readData;
+      });
+    } else {
+      var readData = await ReadWriteService().readCategory();
+      emit(state.copyWith(state: StateStatus.success));
+      return readData;
+    }
   }
 
   Future getTags() async {
+    emit(state.copyWith(state: StateStatus.loading));
+
     if (await IsarService().isExistsTag() == true) {
       await ticketRepo.getTagsRepo().then((value) async {
         await IsarService().saveTagToLocal(value);
         var data = await IsarService().getAllTag();
-        print('DATA SAVE TAGS LOCAL $data');
-        emit(state.copyWith(state: StateStatus.success, tags: data));
+        print('DATA SAVE TAGS LOCAL1 $data');
+        emit(state.copyWith(state: StateStatus.success, tags: value));
       });
     } else {
       var data = await IsarService().getAllTag();
-      print('DATA SAVE TAGS LOCAL $data');
+      print('DATA SAVE TAGS LOCAL2 $data');
       emit(state.copyWith(state: StateStatus.success, tags: data));
     }
   }

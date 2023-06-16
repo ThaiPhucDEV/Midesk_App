@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/network/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
@@ -10,6 +11,7 @@ import 'package:midesk/utils/app_string.dart';
 
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
+import '../model/home/ticket/ticket/category.dart';
 import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
 
@@ -498,11 +500,14 @@ class TicketRepository {
   }
 
   //get category
-  Future getCategorys({int idParent = 0, String name = ''}) async {
+  Future<List<NestedCategoryItem>> getCategorys(
+      {int idParent = 0, String name = ''}) async {
     try {
       var data = await api.getCategorys(idParent: idParent);
       if (data['status'] == true) {
-        return data['data']['data'];
+        return (data['data']['data'] as List)
+            .map((e) => NestedCategoryItem.fromJson(e))
+            .toList();
       }
     } on PageNotFoundException catch (e) {
       print(e.message);
@@ -520,6 +525,7 @@ class TicketRepository {
       print(e.message);
       return Future.error(e);
     }
+    return [];
   }
 
   Future searchCategorys({int? level, String name = ''}) async {
