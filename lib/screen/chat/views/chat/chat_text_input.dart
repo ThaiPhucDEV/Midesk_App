@@ -305,7 +305,7 @@ class _InputMessage extends State<ChatTextInput> {
                             ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5),
-                        height: 60,
+                        height: 80,
                         color: Colors.white,
                         child: Row(
                           children: <Widget>[
@@ -360,9 +360,10 @@ class _InputMessage extends State<ChatTextInput> {
                               color: Theme.of(context).primaryColor,
                               onPressed: () {
                                 // socket?.sendMessage(widget.chats, textController.text);
-                                if (textController.text.isNotEmpty)
+                                if (textController.text.isNotEmpty) {
                                   widget.onChatSubmitted(
                                       textController.text); //k gui dc
+                                }
 
                                 textController.text = '';
                                 focusNode.requestFocus();

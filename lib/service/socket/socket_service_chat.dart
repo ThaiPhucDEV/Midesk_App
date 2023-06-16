@@ -122,34 +122,42 @@ class SocketChat {
 
   void sendMessage(
       ChatMessage chats, String? message, List<XFile> files) async {
-    print('submit in socket service');
-    print(chats);
-    Map<String, dynamic>? userMap =
-        jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap!);
+    try {
+      Map<String, dynamic>? userMap =
+          jsonDecode(PreferenceUtils.getString("profile")!);
+      var user = User.fromJson(userMap!);
 
-    List data = [];
-    for (var filePath in files) {
-      var file = await MultipartFile.fromFile(filePath.path,
-          filename: filePath.path.split('/').last);
-      data.add(file);
+      List data = [];
+      for (var filePath in files) {
+        var file = await MultipartFile.fromFile(filePath.path,
+            filename: filePath.path.split('/').last);
+        data.add(file);
+      }
+      _socket.connect();
+      String? fullname = user.data_user.fullname;
+      var formData = {
+        'channel': chats.channel,
+        'group_id': chats.groupid,
+        'message': '$message',
+        'page_id': chats.id_page,
+        // 'link_images': [
+        //   {
+        //     'type': 'image',
+        //     'urlImage':
+        //         'https://api-dev2021.midesk.vn/storage/WCxpT1yzU68FlVRGXZsoWoIlIqd6X3bkGaYFfCFr.jpg'
+        //   }
+        // ],
+        'key_id': chats.id_key,
+        'user_id': user.data_user.agent_id,
+        'created_by': fullname
+      };
+
+      print("=============== sendMessage ===================");
+      print("=============== sendMessage =================== + $formData");
+      _socket.emit('SEND_MESSAGE_SOCIAL', formData);
+    } catch (e) {
+       print("=============== sendMessage Error =================== + $e");
     }
-    _socket.connect();
-    String? fullname = user.data_user.fullname;
-    var formData = {
-      'channel': chats.channel,
-      'group_id': chats.groupid,
-      'message': '$message',
-      'page_id': chats.id_page,
-      // 'link_images': [
-      //   "https://cskh.midesk.vn/upload/zalo_image_2021/2/2023/04/13/20230413_105524_0.jpg"
-      // ],
-      'key_id': chats.id_key,
-      'user_id': user.data_user.agent_id,
-      'created_by': fullname
-    };
-    print("=============== sendMessage ===================");
-    _socket.emit('SEND_MESSAGE_SOCIAL', formData);
   }
 
   Future<List<dynamic>> convertFile(List<XFile> xFile) async {

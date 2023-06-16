@@ -32,8 +32,7 @@ class ChatsScreen extends StatefulWidget {
   _ChatsScreenState createState() => _ChatsScreenState();
 }
 
-class _ChatsScreenState extends State<ChatsScreen>
-    implements SipUaHelperListener {
+class _ChatsScreenState extends State<ChatsScreen> {
   final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
@@ -62,52 +61,12 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   @override
-  void registrationStateChanged(RegistrationState state) {
-    print("[TAG] + $state");
-    setState(() {
-      registerState = state;
-    });
-  }
-
-  @override
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
     _cubit.fetchChats();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
-    helper!.addSipUaHelperListener(this);
-    // ConnectedRTCService().initial(
-    //     routerProxy: 'https://sipproxy02-2020.mipbx.vn',
-    //     webHost: 'sipproxy03-2020.mipbx.vn:4533',
-    //     webSocketUrl: 'wss://sipproxy03-2020.mipbx.vn:4533/ws',
-    //     sip_uri: 'sip:1223@pbx57.mipbx.vn',
-    //     auth_user: '1223',
-    //     password: '5353bc6962959e2a10e449ca642a5ac',
-    //     display_name: '1223');
-
-    // print('Day la trang thai:   ${EnumHelper.getName(ConnectedRTCService().helper?.registerState.state)}');
-
-    initialRegister();
-  }
-
-  // n
-  void initialRegister() {
-    final Map<String, String> _wsExtraHeaders = {
-      'Origin': ' https://sipproxy02-2020.mipbx.vn',
-      'Host': 'sipproxy03-2020.mipbx.vn:4533'
-    };
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
-    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:1223@pbx57.mipbx.vn";
-    settings.authorizationUser = "1223";
-    settings.password = "5353bc6962959e2a10e449ca642a5ac";
-    settings.displayName = "1223";
-    settings.userAgent = 'Sip Client';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    helper!.start(settings);
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -122,12 +81,6 @@ class _ChatsScreenState extends State<ChatsScreen>
         _cubit.searchContactsCubit(data: _controller.text);
       },
     );
-  }
-
-  @override
-  deactivate() {
-    super.deactivate();
-    helper!.removeSipUaHelperListener(this);
   }
 
   @override
@@ -405,23 +358,5 @@ class _ChatsScreenState extends State<ChatsScreen>
         ],
       ),
     );
-  }
-
-  @override
-  void callStateChanged(Call call, CallState state) {
-    //NO OP
-  }
-
-  @override
-  void transportStateChanged(TransportState state) {}
-
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    // NO OP
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // NO OP
   }
 }
