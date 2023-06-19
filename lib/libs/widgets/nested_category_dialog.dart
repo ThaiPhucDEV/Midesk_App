@@ -11,7 +11,7 @@ import 'package:midesk/utils/app_string.dart';
 import '../../components/text_customize.dart';
 import '../../model/home/ticket/ticket/category.dart';
 import 'advanced_search.dart';
-import 'package:isar/isar.dart';
+// import 'package:isar/isar.dart';
 
 class NestedCategoryPage extends StatefulWidget {
   NestedCategoryPage({super.key, required this.menuItems, required this.state});
@@ -208,7 +208,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         widget.menuItems = original;
                         updateMenu(widget.menuItems);
                       }
-                      time.run(milisecon: 1000, () {
+                      time.run(milisecon: 500, () {
                         hanldeSearch();
                       });
                     },

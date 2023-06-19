@@ -21,6 +21,14 @@ class NestedMenuItem {
   NestedMenuItem(
       {required this.id, required this.name, required this.children});
 
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'childs': children.map((x) => x.toMap()).toList(),
+    };
+  }
+
   factory NestedMenuItem.fromJson(Map<dynamic, dynamic> json) {
     return NestedMenuItem(
         id: json['id'],
@@ -209,7 +217,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                         widget.menuItems = original;
                         updateMenu(widget.menuItems);
                       }
-                      time.run(milisecon: 2000, () {
+                      time.run(milisecon: 500, () {
                         hanldeSearch();
                       });
                     },

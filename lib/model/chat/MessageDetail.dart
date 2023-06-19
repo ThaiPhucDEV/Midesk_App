@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:midesk/accessories/style/HexColor.dart';
 
 import '../home/contacts/contact.dart';
+import '../home/ticket/ticket/tags.dart';
 
 class ResponseMessage {
   Data data;
@@ -244,7 +245,7 @@ class ChatContact {
   // final Group group;
   final List<Company> company;
   final Relationship relation;
-  final List<Tag> tagList;
+  final List<Tags> tagList;
   final List<GetAssginAgent> owner;
   final String groupTitle;
   final String groupColor;
@@ -341,7 +342,7 @@ class ChatContact {
             : const Relationship.empty(),
         tagList: (jsonData['get_all_tag'] != null)
             ? (jsonData['get_all_tag'] as List<dynamic>)
-                .map((e) => Tag.fromRawJson(e))
+                .map((e) => Tags.fromJson(e))
                 .toList()
             : [],
         owner: (jsonData['get_all_tag'] != null)
@@ -525,27 +526,6 @@ class Relationship {
       "id": id,
       "relation_title": relation_title,
       "relation_color": relation_color,
-    };
-  }
-}
-
-class Tag {
-  final int id;
-  final String name;
-  final String color;
-
-  Tag({required this.id, required this.name, required this.color});
-
-  factory Tag.fromRawJson(Map<dynamic, dynamic> jsonData) {
-    return Tag(
-        id: jsonData['id'], name: jsonData['name'], color: jsonData['color']);
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      "id": id,
-      "name": name,
-      "color": color,
     };
   }
 }

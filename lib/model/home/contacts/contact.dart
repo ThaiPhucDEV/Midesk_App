@@ -1,4 +1,5 @@
 import '../../chat/MessageDetail.dart';
+import '../ticket/ticket/tags.dart';
 
 class Contact {
   final int id;
@@ -18,7 +19,7 @@ class Contact {
   final String groupColor;
   final List<GetAssginAgent> getAssginAgent;
   final List<GetCustomer> getCustomer;
-  final List<Tag> getAllTag;
+  final List<Tags> getAllTag;
   final int dateCreate;
   final String createByUpdate;
 
@@ -99,7 +100,7 @@ class Contact {
             : [],
         getAllTag: (json['get_all_tag'] != null)
             ? (json['get_all_tag'] as List)
-                .map((e) => Tag.fromRawJson(e))
+                .map((e) => Tags.fromJson(e))
                 .toList()
             : []);
   }

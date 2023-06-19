@@ -31,7 +31,7 @@ class ConstantBase {
 
   // Notification
   static String maskReadAll = 'v2/notification/ViewAll/';
-  static String maskRead = 'v3/notification/View/';
+  static String maskRead = 'v2/notification/View/';
 
   /* ================================================================================================ */
 

@@ -10,7 +10,7 @@ class ServiceFireBase {
     //run when kill
     await LocalNotificationService().intialize();
     FirebaseMessaging.instance.getInitialMessage().then((message) {
-      //print('[FCM] Tab in run when kill:  ${message!.data}');
+      // print('[FCM] Tab in run when kill:  ${message!.data}');
       if (message != null) {
         var route = message.data['screen'];
         var dataId = message.data["code"];
@@ -28,10 +28,10 @@ class ServiceFireBase {
         }
       }
     });
+
     //get token
     var token = FirebaseMessaging.instance.getToken();
     print('getToken Device:' + token.toString());
-
     // foreground
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       var data = message.notification!;
@@ -47,21 +47,20 @@ class ServiceFireBase {
     FirebaseMessaging.onMessageOpenedApp.listen((message) {
       print('[FCM] Tab in Background:  ${message.data}');
       LocalNotificationService().onSelectNotification(message.data['payload']);
-      // var route = message.data['screen'];
-      // var dataid = message.data["code"];
-      // var datatitle = message.data["title"];
-      // print('123123' + dataid.toString());
-      // if (route != null) {
-      //   locator<NavigationService>()
-      //       .navigatorKey
-      //       .currentState
-      //       ?.pushNamed('/$route',
-      //           arguments: ArgDetailTicket(
-      //             index: 2,
-      //             id: int.parse(dataid),
-      //           ));
-      // }
-
+      var route = message.data['screen'];
+      var dataid = message.data["code"];
+      var datatitle = message.data["title"];
+      print('123123' + dataid.toString());
+      if (route != null) {
+        locator<NavigationService>()
+            .navigatorKey
+            .currentState
+            ?.pushNamed('/$route',
+                arguments: ArgDetailTicket(
+                  index: 2,
+                  id: int.parse(dataid),
+                ));
+      }
       print('Background Tapped Notification  ${message}');
     });
   }

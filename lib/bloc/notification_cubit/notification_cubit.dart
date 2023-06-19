@@ -84,7 +84,9 @@ class NotificationCubit extends Cubit<NotificationState> {
   }
 
   Future maskReadCubit({required int id, required int idNoti}) async {
-    await repo.maskReadRepo(idUser: id, idNoti: idNoti);
+    var a = await repo.maskReadRepo(idUser: id, idNoti: idNoti);
+    print("a.toString()" + a.toString());
+
     // emit(state.copyWith(state: StateNotifiCation.loaded));
   }
 }

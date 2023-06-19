@@ -533,10 +533,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
                             child: state.dbPriority == ''
-                                ? ItemColumn(context,
+                                ? itemColumn(context,
                                     title: _buildStyleTitle(
                                         AppString.textPriority))
-                                : ItemRow(context,
+                                : itemRow(context,
                                     state: state,
                                     title: _buildStyleTitle(
                                         AppString.textPriority),
@@ -556,7 +556,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
                             child: state.onTapCategory.isEmpty
-                                ? ItemColumn(context,
+                                ? itemColumn(context,
                                     title: _buildStyleTitle(
                                         AppString.textCategory))
                                 : ItemLine(context,
@@ -582,9 +582,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
                             child: state.tag == ''
-                                ? ItemColumn(context,
+                                ? itemColumn(context,
                                     title: _buildStyleTitle(AppString.textTag))
-                                : ItemRow(context,
+                                : itemRow(context,
                                     state: state,
                                     title: _buildStyleTitle(AppString.textTag),
                                     isTag: true,
@@ -603,10 +603,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
                             child: state.label == ''
-                                ? ItemColumn(context,
+                                ? itemColumn(context,
                                     title:
                                         _buildStyleTitle(AppString.textLabel))
-                                : ItemRow(context,
+                                : itemRow(context,
                                     state: state,
                                     title:
                                         _buildStyleTitle(AppString.textLabel),
@@ -635,9 +635,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
       try {
         //new
         requestAPI = true;
-        List<dynamic> data = await cubit.getLabelsCubit();
-        List<NestedMenuItem> nestedMenuItems =
-            data.map((item) => NestedMenuItem.fromJson(item)).toList();
+        List<NestedMenuItem> data = await cubit.getLabelsCubit();
+        List<NestedMenuItem> nestedMenuItems = data;
         // ignore: use_build_context_synchronously
         showDialog(
           context: context,
@@ -862,7 +861,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     );
   }
 
-  ItemRow(BuildContext context,
+  itemRow(BuildContext context,
       {required title,
       required widget,
       required color,
@@ -905,7 +904,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     );
   }
 
-  Column ItemColumn(BuildContext context, {required title}) {
+  Column itemColumn(BuildContext context, {required title}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

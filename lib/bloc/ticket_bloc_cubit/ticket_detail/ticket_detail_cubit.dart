@@ -8,6 +8,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
+import '../../../libs/widgets/nested_menu_dialog.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../model/home/ticket/ticket/category.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
@@ -453,19 +454,50 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future getTagsCubit() async {
-    var tags = await ticketRepo.getTagsRepo();
-    // db.add(tags['id']);
-    print('===============id=============');
-    emit(state.copyWith(tags: tags, ticketstatus: StatusDetail.success));
+    // var tags = await ticketRepo.getTagsRepo();
+    // // db.add(tags['id']);
+    // print('===============id=============');
+    // emit(state.copyWith(tags: tags, ticketstatus: StatusDetail.success));
+
+    var readData = await TagService().readFile();
+    if (readData.isEmpty) {
+      return await ticketRepo.getTagsRepo().then((value) async {
+        List<Tags> data = value;
+        await TagService().writeFile(data);
+        var readData = await TagService().readFile();
+        emit(
+            state.copyWith(ticketstatus: StatusDetail.success, tags: readData));
+        // return readData;
+      });
+    } else {
+      var readData = await TagService().readFile();
+      emit(state.copyWith(ticketstatus: StatusDetail.success, tags: readData));
+      // return readData;
+    }
   }
 
   //-get labels
   Future getLabelsCubit({int parent = 0}) async {
-    emit(state.copyWith(ticketstatus: StatusDetail.loadingData));
-    var db = await seemoreRepo.getLabels(parent: parent);
-    emit(state.copyWith(
-        idLabel: parent, labels: db, ticketstatus: StatusDetail.success));
-    return db;
+    var readData = await LabelSerivce().readFile();
+    // emit(state.copyWith(state: StateStatus.loadingData));
+    if (readData.isEmpty) {
+      await ticketRepo.getLabels(idParent: parent).then((value) async {
+        List<NestedMenuItem> data = value;
+        await LabelSerivce().writeFile(data);
+        var readData = await LabelSerivce().readFile();
+        emit(state.copyWith(ticketstatus: StatusDetail.success));
+        return readData;
+      });
+    } else {
+      var readData = await LabelSerivce().readFile();
+      emit(state.copyWith(ticketstatus: StatusDetail.success));
+      return readData;
+    }
+    // emit(state.copyWith(ticketstatus: StatusDetail.loadingData));
+    // var db = await seemoreRepo.getLabels(parent: parent);
+    // emit(state.copyWith(
+    //     idLabel: parent, labels: db, ticketstatus: StatusDetail.success));
+    // return db;
     // emit(state.copyWith(
     //     idLabel: parent, labels: db, ticketstatus: TicketDetailStatus.success));
   }
@@ -505,19 +537,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   //-get category
   Future getCategorysCubit({int idParent = 0, String name = ''}) async {
-    var readData = await ReadWriteService().readCategory();
+    var readData = await CategorySerivce().readFile();
     if (readData.isEmpty) {
       return await ticketRepo
           .getCategorys(idParent: idParent)
           .then((value) async {
         List<NestedCategoryItem> data = value;
-        await ReadWriteService().writeCategory(data);
-        var readData = await ReadWriteService().readCategory();
+        await CategorySerivce().writeFile(data);
+        var readData = await CategorySerivce().readFile();
         emit(state.copyWith(ticketstatus: StatusDetail.success));
         return readData;
       });
     } else {
-      var readData = await ReadWriteService().readCategory();
+      var readData = await CategorySerivce().readFile();
       emit(state.copyWith(ticketstatus: StatusDetail.success));
       return readData;
     }
