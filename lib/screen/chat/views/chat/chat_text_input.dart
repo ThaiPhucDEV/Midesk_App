@@ -128,20 +128,20 @@ class _InputMessage extends State<ChatTextInput> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: EdgeInsets.only(
+                padding: const EdgeInsets.only(
                   left: 10.0,
                 ),
                 child: state.typing == false
                     ? null
                     : Stack(
                         children: [
-                          TypingIndicator(showIndicator: true),
+                          const TypingIndicator(showIndicator: true),
                           Positioned(
                             top: 30.0,
                             left: 15.0,
                             child: Text(
                               '${state.fullname} is typing...',
-                              style: TextStyle(
+                              style: const TextStyle(
                                   fontSize: 9.0,
                                   color: Colors.green,
                                   fontStyle: FontStyle.italic),
@@ -372,7 +372,7 @@ class _InputMessage extends State<ChatTextInput> {
                           ],
                         ),
                       ),
-                      showEmoji ? showEmojiPicker() : SizedBox(),
+                      showEmoji ? showEmojiPicker() : const SizedBox(),
                     ],
                   ),
                 ),
@@ -380,7 +380,7 @@ class _InputMessage extends State<ChatTextInput> {
             ],
           );
         }
-        return CircularProgressIndicator();
+        return const CircularProgressIndicator();
       },
     );
   }
@@ -437,7 +437,7 @@ class _InputMessage extends State<ChatTextInput> {
           ]),
         );
       },
-      shape: RoundedRectangleBorder(
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
             topLeft: Radius.circular(14.0), topRight: Radius.circular(14.0)),
       ),
@@ -484,8 +484,8 @@ class _InputMessage extends State<ChatTextInput> {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              padding: EdgeInsets.all(8.0),
-              decoration: BoxDecoration(
+              padding: const EdgeInsets.all(8.0),
+              decoration: const BoxDecoration(
                   color: Colors.grey,
                   borderRadius: BorderRadius.all(Radius.circular(24.0))),
               child: Image.asset(
@@ -504,56 +504,56 @@ class _InputMessage extends State<ChatTextInput> {
     );
   }
 
-  void showModal2() {
-    showAdaptiveActionSheet(
-      context: this.context,
-      bottomSheetColor: Colors.white,
-      title: const Text(
-        'Select options',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16.0, color: Colors.black),
-      ),
-      androidBorderRadius: 30,
-      actions: <BottomSheetAction>[
-        BottomSheetAction(
-            leading: Icon(Icons.add),
-            title: const Center(
-              child: Text(
-                'Select image from gallery',
-                style: TextStyle(color: Colors.black),
-              ),
-            ),
-            onPressed: (context) {
-              getImagePicker();
-            }),
-        BottomSheetAction(
-            title: const Center(
-              child: Text('Recording', style: TextStyle(color: Colors.black)),
-            ),
-            onPressed: (context) {}),
-        BottomSheetAction(
-            title: const Center(
-              child: Text(
-                'Instant Messages',
-                style: TextStyle(color: Colors.black),
-              ),
-            ),
-            onPressed: (context) {
-              showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return AlertDialog(
-                      title: const Text('Country List'),
-                      content: setupAlertDialoadContainer(),
-                    );
-                  });
-            }),
-      ],
-      cancelAction: CancelAction(
-          title: const Text(
-              'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
-    );
-  }
+  // void showModal2() {
+  //   showAdaptiveActionSheet(
+  //     context: this.context,
+  //     bottomSheetColor: Colors.white,
+  //     title: const Text(
+  //       'Select options',
+  //       textAlign: TextAlign.center,
+  //       style: TextStyle(fontSize: 16.0, color: Colors.black),
+  //     ),
+  //     androidBorderRadius: 30,
+  //     actions: <BottomSheetAction>[
+  //       BottomSheetAction(
+  //           leading: const Icon(Icons.add),
+  //           title: const Center(
+  //             child: Text(
+  //               'Select image from gallery',
+  //               style: TextStyle(color: Colors.black),
+  //             ),
+  //           ),
+  //           onPressed: (context) {
+  //             getImagePicker();
+  //           }),
+  //       BottomSheetAction(
+  //           title: const Center(
+  //             child: Text('Recording', style: TextStyle(color: Colors.black)),
+  //           ),
+  //           onPressed: (context) {}),
+  //       BottomSheetAction(
+  //           title: const Center(
+  //             child: Text(
+  //               'Instant Messages',
+  //               style: TextStyle(color: Colors.black),
+  //             ),
+  //           ),
+  //           onPressed: (context) {
+  //             showDialog(
+  //                 context: context,
+  //                 builder: (BuildContext context) {
+  //                   return AlertDialog(
+  //                     title: const Text('Country List'),
+  //                     content: setupAlertDialoadContainer(),
+  //                   );
+  //                 });
+  //           }),
+  //     ],
+  //     cancelAction: CancelAction(
+  //         title: const Text(
+  //             'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+  //   );
+  // }
 
   Widget setupAlertDialoadContainer() {
     return SizedBox(
