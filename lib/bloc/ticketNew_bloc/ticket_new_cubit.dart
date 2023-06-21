@@ -295,8 +295,8 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   Future getLabelsCubit({int idParent = 0}) async {
     var readData = await LabelSerivce().readFile();
-    // emit(state.copyWith(state: StateStatus.loadingData));
     if (readData.isEmpty) {
+      print('READ FILE');
       await ticketRepo.getLabels(idParent: idParent).then((value) async {
         List<NestedMenuItem> data = value;
         await LabelSerivce().writeFile(data);
@@ -305,6 +305,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         return readData;
       });
     } else {
+      print('READ FILE 2');
       var readData = await LabelSerivce().readFile();
       emit(state.copyWith(state: StateStatus.success));
       return readData;

@@ -17,8 +17,8 @@ class ChatRepository {
         "search": "name<like>$searched",
         "orderby": "id:DESC",
       };
-      final response =
-          await apiDioHttpProvider.dioGetRequest(ConstantBase.getAllChat, params: params);
+      final response = await apiDioHttpProvider
+          .dioGetRequest(ConstantBase.getAllChat, params: params);
       return response;
     } on TimeOutException catch (e) {
       return Future.error(AppString.textInternetFail);
@@ -33,19 +33,18 @@ class ChatRepository {
     }
   }
 
-  Future<ResponseMessage>? fetchingMessage(
-      int? page, int? limit, int? id) async {
+  Future<ResponseMessage>? fetchingMessage(int? page, int? id) async {
     final apiDioHttpProvider = DioHttpProvider();
 
     try {
       var url = 'chat/chatdetail/$id?';
       Map<String, dynamic>? params = {
-        "page": '1',
-        "limit": '30',
+        "page": '$page'
+        // "limit": '30',
       };
       print(params);
-      var response =
-          await apiDioHttpProvider.dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
+      var response = await apiDioHttpProvider
+          .dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
       return ResponseMessage.fromJson(response);
     } on TimeoutException catch (e) {
       return Future.error(AppString.textInternetFail);

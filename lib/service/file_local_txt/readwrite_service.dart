@@ -1,8 +1,9 @@
 import 'dart:convert';
 
-import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:universal_io/io.dart';
+
+import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 
 import '../../model/home/ticket/ticket/category.dart';
 import '../../model/home/ticket/ticket/tags.dart';
@@ -21,11 +22,16 @@ abstract class ReadWriteService<T> {
 }
 
 class TagService implements ReadWriteService<Tags> {
-  static final TagService instance = TagService.internal();
+  static final TagService instance =
+      TagService.internal(); //tạo biến instance->quyền private
+
   factory TagService() {
+    //return biến instance ở trên, thay vì tạo mới khi call TagService
+    //chỉ có một thể hiện (instance) duy nhất và trong đó
+    //cung cấp một cổng giao tiếp chung nhất để truy cập vào lớp đó.
     return instance;
   }
-  TagService.internal();
+  TagService.internal(); //constructor quyền private
 
   @override
   Future<File> get _localFile async {
@@ -111,6 +117,12 @@ class CategorySerivce implements ReadWriteService<NestedCategoryItem> {
 }
 
 class LabelSerivce implements ReadWriteService<NestedMenuItem> {
+  static final LabelSerivce instance = LabelSerivce.internal();
+  factory LabelSerivce() {
+    return instance;
+  }
+  LabelSerivce.internal();
+
   @override
   Future<File> get _localFile async {
     final path = await _localPath;

@@ -30,7 +30,7 @@ class ServiceFireBase {
     });
 
     //get token
-    var token = FirebaseMessaging.instance.getToken();
+    var token = await FirebaseMessaging.instance.getToken();
     print('getToken Device:' + token.toString());
     // foreground
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {

@@ -94,6 +94,12 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   DioHttpProvider api = DioHttpProvider();
   final _firebase = ServiceFireBase();
+  final userRepository = UserRepository();
+  final ticketRepo = TicketRepository();
+  final customersRepo = ContactsRepo();
+  final seemoreRepo = SeemoreRepository();
+  final notifiRepo = NotificationRepo();
+  final socket = SocketChat();
   @override
   void initState() {
     _firebase.init();
@@ -102,12 +108,6 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    final userRepository = UserRepository();
-    final ticketRepo = TicketRepository();
-    final customersRepo = ContactsRepo();
-    final seemoreRepo = SeemoreRepository();
-    final notifiRepo = NotificationRepo();
-    final socket = SocketChat();
     PreferenceUtils.init();
 
     return MultiBlocProvider(
@@ -145,7 +145,7 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<CloseChatCubit>(
           create: (context) => CloseChatCubit(TicketRepository()),
-          child: const ScreenCloseChat(),
+          child: ScreenCloseChat(),
         ),
         BlocProvider<ContactNewCubit>(
           create: (context) => ContactNewCubit(customersRepo),

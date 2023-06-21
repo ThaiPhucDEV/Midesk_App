@@ -5,10 +5,11 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/widget/item_body.dart';
 
 import '../../../../../bloc/close_chat/close_chat_cubit.dart';
+import '../../../../../model/chat/ChatMessage.dart';
 
 class ScreenCloseChat extends StatefulWidget {
-  const ScreenCloseChat({super.key});
-
+  ScreenCloseChat({super.key, this.chat = ''});
+  String chat;
   @override
   State<ScreenCloseChat> createState() => _ScreenCloseChatState();
 }
@@ -65,10 +66,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
           padding: const EdgeInsets.symmetric(vertical: 10.0, horizontal: 10.0),
           child: BlocBuilder<CloseChatCubit, CloseChatState>(
             builder: (context, state) {
-              if (state.stateStatus == StatusClose.success) {
-                return BodyCloseChat();
-              }
-              return BodyCloseChat();
+              return BodyCloseChat(id: widget.chat);
             },
           ),
         ));

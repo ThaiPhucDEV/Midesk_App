@@ -597,12 +597,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     print('====================  ${newName}');
     if (check == true) {
       emit(state.copyWith(
-        ticketstatus: StatusDetail.exitsTagLabel,
-        mess: AppString.textLabelExists,
-      ));
-      emit(state.copyWith(
-        ticketstatus: StatusDetail.success,
-      ));
+          ticketstatus: StatusDetail.exitsTagLabel,
+          mess: AppString.existsData('label')));
+      emit(state.copyWith(ticketstatus: StatusDetail.success));
     } else if (check == false) {
       await ticketRepo
           .updateTicketRepo(
@@ -638,7 +635,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         if (tagsOld.map((e) => e.name).contains(tag.name)) {
           emit(state.copyWith(
             ticketstatus: StatusDetail.exitsTagLabel,
-            mess: AppString.textTagExists,
+            mess: AppString.existsData('tag'),
           ));
         } else {
           tagsOld.add(tag);

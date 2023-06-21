@@ -401,8 +401,8 @@ class TicketAPI {
   Future<Map<String, dynamic>> getTicketDetail(String id) async {
     try {
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('${ConstantBase.getTicketDetail}$id');
-      var res = await _apiDioHttpProvider
-          .dioGetRequest('${ConstantBase.getTicketDetail}$id');
+      var res = await _apiDioHttpProvider.dioGetRequest(
+          '${ConstantBase.getTicketDetail}$id?notification=1'); //add notifi for Be check hasview
       return res;
     } on AppException catch (e) {
       return Future.error(e);
@@ -413,7 +413,7 @@ class TicketAPI {
     try {
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('${ConstantBase.getTicketDetail}$id');
       var res = await _apiDioHttpProvider
-          .dioGetRequest('v3/chat/ticket/109'); //{{url}}api/v3/chat/ticket/109
+          .dioGetRequest('v3/chat/ticket/$id'); //{{url}}api/v3/chat/ticket/109
       return res;
     } on AppException catch (e) {
       return Future.error(e);

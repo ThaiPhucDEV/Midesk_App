@@ -17,8 +17,8 @@ import '../../../../../../utils/app_string.dart';
 import '../../../../../../utils/preference_utils.dart';
 
 class BodyCloseChat extends StatefulWidget {
-  BodyCloseChat({super.key});
-
+  BodyCloseChat({super.key, this.id = ''});
+  String id;
   @override
   State<BodyCloseChat> createState() => _BodyCloseChatState();
 }
@@ -52,7 +52,7 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
     super.initState();
     cubit = context.read<CloseChatCubit>();
     cubit.getTags();
-    cubit.fetchTicketClose(id: 109.toString());
+    cubit.fetchTicketClose(id: widget.id);
   }
 
   bool visibility = false;
@@ -62,7 +62,7 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
       listener: (context, state) {
         if (state.stateStatus == StatusClose.exists) {
           ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text(AppString.textTagExists)));
+              SnackBar(content: Text(AppString.existsData('tag'))));
         }
       },
       builder: (context, state) {
@@ -121,16 +121,18 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
                 state: state);
           },
               state: state,
-              widget: item.requesterInfo.fullname.isNotEmpty
-                  ? Text(item.requesterInfo.fullname)
-                  : divider(context)),
+              widget: item.requesterInfo.fullname.isEmpty ||
+                      item.requesterInfo.fullname.contains('Unknow')
+                  ? divider(context)
+                  : Text(item.requesterInfo.fullname)),
           itemColumn(context, title: AppString.textAssign, function: () {
             dialogAssigneeCreate(state: state, contextt: context);
           },
               state: state,
-              widget: item.getTicketAssign.fullname.isNotEmpty
-                  ? Text(item.getTicketAssign.fullname)
-                  : divider(context)),
+              widget: item.getTicketAssign.fullname.isEmpty ||
+                      item.getTicketAssign.fullname.contains('Unknow')
+                  ? divider(context)
+                  : Text(item.getTicketAssign.fullname)),
           itemColumn(context, title: AppString.textPriority, function: () {
             showDialog(
               context: context,
@@ -233,17 +235,13 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
             );
           },
               state: state,
-              widget: state.ticket.getTicketCategory.childrenLevel1.name.isEmpty
+              widget: state.ticket.getTicketCategory.childrenLevel1.name == ""
                   ? divider(context)
                   : Text(
                       functionCommon.textCategory([
                         if (state.onTapCategory.isNotEmpty)
                           for (var category in state.onTapCategory) category
                         else ...[
-                          if (state.ticket.getTicketCategory.childrenLevel1
-                                  .name ==
-                              '')
-                            '-',
                           if (state.ticket.getTicketCategory.childrenLevel1.name
                               .isNotEmpty)
                             state.ticket.getTicketCategory.childrenLevel1.name,
@@ -356,7 +354,8 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
                                     Radius.circular(20.0))),
                             padding: const EdgeInsets.symmetric(
                                 vertical: 5.0, horizontal: 12.0),
-                            child: Text(i.name),
+                            child: Text(i.name,
+                                style: const TextStyle(color: kWhiteColor)),
                           )
                       ],
                     )

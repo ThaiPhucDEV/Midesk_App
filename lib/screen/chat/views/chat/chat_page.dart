@@ -63,7 +63,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
     _cubit.fetchData(id: widget.chats.id);
-    setupScrollController(context);
+    scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
   }
 
@@ -73,14 +73,11 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     super.dispose();
   }
 
-  void setupScrollController(context) {
-    scrollController.addListener(() {
-      if (scrollController.position.atEdge) {
-        if (scrollController.position.pixels != 0) {
-          // _cubit.fetchData(id: widget.chats.id);
-        }
-      }
-    });
+  void setupScrollController() {
+    if (scrollController.position.pixels ==
+        scrollController.position.maxScrollExtent) {
+      _cubit.fetchDataLoadMore(id: widget.chats.id);
+    }
   }
 
   // ignore: unused_field
@@ -142,19 +139,15 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: ListView(
-                reverse: true,
-                controller: scrollController,
-                children: [
-                  for (var data in state.newListen)
-                    MessageView(
-                      chat: data,
-                    ),
+                child: ListView(
+                    reverse: true,
+                    physics: BouncingScrollPhysics(),
+                    controller: scrollController,
+                    children: [
+                  for (var data in state.newListen) MessageView(chat: data),
                   for (var item in messageChat) ...[
-                    for (var chatView in item)
-                      MessageView(
-                        chat: chatView,
-                      ),
+                    for (var chatView in item) MessageView(chat: chatView),
+
                     // Container(
                     //   margin: const EdgeInsets.only(right: 12),
                     //   alignment: Alignment.centerRight,
@@ -171,10 +164,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         style: const TextStyle(fontSize: 10),
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
+                  ]
+                ])),
             BlocProvider.value(
               value: _cubit,
               child: ChatTextInput(
@@ -360,7 +351,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         .push(CupertinoPageRoute(builder: (context) {
                       return BlocProvider(
                         create: (context) => CloseChatCubit(TicketRepository()),
-                        child: ScreenCloseChat(),
+                        child:
+                            ScreenCloseChat(chat: widget.chats.id.toString()),
                       );
                     }));
                   }

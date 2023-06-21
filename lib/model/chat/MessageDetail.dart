@@ -8,19 +8,19 @@ import '../home/contacts/contact.dart';
 import '../home/ticket/ticket/tags.dart';
 
 class ResponseMessage {
-  Data data;
+  final Data data;
 
   ResponseMessage({required this.data});
-
-  // ResponseMessage.empty({this.data = const Data.empty()});
+  const ResponseMessage.empty({this.data = const Data.empty()});
 
   factory ResponseMessage.fromJson(Map<String, dynamic> jsonData) {
-    return ResponseMessage(data: Data.fromRawJson(jsonData['data']));
+    return ResponseMessage(
+        data: (jsonData['data'] == [] || jsonData['data'].isEmpty)
+            ? const Data.empty()
+            : Data.fromRawJson(jsonData['data']));
   }
   Map<String, dynamic> toJson() {
-    return {
-      "data": data,
-    };
+    return {"data": data};
   }
 }
 
@@ -201,10 +201,13 @@ class LinkImages {
 }
 
 class Data {
-  ChatContact? chatContact;
-  ChatData? chatData;
-
-  Data({this.chatData, this.chatContact}); ////this.chatContact
+  final ChatContact chatContact;
+  final ChatData chatData;
+  const Data.empty(
+      {this.chatContact = const ChatContact.empty(),
+      this.chatData = const ChatData.empty()});
+  Data(
+      {required this.chatData, required this.chatContact}); ////this.chatContact
 
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
     return Data(
@@ -213,7 +216,11 @@ class Data {
                 jsonData['chat_contact'].isEmpty
             ? ChatContact.empty()
             : ChatContact.fromRawJson(jsonData['chat_contact']),
-        chatData: ChatData.fromRawJson(jsonData['chat_data']));
+        chatData: jsonData['chat_contact'] == null ||
+                jsonData['chat_contact'] == [] ||
+                jsonData['chat_contact'].isEmpty
+            ? ChatData.empty()
+            : ChatData.fromRawJson(jsonData['chat_data']));
   }
   Map<String, dynamic> toJson() {
     return {
@@ -385,7 +392,7 @@ class ChatData {
   const ChatData({
     required this.data,
   });
-
+  const ChatData.empty({this.data = const []});
   ChatData copyWith({
     List<List<BaseMessenger>>? data,
   }) {

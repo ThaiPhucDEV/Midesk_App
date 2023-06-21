@@ -70,7 +70,8 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     if (!select.contains(data)) {
       select.add(data);
     }
-    emit(state.copyWith(onTapCategory: select));
+    emit(state.copyWith(
+        onTapCategory: select, stateStatus: StatusClose.success));
   }
 
   Future getTags() async {

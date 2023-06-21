@@ -15,8 +15,8 @@ class FirebaseTokenRepository {
       "platform": platform
     };
     print('dioPost Method insertToken');
-    final response =
-        await apiDioHttpProvider.dioPostRequest(ConstantBase.addTokenFirebase, params: params);
+    final response = await apiDioHttpProvider
+        .dioPostRequest(ConstantBase.addTokenFirebase, params: params);
     return response;
   }
 
@@ -27,8 +27,8 @@ class FirebaseTokenRepository {
       "userId": userId,
     };
 
-    final response = await apiDioHttpProvider.dioDeleteRequest(ConstantBase.deleteTokenFirebase,
-        params: params);
+    final response = await apiDioHttpProvider
+        .dioDeleteRequest(ConstantBase.deleteTokenFirebase, params: params);
     return response;
   }
 }

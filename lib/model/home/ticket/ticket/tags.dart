@@ -33,4 +33,7 @@ class Tags {
       color: color ?? this.color,
     );
   }
+
+  @override
+  String toString() => 'Tags(idTag: $idTag, name: $name, color: $color)';
 }
