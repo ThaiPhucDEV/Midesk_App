@@ -5,10 +5,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
+import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/core/observe.dart';
-import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
@@ -19,11 +19,12 @@ import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/screen_close_chat.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/customer/screen_tickets_contact.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
@@ -36,7 +37,6 @@ import 'bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'model/home/contacts/contact.dart';
-import 'model/home/ticket/ticket/tickets.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -53,6 +53,7 @@ Future main() async {
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
+  await IsarService().openDB();
   //handle event when in open,in use
   //FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   //handle event when have listen
@@ -121,7 +122,7 @@ class _MyAppState extends State<MyApp> {
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(socket),
-            child: ChatsScreen(SIPUAHelper())),
+            child: ChatsScreen()),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
           child: ContactScreen(),
@@ -130,16 +131,28 @@ class _MyAppState extends State<MyApp> {
           create: (context) => NotificationCubit(notifiRepo, socket),
         ),
         BlocProvider<TicketNewCubit>(
-          create: (context) => TicketNewCubit(ticketRepo: ticketRepo),
+          create: (context) => TicketNewCubit(
+            ticketRepo: ticketRepo,
+          ),
           child: ScreenNewTicket(newContact: const Contact.empty()),
         ),
+        BlocProvider<TicketNewCubit>(
+          create: (context) => TicketNewCubit(
+            ticketRepo: ticketRepo,
+          ),
+          child: const HomeScreen(),
+        ),
         BlocProvider<CloseChatCubit>(
-          create: (context) => CloseChatCubit(),
-          child: ScreenCloseChat(),
+          create: (context) => CloseChatCubit(TicketRepository()),
+          child: const ScreenCloseChat(),
+        ),
+        BlocProvider<ContactNewCubit>(
+          create: (context) => ContactNewCubit(customersRepo),
+          child: const ScreenNewContact(),
         ),
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo, socket),
-          child: HomeScreen(SIPUAHelper()),
+          child: const HomeScreen(),
         )
       ],
       child: MaterialApp(
@@ -164,7 +177,7 @@ class _MyAppState extends State<MyApp> {
                   userRepository: userRepository,
                 );
               case AuthenticationPage.main:
-                return HomeScreen(SIPUAHelper());
+                return const HomeScreen();
             }
           },
         ),

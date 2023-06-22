@@ -10,6 +10,9 @@ import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
+import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
+import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/utils/app_string.dart';
@@ -27,8 +30,7 @@ import '../../../../model/chat/QuickChat.dart';
 
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
-  final SIPUAHelper? _helper;
-  ChatPage(this._helper, {Key? key, required this.chats, required this.idKey})
+  ChatPage({Key? key, required this.chats, required this.idKey})
       : super(key: key);
   ChatMessage chats;
   String idKey;
@@ -37,8 +39,7 @@ class ChatPage extends StatefulWidget {
   ChatPageChild createState() => ChatPageChild();
 }
 
-class ChatPageChild extends State<ChatPage>{
-  SIPUAHelper? get helper => widget._helper;
+class ChatPageChild extends State<ChatPage> {
   late ChatPageCubit _cubit;
   List<List<BaseMessenger>> messageChat = [];
   String? receivedMsg;
@@ -294,7 +295,7 @@ class ChatPageChild extends State<ChatPage>{
                 onSelected: (int menu) {
                   if (menu == 1) {
                     Navigator.of(context).push(CupertinoPageRoute(
-                        builder: (context) => ScreenProfile(helper,
+                        builder: (context) => ScreenProfile(
                             type: typeScreen.fromChat,
                             contact: convertModel(state.chatContact))));
                   }
@@ -302,8 +303,8 @@ class ChatPageChild extends State<ChatPage>{
                     Navigator.of(context)
                         .push(CupertinoPageRoute(builder: (context) {
                       return BlocProvider(
-                        create: (context) => CloseChatCubit(),
-                        child: const ScreenCloseChat(),
+                        create: (context) => CloseChatCubit(TicketRepository()),
+                        child: ScreenCloseChat(),
                       );
                     }));
                   }

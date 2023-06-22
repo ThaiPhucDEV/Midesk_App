@@ -12,21 +12,19 @@ import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/screen/chat/call/call_stable.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
-
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import '../../components/text_customize.dart';
-import '../../libs/src/sip_ua_helper.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
-  final SIPUAHelper? _helper;
-  ChatsScreen(this._helper, {Key? key, this.scrollController})
-      : super(key: key);
+  ChatsScreen({Key? key, this.scrollController}) : super(key: key);
   ScrollController? scrollController;
   @override
   _ChatsScreenState createState() => _ChatsScreenState();
@@ -38,8 +36,6 @@ class _ChatsScreenState extends State<ChatsScreen> {
   bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
-  SIPUAHelper? get helper => widget._helper;
-  late RegistrationState registerState;
   final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
   late ChatCubit _cubit;
@@ -67,6 +63,21 @@ class _ChatsScreenState extends State<ChatsScreen> {
     _cubit.fetchChats();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
+    initRegister();
+  }
+
+  void initRegister() {
+    String sipProxy = 'sipproxy-vt.mipbx.vn';
+    String port = '5769';
+    String ext = '1234';
+    String password = '@dmin123#\$2020'; //@dmin123#$2020
+    String domain = '206d40.mipbx.vn';
+    String deviceName = 'Android (Galaxy S10 Plus)';
+    String platform = 'android';
+    String appId = '12312312312312';
+    String token = 'StringTokenFCM';
+    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+        domain, deviceName, platform, appId, token);
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -165,41 +176,15 @@ class _ChatsScreenState extends State<ChatsScreen> {
         backgroundColor: Colors.green,
         animatedIconTheme: const IconThemeData.fallback(),
         shape: const CircleBorder(),
-        onPress: () => Navigator.push(
+        onPress: () => {
+          MifoneSdkFlutter.instance.makeCall('0768673001'),
+          Navigator.push(
           context,
           CupertinoPageRoute(
-            builder: (context) => CallContent(helper),
-          ),
+            builder: (context) => const CallScreenWidget(),
+          )),
+        },
         ),
-        // children: [
-        //   SpeedDialChild(
-        //     child: !rmIcons ? const Icon(Icons.call) : null,
-        //     backgroundColor: const Color.fromARGB(255, 98, 59, 241),
-        //     foregroundColor: Colors.white,
-        //     onTap: () => Navigator.push(
-        //       context,
-        //       CupertinoPageRoute(
-        //         builder: (context) => CallContent(helper),
-        //       ),
-        //     ),
-        //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-        //   ),
-        //   SpeedDialChild(
-        //     child: !rmIcons ? const Icon(Icons.account_circle) : null,
-        //     backgroundColor: Colors.red,
-        //     foregroundColor: Colors.white,
-        //     //label: 'First',
-        //     onTap: () => setState(() => rmIcons = !rmIcons),
-        //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-        //   ),
-        //   SpeedDialChild(
-        //     child: !rmIcons ? const Icon(Icons.brush) : null,
-        //     backgroundColor: Colors.deepOrange,
-        //     foregroundColor: Colors.white,
-        //     onTap: () => debugPrint('SECOND CHILD'),
-        //   ),
-        // ],
-      ),
     );
   }
 
@@ -210,7 +195,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
         CupertinoPageRoute(
           builder: (context) => BlocProvider(
             create: (context) => ChatPageCubit(SocketChat(), ChatRepository()),
-            child: ChatPage(helper, chats: chats, idKey: chats.id_key),
+            child: ChatPage(chats: chats, idKey: chats.id_key),
           ),
         ),
       ).then((value) {

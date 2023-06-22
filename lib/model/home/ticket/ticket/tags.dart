@@ -1,0 +1,38 @@
+import 'package:isar/isar.dart';
+part 'tags.g.dart';
+
+@Collection()
+class Tags {
+  final Id id = Isar.autoIncrement;
+  final int idTag;
+  final String name;
+  final String color;
+  const Tags.empty({this.idTag = -1, this.name = "", this.color = '#FF0000'});
+  Tags({required this.idTag, required this.name, required this.color});
+
+  factory Tags.fromJson(Map<String, dynamic> json) {
+    return Tags(
+        idTag: json['id'] ?? -1,
+        name: json['name'] ?? "",
+        color: json['color'] ?? "#FF0000");
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = Map<String, dynamic>();
+    data['id'] = this.idTag;
+    data['name'] = this.name;
+    return data;
+  }
+
+  Tags copyWith({
+    int? id,
+    String? name,
+    String? color,
+  }) {
+    return Tags(
+      idTag: id ?? this.idTag,
+      name: name ?? this.name,
+      color: color ?? this.color,
+    );
+  }
+}

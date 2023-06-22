@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
+import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/constants_base.dart';
 import 'package:midesk/network/rest_api.dart';
@@ -408,6 +409,17 @@ class TicketAPI {
     }
   }
 
+  Future<Map<String, dynamic>> getTicketDetailCloseChat(String id) async {
+    try {
+      // var res = await _apiDioHttpProvider.dioGetRequestWithV2('${ConstantBase.getTicketDetail}$id');
+      var res = await _apiDioHttpProvider
+          .dioGetRequest('v3/chat/ticket/109'); //{{url}}api/v3/chat/ticket/109
+      return res;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
 //{{url}}api/v2/total/ticket
   getTotalTicket() async {
     //url = 'total/ticket';
@@ -730,7 +742,7 @@ class TicketAPI {
           .dioGetRequest(ConstantBase.getCategorys, params: params);
       return result;
     } on AppException catch (e) {
-      Future.error(e.toString());
+      return Future.error(e);
     }
   }
 

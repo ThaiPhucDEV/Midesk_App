@@ -4,6 +4,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 
+import '../../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';

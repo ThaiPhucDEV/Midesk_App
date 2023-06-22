@@ -3,6 +3,7 @@ import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import '../../../libs/src/sip_ua_helper.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/newcontact.dart';
+import '../../../model/home/ticket/ticket/tags.dart';
 import '../../home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 
 class ArgWebView {

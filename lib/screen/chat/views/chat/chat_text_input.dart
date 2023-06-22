@@ -504,56 +504,56 @@ class _InputMessage extends State<ChatTextInput> {
     );
   }
 
-  void showModal2() {
-    showAdaptiveActionSheet(
-      context: this.context,
-      bottomSheetColor: Colors.white,
-      title: const Text(
-        'Select options',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16.0, color: Colors.black),
-      ),
-      androidBorderRadius: 30,
-      actions: <BottomSheetAction>[
-        BottomSheetAction(
-            leading: const Icon(Icons.add),
-            title: const Center(
-              child: Text(
-                'Select image from gallery',
-                style: TextStyle(color: Colors.black),
-              ),
-            ),
-            onPressed: (context) {
-              getImagePicker();
-            }),
-        BottomSheetAction(
-            title: const Center(
-              child: Text('Recording', style: TextStyle(color: Colors.black)),
-            ),
-            onPressed: (context) {}),
-        BottomSheetAction(
-            title: const Center(
-              child: Text(
-                'Instant Messages',
-                style: TextStyle(color: Colors.black),
-              ),
-            ),
-            onPressed: (context) {
-              showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return AlertDialog(
-                      title: const Text('Country List'),
-                      content: setupAlertDialoadContainer(),
-                    );
-                  });
-            }),
-      ],
-      cancelAction: CancelAction(
-          title: const Text(
-              'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
-    );
-  }
+  // void showModal2() {
+  //   showAdaptiveActionSheet(
+  //     context: this.context,
+  //     bottomSheetColor: Colors.white,
+  //     title: const Text(
+  //       'Select options',
+  //       textAlign: TextAlign.center,
+  //       style: TextStyle(fontSize: 16.0, color: Colors.black),
+  //     ),
+  //     androidBorderRadius: 30,
+  //     actions: <BottomSheetAction>[
+  //       BottomSheetAction(
+  //           leading: const Icon(Icons.add),
+  //           title: const Center(
+  //             child: Text(
+  //               'Select image from gallery',
+  //               style: TextStyle(color: Colors.black),
+  //             ),
+  //           ),
+  //           onPressed: (context) {
+  //             getImagePicker();
+  //           }),
+  //       BottomSheetAction(
+  //           title: const Center(
+  //             child: Text('Recording', style: TextStyle(color: Colors.black)),
+  //           ),
+  //           onPressed: (context) {}),
+  //       BottomSheetAction(
+  //           title: const Center(
+  //             child: Text(
+  //               'Instant Messages',
+  //               style: TextStyle(color: Colors.black),
+  //             ),
+  //           ),
+  //           onPressed: (context) {
+  //             showDialog(
+  //                 context: context,
+  //                 builder: (BuildContext context) {
+  //                   return AlertDialog(
+  //                     title: const Text('Country List'),
+  //                     content: setupAlertDialoadContainer(),
+  //                   );
+  //                 });
+  //           }),
+  //     ],
+  //     cancelAction: CancelAction(
+  //         title: const Text(
+  //             'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+  //   );
+  // }
 
   Widget setupAlertDialoadContainer() {
     return SizedBox(

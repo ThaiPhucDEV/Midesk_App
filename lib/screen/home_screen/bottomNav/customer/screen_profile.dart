@@ -9,7 +9,6 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
 import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
@@ -25,8 +24,7 @@ enum typeScreen { fromTicket, fromChat }
 
 // ignore: must_be_immutable
 class ScreenProfile extends StatefulWidget {
-  final SIPUAHelper? _helper;
-  ScreenProfile(this._helper,
+  ScreenProfile(
       {Key? key, required this.contact, required this.type})
       : super(key: key);
   Contact contact;
@@ -36,8 +34,7 @@ class ScreenProfile extends StatefulWidget {
   State<ScreenProfile> createState() => _ScreenProfileState();
 }
 
-class _ScreenProfileState extends State<ScreenProfile>
-    implements SipUaHelperListener {
+class _ScreenProfileState extends State<ScreenProfile>{
   TextEditingController companyController = TextEditingController();
   TextEditingController phoneController = TextEditingController();
   TextEditingController emailController = TextEditingController();
@@ -49,11 +46,9 @@ class _ScreenProfileState extends State<ScreenProfile>
   TextEditingController groupController = TextEditingController();
   TextEditingController tagController = TextEditingController();
   TextEditingController ownerController = TextEditingController();
-  SIPUAHelper? get helper => widget._helper;
   String? receivedMsg;
   String? receivedState;
   BuildContext? mContext;
-  late RegistrationState registerState;
   @override
   void initState() {
     // TODO: implement initState
@@ -77,27 +72,24 @@ class _ScreenProfileState extends State<ScreenProfile>
         widget.contact.getAssginAgent.map((e) => (e.fullname)).toString();
   }
 
-  void _bindEventListeners() {
-    helper!.addSipUaHelperListener(this);
-  }
 
-  void initialSIPVoip() {
-    final Map<String, String> _wsExtraHeaders = {
-      'Origin': ' https://sipproxy02-2020.mipbx.vn',
-      'Host': 'sipproxy03-2020.mipbx.vn:4533'
-    };
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
-    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:1223@pbx57.mipbx.vn";
-    settings.authorizationUser = "1223";
-    settings.password = "5353bc6962959e2a10e449ca642a5ac";
-    settings.displayName = "1223";
-    settings.userAgent = 'Sip Client';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    helper!.start(settings);
-  }
+  // void initialSIPVoip() {
+  //   final Map<String, String> _wsExtraHeaders = {
+  //     'Origin': ' https://sipproxy02-2020.mipbx.vn',
+  //     'Host': 'sipproxy03-2020.mipbx.vn:4533'
+  //   };
+  //   UaSettings settings = UaSettings();
+  //   settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
+  //   settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
+  //   settings.webSocketSettings.allowBadCertificate = true;
+  //   settings.uri = "sip:1223@pbx57.mipbx.vn";
+  //   settings.authorizationUser = "1223";
+  //   settings.password = "5353bc6962959e2a10e449ca642a5ac";
+  //   settings.displayName = "1223";
+  //   settings.userAgent = 'Sip Client';
+  //   settings.dtmfMode = DtmfMode.RFC2833;
+  //   helper!.start(settings);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -643,46 +635,6 @@ class _ScreenProfileState extends State<ScreenProfile>
     );
   }
 
-  // SIP VOIP
-  @override
-  void registrationStateChanged(RegistrationState state) {
-    print("[TAG] + $state");
-    setState(() {
-      registerState = state;
-    });
-  }
-
-  @override
-  void callStateChanged(Call call, CallState state) {
-    //NO OP
-    if (state.state == CallStateEnum.CALL_INITIATION) {
-      // Navigator.push(
-      //   context,
-      //   CupertinoPageRoute(
-      //     builder: (context) => CallScreenWidget(helper, call),
-      //   ),
-      // );
-      ContextService.pushNamed('/callscreen', arguments: call);
-
-      // Navigator.of(context).push(CallRoute(
-      //                   title: 'Call Screen',helper: helper!, call: call
-      //                 ));
-    }
-  }
-
-  @override
-  void transportStateChanged(TransportState state) {}
-
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    // NO OP
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // NO OP
-  }
-
   customSnackBar(BuildContext context, String? phone) {
     print("ONTAB");
     showAdaptiveActionSheet(
@@ -700,7 +652,7 @@ class _ScreenProfileState extends State<ScreenProfile>
               style: const TextStyle(color: Colors.blue),
             ),
             onPressed: (context) {
-              _handleCall(context, '8007');
+              //_handleCall(context, '8007');
               // Navigator.of(context).pop();
             }),
       ],
@@ -708,51 +660,5 @@ class _ScreenProfileState extends State<ScreenProfile>
           title: const Text(
               'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
     );
-  }
-
-  Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
-      [bool voiceonly = false]) async {
-    if (phoneNumber == null || phoneNumber.isEmpty) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text('Target is empty.'),
-            content: const Text('Please enter a SIP URI or username!'),
-            actions: <Widget>[
-              TextButton(
-                child: const Text('Ok'),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-          );
-        },
-      );
-      return null;
-    }
-
-    final mediaConstraints = <String, dynamic>{'audio': true, 'video': true};
-
-    MediaStream mediaStream;
-
-    if (kIsWeb && !voiceonly) {
-      mediaStream =
-          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
-      mediaConstraints['video'] = false;
-      MediaStream userStream =
-          await navigator.mediaDevices.getUserMedia(mediaConstraints);
-      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
-    } else {
-      mediaConstraints['video'] = !voiceonly;
-      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-    }
-
-    widget._helper!
-        .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
-
-    return null;
   }
 }

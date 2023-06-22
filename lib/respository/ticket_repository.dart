@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/network/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
@@ -10,6 +11,8 @@ import 'package:midesk/utils/app_string.dart';
 
 import '../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../model/home/contacts/contacts.dart';
+import '../model/home/ticket/ticket/category.dart';
+import '../model/home/ticket/ticket/tags.dart';
 import '../network/rest_api.dart';
 
 class TicketRepository {
@@ -185,6 +188,22 @@ class TicketRepository {
       return response;
     } on AppException catch (e) {
       return Future.error(e);
+    }
+  }
+
+  Future fetchTicketDetailCloseChat(String id) async {
+    try {
+      var rs = await api.getTicketDetailCloseChat(id);
+      var tickets = Ticketdetail.fromJson(rs['data']);
+      return tickets;
+    } on TimeOutException catch (e) {
+      return Future.error(e.message);
+    } on PageNotFoundException {
+      return Future.error('Page not found');
+    } on ManyRequestException {
+      return Future.error('Many requester to Server');
+    } on BadRequestException {
+      return Future.error("Bad Request");
     }
   }
 
@@ -454,29 +473,59 @@ class TicketRepository {
   }
 
 //--get tags --
-  Future getTagsRepo() async {
+  Future<List<Tags>> getTagsRepo() async {
     try {
       var res = await api.getTags();
-      return res['data']['data'];
+      // return res['data']['data'];
+      List<Tags> data =
+          (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      return data;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+    return [];
+  }
+
+  Future getTagsRepoCloseChat() async {
+    try {
+      var res = await api.getTags();
+      var rs =
+          (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+
+      return rs;
+      // return res['data']['data'];
     } on AppException catch (e) {
       Future.error(e.toString());
     }
   }
 
   //get category
-  Future getCategorys({int idParent = 0, String name = ''}) async {
+  Future<List<NestedCategoryItem>> getCategorys(
+      {int idParent = 0, String name = ''}) async {
     try {
       var data = await api.getCategorys(idParent: idParent);
-      if (data['status'] == false) {
-        // state?.checkAction = false;
-        return Future.error(data.toString());
-      } else {
-        // state?.checkAction = true;
-        return data['data']['data'];
+      if (data['status'] == true) {
+        return (data['data']['data'] as List)
+            .map((e) => NestedCategoryItem.fromJson(e))
+            .toList();
       }
-    } on AppException catch (e) {
-      return Future.error(e.toString());
+    } on PageNotFoundException catch (e) {
+      print(e.message);
+      return Future.error('Page not found');
+    } on ManyRequestException catch (e) {
+      print(e.message);
+      return Future.error('Many requester to Server');
+    } on BadRequestException catch (e) {
+      print(e.message);
+      return Future.error("Bad Request");
+    } on TimeOutException catch (e) {
+      print(e.message);
+      return Future.error(AppString.textInternetFail);
+    } on UnauthorisedException catch (e) {
+      print(e.message);
+      return Future.error(e);
     }
+    return [];
   }
 
   Future searchCategorys({int? level, String name = ''}) async {

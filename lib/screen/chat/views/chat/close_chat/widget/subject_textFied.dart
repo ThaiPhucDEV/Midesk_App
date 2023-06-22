@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/components/text_customize.dart';
 
+import '../../../../../../accessories/style/HexColor.dart';
 import '../../../../../../bloc/close_chat/close_chat_cubit.dart';
+import '../../../../../../utils/app_string.dart';
 
 class DialogSubject extends StatelessWidget {
   DialogSubject({super.key, required this.data});
@@ -15,37 +18,33 @@ class DialogSubject extends StatelessWidget {
     TextEditingController controller = TextEditingController(text: data);
     return BlocBuilder<CloseChatCubit, CloseChatState>(
       builder: (context, state) {
-        return Dialog(
-          child: Container(
-            padding: const EdgeInsets.all(12.0),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Padding(
-                  padding: EdgeInsets.only(top: 12.0, bottom: 20.0),
-                  child: Text('Nhập tiêu đề'),
-                ),
-                TextFormField(
-                  controller: controller,
-                  maxLines: 3,
-                  minLines: 1,
-                  decoration: const InputDecoration(
-                      hintText: 'write a subject...',
-                      hintStyle: TextStyle(fontStyle: FontStyle.italic)),
-                ),
-                ButtonBar(
-                  children: [
-                    ElevatedButton(
-                        onPressed: () {
-                          cubit.changeDatSubject(controller.text);
-                          Navigator.of(context).pop();
-                        },
-                        child: Text('OK')),
-                    ElevatedButton(onPressed: () {}, child: Text('CANCEL'))
-                  ],
-                )
-              ],
+        return AlertDialog(
+          backgroundColor: kF4F4F4,
+          insetPadding: const EdgeInsets.only(top: 10, left: 20, right: 20),
+          shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(25.0))),
+          title: const Text(
+            'Enter Subject',
+            style: TextStyle(fontSize: 20.0),
+          ),
+          actions: [
+            TextButton(
+                onPressed: () {
+                  cubit.changeDatSubject(controller.text);
+                  Navigator.of(context).pop();
+                },
+                child: Text('OK')),
+            TextButton(onPressed: () {}, child: Text('CANCEL'))
+          ],
+          content: TextFormField(
+            controller: controller,
+            maxLines: 3,
+            decoration: InputDecoration(
+              hintText: AppString.textWriteSubject,
+              hintStyle: TextStyle(fontStyle: FontStyle.italic),
+              border: InputBorder.none,
+              fillColor: kWhiteColor,
+              filled: true,
             ),
           ),
         );

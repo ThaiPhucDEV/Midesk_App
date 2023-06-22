@@ -1,39 +1,16 @@
 // ignore_for_file: must_be_immutable, library_private_types_in_public_api, non_constant_identifier_names
-
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/debounce.dart';
-import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/app_string.dart';
-
 import '../../components/text_customize.dart';
-
-class NestedCategoryItem {
-  final int id;
-  final String name;
-  final List<NestedCategoryItem> children;
-
-  NestedCategoryItem(
-      {required this.id, required this.name, required this.children});
-
-  factory NestedCategoryItem.fromJson(Map<dynamic, dynamic> json) {
-    return NestedCategoryItem(
-        id: json['id'],
-        name: json['name'],
-        children: (json['childs'] == null)
-            ? []
-            : (json['childs'] as List<dynamic>)
-                .map((e) => NestedCategoryItem.fromJson(e))
-                .toList());
-  }
-}
+import '../../model/home/ticket/ticket/category.dart';
+import 'advanced_search.dart';
 
 class NestedCategoryPage extends StatefulWidget {
   NestedCategoryPage({super.key, required this.menuItems, required this.state});
@@ -63,9 +40,13 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
   List<String> listCategorySelected = [];
   Widget buildMenu(List<NestedCategoryItem> menuItems) {
     var bloc;
-    (widget.state is TicketNewState)
-        ? bloc = BlocProvider.of<TicketNewCubit>(context)
-        : bloc = BlocProvider.of<TicketDetailCubit>(context);
+    if (widget.state is TicketNewState) {
+      bloc = BlocProvider.of<TicketNewCubit>(context);
+    } else if (widget.state is CloseChatState) {
+      bloc = BlocProvider.of<CloseChatCubit>(context);
+    } else {
+      bloc = BlocProvider.of<TicketDetailCubit>(context);
+    }
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
@@ -76,7 +57,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                SizedBox(),
+                const SizedBox(),
                 Text(
                   'Suggest',
                   style: TextStyleCustom.dynamicLightTextStyle(
@@ -96,16 +77,15 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                 return GestureDetector(
                   onTap: () {
                     var item = menuItems[index];
-                    bool next_arrow =
-                        menuItems[index].children.isNotEmpty ? false : true;
                     if (item.children.isNotEmpty) {
-                      bloc is TicketNewCubit
+                      bloc is TicketNewCubit || bloc is CloseChatCubit
                           ? bloc.onTapCategoryCubit(item.name)
                           : bloc.selectCategory(item.name);
 
                       updateMenu(item.children);
                     } else {
-                      if (widget.state is TicketNewState) {
+                      if (widget.state is TicketNewState ||
+                          widget.state is CloseChatState) {
                         listCategorySelected.add(item.name);
                         bloc.onTapCategoryCubit(item.name);
                         bloc
@@ -162,10 +142,11 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
         print('text SEARCH' + controller.text);
         if (controller.text.isEmpty) {
           check = false;
+        }else{
+          hanldeSearch();
         }
       },
     );
-    print('example original ' + original.toString());
   }
 
   @override
@@ -213,7 +194,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: TextFormField(
                     onSaved: (data) {},
                     onChanged: (value) {
@@ -222,9 +203,9 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         widget.menuItems = original;
                         updateMenu(widget.menuItems);
                       }
-                      time.run(milisecon: 2000, () {
-                        hanldeSearch();
-                      });
+                      // time.run(milisecon: 1000, () {
+                      //   hanldeSearch();
+                      // });
                     },
                     controller: controller,
                     decoration: InputDecoration(
@@ -265,29 +246,64 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
   }
 
   void hanldeSearch() {
-    String query = controller.text.toLowerCase();
+    // String query = controller.text.toLowerCase();
+    // for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+    //   query = query.replaceAll(
+    //       AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+    // }
 
-    currentMenuItems.forEach(
-      (element) {
-        var data = element.name.toLowerCase();
-        if (data.contains(query)) {
-          resultSearch.add(element);
-        }
-      },
-    );
-    currentMenuItems = resultSearch;
+    // for (var element in currentMenuItems) {
+    //   var data = element.name.toLowerCase();
+    //   for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+    //     data = data.replaceAll(
+    //         AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+    //   }
 
-    setState(() {});
-    if (currentMenuItems.isEmpty) {
-      currentMenuItems = original;
-    }
-    if (currentMenuItems.length == original.length) {
+    //   if (data.contains(query)) {
+    //     resultSearch.add(element);
+    //   }
+    // }
+    // currentMenuItems = resultSearch;
+
+    // setState(() {});
+    // if (currentMenuItems.isEmpty) {
+    //   currentMenuItems = original;
+    // }
+    // if (currentMenuItems.length == original.length) {
+    //   setState(() {
+    //     check = true;
+    //   });
+    // }
+    // if (resultSearch.isNotEmpty || controller.text.isEmpty) {
+    //   check = false;
+    // }
+
+    String query = AdvancedSearch.removeVietnameseDiacritics(
+        controller.text.toLowerCase());
+
+    if (query.isEmpty) {
       setState(() {
-        check = true;
+        currentMenuItems = original;
+        check = false;
       });
+      return;
     }
-    if (resultSearch.isNotEmpty || controller.text.isEmpty) {
-      check = false;
+
+    List<NestedCategoryItem> resultSearch = [];
+
+    for (var element in List.from(currentMenuItems)) {
+      var data =
+          AdvancedSearch.removeVietnameseDiacritics(element.name.toLowerCase());
+
+      if (data.contains(query)) {
+        resultSearch.add(element);
+      }
     }
+
+    setState(() {
+      currentMenuItems = resultSearch;
+      check = resultSearch.isEmpty;
+    });
+
   }
 }

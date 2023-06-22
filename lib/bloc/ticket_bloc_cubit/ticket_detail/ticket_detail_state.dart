@@ -23,6 +23,7 @@ enum StatusDetail {
   update,
   reStoresuccess,
   removeSuccess,
+  loadingDataCategory,
   exitsTagLabel,
   updateTagLabelFail,
   failure,
@@ -63,7 +64,7 @@ class TicketDetailState {
   final StatusDetail ticketstatus;
   final List<dynamic> departments;
   final List<dynamic> agents;
-  final List<dynamic> tags;
+  final List<Tags> tags;
   final List<dynamic> labels;
   final List<dynamic> selectedLabels;
   final List<dynamic> categorys;
@@ -160,7 +161,7 @@ class TicketDetailState {
       List<dynamic>? agents,
       bool? isShowOption,
       bool? isAssigne,
-      List<dynamic>? tags,
+      List<Tags>? tags,
       List<dynamic>? labels,
       List<dynamic>? categorys,
       String? tag,

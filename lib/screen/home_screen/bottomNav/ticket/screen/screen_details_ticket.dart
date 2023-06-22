@@ -40,6 +40,7 @@ import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_c
 import '../../../../../libs/debounce.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
+import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../service/socket/socket_service_chat.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
@@ -234,7 +235,30 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           if (state.ticketstatus == StatusDetail.success) {
             return buildSuccess(context);
           }
-
+          if (state.ticketstatus == StatusDetail.loadingDataCategory) {
+            return Stack(
+              children: [
+                buildSuccess(context),
+                Scaffold(
+                  backgroundColor: Color.fromARGB(179, 17, 16, 16),
+                  body: Center(
+                    child: Container(
+                      height: 200,
+                      width: 300,
+                      child: Dialog(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(25)),
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 22.0),
+                          child: ItemLoading(title: 'Loading...'),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          }
           return Scaffold(
               appBar: AppBar(
                 elevation: 0,
@@ -1794,11 +1818,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     if (callAPI == false) {
       try {
         callAPI = true;
-        List<dynamic> list = await _cubit.getCategorysCubit();
-        List<NestedCategoryItem> nestedMenuItems =
-            list.map((item) => NestedCategoryItem.fromJson(item)).toList();
-        // ignore: use_build_context_synchronously
-        // showCategories(parentId: 0, list: list, ticketId: state.ticket.id);
+        List<NestedCategoryItem> list = await _cubit.getCategorysCubit();
+        List<NestedCategoryItem> nestedMenuItems = list;  
         // ignore: use_build_context_synchronously
         showDialog(
             context: context,

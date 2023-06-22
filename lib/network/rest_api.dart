@@ -334,10 +334,6 @@ class DioHttpProvider {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
-
-    print('------------------------ [TEST] ------------------------------');
-    print(requestOptions.data.toString());
-
     return dio!.request<dynamic>(requestOptions.path,
         data: requestOptions.data,
         queryParameters: requestOptions.queryParameters,
@@ -352,9 +348,6 @@ class DioHttpProvider {
       var id = user.data_user.agent_id;
       Response response = await dio!.post('$url' 'v3/auth/refresh/' + ' $id');
       var jsonInput = jsonDecode(response.toString());
-      print(
-          '------------------------ [TEST jsonInput] ------------------------------');
-      print(jsonInput['data']['original']['access_token']);
       if (response.statusCode == 200) {
         SharedPreferences storage = await SharedPreferences.getInstance();
         await storage.setString(

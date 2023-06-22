@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
 import 'package:flutter/cupertino.dart';
-import 'package:midesk/libs/sip_ua.dart';
 import '../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../model/home/contacts/contacts.dart';
 import '../screen/home_screen/bottomNav/customer/screen_information.dart';
@@ -58,7 +57,6 @@ class MagicSearch extends SearchDelegate<String> {
   @override
   Widget buildResults(BuildContext context) {
     // TODO: implement buildResults
-    final SIPUAHelper _helper = SIPUAHelper();
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     // TODO: implement buildSuggestions
@@ -91,7 +89,6 @@ class MagicSearch extends SearchDelegate<String> {
                               Navigator.push(context,
                                   CupertinoPageRoute(builder: (context) {
                                 return ScreenInformation(
-                                  _helper,
                                   //contact: state.contact,
                                   id: suggestionList2[index].id,
                                 );
@@ -129,7 +126,6 @@ class MagicSearch extends SearchDelegate<String> {
   Widget buildSuggestions(BuildContext context) {
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
-    final SIPUAHelper _helper = SIPUAHelper();
     // TODO: implement buildSuggestions
     List<DataContacts> suggestionList2 = query.isEmpty
         ? recentCity
@@ -150,7 +146,6 @@ class MagicSearch extends SearchDelegate<String> {
                         Navigator.push(context,
                             CupertinoPageRoute(builder: (context) {
                           return ScreenInformation(
-                            _helper,
                             //contact: state.contact,
                             id: suggestionList2[index].id,
                           );

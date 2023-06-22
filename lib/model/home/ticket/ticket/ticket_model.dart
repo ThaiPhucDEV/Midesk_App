@@ -1,3 +1,5 @@
+import 'tags.dart';
+
 class TicketDetails {
   final String message;
   final Ticketdetail ticketdetail;
@@ -24,7 +26,7 @@ class TicketDetails {
 
 class Ticketdetail {
   final int id;
-  final String ticketId;
+  final dynamic ticketId;
   final String title;
   final int eventId;
   final int priority;
@@ -102,7 +104,7 @@ class Ticketdetail {
     return Ticketdetail(
         id: json['id'] ?? -1,
         isDeleted: json['is_delete'] ?? -1,
-        ticketId: json['ticket_id'] ?? "",
+        ticketId: json['ticket_id'] ?? -1,
         title: json['title'] ?? "",
         eventId: json['event_id'] ?? -1,
         priority: json['priority'] ?? -1,
@@ -125,7 +127,7 @@ class Ticketdetail {
                 .map((e) => GetTicketsDetail.fromJson(e))
                 .toList()
             : [],
-        tags: (json['tags']) != []
+        tags: (json['tags']) != null //|| (json['tags']) != []
             ? (json['tags'] as List).map((e) => Tags.fromJson(e)).toList()
             : [],
         getTicketCategory: json['get_ticket_category'] != null
@@ -357,40 +359,6 @@ class ChildrenLevel {
       id: id ?? this.id,
       name: name ?? this.name,
       parent: parent ?? this.parent,
-    );
-  }
-}
-
-class Tags {
-  final int id;
-  final String name;
-  final String color;
-  const Tags.empty({this.id = -1, this.name = "", this.color = '#FF0000'});
-  Tags({required this.id, required this.name, required this.color});
-
-  factory Tags.fromJson(Map<String, dynamic> json) {
-    return Tags(
-        id: json['id'] ?? -1,
-        name: json['name'] ?? "",
-        color: json['color'] ?? "#FF0000");
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
-    data['id'] = this.id;
-    data['name'] = this.name;
-    return data;
-  }
-
-  Tags copyWith({
-    int? id,
-    String? name,
-    String? color,
-  }) {
-    return Tags(
-      id: id ?? this.id,
-      name: name ?? this.name,
-      color: color ?? this.color,
     );
   }
 }

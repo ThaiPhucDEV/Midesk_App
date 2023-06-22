@@ -6,19 +6,17 @@ import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/screen/chat/call/call_failed.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'widgets/action_button.dart';
 
 class CallScreenWidget extends StatefulWidget {
-  final SIPUAHelper? _helper;
-  final Call? _call;
-  const CallScreenWidget(this._helper, this._call, {Key? key})
-      : super(key: key);
+  // final Call? _call;
+  const CallScreenWidget({Key? key}) : super(key: key);
   @override
   _MyCallScreenWidget createState() => _MyCallScreenWidget();
 }
 
-class _MyCallScreenWidget extends State<CallScreenWidget>
-    implements SipUaHelperListener {
+class _MyCallScreenWidget extends State<CallScreenWidget> {
   RTCVideoRenderer? _localRenderer = RTCVideoRenderer();
   RTCVideoRenderer? _remoteRenderer = RTCVideoRenderer();
   double? _localVideoHeight;
@@ -35,31 +33,56 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   bool _speakerOn = false;
   bool _hold = false;
   String? _holdOriginator;
-  CallStateEnum _state = CallStateEnum.NONE;
-  SIPUAHelper? get helper => widget._helper;
 
   bool get voiceonly =>
       (_localStream == null || _localStream!.getVideoTracks().isEmpty) &&
       (_remoteStream == null || _remoteStream!.getVideoTracks().isEmpty);
 
-  String? get remote_identity => call!.remote_identity;
+  // String? get remote_identity => call!.remote_identity;
 
-  String get direction => call!.direction;
+  // String get direction => call!.direction;
 
-  Call? get call => widget._call;
+  //Call? get call => widget._call;
 
   @override
   initState() {
     super.initState();
-    _initRenderers();
-    helper!.addSipUaHelperListener(this);
+   //_initRenderers();
     _startTimer();
+  }
+
+  initStateCall() {
+    MifoneSdkFlutter.instance.setEventListener((event) {
+      String checkState = event.state.toString();
+      switch (checkState) {
+        case 'CallStateEnum.STREAM':
+          //_handelStreams(checkState);
+          break;
+        case 'CallStateEnum.ENDED':
+          _backToBackDial();
+          break;
+        case 'CallStateEnum.FAILED':
+          _backToDialPad();
+          break;
+        case 'CallStateEnum.UNMUTED':
+        case 'CallStateEnum.MUTED':
+        case 'CallStateEnum.CONNECTING':
+        case 'CallStateEnum.PROGRESS':
+        case 'CallStateEnum.ACCEPTED':
+        case 'CallStateEnum.CONFIRMED':
+        case 'CallStateEnum.HOLD':
+        case 'CallStateEnum.UNHOLD':
+        case 'CallStateEnum.NONE':
+        case 'CallStateEnum.CALL_INITIATION':
+        case 'CallStateEnum.REFER':
+          break;
+      }
+    });
   }
 
   @override
   deactivate() {
     super.deactivate();
-    helper!.removeSipUaHelperListener(this);
     _disposeRenderers();
   }
 
@@ -100,34 +123,34 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
 
   @override
   void callStateChanged(Call call, CallState callState) {
-    print('\n------------------------------------------------------\n');
-    print('[TEST] callStateChanged: ${callState.state.toString()}');
+    // print('\n------------------------------------------------------\n');
+    // print('[TEST] callStateChanged: ${callState.state.toString()}');
 
-    if (callState.state == CallStateEnum.HOLD ||
-        callState.state == CallStateEnum.UNHOLD) {
-      _hold = callState.state == CallStateEnum.HOLD;
-      _holdOriginator = callState.originator;
-      setState(() {});
-      return;
-    }
+    // if (callState.state == CallStateEnum.HOLD ||
+    //     callState.state == CallStateEnum.UNHOLD) {
+    //   _hold = callState.state == CallStateEnum.HOLD;
+    //   _holdOriginator = callState.originator;
+    //   setState(() {});
+    //   return;
+    // }
 
-    if (callState.state == CallStateEnum.MUTED) {
-      if (callState.audio!) _audioMuted = true;
-      if (callState.video!) _videoMuted = true;
-      setState(() {});
-      return;
-    }
+    // if (callState.state == CallStateEnum.MUTED) {
+    //   if (callState.audio!) _audioMuted = true;
+    //   if (callState.video!) _videoMuted = true;
+    //   setState(() {});
+    //   return;
+    // }
 
-    if (callState.state == CallStateEnum.UNMUTED) {
-      if (callState.audio!) _audioMuted = false;
-      if (callState.video!) _videoMuted = false;
-      setState(() {});
-      return;
-    }
+    // if (callState.state == CallStateEnum.UNMUTED) {
+    //   if (callState.audio!) _audioMuted = false;
+    //   if (callState.video!) _videoMuted = false;
+    //   setState(() {});
+    //   return;
+    // }
 
-    if (callState.state != CallStateEnum.STREAM) {
-      _state = callState.state;
-    }
+    // if (callState.state != CallStateEnum.STREAM) {
+    //   _state = callState.state;
+    // }
 
     switch (callState.state) {
       case CallStateEnum.STREAM:
@@ -173,18 +196,17 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
     Timer(const Duration(seconds: 2), () {
       //Navigator.of(context).pop();
       Navigator.push(
-          context,
-          CupertinoPageRoute(
-            builder: (context) => CallFailed(),
-          ),
-        );
+        context,
+        CupertinoPageRoute(
+          builder: (context) => CallFailed(),
+        ),
+      );
       //_buildWidgetOpps(context);
     });
     _cleanUp();
   }
 
-
-  void _backToBackDial(){
+  void _backToBackDial() {
     _timer.cancel();
     Timer(const Duration(seconds: 2), () {
       Navigator.of(context).pop();
@@ -230,26 +252,26 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _handelStreams(CallState event) async {
-    MediaStream? stream = event.stream;
-    if (event.originator == 'local') {
-      if (_localRenderer != null) {
-        _localRenderer!.srcObject = stream;
-      }
-      if (!kIsWeb && !WebRTC.platformIsDesktop) {
-        event.stream?.getAudioTracks().first.enableSpeakerphone(false);
-      }
-      _localStream = stream;
-    }
-    if (event.originator == 'remote') {
-      if (_remoteRenderer != null) {
-        _remoteRenderer!.srcObject = stream;
-      }
-      _remoteStream = stream;
-    }
+    // MediaStream? stream = event.stream;
+    // if (event.originator == 'local') {
+    //   if (_localRenderer != null) {
+    //     _localRenderer!.srcObject = stream;
+    //   }
+    //   if (!kIsWeb && !WebRTC.platformIsDesktop) {
+    //     event.stream?.getAudioTracks().first.enableSpeakerphone(false);
+    //   }
+    //   _localStream = stream;
+    // }
+    // if (event.originator == 'remote') {
+    //   if (_remoteRenderer != null) {
+    //     _remoteRenderer!.srcObject = stream;
+    //   }
+    //   _remoteStream = stream;
+    // }
 
-    setState(() {
-      _resizeLocalVideo();
-    });
+    // setState(() {
+    //   _resizeLocalVideo();
+    // });
   }
 
   void _resizeLocalVideo() {
@@ -265,32 +287,32 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _handleHangup() {
-    call!.hangup();
+    //call!.hangup();
     _timer.cancel();
   }
 
   void _handleAccept() async {
-    bool remoteHasVideo = call!.remote_has_video;
-    final mediaConstraints = <String, dynamic>{
-      'audio': true,
-      'video': remoteHasVideo
-    };
-    MediaStream mediaStream;
+    // bool remoteHasVideo = call!.remote_has_video;
+    // final mediaConstraints = <String, dynamic>{
+    //   'audio': true,
+    //   'video': remoteHasVideo
+    // };
+    // MediaStream mediaStream;
 
-    if (kIsWeb && remoteHasVideo) {
-      mediaStream =
-          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
-      mediaConstraints['video'] = false;
-      MediaStream userStream =
-          await navigator.mediaDevices.getUserMedia(mediaConstraints);
-      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
-    } else {
-      mediaConstraints['video'] = remoteHasVideo;
-      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-    }
+    // if (kIsWeb && remoteHasVideo) {
+    //   mediaStream =
+    //       await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+    //   mediaConstraints['video'] = false;
+    //   MediaStream userStream =
+    //       await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    //   mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
+    // } else {
+    //   mediaConstraints['video'] = remoteHasVideo;
+    //   mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    // }
 
-    call!.answer(helper!.buildCallOptions(false),
-        mediaStream: mediaStream);
+    // call!.answer(helper!.buildCallOptions(false),
+    //     mediaStream: mediaStream);
   }
 
   void _switchCamera() {
@@ -300,27 +322,27 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _muteAudio() {
-    if (_audioMuted) {
-      call!.unmute(true, false);
-    } else {
-      call!.mute(true, false);
-    }
+    // if (_audioMuted) {
+    //   call!.unmute(true, false);
+    // } else {
+    //   call!.mute(true, false);
+    // }
   }
 
   void _muteVideo() {
-    if (_videoMuted) {
-      call!.unmute(false, true);
-    } else {
-      call!.mute(false, true);
-    }
+    // if (_videoMuted) {
+    //   call!.unmute(false, true);
+    // } else {
+    //   call!.mute(false, true);
+    // }
   }
 
   void _handleHold() {
-    if (_hold) {
-      call!.unhold();
-    } else {
-      call!.hold();
-    }
+    // if (_hold) {
+    //   call!.unhold();
+    // } else {
+    //   call!.hold();
+    // }
   }
 
   late String _tansfer_target;
@@ -346,7 +368,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
             TextButton(
               child: const Text('Ok'),
               onPressed: () {
-                call!.refer(_tansfer_target);
+                ///call!.refer(_tansfer_target);
                 Navigator.of(context).pop();
               },
             ),
@@ -363,7 +385,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   }
 
   void _handleDtmf(String tone) {
-    call!.sendDTMF(tone);
+    //call!.sendDTMF(tone);
   }
 
   void _handleKeyPad() {
@@ -375,9 +397,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
   void _toggleSpeaker() {
     if (_localStream != null) {
       _speakerOn = !_speakerOn;
-      // if (!kIsWeb) {
-      //   _localStream!.getAudioTracks()[0].enableSpeakerphone(_speakerOn);
-      // }
       _localStream!.getAudioTracks()[0].enableSpeakerphone(_speakerOn);
     }
   }
@@ -440,24 +459,92 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
     var basicActions = <Widget>[];
     var advanceActions = <Widget>[];
 
-    switch (_state) {
-      case CallStateEnum.NONE:
-      case CallStateEnum.CONNECTING:
-        if (direction == 'INCOMING') {
-          basicActions.add(ActionButton(
-            title: "Accept",
-            fillColor: Colors.green,
-            icon: Icons.phone,
-            onPressed: () => _handleAccept(),
-          ));
-          basicActions.add(hangupBtn);
-        } else {
-          basicActions.add(hangupBtn);
-        }
-        break;
-      case CallStateEnum.ACCEPTED:
-      case CallStateEnum.CONFIRMED:
-        {
+    MifoneSdkFlutter.instance.setEventListener((event) {
+      String check = event.state.toString();
+      switch (check) {
+        case 'CallStateEnum.NONE':
+        case 'CallStateEnum.CONNECTING':
+          // if (direction == 'INCOMING') {
+          //   basicActions.add(ActionButton(
+          //     title: "Accept",
+          //     fillColor: Colors.green,
+          //     icon: Icons.phone,
+          //     onPressed: () => _handleAccept(),
+          //   ));
+          //   basicActions.add(hangupBtn);
+          // } else {
+          //   basicActions.add(hangupBtn);
+          // }
+          break;
+        case 'CallStateEnum.ACCEPTED':
+        case 'CallStateEnum.CONFIRMED':
+          {
+            advanceActions.add(ActionButton(
+              title: _audioMuted ? 'unmute' : 'mute',
+              icon: _audioMuted ? Icons.mic_off : Icons.mic,
+              checked: _audioMuted,
+              onPressed: () => _muteAudio(),
+            ));
+
+            if (voiceonly) {
+              advanceActions.add(ActionButton(
+                title: "keypad",
+                icon: Icons.dialpad,
+                onPressed: () => _handleKeyPad(),
+              ));
+            } else {
+              advanceActions.add(ActionButton(
+                title: "switch camera",
+                icon: Icons.switch_video,
+                onPressed: () => _switchCamera(),
+              ));
+            }
+
+            if (voiceonly) {
+              advanceActions.add(ActionButton(
+                title: _speakerOn ? 'speaker off' : 'speaker on',
+                icon: _speakerOn ? Icons.volume_off : Icons.volume_up,
+                checked: _speakerOn,
+                onPressed: () => _toggleSpeaker(),
+              ));
+            } else {
+              advanceActions.add(ActionButton(
+                title: _videoMuted ? "camera on" : 'camera off',
+                icon: _videoMuted ? Icons.videocam : Icons.videocam_off,
+                checked: _videoMuted,
+                onPressed: () => _muteVideo(),
+              ));
+            }
+
+            basicActions.add(ActionButton(
+              title: _hold ? 'unhold' : 'hold',
+              icon: _hold ? Icons.play_arrow : Icons.pause,
+              checked: _hold,
+              onPressed: () => _handleHold(),
+            ));
+
+            basicActions.add(hangupBtn);
+
+            // if (_showNumPad) {
+            //   basicActions.add(ActionButton(
+            //     title: "back",
+            //     icon: Icons.keyboard_arrow_down,
+            //     onPressed: () => _handleKeyPad(),
+            //   ));
+            // } else {
+            //   basicActions.add(ActionButton(
+            //     title: "transfer",
+            //     icon: Icons.phone_forwarded,
+            //     onPressed: () => _handleTransfer(),
+            //   ));
+            // }
+          }
+          break;
+        case 'CallStateEnum.FAILED':
+        case 'CallStateEnum.ENDED':
+          basicActions.add(hangupBtnInactive);
+          break;
+        case 'CallStateEnum.PROGRESS':
           advanceActions.add(ActionButton(
             title: _audioMuted ? 'unmute' : 'mute',
             icon: _audioMuted ? Icons.mic_off : Icons.mic,
@@ -465,84 +552,19 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
             onPressed: () => _muteAudio(),
           ));
 
-          if (voiceonly) {
-            advanceActions.add(ActionButton(
-              title: "keypad",
-              icon: Icons.dialpad,
-              onPressed: () => _handleKeyPad(),
-            ));
-          } else {
-            advanceActions.add(ActionButton(
-              title: "switch camera",
-              icon: Icons.switch_video,
-              onPressed: () => _switchCamera(),
-            ));
-          }
-
-          if (voiceonly) {
-            advanceActions.add(ActionButton(
-              title: _speakerOn ? 'speaker off' : 'speaker on',
-              icon: _speakerOn ? Icons.volume_off : Icons.volume_up,
-              checked: _speakerOn,
-              onPressed: () => _toggleSpeaker(),
-            ));
-          } else {
-            advanceActions.add(ActionButton(
-              title: _videoMuted ? "camera on" : 'camera off',
-              icon: _videoMuted ? Icons.videocam : Icons.videocam_off,
-              checked: _videoMuted,
-              onPressed: () => _muteVideo(),
-            ));
-          }
-
-          basicActions.add(ActionButton(
-            title: _hold ? 'unhold' : 'hold',
-            icon: _hold ? Icons.play_arrow : Icons.pause,
-            checked: _hold,
-            onPressed: () => _handleHold(),
+          advanceActions.add(ActionButton(
+            title: _speakerOn ? 'speaker off' : 'speaker on',
+            icon: _speakerOn ? Icons.volume_off : Icons.volume_up,
+            checked: _speakerOn,
+            onPressed: () => _toggleSpeaker(),
           ));
 
           basicActions.add(hangupBtn);
-
-          // if (_showNumPad) {
-          //   basicActions.add(ActionButton(
-          //     title: "back",
-          //     icon: Icons.keyboard_arrow_down,
-          //     onPressed: () => _handleKeyPad(),
-          //   ));
-          // } else {
-          //   basicActions.add(ActionButton(
-          //     title: "transfer",
-          //     icon: Icons.phone_forwarded,
-          //     onPressed: () => _handleTransfer(),
-          //   ));
-          // }
-        }
-        break;
-      case CallStateEnum.FAILED:
-      case CallStateEnum.ENDED:
-        basicActions.add(hangupBtnInactive);
-        break;
-      case CallStateEnum.PROGRESS:
-        advanceActions.add(ActionButton(
-          title: _audioMuted ? 'unmute' : 'mute',
-          icon: _audioMuted ? Icons.mic_off : Icons.mic,
-          checked: _audioMuted,
-          onPressed: () => _muteAudio(),
-        ));
-
-        advanceActions.add(ActionButton(
-          title: _speakerOn ? 'speaker off' : 'speaker on',
-          icon: _speakerOn ? Icons.volume_off : Icons.volume_up,
-          checked: _speakerOn,
-          onPressed: () => _toggleSpeaker(),
-        ));
-
-        basicActions.add(hangupBtn);
-        break;
-      default:
-        break;
-    }
+          break;
+        default:
+          break;
+      }
+    });
 
     var actionWidgets = <Widget>[];
 
@@ -604,22 +626,22 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Center(
+            const Center(
                 child: Padding(
-                    padding: const EdgeInsets.all(6),
+                    padding: EdgeInsets.all(6),
                     child: Text(
-                      '$remote_identity',
-                      style: const TextStyle(
+                      'JAMES',
+                      style: TextStyle(
                           fontSize: 32,
                           color: Colors.white,
                           fontWeight: FontWeight.w600),
                     ))),
-            Center(
+            const Center(
                 child: Padding(
-                    padding: const EdgeInsets.all(6),
+                    padding: EdgeInsets.all(6),
                     child: Text(
-                      '$remote_identity',
-                      style: const TextStyle(fontSize: 18, color: Colors.white),
+                      '0123',
+                      style: TextStyle(fontSize: 18, color: Colors.white),
                     ))),
             Center(
                 child: Padding(
@@ -648,15 +670,5 @@ class _MyCallScreenWidget extends State<CallScreenWidget>
         floatingActionButton: Padding(
             padding: const EdgeInsets.fromLTRB(0.0, 0.0, 0.0, 24.0),
             child: SizedBox(width: 320, child: _buildActionButtons())));
-  }
-
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    // NO OP
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // TODO: implement onNewNotify
   }
 }

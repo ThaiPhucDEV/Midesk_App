@@ -3,14 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
-import 'package:midesk/constants.dart';
+import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
+import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_state.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
 import 'package:midesk/utils/app_string.dart';
 
 import '../../../../accessories/size/size.dart';
-import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 
 class ScreenNewContact extends StatefulWidget {
   const ScreenNewContact({Key? key}) : super(key: key);
@@ -32,14 +30,14 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   TextEditingController editGroup = TextEditingController();
   TextEditingController editTag = TextEditingController();
   TextEditingController editOwner = TextEditingController();
-  late ContactsCubit cubit;
+  late ContactNewCubit cubit;
 
   final _formkey = GlobalKey<FormState>();
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    cubit = BlocProvider.of<ContactsCubit>(context);
+    cubit = BlocProvider.of<ContactNewCubit>(context);
   }
 
   @override
@@ -122,9 +120,9 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   }
 
   _buildContent(BuildContext context) {
-    return BlocConsumer<ContactsCubit, ContactsState>(
+    return BlocConsumer<ContactNewCubit, ContactNewState>(
       listener: (context, state) {
-        if (state.status == StateStatusContact.failure) {
+        if (state.status == StateNewContact.failure) {
           showDialog(
               context: context,
               builder: (context) {
@@ -143,7 +141,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                 );
               });
         }
-        if (state.status == StateStatusContact.submited) {
+        if (state.status == StateNewContact.submited) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
             content: Text(AppString.textSuccessfully),
             behavior: SnackBarBehavior.floating,
@@ -165,28 +163,20 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                     Text('*', style: TextStyle(color: kRedColor))
                   ]),
                   _buildTextFormField(
-                      type: TextInputType.text,
-                      controller: editName,
-                      validator1: AppString.textPleaseEnterName,
-                      validator2: null),
+                    type: TextInputType.name,
+                    controller: editName,
+                  ),
                   Row(children: [
                     _buildStyleTitle(AppString.textPhone),
                     Text('*', style: TextStyle(color: kRedColor))
                   ]),
                   _buildTextFormField(
-                      controller: editPhone,
-                      validator1: AppString.textPleaseEnterPhone,
-                      validator2: null),
+                      controller: editPhone, type: TextInputType.phone),
                   _buildStyleTitle(AppString.textEmail),
-                  _buildTextFormNoCondition(
-                      controller: editEmail,
-                      validator1: null,
-                      validator2: null),
+                  _buildTextFormField(
+                      type: TextInputType.text, controller: editEmail),
                   _buildStyleTitle(AppString.textAddress),
-                  _buildTextFormNoCondition(
-                      controller: editAddress,
-                      validator1: null,
-                      validator2: null),
+                  _buildTextFormNoCondition(controller: editAddress),
                 ],
               ),
             ),
@@ -199,23 +189,25 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   _buildStyleTitle(String title) => Text(title,
       style: const TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
 
-  _buildTextFormField(
-      {required controller,
-      required validator1,
-      required validator2,
-      TextInputType? type}) {
+  _buildTextFormField({required controller, required TextInputType type}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextFormField(
-          keyboardType: type ?? TextInputType.phone,
+          keyboardType: type,
           textInputAction: TextInputAction.next,
           controller: controller,
           style: const TextStyle(fontWeight: FontWeight.bold),
           validator: (value) {
-            if (value == null || value.isEmpty) {
+            if (value == null || value.isEmpty && type == TextInputType.name) {
               return 'Please enter value';
+            } else if (value.length < 10 && type == TextInputType.phone) {
+              return 'Phone must be more than 9 characters';
             }
-            return null;
+            if (type == TextInputType.text &&
+                !value.contains("@") &&
+                value.isNotEmpty) {
+              return "Email should contains @";
+            }
           },
           onChanged: (_) {},
           decoration: InputDecoration(
@@ -228,8 +220,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   }
 }
 
-_buildTextFormNoCondition(
-    {required controller, required validator1, required validator2}) {
+_buildTextFormNoCondition({required controller}) {
   return Padding(
     padding: const EdgeInsets.only(bottom: 15),
     child: TextFormField(
