@@ -393,9 +393,8 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
     if (checkCall == false) {
       try {
         checkCall = true;
-        List<dynamic> data = await cubit.getLabelsCubit();
-        List<NestedMenuItem> nestedMenuItems =
-            data.map((item) => NestedMenuItem.fromJson(item)).toList();
+        List<NestedMenuItem> data = await cubit.getLabelsCubit();
+        List<NestedMenuItem> nestedMenuItems = data;
         showDialog(
           context: context,
           builder: (BuildContext context) {

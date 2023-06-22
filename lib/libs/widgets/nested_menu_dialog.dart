@@ -14,12 +14,11 @@ import '../debounce.dart';
 import 'advanced_search.dart';
 
 class NestedMenuItem {
-  final int id;
-  final String name;
-  final List<NestedMenuItem> children;
-
-  NestedMenuItem(
-      {required this.id, required this.name, required this.children});
+  int id;
+  String name;
+  List<NestedMenuItem> children;
+  NestedMenuItem.empty({this.id = 0, this.name = '', this.children = const []});
+  NestedMenuItem({this.id = 0, this.name = '', this.children = const []});
 
   Map<String, dynamic> toMap() {
     return {

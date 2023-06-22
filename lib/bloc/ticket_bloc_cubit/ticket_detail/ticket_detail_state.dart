@@ -65,7 +65,7 @@ class TicketDetailState {
   final List<dynamic> departments;
   final List<dynamic> agents;
   final List<Tags> tags;
-  final List<dynamic> labels;
+  final List<NestedMenuItem> labels;
   final List<dynamic> selectedLabels;
   final List<dynamic> categorys;
   final bool isShowOption;
@@ -162,7 +162,7 @@ class TicketDetailState {
       bool? isShowOption,
       bool? isAssigne,
       List<Tags>? tags,
-      List<dynamic>? labels,
+      List<NestedMenuItem>? labels,
       List<dynamic>? categorys,
       String? tag,
       bool? loading,
@@ -216,6 +216,6 @@ class TicketDetailState {
 
   @override
   String toString() {
-    return 'TicketDetailState(ticket: $ticket  )';
+    return 'TicketDetailState(ticket: $ticket  + $ticketstatus  )';
   }
 }

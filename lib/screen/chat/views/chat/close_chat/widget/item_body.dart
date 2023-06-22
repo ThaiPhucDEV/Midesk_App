@@ -53,6 +53,7 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
     cubit = context.read<CloseChatCubit>();
     cubit.getTags();
     cubit.fetchTicketClose(id: widget.id);
+    cubit.getCategorysCubit();
   }
 
   bool visibility = false;
@@ -235,7 +236,7 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
             );
           },
               state: state,
-              widget: state.ticket.getTicketCategory.childrenLevel1.name == ""
+              widget: state.categorys.isEmpty
                   ? divider(context)
                   : Text(
                       functionCommon.textCategory([

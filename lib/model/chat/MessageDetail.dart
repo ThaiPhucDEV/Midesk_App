@@ -425,11 +425,6 @@ class ChatData {
 
     return ChatData(data: data);
   }
-  Map<String, dynamic> toJson() {
-    return {
-      "data": data,
-    };
-  }
 }
 
 // ===================================================

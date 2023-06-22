@@ -548,7 +548,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       InkWell(
                         onTap: () async {
                           // _buildActionCategory(context);
-                          handleOneTapCategory(context, state);
+                          handleTapCategory(context, state);
                           cubit.removeSelectedCategories();
                         },
                         child: Padding(
@@ -596,7 +596,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       ),
                       InkWell(
                         onTap: () async {
-                          await handleCallAPILabel(context, state);
+                          handleCallAPILabel(context, state);
                         },
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
@@ -627,15 +627,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         ]));
   }
 
-  Future<void> handleCallAPILabel(
-      BuildContext context, TicketNewState state) async {
+  void handleCallAPILabel(BuildContext context, TicketNewState state) async {
     if (requestAPI == false) {
       try {
         //new
         requestAPI = true;
-        List<NestedMenuItem> data = await cubit.getLabelsCubit();
-        List<NestedMenuItem> nestedMenuItems = data;
-        // ignore: use_build_context_synchronously
+        List<NestedMenuItem> nestedMenuItems = state.labels;
         showDialog(
           context: context,
           builder: (BuildContext context) {
@@ -648,22 +645,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             );
           },
         );
-        //old
-        // await cubit.getLabelsCubit().then((value) {
-        //   _buildActionLabel(context, state, value, AppString.textLabel);
-        // });
+      } catch (e) {
+        print("e.toString()");
+        print(e.toString());
+        throw UnimplementedError();
       } finally {
         requestAPI = false;
       }
     }
   }
 
-  void handleOneTapCategory(BuildContext context, TicketNewState state) async {
+  void handleTapCategory(BuildContext context, TicketNewState state) async {
     if (requestAPI == false) {
       try {
         requestAPI = true;
-        List<NestedCategoryItem> list = await cubit.getCategorysCubit();
-        List<NestedCategoryItem> nestedMenuItems = list;
+        List<NestedCategoryItem> nestedMenuItems = state.categorys;
 
         // ignore: use_build_context_synchronously
         showDialog(

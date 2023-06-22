@@ -21,7 +21,7 @@ class TicketNewState {
   final StateStatus state;
   final String message;
   final String request;
-  final List<dynamic> categorys;
+  final List<NestedCategoryItem> categorys;
   final String category;
   final String category1;
   final String phone;
@@ -37,7 +37,7 @@ class TicketNewState {
   final int idAgent;
   final String email;
   final String colorTag;
-  final List<dynamic> labels;
+  final List<NestedMenuItem> labels;
   final List<dynamic> departments;
   final List<dynamic> agents;
   final List<Tags> tags;
@@ -100,7 +100,7 @@ class TicketNewState {
       int? dbPriorityNumber,
       String? department,
       String? label,
-      List<dynamic>? labels,
+      List<NestedMenuItem>? labels,
       String? tag,
       String? colorTag,
       int? idAgent,
@@ -117,7 +117,7 @@ class TicketNewState {
       List<dynamic>? departments,
       List<dynamic>? agents,
       List<Tags>? tags,
-      List<dynamic>? categorys}) {
+      List<NestedCategoryItem>? categorys}) {
     return TicketNewState(
         state: state ?? this.state,
         images: images ?? this.images,

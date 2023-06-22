@@ -120,9 +120,10 @@ class TicketRepository {
           .map((e) => NestedMenuItem.fromJson(e))
           .toList();
     } on AppException catch (e) {
+      print('this is CATCH getLabels' + e.toString());
       Future.error(e.toString());
     }
-    return [];
+    return [NestedMenuItem.empty()];
   }
   //search Requester
 

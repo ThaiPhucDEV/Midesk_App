@@ -192,8 +192,6 @@ class TicketAPI {
       // var res =
       //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.filterTicket, params: params);
       var res = await _apiDioHttpProvider.dioGetRequest(url, params: params);
-      print('[TEST] Ticket params::::\n + {$params}');
-      print('[TEST] Ticket Data::::\n + {$res}');
       // if (res != null) {
       return res;
       // }
