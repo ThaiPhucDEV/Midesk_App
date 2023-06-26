@@ -20,15 +20,15 @@ class ChatRepository {
       final response = await apiDioHttpProvider
           .dioGetRequest(ConstantBase.getAllChat, params: params);
       return response;
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error(AppString.textInternetFail);
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error('Page not found');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error("Bad Request");
-    } on NoPermissionException catch (e) {
+    } on NoPermissionException {
       return Future.error("You dont't have access");
     }
   }
@@ -46,13 +46,13 @@ class ChatRepository {
       var response = await apiDioHttpProvider
           .dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
       return ResponseMessage.fromJson(response);
-    } on TimeoutException catch (e) {
+    } on TimeoutException {
       return Future.error(AppString.textInternetFail);
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error('Page not found');
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
-    } on SyntaxRequestException catch (e) {
+    } on SyntaxRequestException {
       return Future.error('Check character!');
     } on UnauthorisedException catch (e) {
       return Future.error(e.toString());

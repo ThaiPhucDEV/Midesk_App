@@ -8,7 +8,6 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
@@ -23,8 +22,7 @@ import 'screen_tickets_contact.dart';
 
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
-  SIPUAHelper _helper;
-  ScreenInformation(this._helper, {Key? key, required this.id})
+  ScreenInformation({Key? key, required this.id})
       : super(key: key);
   int id;
 
@@ -142,7 +140,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   // },
                   children: [
                     ScreenProfile(
-                      SIPUAHelper(),
                       contact: state.contact,
                       type: typeScreen.fromTicket,
                     ),

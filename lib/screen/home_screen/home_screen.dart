@@ -2,17 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
-import 'package:midesk/service/isar_service/isar_service.dart';
-import '../../bloc/notification_cubit/notification_cubit.dart';
-import '../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
-import '../../components/text_customize.dart';
+import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
@@ -25,8 +22,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
 class HomeScreen extends StatefulWidget {
-  final SIPUAHelper? _helper;
-  const HomeScreen(this._helper, {Key? key}) : super(key: key);
+  const HomeScreen({Key? key}) : super(key: key);
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -72,24 +68,42 @@ class _HomeScreenState extends State<HomeScreen> {
               print(
                   "############################################################")
             });
-    // ConnectedRTCService().initial(
-    //       routerProxy: 'https://sipproxy02-2020.mipbx.vn',
-    //       webHost: 'sipproxy03-2020.mipbx.vn:4533',
-    //       webSocketUrl: 'wss://sipproxy03-2020.mipbx.vn:4533/ws',
-    //       sip_uri: 'sip:1223@pbx57.mipbx.vn',
-    //       auth_user: '1223',
-    //       password: '5353bc6962959e2a10e449ca642a5ac',
-    //       display_name: '1223');
 
-    // await ConnectedRTCService().connectSIP(routerProxy: 'https://sipproxy02-2020.mipbx.vn',
-    //       webHost: 'sipproxy03-2020.mipbx.vn:4533',
-    //       webSocketUrl: 'wss://sipproxy03-2020.mipbx.vn:4533/ws',
-    //       sip_uri: 'sip:1223@pbx57.mipbx.vn',
-    //       auth_user: '1223',
-    //       password: '5353bc6962959e2a10e449ca642a5ac',
-    //       display_name: '1223');
+    initSIPUser();
+    
+  }
 
-    // print('GET STARTED:::: ${ConnectedRTCService().helper?.registerState.state}');
+  initSIPUser() async {
+    await FirebaseTokenRepository().fetchUserConfig().then((value) => {
+          print(
+              "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
+          print(value['data']['encrypted']),
+          getSIP(value['data']['encrypted']),
+          print(
+              "############################# [FirebaseTokenRepository] ###############################"),
+        });
+  }
+
+  getSIP(String value) async {
+    print('\n=================================================\n');
+    print(value);
+    String parseData = DecryptionUtil.DecryptAES(value);
+    Map<String, dynamic> decodedData = jsonDecode(parseData);
+    print('\n=================================================\n');
+    print(parseData);
+    print(decodedData['d']);
+    String sipProxy = decodedData['pr'];
+    String port = decodedData['port'];
+    String ext = decodedData['u'];
+    String password =
+        decodedData['pass']; //@dmin123#$2020 dmfsdf3456536in1232020
+    String domain = decodedData['d'];
+    String platform = 'android';
+    String appId = '12312312312312';
+    String token = 'StringTokenFCM';
+    String? deviceName = await _getDeviceName();
+    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+        domain, deviceName!, platform, appId, token);
   }
 
   // void logout() {
@@ -328,7 +342,6 @@ class _HomeScreenState extends State<HomeScreen> {
   _buildBody() {
     bool isCheckMess = (auth.IsView('social'));
     int index = selectedIndex + 1;
-    final SIPUAHelper _helper = SIPUAHelper();
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
@@ -366,7 +379,6 @@ class _HomeScreenState extends State<HomeScreen> {
           break;
         case 1:
           return ChatsScreen(
-            SIPUAHelper(),
             scrollController: scrollController,
           );
           break;

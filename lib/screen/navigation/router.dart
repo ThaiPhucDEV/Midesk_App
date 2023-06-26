@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
@@ -15,11 +14,9 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
-import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
-import '../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../service/socket/socket_service_viewticket.dart';
 import 'Argument/agrument.dart';
 
@@ -28,7 +25,6 @@ class AppRoute {
   final userRepo = UserRepository();
   final seemoreRepo = SeemoreRepository();
   final contactRepo = ContactsRepo();
-  final SIPUAHelper helper = SIPUAHelper();
 
   Route<dynamic>? generateRoute(RouteSettings settings) {
     var cubit = TicketNewCubit(
@@ -74,7 +70,7 @@ class AppRoute {
             return BlocProvider(
               create: (context) => ContactsCubit(contactRepo),
               // value: BlocProvider.of<ContactsCubit>(context),
-              child: ScreenInformation(helper, id: agrument.id),
+              child: ScreenInformation(id: agrument.id),
             );
           },
         );

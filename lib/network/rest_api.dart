@@ -3,13 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/user/User.dart';
-import 'package:midesk/network/timeoutException.dart';
-import 'package:midesk/screen/assistant/login_form.dart';
-import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -51,8 +45,12 @@ class DioHttpProvider {
         },
         onError: (DioError error, handler) async {
           if (error.response?.statusCode == 401) {
+            SharedPreferences storage = await SharedPreferences.getInstance();
             await refreshToken(); // {1 }
-
+            token = storage.getString('token') ?? '';
+            if (token!.isNotEmpty) {
+              error.requestOptions.headers['Authorization'] = 'Bearer $token';
+            }
             return handler.resolve(await _retry(error.requestOptions));
           }
           return handler.next(error);
@@ -334,10 +332,6 @@ class DioHttpProvider {
       method: requestOptions.method,
       headers: requestOptions.headers,
     );
-
-    print('------------------------ [TEST] ------------------------------');
-    print(requestOptions.data.toString());
-
     return dio!.request<dynamic>(requestOptions.path,
         data: requestOptions.data,
         queryParameters: requestOptions.queryParameters,
@@ -352,9 +346,6 @@ class DioHttpProvider {
       var id = user.data_user.agent_id;
       Response response = await dio!.post('$url' 'v3/auth/refresh/' + ' $id');
       var jsonInput = jsonDecode(response.toString());
-      print(
-          '------------------------ [TEST jsonInput] ------------------------------');
-      print(jsonInput['data']['original']['access_token']);
       if (response.statusCode == 200) {
         SharedPreferences storage = await SharedPreferences.getInstance();
         await storage.setString(

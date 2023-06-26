@@ -123,7 +123,7 @@ class _MyAppState extends State<MyApp> {
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(socket: socket),
-            child: ChatsScreen(SIPUAHelper())),
+            child: ChatsScreen()),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
           child: ContactScreen(),
@@ -141,7 +141,7 @@ class _MyAppState extends State<MyApp> {
           create: (context) => TicketNewCubit(
             ticketRepo: ticketRepo,
           ),
-          child: HomeScreen(SIPUAHelper()),
+          child: const HomeScreen(),
         ),
         BlocProvider<CloseChatCubit>(
           create: (context) => CloseChatCubit(TicketRepository()),
@@ -153,7 +153,7 @@ class _MyAppState extends State<MyApp> {
         ),
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo, socket),
-          child: HomeScreen(SIPUAHelper()),
+          child: const HomeScreen(),
         )
       ],
       child: MaterialApp(
@@ -178,7 +178,7 @@ class _MyAppState extends State<MyApp> {
                   userRepository: userRepository,
                 );
               case AuthenticationPage.main:
-                return HomeScreen(SIPUAHelper());
+                return const HomeScreen();
             }
           },
         ),

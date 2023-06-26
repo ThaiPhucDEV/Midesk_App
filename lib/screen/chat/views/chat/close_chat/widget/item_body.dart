@@ -1,3 +1,5 @@
+// ignore_for_file: unnecessary_null_comparison
+
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -841,25 +843,6 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
                                           shrinkWrap: true,
                                         ),
                                       );
-                                // }
-                                // if (state.ticketstatus ==
-                                //     StatusDetail.failureSearch) {
-                                //   return SizedBox(
-                                //       height: 400.0,
-                                //       child: Center(
-                                //           child: Text(
-                                //         state.mess,
-                                //         style:
-                                //             TextStyleCustom.dynamicLightTextStyle(
-                                //                 fontStyle: FontStyle.italic,
-                                //                 fontSize: 13,
-                                //                 fontWeight: FontWeight.w300),
-                                //       )));
-                                // }
-                                // return const SizedBox(
-                                //     height: 400.0,
-                                //     child: Center(
-                                //         child: CircularProgressIndicator()));
                               },
                             ),
                             Padding(
@@ -870,25 +853,6 @@ class _BodyCloseChatState extends State<BodyCloseChat> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   const Text(''),
-                                  // TextButton(
-                                  //     onPressed: () {
-                                  //       // addnewdialog();
-                                  //       Navigator.of(context).pop();
-                                  //       addnewdialog(context);
-                                  //     },
-                                  //     child: Row(
-                                  //       children: const [
-                                  //         CircleAvatar(
-                                  //           backgroundColor: Colors.blue,
-                                  //           radius: 10.0,
-                                  //           child: Icon(Icons.add, size: 14.0),
-                                  //         ),
-                                  //         Padding(
-                                  //           child: Text(AppString.btnAddnew),
-                                  //           padding: EdgeInsets.only(left: 5.0),
-                                  //         )
-                                  //       ],
-                                  //     )),
                                   TextButton(
                                       onPressed: () async {
                                         cubit.changeIdRequester(data: id);

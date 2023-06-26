@@ -45,8 +45,8 @@ class SocketTicket {
 
   handleLisent(Function(Map<String, dynamic>) onData) {
     _socket.on('VIEWING_TICKET', (data) {
-      print('TYPE ON SOCKET TICKET:' + data['view'].values.toString());
-      print('TYPE ON SOCKET TICKET2:' + data.toString());
+      // print('TYPE ON SOCKET TICKET:' + data['view'].values.toString());
+      // print('TYPE ON SOCKET TICKET2:' + data.toString());
       onData(data);
     });
   }

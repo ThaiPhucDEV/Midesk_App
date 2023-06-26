@@ -9,7 +9,6 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/network/rest_api.dart';
-import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
@@ -181,7 +180,7 @@ class _InputMessage extends State<ChatTextInput> {
                                 height: 120.0,
                                 child: GridView.builder(
                                   scrollDirection: Axis.horizontal,
-                                  itemCount: state.imageList!.length,
+                                  itemCount: state.imageList.length,
                                   gridDelegate:
                                       const SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 1,
@@ -306,7 +305,7 @@ class _InputMessage extends State<ChatTextInput> {
                             ),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5),
-                        height: 60,
+                        height: 80,
                         color: Colors.white,
                         child: Row(
                           children: <Widget>[
@@ -364,6 +363,10 @@ class _InputMessage extends State<ChatTextInput> {
                               color: Theme.of(context).primaryColor,
                               onPressed: () {
                                 // socket?.sendMessage(widget.chats, textController.text);
+                                if (textController.text.isNotEmpty) {
+                                  widget.onChatSubmitted(
+                                      textController.text); //k gui dc
+                                }
                                 if (textController.text.isNotEmpty)
                                   widget.onChatSubmitted(textController.text);
 

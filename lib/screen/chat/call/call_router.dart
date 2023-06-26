@@ -20,8 +20,7 @@ class CallRoute extends Page {
       settings: this,
       builder: (BuildContext context) {
         return CallScreenWidget(
-          helper,
-          call,
+          
         );
       },
     );

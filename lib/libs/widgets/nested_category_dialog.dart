@@ -11,7 +11,6 @@ import 'package:midesk/utils/app_string.dart';
 import '../../components/text_customize.dart';
 import '../../model/home/ticket/ticket/category.dart';
 import 'advanced_search.dart';
-// import 'package:isar/isar.dart';
 
 class NestedCategoryPage extends StatefulWidget {
   NestedCategoryPage({super.key, required this.menuItems, required this.state});
@@ -48,9 +47,6 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
     } else {
       bloc = BlocProvider.of<TicketDetailCubit>(context);
     }
-    // (widget.state is TicketNewState || widget.state is CloseChatState)
-    //     ? bloc = BlocProvider.of<TicketNewCubit>(context)
-    //     : bloc = BlocProvider.of<TicketDetailCubit>(context);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8.0),
@@ -61,7 +57,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                SizedBox(),
+                const SizedBox(),
                 Text(
                   'Suggest',
                   style: TextStyleCustom.dynamicLightTextStyle(
@@ -81,8 +77,6 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                 return GestureDetector(
                   onTap: () {
                     var item = menuItems[index];
-                    bool next_arrow =
-                        menuItems[index].children.isNotEmpty ? false : true;
                     if (item.children.isNotEmpty) {
                       bloc is TicketNewCubit || bloc is CloseChatCubit
                           ? bloc.onTapCategoryCubit(item.name)
@@ -149,10 +143,11 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
         print('text SEARCH' + controller.text);
         if (controller.text.isEmpty) {
           check = false;
+        }else{
+          hanldeSearch();
         }
       },
     );
-    print('example original ' + original.toString());
   }
 
   @override
@@ -200,18 +195,11 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                   ),
                 ),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
                   child: TextFormField(
                     onSaved: (data) {},
                     onChanged: (value) {
-                      String query = controller.text.toLowerCase();
-                      if (query.isEmpty || query == "") {
-                        widget.menuItems = original;
-                        updateMenu(widget.menuItems);
-                      }
-                      time.run(milisecon: 500, () {
-                        hanldeSearch();
-                      });
+                      hanldeSearch();
                     },
                     controller: controller,
                     decoration: InputDecoration(
@@ -252,36 +240,64 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
   }
 
   void hanldeSearch() {
-    String query = controller.text.toLowerCase();
-    for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
-      query = query.replaceAll(
-          AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+    // String query = controller.text.toLowerCase();
+    // for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+    //   query = query.replaceAll(
+    //       AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+    // }
+
+    // for (var element in currentMenuItems) {
+    //   var data = element.name.toLowerCase();
+    //   for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+    //     data = data.replaceAll(
+    //         AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+    //   }
+
+    //   if (data.contains(query)) {
+    //     resultSearch.add(element);
+    //   }
+    // }
+    // currentMenuItems = resultSearch;
+
+    // setState(() {});
+    // if (currentMenuItems.isEmpty) {
+    //   currentMenuItems = original;
+    // }
+    // if (currentMenuItems.length == original.length) {
+    //   setState(() {
+    //     check = true;
+    //   });
+    // }
+    // if (resultSearch.isNotEmpty || controller.text.isEmpty) {
+    //   check = false;
+    // }
+
+    String query = AdvancedSearch.removeVietnameseDiacritics(
+        controller.text.toLowerCase());
+
+    if (query.isEmpty) {
+      setState(() {
+        currentMenuItems = original;
+        check = false;
+      });
+      return;
     }
 
-    for (var element in currentMenuItems) {
-      var data = element.name.toLowerCase();
-      for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
-        data = data.replaceAll(
-            AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
-      }
+    List<NestedCategoryItem> resultSearch = [];
+
+    for (var element in List.from(currentMenuItems)) {
+      var data =
+          AdvancedSearch.removeVietnameseDiacritics(element.name.toLowerCase());
 
       if (data.contains(query)) {
         resultSearch.add(element);
       }
     }
-    currentMenuItems = resultSearch;
 
-    setState(() {});
-    if (currentMenuItems.isEmpty) {
-      currentMenuItems = original;
-    }
-    if (currentMenuItems.length == original.length) {
-      setState(() {
-        check = true;
-      });
-    }
-    if (resultSearch.isNotEmpty || controller.text.isEmpty) {
-      check = false;
-    }
+    setState(() {
+      currentMenuItems = resultSearch;
+      check = resultSearch.isEmpty;
+    });
+
   }
 }

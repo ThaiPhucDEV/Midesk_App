@@ -20,7 +20,6 @@ class AppEnvironment {
     } else {
       return url;
     }
-    //return url_dev;
   }
 
   String getSocketURL(String type) {

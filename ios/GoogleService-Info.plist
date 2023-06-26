@@ -3,21 +3,21 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>97211370032-jk72uh92qu10dhh0000nc3vo93kg3o77.apps.googleusercontent.com</string>
+	<string>558617452587-fu37cikv74007id5m6ig52lb0a4qdka3.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.97211370032-jk72uh92qu10dhh0000nc3vo93kg3o77</string>
+	<string>com.googleusercontent.apps.558617452587-fu37cikv74007id5m6ig52lb0a4qdka3</string>
 	<key>API_KEY</key>
-	<string>AIzaSyCC07PHDMJ-G8fDm7bhmW1Dej_jqrdxu8M</string>
+	<string>AIzaSyAaaug8vCA9oSamzenGkkXrHlrveeVkmeg</string>
 	<key>GCM_SENDER_ID</key>
-	<string>97211370032</string>
+	<string>558617452587</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
 	<string>mitek.midesk.omi.build</string>
 	<key>PROJECT_ID</key>
-	<string>midesk-10bfb</string>
+	<string>midesk-9b091</string>
 	<key>STORAGE_BUCKET</key>
-	<string>midesk-10bfb.appspot.com</string>
+	<string>midesk-9b091.appspot.com</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -29,6 +29,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:97211370032:ios:beb95c81d9aef20782fbf5</string>
+	<string>1:558617452587:ios:129929fb6d7c7539960a6e</string>
 </dict>
 </plist>

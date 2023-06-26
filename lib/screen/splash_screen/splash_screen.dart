@@ -51,7 +51,7 @@ class _SplashScreenState extends State<SplashScreen> {
               userRepository: userRepository,
             );
           case AuthenticationPage.main:
-            return HomeScreen(helper);
+            return const HomeScreen();
         }
       },
     );

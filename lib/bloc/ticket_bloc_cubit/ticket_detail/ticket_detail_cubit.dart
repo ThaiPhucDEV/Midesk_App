@@ -44,7 +44,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       (data) {
         idTickett = data[0]['ticket_id'];
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
-        print('RESULT SOCKET ALERT UPDATE + ' + rs.toString());
+        print('RESULT SOCKET ALERT UPDATE + $rs');
 
         idTickett = data[0]['ticket_id'];
         if (idTickett == state.ticket.id) {

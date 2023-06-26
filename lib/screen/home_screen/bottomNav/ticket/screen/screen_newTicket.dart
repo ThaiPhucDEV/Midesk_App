@@ -669,7 +669,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               value: cubit,
               child: NestedCategoryPage(
                 state: state,
-                menuItems: nestedMenuItems,
+                menuItems: nestedMenuItems, 
               ),
             );
           },

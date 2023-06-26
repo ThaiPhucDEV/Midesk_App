@@ -31,4 +31,25 @@ class FirebaseTokenRepository {
         .dioDeleteRequest(ConstantBase.deleteTokenFirebase, params: params);
     return response;
   }
+
+  // get user config
+  Future fetchUserConfig() async {
+    try {
+      final apiDioHttpProvider = DioHttpProvider();
+      final response =
+          await apiDioHttpProvider.dioGetRequest(ConstantBase.getUserConfigSIP);
+      print(response);
+      return response;
+    } catch (e) {
+      print(e);
+    }
+    // try {
+    //   final apiDioHttpProvider = DioHttpProvider();
+    //   final response = await apiDioHttpProvider
+    //       .dioGetRequest(ConstantBase.getAllChat, params: params);
+    //   return response;
+    // }catch (Error e){
+
+    // }
+  }
 }
