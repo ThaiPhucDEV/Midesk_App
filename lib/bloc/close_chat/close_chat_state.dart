@@ -7,12 +7,13 @@ class CloseChatState {
   String subject;
   Contacts request;
   String messenger;
+
   List<Tags> tags;
   List<dynamic> departments;
   List<dynamic> agents;
   List<String> onTapCategory;
   Ticketdetail ticket;
-  List<dynamic> categorys;
+  List<NestedCategoryItem> categorys;
   String assign;
   String category;
   String status;
@@ -55,7 +56,7 @@ class CloseChatState {
       String? colorTag,
       String? messenger,
       List<Tags>? tags,
-      List<dynamic>? categorys,
+      List<NestedCategoryItem>? categorys,
       List<dynamic>? agents,
       List<dynamic>? departments,
       List<String>? onTapCategory,

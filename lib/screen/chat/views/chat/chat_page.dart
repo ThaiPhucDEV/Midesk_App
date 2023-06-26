@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
@@ -136,7 +137,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         backgroundColor: 'E2E9F1'.HextoColor(),
         appBar: buildAppBar(context, state),
         body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
                 child: ListView(
@@ -157,14 +157,48 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     //         fontSize: 13, fontWeight: FontWeight.bold),
                     //   ),
                     // ),
-                    Align(
-                      alignment: Alignment.center,
-                      child: Text(
-                        DateCommon.dateTime(item.first.datecreate).toString(),
-                        style: const TextStyle(fontSize: 10),
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Row(
+                        children: [
+                          Expanded(child: SizedBox()),
+                          Expanded(
+                            child: Container(
+                              padding: EdgeInsets.symmetric(vertical: 2.0),
+                              alignment: Alignment.center,
+                              decoration: const BoxDecoration(
+                                  color: Color.fromARGB(29, 0, 0, 0),
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(25.0))),
+                              child: Text(
+                                  DateCommon.dateTime(item.first.datecreate)
+                                      .toString(),
+                                  style: const TextStyle(fontSize: 10)),
+                            ),
+                          ),
+                          Expanded(child: SizedBox()),
+                        ],
                       ),
-                    ),
-                  ]
+                    )
+                  ],
+                  (state.canLoadmore == true)
+                      ? Container(
+                          padding: EdgeInsets.symmetric(vertical: 8.0),
+                          alignment: Alignment.center,
+                          child: const SizedBox.square(
+                            dimension: 20.0,
+                            child: CircularProgressIndicator(color: kThemeApp),
+                          ))
+                      : Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(vertical: 18.0),
+                          child: Text(
+                            'No messenger to loadmore ',
+                            style: TextStyleCustom.dynamicMediumTextStyle(
+                                textColor: Colors.black54,
+                                fontstyle: FontStyle.italic,
+                                fontSize: 14.0),
+                          )),
                 ])),
             BlocProvider.value(
               value: _cubit,
@@ -515,12 +549,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         Align(
                           alignment: Alignment.center,
                           child: Container(
+                            padding:
+                                const EdgeInsets.only(top: 30.0, bottom: 15.0),
                             child: Text(txt,
                                 style: const TextStyle(
                                     fontSize: 20.0,
                                     fontWeight: FontWeight.w600)),
-                            padding:
-                                const EdgeInsets.only(top: 30.0, bottom: 15.0),
                           ),
                         ),
                         const Padding(

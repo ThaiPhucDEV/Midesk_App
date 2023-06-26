@@ -7,22 +7,24 @@ import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   final SocketChat socket;
-  ChatCubit(this.socket) : super(ChatState()) {
+  ChatCubit({required this.socket}) : super(ChatState());
+  initSocket() {
     socket.connect();
     socket.listenMessages((messages) {
       if (state.status == StateStatus.loaded) {
-        var msg = state.chats.toList();
+        fetchChats(refresh: false);
+        // var msg = state.chats.toList();
 
-        msg.removeWhere((element) {
-          print('key msg' + element.id_key);
-          print('key mess' + messages.first.id_key);
-          print('---------------------');
-          return element.id_key == messages.first.id_key;
-        });
-        msg.insertAll(0, messages);
-        emit(state.copyWith(status: StateStatus.loaded, chats: msg));
+        // msg.removeWhere((element) {
+        //   print('key msg' + element.id_key);
+        //   print('key mess' + messages.first.id_key);
+        //   print('---------------------');
+        //   return element.id_key == messages.first.id_key;
+        // });
+        // msg.insertAll(0, messages);
+        // emit(state.copyWith(status: StateStatus.loaded, chats: msg));
       }
-      fetchChats(refresh: false); // handle logic refresh id chat
+      // fetchChats(refresh: false); // handle logic refresh id chat
     });
   }
 

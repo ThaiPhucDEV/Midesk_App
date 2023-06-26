@@ -83,8 +83,8 @@ android {
         applicationId "mitek.midesk.omi.build"
         minSdkVersion 23
         targetSdkVersion 32
-        versionCode 184
-        versionName "1.03.23"
+        versionCode 186
+        versionName "1.03.25"
         // PRD 1.0.0
         multiDexEnabled true
 
@@ -96,7 +96,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("midesk-app.jks")
+            storeFile file("midesk_key")
             storePassword 'password'
             keyAlias 'key-midesk'
             keyPassword 'password'
@@ -105,7 +105,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "midesk-android-${variant.buildType.name}-1.03.23.apk"
+            outputFileName = "midesk-android-${variant.buildType.name}-1.03.25.apk"
         }
 
        /* if (variant.buildType.name == "release") {

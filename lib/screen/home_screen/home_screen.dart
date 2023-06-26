@@ -304,6 +304,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return iosDeviceInfo.identifierForVendor; // unique ID on iOS
     } else if (Platform.isAndroid) {
       AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
+      print('====DEVICE ID===== ' + '${androidDeviceInfo.id}');
       return androidDeviceInfo.id; // unique ID on Android
     }
     return null;

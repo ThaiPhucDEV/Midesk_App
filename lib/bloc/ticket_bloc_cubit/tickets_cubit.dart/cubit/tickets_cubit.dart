@@ -78,7 +78,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
   dispose() {
-    socket.dispose();
+    // socket.dispose();
   }
 
 /*-----tickets------*/

@@ -38,60 +38,56 @@ class MessageView extends StatelessWidget {
       onTap: () {
         FocusScope.of(context).unfocus();
       },
-      child: Padding(
-        padding: const EdgeInsets.only(top: kDefaultPadding),
-        child: Column(children: [
-          Align(
-            alignment:
-                isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-              child: Column(
-                crossAxisAlignment: isSendByUser
-                    ? CrossAxisAlignment.end
-                    : CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 10),
-                  (!isSendByUser)
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // if (!isSendByUser)
-                            Container(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: const CircleAvatar(
-                                radius: 14.0,
-                                backgroundImage:
-                                    AssetImage("assets/images/userunknow.png"),
-                              ),
+      child: Column(children: [
+        Align(
+          alignment:
+              isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+            child: Column(
+              crossAxisAlignment: isSendByUser
+                  ? CrossAxisAlignment.end
+                  : CrossAxisAlignment.start,
+              children: [
+                (!isSendByUser)
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // if (!isSendByUser)
+                          Container(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: const CircleAvatar(
+                              radius: 14.0,
+                              backgroundImage:
+                                  AssetImage("assets/images/userunknow.png"),
                             ),
-                            buildContentMessage(chat, isSendByUser),
-                          ],
-                        )
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            buildContentMessage(chat, isSendByUser),
-                            // if (!isSendByUser)
-                            Container(
-                              padding: const EdgeInsets.only(left: 8),
-                              child: const CircleAvatar(
-                                radius: 14.0,
-                                backgroundImage:
-                                    AssetImage("assets/images/userunknow.png"),
-                              ),
+                          ),
+                          buildContentMessage(chat, isSendByUser),
+                        ],
+                      )
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          buildContentMessage(chat, isSendByUser),
+                          // if (!isSendByUser)
+                          Container(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: const CircleAvatar(
+                              radius: 14.0,
+                              backgroundImage:
+                                  AssetImage("assets/images/userunknow.png"),
                             ),
-                          ],
-                        ),
-                  const SizedBox(height: 4),
-                ],
-              ),
+                          ),
+                        ],
+                      ),
+                const SizedBox(height: 4),
+              ],
             ),
           ),
-        ]),
-      ),
+        ),
+      ]),
     );
   }
 
@@ -134,7 +130,7 @@ class ImageMessage extends StatelessWidget {
     var year = DateCommon.convertTimeStampToYears(message.datecreate);
     if (message is FacebookMessenger) {
       var m = message as FacebookMessenger;
-      parseString = m.linkImages; //linkimages
+      // parseString = m.linkImages; //linkimages
     } else {
       parseString = "";
     }

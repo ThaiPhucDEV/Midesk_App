@@ -122,7 +122,7 @@ class _MyAppState extends State<MyApp> {
             // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(socket),
+            create: (context) => ChatCubit(socket: socket),
             child: ChatsScreen(SIPUAHelper())),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),

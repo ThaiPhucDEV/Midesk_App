@@ -74,6 +74,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     super.initState();
     _cubit = context.read<ChatCubit>();
     _cubit.fetchChats();
+    _cubit.initSocket();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
     helper!.addSipUaHelperListener(this);

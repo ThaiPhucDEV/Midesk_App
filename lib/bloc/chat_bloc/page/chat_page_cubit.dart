@@ -85,12 +85,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   Future fetchData({required int id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
     await _chatPageRepository.fetchingMessage(1, id)!.then((value) {
-      var zaloMessage = value.data;
+      var newData = value.data;
       emit(state.copyWith(
-        status: Status.success,
-        chatContact: zaloMessage.chatContact,
-        chatData: zaloMessage.chatData.data,
-      ));
+          status: Status.success,
+          chatContact: newData.chatContact,
+          chatData: newData.chatData.data));
       print('data detail');
       print(value.toJson());
     }).onError((String error, stackTrace) {
@@ -105,11 +104,16 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       var newData = value.data.chatData.data;
       var oldData = state.chatData;
       oldData.addAll(newData);
-      // old!.addAll(newData);
-
+      int to = value.data.to;
+      int total = value.data.total;
       emit(state.copyWith(status: Status.success, chatData: oldData));
-      print('data detail');
-      print(value.toJson());
+      if (to == total) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
+
+      // old!.addAll(newData);
     }).onError((String error, stackTrace) {
       print(stackTrace);
       emit(state.copyWith(status: Status.failure, mess: error));

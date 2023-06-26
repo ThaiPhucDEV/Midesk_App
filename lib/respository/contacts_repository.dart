@@ -45,7 +45,7 @@ class ContactsRepo {
       return Future.error("Page not found");
     } on SyntaxRequestException catch (e) {
       return Future.error(
-          'Character length error! Characters must be more than 6');
+          'Character length error! Characters must be more than 2');
     }
   }
 

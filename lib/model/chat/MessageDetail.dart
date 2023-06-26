@@ -9,7 +9,6 @@ import '../home/ticket/ticket/tags.dart';
 
 class ResponseMessage {
   final Data data;
-
   ResponseMessage({required this.data});
   const ResponseMessage.empty({this.data = const Data.empty()});
 
@@ -76,10 +75,11 @@ class BaseMessenger {
   });
 
   factory BaseMessenger.fromJson(dynamic json) {
-    if (json['channel'] == 'zalo')
+    if (json['channel'] == 'zalo') {
       return ZaloMessenger.fromJson(json);
-    else
+    } else {
       return FacebookMessenger.fromJson(json);
+    }
   }
 
   @override
@@ -132,7 +132,7 @@ class ZaloMessenger extends BaseMessenger {
 
 //send fb
 class FacebookMessenger extends BaseMessenger {
-  final List<LinkImages> linkImages;
+  // final List<LinkImages> linkImages;
   FacebookMessenger({
     required super.item,
     required super.avatar,
@@ -149,7 +149,7 @@ class FacebookMessenger extends BaseMessenger {
     required super.keyId,
     required super.userId,
     required super.createdBy,
-    required this.linkImages,
+    // required this.linkImages,
   });
 
   factory FacebookMessenger.fromJson(Map<String, dynamic> json) {
@@ -172,16 +172,16 @@ class FacebookMessenger extends BaseMessenger {
       keyId: json['key_id'] ?? "",
       userId: int.tryParse(json['user_id']) ?? 0,
       createdBy: json['created_by'] ?? "",
-      linkImages: (json['link_images'] != null)
-          ? (json['link_images'] as List)
-              .map((e) => LinkImages.fromJson(e))
-              .toList()
-          : [],
+      // linkImages: (json['link_images'] != null)
+      //     ? (json['link_images'] as List)
+      //         .map((e) => LinkImages.fromJson(e))
+      //         .toList()
+      //     : [],
     );
   }
 
-  @override
-  String toString() => 'FacebookMessenger(linkImages: $linkImages)';
+  // @override
+  // String toString() => 'FacebookMessenger(linkImages: $linkImages)';
 }
 
 class LinkImages {
@@ -203,22 +203,31 @@ class LinkImages {
 class Data {
   final ChatContact chatContact;
   final ChatData chatData;
+  final int to;
+  final int total;
   const Data.empty(
       {this.chatContact = const ChatContact.empty(),
+      this.to = -1,
+      this.total = -1,
       this.chatData = const ChatData.empty()});
   Data(
-      {required this.chatData, required this.chatContact}); ////this.chatContact
+      {required this.chatData,
+      required this.chatContact,
+      required this.to,
+      required this.total}); ////this.chatContact
 
   factory Data.fromRawJson(Map<String, dynamic> jsonData) {
     return Data(
+        to: jsonData['to'] ?? jsonData['total'],
+        total: jsonData['total'],
         chatContact: jsonData['chat_contact'] == null ||
                 jsonData['chat_contact'] == [] ||
                 jsonData['chat_contact'].isEmpty
             ? ChatContact.empty()
             : ChatContact.fromRawJson(jsonData['chat_contact']),
-        chatData: jsonData['chat_contact'] == null ||
-                jsonData['chat_contact'] == [] ||
-                jsonData['chat_contact'].isEmpty
+        chatData: jsonData['chat_data'] == null ||
+                jsonData['chat_data'] == [] ||
+                jsonData['chat_data'].isEmpty
             ? ChatData.empty()
             : ChatData.fromRawJson(jsonData['chat_data']));
   }
@@ -227,6 +236,11 @@ class Data {
       //// "chat_contact": chatContact,
       "chat_data": chatData,
     };
+  }
+
+  @override
+  String toString() {
+    return 'Data(chatContact: $chatContact, chatData: $chatData, to: $to, total: $total)';
   }
 }
 
@@ -389,9 +403,7 @@ class ChatContact {
 class ChatData {
   final List<List<BaseMessenger>> data;
 
-  const ChatData({
-    required this.data,
-  });
+  const ChatData({required this.data});
   const ChatData.empty({this.data = const []});
   ChatData copyWith({
     List<List<BaseMessenger>>? data,
@@ -492,8 +504,8 @@ class Company {
   factory Company.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Company(
         fullname: jsonData['fullname'],
-        phone: jsonData['phone'],
-        email: jsonData['email']);
+        phone: jsonData['phone'] ?? "",
+        email: jsonData['email'] ?? "");
   }
 
   Map<String, dynamic> toJson() {

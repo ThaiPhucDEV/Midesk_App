@@ -26,7 +26,7 @@ class ChatCard extends StatelessWidget {
       onTap: press,
       child: Container(
         decoration: BoxDecoration(color: Colors.white),
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Column(
           children: <Widget>[
             Row(
@@ -61,7 +61,7 @@ class ChatCard extends StatelessWidget {
                 Expanded(
                   flex: 2,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

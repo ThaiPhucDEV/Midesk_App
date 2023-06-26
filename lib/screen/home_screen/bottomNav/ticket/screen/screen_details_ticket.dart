@@ -2263,7 +2263,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                     Expanded(
                                       flex: 8,
                                       child: Text(
-                                        functionCommon.textCategory([
+                                      functionCommon.textCategory([
                                           if (state
                                               .selectedCategories.isNotEmpty)
                                             for (var category

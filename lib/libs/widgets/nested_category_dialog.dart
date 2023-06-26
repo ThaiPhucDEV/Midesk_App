@@ -103,6 +103,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         bloc.isSend(valueNew: true);
                         bloc.changeIdCategory(item.id);
                         bloc.selectCategory(item.name);
+
                         Navigator.of(context).pop();
                       }
                     }

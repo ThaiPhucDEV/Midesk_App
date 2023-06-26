@@ -73,10 +73,12 @@ class TextStyleCustom {
     double fontSize = 12,
     Color textColor = kTextColor,
     double? lineHeight,
+    FontStyle fontstyle = FontStyle.normal,
     FontWeight fontWeight = FontWeight.normal,
   }) =>
       TextStyle(
           fontSize: fontSize,
+          fontStyle: fontstyle,
           color: textColor,
           fontFamily: 'Inter-Medium',
           height: lineHeight == null ? lineHeight : lineHeight / fontSize,

@@ -3,9 +3,12 @@ import 'package:equatable/equatable.dart';
 
 import '../../model/chat/MessageDetail.dart';
 import '../../model/home/contacts/contacts.dart';
+import '../../model/home/ticket/ticket/category.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../model/home/ticket/ticket/ticket_model.dart';
 import '../../respository/ticket_repository.dart';
+import '../../service/file_local_txt/read_write_category.dart';
+import '../../service/file_local_txt/read_write_tag.dart';
 
 part 'close_chat_state.dart';
 
@@ -15,8 +18,8 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   final TicketRepository ticketRepo;
   changeDatSubject(String data) {
     emit(state.copyWith(
-      subject: data,
-    ));
+        stateStatus: StatusClose.success,
+        ticket: state.ticket.copyWith(title: data)));
   }
 
   setLoading(bool load) {
@@ -48,10 +51,29 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   }
 
   Future getCategorysCubit({int idParent = 0, String data = ''}) async {
+    var readData = await CategorySerivce().readFile();
+    if (readData.isEmpty) {
+      return await ticketRepo
+          .getCategorys(idParent: idParent)
+          .then((value) async {
+        List<NestedCategoryItem> data = value;
+        await CategorySerivce().writeFile(data);
+        var readData = await CategorySerivce().readFile();
+        emit(state.copyWith(
+            stateStatus: StatusClose.success, categorys: readData));
+        return readData;
+      });
+    } else {
+      var readData = await CategorySerivce().readFile();
+      emit(state.copyWith(
+          stateStatus: StatusClose.success, categorys: readData));
+      return readData;
+    }
     // emit(state.copyWith(state: StateStatus.loadingData));
-    var categorys = await ticketRepo.getCategorys(idParent: idParent);
-    emit(state.copyWith(categorys: categorys));
-    return categorys;
+    // var categorys = await ticketRepo.getCategorys(idParent: idParent);
+    // emit(state.copyWith(categorys: categorys));
+    // print('=============CATE  $categorys');
+    // return categorys;
   }
 
   removeSelectedCategories() {
@@ -75,10 +97,25 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   }
 
   Future getTags() async {
+    emit(state.copyWith(stateStatus: StatusClose.loading));
+
+    var readData = await TagService().readFile();
+    if (readData.isEmpty) {
+      return await ticketRepo.getTagsRepo().then((value) async {
+        List<Tags> data = value;
+        await TagService().writeFile(data);
+        var readData = await TagService().readFile();
+        emit(state.copyWith(stateStatus: StatusClose.success, tags: readData));
+        // return readData;
+      });
+    } else {
+      var readData = await TagService().readFile();
+      emit(state.copyWith(stateStatus: StatusClose.success, tags: readData));
+    }
     // emit(state.copyWith(state: StateStatus.loadingData));
-    await ticketRepo.getTagsRepoCloseChat().then((value) {
-      emit(state.copyWith(tags: value, stateStatus: StatusClose.success));
-    });
+    // await ticketRepo.getTagsRepoCloseChat().then((value) {
+    //   emit(state.copyWith(tags: value, stateStatus: StatusClose.success));
+    // });
   }
 
   changeTag({required Tags tag, String? idTag, String? colorTag}) {
