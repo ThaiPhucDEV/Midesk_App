@@ -198,14 +198,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                   child: TextFormField(
                     onSaved: (data) {},
                     onChanged: (value) {
-                      String query = controller.text.toLowerCase();
-                      if (query.isEmpty || query == "") {
-                        widget.menuItems = original;
-                        updateMenu(widget.menuItems);
-                      }
-                      // time.run(milisecon: 1000, () {
-                      //   hanldeSearch();
-                      // });
+                      hanldeSearch();
                     },
                     controller: controller,
                     decoration: InputDecoration(

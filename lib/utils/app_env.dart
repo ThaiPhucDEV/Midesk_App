@@ -16,11 +16,10 @@ class AppEnvironment {
 
   String getApiURL() {
     if (kReleaseMode) {
-      return url_dev;
+      return url;
     } else {
       return url_dev;
     }
-    //return url_dev;
   }
 
   String getSocketURL(String type) {

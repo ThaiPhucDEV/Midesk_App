@@ -1,14 +1,12 @@
 part of 'close_chat_cubit.dart';
 
-enum StatusClose { init, loading, success, failure }
+enum StatusClose { init, loading, success, failure, exists }
 
 class CloseChatState {
   StatusClose stateStatus;
   String subject;
   Contacts request;
-  String nameRequester;
   String messenger;
-  String nameAssign;
   List<Tags> tags;
   List<dynamic> departments;
   List<dynamic> agents;
@@ -18,7 +16,6 @@ class CloseChatState {
   String assign;
   String category;
   String status;
-  String namePri;
   String nameStatus;
   String nameTag;
   String colorTag;
@@ -32,8 +29,6 @@ class CloseChatState {
       this.assign = '',
       this.nameStatus = '',
       this.messenger = '',
-      this.namePri = '',
-      this.nameAssign = '',
       this.colorTag = '',
       this.tags = const [],
       this.agents = const [],
@@ -42,7 +37,6 @@ class CloseChatState {
       this.onTapCategory = const [],
       this.category = '',
       this.ticket = const Ticketdetail.empty(),
-      this.nameRequester = '',
       this.status = '',
       this.nameTag = '',
       this.idTag = '',
@@ -57,20 +51,15 @@ class CloseChatState {
   CloseChatState copyWith(
       {String? subject,
       Contacts? request,
-      String? nameRequester,
       Ticketdetail? ticket,
       String? colorTag,
       String? messenger,
-      String? namePri,
-      String? nameAssign,
       List<Tags>? tags,
       List<dynamic>? categorys,
       List<dynamic>? agents,
       List<dynamic>? departments,
       List<String>? onTapCategory,
-      String? assign,
       String? idTag,
-      String? nameStatus,
       StatusClose? stateStatus,
       String? category,
       String? status,
@@ -83,7 +72,6 @@ class CloseChatState {
       subject: subject ?? this.subject,
       messenger: messenger ?? this.messenger,
       tags: tags ?? this.tags,
-      nameAssign: nameAssign ?? this.nameAssign,
       onTapCategory: onTapCategory ?? this.onTapCategory,
       departments: departments ?? this.departments,
       idTag: idTag ?? this.idTag,
@@ -92,12 +80,10 @@ class CloseChatState {
       request: request ?? this.request,
       stateStatus: stateStatus ?? this.stateStatus,
       assign: assign ?? this.assign,
-      nameRequester: nameRequester ?? this.nameRequester,
       category: category ?? this.category,
       status: status ?? this.status,
       nameTag: nameTag ?? this.nameTag,
       nameStatus: nameStatus ?? this.nameStatus,
-      namePri: namePri ?? this.namePri,
       loading: loading ?? this.loading,
       idRequester: idRequester ?? this.idRequester,
     );

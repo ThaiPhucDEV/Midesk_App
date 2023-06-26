@@ -503,7 +503,8 @@ class GetTicketAssign {
   GetTicketAssign({required this.id, required this.fullname});
 
   factory GetTicketAssign.fromJson(Map<String, dynamic> json) {
-    return GetTicketAssign(id: json['id'], fullname: json['fullname']);
+    return GetTicketAssign(
+        id: json['id'] ?? -1, fullname: json['fullname'] ?? "Unknow");
   }
 
   Map<String, dynamic> toJson() {

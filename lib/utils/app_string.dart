@@ -109,10 +109,8 @@ class AppString {
       'Update tag failed \n Please try again!';
   static const String textUpdateLabelFailed =
       'Update label failed \n Please try again!';
-  static const String textTagExists =
-      'This tag already exists \nPlease try again! ';
-  static const String textLabelExists =
-      'This label already exists \nPlease try again! ';
+  static existsData(String data) =>
+      'This $data already exists, Please try again! ';
   static const String textAlertRestore = 'Restore Ticket?';
   static const String textTitleAlertRestore =
       'Do you want to restore this ticket?';

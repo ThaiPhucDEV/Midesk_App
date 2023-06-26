@@ -531,10 +531,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
                             child: state.dbPriority == ''
-                                ? ItemColumn(context,
+                                ? itemColumn(context,
                                     title: _buildStyleTitle(
                                         AppString.textPriority))
-                                : ItemRow(context,
+                                : itemRow(context,
                                     state: state,
                                     title: _buildStyleTitle(
                                         AppString.textPriority),
@@ -548,13 +548,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       InkWell(
                         onTap: () async {
                           // _buildActionCategory(context);
-                          handleOneTapCategory(context, state);
+                          handleTapCategory(context, state);
                           cubit.removeSelectedCategories();
                         },
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
                             child: state.onTapCategory.isEmpty
-                                ? ItemColumn(context,
+                                ? itemColumn(context,
                                     title: _buildStyleTitle(
                                         AppString.textCategory))
                                 : ItemLine(context,
@@ -580,9 +580,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
                             child: state.tag == ''
-                                ? ItemColumn(context,
+                                ? itemColumn(context,
                                     title: _buildStyleTitle(AppString.textTag))
-                                : ItemRow(context,
+                                : itemRow(context,
                                     state: state,
                                     title: _buildStyleTitle(AppString.textTag),
                                     isTag: true,
@@ -596,15 +596,15 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       ),
                       InkWell(
                         onTap: () async {
-                          await handleCallAPILabel(context, state);
+                          handleCallAPILabel(context, state);
                         },
                         child: Padding(
                             padding: const EdgeInsets.all(5.0),
                             child: state.label == ''
-                                ? ItemColumn(context,
+                                ? itemColumn(context,
                                     title:
                                         _buildStyleTitle(AppString.textLabel))
-                                : ItemRow(context,
+                                : itemRow(context,
                                     state: state,
                                     title:
                                         _buildStyleTitle(AppString.textLabel),
@@ -627,16 +627,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         ]));
   }
 
-  Future<void> handleCallAPILabel(
-      BuildContext context, TicketNewState state) async {
+  void handleCallAPILabel(BuildContext context, TicketNewState state) async {
     if (requestAPI == false) {
       try {
         //new
         requestAPI = true;
-        List<dynamic> data = await cubit.getLabelsCubit();
-        List<NestedMenuItem> nestedMenuItems =
-            data.map((item) => NestedMenuItem.fromJson(item)).toList();
-        // ignore: use_build_context_synchronously
+        List<NestedMenuItem> nestedMenuItems = state.labels;
         showDialog(
           context: context,
           builder: (BuildContext context) {
@@ -649,22 +645,21 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             );
           },
         );
-        //old
-        // await cubit.getLabelsCubit().then((value) {
-        //   _buildActionLabel(context, state, value, AppString.textLabel);
-        // });
+      } catch (e) {
+        print("e.toString()");
+        print(e.toString());
+        throw UnimplementedError();
       } finally {
         requestAPI = false;
       }
     }
   }
 
-  void handleOneTapCategory(BuildContext context, TicketNewState state) async {
+  void handleTapCategory(BuildContext context, TicketNewState state) async {
     if (requestAPI == false) {
       try {
         requestAPI = true;
-        List<NestedCategoryItem> list = await cubit.getCategorysCubit();
-        List<NestedCategoryItem> nestedMenuItems = list;
+        List<NestedCategoryItem> nestedMenuItems = state.categorys;
 
         // ignore: use_build_context_synchronously
         showDialog(
@@ -860,7 +855,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     );
   }
 
-  ItemRow(BuildContext context,
+  itemRow(BuildContext context,
       {required title,
       required widget,
       required color,
@@ -903,7 +898,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     );
   }
 
-  Column ItemColumn(BuildContext context, {required title}) {
+  Column itemColumn(BuildContext context, {required title}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

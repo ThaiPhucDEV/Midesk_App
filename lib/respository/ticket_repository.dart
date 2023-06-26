@@ -113,13 +113,17 @@ class TicketRepository {
     });
   }
 
-  Future getLabels({int idParent = 0}) async {
+  Future<List<NestedMenuItem>> getLabels({int idParent = 0}) async {
     try {
       var data = await api.getLables(idParent: idParent);
-      return data['data']['data'];
+      return (data['data']['data'] as List)
+          .map((e) => NestedMenuItem.fromJson(e))
+          .toList();
     } on AppException catch (e) {
+      print('this is CATCH getLabels' + e.toString());
       Future.error(e.toString());
     }
+    return [NestedMenuItem.empty()];
   }
   //search Requester
 

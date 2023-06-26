@@ -14,8 +14,6 @@ part 'chat_page_state.dart';
 class ChatPageCubit extends Cubit<ChatsPageState> {
   final SocketChat _socket;
   int chatId = 0;
-  int page = 1;
-  int limit = 20;
   bool data = false;
 
   final ChatRepository _chatPageRepository;
@@ -86,13 +84,30 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchData({required int id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
-    await _chatPageRepository.fetchingMessage(page, limit, id)!.then((value) {
+    await _chatPageRepository.fetchingMessage(1, id)!.then((value) {
       var zaloMessage = value.data;
       emit(state.copyWith(
         status: Status.success,
         chatContact: zaloMessage.chatContact,
-        chatData: zaloMessage.chatData?.data,
+        chatData: zaloMessage.chatData.data,
       ));
+      print('data detail');
+      print(value.toJson());
+    }).onError((String error, stackTrace) {
+      print(stackTrace);
+      emit(state.copyWith(status: Status.failure, mess: error));
+    });
+  }
+
+  Future fetchDataLoadMore({required int id, bool refresh = false}) async {
+    emit(state.copyWith(page: state.page + 1));
+    await _chatPageRepository.fetchingMessage(state.page, id)!.then((value) {
+      var newData = value.data.chatData.data;
+      var oldData = state.chatData;
+      oldData.addAll(newData);
+      // old!.addAll(newData);
+
+      emit(state.copyWith(status: Status.success, chatData: oldData));
       print('data detail');
       print(value.toJson());
     }).onError((String error, stackTrace) {

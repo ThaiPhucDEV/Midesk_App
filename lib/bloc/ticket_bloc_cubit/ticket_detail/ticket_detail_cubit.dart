@@ -8,12 +8,15 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
+import '../../../libs/widgets/nested_menu_dialog.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../model/home/ticket/ticket/category.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/user/User.dart';
-import '../../../service/file_local_txt/readwrite_service.dart';
+import '../../../service/file_local_txt/read_write_category.dart';
+import '../../../service/file_local_txt/read_write_label.dart';
+import '../../../service/file_local_txt/read_write_tag.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../service/socket/socket_service_viewticket.dart';
 import '../../../utils/app_string.dart';
@@ -453,19 +456,50 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future getTagsCubit() async {
-    var tags = await ticketRepo.getTagsRepo();
-    // db.add(tags['id']);
-    print('===============id=============');
-    emit(state.copyWith(tags: tags, ticketstatus: StatusDetail.success));
+    // var tags = await ticketRepo.getTagsRepo();
+    // // db.add(tags['id']);
+    // print('===============id=============');
+    // emit(state.copyWith(tags: tags, ticketstatus: StatusDetail.success));
+
+    var readData = await TagService().readFile();
+    if (readData.isEmpty) {
+      return await ticketRepo.getTagsRepo().then((value) async {
+        List<Tags> data = value;
+        await TagService().writeFile(data);
+        var readData = await TagService().readFile();
+        emit(
+            state.copyWith(ticketstatus: StatusDetail.success, tags: readData));
+        // return readData;
+      });
+    } else {
+      var readData = await TagService().readFile();
+      emit(state.copyWith(ticketstatus: StatusDetail.success, tags: readData));
+      // return readData;
+    }
   }
 
   //-get labels
   Future getLabelsCubit({int parent = 0}) async {
-    emit(state.copyWith(ticketstatus: StatusDetail.loadingData));
-    var db = await seemoreRepo.getLabels(parent: parent);
-    emit(state.copyWith(
-        idLabel: parent, labels: db, ticketstatus: StatusDetail.success));
-    return db;
+    var readData = await LabelSerivce().readFile();
+    // emit(state.copyWith(state: StateStatus.loadingData));
+    if (readData.isEmpty) {
+      await ticketRepo.getLabels(idParent: parent).then((value) async {
+        List<NestedMenuItem> data = value;
+        await LabelSerivce().writeFile(data);
+        var readData = await LabelSerivce().readFile();
+        emit(state.copyWith(ticketstatus: StatusDetail.success));
+        return readData;
+      });
+    } else {
+      var readData = await LabelSerivce().readFile();
+      emit(state.copyWith(ticketstatus: StatusDetail.success));
+      return readData;
+    }
+    // emit(state.copyWith(ticketstatus: StatusDetail.loadingData));
+    // var db = await seemoreRepo.getLabels(parent: parent);
+    // emit(state.copyWith(
+    //     idLabel: parent, labels: db, ticketstatus: StatusDetail.success));
+    // return db;
     // emit(state.copyWith(
     //     idLabel: parent, labels: db, ticketstatus: TicketDetailStatus.success));
   }
@@ -505,19 +539,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   //-get category
   Future getCategorysCubit({int idParent = 0, String name = ''}) async {
-    var readData = await ReadWriteService().readCategory();
+    var readData = await CategorySerivce().readFile();
     if (readData.isEmpty) {
       return await ticketRepo
           .getCategorys(idParent: idParent)
           .then((value) async {
         List<NestedCategoryItem> data = value;
-        await ReadWriteService().writeCategory(data);
-        var readData = await ReadWriteService().readCategory();
+        await CategorySerivce().writeFile(data);
+        var readData = await CategorySerivce().readFile();
         emit(state.copyWith(ticketstatus: StatusDetail.success));
         return readData;
       });
     } else {
-      var readData = await ReadWriteService().readCategory();
+      var readData = await CategorySerivce().readFile();
       emit(state.copyWith(ticketstatus: StatusDetail.success));
       return readData;
     }
@@ -561,36 +595,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       int? idRequester,
       required String newName}) async {
     emit(state.copyWith(ticketstatus: StatusDetail.loadingImage));
-    // bool check = label.contains(newName);
-    // print('====================  ${newName}');
-    // if (check == true) {
-    //   emit(state.copyWith(
-    //     ticketstatus: StatusDetail.exitsTagLabel,
-    //     mess: AppString.textLabelExists,
-    //   ));
-    //   emit(state.copyWith(
-    //     ticketstatus: StatusDetail.success,
-    //   ));
-    // } else {
-    //   await ticketRepo
-    //       .updateTicketRepo(
-    //           id: id, data: title, idLabel: idLabel, idRequester: idRequester)
-    //       .then((value) {
-    //     if (value['status'] == true) {
-    //       emit(state.copyWith(
-    //           ticketstatus: StatusDetail.success,
-    //           isUpdateTitle: false,
-    //           ticket: state.ticket.copyWith(
-    //               getTicketLabel:
-    //                   state.ticket.getTicketLabel.copyWith(name: newName))));
-    //     }
-    //   }).onError((String error, stackTrace) {
-    //     emit(state.copyWith(
-    //         ticketstatus: StatusDetail.updateTagLabelFail, mess: error));
-    //   });
-    // }
-
-    if (!label.contains(newName)) {
+    bool check = label.contains(newName);
+    print('====================  ${newName}');
+    if (check == true) {
+      emit(state.copyWith(
+          ticketstatus: StatusDetail.exitsTagLabel,
+          mess: AppString.existsData('label')));
+      emit(state.copyWith(ticketstatus: StatusDetail.success));
+    } else if (check == false) {
       await ticketRepo
           .updateTicketRepo(
               id: id, data: title, idLabel: idLabel, idRequester: idRequester)
@@ -607,14 +619,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         emit(state.copyWith(
             ticketstatus: StatusDetail.updateTagLabelFail, mess: error));
       });
-    } else {
-      emit(state.copyWith(
-        ticketstatus: StatusDetail.exitsTagLabel,
-        mess: AppString.textLabelExists,
-      ));
-      emit(state.copyWith(
-        ticketstatus: StatusDetail.success,
-      ));
     }
   }
 
@@ -633,7 +637,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         if (tagsOld.map((e) => e.name).contains(tag.name)) {
           emit(state.copyWith(
             ticketstatus: StatusDetail.exitsTagLabel,
-            mess: AppString.textTagExists,
+            mess: AppString.existsData('tag'),
           ));
         } else {
           tagsOld.add(tag);

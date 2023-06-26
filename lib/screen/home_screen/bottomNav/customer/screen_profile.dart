@@ -4,28 +4,30 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
 import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/service/context_service.dart';
 import 'package:midesk/utils/date_common.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../utils/app_string.dart';
 import '../../../navigation/router.dart';
 
 enum typeScreen { fromTicket, fromChat }
 
+typedef ButtonCallback = void Function();
+
 // ignore: must_be_immutable
 class ScreenProfile extends StatefulWidget {
-  ScreenProfile(
-      {Key? key, required this.contact, required this.type})
+  ScreenProfile({Key? key, required this.contact, required this.type})
       : super(key: key);
   Contact contact;
   typeScreen type;
@@ -34,7 +36,9 @@ class ScreenProfile extends StatefulWidget {
   State<ScreenProfile> createState() => _ScreenProfileState();
 }
 
-class _ScreenProfileState extends State<ScreenProfile>{
+class _ScreenProfileState extends State<ScreenProfile> {
+  ButtonCallback? buttonCallback;
+
   TextEditingController companyController = TextEditingController();
   TextEditingController phoneController = TextEditingController();
   TextEditingController emailController = TextEditingController();
@@ -49,6 +53,7 @@ class _ScreenProfileState extends State<ScreenProfile>{
   String? receivedMsg;
   String? receivedState;
   BuildContext? mContext;
+
   @override
   void initState() {
     // TODO: implement initState
@@ -72,24 +77,15 @@ class _ScreenProfileState extends State<ScreenProfile>{
         widget.contact.getAssginAgent.map((e) => (e.fullname)).toString();
   }
 
+  void setButtonCallback(ButtonCallback callback) {
+    buttonCallback = callback;
+  }
 
-  // void initialSIPVoip() {
-  //   final Map<String, String> _wsExtraHeaders = {
-  //     'Origin': ' https://sipproxy02-2020.mipbx.vn',
-  //     'Host': 'sipproxy03-2020.mipbx.vn:4533'
-  //   };
-  //   UaSettings settings = UaSettings();
-  //   settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
-  //   settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-  //   settings.webSocketSettings.allowBadCertificate = true;
-  //   settings.uri = "sip:1223@pbx57.mipbx.vn";
-  //   settings.authorizationUser = "1223";
-  //   settings.password = "5353bc6962959e2a10e449ca642a5ac";
-  //   settings.displayName = "1223";
-  //   settings.userAgent = 'Sip Client';
-  //   settings.dtmfMode = DtmfMode.RFC2833;
-  //   helper!.start(settings);
-  // }
+  void handleButton() {
+    if (buttonCallback != null) {
+      buttonCallback!();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -298,12 +294,6 @@ class _ScreenProfileState extends State<ScreenProfile>{
                 controller: positionController,
                 submit: () {}),
             state),
-        // không xóa ,ẩn tạm thời icon Phone
-        // _buildItem(
-        //     AppString.textPhone + ':',
-        //     Column(
-        //       children: [...itemPhone],
-        //     )),
         _buildItem(
             AppString.textPhone + ':',
             Column(
@@ -315,45 +305,6 @@ class _ScreenProfileState extends State<ScreenProfile>{
                 controller: phoneController,
                 submit: () {}),
             state),
-        // Container(
-        //   padding: const EdgeInsets.all(10.0),
-        //   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        //     Expanded(
-        //         flex: 2,
-        //         child: Padding(
-        //           padding: const EdgeInsets.only(top: 16),
-        //           child: Text(AppString.textPhone + ' :'.toString(),
-        //               style: const TextStyle(fontWeight: FontWeight.bold)),
-        //         )),
-        //     Expanded(
-        //         flex: 4,
-        //         child: Padding(
-        //             padding: const EdgeInsets.only(left: 15.0),
-        //             child: Column(
-        //               children: [...itemPhone],
-        //             ))),
-        //     Expanded(
-        //         child: Padding(
-        //             padding: const EdgeInsets.only(top: 16),
-        //             child: state.isEdit == true
-        //                 ? dialogEdit(context,
-        //                     title: AppString.textPhone,
-        //                     controller: phoneController,
-        //                     submit: () {})
-        //                 : Text('')))
-        //   ]),
-        // ),
-
-        // _buildItem(
-        //     AppString.textPhone + ' :'.toString(),
-        //     Column(
-        //       children: [...itemPhone],
-        //     ),
-        //     dialogEdit(context,
-        //         title: AppString.textPhone,
-        //         controller: phoneController,
-        //         submit: () {}),
-        //     state),
         _buildItem(
             '${AppString.textEmail}:',
             Column(
@@ -443,7 +394,7 @@ class _ScreenProfileState extends State<ScreenProfile>{
             Wrap(
               children: [...itemOwner],
             ),
-            SizedBox(),
+            const SizedBox(),
             state),
         _buildItem(
             AppString.textCreatedTime,
@@ -464,10 +415,6 @@ class _ScreenProfileState extends State<ScreenProfile>{
             state),
       ]),
     );
-  }
-
-  void onTabPhone() {
-    print("HANDEL Phone");
   }
 
   _buildItemGroup(dynamic title, var color, ContactsState state,
@@ -503,48 +450,105 @@ class _ScreenProfileState extends State<ScreenProfile>{
 
   _buildItemPhone(BuildContext context, {required String number}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 0.0),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              '${number}',
-              style: const TextStyle(fontSize: 13.0),
-              overflow: TextOverflow.ellipsis,
+        padding: const EdgeInsets.symmetric(vertical: 2.0),
+        child: Row(
+          children: [
+            Text(
+              number,
+              style: const TextStyle(fontSize: 13),
             ),
-          ),
-          // Expanded(
-          //   child: Row(
-          //     children: [
-          //       // Padding(
-          //       //   padding: const EdgeInsets.only(left: 0.0, right: 8.0),
-          //       //   child: PopupMenuButton(
-          //       //     icon: const Icon(
-          //       //       Icons.phone,
-          //       //       // null,
-          //       //       size: 15.0,
-          //       //     ),
-          //       //     offset: const Offset(-10, 50),
-          //       //     itemBuilder: (BuildContext context) => [
-          //       //       PopupMenuItem(child: Text(strings.textDiDong)),
-          //       //       PopupMenuItem(child: Text(strings.textZalo)),
-          //       //     ],
-          //       //   ),
-          //       // ),
-          //       // InkWell(
-          //       //   child: SvgPicture.asset(
-          //       //     'assets/icon/chat-profile.svg',
-          //       //     width: 20.0,
-          //       //     height: 20.0,
-          //       //   ),
-          //       //   onTap: () {},
-          //       // ),
-          //     ],
-          //   ),
-          // )
-        ],
-      ),
-    );
+            const SizedBox(width: 4),
+            ElevatedButton(
+              onPressed: () {
+                // customSnackBar(context,number);
+                if (!isValidPhoneNumber(number)) {
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        title: const Text('Error'),
+                        content: const Text('Incorrect phone number'),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              Navigator.of(context).pop();
+                            },
+                            child: const Text('OK'),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                } else {
+                  customSnackBar(context,number);
+                }
+              },
+              style: ButtonStyle(
+                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                ),
+                backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
+                minimumSize: MaterialStateProperty.all(const Size(10, 30)),
+                padding: MaterialStateProperty.all(const EdgeInsets.all(10)),
+                textStyle:
+                    MaterialStateProperty.all(const TextStyle(fontSize: 16)),
+              ),
+              child: const Icon(
+                Icons.call,
+                color: Colors.white,
+                size: 13,
+              ),
+            ),
+          ],
+        )
+        // Row(
+        //   children: [
+        //     Expanded(
+        //       child: Text(
+        //         number,
+        //         style: const TextStyle(fontSize: 13.0),
+        //         overflow: TextOverflow.ellipsis,
+        //       ),
+        //     ),
+        //     Expanded(
+        //       child:
+        //       Row(
+        //         children: [
+        //           Padding(
+        //               padding: const EdgeInsets.only(left: 0.0, right: 8.0),
+        //               child:
+        //                   // InkWell(
+        //                   //   child: const Icon(
+        //                   //     Icons.phone,
+        //                   //     size: 15.0,
+        //                   //   ),
+        //                   //   onTap: () {
+        //                   //     customSnackBar(context,number);
+        //                   //   },
+        //                   // ),
+        //                   ElevatedButton(
+        //                 onPressed: () {
+        //                   // Action to perform when the button is pressed
+        //                 },
+        //                 style: ElevatedButton.styleFrom(
+        //                   shape: const CircleBorder(),
+        //                   //padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+        //                   primary: Colors.green,
+        //                 ),
+        //                 child: const Icon(
+        //                   Icons.call,
+        //                   color: Colors.white,
+        //                   size: 18,
+        //                 ),
+        //               )),
+        //         ],
+        //       ),
+        //     )
+        //   ],
+        // ),
+        );
   }
 
   _buildItem(
@@ -636,29 +640,54 @@ class _ScreenProfileState extends State<ScreenProfile>{
   }
 
   customSnackBar(BuildContext context, String? phone) {
-    print("ONTAB");
+    print('\n==============================================\n');
+    print(phone);
     showAdaptiveActionSheet(
       context: context,
-      title: const Text(
-        'Would you like to call the number',
+      title: Text(
+        'Would you like to call the ($phone)',
         textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16.0, color: Colors.black),
+        style: const TextStyle(fontSize: 16.0, color: Colors.black),
       ),
       androidBorderRadius: 30,
       actions: <BottomSheetAction>[
         BottomSheetAction(
-            title: Text(
-              phone!,
-              style: const TextStyle(color: Colors.blue),
+            title: const Text(
+              'Call by phone',
+              style: TextStyle(color: Colors.blue, fontSize: 18),
+            ),
+            onPressed: (context) async {
+              final url = 'tel:$phone';
+              if (await canLaunch(url)) {
+                await launch(url);
+              } else {
+                throw 'Không thể gọi số điện thoại $url';
+              }
+            }),
+        BottomSheetAction(
+            title: const Text(
+              'Call by MiDesk',
+              style: TextStyle(color: Colors.blue, fontSize: 18),
             ),
             onPressed: (context) {
-              //_handleCall(context, '8007');
-              // Navigator.of(context).pop();
+              Navigator.of(context).pop();
+              _handleCall(phone!);
             }),
       ],
-      cancelAction: CancelAction(
-          title: const Text(
-              'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+      cancelAction: CancelAction(title: const Text('Cancel')),
     );
+  }
+
+  _handleCall(String phone) {
+    MifoneSdkFlutter.instance.makeCall('0768673001');
+    Navigator.push(
+        context,
+        CupertinoPageRoute(
+          builder: (context) => const CallScreenWidget(),
+        ));
+  }
+
+  bool isValidPhoneNumber(String phoneNumber) {
+    return RegExp(r'^\d{10,11}$').hasMatch(phoneNumber);
   }
 }

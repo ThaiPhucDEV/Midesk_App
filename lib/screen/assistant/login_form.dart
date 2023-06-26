@@ -6,15 +6,11 @@ import 'package:midesk/bloc/login_bloc/login_bloc.dart';
 import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/screen/assistant/camera_qrcode.dart';
-import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../theme/image.dart';
-import 'package:midesk/accessories/style/themes.dart' as Style;
 import 'package:flutter/cupertino.dart';
 
 import '../../utils/app_string.dart';
-import '../home_screen/home_screen.dart';
 
 class LoginForm extends StatefulWidget {
   final UserRepository userRepository;
@@ -221,12 +217,13 @@ class _LoginFormState extends State<LoginForm> {
                                 showpassword = !showpassword;
                               });
                             },
-                            child: Text(
-                                showpassword
-                                    ? AppString.textShow
-                                    : AppString.textHide,
-                                style: const TextStyle(
-                                    fontSize: 13, color: Colors.blue))),
+                            child: Icon(
+                              showpassword
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                              color: Color.fromARGB(255, 11, 147, 115),
+                              size: 25,
+                            )),
                       ],
                     ),
                   ),
@@ -238,7 +235,7 @@ class _LoginFormState extends State<LoginForm> {
                         SizedBox(
                             height: 45,
                             child: state is LoginLoading
-                                ? Column(
+                                ? const Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.center,
                                     mainAxisAlignment: MainAxisAlignment.center,
@@ -247,7 +244,7 @@ class _LoginFormState extends State<LoginForm> {
                                           child: Column(
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
-                                        children: const [
+                                        children: [
                                           SizedBox(
                                             height: 25.0,
                                             width: 25.0,
@@ -285,9 +282,6 @@ class _LoginFormState extends State<LoginForm> {
                           const Text(AppString.checkboxRename)
                         ],
                       ),
-                      // TextButton(
-                      //     onPressed: () {},
-                      //     child: const Text(AppString.textForgotpassword))
                     ],
                   ),
                   // const Padding(

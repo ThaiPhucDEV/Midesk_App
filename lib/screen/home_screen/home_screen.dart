@@ -4,9 +4,11 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
@@ -30,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
   ScrollController homecontroller = ScrollController();
   // late NotificationCubit notifications;
   var auth = Authorize();
+  late TicketNewCubit cubit;
   ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
@@ -65,16 +68,42 @@ class _HomeScreenState extends State<HomeScreen> {
               print(
                   "############################################################")
             });
-    String sipProxy = 'sipproxy-vt.mipbx.vn';
-    String port = '5769';
-    String ext = '1234';
-    String password = '@dmin123#\$2020'; //@dmin123#$2020
-    String domain = '206d40.mipbx.vn';
+
+    initSIPUser();
+    
+  }
+
+  initSIPUser() async {
+    await FirebaseTokenRepository().fetchUserConfig().then((value) => {
+          print(
+              "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
+          print(value['data']['encrypted']),
+          getSIP(value['data']['encrypted']),
+          print(
+              "############################# [FirebaseTokenRepository] ###############################"),
+        });
+  }
+
+  getSIP(String value) async {
+    print('\n=================================================\n');
+    print(value);
+    String parseData = DecryptionUtil.DecryptAES(value);
+    Map<String, dynamic> decodedData = jsonDecode(parseData);
+    print('\n=================================================\n');
+    print(parseData);
+    print(decodedData['d']);
+    String sipProxy = decodedData['pr'];
+    String port = decodedData['port'];
+    String ext = decodedData['u'];
+    String password =
+        decodedData['pass']; //@dmin123#$2020 dmfsdf3456536in1232020
+    String domain = decodedData['d'];
     String platform = 'android';
     String appId = '12312312312312';
     String token = 'StringTokenFCM';
+    String? deviceName = await _getDeviceName();
     MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName, platform, appId, token);
+        domain, deviceName!, platform, appId, token);
   }
 
   // void logout() {

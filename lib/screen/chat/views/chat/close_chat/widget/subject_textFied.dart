@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:midesk/components/text_customize.dart';
 
 import '../../../../../../accessories/style/HexColor.dart';
 import '../../../../../../bloc/close_chat/close_chat_cubit.dart';
@@ -20,7 +19,7 @@ class DialogSubject extends StatelessWidget {
       builder: (context, state) {
         return AlertDialog(
           backgroundColor: kF4F4F4,
-          insetPadding: const EdgeInsets.only(top: 10, left: 20, right: 20),
+          contentPadding: const EdgeInsets.only(top: 10, left: 20, right: 20),
           shape: const RoundedRectangleBorder(
               borderRadius: BorderRadius.all(Radius.circular(25.0))),
           title: const Text(
@@ -33,13 +32,14 @@ class DialogSubject extends StatelessWidget {
                   cubit.changeDatSubject(controller.text);
                   Navigator.of(context).pop();
                 },
-                child: Text('OK')),
-            TextButton(onPressed: () {}, child: Text('CANCEL'))
+                child: const Text(AppString.textOk)),
+            TextButton(
+                onPressed: () {}, child: const Text(AppString.textCancel))
           ],
           content: TextFormField(
             controller: controller,
             maxLines: 3,
-            decoration: InputDecoration(
+            decoration: const InputDecoration(
               hintText: AppString.textWriteSubject,
               hintStyle: TextStyle(fontStyle: FontStyle.italic),
               border: InputBorder.none,

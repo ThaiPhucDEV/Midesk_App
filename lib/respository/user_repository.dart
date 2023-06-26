@@ -3,7 +3,6 @@ import 'dart:convert' show jsonDecode, jsonEncode;
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:midesk/network/rest_api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/app_env.dart';
@@ -43,7 +42,6 @@ class UserRepository {
       "email": username,
       "password": password,
     });
-    //save user to local data\
 
     Map<String, dynamic> jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
@@ -52,4 +50,5 @@ class UserRepository {
     print(user.toString());
     return jsonInput['data']['access_token'];
   }
+  
 }

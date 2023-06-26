@@ -1,9 +1,6 @@
-import 'package:isar/isar.dart';
-part 'tags.g.dart';
-
-@Collection()
+// @Collection()
 class Tags {
-  final Id id = Isar.autoIncrement;
+  // final Id id = Isar.autoIncrement;
   final int idTag;
   final String name;
   final String color;
@@ -21,6 +18,7 @@ class Tags {
     final Map<String, dynamic> data = Map<String, dynamic>();
     data['id'] = this.idTag;
     data['name'] = this.name;
+    data['color'] = this.color;
     return data;
   }
 
@@ -35,4 +33,7 @@ class Tags {
       color: color ?? this.color,
     );
   }
+
+  @override
+  String toString() => 'Tags(idTag: $idTag, name: $name, color: $color)';
 }

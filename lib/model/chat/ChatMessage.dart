@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:midesk/model/chat/MessageDetail.dart';
 
+import '../home/ticket/ticket/tags.dart';
+
 class DataMessage {
   final int current_page;
   final List<ChatMessage> data;
@@ -52,7 +54,7 @@ class ChatMessage {
   final String message;
   final int datecreate;
   final String phone;
-  final List<Tag> tag;
+  final List<Tags> tag;
   final String type;
   final String email;
   final String channel;
@@ -108,7 +110,7 @@ class ChatMessage {
         tag: (jsonData['get_all_tag'] == null)
             ? []
             : (jsonData['get_all_tag'] as List)
-                .map((e) => Tag.fromRawJson(e))
+                .map((e) => Tags.fromJson(e))
                 .toList(),
         type: jsonData['type'] == null ? "" : (jsonData['type']),
         email: jsonData['email'] ?? "",

@@ -309,22 +309,25 @@ class _InputMessage extends State<ChatTextInput> {
                         color: Colors.white,
                         child: Row(
                           children: <Widget>[
+                            SizedBox(
+                              width: 15.0,
+                            ),
                             Expanded(
                               child: TextField(
                                 decoration: InputDecoration(
                                   hintText: 'Send a message..',
                                   border: InputBorder.none,
-                                  prefixIcon: InkWell(
-                                    child: Image.asset(
-                                      'assets/images/attachment_4.png',
-                                      width: 25.0,
-                                      height: 25.0,
-                                      color: kGreyTextColor,
-                                    ),
-                                    onTap: () {
-                                      showModal();
-                                    },
-                                  ),
+                                  // prefixIcon: InkWell(
+                                  //   child: Image.asset(
+                                  //     'assets/images/attachment_4.png',
+                                  //     width: 25.0,
+                                  //     height: 25.0,
+                                  //     color: kGreyTextColor,
+                                  //   ),
+                                  //   onTap: () {
+                                  //     showModal();
+                                  //   },
+                                  // ),
 
                                   // ignore: prefer_const_constructors
                                   suffixIcon: IconButton(
@@ -364,6 +367,8 @@ class _InputMessage extends State<ChatTextInput> {
                                   widget.onChatSubmitted(
                                       textController.text); //k gui dc
                                 }
+                                if (textController.text.isNotEmpty)
+                                  widget.onChatSubmitted(textController.text);
 
                                 textController.text = '';
                                 focusNode.requestFocus();

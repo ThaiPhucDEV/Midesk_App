@@ -123,7 +123,6 @@ class LocalNotificationService {
     print('payload $payload');
     // var db = DataParam.fromJson(payload);
     var data = jsonDecode(payload!);
-
 //SHow screen when have payload
     // var dataTitle = data['title'].toString().split('-');
     // var dataTitle2 = dataTitle.last.trim();

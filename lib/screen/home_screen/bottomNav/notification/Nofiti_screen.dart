@@ -193,9 +193,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
                               ticket_title: state.notifications[index]['title'],
                               voidCallback: () async {
                                 var id = state.notifications[index];
-                                await context
-                                    .read<NotificationCubit>()
-                                    .maskReadCubit(id: data, idNoti: id['id']);
+                                cubit.maskReadCubit(id: data, idNoti: id['id']);
 
                                 // ignore: use_build_context_synchronously
                                 Navigator.pushNamed(

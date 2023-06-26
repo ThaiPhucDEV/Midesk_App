@@ -20,6 +20,9 @@ class ConstantBase {
   static String getLabels = "v3/label"; // Future getLabels
   static String getCategorys = "v3/ticketCategory"; // Future getCategorys
 
+  // User Config SIP
+  static String getUserConfigSIP = "v3/call/infor";
+
   //Chat
   static String getAllChat = "v3/chat"; // Future fetchChat
   static String getMessageDetail =
@@ -31,7 +34,7 @@ class ConstantBase {
 
   // Notification
   static String maskReadAll = 'v2/notification/ViewAll/';
-  static String maskRead = 'v3/notification/View/';
+  static String maskRead = 'v2/notification/View/';
 
   /* ================================================================================================ */
 
