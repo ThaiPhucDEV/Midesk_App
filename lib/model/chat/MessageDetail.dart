@@ -455,10 +455,10 @@ class Users {
 
   factory Users.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Users(
-        fullname: jsonData['fullname'],
-        groupid: jsonData['groupid'],
-        datecreate: jsonData['datecreate'],
-        picture: jsonData['picture']);
+        fullname: jsonData['fullname'] ?? "",
+        groupid: jsonData['groupid'] ?? 0,
+        datecreate: jsonData['datecreate'] ?? 0,
+        picture: jsonData['picture'] ?? "");
   }
 
   Map<String, dynamic> toJson() {
@@ -480,9 +480,9 @@ class Group {
   const Group.empty({this.id = 0, this.group_name = '', this.group_type = 0});
   factory Group.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Group(
-        id: jsonData['id'],
-        group_name: jsonData['group_name'],
-        group_type: jsonData['group_type']);
+        id: jsonData['id'] ?? 0,
+        group_name: jsonData['group_name'] ?? "",
+        group_type: jsonData['group_type'] ?? 0);
   }
 
   Map<String, dynamic> toJson() {
