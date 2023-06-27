@@ -1,7 +1,4 @@
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
-
-import '../../model/chat/MessageDetail.dart';
 import '../../model/home/contacts/contacts.dart';
 import '../../model/home/ticket/ticket/category.dart';
 import '../../model/home/ticket/ticket/tags.dart';
@@ -161,7 +158,6 @@ class CloseChatCubit extends Cubit<CloseChatState> {
         stateStatus: StatusClose.success));
   }
 
-  @override
   Future fetchRequester() async {
     // emit(state.copyWith(ticketstatus: TicketDetailStatus.loading));
     var data = await ticketRepo.fetchRequester();

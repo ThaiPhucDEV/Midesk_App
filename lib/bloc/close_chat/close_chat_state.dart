@@ -64,6 +64,8 @@ class CloseChatState {
       StatusClose? stateStatus,
       String? category,
       String? status,
+      String? assign,
+      String? nameStatus,
       String? nameTag,
       int? idRequester,
       bool? loading}) {

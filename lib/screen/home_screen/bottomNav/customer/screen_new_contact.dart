@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -193,7 +194,12 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextFormField(
-          keyboardType: type,
+          keyboardType: type == TextInputType.phone
+              ? const TextInputType.numberWithOptions(decimal: true)
+              : TextInputType.name,
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+          ],
           textInputAction: TextInputAction.next,
           controller: controller,
           style: const TextStyle(fontWeight: FontWeight.bold),
