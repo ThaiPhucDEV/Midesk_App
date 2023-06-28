@@ -369,6 +369,47 @@ class TicketRepository {
     }
   }
 
+  Future closeChatRepo(int id) async {
+    try {
+      return await api.closeChat(id);
+    } catch (e) {
+      throw e;
+    }
+  }
+
+  Future updateTicketCloseChat(
+      {required String title,
+      required String content,
+      required int priority,
+      required String status,
+      required int category,
+      required int idRequester,
+      required int idAgent,
+      required int idTicket}) async {
+    try {
+      var rs = await api.updateTicketCloseChat(
+          category: category,
+          content: content,
+          idAgent: idAgent,
+          idRequester: idRequester,
+          idTicket: idTicket,
+          priority: priority,
+          status: status,
+          title: title);
+      return rs;
+    } on TimeOutException catch (e) {
+      return Future.error(e.message);
+    } on PageNotFoundException {
+      return Future.error('Page not found');
+    } on ManyRequestException {
+      return Future.error('Many requester to Server');
+    } on BadRequestException {
+      return Future.error("Bad Request");
+    } catch (e) {
+      return Future.error(e);
+    }
+  }
+
   Future updateAssignAgentTicket(
       {required int id, required int idAgent}) async {
     var rs = await api

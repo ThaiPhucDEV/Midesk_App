@@ -1,13 +1,13 @@
 part of 'close_chat_cubit.dart';
 
-enum StatusClose { init, loading, success, failure, exists }
+enum StatusClose { init, loading, success, failure, exists, closeSuccess }
 
 class CloseChatState {
   StatusClose stateStatus;
   String subject;
   Contacts request;
   String messenger;
-
+  int idCate;
   List<Tags> tags;
   List<dynamic> departments;
   List<dynamic> agents;
@@ -23,11 +23,13 @@ class CloseChatState {
   String idTag;
   bool loading = false;
   int idRequester;
+  int idAgent;
   CloseChatState(
       {this.subject = '',
       this.stateStatus = StatusClose.init,
       this.request = const Contacts.empty(),
       this.assign = '',
+      this.idCate = 0,
       this.nameStatus = '',
       this.messenger = '',
       this.colorTag = '',
@@ -41,6 +43,7 @@ class CloseChatState {
       this.status = '',
       this.nameTag = '',
       this.idTag = '',
+      this.idAgent = 0,
       this.loading = false,
       this.idRequester = 0});
 
@@ -67,6 +70,8 @@ class CloseChatState {
       String? assign,
       String? nameStatus,
       String? nameTag,
+      int? idAgent,
+      int? idCate,
       int? idRequester,
       bool? loading}) {
     return CloseChatState(
@@ -80,9 +85,11 @@ class CloseChatState {
       idTag: idTag ?? this.idTag,
       categorys: categorys ?? this.categorys,
       agents: agents ?? this.agents,
+      idAgent: idAgent ?? this.idAgent,
       request: request ?? this.request,
       stateStatus: stateStatus ?? this.stateStatus,
       assign: assign ?? this.assign,
+      idCate: idCate ?? this.idCate,
       category: category ?? this.category,
       status: status ?? this.status,
       nameTag: nameTag ?? this.nameTag,

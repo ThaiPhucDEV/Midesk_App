@@ -639,7 +639,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  customSnackBar(BuildContext context, String? phone) {
+  customSnackBar(BuildContext context, String phone) {
     print('\n==============================================\n');
     print(phone);
     showAdaptiveActionSheet(
@@ -671,7 +671,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ),
             onPressed: (context) {
               Navigator.of(context).pop();
-              _handleCall(phone!);
+              _handleCall(phone);
             }),
       ],
       cancelAction: CancelAction(title: const Text('Cancel')),

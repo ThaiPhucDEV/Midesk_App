@@ -8,6 +8,7 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview.dart';
@@ -16,7 +17,9 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 
+import '../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../../respository/chat_respository.dart';
 import '../../service/socket/socket_service_viewticket.dart';
 import 'Argument/agrument.dart';
 
@@ -114,6 +117,21 @@ class AppRoute {
             return ScreenNewContact();
           },
         );
+      case RoutePaths.screen_chatPage:
+        ArgChatPage agrument = settings.arguments as ArgChatPage;
+        return MaterialPageRoute<String>(
+          settings: settings,
+          builder: (context) {
+            return BlocProvider(
+              create: (context) =>
+                  ChatPageCubit(SocketChat(), ChatRepository()),
+              child: ChatPage(
+                chats: agrument.chat,
+                idKey: agrument.key,
+              ),
+            );
+          },
+        );
     }
     return null;
   }
@@ -134,4 +152,5 @@ class RoutePaths {
   static const String screen_setting = '/setting';
   static const String screen_createTicket = '/create_ticket';
   static const String screen_webView = '/webview';
+  static const String screen_chatPage = '/chat_page';
 }

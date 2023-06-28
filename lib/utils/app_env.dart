@@ -16,9 +16,9 @@ class AppEnvironment {
 
   String getApiURL() {
     if (kReleaseMode) {
-      return url;
+      return url_dev;
     } else {
-      return url;
+      return url_dev;
     }
   }
 

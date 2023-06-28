@@ -8,6 +8,8 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:html/dom.dart' as dom;
 
+import '../../components/chat_card.dart';
+
 class MessageView extends StatelessWidget {
   BaseMessenger chat;
   MessageView({
@@ -57,10 +59,9 @@ class MessageView extends StatelessWidget {
                           // if (!isSendByUser)
                           Container(
                             padding: const EdgeInsets.only(right: 8),
-                            child: const CircleAvatar(
+                            child: CircleAvatar(
                               radius: 14.0,
-                              backgroundImage:
-                                  AssetImage("assets/images/userunknow.png"),
+                              child: PreviewCardImage(url: chat.avatar),
                             ),
                           ),
                           buildContentMessage(chat, isSendByUser),

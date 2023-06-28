@@ -1,6 +1,7 @@
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 
 import '../../../libs/src/sip_ua_helper.dart';
+import '../../../model/chat/ChatMessage.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/newcontact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
@@ -11,6 +12,12 @@ class ArgWebView {
   final String title;
 
   ArgWebView(this.url, this.title);
+}
+
+class ArgChatPage {
+  ChatMessage chat;
+  String key;
+  ArgChatPage(this.chat, this.key);
 }
 
 class ArgNewTicket {

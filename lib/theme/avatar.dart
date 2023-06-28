@@ -47,7 +47,7 @@ class Avatar extends StatelessWidget {
     );
   }
 
-  bool getState(String? state){
+  bool getState(String? state) {
     if (state == 'Registered') return true;
     return false;
   }
@@ -55,34 +55,34 @@ class Avatar extends StatelessWidget {
   Widget _avatar(BuildContext context) {
     bool isState = getState(state);
     if (url != null) {
-      return Row(
+      return Row(children: [
+        Stack(
           children: [
-            Stack(
-              children: [
-                GestureDetector(
-                  child: CircleAvatar(
-                    radius: radius,
-                    backgroundImage: CachedNetworkImageProvider(url!),
-                    backgroundColor: Theme.of(context).cardColor,
-                  ),
+            GestureDetector(
+              child: CircleAvatar(
+                radius: radius,
+                backgroundImage: CachedNetworkImageProvider(url!),
+                backgroundColor: Theme.of(context).cardColor,
+              ),
+            ),
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Container(
+                height: 14,
+                width: 14,
+                decoration: BoxDecoration(
+                  color: isState ? Colors.green : Colors.red,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                      color: Theme.of(context).scaffoldBackgroundColor,
+                      width: 1),
                 ),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Container(
-                      height: 14,
-                      width: 14,
-                      decoration: BoxDecoration(
-                        color: isState ? Colors.green : Colors.red,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                            color: Theme.of(context).scaffoldBackgroundColor,
-                            width: 1),
-                      ),
-                    ),
-                  )
-              ],
-            )]);
+              ),
+            )
+          ],
+        )
+      ]);
     } else {
       return CircleAvatar(
         radius: radius,

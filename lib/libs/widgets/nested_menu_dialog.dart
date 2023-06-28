@@ -277,7 +277,16 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
     }
 
     List<NestedMenuItem> resultSearch = [];
-    resultSearch = searchItemsChild(currentMenuItems, query);
+    // resultSearch = searchItemsChild(currentMenuItems, query);
+
+    for (var element in List.from(currentMenuItems)) {
+      var data =
+          AdvancedSearch.removeVietnameseDiacritics(element.name.toLowerCase());
+
+      if (data.contains(query)) {
+        resultSearch.add(element);
+      }
+    }
     setState(() {
       currentMenuItems = resultSearch;
       check = resultSearch.isEmpty;
@@ -285,21 +294,21 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
   }
 }
 
-List<NestedMenuItem> searchItemsChild(
-    List<NestedMenuItem> items, String query) {
-  List<NestedMenuItem> result = [];
+// List<NestedMenuItem> searchItemsChild(
+//     List<NestedMenuItem> items, String query) {
+//   List<NestedMenuItem> result = [];
 
-  for (var item in items) {
-    if (item.name.toLowerCase().contains(query.toLowerCase())) {
-      result.add(item);
-    }
+//   for (var item in items) {
+//     if (item.name.toLowerCase().contains(query.toLowerCase())) {
+//       result.add(item);
+//     }
 
-    if (item.children != null) {
-      List<NestedMenuItem> childResults =
-          searchItemsChild(item.children, query);
-      result.addAll(childResults);
-    }
-  }
+//     if (item.children != null) {
+//       List<NestedMenuItem> childResults =
+//           searchItemsChild(item.children, query);
+//       result.addAll(childResults);
+//     }
+//   }
 
-  return result;
-}
+//   return result;
+// }

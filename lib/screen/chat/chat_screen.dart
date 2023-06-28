@@ -15,6 +15,7 @@ import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
@@ -22,6 +23,7 @@ import '../../components/text_customize.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
+import '../navigation/router.dart';
 
 class ChatsScreen extends StatefulWidget {
   ChatsScreen({Key? key, this.scrollController}) : super(key: key);
@@ -190,17 +192,20 @@ class _ChatsScreenState extends State<ChatsScreen> {
 
   Widget _buildBody(BuildContext ctt) {
     void onTap(ChatMessage chats) {
-      Navigator.push(
-        context,
-        CupertinoPageRoute(
-          builder: (context) => BlocProvider(
-            create: (context) => ChatPageCubit(SocketChat(), ChatRepository()),
-            child: ChatPage(chats: chats, idKey: chats.id_key),
-          ),
-        ),
-      ).then((value) {
-        _cubit.fetchChats(refresh: false);
-      });
+      ArgChatPage data = ArgChatPage(chats, chats.id_key);
+      Navigator.pushNamed<String>(context, RoutePaths.screen_chatPage,
+          arguments: data);
+      _cubit.fetchChats(refresh: false);
+      // Navigator.push(
+      //   context,
+      //   CupertinoPageRoute(
+      //     builder: (context) => BlocProvider(
+      //       create: (context) => ChatPageCubit(SocketChat(), ChatRepository()),
+      //       child: ChatPage(chats: chats, idKey: chats.id_key),
+      //     ),
+      //   ),
+      // ).then((value) {
+      // });
     }
 
     return RefreshIndicator(onRefresh: () async {

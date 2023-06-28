@@ -89,8 +89,7 @@ class _MyDialPadWidget extends State<DialPadWidget>
       mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
     }
 
-    widget._helper!
-        .call(dest, voiceonly: voiceonly, mediaStream: mediaStream);
+    widget._helper!.call(dest, voiceonly: voiceonly, mediaStream: mediaStream);
     return null;
   }
 
@@ -298,10 +297,8 @@ class _MyDialPadWidget extends State<DialPadWidget>
 
   @override
   void callStateChanged(Call call, CallState callState) {
-
     print('\n------------------------------------------------------\n');
-    print('[TEST] ${callState.state.toString()}');  
-
+    print('[TEST] ${callState.state.toString()}');
 
     if (callState.state == CallStateEnum.CALL_INITIATION) {
       Navigator.pushNamed(context, '/callscreen', arguments: call);

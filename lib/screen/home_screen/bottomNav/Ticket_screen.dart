@@ -65,9 +65,7 @@ class _TicketScreenState extends State<TicketScreen> {
 // ignore: prefer_typing_uninitialized_variables\
 
   void handle(RemoteMessage event) {
-    var data = User.fromJson(userMap);
-    var id = data.data_user.agent_id;
-    Future.wait([_bloc.fetchTickets(id: id), _bloc.getTotalTicketcubit()]);
+    Future.wait([_bloc.getTotalTicketcubit()]);
   }
 
   void _scrollListener() {

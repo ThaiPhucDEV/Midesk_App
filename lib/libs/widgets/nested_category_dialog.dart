@@ -89,8 +89,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         listCategorySelected.add(item.name);
                         bloc.onTapCategoryCubit(item.name);
                         bloc
-                            .changeCategory(
-                                data: item.name, idcate: item.id.toString())
+                            .changeCategory(data: item.name, idcate: item.id)
                             .whenComplete(() => Navigator.of(context).pop());
                         bloc.onTapCategoryCubit(item.name);
                       } else {
@@ -143,7 +142,7 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
         print('text SEARCH' + controller.text);
         if (controller.text.isEmpty) {
           check = false;
-        }else{
+        } else {
           hanldeSearch();
         }
       },
@@ -298,6 +297,5 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
       currentMenuItems = resultSearch;
       check = resultSearch.isEmpty;
     });
-
   }
 }

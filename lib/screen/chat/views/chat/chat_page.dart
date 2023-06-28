@@ -23,7 +23,9 @@ import '../../../../libs/src/sip_ua_helper.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../utils/date_common.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
+import '../../../home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
+import '../../components/chat_card.dart';
 import 'close_chat/screen_close_chat.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
@@ -247,9 +249,9 @@ class ChatPageChild extends State<ChatPage> {
       ),
       title: Row(
         children: [
-          const Flexible(
+          Flexible(
             child: CircleAvatar(
-              backgroundImage: AssetImage("assets/images/userunknow.png"),
+              child: PreviewCardImage(url: widget.chats.avatar),
             ),
           ),
           const SizedBox(width: kDefaultPadding * 0.7),

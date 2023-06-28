@@ -37,7 +37,7 @@ class ChatCard extends StatelessWidget {
                     PreviewCardImage(
                         url: url,
                         errorImage:
-                            const AssetImage('assets/images/error_ava3.png')),
+                            const AssetImage('assets/images/userunknow.png')),
                     Positioned(
                       right: 0,
                       bottom: 0,
@@ -323,11 +323,11 @@ class NetworkImageHandlerViewer extends StatefulWidget {
 
 class PreviewCardImage extends StatelessWidget {
   final String url;
-  final AssetImage errorImage;
-  const PreviewCardImage({
+  AssetImage? errorImage;
+  PreviewCardImage({
     Key? key,
     required this.url,
-    required this.errorImage,
+    this.errorImage,
   }) : super(key: key);
 
   @override
@@ -354,7 +354,8 @@ class PreviewCardImage extends StatelessWidget {
           borderRadius: BorderRadius.circular(25),
           color: Colors.white,
           image: DecorationImage(
-            image: errorImage,
+            image:
+                errorImage ?? const AssetImage('assets/images/userunknow.png'),
             fit: BoxFit.fill,
           ),
         ),
