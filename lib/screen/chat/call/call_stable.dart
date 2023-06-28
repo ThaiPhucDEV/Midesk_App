@@ -15,7 +15,7 @@ class CallContent extends StatelessWidget {
   Map<String, PageContentBuilder> routes = {
     '/': ([SIPUAHelper? helper, Object? arguments]) => DialPadWidget(helper),
     callScreen: ([SIPUAHelper? helper, Object? arguments]) =>
-        CallScreenWidget(),
+        CallScreenWidget(""),
   };
 
   Route<dynamic>? _onGenerateRoute(RouteSettings settings) {

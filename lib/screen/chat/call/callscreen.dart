@@ -4,7 +4,8 @@ import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'widgets/action_button.dart';
 
 class CallScreenWidget extends StatefulWidget {
-  const CallScreenWidget({super.key});
+  CallScreenWidget(this.remoteCall, {super.key});
+  String remoteCall;
 
   @override
   _MyCallScreenWidget createState() => _MyCallScreenWidget();
@@ -15,7 +16,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   late DateTime currentTime;
   Duration totalCallDuration = Duration.zero;
 
-  final TextEditingController _myController = TextEditingController();
   late Timer timer = Timer(Duration.zero, () {});
 
   late Timer _timerDots;
@@ -137,7 +137,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   String callId = '';
   var check = '';
   checkConfirm() {
-    MifoneSdkFlutter.instance.getRegistrationState();
 
     MifoneSdkFlutter.instance.setEventListener(
       (event) {
@@ -156,6 +155,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                 Duration timeElapsed = currentTime.difference(startTime);
                 timeText = formatTime(timeElapsed);
                 totalCallDuration = Duration.zero;
+                //callRemote = MifoneSdkFlutter.instance.getRemoteIdentity();
               });
             });
           });
@@ -195,7 +195,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     checkConfirm();
     Size sizeScreen = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: const Color(0xff202023),
+      backgroundColor: Colors.green,
       body: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -209,39 +209,24 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                 width: 70,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(50),
-                  color: const Color(0xff5AB873),
+                  color: Colors.white,
                 ),
-                child: const Center(
+                child: Center(
                     child: Text(
-                  'M',
-                  style: TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.w600),
+                  widget.remoteCall.isEmpty ? "U" : widget.remoteCall[0],
+                  style: const TextStyle(fontSize: 20, color: Color.fromARGB(255, 241, 92, 46), fontWeight: FontWeight.w600),
                 )),
               ),
               const SizedBox(
                 height: 10,
               ),
               Text(
-                callRemote ?? 'Unknown',
+                widget.remoteCall ?? 'Unknown',
                 style: const TextStyle(color: Colors.white, fontSize: 25),
               ),
               const SizedBox(
                 height: 10,
               ),
-              // Text(
-              //   checkConfir ? timeText : 'Calling...',
-              //   style: const TextStyle(color: Colors.white, fontSize: 20),
-              // ),
-              //  AnimatedBuilder(
-              //   animation: _dotsNotifier,
-              //   builder: (context, child) {
-              //     print('===============');
-              //     print(_dotsNotifier);
-              //     return Text(
-              //       'Calling$_dotsNotifier',
-              //       style: TextStyle(fontSize: 24),
-              //     );
-              //   },
-              // )
               ValueListenableBuilder<String>(
                 valueListenable: _dotsNotifier,
                 builder: (context, value, child) {
@@ -321,12 +306,12 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                 children: [
                   optionCall(
                       icon: Icon(
-                        Icons.volume_up_outlined,
+                         checkSpeaker ? Icons.volume_up_outlined : Icons.volume_down,
                         color: checkSpeaker ? Colors.white : Colors.grey[350],
                       ),
                       onPressed: () {
                         checkSpeaker = !checkSpeaker;
-                        MifoneSdkFlutter.instance.handleSpeaker(checkSpeaker);
+                        MifoneSdkFlutter.instance.handleSpeaker(!checkSpeaker);
                         setState(() {
                           checkSpeaker = !checkSpeaker;
                         });

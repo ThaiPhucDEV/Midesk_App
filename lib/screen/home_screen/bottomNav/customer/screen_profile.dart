@@ -503,51 +503,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ),
           ],
         )
-        // Row(
-        //   children: [
-        //     Expanded(
-        //       child: Text(
-        //         number,
-        //         style: const TextStyle(fontSize: 13.0),
-        //         overflow: TextOverflow.ellipsis,
-        //       ),
-        //     ),
-        //     Expanded(
-        //       child:
-        //       Row(
-        //         children: [
-        //           Padding(
-        //               padding: const EdgeInsets.only(left: 0.0, right: 8.0),
-        //               child:
-        //                   // InkWell(
-        //                   //   child: const Icon(
-        //                   //     Icons.phone,
-        //                   //     size: 15.0,
-        //                   //   ),
-        //                   //   onTap: () {
-        //                   //     customSnackBar(context,number);
-        //                   //   },
-        //                   // ),
-        //                   ElevatedButton(
-        //                 onPressed: () {
-        //                   // Action to perform when the button is pressed
-        //                 },
-        //                 style: ElevatedButton.styleFrom(
-        //                   shape: const CircleBorder(),
-        //                   //padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-        //                   primary: Colors.green,
-        //                 ),
-        //                 child: const Icon(
-        //                   Icons.call,
-        //                   color: Colors.white,
-        //                   size: 18,
-        //                 ),
-        //               )),
-        //         ],
-        //       ),
-        //     )
-        //   ],
-        // ),
         );
   }
 
@@ -679,11 +634,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   _handleCall(String phone) {
-    MifoneSdkFlutter.instance.makeCall('0768673001');
+    MifoneSdkFlutter.instance.makeCall(phone);
     Navigator.push(
         context,
         CupertinoPageRoute(
-          builder: (context) => const CallScreenWidget(),
+          builder: (context) => CallScreenWidget(phone),
         ));
   }
 

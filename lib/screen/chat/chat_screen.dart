@@ -63,22 +63,7 @@ class _ChatsScreenState extends State<ChatsScreen> {
     _cubit.fetchChats();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
-    //initRegister();
   }
-
-  // void initRegister() {
-  //   String sipProxy = 'sipproxy-vt.mipbx.vn';
-  //   String port = '5769';
-  //   String ext = '1234';
-  //   String password = 'dmfsdf3456536in1232020'; //@dmin123#$2020
-  //   String domain = '206d40.mipbx.vn';
-  //   String deviceName = 'Android (Galaxy S10 Plus)';
-  //   String platform = 'android';
-  //   String appId = '12312312312312';
-  //   String token = 'StringTokenFCM';
-  //   MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-  //       domain, deviceName, platform, appId, token);
-  // }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
     timer?.cancel();
