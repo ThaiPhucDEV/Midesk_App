@@ -280,8 +280,6 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                   deleteIconColor: kWhiteColor,
                                   onDeleted: state.ticket.isDeleted == 0
                                       ? () async {
-                                          var list =
-                                              await cubit.getLabelsCubit();
                                           if (widget.checkPer!) {
                                             if (state
                                                 .selectedLabels.isNotEmpty) {
