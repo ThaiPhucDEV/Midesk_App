@@ -212,7 +212,6 @@ class actionChangeStatus {
                                             Icons.highlight_remove_sharp),
                                         onPressed: () {
                                           txtTagController.clear();
-
                                           cubit.getTagsCubit();
                                         },
                                       )),

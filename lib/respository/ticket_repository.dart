@@ -371,7 +371,10 @@ class TicketRepository {
 
   Future closeChatRepo(int id) async {
     try {
-      return await api.closeChat(id);
+      var rs;
+      rs = await api.closeChat(id);
+      print('=DATA CLOS CHAT' + rs.toString());
+      return rs;
     } catch (e) {
       throw e;
     }

@@ -323,6 +323,7 @@ class TicketAPI {
       var rs = await _apiDioHttpProvider
           .dioPostRequest('${ConstantBase.closeChat}$id', body: body);
       print('==param close chat $rs');
+      return rs;
     } catch (e) {
       print('error ' + e.toString());
     }

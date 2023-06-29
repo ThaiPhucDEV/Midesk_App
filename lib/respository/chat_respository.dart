@@ -16,7 +16,7 @@ class ChatRepository {
         "limit": 10,
         "search": "name<like>$searched",
         "orderby": "id:DESC",
-        "message_handle": 1
+        // "message_handle": 1
       };
       final response = await apiDioHttpProvider
           .dioGetRequest(ConstantBase.getAllChat, params: params);

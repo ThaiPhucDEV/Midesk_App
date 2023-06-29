@@ -40,7 +40,11 @@ class _dialogSubjectState extends State<dialogSubject> {
               Navigator.of(context).pop();
             },
             child: const Text(AppString.textOk)),
-        TextButton(onPressed: () {}, child: const Text(AppString.textCancel))
+        TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+            child: const Text(AppString.textCancel))
       ],
       content: TextFormField(
         controller: controller,

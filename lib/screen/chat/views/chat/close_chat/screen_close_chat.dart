@@ -118,21 +118,20 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                 actions: [
                                   TextButton(
                                       onPressed: () async {
-                                        cubit
-                                            .updateTicketAll(
-                                                title: state.ticket.title,
-                                                category: state.idCate,
-                                                idAgent:
-                                                    state.ticket.assignAgent,
-                                                idRequester:
-                                                    state.ticket.requester,
-                                                idTicket: state.ticket.id,
-                                                priority: state.ticket.priority,
-                                                status: state.ticket.status)
-                                            .then((value) async {
-                                          await cubit.closeChat(
-                                              int.parse(widget.chat));
-                                        });
+                                        Future.wait([
+                                          cubit.updateTicketAll(
+                                              title: state.ticket.title,
+                                              category: state.idCate,
+                                              idAgent: state.ticket.assignAgent,
+                                              idRequester:
+                                                  state.ticket.requester,
+                                              idTicket: state.ticket.id,
+                                              priority: state.ticket.priority,
+                                              status: state.ticket.status),
+                                          cubit
+                                              .closeChat(int.parse(widget.chat))
+                                        ]);
+
                                         Navigator.of(context)
                                             .popUntil((route) => route.isFirst);
                                       },
@@ -189,6 +188,19 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                   state: state,
                   widget: state.ticket.title.isNotEmpty
                       ? TextFormField(
+                          readOnly: true,
+                          onTap: () {
+                            showDialog(
+                              context: context,
+                              builder: (context) {
+                                return BlocProvider.value(
+                                  value: cubit,
+                                  child:
+                                      dialogSubject(data: state.ticket.title),
+                                );
+                              },
+                            );
+                          },
                           controller: controller..text = state.ticket.title)
                       : divider()),
               itemColumn(context, title: AppString.textRequester, function: () {

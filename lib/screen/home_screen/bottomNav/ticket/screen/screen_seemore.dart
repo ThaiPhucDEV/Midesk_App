@@ -285,14 +285,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                                 .selectedLabels.isNotEmpty) {
                                               cubit.removeLabels();
                                             }
-                                            List<dynamic> data =
+                                            List<NestedMenuItem> data =
                                                 await cubit.getLabelsCubit();
                                             List<NestedMenuItem>
-                                                nestedMenuItems = data
-                                                    .map((item) =>
-                                                        NestedMenuItem.fromJson(
-                                                            item))
-                                                    .toList();
+                                                nestedMenuItems = data;
                                             // ignore: use_build_context_synchronously
                                             showDialog(
                                               context: context,
