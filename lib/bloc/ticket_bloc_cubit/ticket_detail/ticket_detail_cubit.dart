@@ -8,6 +8,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
+import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';
 import '../../../model/home/contacts/contacts.dart';
 import '../../../model/home/ticket/ticket/category.dart';
@@ -527,13 +528,38 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
-  Future searchTagCubit(String data) async {
+  Future searchTagCubit(String query) async {
+    List<Tags> searchResult = [];
     emit(state.copyWith(ticketstatus: StatusDetail.loadingTag));
-    await seemoreRepo.searchTagRepo(data).then((value) {
-      emit(state.copyWith(tags: value, ticketstatus: StatusDetail.success));
-    }).onError((error, stackTrace) {
+
+    for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+      query = query.replaceAll(
+          AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+      print('=QUERY=$query');
+    }
+    for (var element in state.tags) {
+      var data = element.name.toLowerCase();
+      for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+        data = data.replaceAll(
+            AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+      }
+      print('=DATA ELEMENT $data');
+      if (data.contains(query)) {
+        searchResult.add(element);
+      }
+    }
+    if (searchResult.isEmpty) {
       emit(state.copyWith(ticketstatus: StatusDetail.failureSearch));
-    });
+    } else {
+      emit(state.copyWith(
+          tags: searchResult, ticketstatus: StatusDetail.success));
+    }
+
+    // await seemoreRepo.searchTagRepo(data).then((value) {
+
+    // }).onError((error, stackTrace) {
+    //   emit(state.copyWith(ticketstatus: StatusDetail.failureSearch));
+    // });
   }
 
   //-get category
@@ -601,7 +627,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
           ticketstatus: StatusDetail.exitsTagLabel,
           mess: AppString.existsData('label')));
       emit(state.copyWith(ticketstatus: StatusDetail.success));
-    } else if (check == false) {
+    } else {
       await ticketRepo
           .updateTicketRepo(
               id: id, data: title, idLabel: idLabel, idRequester: idRequester)
@@ -628,36 +654,19 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     required Tags tag,
   }) async {
     emit(state.copyWith(ticketstatus: StatusDetail.loadingImage));
-    await seemoreRepo
-        .updateTagRepo(idTag: idTag, idTicket: idTicket)
-        .then((value) {
-      if (value['status'] == true) {
-        List<Tags> tagsOld = state.ticket.tags.toList();
-        if (tagsOld.map((e) => e.name).contains(tag.name)) {
-          emit(state.copyWith(
-            ticketstatus: StatusDetail.exitsTagLabel,
-            mess: AppString.existsData('tag'),
-          ));
-        } else {
-          tagsOld.add(tag);
-          emit(state.copyWith(
-              ticketstatus: StatusDetail.success,
-              ticket: state.ticket.copyWith(tags: tagsOld)));
-        }
-        if (tagsOld.isEmpty) {
-          tagsOld.add(tag);
-          emit(state.copyWith(
-              ticketstatus: StatusDetail.success,
-              ticket: state.ticket.copyWith(tags: tagsOld)));
-        }
-      }
-    }).onError((AppException error, stackTrace) {
-      if (error is PageNotFoundException) {
-        emit(state.copyWith(
-            ticketstatus: StatusDetail.updateTagLabelFail,
-            mess: AppString.textUpdateTagFailed));
-      }
-    });
+    List<Tags> tagsOld = state.ticket.tags.toList();
+    if (tagsOld.map((e) => e.name).contains(tag.name)) {
+      emit(state.copyWith(
+        ticketstatus: StatusDetail.exitsTagLabel,
+        mess: AppString.existsData('tag'),
+      ));
+    } else {
+      await seemoreRepo.updateTagRepo(idTag: idTag, idTicket: idTicket);
+      tagsOld.add(tag);
+      emit(state.copyWith(
+          ticketstatus: StatusDetail.success,
+          ticket: state.ticket.copyWith(tags: tagsOld)));
+    }
   }
 
   //delete tag

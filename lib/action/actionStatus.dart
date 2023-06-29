@@ -38,13 +38,13 @@ class actionChangeStatus {
     );
   }
 
-  void _onSearchTag() {
+  void _onSearchTag(String query) {
     debouncing(
-      function: () {
-        print('get search from keyword: ${txtTagController.text}');
-        cubit.searchTagCubit(txtTagController.text);
-      },
-    );
+        function: () {
+          print('get search from keyword: ${txtTagController.text}');
+          cubit.searchTagCubit(query);
+        },
+        waitForMs: 1000);
   }
 
   buildItemStatus(BuildContext context, List<dynamic> status, dynamic color,
@@ -188,8 +188,11 @@ class actionChangeStatus {
                                 elevation: 0,
                                 color: kF4F4F4,
                                 child: TextFormField(
-                                  onChanged: (_) {
-                                    _onSearchTag();
+                                  onChanged: (value) {
+                                    if (value.isEmpty) {
+                                      cubit.getTagsCubit();
+                                    }
+                                    _onSearchTag(value);
                                   },
                                   controller: txtTagController,
                                   decoration: InputDecoration(
@@ -231,14 +234,47 @@ class actionChangeStatus {
                                     builder: (context, state) {
                                       if (state.ticketstatus ==
                                           StatusDetail.failureSearch) {
-                                        return Center(
-                                          child: Text(
-                                            AppString.textSearchFailNameContact,
-                                            style: TextStyleCustom
-                                                .dynamicLightTextStyle(
-                                              fontStyle: FontStyle.italic,
+                                        return Column(
+                                          children: [
+                                            Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 8.0),
+                                              child: Center(
+                                                child: Text(
+                                                  AppString
+                                                      .textSearchFailNameContact,
+                                                  style: TextStyleCustom
+                                                      .dynamicLightTextStyle(
+                                                    fontStyle: FontStyle.italic,
+                                                  ),
+                                                ),
+                                              ),
                                             ),
-                                          ),
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.end,
+                                              children: [
+                                                Padding(
+                                                  padding:
+                                                      const EdgeInsets.only(
+                                                          right: 24.0),
+                                                  child: Text(
+                                                    'Suggest',
+                                                    style: TextStyleCustom
+                                                        .dynamicLightTextStyle(
+                                                            fontStyle: FontStyle
+                                                                .italic,
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w400),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            Expanded(child: buildSuccess(state))
+                                          ],
                                         );
                                       }
                                       if (state.ticketstatus ==
@@ -248,54 +284,7 @@ class actionChangeStatus {
                                       if (state.ticketstatus ==
                                           StatusDetail.success) {
                                         return loading
-                                            ? ListView.builder(
-                                                padding: EdgeInsets.zero,
-                                                itemBuilder: (context, index) {
-                                                  return GestureDetector(
-                                                    onTap: () {
-                                                      var db = state.tags;
-                                                      cubit.updateTagCubit(
-                                                          tag: db[index],
-                                                          idTag: state
-                                                              .tags[index]
-                                                              .idTag,
-                                                          idTicket:
-                                                              state.ticket.id);
-                                                      Navigator.pop(context);
-                                                    },
-                                                    child: Container(
-                                                        color: Colors.white,
-                                                        margin: const EdgeInsets
-                                                                .symmetric(
-                                                            horizontal: 20.0,
-                                                            vertical: 5.0),
-                                                        padding:
-                                                            const EdgeInsets
-                                                                .all(10.0),
-                                                        child: Row(
-                                                          children: [
-                                                            Text(state
-                                                                .tags[index]
-                                                                .name
-                                                                .toString()),
-                                                            Container(
-                                                              color: state
-                                                                  .tags[index]
-                                                                  .color
-                                                                  .toString()
-                                                                  .HextoColor(),
-                                                              height: 20.0,
-                                                              width: 20.0,
-                                                            )
-                                                          ],
-                                                          mainAxisAlignment:
-                                                              MainAxisAlignment
-                                                                  .spaceBetween,
-                                                        )),
-                                                  );
-                                                },
-                                                itemCount: state.tags.length,
-                                                shrinkWrap: true)
+                                            ? buildSuccess(state)
                                             : ItemLoading(title: ' ');
                                       }
                                       return ItemLoading(title: ' ');
@@ -314,5 +303,40 @@ class actionChangeStatus {
         }).whenComplete(() {
       return txtTagController.text = '';
     });
+  }
+
+  ListView buildSuccess(TicketDetailState state) {
+    return ListView.builder(
+        padding: EdgeInsets.zero,
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              var db = state.tags;
+              cubit.updateTagCubit(
+                  tag: db[index],
+                  idTag: state.tags[index].idTag,
+                  idTicket: state.ticket.id);
+              Navigator.pop(context);
+            },
+            child: Container(
+                color: Colors.white,
+                margin:
+                    const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                padding: const EdgeInsets.all(10.0),
+                child: Row(
+                  children: [
+                    Text(state.tags[index].name.toString()),
+                    Container(
+                      color: state.tags[index].color.toString().HextoColor(),
+                      height: 20.0,
+                      width: 20.0,
+                    )
+                  ],
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                )),
+          );
+        },
+        itemCount: state.tags.length,
+        shrinkWrap: true);
   }
 }
