@@ -8,8 +8,6 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:html/dom.dart' as dom;
 
-import '../../components/chat_card.dart';
-
 class MessageView extends StatelessWidget {
   BaseMessenger chat;
   MessageView({
@@ -40,55 +38,60 @@ class MessageView extends StatelessWidget {
       onTap: () {
         FocusScope.of(context).unfocus();
       },
-      child: Column(children: [
-        Align(
-          alignment:
-              isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
-          child: Container(
-            margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-            child: Column(
-              crossAxisAlignment: isSendByUser
-                  ? CrossAxisAlignment.end
-                  : CrossAxisAlignment.start,
-              children: [
-                (!isSendByUser)
-                    ? Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          // if (!isSendByUser)
-                          Container(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: CircleAvatar(
-                              radius: 14.0,
-                              child: PreviewCardImage(url: chat.avatar),
+      child: Padding(
+        padding: const EdgeInsets.only(top: kDefaultPadding),
+        child: Column(children: [
+          Align(
+            alignment:
+                isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+              child: Column(
+                crossAxisAlignment: isSendByUser
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 10),
+                  (!isSendByUser)
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // if (!isSendByUser)
+                            Container(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: const CircleAvatar(
+                                radius: 14.0,
+                                backgroundImage:
+                                    AssetImage("assets/images/userunknow.png"),
+                              ),
                             ),
-                          ),
-                          buildContentMessage(chat, isSendByUser),
-                        ],
-                      )
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          buildContentMessage(chat, isSendByUser),
-                          // if (!isSendByUser)
-                          Container(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: const CircleAvatar(
-                              radius: 14.0,
-                              backgroundImage:
-                                  AssetImage("assets/images/userunknow.png"),
+                            buildContentMessage(chat, isSendByUser),
+                          ],
+                        )
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            buildContentMessage(chat, isSendByUser),
+                            // if (!isSendByUser)
+                            Container(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: const CircleAvatar(
+                                radius: 14.0,
+                                backgroundImage:
+                                    AssetImage("assets/images/userunknow.png"),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                const SizedBox(height: 4),
-              ],
+                          ],
+                        ),
+                  const SizedBox(height: 4),
+                ],
+              ),
             ),
           ),
-        ),
-      ]),
+        ]),
+      ),
     );
   }
 

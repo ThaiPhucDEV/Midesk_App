@@ -1,13 +1,13 @@
-// ignore_for_file: sort_child_properties_last
-
 import 'dart:async';
+import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
@@ -21,15 +21,18 @@ import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src/sip_ua_helper.dart';
 import 'package:flutter/cupertino.dart';
+import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
+import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
+import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../utils/date_common.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
-import '../../../home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
-import '../../components/chat_card.dart';
 import 'close_chat/screen_close_chat.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../../../model/chat/QuickChat.dart';
+import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
@@ -42,12 +45,15 @@ class ChatPage extends StatefulWidget {
   ChatPageChild createState() => ChatPageChild();
 }
 
-class ChatPageChild extends State<ChatPage> {
+class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   late ChatPageCubit _cubit;
   List<List<BaseMessenger>> messageChat = [];
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
+  //
+  final SIPUAHelper? _helper = SIPUAHelper();
+  final List<types.Message> _messages = [];
   bool typing = false;
   @override
   void initState() {
@@ -128,6 +134,7 @@ class ChatPageChild extends State<ChatPage> {
         backgroundColor: 'E2E9F1'.HextoColor(),
         appBar: buildAppBar(context, state),
         body: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
                 child: ListView(
@@ -148,48 +155,14 @@ class ChatPageChild extends State<ChatPage> {
                     //         fontSize: 13, fontWeight: FontWeight.bold),
                     //   ),
                     // ),
-                    Padding(
-                      padding: const EdgeInsets.all(8.0),
-                      child: Row(
-                        children: [
-                          Expanded(child: SizedBox()),
-                          Expanded(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(vertical: 2.0),
-                              alignment: Alignment.center,
-                              decoration: const BoxDecoration(
-                                  color: Color.fromARGB(29, 0, 0, 0),
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(25.0))),
-                              child: Text(
-                                  DateCommon.dateTime(item.first.datecreate)
-                                      .toString(),
-                                  style: const TextStyle(fontSize: 10)),
-                            ),
-                          ),
-                          Expanded(child: SizedBox()),
-                        ],
+                    Align(
+                      alignment: Alignment.center,
+                      child: Text(
+                        DateCommon.dateTime(item.first.datecreate).toString(),
+                        style: const TextStyle(fontSize: 10),
                       ),
-                    )
-                  ],
-                  (state.canLoadmore == true)
-                      ? Container(
-                          padding: EdgeInsets.symmetric(vertical: 8.0),
-                          alignment: Alignment.center,
-                          child: const SizedBox.square(
-                            dimension: 20.0,
-                            child: CircularProgressIndicator(color: kThemeApp),
-                          ))
-                      : Container(
-                          alignment: Alignment.center,
-                          padding: const EdgeInsets.symmetric(vertical: 18.0),
-                          child: Text(
-                            'No messenger to loadmore ',
-                            style: TextStyleCustom.dynamicMediumTextStyle(
-                                textColor: Colors.black54,
-                                fontstyle: FontStyle.italic,
-                                fontSize: 14.0),
-                          )),
+                    ),
+                  ]
                 ])),
             BlocProvider.value(
               value: _cubit,
@@ -226,6 +199,51 @@ class ChatPageChild extends State<ChatPage> {
     return currentScroll >= (maxScroll * 0.9);
   }
 
+  Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
+      [bool voiceonly = false]) async {
+    if (phoneNumber == null || phoneNumber.isEmpty) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Target is empty.'),
+            content: const Text('Please enter a SIP URI or username!'),
+            actions: <Widget>[
+              TextButton(
+                child: const Text('Ok'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          );
+        },
+      );
+      return null;
+    }
+
+    final mediaConstraints = <String, dynamic>{'audio': true, 'video': true};
+
+    MediaStream mediaStream;
+
+    if (kIsWeb && !voiceonly) {
+      mediaStream =
+          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+      mediaConstraints['video'] = false;
+      MediaStream userStream =
+          await navigator.mediaDevices.getUserMedia(mediaConstraints);
+      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
+    } else {
+      mediaConstraints['video'] = !voiceonly;
+      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    }
+
+    // widget._helper!
+    //     .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
+    return null;
+  }
+
   AppBar buildAppBar(BuildContext context, ChatsPageState state) {
     SizeExtension().init(context);
     final f = DateFormat('hh:mm a');
@@ -249,9 +267,9 @@ class ChatPageChild extends State<ChatPage> {
       ),
       title: Row(
         children: [
-          Flexible(
+          const Flexible(
             child: CircleAvatar(
-              child: PreviewCardImage(url: widget.chats.avatar),
+              backgroundImage: AssetImage("assets/images/userunknow.png"),
             ),
           ),
           const SizedBox(width: kDefaultPadding * 0.7),
@@ -273,7 +291,7 @@ class ChatPageChild extends State<ChatPage> {
           icon: const Icon(null),
           // icon: const Icon(Icons.local_phone),
           onPressed: () {
-            //customSnackBar(context);
+            customSnackBar(context);
           },
         ),
         // IconButton(
@@ -299,7 +317,7 @@ class ChatPageChild extends State<ChatPage> {
                     child: Text(
                       "Close Chat",
                       style: TextStyle(
-                          color: Colors.red, fontWeight: FontWeight.w500),
+                          color: Colors.black, fontWeight: FontWeight.w500),
                     ),
                   ),
                   // const PopupMenuItem(
@@ -406,6 +424,68 @@ class ChatPageChild extends State<ChatPage> {
     return data;
   }
 
+  @override
+  void registrationStateChanged(RegistrationState state) {
+    setState(() {});
+  }
+
+  @override
+  void transportStateChanged(TransportState state) {}
+
+  @override
+  void callStateChanged(Call call, CallState callState) {
+    if (callState.state == CallStateEnum.CALL_INITIATION) {
+      // Navigator.push(
+      //   context,
+      //   CupertinoPageRoute(
+      //     builder: (context) => CallScreenWidget(helper, call),
+      //   ),
+      // );
+    }
+  }
+
+  @override
+  void onNewMessage(SIPMessageRequest msg) {
+    //Save the incoming message to DB
+    String? msgBody = msg.request.body as String?;
+    setState(() {
+      receivedMsg = msgBody;
+    });
+  }
+
+  @override
+  void onNewNotify(Notify ntf) {
+    // TODO: implement onNewNotify
+  }
+
+  customSnackBar(BuildContext context) {
+    showAdaptiveActionSheet(
+      context: context,
+      title: const Text(
+        'Would you like to call the number',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 16.0, color: Colors.black),
+      ),
+      androidBorderRadius: 30,
+      actions: <BottomSheetAction>[
+        BottomSheetAction(
+            title: widget.chats.phone.isEmpty
+                ? Text('Null Phone')
+                : Text(
+                    widget.chats.phone,
+                    style: const TextStyle(color: Colors.blue),
+                  ),
+            onPressed: (context) {
+              _handleCall(context, '8007');
+              // Navigator.of(context).pop();
+            }),
+      ],
+      cancelAction: CancelAction(
+          title: const Text(
+              'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+    );
+  }
+
   _buildActionPriority(BuildContext context, dynamic txt, Widget widget) {
     return showGeneralDialog(
         context: context,
@@ -427,18 +507,18 @@ class ChatPageChild extends State<ChatPage> {
                   color: kF4F4F4,
                 ),
                 child: DefaultTextStyle(
-                    style: const TextStyle(color: Colors.black),
+                    style: TextStyle(color: Colors.black),
                     child: Column(
                       children: [
                         Align(
                           alignment: Alignment.center,
                           child: Container(
-                            padding:
-                                const EdgeInsets.only(top: 30.0, bottom: 15.0),
                             child: Text(txt,
                                 style: const TextStyle(
                                     fontSize: 20.0,
                                     fontWeight: FontWeight.w600)),
+                            padding:
+                                const EdgeInsets.only(top: 30.0, bottom: 15.0),
                           ),
                         ),
                         const Padding(

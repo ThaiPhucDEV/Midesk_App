@@ -10,6 +10,7 @@ import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import '../../libs/src/sip_ua_helper.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
@@ -70,7 +71,6 @@ class _HomeScreenState extends State<HomeScreen> {
             });
 
     initSIPUser();
-    
   }
 
   initSIPUser() async {
@@ -379,6 +379,7 @@ class _HomeScreenState extends State<HomeScreen> {
           break;
         case 1:
           return ChatsScreen(
+            SIPUAHelper(),
             scrollController: scrollController,
           );
           break;
