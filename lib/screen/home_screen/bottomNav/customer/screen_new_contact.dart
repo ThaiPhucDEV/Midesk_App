@@ -171,8 +171,10 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                     _buildStyleTitle(AppString.textPhone),
                     Text('*', style: TextStyle(color: kRedColor))
                   ]),
-                  _buildTextFormField(
+                  _buildTextFormFieldPhone(
                       controller: editPhone, type: TextInputType.phone),
+                  // _buildTextFormField(
+                  //     controller: editPhone, type: TextInputType.phone),
                   _buildStyleTitle(AppString.textEmail),
                   _buildTextFormField(
                       type: TextInputType.text, controller: editEmail),
@@ -194,12 +196,7 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 15),
       child: TextFormField(
-          keyboardType: type == TextInputType.phone
-              ? const TextInputType.numberWithOptions(decimal: true)
-              : TextInputType.name,
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
-          ],
+          keyboardType: type,
           textInputAction: TextInputAction.next,
           controller: controller,
           style: const TextStyle(fontWeight: FontWeight.bold),
@@ -224,6 +221,39 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
                   borderSide: BorderSide(color: Colors.grey[350]!)))),
     );
   }
+}
+
+_buildTextFormFieldPhone({required controller, required TextInputType type}) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 15),
+    child: TextFormField(
+        keyboardType: TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
+        ],
+        textInputAction: TextInputAction.next,
+        controller: controller,
+        style: const TextStyle(fontWeight: FontWeight.bold),
+        validator: (value) {
+          if (value == null) {
+            return 'Please enter value';
+          } else if (value.length < 10 || value.length > 15) {
+            return 'Phone must be more than 10 characters and less than 15';
+          }
+          if (type == TextInputType.text &&
+              !value.contains("@") &&
+              value.isNotEmpty) {
+            return "Email should contains @";
+          }
+        },
+        onChanged: (_) {},
+        decoration: InputDecoration(
+            isDense: true,
+            focusedBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.grey[350]!)),
+            enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: Colors.grey[350]!)))),
+  );
 }
 
 _buildTextFormNoCondition({required controller}) {

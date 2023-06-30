@@ -17,6 +17,7 @@ import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
+import '../../../../home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 
 class ScreenCloseChat extends StatefulWidget {
   ScreenCloseChat({super.key, this.chat = ''});
@@ -32,10 +33,10 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
   TextEditingController controllerRequester = TextEditingController();
 
   Map<int, String> pris = {
-    0: AppString.textUrgent,
-    1: AppString.textHigh,
-    2: AppString.textNormal,
-    3: AppString.textLow
+    1: AppString.textUrgent,
+    2: AppString.textHigh,
+    3: AppString.textNormal,
+    4: AppString.textLow
   };
   final colorPri = [
     kUrgentPriority,
@@ -297,15 +298,22 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                   widget: state.ticket.priority == -1
                       ? divider()
                       : Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 5.0, horizontal: 12.0),
-                          decoration: BoxDecoration(
-                              color: buildColor(
-                                  context, namePriority(state.ticket.priority)),
-                              borderRadius: const BorderRadius.all(
-                                  Radius.circular(20.0))),
-                          child: Text(namePriority(state.ticket.priority)),
-                        )),
+                          height: 20.0,
+                          child: ItemPriority(
+                              selectedRadioPriority:
+                                  state.ticket.priority.toString()),
+                        )
+                  // Container(
+                  //     padding: const EdgeInsets.symmetric(
+                  //         vertical: 5.0, horizontal: 12.0),
+                  //     decoration: BoxDecoration(
+                  //         color: buildColor(
+                  //             context, namePriority(state.ticket.priority)),
+                  //         borderRadius: const BorderRadius.all(
+                  //             Radius.circular(20.0))),
+                  //     child: Text(namePriority(state.ticket.priority)),
+                  //   )
+                  ),
               itemColumn(context, title: AppString.textCategory,
                   function: () async {
                 cubit.removeSelectedCategories();
@@ -424,13 +432,27 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                   widget: state.ticket.status.isEmpty
                       ? divider()
                       : Container(
-                          child: Text(state.ticket.status),
-                          padding: EdgeInsets.symmetric(
-                              vertical: 5.0, horizontal: 12.0),
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 2.0, horizontal: 6.0),
                           decoration: BoxDecoration(
                               color: buildColor(context, state.ticket.status),
                               borderRadius:
                                   BorderRadius.all(Radius.circular(20.0))),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                state.ticket.status,
+                                style: TextStyle(
+                                    fontSize: 10.0, color: kWhiteColor),
+                              ),
+                              const Icon(
+                                Icons.highlight_remove_sharp,
+                                color: kWhiteColor,
+                                size: 14,
+                              )
+                            ],
+                          ),
                         )),
               itemColumn(context, title: AppString.textTag, function: () {
                 _buildActionTag(context, state);
@@ -448,7 +470,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                     borderRadius: const BorderRadius.all(
                                         Radius.circular(20.0))),
                                 padding: const EdgeInsets.symmetric(
-                                    vertical: 5.0, horizontal: 12.0),
+                                    vertical: 3.0, horizontal: 12.0),
                                 child: Text(i.name,
                                     style: const TextStyle(color: kWhiteColor)),
                               )

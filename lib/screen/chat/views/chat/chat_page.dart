@@ -364,7 +364,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 },
                 icon: const Icon(
                   Icons.more_vert_rounded,
-                  color: Colors.white,
+                  color: Color.fromARGB(255, 15, 12, 12),
                 ),
                 offset: const Offset(40, 50.0),
               ),

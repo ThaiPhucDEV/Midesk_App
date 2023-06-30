@@ -39,13 +39,13 @@ class MessageView extends StatelessWidget {
         FocusScope.of(context).unfocus();
       },
       child: Padding(
-        padding: const EdgeInsets.only(top: kDefaultPadding),
+        padding: const EdgeInsets.only(top: 0),
         child: Column(children: [
           Align(
             alignment:
                 isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
             child: Container(
-              margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+              margin: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 crossAxisAlignment: isSendByUser
                     ? CrossAxisAlignment.end
