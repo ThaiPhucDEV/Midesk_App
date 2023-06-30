@@ -19,6 +19,7 @@ import 'package:midesk/theme/image.dart';
 
 import '../../components/text_customize.dart';
 import '../../libs/src/sip_ua_helper.dart';
+import '../../libs/widgets/empty_data_widget.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
@@ -76,38 +77,6 @@ class _ChatsScreenState extends State<ChatsScreen>
     _cubit.fetchChats();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
-    helper!.addSipUaHelperListener(this);
-    // ConnectedRTCService().initial(
-    //     routerProxy: 'https://sipproxy02-2020.mipbx.vn',
-    //     webHost: 'sipproxy03-2020.mipbx.vn:4533',
-    //     webSocketUrl: 'wss://sipproxy03-2020.mipbx.vn:4533/ws',
-    //     sip_uri: 'sip:1223@pbx57.mipbx.vn',
-    //     auth_user: '1223',
-    //     password: '5353bc6962959e2a10e449ca642a5ac',
-    //     display_name: '1223');
-
-    // print('Day la trang thai:   ${EnumHelper.getName(ConnectedRTCService().helper?.registerState.state)}');
-
-    initialRegister();
-  }
-
-  // n
-  void initialRegister() {
-    final Map<String, String> _wsExtraHeaders = {
-      'Origin': ' https://sipproxy02-2020.mipbx.vn',
-      'Host': 'sipproxy03-2020.mipbx.vn:4533'
-    };
-    UaSettings settings = UaSettings();
-    settings.webSocketUrl = "wss://sipproxy03-2020.mipbx.vn:4533/ws";
-    settings.webSocketSettings.extraHeaders = _wsExtraHeaders;
-    settings.webSocketSettings.allowBadCertificate = true;
-    settings.uri = "sip:1223@pbx57.mipbx.vn";
-    settings.authorizationUser = "1223";
-    settings.password = "5353bc6962959e2a10e449ca642a5ac";
-    settings.displayName = "1223";
-    settings.userAgent = 'Sip Client';
-    settings.dtmfMode = DtmfMode.RFC2833;
-    helper!.start(settings);
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -281,39 +250,42 @@ class _ChatsScreenState extends State<ChatsScreen>
           child: Column(
             children: [
               Expanded(
-                child: ListView.builder(
-                  key: refreshKey,
-                  shrinkWrap: true,
-                  controller: widget.scrollController,
-                  itemBuilder: (context, index) {
-                    if (index == posts.length) {
-                      return Container(
-                        color: Colors.white,
-                        child: Align(
-                            alignment: Alignment.center,
-                            child: (state.canLoadmore == true)
-                                ? const Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(vertical: 8.0),
-                                    child: CircularProgressIndicator(
-                                      color: kThemeApp,
-                                    ),
-                                  )
-                                : const Text(
-                                    'No chat to load!',
-                                    style: TextStyle(
-                                        fontSize: 14.0, color: Colors.black54),
-                                  )),
-                      );
-                    }
-                    return ChatCard(
-                        chats: posts[index],
-                        press: () {
-                          onTap(posts[index]);
-                        });
-                  },
-                  itemCount: posts.length + 1,
-                ),
+                child: (posts.isEmpty)
+                    ? EmptyDataWidget()
+                    : ListView.builder(
+                        key: refreshKey,
+                        shrinkWrap: true,
+                        controller: widget.scrollController,
+                        itemBuilder: (context, index) {
+                          if (index == posts.length) {
+                            return Container(
+                              color: Colors.white,
+                              child: Align(
+                                  alignment: Alignment.center,
+                                  child: (state.canLoadmore == true)
+                                      ? const Padding(
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: 8.0),
+                                          child: CircularProgressIndicator(
+                                            color: kThemeApp,
+                                          ),
+                                        )
+                                      : const Text(
+                                          'No chat to load!',
+                                          style: TextStyle(
+                                              fontSize: 14.0,
+                                              color: Colors.black54),
+                                        )),
+                            );
+                          }
+                          return ChatCard(
+                              chats: posts[index],
+                              press: () {
+                                onTap(posts[index]);
+                              });
+                        },
+                        itemCount: posts.length + 1,
+                      ),
               ),
             ],
           ),

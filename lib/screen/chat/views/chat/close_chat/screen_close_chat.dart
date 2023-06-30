@@ -81,8 +81,8 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                 actions: [
                   TextButton(
                       onPressed: () {
-                        Navigator.of(context)
-                            .popUntil(ModalRoute.withName("/chat_page"));
+                        Navigator.of(context).pop();
+                        // .popUntil(ModalRoute.withName("/chat_page"));
                         // Navigator.popUntil(
                         //     context, ModalRoute.withName('/chat_page'));
                       },
@@ -122,7 +122,8 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                         Future.wait([
                                           cubit.updateTicketAll(
                                               title: state.ticket.title,
-                                              category: state.idCate,
+                                              category:
+                                                  int.tryParse(state.idCate),
                                               idAgent: state.ticket.assignAgent,
                                               idRequester:
                                                   state.ticket.requester,

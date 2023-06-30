@@ -95,7 +95,8 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         listCategorySelected.add(item.name);
                         bloc.onTapCategoryCubit(item.name);
                         bloc
-                            .changeCategory(data: item.name, idcate: item.id)
+                            .changeCategory(
+                                data: item.name, idcate: item.id.toString())
                             .whenComplete(() => Navigator.of(context).pop());
                         bloc.onTapCategoryCubit(item.name);
                       } else {

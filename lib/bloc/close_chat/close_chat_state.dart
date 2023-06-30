@@ -7,7 +7,7 @@ class CloseChatState {
   String subject;
   Contacts request;
   String messenger;
-  int idCate;
+  String idCate;
   List<Tags> tags;
   List<dynamic> departments;
   List<dynamic> agents;
@@ -29,7 +29,7 @@ class CloseChatState {
       this.stateStatus = StatusClose.init,
       this.request = const Contacts.empty(),
       this.assign = '',
-      this.idCate = 0,
+      this.idCate = '',
       this.nameStatus = '',
       this.messenger = '',
       this.colorTag = '',
@@ -71,7 +71,7 @@ class CloseChatState {
       String? nameStatus,
       String? nameTag,
       int? idAgent,
-      int? idCate,
+      String? idCate,
       int? idRequester,
       bool? loading}) {
     return CloseChatState(

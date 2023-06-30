@@ -110,7 +110,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     emit(state.copyWith(onTapCategory: []));
   }
 
-  Future changeCategory({required String data, int? idcate}) async {
+  Future changeCategory({required String data, String? idcate}) async {
     emit(state.copyWith(
         stateStatus: StatusClose.success, category: data, idCate: idcate
         // state: StateStatus.success, idCategory: idcate

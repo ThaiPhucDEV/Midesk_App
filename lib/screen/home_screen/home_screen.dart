@@ -89,14 +89,11 @@ class _HomeScreenState extends State<HomeScreen> {
     print(value);
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
-    print('\n=================================================\n');
-    print(parseData);
-    print(decodedData['d']);
     String sipProxy = decodedData['pr'];
-    String port = decodedData['port'];
+    String port = '${decodedData['wss']}';
     String ext = decodedData['u'];
     String password =
-        decodedData['pass']; //@dmin123#$2020 dmfsdf3456536in1232020
+        decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
     String domain = decodedData['d'];
     String platform = 'android';
     String appId = '12312312312312';
