@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:intl/intl.dart';
@@ -60,10 +61,10 @@ class MessageView extends StatelessWidget {
                             // if (!isSendByUser)
                             Container(
                               padding: const EdgeInsets.only(right: 8),
-                              child: const CircleAvatar(
+                              child: CircleAvatar(
                                 radius: 14.0,
                                 backgroundImage:
-                                    AssetImage("assets/images/userunknow.png"),
+                                    CachedNetworkImageProvider(chat.avatar),
                               ),
                             ),
                             buildContentMessage(chat, isSendByUser),

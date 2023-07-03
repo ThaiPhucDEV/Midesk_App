@@ -2460,9 +2460,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         priority: state.dataPriority,
         status: state.dataStatus,
         title: state.ticket.title);
-    // _cubit.changeUpdate(isSend: false);
-    // txtWriteReplyController.clear();
-    // _cubit.changeVisible(payload: true);
+    _cubit.changeUpdate(isSend: false);
+    txtWriteReplyController.clear();
+    _cubit.changeVisible(payload: true);
   }
 
   dropdownCallback(String? selectedValue) {

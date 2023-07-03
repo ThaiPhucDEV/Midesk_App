@@ -84,8 +84,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchData({required int id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
-    await _chatPageRepository.fetchingMessage(1, id)!.then((value) {
+    await _chatPageRepository.fetchingMessage(1, id).then((value) {
       var newData = value.data;
+      if (newData.to < 10 || newData.total <= 10) {
+        emit(state.copyWith(canLoadmore: false));
+      }
       emit(state.copyWith(
           status: Status.success,
           chatContact: newData.chatContact,
@@ -100,7 +103,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchDataLoadMore({required int id, bool refresh = false}) async {
     emit(state.copyWith(page: state.page + 1));
-    await _chatPageRepository.fetchingMessage(state.page, id)!.then((value) {
+    await _chatPageRepository.fetchingMessage(state.page, id).then((value) {
       var newData = value.data.chatData.data;
       var oldData = state.chatData;
       oldData.addAll(newData);

@@ -36,7 +36,7 @@ class ChatRepository {
     }
   }
 
-  Future<ResponseMessage>? fetchingMessage(int? page, int? id) async {
+  Future<ResponseMessage> fetchingMessage(int page, int? id) async {
     final apiDioHttpProvider = DioHttpProvider();
 
     try {

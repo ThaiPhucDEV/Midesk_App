@@ -64,7 +64,7 @@ class ChatCubit extends Cubit<ChatState> {
     var oldChats = <ChatMessage>[];
     if (refresh == true) {
       emit(state.copyWith(
-          status: StateStatus.loading, page: 1, chats: oldChats));
+          status: StateStatus.loading, page: page, chats: oldChats));
     }
     ChatRepository().fetchChat(page: page).then((response) {
       var newData = response['data']['data'] != null
@@ -98,12 +98,10 @@ class ChatCubit extends Cubit<ChatState> {
         emit(state.copyWith(canLoadmore: true));
       }
       if (data.isEmpty || data == []) {
-        emit(
-          state.copyWith(
-              status: StateStatus.searchFailure,
-              mess: AppString.textSearchFailNameContact,
-              canLoadmore: false),
-        );
+        emit(state.copyWith(
+            status: StateStatus.searchFailure,
+            mess: AppString.textSearchFailNameContact,
+            canLoadmore: false));
       }
       emit(
         state.copyWith(

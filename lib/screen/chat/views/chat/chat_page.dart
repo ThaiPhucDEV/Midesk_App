@@ -136,7 +136,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   for (var data in state.newListen) MessageView(chat: data),
                   for (var item in messageChat) ...[
                     for (var chatView in item) MessageView(chat: chatView),
-
                     // Container(
                     //   margin: const EdgeInsets.only(right: 12),
                     //   alignment: Alignment.centerRight,
@@ -168,7 +167,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                           alignment: Alignment.center,
                           margin: EdgeInsets.symmetric(vertical: 8.0),
                           child: Text(
-                            'No more chat to load!',
+                            'No more chat to load ',
                             style: TextStyle(
                                 fontStyle: FontStyle.italic,
                                 fontSize: 14.0,
