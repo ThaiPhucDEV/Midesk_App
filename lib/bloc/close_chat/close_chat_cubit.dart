@@ -78,7 +78,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     });
   }
 
-  Future updateTicketAll(
+  Future createChat(
       {String? title,
       String? content,
       int? priority,
@@ -88,7 +88,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
       int? idAgent,
       required int idTicket}) async {
     await ticketRepo
-        .updateTicketCloseChat(
+        .createCloseChat(
             category: category ?? state.ticket.category,
             content: content ?? "",
             idAgent: idAgent ?? state.ticket.assignAgent,
@@ -102,7 +102,8 @@ class CloseChatCubit extends Cubit<CloseChatState> {
       //     await ticketRepo.fetchTicketDetail(idTicket.toString());
       emit(state.copyWith(stateStatus: StatusClose.closeSuccess));
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(stateStatus: StatusClose.failure, messenger: error));
+      emit(state.copyWith(
+          stateStatus: StatusClose.createFailed, messenger: error));
     });
   }
 
@@ -166,14 +167,29 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   Future fetchTicketClose({required String id}) async {
     emit(state.copyWith(stateStatus: StatusClose.loading));
     await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
-      emit(state.copyWith(ticket: value, stateStatus: StatusClose.success));
+      emit(state.copyWith(
+          ticket: value,
+          stateStatus: StatusClose.success,
+          hasData: state.hasData = true,
+          titleSubjectFirst: value.title));
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(messenger: error, stateStatus: StatusClose.failure));
+      if (error == 'Page not found') {
+        emit(state.copyWith(
+            messenger: error,
+            hasData: state.hasData = false,
+            stateStatus: StatusClose.failure));
+      }
     });
   }
 
   changeIdRequester({required int data}) {
     emit(state.copyWith(idRequester: data));
+  }
+
+  setTitleSubjectFirst() {
+    emit(state.copyWith(
+        stateStatus: StatusClose.success,
+        ticket: state.ticket.copyWith(title: state.titleSubjectFirst)));
   }
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {

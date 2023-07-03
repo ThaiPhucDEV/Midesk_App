@@ -42,6 +42,7 @@ class _dialogSubjectState extends State<dialogSubject> {
             child: const Text(AppString.textOk)),
         TextButton(
             onPressed: () {
+              cubit.setTitleSubjectFirst();
               Navigator.of(context).pop();
             },
             child: const Text(AppString.textCancel))

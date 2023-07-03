@@ -1,6 +1,14 @@
 part of 'close_chat_cubit.dart';
 
-enum StatusClose { init, loading, success, failure, exists, closeSuccess }
+enum StatusClose {
+  init,
+  loading,
+  failure,
+  success,
+  createFailed,
+  exists,
+  closeSuccess
+}
 
 class CloseChatState {
   StatusClose stateStatus;
@@ -24,6 +32,8 @@ class CloseChatState {
   bool loading = false;
   int idRequester;
   int idAgent;
+  String titleSubjectFirst;
+  bool hasData = false;
   CloseChatState(
       {this.subject = '',
       this.stateStatus = StatusClose.init,
@@ -40,10 +50,12 @@ class CloseChatState {
       this.onTapCategory = const [],
       this.category = '',
       this.ticket = const Ticketdetail.empty(),
+      this.titleSubjectFirst = '',
       this.status = '',
       this.nameTag = '',
       this.idTag = '',
       this.idAgent = 0,
+      this.hasData = false,
       this.loading = false,
       this.idRequester = 0});
 
@@ -66,10 +78,12 @@ class CloseChatState {
       String? idTag,
       StatusClose? stateStatus,
       String? category,
+      String? titleSubjectFirst,
       String? status,
       String? assign,
       String? nameStatus,
       String? nameTag,
+      bool? hasData,
       int? idAgent,
       String? idCate,
       int? idRequester,
@@ -85,6 +99,7 @@ class CloseChatState {
       idTag: idTag ?? this.idTag,
       categorys: categorys ?? this.categorys,
       agents: agents ?? this.agents,
+      titleSubjectFirst: titleSubjectFirst ?? this.titleSubjectFirst,
       idAgent: idAgent ?? this.idAgent,
       request: request ?? this.request,
       stateStatus: stateStatus ?? this.stateStatus,
@@ -95,6 +110,7 @@ class CloseChatState {
       nameTag: nameTag ?? this.nameTag,
       nameStatus: nameStatus ?? this.nameStatus,
       loading: loading ?? this.loading,
+      hasData: hasData ?? this.hasData,
       idRequester: idRequester ?? this.idRequester,
     );
   }

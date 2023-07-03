@@ -22,8 +22,7 @@ import 'screen_tickets_contact.dart';
 
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
-  ScreenInformation({Key? key, required this.id})
-      : super(key: key);
+  ScreenInformation({Key? key, required this.id}) : super(key: key);
   int id;
 
   //Contact contact;
@@ -140,6 +139,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   // },
                   children: [
                     ScreenProfile(
+                      image: state.contact.address,
                       contact: state.contact,
                       type: typeScreen.fromTicket,
                     ),

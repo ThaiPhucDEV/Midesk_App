@@ -534,8 +534,10 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     emit(state.copyWith(ticketstatus: StatusDetail.loadingTag));
 
     for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
-      query = query.replaceAll(
-          AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+      query = query
+          .replaceAll(
+              AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i])
+          .toLowerCase();
       print('=QUERY=$query');
     }
     for (var element in state.tags) {
@@ -550,7 +552,9 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       }
     }
     if (searchResult.isEmpty) {
-      emit(state.copyWith(ticketstatus: StatusDetail.failureSearch));
+      var readData = await TagService().readFile();
+      emit(state.copyWith(
+          ticketstatus: StatusDetail.failureSearch, tags: readData));
     } else {
       emit(state.copyWith(
           tags: searchResult, ticketstatus: StatusDetail.success));

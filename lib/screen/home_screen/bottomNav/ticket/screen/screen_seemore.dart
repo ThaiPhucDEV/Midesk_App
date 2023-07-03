@@ -229,6 +229,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     onPressed: state.ticket.isDeleted == 0
                         ? () {
                             if (widget.checkPer!) {
+                              //blocprovider.value
                               action.actionshowDialogTag(
                                   context, AppString.textTag);
                             }

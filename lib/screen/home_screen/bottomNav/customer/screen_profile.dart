@@ -1,5 +1,6 @@
 // ignore_for_file: camel_case_types
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -27,10 +28,15 @@ typedef ButtonCallback = void Function();
 
 // ignore: must_be_immutable
 class ScreenProfile extends StatefulWidget {
-  ScreenProfile({Key? key, required this.contact, required this.type})
+  ScreenProfile(
+      {Key? key,
+      required this.contact,
+      required this.type,
+      required this.image})
       : super(key: key);
   Contact contact;
   typeScreen type;
+  String image;
 
   @override
   State<ScreenProfile> createState() => _ScreenProfileState();
@@ -94,38 +100,38 @@ class _ScreenProfileState extends State<ScreenProfile> {
         return Scaffold(
           appBar: widget.type == typeScreen.fromChat
               ? AppBar(
-                  actions: const [
-                    // PopupMenuButton<int>(
-                    //   itemBuilder: (context) => [
-                    //     const PopupMenuItem(
-                    //       value: 1,
-                    //       child: Text(
-                    //         "Edit",
-                    //         style: TextStyle(
-                    //             color: Colors.black,
-                    //             fontWeight: FontWeight.w500),
+                  actions: [
+                    //   PopupMenuButton<int>(
+                    //     itemBuilder: (context) => [
+                    //       const PopupMenuItem(
+                    //         value: 1,
+                    //         child: Text(
+                    //           "Edit",
+                    //           style: TextStyle(
+                    //               color: Colors.black,
+                    //               fontWeight: FontWeight.w500),
+                    //         ),
                     //       ),
+                    //     ],
+                    //     onSelected: (int menu) {
+                    //       if (menu == 1) {
+                    //         BlocProvider.of<ContactsCubit>(context)
+                    //             .isEdit(state.isEdit);
+                    //       }
+                    //       // else if (menu == 2) {
+                    //       //   Navigator.of(context).push(
+                    //       //       CupertinoPageRoute(builder: (context) => TicketPage()));
+                    //       // } else if (menu == 3) {
+                    //       //   _buildActionPriority(context, 'Leave Conversation',
+                    //       //       _buildItemPriority(context, priority, colorPri));
+                    //       // }
+                    //     },
+                    //     icon: const Icon(
+                    //       Icons.more_vert_rounded,
+                    //       color: Colors.white,
                     //     ),
-                    //   ],
-                    //   onSelected: (int menu) {
-                    //     if (menu == 1) {
-                    //       BlocProvider.of<ContactsCubit>(context)
-                    //           .isEdit(state.isEdit);
-                    //     }
-                    //     // else if (menu == 2) {
-                    //     //   Navigator.of(context).push(
-                    //     //       CupertinoPageRoute(builder: (context) => TicketPage()));
-                    //     // } else if (menu == 3) {
-                    //     //   _buildActionPriority(context, 'Leave Conversation',
-                    //     //       _buildItemPriority(context, priority, colorPri));
-                    //     // }
-                    //   },
-                    //   icon: const Icon(
-                    //     Icons.more_vert_rounded,
-                    //     color: Colors.white,
-                    //   ),
-                    //   offset: const Offset(40, 50.0),
-                    // )
+                    //     offset: const Offset(40, 50.0),
+                    //   )
                     IconButton(
                       onPressed: null,
                       icon: Icon(null),
@@ -211,11 +217,16 @@ class _ScreenProfileState extends State<ScreenProfile> {
       padding: const EdgeInsets.all(15.0),
       child: Column(children: [
         Container(
-          padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
-          child: const CircleAvatar(
-            radius: 40.0,
-            backgroundImage: AssetImage('assets/images/userunknow.png'),
-          ),
+          padding: EdgeInsets.only(top: 20.0, bottom: 20.0),
+          child: !(widget.image.contains('https'))
+              ? CircleAvatar(
+                  radius: 40.0,
+                  backgroundImage: AssetImage("assets/images/userunknow.png"),
+                )
+              : CircleAvatar(
+                  radius: 40.0,
+                  backgroundImage: CachedNetworkImageProvider(widget.image),
+                ),
         ),
         Text(
           widget.contact.fullname,
@@ -449,61 +460,58 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   _buildItemPhone(BuildContext context, {required String number}) {
-    return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2.0),
-        child: Row(
-          children: [
-            Text(
-              number,
-              style: const TextStyle(fontSize: 13),
-            ),
-            const SizedBox(width: 4),
-            ElevatedButton(
-              onPressed: () {
-                // customSnackBar(context,number);
-                if (!isValidPhoneNumber(number)) {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        title: const Text('Error'),
-                        content: const Text('Incorrect phone number'),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            child: const Text('OK'),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                } else {
-                  customSnackBar(context, number);
-                }
-              },
-              style: ButtonStyle(
-                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                  RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(50),
-                  ),
-                ),
-                backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
-                minimumSize: MaterialStateProperty.all(const Size(10, 30)),
-                padding: MaterialStateProperty.all(const EdgeInsets.all(10)),
-                textStyle:
-                    MaterialStateProperty.all(const TextStyle(fontSize: 16)),
-              ),
-              child: const Icon(
+    return Row(
+      // crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            number,
+            style:
+                const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis),
+          ),
+        ),
+        Flexible(
+          child: GestureDetector(
+            onTap: () {
+              // customSnackBar(context,number);
+              if (!isValidPhoneNumber(number)) {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AlertDialog(
+                      title: const Text('Error'),
+                      content: const Text('Incorrect phone number'),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text('OK'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              } else {
+                customSnackBar(context, number);
+              }
+            },
+            child: Container(
+              padding: EdgeInsets.all(6.0),
+              child: Icon(
                 Icons.call,
                 color: Colors.white,
                 size: 13,
               ),
+              decoration: BoxDecoration(
+                  color: Colors.green,
+                  borderRadius: BorderRadius.all(Radius.circular(20.0))),
             ),
-          ],
-        )
-        );
+          ),
+        ),
+      ],
+    );
   }
 
   _buildItem(

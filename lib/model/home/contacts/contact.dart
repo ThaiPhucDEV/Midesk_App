@@ -37,7 +37,7 @@ class Contact {
       this.birthday = '',
       this.facebookName = '',
       this.zaloName = '',
-      this.position = '',
+      this.position = 'x',
       this.relationTitle = '',
       this.relationColor = '',
       this.groupTitle = '',

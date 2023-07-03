@@ -5,6 +5,7 @@ import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
 
+import '../../libs/widgets/advanced_search.dart';
 import '../../model/home/contacts/contacts.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../network/app_exception.dart';
@@ -328,6 +329,43 @@ class TicketNewCubit extends Cubit<TicketNewState> {
       emit(state.copyWith(state: StateStatus.success, categorys: readData));
       return readData;
     }
+  }
+
+  Future searchTagCubit(String query) async {
+    List<Tags> searchResult = [];
+    // emit(state.copyWith(ticketstatus: StatusDetail.loadingTag));
+
+    for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+      query = query
+          .replaceAll(
+              AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i])
+          .toLowerCase();
+      print('=QUERY=$query');
+    }
+    for (var element in state.tags) {
+      var data = element.name.toLowerCase();
+      for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+        data = data.replaceAll(
+            AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+      }
+      print('=DATA ELEMENT $data');
+      if (data.contains(query)) {
+        searchResult.add(element);
+      }
+    }
+    if (searchResult.isEmpty) {
+      var dataTags = await TagService().readFile();
+      emit(state.copyWith(state: StateStatus.searchFailed, tags: dataTags));
+    } else {
+      print("--------DATA SEARCH----- $searchResult");
+      emit(state.copyWith(tags: searchResult, state: StateStatus.success));
+    }
+
+    // await seemoreRepo.searchTagRepo(data).then((value) {
+
+    // }).onError((error, stackTrace) {
+    //   emit(state.copyWith(ticketstatus: StatusDetail.failureSearch));
+    // });
   }
 
   Future getTags() async {

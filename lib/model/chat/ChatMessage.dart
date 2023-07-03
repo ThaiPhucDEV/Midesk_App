@@ -118,7 +118,7 @@ class ChatMessage {
         id_channel: jsonData['id_channel'] ?? "",
         id_page: jsonData['id_page'] ?? "",
         id_key: jsonData['key_id'] ?? jsonData['id_key'] ?? '',
-        avatar: jsonData['zalo_avatar'] ?? "",
+        avatar: jsonData['zalo_avatar'] ?? "assets/images/userunknow.png",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
   }

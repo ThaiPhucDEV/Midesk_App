@@ -380,7 +380,7 @@ class TicketRepository {
     }
   }
 
-  Future updateTicketCloseChat(
+  Future createCloseChat(
       {required String title,
       required String content,
       required int priority,
@@ -390,7 +390,7 @@ class TicketRepository {
       required int idAgent,
       required int idTicket}) async {
     try {
-      var rs = await api.updateTicketCloseChat(
+      var rs = await api.createCloseChat(
           category: category,
           content: content,
           idAgent: idAgent,

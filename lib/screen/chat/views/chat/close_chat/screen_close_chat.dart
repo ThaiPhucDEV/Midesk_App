@@ -4,7 +4,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/screen/chat/views/chat/close_chat/widget/item_body.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/widget/subject_textFied.dart';
 import 'package:midesk/utils/funtion_common.dart';
 
@@ -12,7 +11,6 @@ import '../../../../../accessories/size/size.dart';
 import '../../../../../bloc/close_chat/close_chat_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/widgets/nested_category_dialog.dart';
-import '../../../../../model/chat/ChatMessage.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
@@ -71,12 +69,12 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
           ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(AppString.existsData('tag'))));
         }
-        if (state.stateStatus == StatusClose.failure) {
+        if (state.stateStatus == StatusClose.createFailed) {
           showDialog(
             context: context,
             builder: (context) {
               return CupertinoAlertDialog(
-                title: const Text('Chat Not Found or Already Closed'),
+                title: const Text('Create ticket failure'),
                 content: Text(state.messenger),
                 actions: [
                   TextButton(
@@ -94,6 +92,12 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
         }
       },
       builder: (context, state) {
+        if (state.stateStatus == StatusClose.loading) {
+          loadingWidget(
+            title: 'Loading...',
+          );
+        }
+        // if (state.stateStatus == StatusClose.success) {
         return Scaffold(
             appBar: AppBar(
               title: const Text('Close Chat'),
@@ -106,49 +110,55 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                   },
                   child: ButtonBar(
                     children: [
-                      InkResponse(
-                        child: const Text('Create'),
-                        onTap: () {
-                          showDialog(
-                            context: context,
-                            builder: (context) {
-                              return CupertinoAlertDialog(
-                                title: const Text("Create Ticket"),
-                                content: const Text(
-                                    "Do you want close chat and create ticket?"),
-                                actions: [
-                                  TextButton(
-                                      onPressed: () async {
-                                        Future.wait([
-                                          cubit.updateTicketAll(
-                                              title: state.ticket.title,
-                                              category:
-                                                  int.tryParse(state.idCate),
-                                              idAgent: state.ticket.assignAgent,
-                                              idRequester:
-                                                  state.ticket.requester,
-                                              idTicket: state.ticket.id,
-                                              priority: state.ticket.priority,
-                                              status: state.ticket.status),
-                                          cubit
-                                              .closeChat(int.parse(widget.chat))
-                                        ]);
+                      (state.hasData == false)
+                          ? SizedBox()
+                          : InkResponse(
+                              child: const Text('Create'),
+                              onTap: () {
+                                showDialog(
+                                  context: context,
+                                  builder: (context) {
+                                    return CupertinoAlertDialog(
+                                      title: const Text("Create Ticket"),
+                                      content: const Text(
+                                          "Do you want close chat and create ticket?"),
+                                      actions: [
+                                        TextButton(
+                                            onPressed: () async {
+                                              Future.wait([
+                                                cubit.createChat(
+                                                    title: state.ticket.title,
+                                                    category: int.tryParse(
+                                                        state.idCate),
+                                                    idAgent: state
+                                                        .ticket.assignAgent,
+                                                    idRequester:
+                                                        state.ticket.requester,
+                                                    idTicket: state.ticket.id,
+                                                    priority:
+                                                        state.ticket.priority,
+                                                    status:
+                                                        state.ticket.status),
+                                                cubit.closeChat(
+                                                    int.parse(widget.chat))
+                                              ]);
 
-                                        Navigator.of(context)
-                                            .popUntil((route) => route.isFirst);
-                                      },
-                                      child: const Text('OK')),
-                                  TextButton(
-                                      onPressed: () {
-                                        Navigator.pop(context);
-                                      },
-                                      child: const Text('CANCEL'))
-                                ],
-                              );
-                            },
-                          );
-                        },
-                      )
+                                              Navigator.of(context).popUntil(
+                                                  (route) => route.isFirst);
+                                            },
+                                            child: const Text('OK')),
+                                        TextButton(
+                                            onPressed: () {
+                                              Navigator.pop(context);
+                                              cubit.setTitleSubjectFirst();
+                                            },
+                                            child: const Text('CANCEL'))
+                                      ],
+                                    );
+                                  },
+                                );
+                              },
+                            )
                     ],
                   ),
                 )
@@ -159,6 +169,78 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                 padding: const EdgeInsets.symmetric(
                     vertical: 10.0, horizontal: 10.0),
                 child: buildSuccess(context, state)));
+        // }
+        // return Scaffold(
+        //     appBar: AppBar(
+        //       title: const Text('Close Chat'),
+        //       centerTitle: true,
+        //       elevation: 0,
+        //       actions: <Widget>[
+        //         GestureDetector(
+        //           onTap: () {
+        //             //dosomething
+        //           },
+        //           child: ButtonBar(
+        //             children: [
+        //               (state.hasData == false)
+        //                   ? SizedBox()
+        //                   : InkResponse(
+        //                       child: const Text('Create'),
+        //                       onTap: () {
+        //                         showDialog(
+        //                           context: context,
+        //                           builder: (context) {
+        //                             return CupertinoAlertDialog(
+        //                               title: const Text("Create Ticket"),
+        //                               content: const Text(
+        //                                   "Do you want close chat and create ticket?"),
+        //                               actions: [
+        //                                 TextButton(
+        //                                     onPressed: () async {
+        //                                       Future.wait([
+        //                                         cubit.createChat(
+        //                                             title: state.ticket.title,
+        //                                             category: int.tryParse(
+        //                                                 state.idCate),
+        //                                             idAgent: state
+        //                                                 .ticket.assignAgent,
+        //                                             idRequester:
+        //                                                 state.ticket.requester,
+        //                                             idTicket: state.ticket.id,
+        //                                             priority:
+        //                                                 state.ticket.priority,
+        //                                             status:
+        //                                                 state.ticket.status),
+        //                                         cubit.closeChat(
+        //                                             int.parse(widget.chat))
+        //                                       ]);
+
+        //                                       Navigator.of(context).popUntil(
+        //                                           (route) => route.isFirst);
+        //                                     },
+        //                                     child: const Text('OK')),
+        //                                 TextButton(
+        //                                     onPressed: () {
+        //                                       Navigator.pop(context);
+        //                                       cubit.setTitleSubjectFirst();
+        //                                     },
+        //                                     child: const Text('CANCEL'))
+        //                               ],
+        //                             );
+        //                           },
+        //                         );
+        //                       },
+        //                     )
+        //             ],
+        //           ),
+        //         )
+        //       ],
+        //       backgroundColor: kThemeApp,
+        //     ),
+        //     body: Padding(
+        //         padding: const EdgeInsets.symmetric(
+        //             vertical: 10.0, horizontal: 10.0),
+        //         child: buildSuccess(context, state)));
       },
     );
   }

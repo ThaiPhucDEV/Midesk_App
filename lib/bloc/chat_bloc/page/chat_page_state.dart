@@ -16,7 +16,7 @@ class ChatsPageState {
   List<XFile> imageList;
   ChatsPageState(
       {this.chatData = const [],
-      this.canLoadmore = false,
+      this.canLoadmore = true,
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,

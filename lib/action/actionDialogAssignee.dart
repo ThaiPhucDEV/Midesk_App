@@ -67,7 +67,8 @@ class DialogAssignee {
                           elevation: 0,
                           color: kF4F4F4,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
                             child: TextFormField(
                               controller: editingController,
                               decoration: InputDecoration(
@@ -367,7 +368,8 @@ class DialogAssignee {
                             elevation: 0,
                             color: kF4F4F4,
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 10.0),
                               // padding: const EdgeInsets.all(10.0),
                               child: TextFormField(
                                 controller: textController2,
@@ -744,7 +746,8 @@ class DialogAssignee {
                                     fontWeight: FontWeight.bold),
                               ),
                             ),
-                            const Divider(thickness: 1.0, color: Colors.black26),
+                            const Divider(
+                                thickness: 1.0, color: Colors.black26),
                             // Card(
                             //   elevation: 0,
                             //   color: '#F4F4F4'.HextoColor(),
@@ -772,8 +775,8 @@ class DialogAssignee {
                                       child: CircularProgressIndicator(),
                                     )
                                   : ListView.builder(
-                                      padding:
-                                          const EdgeInsets.symmetric(vertical: 5),
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 5),
                                       itemBuilder: (context, index) {
                                         return Card(
                                           child: ListTile(
@@ -869,8 +872,8 @@ class DialogAssignee {
                     },
                     child: Container(
                       color: Colors.white,
-                      margin:
-                          const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+                      margin: const EdgeInsets.symmetric(
+                          horizontal: 20.0, vertical: 5.0),
                       padding: const EdgeInsets.all(10.0),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -905,7 +908,8 @@ class DialogAssignee {
             },
             child: Container(
               color: Colors.white,
-              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              margin:
+                  const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
               padding: const EdgeInsets.all(10.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -940,7 +944,8 @@ class DialogAssignee {
           },
           child: Container(
               color: Colors.white,
-              margin: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
+              margin:
+                  const EdgeInsets.symmetric(horizontal: 20.0, vertical: 5.0),
               padding: const EdgeInsets.all(10.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -1,19 +1,14 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:math';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
-import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/utils/app_string.dart';
@@ -32,7 +27,6 @@ import 'message_view.dart';
 import 'chat_text_input.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../../../model/chat/QuickChat.dart';
-import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
@@ -52,8 +46,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
   //
-  final SIPUAHelper? _helper = SIPUAHelper();
-  final List<types.Message> _messages = [];
   bool typing = false;
   @override
   void initState() {
@@ -99,7 +91,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   _buildBody(BuildContext ctt) {
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
         builder: (context, state) {
-      bool isLoading = false;
       if (state.status == Status.loading) {
         return Scaffold(
             appBar: AppBar(
@@ -162,7 +153,28 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         style: const TextStyle(fontSize: 10),
                       ),
                     ),
-                  ]
+                  ],
+                  (state.canLoadmore == true)
+                      ? Center(
+                          child: Container(
+                          margin: EdgeInsets.symmetric(vertical: 5.0),
+                          width: 20.0,
+                          height: 20.0,
+                          child: CircularProgressIndicator(
+                            color: kThemeApp,
+                          ),
+                        ))
+                      : Container(
+                          alignment: Alignment.center,
+                          margin: EdgeInsets.symmetric(vertical: 8.0),
+                          child: Text(
+                            'No more chat to load!',
+                            style: TextStyle(
+                                fontStyle: FontStyle.italic,
+                                fontSize: 14.0,
+                                color: Colors.black54),
+                          ),
+                        )
                 ])),
             BlocProvider.value(
               value: _cubit,
@@ -246,13 +258,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
 
   AppBar buildAppBar(BuildContext context, ChatsPageState state) {
     SizeExtension().init(context);
-    final f = DateFormat('hh:mm a');
-    final priority = ["Open", "Pending", "Solve"];
-    final colorPri = [
-      '#F83636'.HextoColor(),
-      '#00B0FF'.HextoColor(),
-      '#BDBDBD'.HextoColor(),
-    ];
     return AppBar(
       elevation: 0,
       backgroundColor: kThemeApp,
@@ -267,11 +272,17 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       ),
       title: Row(
         children: [
-          const Flexible(
-            child: CircleAvatar(
-              backgroundImage: AssetImage("assets/images/userunknow.png"),
-            ),
-          ),
+          Flexible(
+              child: (widget.chats.avatar.contains('https'))
+                  ? CircleAvatar(
+                      backgroundImage:
+                          CachedNetworkImageProvider(widget.chats.avatar),
+                      // backgroundColor: Theme.of(context).cardColor,
+                    )
+                  : const CircleAvatar(
+                      backgroundImage:
+                          AssetImage('assets/images/userunknow.png'),
+                    )),
           const SizedBox(width: kDefaultPadding * 0.7),
           Expanded(
             flex: 3,
@@ -287,13 +298,13 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         ],
       ),
       actions: [
-        IconButton(
-          icon: const Icon(null),
-          // icon: const Icon(Icons.local_phone),
-          onPressed: () {
-            customSnackBar(context);
-          },
-        ),
+        // IconButton(
+        //   icon: const Icon(null),
+        //   // icon: const Icon(Icons.local_phone),
+        //   onPressed: () {
+        //     customSnackBar(context);
+        //   },
+        // ),
         // IconButton(
         //   icon: const Icon(Icons.videocam),
         //   onPressed: () {},
@@ -342,6 +353,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     Navigator.of(context).push(CupertinoPageRoute(
                         builder: (context) => ScreenProfile(
                             type: typeScreen.fromChat,
+                            image: widget.chats.avatar,
                             contact: convertModel(state.chatContact))));
                   }
                   if (menu == 2) {

@@ -226,10 +226,7 @@ class actionChangeStatus {
                                   padding: const EdgeInsets.only(bottom: 6.0),
                                   child: BlocConsumer<TicketDetailCubit,
                                       TicketDetailState>(
-                                    listener: (context, state) {
-                                      print('listent ========' +
-                                          state.ticketstatus.toString());
-                                    },
+                                    listener: (context, state) {},
                                     builder: (context, state) {
                                       if (state.ticketstatus ==
                                           StatusDetail.failureSearch) {
@@ -299,6 +296,7 @@ class actionChangeStatus {
               ),
             ),
           );
+          // ignore: void_checks
         }).whenComplete(() {
       return txtTagController.text = '';
     });

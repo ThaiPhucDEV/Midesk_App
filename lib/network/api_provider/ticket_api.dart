@@ -329,7 +329,7 @@ class TicketAPI {
     }
   }
 
-  Future updateTicketCloseChat(
+  Future createCloseChat(
       {required String title,
       required String content,
       required int priority,
