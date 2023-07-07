@@ -11,6 +11,7 @@ class ChatsPageState {
   Status status;
   String fullname;
   String mess;
+  bool isVisible;
   int page;
   bool canLoadmore;
   List<XFile> imageList;
@@ -20,6 +21,7 @@ class ChatsPageState {
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,
+      this.isVisible = false,
       this.fullname = '',
       this.idKey = '',
       this.chatContact = const ChatContact.empty(),
@@ -33,6 +35,7 @@ class ChatsPageState {
       bool? typing,
       List<XFile>? imageList,
       bool? canLoadmore,
+      bool? isVisible,
       String? fullname,
       String? mess,
       ChatContact? chatContact,
@@ -40,6 +43,7 @@ class ChatsPageState {
       String? idKey,
       Status? status}) {
     return ChatsPageState(
+        isVisible: isVisible ?? this.isVisible,
         chatData: chatData ?? this.chatData,
         canLoadmore: canLoadmore ?? this.canLoadmore,
         imageList: imageList ?? this.imageList,

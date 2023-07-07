@@ -18,6 +18,7 @@ import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
+import '../../../../navigation/router.dart';
 import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {

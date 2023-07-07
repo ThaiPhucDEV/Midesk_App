@@ -2,12 +2,15 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
+import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
+import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
@@ -68,6 +71,11 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         scrollController.position.maxScrollExtent) {
       _cubit.fetchDataLoadMore(id: widget.chats.id);
     }
+    // if (scrollController.offset == 0) {
+    //   _cubit.changeisVisible(false);
+    // } else {
+    //   _cubit.changeisVisible(true);
+    // }
   }
 
   // ignore: unused_field
@@ -75,8 +83,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
 
   @override
   Widget build(BuildContext context) {
-    SizeExtension().init(context);
-
     return Scaffold(
       body: Stack(children: [
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -122,6 +128,28 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       }
 
       return Scaffold(
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.only(bottom: 60.0),
+          child: Container(
+            width: 40,
+            child: FloatingActionButton(
+                backgroundColor: Colors.grey,
+                onPressed: () {
+                  scrollController.animateTo(0,
+                      duration: const Duration(milliseconds: 1000),
+                      curve: Curves.easeInOut);
+                },
+                child: Icon(
+                  Icons.arrow_downward,
+                  size: 16,
+                )).animate(
+              effects: [
+                FadeEffect(duration: 1.0.seconds),
+                // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
+              ],
+            ),
+          ),
+        ),
         backgroundColor: 'E2E9F1'.HextoColor(),
         appBar: buildAppBar(context, state),
         body: Column(
@@ -256,7 +284,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   }
 
   AppBar buildAppBar(BuildContext context, ChatsPageState state) {
-    SizeExtension().init(context);
     return AppBar(
       elevation: 0,
       backgroundColor: kThemeApp,
@@ -289,9 +316,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
               widget.chats.name,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontSize: SizeExtension.textSize(
-                11.0,
-              )),
+                fontSize: 11.0,
+              ),
             ),
           )
         ],
@@ -349,11 +375,19 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 ],
                 onSelected: (int menu) {
                   if (menu == 1) {
-                    Navigator.of(context).push(CupertinoPageRoute(
-                        builder: (context) => ScreenProfile(
-                            type: typeScreen.fromChat,
-                            image: widget.chats.avatar,
-                            contact: convertModel(state.chatContact))));
+                    Navigator.of(context)
+                        .push(CupertinoPageRoute(builder: (context) {
+                      return BlocProvider(
+                        create: (context) {
+                          return ContactsCubit(ContactsRepo());
+                        },
+                        child: ScreenProfile(
+                          type: typeScreen.fromChat, id: state.chatContact.id,
+                          image: widget.chats.avatar,
+                          // contact: convertModel(state.chatContact)
+                        ),
+                      );
+                    }));
                   }
                   if (menu == 2) {
                     Navigator.of(context)
@@ -375,7 +409,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 },
                 icon: const Icon(
                   Icons.more_vert_rounded,
-                  color: Color.fromARGB(255, 15, 12, 12),
+                  color: kWhiteColor,
                 ),
                 offset: const Offset(40, 50.0),
               ),
@@ -410,6 +444,10 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     resultRelationColor = listRelationColor.fold<String>(
         '', (previousValue, element) => previousValue + element);
 
+    List<GetCustomer> customersConvert = chat.company.map((company) {
+      return GetCustomer(fullname: company.fullname);
+    }).toList();
+
     var data = Contact(
         zaloName: chat.zaloName,
         firstname: chat.firstname,
@@ -426,12 +464,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         position: chat.position,
         relationTitle: resultRelationTitle,
         relationColor: resultRelationColor,
-        groupTitle: chat.groupTitle,
-        groupColor: chat.groupColor,
+        groupTitle: chat.group.group_name,
+        groupColor: chat.group.color,
         getAssginAgent: chat.owner,
-        getCustomer: [],
+        getCustomer: customersConvert,
         getAllTag: chat.tagList);
-    print('map to object:' + data.toString());
+    print('map to object Data to ChatData:' + data.toString());
     return data;
   }
 

@@ -21,6 +21,7 @@ import 'package:midesk/screen/chat/views/chat/close_chat/screen_close_chat.dart'
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';

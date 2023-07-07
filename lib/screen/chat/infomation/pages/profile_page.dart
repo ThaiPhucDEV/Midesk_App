@@ -301,8 +301,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 : Padding(
                     padding: const EdgeInsets.symmetric(
                         vertical: 2.0, horizontal: 3.0),
-                    child: itemRelation(widget.contact.relation.relation_title,
-                        widget.contact.relation.relation_color.HextoColor()),
+                    child: itemRelation(widget.contact.relation.title,
+                        widget.contact.relation.color.HextoColor()),
                   )),
         // Column(
         //     children: [...relation],
@@ -310,7 +310,7 @@ class _ProfilePageState extends State<ProfilePage> {
         _buildItem(
             'Group:',
             Text(
-              widget.contact.groupTitle,
+              widget.contact.group.group_name,
               style:
                   const TextStyle(fontSize: 16.0, fontStyle: FontStyle.italic),
             )),

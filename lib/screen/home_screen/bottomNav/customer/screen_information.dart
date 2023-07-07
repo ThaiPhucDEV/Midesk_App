@@ -46,7 +46,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   void initState() {
     _cubit = context.read<ContactsCubit>();
     _ticketsCubit = context.read<TicketsCubit>();
-    _cubit.fetchDetailContacts(id: widget.id);
+    // _cubit.fetchDetailContacts(id: widget.id);
     super.initState();
   }
 
@@ -114,48 +114,50 @@ class _ScreenInformationState extends State<ScreenInformation> {
         ),
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
-            if (state.status == StateStatusContact.loading) {
-              // return ItemLoading();
-              return LoadingShimmer.loadingShimmer(
-                  type: TypeLoading.profileContact);
-            }
-            if (state.status == StateStatusContact.failure) {
-              return Center(
-                child: Text(
-                  state.message,
-                  style: TextStyleCustom.dynamicLightTextStyle(
-                      fontStyle: FontStyle.italic,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w300),
-                ),
-              );
-            }
-            if (state.status == StateStatusContact.success) {
-              return Center(
-                child: TabBarView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  // onPageChanged: (value) {
-                  //   context.read<ContactsCubit>().fetchDetailContacts();
-                  // },
-                  children: [
-                    ScreenProfile(
-                      image: state.contact.address,
+            // if (state.status == StateStatusContact.loading) {
+            // return ItemLoading();
+            // return LoadingShimmer.loadingShimmer(
+            //     type: TypeLoading.profileContact);
+            // }
+            // if (state.status == StateStatusContact.failure) {
+            //   return Center(
+            //     child: Text(
+            //       state.message,
+            //       style: TextStyleCustom.dynamicLightTextStyle(
+            //           fontStyle: FontStyle.italic,
+            //           fontSize: 13,
+            //           fontWeight: FontWeight.w300),
+            //     ),
+            //   );
+            // }
+            // if (state.status == StateStatusContact.loading) {
+            //   return LoadingShimmer.loadingShimmer(
+            //       type: TypeLoading.profileContact);
+            // }
+            return Center(
+              child: TabBarView(
+                physics: const NeverScrollableScrollPhysics(),
+                // onPageChanged: (value) {
+                //   context.read<ContactsCubit>().fetchDetailContacts();
+                // },
+                children: [
+                  ScreenProfile(
+                    image: state.contact.address, id: widget.id,
+                    // contact: state.contact,
+                    type: typeScreen.fromTicket,
+                  ),
+                  ScreenTicketsContact(
                       contact: state.contact,
-                      type: typeScreen.fromTicket,
-                    ),
-                    ScreenTicketsContact(
-                        contact: state.contact,
-                        filterTicketStatus: FilterTicketStatus.statusDefault,
-                        filterTimeTicketContact: FilterTimeTicketContact.home)
-                    // if ((auth.IsView('social')))
-                    //   ScreenActivity(
-                    //     ticket: state.contact,
-                    //   )
-                  ],
-                ),
-              );
-            }
-            return ItemLoading(title: AppString.textLoading);
+                      filterTicketStatus: FilterTicketStatus.statusDefault,
+                      filterTimeTicketContact: FilterTimeTicketContact.home)
+                  // if ((auth.IsView('social')))
+                  //   ScreenActivity(
+                  //     ticket: state.contact,
+                  //   )
+                ],
+              ),
+            );
+            // return ItemLoading(title: AppString.textLoading);
           },
         ),
       ),

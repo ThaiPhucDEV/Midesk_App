@@ -29,6 +29,8 @@ class AppRoute {
   final seemoreRepo = SeemoreRepository();
   final contactRepo = ContactsRepo();
 
+  static final GlobalKey<NavigatorState> navigatorKey =
+      GlobalKey<NavigatorState>();
   Route<dynamic>? generateRoute(RouteSettings settings) {
     var cubit = TicketNewCubit(
       ticketRepo: ticketRepo,
@@ -132,8 +134,26 @@ class AppRoute {
             );
           },
         );
+      default:
+        return _errorRoute();
     }
-    return null;
+  }
+
+  static void popUntil(String routeName) {
+    navigatorKey.currentState!.popUntil(ModalRoute.withName(routeName));
+  }
+
+  static Route<dynamic> _errorRoute() {
+    return MaterialPageRoute<dynamic>(
+      builder: (_) => Scaffold(
+        appBar: AppBar(
+          title: const Text('Unknown Route'),
+        ),
+        body: const Center(
+          child: Text('Unknown Route'),
+        ),
+      ),
+    );
   }
 }
 

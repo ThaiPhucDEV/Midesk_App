@@ -60,6 +60,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     emit(state.copyWith(idKey: id));
   }
 
+  changeisVisible(bool data) {
+    emit(state.copyWith(isVisible: data));
+  }
+
   loadingFile(List<XFile> image) {
     var data = state.imageList.toList();
     data.addAll(image);

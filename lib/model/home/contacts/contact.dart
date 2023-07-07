@@ -135,10 +135,56 @@ class Contact {
   String toString() {
     return 'Contact(firstname: $firstname, lastname: $lastname, fullname: $fullname, phone: $phone, email: $email, address: $address, birthday: $birthday, facebookName: $facebookName, zaloName: $zaloName, position: $position, relationTitle: $relationTitle, relationColor: $relationColor, groupTitle: $groupTitle, groupColor: $groupColor, getAssginAgent: $getAssginAgent, getCustomer: $getCustomer, getAllTag: $getAllTag)';
   }
+
+  Contact copyWith({
+    int? id,
+    String? firstname,
+    String? lastname,
+    String? fullname,
+    List<dynamic>? phone,
+    List<dynamic>? email,
+    String? address,
+    String? birthday,
+    String? facebookName,
+    String? zaloName,
+    String? position,
+    String? relationTitle,
+    String? relationColor,
+    String? groupTitle,
+    String? groupColor,
+    List<GetAssginAgent>? getAssginAgent,
+    List<GetCustomer>? getCustomer,
+    List<Tags>? getAllTag,
+    int? dateCreate,
+    String? createByUpdate,
+  }) {
+    return Contact(
+      id: id ?? this.id,
+      firstname: firstname ?? this.firstname,
+      lastname: lastname ?? this.lastname,
+      fullname: fullname ?? this.fullname,
+      phone: phone ?? this.phone,
+      email: email ?? this.email,
+      address: address ?? this.address,
+      birthday: birthday ?? this.birthday,
+      facebookName: facebookName ?? this.facebookName,
+      zaloName: zaloName ?? this.zaloName,
+      position: position ?? this.position,
+      relationTitle: relationTitle ?? this.relationTitle,
+      relationColor: relationColor ?? this.relationColor,
+      groupTitle: groupTitle ?? this.groupTitle,
+      groupColor: groupColor ?? this.groupColor,
+      getAssginAgent: getAssginAgent ?? this.getAssginAgent,
+      getCustomer: getCustomer ?? this.getCustomer,
+      getAllTag: getAllTag ?? this.getAllTag,
+      dateCreate: dateCreate ?? this.dateCreate,
+      createByUpdate: createByUpdate ?? this.createByUpdate,
+    );
+  }
 }
 
 class GetAssginAgent {
-  final String fullname;
+  String fullname;
 
   GetAssginAgent({required this.fullname});
 
@@ -156,9 +202,9 @@ class GetAssginAgent {
 }
 
 class GetCustomer {
-  final String fullname;
+  String fullname;
 
-  GetCustomer({required this.fullname});
+  GetCustomer({this.fullname = ''});
 
   factory GetCustomer.fromJson(Map<String, dynamic> json) {
     return GetCustomer(fullname: json['fullname'] ?? "");
@@ -169,6 +215,17 @@ class GetCustomer {
     data['fullname'] = this.fullname;
     return data;
   }
+
+  GetCustomer copyWith({
+    String? fullname,
+  }) {
+    return GetCustomer(
+      fullname: fullname ?? this.fullname,
+    );
+  }
+
+  @override
+  String toString() => 'GetCustomer(fullname: $fullname)';
 }
 
 class GetAllTag {

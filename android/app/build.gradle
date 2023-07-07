@@ -84,7 +84,7 @@ android {
         minSdkVersion 23
         targetSdkVersion 32
         versionCode 186
-        versionName "1.03.25"
+        versionName "1.03.26"
         // PRD 1.0.0
         multiDexEnabled true
 
@@ -105,7 +105,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "midesk-android-${variant.buildType.name}-1.03.25.apk"
+            outputFileName = "midesk-android-${variant.buildType.name}-1.03.26.apk"
         }
 
        /* if (variant.buildType.name == "release") {

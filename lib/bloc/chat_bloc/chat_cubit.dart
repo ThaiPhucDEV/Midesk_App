@@ -107,6 +107,11 @@ class ChatCubit extends Cubit<ChatState> {
         state.copyWith(
             status: StateStatus.loaded, chats: data, page: state.page),
       );
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatus.searchFailure,
+          mess: AppString.textSearchFailNameContact,
+          canLoadmore: false));
     });
   }
 }
