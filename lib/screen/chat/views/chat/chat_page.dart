@@ -71,11 +71,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         scrollController.position.maxScrollExtent) {
       _cubit.fetchDataLoadMore(id: widget.chats.id);
     }
-    // if (scrollController.offset == 0) {
-    //   _cubit.changeisVisible(false);
-    // } else {
-    //   _cubit.changeisVisible(true);
-    // }
+    if (scrollController.position.pixels != 0) {
+      var value = _cubit.getStateButton();
+      if (value == false) {
+        _cubit.showButton(true);
+      }
+    }
   }
 
   // ignore: unused_field
@@ -130,25 +131,28 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       return Scaffold(
         floatingActionButton: Padding(
           padding: const EdgeInsets.only(bottom: 60.0),
-          child: Container(
-            width: 40,
-            child: FloatingActionButton(
-                backgroundColor: Colors.grey,
-                onPressed: () {
-                  scrollController.animateTo(0,
-                      duration: const Duration(milliseconds: 1000),
-                      curve: Curves.easeInOut);
-                },
-                child: Icon(
-                  Icons.arrow_downward,
-                  size: 16,
-                )).animate(
-              effects: [
-                FadeEffect(duration: 1.0.seconds),
-                // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
-              ],
-            ),
-          ),
+          child: state.isButton == true
+              ? SizedBox(
+                  width: 40,
+                  child: FloatingActionButton(
+                      backgroundColor: Colors.grey,
+                      onPressed: () {
+                        scrollController.animateTo(0,
+                            duration: const Duration(milliseconds: 1000),
+                            curve: Curves.easeInOut);
+                        // _cubit.changeBottom(false);
+                      },
+                      child: const Icon(
+                        Icons.arrow_downward,
+                        size: 16,
+                      )).animate(
+                    effects: [
+                      FadeEffect(duration: 1.0.seconds),
+                      // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
+                    ],
+                  ),
+                )
+              : null,
         ),
         backgroundColor: 'E2E9F1'.HextoColor(),
         appBar: buildAppBar(context, state),
@@ -474,9 +478,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   }
 
   @override
-  void registrationStateChanged(RegistrationState state) {
-    setState(() {});
-  }
+  void registrationStateChanged(RegistrationState state) {}
 
   @override
   void transportStateChanged(TransportState state) {}
@@ -497,9 +499,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   void onNewMessage(SIPMessageRequest msg) {
     //Save the incoming message to DB
     String? msgBody = msg.request.body as String?;
-    setState(() {
-      receivedMsg = msgBody;
-    });
   }
 
   @override

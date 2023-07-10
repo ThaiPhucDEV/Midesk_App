@@ -85,6 +85,14 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   //   _socket.typing();
   //   // Do something else here
   // }
+  showButton(bool data) {
+    emit(state.copyWith(isButton: data));
+    print('isButton ' + state.isButton.toString());
+  }
+
+  getStateButton() {
+    return state.isButton;
+  }
 
   Future fetchData({required int id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));

@@ -198,8 +198,13 @@ class TicketRepository {
   Future fetchTicketDetailCloseChat(String id) async {
     try {
       var rs = await api.getTicketDetailCloseChat(id);
-      var tickets = Ticketdetail.fromJson(rs['data']);
-      return tickets;
+      var data = rs['data'];
+      if (data == [] || data.isEmpty) {
+        return Ticketdetail.empty();
+      } else {
+        var tickets = Ticketdetail.fromJson(rs['data']);
+        return tickets;
+      }
     } on TimeOutException catch (e) {
       return Future.error(e.message);
     } on PageNotFoundException {
