@@ -9,13 +9,13 @@ class ServiceFireBase {
   init() async {
     //run when kill
     await LocalNotificationService().intialize();
+    
     FirebaseMessaging.instance.getInitialMessage().then((message) {
-      // print('[FCM] Tab in run when kill:  ${message!.data}');
+      print('[FCM] Tab in run when kill:  ${message!.data}');
       if (message != null) {
         var route = message.data['screen'];
         var dataId = message.data["code"];
         var datatitle = message.data["title"];
-        print('123123' + dataId.toString());
         if (route != null) {
           locator<NavigationService>()
               .navigatorKey
@@ -75,4 +75,6 @@ class ServiceFireBase {
       print('String Payload:::: $payload');
     }
   }
+
+  
 }

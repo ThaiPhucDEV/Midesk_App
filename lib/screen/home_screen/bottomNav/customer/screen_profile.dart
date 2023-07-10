@@ -58,9 +58,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    ContextService.init(context);
-    //helper!.addSipUaHelperListener(this);
-    //initialSIPVoip();
     companyController.text =
         widget.contact.getCustomer.map((e) => (e.fullname)).join(", ");
     positionController.text = widget.contact.position;

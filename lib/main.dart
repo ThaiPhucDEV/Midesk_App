@@ -1,3 +1,6 @@
+// ignore_for_file: use_build_context_synchronously
+
+import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -24,7 +27,6 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
-import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
@@ -41,9 +43,9 @@ import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-// 1 check backgroundless
+
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print("Handling a background message: ${message}");
+  print("[FCM] Handling a background message: ${message}");
 }
 
 Future main() async {
@@ -55,9 +57,9 @@ Future main() async {
   await Firebase.initializeApp();
   // await IsarService().openDB();
   //handle event when in open,in use
-  //FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   //handle event when have listen
-  FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
+  //FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
 
   runApp(
     MultiRepositoryProvider(
@@ -89,8 +91,9 @@ class MyApp extends StatefulWidget {
   @override
   State<MyApp> createState() => _MyAppState();
 }
-
 class _MyAppState extends State<MyApp> {
+  
+
   DioHttpProvider api = DioHttpProvider();
   final _firebase = ServiceFireBase();
   final userRepository = UserRepository();
@@ -99,11 +102,14 @@ class _MyAppState extends State<MyApp> {
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
   final socket = SocketChat();
+
   @override
   void initState() {
     _firebase.init();
     super.initState();
   }
+
+  
 
   @override
   Widget build(BuildContext context) {

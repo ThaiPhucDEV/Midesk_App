@@ -1,15 +1,21 @@
+// ignore_for_file: use_build_context_synchronously, unused_local_variable
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:uuid/uuid.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
@@ -18,7 +24,6 @@ import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -28,26 +33,31 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
+class Call {
+  Call(this.number);
+  String number;
+  bool held = false;
+  bool muted = false;
+}
+
 class _HomeScreenState extends State<HomeScreen> {
   ScrollController homecontroller = ScrollController();
-  // late NotificationCubit notifications;
   var auth = Authorize();
   late TicketNewCubit cubit;
   ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
   @override
   void dispose() {
-    // TODO: implement dispose
     super.dispose();
     scrollController.dispose();
   }
 
   @override
   void initState() {
-    //getEnv();
     scrollController = ScrollController();
-    //logout();
     init();
+    getDevicePushTokenVoIP();
     super.initState();
   }
 
@@ -70,7 +80,6 @@ class _HomeScreenState extends State<HomeScreen> {
             });
 
     initSIPUser();
-    
   }
 
   initSIPUser() async {
@@ -84,6 +93,11 @@ class _HomeScreenState extends State<HomeScreen> {
         });
   }
 
+  Future<void> getDevicePushTokenVoIP() async {
+    var devicePushTokenVoIP = await CallKeep.instance.getDevicePushTokenVoIP();
+    print("[Device Token Push VoIP:  $devicePushTokenVoIP]");
+  }
+
   getSIP(String value) async {
     print('\n=================================================\n');
     print(value);
@@ -92,26 +106,36 @@ class _HomeScreenState extends State<HomeScreen> {
     String sipProxy = decodedData['pr'];
     String port = '${decodedData['wss']}';
     String ext = decodedData['u'];
-    String password =
-        decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
+    String password = decodedData['p'];
     String domain = decodedData['d'];
     String platform = 'android';
     String appId = '12312312312312';
     String token = 'StringTokenFCM';
     String? deviceName = await _getDeviceName();
     MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName!, platform, appId, token);
+        domain, deviceName!, platform, appId, token, false);
   }
 
-  // void logout() {
-  //   // BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
-  //   PreferenceUtils.remove("profile");
-  // }
+  incomingCallSIP() {
+    MifoneSdkFlutter.instance.setEventListener(
+      (event) {
+        String direct = MifoneSdkFlutter.instance.callDirect();
+        if (direct == "INCOMING") {
+          String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+          String callId = MifoneSdkFlutter.instance.getCallId();
+          CallService().makeFakeCallInComing(callId: callId, name: remoteCall, phone: remoteCall);
+          CallService().listenerEvent(onEvent, context, callId, remoteCall);
+        }
+        print(
+            '----------------------------------- [TEST] ------------------------------------------');
+        print(event.state.toString());
+      },
+    );
+  }
 
-  // getEnv() async {
-  //   final env = await AppEnvironment(version: 'v3').parseStringToMap(assetsFileName: '.env');
-  //   print("Day la gia tri version khi chia ENV:  ${env}");
-  // }
+  onEvent(event) {
+    return event;
+  }
 
   int selectedIndex = 0;
 
@@ -120,7 +144,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     auth.init(userMap);
     SizeExtension().init(context);
-
+    incomingCallSIP();
     return WillPopScope(
         onWillPop: () async {
           return false;
@@ -284,33 +308,26 @@ class _HomeScreenState extends State<HomeScreen> {
         ));
   }
 
-  //get device token to use for push notification
   Future getDeviceToken() async {
-    //request user permission for push notification
     FirebaseMessaging.instance.requestPermission();
     FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
     String? deviceToken = await firebaseMessage.getToken();
     return (deviceToken == null) ? "" : deviceToken;
   }
 
-  //get Platform
   Future getPlatform() async {
     if (Platform.isAndroid) {
-      // Android-specific code
       print("Platform Android");
       return "Android";
     } else if (Platform.isIOS) {
-      // iOS-specific code
       print("Platform IOS");
       return "IOS";
     }
   }
 
-  // get UniqueDevice
   Future<String?> _getId() async {
     var deviceInfo = DeviceInfoPlugin();
     if (Platform.isIOS) {
-      // import 'dart:io'
       IosDeviceInfo iosDeviceInfo = await deviceInfo.iosInfo;
       return iosDeviceInfo.identifierForVendor; // unique ID on iOS
     } else if (Platform.isAndroid) {
@@ -320,12 +337,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return null;
   }
 
-  // get device name
-  // get UniqueDevice
   Future<String?> _getDeviceName() async {
     var deviceInfo = DeviceInfoPlugin();
     if (Platform.isIOS) {
-      // import 'dart:io'
       var iosDeviceInfo = await deviceInfo.iosInfo;
       return iosDeviceInfo.name;
     } else if (Platform.isAndroid) {
@@ -342,54 +356,60 @@ class _HomeScreenState extends State<HomeScreen> {
       switch (selectedIndex) {
         case 0:
           return TicketScreen(scrollController: scrollController);
-          break;
         case 1:
           return ContactScreen(controllerScroll: scrollController);
-          break;
         case 2:
           return TicketScreen(scrollController: scrollController);
-          break;
         default:
           return TicketScreen(scrollController: scrollController);
       }
     } else {
-      // switch (selectedIndex) {
-      //   case 0:
-      //     return TicketScreen(scrollController: scrollController);
-      //     break;
-      //   case 1:
-      //     return ContactScreen(controllerScroll: scrollController);
-      //     break;
-      //   case 2:
-      //     return NotifiScreen(controllerScroll: scrollController);
-      //     break;
-      //   case 3:
-      //     return SettingScreen();
-      //     break;
-      //   default:
-      //     return TicketScreen(scrollController: scrollController);
-      // }
       switch (selectedIndex) {
         case 0:
           return TicketScreen(scrollController: scrollController);
-          break;
         case 1:
           return ChatsScreen(
             scrollController: scrollController,
           );
-          break;
         case 2:
           return ContactScreen(controllerScroll: scrollController);
-          break;
         case 3:
           return NotifiScreen(controllerScroll: scrollController);
-          break;
         case 4:
-          return SettingScreen();
-          break;
+          return const SettingScreen();
         default:
           return TicketScreen(scrollController: scrollController);
       }
     }
   }
+
+  Future<void> makeFakeCallInComing({required String callId, required String name, required String phone}) async {
+    final callKeepBaseConfig = CallKeepBaseConfig(
+      appName: 'Done',
+      androidConfig: CallKeepAndroidConfig(
+        logo: 'ic_launcher',
+        notificationIcon: 'ic_launcher',
+        accentColor: '#34C7C2',
+      ),
+      iosConfig: CallKeepIosConfig(
+          iconName: 'Icon',
+          maximumCallGroups: 1,
+          handleType: CallKitHandleType.generic),
+    );
+
+    print("Đây là CallId:  $callId");
+
+    var uuid = Uuid().v4();
+    final config = CallKeepIncomingConfig.fromBaseConfig(
+      config: callKeepBaseConfig,
+      uuid: uuid,
+      contentTitle: "12391238917297",
+      hasVideo: false,
+      handle: phone,
+      callerName: name,
+      //extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
+    );
+    await CallKeep.instance.displayIncomingCall(config);
+  }
+
 }

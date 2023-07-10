@@ -52,7 +52,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
   }
 
   Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-    print("Handling a background message call API NOTIFI: ${message}");
+    print("[FCM] Handling a background message call API NOTIFI: ${message}");
     cubit.fetchNotifications(id: id);
   }
 

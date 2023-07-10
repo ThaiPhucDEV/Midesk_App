@@ -558,6 +558,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.3.0"
+  flutter_callkeep:
+    dependency: "direct main"
+    description:
+      name: flutter_callkeep
+      sha256: "4b23ccb358924bc60c79f3924e9c1be45f65df0c480b57002c46165f9e15c72e"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.2"
   flutter_chat_types:
     dependency: transitive
     description:
@@ -1173,7 +1181,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: dd34b77ed2e56db6ab3a79d6e78a93595393ccf9
+      resolved-ref: "3585f101d4d7ea7a2f317470a96f9de3dad3a4ee"
       url: "https://bitbucket.org/mitek-mobile-app/flutter-webrtc-dart.git"
     source: git
     version: "0.0.1"

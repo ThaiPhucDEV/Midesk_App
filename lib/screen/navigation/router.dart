@@ -114,6 +114,13 @@ class AppRoute {
             return ScreenNewContact();
           },
         );
+      // case RoutePaths.screen_NewContact:
+      //   return MaterialPageRoute<String>(
+      //     settings: settings,
+      //     builder: (context) {
+      //       return ScreenNewContact();
+      //     },
+      //   );
     }
     return null;
   }

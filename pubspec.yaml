@@ -109,6 +109,8 @@ dependencies:
   simple_ripple_animation: ^0.0.7
   flutter_animate: ^4.1.1+1
   encrypt: ^5.0.0
+  # callkeep: ^0.3.3
+  flutter_callkeep: ^0.3.2
   # isar: ^3.0.0
   # isar_flutter_libs: ^3.1.0+1
   # package_info_plus: ^1.0.6
