@@ -255,7 +255,7 @@ class DioHttpProvider {
       queryParameters: params,
     );
     responseJson = _returnResponse(res);
-    print("POST RESPONSE ${res.statusCode}");
+    print("Delete RESPONSE ${res.statusCode}");
     responseJson = _returnResponse(res);
     return responseJson;
   }

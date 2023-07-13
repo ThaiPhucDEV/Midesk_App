@@ -49,29 +49,135 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(contact: contact));
   }
 
-  //updateContact
-  changeValueContact(
-      {String? phone,
-      String company = '',
-      String? position,
-      String? email,
-      int? index}) {
-    // if (company != '') {
-    List<GetCustomer> data = state.contact.getCustomer.map((e) {
-      if (state.contact.getCustomer.indexOf(e) == index) {
-        print('location $e');
-        return e.copyWith(fullname: company);
-      }
-      return e;
-    }).toList();
-    emit(state.copyWith(contact: state.contact.copyWith(getCustomer: data)));
-    // }
-
-    print('new data ==COMPANY ${state.contact.getCustomer}');
+  createNewPhone({required int id}) {
+    try {
+      contactsRepo.createNewPhone(state.phone, id).then((value) {
+        contactsRepo.fetchDetailContact(id).then((data) {
+          resetPhone();
+          emit(state.copyWith(
+              contact: state.contact.copyWith(phone: data.phone)));
+        });
+      });
+    } catch (e) {
+      throw UnimplementedError;
+    }
   }
 
-  updateContact() async {
-    await contactsRepo.updateContact();
+  createNewEmail({required int id}) {
+    try {
+      contactsRepo.createNewEmail(state.email, id).then((value) {
+        contactsRepo.fetchDetailContact(id).then((data) {
+          resetEmail();
+          emit(state.copyWith(
+              contact: state.contact.copyWith(email: data.email)));
+        });
+      });
+    } catch (e) {
+      throw UnimplementedError;
+    }
+  }
+
+  deletePhone(int index) {
+    contactsRepo.deletePhone(index, state.contact.id).then((value) {
+      fetchDetailContacts(id: state.contact.id, refresh: false);
+    });
+  }
+
+  deleteEmail(int index) {
+    contactsRepo.deleteEmail(index, state.contact.id).then((value) {
+      fetchDetailContacts(id: state.contact.id, refresh: false);
+    });
+  }
+
+  resetPhone() {
+    emit(state.copyWith(phone: ""));
+  }
+
+  resetEmail() {
+    emit(state.copyWith(email: ""));
+  }
+
+  updatePhoneEmail(
+      {String? phone,
+      String? email,
+      required int id,
+      int? indexEmail,
+      int? indexPhone}) {
+    try {
+      contactsRepo
+          .updatePhoneEmail(
+              state.phone, state.email, id, indexEmail, indexPhone)
+          .then((value) {
+        contactsRepo.fetchDetailContact(id).then((data) {
+          resetPhone();
+          resetEmail();
+          emit(state.copyWith(contact: data));
+        });
+      });
+    } catch (e) {
+      throw UnimplementedError;
+    }
+  }
+
+  changeNewPhone({required String phone}) {
+    emit(state.copyWith(phone: phone, status: StateStatusContact.success));
+    print('=new phone' + state.phone);
+  }
+
+  changeNewEmail({required String email}) {
+    emit(state.copyWith(email: email, status: StateStatusContact.success));
+    print('=new email ' + state.email);
+  }
+
+  //updateContact
+  changeValueContact({
+    String? phone,
+    String? company,
+    String? position,
+    String? email,
+    int? index,
+  }) {
+    // if (company != '') {
+    String dbCompany = company ?? "";
+    if (dbCompany != "") {
+      List<GetCustomer> data = state.contact.getCustomer.map((e) {
+        if (state.contact.getCustomer.indexOf(e) == index) {
+          return e.copyWith(fullname: company);
+        }
+        return e;
+      }).toList();
+      emit(state.copyWith(contact: state.contact.copyWith(getCustomer: data)));
+    }
+
+    String dbPhone = phone ?? "";
+    if (dbPhone != "") {
+      state.contact.phone.map((e) {
+        if (state.contact.phone.indexOf(e) == index) {
+          e = phone;
+          print('==data phone' + e);
+          emit(state.copyWith(
+              index: index, phone: e, status: StateStatusContact.success));
+          print('=dât phone' + state.phone);
+          // updatePhoneEmail(
+          //     phone: phone ?? "", id: state.contact.id, indexPhone: index);
+        }
+      }).toList();
+
+      // emit(state.copyWith(
+      //     contact: state.contact.copyWith(phone: state.contact.phone)));
+    }
+
+    String dbEmail = email ?? "";
+    if (dbEmail != "") {
+      state.contact.email.map((e) {
+        if (state.contact.email.indexOf(e) == index) {
+          e = email;
+          emit(state.copyWith(email: e));
+          print('==data emaixl' + state.email);
+        }
+      }).toList();
+    }
+    // emit(state.copyWith(contact: state.contact.copyWith(phone: dataa)));
   }
 
   // list contacts
@@ -146,8 +252,10 @@ class ContactsCubit extends Cubit<ContactsState> {
   //   });
   // }
 
-  Future fetchDetailContacts({int id = 315770}) async {
-    emit(state.copyWith(status: StateStatusContact.loading));
+  Future fetchDetailContacts({int id = 315770, bool refresh = true}) async {
+    if (refresh == true) {
+      emit(state.copyWith(status: StateStatusContact.loading));
+    }
     await contactsRepo.fetchDetailContact(id).then((value) {
       emit(state.copyWith(status: StateStatusContact.success, contact: value));
       initCompany();
@@ -185,5 +293,28 @@ class ContactsCubit extends Cubit<ContactsState> {
   void GetInitCompany() {
     emit(state.copyWith(
         contact: state.contact.copyWith(getCustomer: state.initCompany)));
+  }
+
+  Future createCompany(
+      {required String text,
+      required String text2,
+      String? text3,
+      String? text4,
+      required int id}) async {
+    await contactsRepo
+        .createCompany(
+            text: text,
+            text2: text2,
+            text3: text3 ?? "",
+            text4: text4 ?? "",
+            id: id)
+        .then((value) {
+      fetchDetailContacts(id: id, refresh: false);
+    });
+  }
+
+  Future deleteCompany(int idCompany) async {
+    await contactsRepo.deleteCompany(state.contact.id, idCompany).then(
+        (value) => fetchDetailContacts(id: state.contact.id, refresh: false));
   }
 }
