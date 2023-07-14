@@ -317,6 +317,62 @@ class TicketAPI {
     // params: {'status': status},
   }
 
+  closeChat(int id) async {
+    try {
+      var body = {"type_close": 1};
+      var rs = await _apiDioHttpProvider
+          .dioPostRequest('${ConstantBase.closeChat}$id', body: body);
+      print('==param close chat $rs');
+      return rs;
+    } catch (e) {
+      print('error ' + e.toString());
+    }
+  }
+
+  Future createCloseChat(
+      {required String title,
+      required String content,
+      required int priority,
+      required String status,
+      required int category,
+      required int idRequester,
+      required int idAgent,
+      required int idTicket}) async {
+    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    var user = User.fromJson(userMap);
+    var id = user.data_user.agent_id;
+    try {
+      String data = '';
+      if (id == idRequester) {
+        data = 'user_id';
+      } else {
+        data = 'contact_id';
+      }
+      var formData = FormData.fromMap({
+        'title': title,
+        'content': content,
+        'priority': priority,
+        "status": status,
+        'category': category,
+        data: idRequester,
+        'assign_agent': idAgent,
+        "message_insert": 1
+        // 'file[]': dataImage,
+      });
+      var result = await _apiDioHttpProvider
+          // .dioPutRequest('ticket/$idTicket', body: {
+          // .dioPostRequestWithV2('${ConstantBase.updateTicketAPI}$idTicket',
+          //     body: formData);
+          .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket',
+              body: formData);
+
+      print('KET QUA$result');
+      return result;
+    } on AppException catch (e) {
+      return Future.error(e);
+    }
+  }
+
   Future updateTicketAPI(
       {required String title,
       required String content,

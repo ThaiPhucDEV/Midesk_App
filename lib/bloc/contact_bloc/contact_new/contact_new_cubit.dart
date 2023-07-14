@@ -1,5 +1,4 @@
 import 'package:bloc/bloc.dart';
-import 'package:equatable/equatable.dart';
 
 import '../../../model/home/contacts/contacts.dart';
 import '../../../respository/contacts_repository.dart';

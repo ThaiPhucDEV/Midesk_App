@@ -6,6 +6,9 @@ import flutter_callkeep
 
 @UIApplicationMain
 @objc class AppDelegate: FlutterAppDelegate, PKPushRegistryDelegate {
+
+  var channel: FlutterMethodChannel?
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -16,10 +19,14 @@ import flutter_callkeep
     let voipRegistry: PKPushRegistry = PKPushRegistry(queue: mainQueue)
     voipRegistry.delegate = self
     voipRegistry.desiredPushTypes = [PKPushType.voIP]
-      
+
+    let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
+    channel = FlutterMethodChannel(name: "voip_channel", binaryMessenger: controller as! FlutterBinaryMessenger)
+
     if #available(iOS 10.0, *) {
       UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
     }
+      
     GeneratedPluginRegistrant.register(with: self)
     //[FlutterLocalNotificationsPlugin setPluginRegistrantCallback:registerPlugins];
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
@@ -41,29 +48,19 @@ import flutter_callkeep
     
     // Handle incoming pushes
     func pushRegistry(_ registry: PKPushRegistry, didReceiveIncomingPushWith payload: PKPushPayload, for type: PKPushType, completion: @escaping () -> Void) {
+        //channel.invokeMethod("handleIncomingCall", arguments: nil)
+        if let channel = channel {
+            channel.invokeMethod("handleIncomingCall", arguments: nil)
+        }
         print("didReceiveIncomingPushWith")
         guard type == .voIP else { return }
         print(payload.dictionaryPayload)
-
         let payloadApns : [AnyHashable : Any] = payload.dictionaryPayload["aps"] as? [AnyHashable : Any] ?? [:]
         let id = payloadApns["uuid"] as? String ?? ""
         let callerName = payloadApns["caller_name"] as? String ?? ""
         let userId = payloadApns["caller_id"] as? String ?? ""
         let handle = payloadApns["caller_id_type"] as? String ?? ""
         let isVideo = payloadApns["isVideo"] as? Bool ?? false
-        //let data = flutter_callkeep.Data(id: id, callerName: callerName, handle: handle, hasVideo: isVideo)
-        
-        // let dataAPNS = payload.dictionaryPayload["aps"] as? String ?? ""
-        // let id = dataAPNS["uuid"] as? String ?? ""
-        // let callerName = dataAPNS["caller_name"] as? String ?? ""
-        // let userId = dataAPNS["caller_id"] as? String ?? ""
-        // let handle = dataAPNS["caller_id_type"] as? String ?? ""
-        // let isVideo = dataAPNS["has_video"] as? Bool ?? false
-        print("==================================")
-        print(payloadApns)
-        print("didReceiveIncomingPushWithPayload 1: " + String(id))
-        print("didReceiveIncomingPushWithPayload 2: " + String(callerName))
-        print("didReceiveIncomingPushWithPayload 3: " + String(handle))
         let data = flutter_callkeep.Data(id: id, callerName: callerName, handle: handle, hasVideo: isVideo)
         data.extra = ["userId": userId, "platform": "ios"]
         data.appName = "Done"

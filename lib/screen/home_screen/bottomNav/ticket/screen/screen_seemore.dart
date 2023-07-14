@@ -7,11 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/debounce.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import '../../../../../accessories/size/scale_size.dart';
@@ -229,6 +228,7 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                     onPressed: state.ticket.isDeleted == 0
                         ? () {
                             if (widget.checkPer!) {
+                              //blocprovider.value
                               action.actionshowDialogTag(
                                   context, AppString.textTag);
                             }
@@ -285,14 +285,10 @@ class _SeemoreScreenState extends State<SeemoreScreen> {
                                                 .selectedLabels.isNotEmpty) {
                                               cubit.removeLabels();
                                             }
-                                            List<dynamic> data =
+                                            List<NestedMenuItem> data =
                                                 await cubit.getLabelsCubit();
                                             List<NestedMenuItem>
-                                                nestedMenuItems = data
-                                                    .map((item) =>
-                                                        NestedMenuItem.fromJson(
-                                                            item))
-                                                    .toList();
+                                                nestedMenuItems = data;
                                             // ignore: use_build_context_synchronously
                                             showDialog(
                                               context: context,

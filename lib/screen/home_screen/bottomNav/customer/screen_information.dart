@@ -14,7 +14,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dar
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
-import '../../../../libs/src/auths/authorize.dart';
+import '../../../../libs/auths/authorize.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
 import 'screen_profile.dart';
@@ -22,8 +22,7 @@ import 'screen_tickets_contact.dart';
 
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
-  ScreenInformation({Key? key, required this.id})
-      : super(key: key);
+  ScreenInformation({Key? key, required this.id}) : super(key: key);
   int id;
 
   //Contact contact;
@@ -47,7 +46,6 @@ class _ScreenInformationState extends State<ScreenInformation> {
   void initState() {
     _cubit = context.read<ContactsCubit>();
     _ticketsCubit = context.read<TicketsCubit>();
-    _cubit.fetchDetailContacts(id: widget.id);
     super.initState();
   }
 
@@ -115,47 +113,50 @@ class _ScreenInformationState extends State<ScreenInformation> {
         ),
         body: BlocBuilder<ContactsCubit, ContactsState>(
           builder: (context, state) {
-            if (state.status == StateStatusContact.loading) {
-              // return ItemLoading();
-              return LoadingShimmer.loadingShimmer(
-                  type: TypeLoading.profileContact);
-            }
-            if (state.status == StateStatusContact.failure) {
-              return Center(
-                child: Text(
-                  state.message,
-                  style: TextStyleCustom.dynamicLightTextStyle(
-                      fontStyle: FontStyle.italic,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w300),
-                ),
-              );
-            }
-            if (state.status == StateStatusContact.success) {
-              return Center(
-                child: TabBarView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  // onPageChanged: (value) {
-                  //   context.read<ContactsCubit>().fetchDetailContacts();
-                  // },
-                  children: [
-                    ScreenProfile(
+            // if (state.status == StateStatusContact.loading) {
+            // return ItemLoading();
+            // return LoadingShimmer.loadingShimmer(
+            //     type: TypeLoading.profileContact);
+            // }
+            // if (state.status == StateStatusContact.failure) {
+            //   return Center(
+            //     child: Text(
+            //       state.message,
+            //       style: TextStyleCustom.dynamicLightTextStyle(
+            //           fontStyle: FontStyle.italic,
+            //           fontSize: 13,
+            //           fontWeight: FontWeight.w300),
+            //     ),
+            //   );
+            // }
+            // if (state.status == StateStatusContact.loading) {
+            //   return LoadingShimmer.loadingShimmer(
+            //       type: TypeLoading.profileContact);
+            // }
+            return Center(
+              child: TabBarView(
+                physics: const NeverScrollableScrollPhysics(),
+                // onPageChanged: (value) {
+                //   context.read<ContactsCubit>().fetchDetailContacts();
+                // },
+                children: [
+                  ScreenProfile(
+                    image: state.contact.address, id: widget.id,
+                    // contact: state.contact,
+                    type: typeScreen.fromTicket,
+                  ),
+                  ScreenTicketsContact(
                       contact: state.contact,
-                      type: typeScreen.fromTicket,
-                    ),
-                    ScreenTicketsContact(
-                        contact: state.contact,
-                        filterTicketStatus: FilterTicketStatus.statusDefault,
-                        filterTimeTicketContact: FilterTimeTicketContact.home)
-                    // if ((auth.IsView('social')))
-                    //   ScreenActivity(
-                    //     ticket: state.contact,
-                    //   )
-                  ],
-                ),
-              );
-            }
-            return ItemLoading(title: AppString.textLoading);
+                      filterTicketStatus: FilterTicketStatus.statusDefault,
+                      filterTimeTicketContact: FilterTimeTicketContact.home)
+                  // if ((auth.IsView('social')))
+                  //   ScreenActivity(
+                  //     ticket: state.contact,
+                  //   )
+                ],
+              ),
+            );
+            // return ItemLoading(title: AppString.textLoading);
           },
         ),
       ),

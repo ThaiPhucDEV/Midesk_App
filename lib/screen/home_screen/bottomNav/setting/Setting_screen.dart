@@ -11,6 +11,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 //import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../model/user/User.dart';
 import '../../../../utils/app_string.dart';
@@ -60,7 +61,16 @@ class _SettingScreenState extends State<SettingScreen> {
               BlocProvider.of<AuthenticationBloc>(context)
                   .add(AuthenticationLoggedOut()),
               PreferenceUtils.remove("profile"),
-              print("#########################################")
+              MifoneSdkFlutter.instance.handleUnregistered(),
+              PreferenceUtils.remove("key-sip"),
+              print("#########################################"),
+              MifoneSdkFlutter.instance.setRegistrationStateEventListener(
+                (event) {
+                  print(
+                      '----------------------------------- [TEST Register] ------------------------------------------');
+                  print(event.state.toString());
+                },
+              )
             });
     _authBloc.add(AuthenticationLoggedOut());
   }
@@ -116,6 +126,7 @@ class _SettingScreenState extends State<SettingScreen> {
   Widget _buildBody(BuildContext context) {
     PreferenceUtils.init();
     var user = User.fromJson(userMap);
+
     String value = '-';
     if (user.departments.isEmpty) {
       value;
@@ -126,8 +137,17 @@ class _SettingScreenState extends State<SettingScreen> {
           .toList()
           .reduce((value, element) => value + ',' + element);
     }
-    var checkimg = user.data_user.avatar.isNotEmpty ? true : false;
 
+    DataUser userData = user.data_user;
+    String name = '';
+
+    if (userData.level.contains('groupadmin') == true) {
+      name = 'Admin';
+    } else {
+      name = userData.level;
+    }
+
+    var checkimg = userData.avatar.isNotEmpty ? true : false;
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
@@ -147,7 +167,7 @@ class _SettingScreenState extends State<SettingScreen> {
                             child: itemAvatar(
                               heigth: 80,
                               width: 80,
-                              image: user.data_user.avatar,
+                              image: userData.avatar,
                             ))
                         : Padding(
                             padding:
@@ -157,13 +177,13 @@ class _SettingScreenState extends State<SettingScreen> {
                               width: 80,
                               // Image.asset('assets/images/userunknow.png')
                               image:
-                                  'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
+                                  'https://th.bing.com/th?id=OIP.icfi7Ly5Xwa7Dd4uDcD_eQHaKC&w=214&h=291&c=8&rs=1&qlt=90&o=6&pid=3.1&rm=2',
                             ),
                           ),
                     info(
                         value1: AppString.textName,
                         widget: Text(
-                          user.data_user.fullname,
+                          userData.fullname,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         )),
                     // user.departments.length == 1 || user.departments.isEmpty
@@ -178,15 +198,13 @@ class _SettingScreenState extends State<SettingScreen> {
                     // : info(
                     //     value1: AppString.textDepartment,
                     //     widget: Wrap(children: [Text(depart)])),
-                    info(
-                        value1: AppString.textAccountType,
-                        widget: Text(user.data_user.level)),
+                    info(value1: AppString.textAccountType, widget: Text(name)),
                     info(
                         value1: AppString.textRoles,
                         widget: Text('${user.roles.nameRoles.name}')),
                     info(
                         value1: AppString.textExtension,
-                        widget: Text(user.data_user.extension)),
+                        widget: Text(userData.extension)),
                   ],
                 ),
                 const SizedBox(
@@ -252,13 +270,12 @@ class _SettingScreenState extends State<SettingScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     RichText(
-                        text: TextSpan(children: <TextSpan>[
-                      const TextSpan(
+                        text: const TextSpan(children: <TextSpan>[
+                      TextSpan(
                           text: AppString.textVersion,
                           style: TextStyle(color: kBlackColor)),
                       TextSpan(
-                          text: '1.03.23',
-                          style: const TextStyle(color: kBlackColor))
+                          text: '1.03.26', style: TextStyle(color: kBlackColor))
                     ])),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

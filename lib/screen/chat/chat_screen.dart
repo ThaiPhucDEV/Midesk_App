@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -11,20 +10,19 @@ import 'package:flutter/cupertino.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
-import 'package:midesk/screen/chat/call/call_stable.dart';
-import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import '../../components/text_customize.dart';
+import '../../libs/widgets/empty_data_widget.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
-  ChatsScreen({Key? key, this.scrollController}) : super(key: key);
+  ChatsScreen({Key? key, this.scrollController})
+      : super(key: key);
   ScrollController? scrollController;
   @override
   _ChatsScreenState createState() => _ChatsScreenState();
@@ -77,6 +75,11 @@ class _ChatsScreenState extends State<ChatsScreen> {
         _cubit.searchContactsCubit(data: _controller.text);
       },
     );
+  }
+
+  @override
+  deactivate() {
+    super.deactivate();
   }
 
   @override
@@ -152,23 +155,6 @@ class _ChatsScreenState extends State<ChatsScreen> {
           ]),
         ]),
       )),
-      // Chỉ để TEST
-      // floatingActionButton: SpeedDial(
-      //   icon: Icons.call,
-      //   spacing: 3,
-      //   overlayColor: Colors.white,
-      //   backgroundColor: Colors.green,
-      //   animatedIconTheme: const IconThemeData.fallback(),
-      //   shape: const CircleBorder(),
-      //   onPress: () => {
-      //     MifoneSdkFlutter.instance.makeCall('0768673001'),
-      //     Navigator.push(
-      //     context,
-      //     CupertinoPageRoute(
-      //       builder: (context) => const CallScreenWidget(),
-      //     )),
-      //   },
-      //   ),
     );
   }
 
@@ -203,39 +189,42 @@ class _ChatsScreenState extends State<ChatsScreen> {
           child: Column(
             children: [
               Expanded(
-                child: ListView.builder(
-                  key: refreshKey,
-                  shrinkWrap: true,
-                  controller: widget.scrollController,
-                  itemBuilder: (context, index) {
-                    if (index == posts.length) {
-                      return Container(
-                        color: Colors.white,
-                        child: Align(
-                            alignment: Alignment.center,
-                            child: (state.canLoadmore == true)
-                                ? const Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(vertical: 8.0),
-                                    child: CircularProgressIndicator(
-                                      color: kThemeApp,
-                                    ),
-                                  )
-                                : const Text(
-                                    'No chat to load!',
-                                    style: TextStyle(
-                                        fontSize: 14.0, color: Colors.black54),
-                                  )),
-                      );
-                    }
-                    return ChatCard(
-                        chats: posts[index],
-                        press: () {
-                          onTap(posts[index]);
-                        });
-                  },
-                  itemCount: posts.length + 1,
-                ),
+                child: (posts.isEmpty)
+                    ? EmptyDataWidget()
+                    : ListView.builder(
+                        key: refreshKey,
+                        shrinkWrap: true,
+                        controller: widget.scrollController,
+                        itemBuilder: (context, index) {
+                          if (index == posts.length) {
+                            return Container(
+                              color: Colors.white,
+                              child: Align(
+                                  alignment: Alignment.center,
+                                  child: (state.canLoadmore == true)
+                                      ? const Padding(
+                                          padding: EdgeInsets.symmetric(
+                                              vertical: 8.0),
+                                          child: CircularProgressIndicator(
+                                            color: kThemeApp,
+                                          ),
+                                        )
+                                      : const Text(
+                                          'No chat to load!',
+                                          style: TextStyle(
+                                              fontSize: 14.0,
+                                              color: Colors.black54),
+                                        )),
+                            );
+                          }
+                          return ChatCard(
+                              chats: posts[index],
+                              press: () {
+                                onTap(posts[index]);
+                              });
+                        },
+                        itemCount: posts.length + 1,
+                      ),
               ),
             ],
           ),

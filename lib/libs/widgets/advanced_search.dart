@@ -16,11 +16,4 @@ class AdvancedSearch {
     RegExp(r'ỳ|ý|ỵ|ỷ|ỹ'),
     RegExp(r'Ỳ|Ý|Ỵ|Ỷ|Ỹ')
   ];
-
-  static String removeVietnameseDiacritics(String text) {
-    for (var i = 0; i < vietnamese.length; i++) {
-      text = text.replaceAll(vietnameseRegex[i], vietnamese[i]);
-    }
-    return text;
-  }
 }

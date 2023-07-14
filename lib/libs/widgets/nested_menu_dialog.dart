@@ -1,14 +1,14 @@
 // ignore_for_file: must_be_immutable, library_private_types_in_public_api, non_constant_identifier_names
 
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/app_string.dart';
+
 import '../../components/text_customize.dart';
 import '../debounce.dart';
 import 'advanced_search.dart';
@@ -56,7 +56,6 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
   bool check = false;
   List<NestedMenuItem> original = [];
   TextEditingController controller = TextEditingController();
-
   void updateMenu(List<NestedMenuItem> menu) {
     setState(() {
       currentMenuItems = menu;
@@ -66,7 +65,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
   }
 
   var time = Debouncer();
-  final debounceTimer = const Duration(milliseconds: 500);
+
   Widget buildMenu(List<NestedMenuItem> menuItems) {
     var bloc;
     (widget.cubit is TicketNewState)
@@ -80,7 +79,7 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              const SizedBox(),
+              SizedBox(),
               Text(
                 'Suggest',
                 style: TextStyleCustom.dynamicLightTextStyle(
@@ -208,11 +207,18 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  padding: EdgeInsets.symmetric(horizontal: 20.0),
                   child: TextFormField(
                     onSaved: (data) {},
                     onChanged: (value) {
-                      hanldeSearch();
+                      String query = controller.text.toLowerCase();
+                      if (query.isEmpty || query == "") {
+                        widget.menuItems = original;
+                        updateMenu(widget.menuItems);
+                      }
+                      time.run(milisecon: 500, () {
+                        hanldeSearch();
+                      });
                     },
                     controller: controller,
                     decoration: InputDecoration(
@@ -265,41 +271,35 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
   }
 
   void hanldeSearch() {
-    String query = AdvancedSearch.removeVietnameseDiacritics(
-        controller.text.toLowerCase());
+    String query = controller.text.toLowerCase();
+    for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+      query = query.replaceAll(
+          AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+    }
+    for (var element in currentMenuItems) {
+      var data = element.name.toLowerCase();
+      for (var i = 0; i < AdvancedSearch.vietnamese.length; ++i) {
+        data = data.replaceAll(
+            AdvancedSearch.vietnameseRegex[i], AdvancedSearch.vietnamese[i]);
+      }
 
-    if (query.isEmpty) {
+      if (data.contains(query)) {
+        resultSearch.add(element);
+      }
+    }
+    currentMenuItems = resultSearch;
+
+    setState(() {});
+    if (currentMenuItems.isEmpty) {
+      currentMenuItems = original;
+    }
+    if (currentMenuItems.length == original.length) {
       setState(() {
-        currentMenuItems = original;
-        check = false;
+        check = true;
       });
-      return;
     }
-
-    List<NestedMenuItem> resultSearch = [];
-    resultSearch = searchItemsChild(currentMenuItems, query);
-    setState(() {
-      currentMenuItems = resultSearch;
-      check = resultSearch.isEmpty;
-    });
-  }
-}
-
-List<NestedMenuItem> searchItemsChild(
-    List<NestedMenuItem> items, String query) {
-  List<NestedMenuItem> result = [];
-
-  for (var item in items) {
-    if (item.name.toLowerCase().contains(query.toLowerCase())) {
-      result.add(item);
-    }
-
-    if (item.children != null) {
-      List<NestedMenuItem> childResults =
-          searchItemsChild(item.children, query);
-      result.addAll(childResults);
+    if (resultSearch.isNotEmpty || controller.text.isEmpty) {
+      check = false;
     }
   }
-
-  return result;
 }

@@ -46,12 +46,25 @@ class _ItemPriorityState extends State<ItemPriority> {
       decoration: BoxDecoration(
           color: color,
           borderRadius: const BorderRadius.all(Radius.circular(15.0))),
-      child: Text(
-        value.toString(),
-        textAlign: TextAlign.center,
-        style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
-      ),
       padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              value.toString(),
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.white, fontSize: textMiniSmall),
+            ),
+            Icon(
+              Icons.highlight_remove_sharp,
+              color: kWhiteColor,
+              size: 14,
+            )
+          ],
+        ),
+      ),
     );
   }
 }

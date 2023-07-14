@@ -150,7 +150,7 @@ class DioHttpProvider {
         queryParameters: params,
       );
       responseJson = _returnResponse(res);
-      print(responseJson.toString());
+      //print(responseJson.toString());
     } on DioError catch (e) {
       print(e.response?.statusCode.toString());
       print('try catch Api:::');

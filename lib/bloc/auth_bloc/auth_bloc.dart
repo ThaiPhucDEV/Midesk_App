@@ -1,11 +1,18 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:bloc/bloc.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../utils/aes_cruypto.dart';
+import '../../utils/preference_utils.dart';
 
 class AuthenticationBloc
     extends Bloc<AuthenticationEvent, AuthenticationState> {
@@ -33,6 +40,41 @@ class AuthenticationBloc
         emit(state.copyWith(page: AuthenticationPage.main));
       }
     }
+  }
+
+  void registerVOIP() {
+    String? value = PreferenceUtils.getString("key-sip");
+    getSIP(value!);
+  }
+
+  getSIP(String value) async {
+    print('\n=================================================\n');
+    print(value);
+    String parseData = DecryptionUtil.DecryptAES(value);
+    Map<String, dynamic> decodedData = jsonDecode(parseData);
+    String sipProxy = decodedData['pr'];
+    String port = '${decodedData['wss']}';
+    String ext = decodedData['u'];
+    String password = decodedData['p'];
+    String domain = decodedData['d'];
+    String platform = 'android';
+    String appId = '12312312312312';
+    String token = 'StringTokenFCM';
+    String? deviceName = await _getDeviceName();
+    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+        domain, deviceName!, platform, appId, token, false);
+  }
+
+  Future<String?> _getDeviceName() async {
+    var deviceInfo = DeviceInfoPlugin();
+    if (Platform.isIOS) {
+      var iosDeviceInfo = await deviceInfo.iosInfo;
+      return iosDeviceInfo.name;
+    } else if (Platform.isAndroid) {
+      var androidDeviceInfo = await deviceInfo.androidInfo;
+      return androidDeviceInfo.device;
+    }
+    return null;
   }
 
   void loggedOut(

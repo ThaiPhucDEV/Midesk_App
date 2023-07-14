@@ -16,6 +16,9 @@ class ChatRepository {
         "limit": 10,
         "search": "name<like>$searched",
         "orderby": "id:DESC",
+        // {{url}}api/v3/chat?page=1&limit=10&GetAll=1
+        "message_handle": 1,
+        // "GetAll": 1
       };
       final response = await apiDioHttpProvider
           .dioGetRequest(ConstantBase.getAllChat, params: params);
@@ -33,11 +36,10 @@ class ChatRepository {
     }
   }
 
-  Future<ResponseMessage>? fetchingMessage(int? page, int? id) async {
+  Future<ResponseMessage> fetchingMessage(int page, int? id) async {
     final apiDioHttpProvider = DioHttpProvider();
 
     try {
-      var url = 'chat/chatdetail/$id?';
       Map<String, dynamic>? params = {
         "page": '$page'
         // "limit": '30',

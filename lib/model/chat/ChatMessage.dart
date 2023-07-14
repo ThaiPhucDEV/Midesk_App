@@ -118,9 +118,7 @@ class ChatMessage {
         id_channel: jsonData['id_channel'] ?? "",
         id_page: jsonData['id_page'] ?? "",
         id_key: jsonData['key_id'] ?? jsonData['id_key'] ?? '',
-        avatar: jsonData['avatar'] == null
-            ? "https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg"
-            : (jsonData['avatar']),
+        avatar: jsonData['link'] ?? "assets/images/userunknow.png",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
   }

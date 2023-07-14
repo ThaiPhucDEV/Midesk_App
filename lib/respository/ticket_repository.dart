@@ -198,8 +198,13 @@ class TicketRepository {
   Future fetchTicketDetailCloseChat(String id) async {
     try {
       var rs = await api.getTicketDetailCloseChat(id);
-      var tickets = Ticketdetail.fromJson(rs['data']);
-      return tickets;
+      var data = rs['data'];
+      if (data == [] || data.isEmpty) {
+        return Ticketdetail.empty();
+      } else {
+        var tickets = Ticketdetail.fromJson(rs['data']);
+        return tickets;
+      }
     } on TimeOutException catch (e) {
       return Future.error(e.message);
     } on PageNotFoundException {
@@ -348,6 +353,50 @@ class TicketRepository {
           category: category!,
           files: data,
           classifys: classifys ?? ClassifyComment.public,
+          content: content,
+          idAgent: idAgent,
+          idRequester: idRequester,
+          idTicket: idTicket,
+          priority: priority,
+          status: status,
+          title: title);
+      return rs;
+    } on TimeOutException catch (e) {
+      return Future.error(e.message);
+    } on PageNotFoundException {
+      return Future.error('Page not found');
+    } on ManyRequestException {
+      return Future.error('Many requester to Server');
+    } on BadRequestException {
+      return Future.error("Bad Request");
+    } catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future closeChatRepo(int id) async {
+    try {
+      var rs;
+      rs = await api.closeChat(id);
+      print('=DATA CLOS CHAT' + rs.toString());
+      return rs;
+    } catch (e) {
+      throw e;
+    }
+  }
+
+  Future createCloseChat(
+      {required String title,
+      required String content,
+      required int priority,
+      required String status,
+      required int category,
+      required int idRequester,
+      required int idAgent,
+      required int idTicket}) async {
+    try {
+      var rs = await api.createCloseChat(
+          category: category,
           content: content,
           idAgent: idAgent,
           idRequester: idRequester,

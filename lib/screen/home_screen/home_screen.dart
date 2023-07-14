@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -9,13 +10,12 @@ import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
-import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
-import 'package:uuid/uuid.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
@@ -40,12 +40,14 @@ class Call {
   bool muted = false;
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   ScrollController homecontroller = ScrollController();
   var auth = Authorize();
   late TicketNewCubit cubit;
   ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
+  late String _deviceTokenVOIP;
 
   @override
   void dispose() {
@@ -58,6 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
     scrollController = ScrollController();
     init();
     getDevicePushTokenVoIP();
+    CallService().getCurrentCall();
     super.initState();
   }
 
@@ -88,19 +91,21 @@ class _HomeScreenState extends State<HomeScreen> {
               "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
           print(value['data']['encrypted']),
           getSIP(value['data']['encrypted']),
+          PreferenceUtils.setString("key-sip", value['data']['encrypted']),
           print(
               "############################# [FirebaseTokenRepository] ###############################"),
         });
   }
 
   Future<void> getDevicePushTokenVoIP() async {
-    var devicePushTokenVoIP = await CallKeep.instance.getDevicePushTokenVoIP();
-    print("[Device Token Push VoIP:  $devicePushTokenVoIP]");
+    _deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
+    print("[Device Token Push VoIP:  $_deviceTokenVOIP]");
   }
 
   getSIP(String value) async {
     print('\n=================================================\n');
     print(value);
+    String platformDevice = await getPlatform();
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
     String sipProxy = decodedData['pr'];
@@ -108,12 +113,12 @@ class _HomeScreenState extends State<HomeScreen> {
     String ext = decodedData['u'];
     String password = decodedData['p'];
     String domain = decodedData['d'];
-    String platform = 'android';
-    String appId = '12312312312312';
-    String token = 'StringTokenFCM';
+    String platform = platformDevice;
+    String appId = 'mitek.midesk.omi.build';
+    String token = _deviceTokenVOIP;
     String? deviceName = await _getDeviceName();
     MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName!, platform, appId, token, false);
+        domain, deviceName!, platform, appId, token, true);
   }
 
   incomingCallSIP() {
@@ -250,30 +255,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: SizeExtension.safeBlockVertical! * 8,
                               height: SizeExtension.safeBlockHorizontal! * 6,
                             ),
-                            // BlocBuilder<NotificationCubit, NotificationState>(
-                            //   builder: (context, state) {
-                            //     return state.total == 0
-                            //         ? SizedBox()
-                            //         : Positioned(
-                            //             left: 28.0,
-                            //             child: Container(
-                            //               decoration: BoxDecoration(
-                            //                   color: Colors.red,
-                            //                   borderRadius:
-                            //                       BorderRadius.circular(24)),
-                            //               height: 12.0,
-                            //               width: 12.0,
-                            //               child: Text(
-                            //                 state.total.toString(),
-                            //                 style: TextStyleCustom
-                            //                     .dynamicLightTextStyle(
-                            //                         fontSize: 9.0,
-                            //                         textColor: kWhiteColor),
-                            //                 textAlign: TextAlign.center,
-                            //               ),
-                            //             ));
-                            //   },
-                            // )
                           ]),
                         )),
                   BottomNavigationBarItem(
@@ -332,6 +313,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return iosDeviceInfo.identifierForVendor; // unique ID on iOS
     } else if (Platform.isAndroid) {
       AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
+      print('====DEVICE ID===== ' + '${androidDeviceInfo.id}');
       return androidDeviceInfo.id; // unique ID on Android
     }
     return null;
@@ -383,33 +365,10 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> makeFakeCallInComing({required String callId, required String name, required String phone}) async {
-    final callKeepBaseConfig = CallKeepBaseConfig(
-      appName: 'Done',
-      androidConfig: CallKeepAndroidConfig(
-        logo: 'ic_launcher',
-        notificationIcon: 'ic_launcher',
-        accentColor: '#34C7C2',
-      ),
-      iosConfig: CallKeepIosConfig(
-          iconName: 'Icon',
-          maximumCallGroups: 1,
-          handleType: CallKitHandleType.generic),
-    );
-
-    print("Đây là CallId:  $callId");
-
-    var uuid = Uuid().v4();
-    final config = CallKeepIncomingConfig.fromBaseConfig(
-      config: callKeepBaseConfig,
-      uuid: uuid,
-      contentTitle: "12391238917297",
-      hasVideo: false,
-      handle: phone,
-      callerName: name,
-      //extra: {"data1": "ddwwd", "data2": 'dwqddddd'},
-    );
-    await CallKeep.instance.displayIncomingCall(config);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // TODO: implement didChangeAppLifecycleState
+    print("didChangeAppLifecycleState:  $state");
   }
 
 }

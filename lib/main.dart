@@ -1,6 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
-
-import 'dart:async';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -43,9 +40,9 @@ import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 
-
+// 1 check backgroundless
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print("[FCM] Handling a background message: ${message}");
+  print("Handling a background message: ${message}");
 }
 
 Future main() async {
@@ -55,11 +52,8 @@ Future main() async {
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
-  // await IsarService().openDB();
-  //handle event when in open,in use
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  //handle event when have listen
-  //FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
+  print("[BACKGROUND] Handle Pushkit");
+  FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
 
   runApp(
     MultiRepositoryProvider(
@@ -91,9 +85,8 @@ class MyApp extends StatefulWidget {
   @override
   State<MyApp> createState() => _MyAppState();
 }
-class _MyAppState extends State<MyApp> {
-  
 
+class _MyAppState extends State<MyApp> {
   DioHttpProvider api = DioHttpProvider();
   final _firebase = ServiceFireBase();
   final userRepository = UserRepository();
@@ -109,8 +102,6 @@ class _MyAppState extends State<MyApp> {
     super.initState();
   }
 
-  
-
   @override
   Widget build(BuildContext context) {
     PreferenceUtils.init();
@@ -119,16 +110,13 @@ class _MyAppState extends State<MyApp> {
       providers: [
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo, socket),
-            // lazy: false,
             child: TicketScreen()),
         BlocProvider<TicketDetailCubit>(
             create: (context) => TicketDetailCubit(
                 ticketRepo, seemoreRepo, SocketTicket(), socket),
-            // lazy: false,
             child: TicketScreen()),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(socket),
-            child: ChatsScreen()),
+            create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
         BlocProvider<ContactsCubit>(
           create: (context) => ContactsCubit(customersRepo),
           child: ContactScreen(),
@@ -166,7 +154,6 @@ class _MyAppState extends State<MyApp> {
         debugShowCheckedModeBanner: false,
         locale: const Locale('mn', 'MN'),
         navigatorKey: locator<NavigationService>().navigatorKey,
-        //onGenerateRoute: generateRoute,
         theme: ThemeData(
           fontFamily: 'Rubik',
           primarySwatch: Colors.blueGrey,

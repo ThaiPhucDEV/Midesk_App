@@ -38,18 +38,9 @@ class FirebaseTokenRepository {
       final apiDioHttpProvider = DioHttpProvider();
       final response =
           await apiDioHttpProvider.dioGetRequest(ConstantBase.getUserConfigSIP);
-      print(response);
       return response;
     } catch (e) {
       print(e);
     }
-    // try {
-    //   final apiDioHttpProvider = DioHttpProvider();
-    //   final response = await apiDioHttpProvider
-    //       .dioGetRequest(ConstantBase.getAllChat, params: params);
-    //   return response;
-    // }catch (Error e){
-
-    // }
   }
 }

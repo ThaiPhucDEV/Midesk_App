@@ -7,11 +7,11 @@ enum StateStatus {
   createRequesterSuccess,
   failure,
   loadDepartmentFailed,
-
   submitted,
   loadingImage,
   loadingDepartment,
-  loadingData
+  loadingData,
+  searchFailed,
 }
 
 class TicketNewState {

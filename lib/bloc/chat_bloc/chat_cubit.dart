@@ -10,19 +10,19 @@ class ChatCubit extends Cubit<ChatState> {
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
     socket.listenMessages((messages) {
-      if (state.status == StateStatus.loaded) {
-        var msg = state.chats.toList();
+      fetchChats(refresh: false);
+      // if (state.status == StateStatus.loaded) {
+      //   var msg = state.chats.toList();
 
-        msg.removeWhere((element) {
-          print('key msg' + element.id_key);
-          print('key mess' + messages.first.id_key);
-          print('---------------------');
-          return element.id_key == messages.first.id_key;
-        });
-        msg.insertAll(0, messages);
-        emit(state.copyWith(status: StateStatus.loaded, chats: msg));
-      }
-      fetchChats(refresh: false); // handle logic refresh id chat
+      //   msg.removeWhere((element) {
+      //     print('key msg' + element.id_key);
+      //     print('key mess' + messages.first.id_key);
+      //     print('---------------------');
+      //     return element.id_key == messages.first.id_key;
+      //   });
+      //   msg.insertAll(0, messages);
+      //   emit(state.copyWith(status: StateStatus.loaded, chats: msg));
+      // } // handle logic refresh id chat
     });
   }
 
@@ -64,7 +64,7 @@ class ChatCubit extends Cubit<ChatState> {
     var oldChats = <ChatMessage>[];
     if (refresh == true) {
       emit(state.copyWith(
-          status: StateStatus.loading, page: 1, chats: oldChats));
+          status: StateStatus.loading, page: page, chats: oldChats));
     }
     ChatRepository().fetchChat(page: page).then((response) {
       var newData = response['data']['data'] != null
@@ -98,17 +98,20 @@ class ChatCubit extends Cubit<ChatState> {
         emit(state.copyWith(canLoadmore: true));
       }
       if (data.isEmpty || data == []) {
-        emit(
-          state.copyWith(
-              status: StateStatus.searchFailure,
-              mess: AppString.textSearchFailNameContact,
-              canLoadmore: false),
-        );
+        emit(state.copyWith(
+            status: StateStatus.searchFailure,
+            mess: AppString.textSearchFailNameContact,
+            canLoadmore: false));
       }
       emit(
         state.copyWith(
             status: StateStatus.loaded, chats: data, page: state.page),
       );
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatus.searchFailure,
+          mess: AppString.textSearchFailNameContact,
+          canLoadmore: false));
     });
   }
 }

@@ -1,31 +1,33 @@
-// ignore_for_file: sort_child_properties_last
-
 import 'dart:async';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
+import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
+import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/screen/chat/infomation/pages/profile_page.dart';
-import 'package:midesk/screen/chat/infomation/pages/ticket_page.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/utils/app_string.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
-import '../../../../libs/src/sip_ua_helper.dart';
 import 'package:flutter/cupertino.dart';
+import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
+import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
+import '../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../utils/date_common.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'close_chat/screen_close_chat.dart';
 import 'message_view.dart';
 import 'chat_text_input.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 import '../../../../model/chat/QuickChat.dart';
 
 // ignore: must_be_immutable
@@ -45,6 +47,7 @@ class ChatPageChild extends State<ChatPage> {
   String? receivedMsg;
   final scrollController = ScrollController();
   List<DataQuick> dataQuickChat = [];
+  //
   bool typing = false;
   @override
   void initState() {
@@ -67,6 +70,12 @@ class ChatPageChild extends State<ChatPage> {
         scrollController.position.maxScrollExtent) {
       _cubit.fetchDataLoadMore(id: widget.chats.id);
     }
+    if (scrollController.position.pixels != 0) {
+      var value = _cubit.getStateButton();
+      if (value == false) {
+        _cubit.showButton(true);
+      }
+    }
   }
 
   // ignore: unused_field
@@ -74,8 +83,6 @@ class ChatPageChild extends State<ChatPage> {
 
   @override
   Widget build(BuildContext context) {
-    SizeExtension().init(context);
-
     return Scaffold(
       body: Stack(children: [
         Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -90,7 +97,6 @@ class ChatPageChild extends State<ChatPage> {
   _buildBody(BuildContext ctt) {
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
         builder: (context, state) {
-      bool isLoading = false;
       if (state.status == Status.loading) {
         return Scaffold(
             appBar: AppBar(
@@ -122,6 +128,31 @@ class ChatPageChild extends State<ChatPage> {
       }
 
       return Scaffold(
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.only(bottom: 60.0),
+          child: state.isButton == true
+              ? SizedBox(
+                  width: 40,
+                  child: FloatingActionButton(
+                      backgroundColor: Colors.grey,
+                      onPressed: () {
+                        scrollController.animateTo(0,
+                            duration: const Duration(milliseconds: 1000),
+                            curve: Curves.easeInOut);
+                        // _cubit.changeBottom(false);
+                      },
+                      child: const Icon(
+                        Icons.arrow_downward,
+                        size: 16,
+                      )).animate(
+                    effects: [
+                      FadeEffect(duration: 1.0.seconds),
+                      // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
+                    ],
+                  ),
+                )
+              : null,
+        ),
         backgroundColor: 'E2E9F1'.HextoColor(),
         appBar: buildAppBar(context, state),
         body: Column(
@@ -136,7 +167,6 @@ class ChatPageChild extends State<ChatPage> {
                   for (var data in state.newListen) MessageView(chat: data),
                   for (var item in messageChat) ...[
                     for (var chatView in item) MessageView(chat: chatView),
-
                     // Container(
                     //   margin: const EdgeInsets.only(right: 12),
                     //   alignment: Alignment.centerRight,
@@ -153,7 +183,28 @@ class ChatPageChild extends State<ChatPage> {
                         style: const TextStyle(fontSize: 10),
                       ),
                     ),
-                  ]
+                  ],
+                  (state.canLoadmore == true)
+                      ? Center(
+                          child: Container(
+                          margin: EdgeInsets.symmetric(vertical: 5.0),
+                          width: 20.0,
+                          height: 20.0,
+                          child: CircularProgressIndicator(
+                            color: kThemeApp,
+                          ),
+                        ))
+                      : Container(
+                          alignment: Alignment.center,
+                          margin: EdgeInsets.symmetric(vertical: 8.0),
+                          child: Text(
+                            'No more chat to load ',
+                            style: TextStyle(
+                                fontStyle: FontStyle.italic,
+                                fontSize: 14.0,
+                                color: Colors.black54),
+                          ),
+                        )
                 ])),
             BlocProvider.value(
               value: _cubit,
@@ -190,15 +241,52 @@ class ChatPageChild extends State<ChatPage> {
     return currentScroll >= (maxScroll * 0.9);
   }
 
+  Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
+      [bool voiceonly = false]) async {
+    if (phoneNumber == null || phoneNumber.isEmpty) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            title: const Text('Target is empty.'),
+            content: const Text('Please enter a SIP URI or username!'),
+            actions: <Widget>[
+              TextButton(
+                child: const Text('Ok'),
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ],
+          );
+        },
+      );
+      return null;
+    }
+
+    final mediaConstraints = <String, dynamic>{'audio': true, 'video': true};
+
+    MediaStream mediaStream;
+
+    if (kIsWeb && !voiceonly) {
+      mediaStream =
+          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
+      mediaConstraints['video'] = false;
+      MediaStream userStream =
+          await navigator.mediaDevices.getUserMedia(mediaConstraints);
+      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
+    } else {
+      mediaConstraints['video'] = !voiceonly;
+      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
+    }
+
+    // widget._helper!
+    //     .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
+    return null;
+  }
+
   AppBar buildAppBar(BuildContext context, ChatsPageState state) {
-    SizeExtension().init(context);
-    final f = DateFormat('hh:mm a');
-    final priority = ["Open", "Pending", "Solve"];
-    final colorPri = [
-      '#F83636'.HextoColor(),
-      '#00B0FF'.HextoColor(),
-      '#BDBDBD'.HextoColor(),
-    ];
     return AppBar(
       elevation: 0,
       backgroundColor: kThemeApp,
@@ -213,11 +301,17 @@ class ChatPageChild extends State<ChatPage> {
       ),
       title: Row(
         children: [
-          const Flexible(
-            child: CircleAvatar(
-              backgroundImage: AssetImage("assets/images/userunknow.png"),
-            ),
-          ),
+          Flexible(
+              child: (widget.chats.avatar.contains('https'))
+                  ? CircleAvatar(
+                      backgroundImage:
+                          CachedNetworkImageProvider(widget.chats.avatar),
+                      // backgroundColor: Theme.of(context).cardColor,
+                    )
+                  : const CircleAvatar(
+                      backgroundImage:
+                          AssetImage('assets/images/userunknow.png'),
+                    )),
           const SizedBox(width: kDefaultPadding * 0.7),
           Expanded(
             flex: 3,
@@ -225,21 +319,20 @@ class ChatPageChild extends State<ChatPage> {
               widget.chats.name,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                  fontSize: SizeExtension.textSize(
-                11.0,
-              )),
+                fontSize: 11.0,
+              ),
             ),
           )
         ],
       ),
       actions: [
-        IconButton(
-          icon: const Icon(null),
-          // icon: const Icon(Icons.local_phone),
-          onPressed: () {
-            //customSnackBar(context);
-          },
-        ),
+        // IconButton(
+        //   icon: const Icon(null),
+        //   // icon: const Icon(Icons.local_phone),
+        //   onPressed: () {
+        //     customSnackBar(context);
+        //   },
+        // ),
         // IconButton(
         //   icon: const Icon(Icons.videocam),
         //   onPressed: () {},
@@ -263,7 +356,7 @@ class ChatPageChild extends State<ChatPage> {
                     child: Text(
                       "Close Chat",
                       style: TextStyle(
-                          color: Colors.red, fontWeight: FontWeight.w500),
+                          color: Colors.black, fontWeight: FontWeight.w500),
                     ),
                   ),
                   // const PopupMenuItem(
@@ -285,10 +378,19 @@ class ChatPageChild extends State<ChatPage> {
                 ],
                 onSelected: (int menu) {
                   if (menu == 1) {
-                    Navigator.of(context).push(CupertinoPageRoute(
-                        builder: (context) => ScreenProfile(
-                            type: typeScreen.fromChat,
-                            contact: convertModel(state.chatContact))));
+                    Navigator.of(context)
+                        .push(CupertinoPageRoute(builder: (context) {
+                      return BlocProvider(
+                        create: (context) {
+                          return ContactsCubit(ContactsRepo());
+                        },
+                        child: ScreenProfile(
+                          type: typeScreen.fromChat, id: state.chatContact.id,
+                          image: widget.chats.avatar,
+                          // contact: convertModel(state.chatContact)
+                        ),
+                      );
+                    }));
                   }
                   if (menu == 2) {
                     Navigator.of(context)
@@ -310,7 +412,7 @@ class ChatPageChild extends State<ChatPage> {
                 },
                 icon: const Icon(
                   Icons.more_vert_rounded,
-                  color: Colors.white,
+                  color: kWhiteColor,
                 ),
                 offset: const Offset(40, 50.0),
               ),
@@ -345,6 +447,10 @@ class ChatPageChild extends State<ChatPage> {
     resultRelationColor = listRelationColor.fold<String>(
         '', (previousValue, element) => previousValue + element);
 
+    List<GetCustomer> customersConvert = chat.company.map((company) {
+      return GetCustomer(fullname: company.fullname);
+    }).toList();
+
     var data = Contact(
         zaloName: chat.zaloName,
         firstname: chat.firstname,
@@ -361,13 +467,41 @@ class ChatPageChild extends State<ChatPage> {
         position: chat.position,
         relationTitle: resultRelationTitle,
         relationColor: resultRelationColor,
-        groupTitle: chat.groupTitle,
-        groupColor: chat.groupColor,
+        groupTitle: chat.group.group_name,
+        groupColor: chat.group.color,
         getAssginAgent: chat.owner,
-        getCustomer: [],
+        getCustomer: customersConvert,
         getAllTag: chat.tagList);
-    print('map to object:' + data.toString());
+    print('map to object Data to ChatData:' + data.toString());
     return data;
+  }
+
+  customSnackBar(BuildContext context) {
+    showAdaptiveActionSheet(
+      context: context,
+      title: const Text(
+        'Would you like to call the number',
+        textAlign: TextAlign.center,
+        style: TextStyle(fontSize: 16.0, color: Colors.black),
+      ),
+      androidBorderRadius: 30,
+      actions: <BottomSheetAction>[
+        BottomSheetAction(
+            title: widget.chats.phone.isEmpty
+                ? Text('Null Phone')
+                : Text(
+                    widget.chats.phone,
+                    style: const TextStyle(color: Colors.blue),
+                  ),
+            onPressed: (context) {
+              _handleCall(context, '8007');
+              // Navigator.of(context).pop();
+            }),
+      ],
+      cancelAction: CancelAction(
+          title: const Text(
+              'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+    );
   }
 
   _buildActionPriority(BuildContext context, dynamic txt, Widget widget) {
@@ -391,7 +525,7 @@ class ChatPageChild extends State<ChatPage> {
                   color: kF4F4F4,
                 ),
                 child: DefaultTextStyle(
-                    style: const TextStyle(color: Colors.black),
+                    style: TextStyle(color: Colors.black),
                     child: Column(
                       children: [
                         Align(

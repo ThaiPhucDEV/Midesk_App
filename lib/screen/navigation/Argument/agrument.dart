@@ -1,6 +1,6 @@
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 
-import '../../../libs/src/sip_ua_helper.dart';
+import '../../../model/chat/ChatMessage.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/newcontact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
@@ -13,6 +13,12 @@ class ArgWebView {
   ArgWebView(this.url, this.title);
 }
 
+class ArgChatPage {
+  ChatMessage chat;
+  String key;
+  ArgChatPage(this.chat, this.key);
+}
+
 class ArgNewTicket {
   Contact newContact;
   NewScreen newScreen = NewScreen.newticket;
@@ -23,11 +29,10 @@ class ArgNewTicket {
 }
 
 class ArgInforContact {
-  final SIPUAHelper? _helper;
   final Contact contact;
   final int id;
 
-  ArgInforContact(this._helper,
+  ArgInforContact(
       {this.contact = const Contact.empty(), this.id = -1});
 }
 

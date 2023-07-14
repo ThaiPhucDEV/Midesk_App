@@ -19,7 +19,7 @@ version: 1.0.0+1
 
 environment:
   # sdk: '>=3.0.0-417.2.beta <4.0.0' //tăng ver dart
-  sdk: ">=2.17.6 <3.0.0"
+  sdk: ">=3.0.0-417.2.beta <4.0.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -108,9 +108,10 @@ dependencies:
   device_info_plus: ^8.2.0
   simple_ripple_animation: ^0.0.7
   flutter_animate: ^4.1.1+1
+  fvm: ^2.4.1
   encrypt: ^5.0.0
-  # callkeep: ^0.3.3
   flutter_callkeep: ^0.3.2
+  fluttertoast: ^8.0.8
   # isar: ^3.0.0
   # isar_flutter_libs: ^3.1.0+1
   # package_info_plus: ^1.0.6

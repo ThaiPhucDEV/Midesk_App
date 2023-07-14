@@ -1,18 +1,27 @@
 part of 'close_chat_cubit.dart';
 
-enum StatusClose { init, loading, success, failure, exists }
+enum StatusClose {
+  init,
+  loading,
+  failure,
+  success,
+  createFailed,
+  exists,
+  closeSuccess
+}
 
 class CloseChatState {
   StatusClose stateStatus;
   String subject;
   Contacts request;
   String messenger;
+  String idCate;
   List<Tags> tags;
   List<dynamic> departments;
   List<dynamic> agents;
   List<String> onTapCategory;
   Ticketdetail ticket;
-  List<dynamic> categorys;
+  List<NestedCategoryItem> categorys;
   String assign;
   String category;
   String status;
@@ -22,11 +31,15 @@ class CloseChatState {
   String idTag;
   bool loading = false;
   int idRequester;
+  int idAgent;
+  String titleSubjectFirst;
+  bool hasData = false;
   CloseChatState(
       {this.subject = '',
       this.stateStatus = StatusClose.init,
       this.request = const Contacts.empty(),
       this.assign = '',
+      this.idCate = '',
       this.nameStatus = '',
       this.messenger = '',
       this.colorTag = '',
@@ -37,9 +50,12 @@ class CloseChatState {
       this.onTapCategory = const [],
       this.category = '',
       this.ticket = const Ticketdetail.empty(),
+      this.titleSubjectFirst = '',
       this.status = '',
       this.nameTag = '',
       this.idTag = '',
+      this.idAgent = 0,
+      this.hasData = false,
       this.loading = false,
       this.idRequester = 0});
 
@@ -55,15 +71,21 @@ class CloseChatState {
       String? colorTag,
       String? messenger,
       List<Tags>? tags,
-      List<dynamic>? categorys,
+      List<NestedCategoryItem>? categorys,
       List<dynamic>? agents,
       List<dynamic>? departments,
       List<String>? onTapCategory,
       String? idTag,
       StatusClose? stateStatus,
       String? category,
+      String? titleSubjectFirst,
       String? status,
+      String? assign,
+      String? nameStatus,
       String? nameTag,
+      bool? hasData,
+      int? idAgent,
+      String? idCate,
       int? idRequester,
       bool? loading}) {
     return CloseChatState(
@@ -77,14 +99,18 @@ class CloseChatState {
       idTag: idTag ?? this.idTag,
       categorys: categorys ?? this.categorys,
       agents: agents ?? this.agents,
+      titleSubjectFirst: titleSubjectFirst ?? this.titleSubjectFirst,
+      idAgent: idAgent ?? this.idAgent,
       request: request ?? this.request,
       stateStatus: stateStatus ?? this.stateStatus,
       assign: assign ?? this.assign,
+      idCate: idCate ?? this.idCate,
       category: category ?? this.category,
       status: status ?? this.status,
       nameTag: nameTag ?? this.nameTag,
       nameStatus: nameStatus ?? this.nameStatus,
       loading: loading ?? this.loading,
+      hasData: hasData ?? this.hasData,
       idRequester: idRequester ?? this.idRequester,
     );
   }

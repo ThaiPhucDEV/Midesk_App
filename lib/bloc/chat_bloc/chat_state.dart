@@ -1,7 +1,3 @@
-import 'dart:convert';
-
-import 'package:flutter/foundation.dart';
-
 import 'package:midesk/model/chat/ChatMessage.dart';
 
 enum StateStatus { init, loading, loaded, failure, searchFailure }
@@ -34,23 +30,3 @@ class ChatState {
     );
   }
 }
-// abstract class ChatState {}
-
-// class ChatInitial extends ChatState {}
-
-// class ChatLoaded extends ChatState {
-//   final List<ChatMessage> chats;
-//   ChatLoaded(this.chats);
-// }
-
-// class ChatLoading extends ChatState {
-//   final List<ChatMessage> oldChat;
-//   final bool isFirstFetch;
-
-//   ChatLoading(this.oldChat, {this.isFirstFetch = false});
-// }
-
-// class ChatFailure extends ChatState {
-//   final List<ChatMessage> chats;
-//   ChatFailure(this.chats);
-// }

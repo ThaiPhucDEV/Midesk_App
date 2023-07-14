@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
@@ -14,7 +16,7 @@ class Call {
 
 class CallService {
   late String _currentUuid;
-
+  late String _callerNameFromPush;
   static Map<String, String> _callIdToUUIDMap = {};
 
   Future<void> makeFakeCallInComing(
@@ -60,8 +62,8 @@ class CallService {
     await CallKeep.instance.displayIncomingCall(config);
   }
 
-  Future<void> listenerEvent(
-      Function? callback, BuildContext context, String callId, String number) async {
+  Future<void> listenerEvent(Function? callback, BuildContext context,
+      String callId, String number) async {
     try {
       CallKeep.instance.onEvent.listen((event) async {
         if (event == null) return;
@@ -118,5 +120,31 @@ class CallService {
 
   Future<void> endAllCalls() async {
     await CallKeep.instance.endAllCalls();
+  }
+
+  Future<CallKeepCallData?> getCurrentCall() async {
+    var calls = await CallKeep.instance.activeCalls();
+    if (calls.isNotEmpty) {
+      _currentUuid = calls[0].uuid;
+      _callerNameFromPush = calls[0].callerName!;
+      return calls[0];
+    } else {
+      _currentUuid = "";
+      _callerNameFromPush = "";
+      return null;
+    }
+  }
+
+  void checkAndNavigationCallingPage(
+      {required BuildContext context}) async {
+    var currentCall = await getCurrentCall();
+    print('not answered call ${currentCall?.toMap()}');
+    if (currentCall != null) {
+      // Navigator.push(
+      //     context,
+      //     CupertinoPageRoute(
+      //       builder: (context) => CallScreenWidget(currentCall.callerName!),
+      //     ));
+    }
   }
 }

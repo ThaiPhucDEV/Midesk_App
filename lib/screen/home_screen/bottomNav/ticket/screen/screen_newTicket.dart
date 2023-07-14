@@ -669,7 +669,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               value: cubit,
               child: NestedCategoryPage(
                 state: state,
-                menuItems: nestedMenuItems, 
+                menuItems: nestedMenuItems,
               ),
             );
           },
@@ -1635,6 +1635,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
   }
 
   _buildActionTag(BuildContext context, TicketNewState state) {
+    cubit.getTags();
+    edittingSearch.clear();
     return showGeneralDialog(
         context: context,
         barrierDismissible: true,
@@ -1644,7 +1646,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
         transitionDuration: const Duration(milliseconds: 200),
         pageBuilder: (BuildContext buildContext, Animation animation,
             Animation secondaryAnimation) {
-          return Container(
+          return BlocProvider.value(
+            value: cubit,
             child: Center(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -1674,23 +1677,33 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                 elevation: 0,
                                 color: kF4F4F4,
                                 child: Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10.0),
-                                    child: const Divider(
-                                      thickness: 1.5,
-                                      color: Colors.black26,
-                                    )
-                                    // child: TextFormField(
-                                    //   controller: edittingSearch,
-                                    //   decoration: InputDecoration(
-                                    //       hintText: AppString.textSearch,
-                                    //       hintStyle: TextStyle(color: kCFCFCF),
-                                    //       suffixIcon: IconButton(
-                                    //         icon: Icon(Icons.search),
-                                    //         onPressed: () {},
-                                    //       )),
-                                    // ),
-                                    ),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10.0),
+                                  // child: const Divider(
+                                  //   thickness: 1.5,
+                                  //   color: Colors.black26,
+                                  // )
+                                  child: TextFormField(
+                                    onChanged: (data) {
+                                      if (data.isEmpty) {
+                                        cubit.getTags();
+                                      }
+                                      cubit.searchTagCubit(edittingSearch.text);
+                                    },
+                                    controller: edittingSearch,
+                                    decoration: InputDecoration(
+                                        hintText: AppString.textSearch,
+                                        hintStyle: TextStyle(color: kCFCFCF),
+                                        suffixIcon: IconButton(
+                                          icon: const Icon(
+                                              Icons.highlight_remove_sharp),
+                                          onPressed: () {
+                                            edittingSearch.clear();
+                                            cubit.getTags();
+                                          },
+                                        )),
+                                  ),
+                                ),
                               ),
                             ),
                             SizedBox(
@@ -1698,10 +1711,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                   MediaQuery.of(context).size.height * 0.270,
                               child: Padding(
                                 padding: const EdgeInsets.only(bottom: 15.0),
-                                child: BlocProvider.value(
-                                  value: cubit,
-                                  child: _buildItemTag(context, state),
-                                ),
+                                child: _buildItemTag(context),
                               ),
                             )
                           ],
@@ -1863,7 +1873,48 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     return color;
   }
 
-  _buildItemTag(BuildContext context, TicketNewState state) {
+  _buildItemTag(BuildContext context) {
+    return BlocBuilder<TicketNewCubit, TicketNewState>(
+      builder: (context, state) {
+        if (state.state == StateStatus.searchFailed) {
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                child: Center(
+                  child: Text(
+                    AppString.textSearchFailNameContact,
+                    style: TextStyleCustom.dynamicLightTextStyle(
+                      fontStyle: FontStyle.italic,
+                    ),
+                  ),
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(right: 24.0),
+                    child: Text(
+                      'Suggest',
+                      style: TextStyleCustom.dynamicLightTextStyle(
+                          fontStyle: FontStyle.italic,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w400),
+                    ),
+                  ),
+                ],
+              ),
+              Expanded(child: buildSuccess(state, context))
+            ],
+          );
+        }
+        return buildSuccess(state, context);
+      },
+    );
+  }
+
+  Scrollbar buildSuccess(TicketNewState state, BuildContext context) {
     return Scrollbar(
       child: ListView(
         padding: EdgeInsets.zero,
@@ -1888,10 +1939,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     children: [
                       Text(item.name),
                       Container(
-                        color: item.color.toString().HextoColor(),
-                        height: 20.0,
-                        width: 20.0,
-                      )
+                          color: item.color.toString().HextoColor(),
+                          height: 20.0,
+                          width: 20.0)
                     ],
                   )),
             ),

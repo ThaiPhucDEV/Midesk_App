@@ -152,11 +152,10 @@ class SocketChat {
         'created_by': fullname
       };
 
-      print("=============== sendMessage ===================");
       print("=============== sendMessage =================== + $formData");
       _socket.emit('SEND_MESSAGE_SOCIAL', formData);
     } catch (e) {
-       print("=============== sendMessage Error =================== + $e");
+      print("=============== sendMessage Error =================== + $e");
     }
   }
 

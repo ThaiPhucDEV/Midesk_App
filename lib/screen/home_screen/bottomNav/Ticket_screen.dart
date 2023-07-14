@@ -3,18 +3,20 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../action/actionDialogAssignee.dart';
@@ -34,7 +36,6 @@ class _TicketScreenState extends State<TicketScreen> {
   final authorize = Authorize();
   late TicketsCubit _bloc;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-
   var authPermission = Authorize();
   @override
   void initState() {
@@ -48,6 +49,7 @@ class _TicketScreenState extends State<TicketScreen> {
     authorize.init(userMap);
     _bloc.initial(id);
     _bloc.initSocket();
+    FirebaseMessaging.onMessage.listen(handle);
     // _bloc.fetchTickets(id: id);
     widget.scrollController?.addListener(_scrollListener);
   }
@@ -61,6 +63,10 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
 // ignore: prefer_typing_uninitialized_variables\
+
+  void handle(RemoteMessage event) {
+    Future.wait([_bloc.getTotalTicketcubit()]);
+  }
 
   void _scrollListener() {
     var data = User.fromJson(userMap);

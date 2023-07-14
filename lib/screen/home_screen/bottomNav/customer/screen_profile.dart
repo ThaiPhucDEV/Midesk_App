@@ -1,25 +1,25 @@
-// ignore_for_file: camel_case_types
-
+// ignore_for_file: camel_case_types, unnecessary_import
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
 import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
-import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
-import 'package:midesk/service/context_service.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../utils/app_string.dart';
 import '../../../navigation/router.dart';
+import '../ticket/component/shimmer.dart';
 
 enum typeScreen { fromTicket, fromChat }
 
@@ -27,11 +27,17 @@ typedef ButtonCallback = void Function();
 
 // ignore: must_be_immutable
 class ScreenProfile extends StatefulWidget {
-  ScreenProfile({Key? key, required this.contact, required this.type})
+  ScreenProfile(
+      {Key? key,
+      // required this.contact,
+      required this.type,
+      required this.id,
+      required this.image})
       : super(key: key);
-  Contact contact;
+  // Contact contact;
   typeScreen type;
-
+  String image;
+  int id;
   @override
   State<ScreenProfile> createState() => _ScreenProfileState();
 }
@@ -53,25 +59,19 @@ class _ScreenProfileState extends State<ScreenProfile> {
   String? receivedMsg;
   String? receivedState;
   BuildContext? mContext;
+  late ContactsCubit cubit;
+  bool checkRegisterToCall = false;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    companyController.text =
-        widget.contact.getCustomer.map((e) => (e.fullname)).join(", ");
-    positionController.text = widget.contact.position;
-    phoneController.text = widget.contact.phone.join(", ");
-    emailController.text = widget.contact.email.map((e) => (e)).join(", ");
-    facebookController.text = widget.contact.facebookName;
-    zaloController.text = widget.contact.zaloName;
-    addressController.text = widget.contact.address;
-    relationshipController.text = widget.contact.relationTitle;
-    groupController.text = widget.contact.groupTitle;
-    tagController.text =
-        widget.contact.getAllTag.map((e) => (e.name)).join(", ");
-    ownerController.text =
-        widget.contact.getAssginAgent.map((e) => (e.fullname)).toString();
+    cubit = context.read<ContactsCubit>();
+    cubit.getRelationships();
+    cubit.getOwners();
+    cubit.getTags();
+    cubit.getGroup();
+    cubit.fetchDetailContacts(id: widget.id);
   }
 
   void setButtonCallback(ButtonCallback callback) {
@@ -88,45 +88,63 @@ class _ScreenProfileState extends State<ScreenProfile> {
   Widget build(BuildContext context) {
     return BlocBuilder<ContactsCubit, ContactsState>(
       builder: (context, state) {
+        if (state.status == StateStatusContact.loading) {
+          return LoadingShimmer.loadingShimmer(
+              type: TypeLoading.profileContact, typeScr: widget.type);
+        }
+        companyController.text =
+            state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
+        positionController.text = state.contact.position;
+        phoneController.text = state.contact.phone.join(", ");
+        emailController.text = state.contact.email.map((e) => (e)).join(", ");
+        facebookController.text = state.contact.facebookName;
+        zaloController.text = state.contact.zaloName;
+        addressController.text = state.contact.address;
+        relationshipController.text = state.contact.relationTitle;
+        groupController.text = state.contact.groupTitle;
+        tagController.text =
+            state.contact.getAllTag.map((e) => (e.name)).join(", ");
+        ownerController.text =
+            state.contact.getAssginAgent.map((e) => (e.fullname)).toString();
+
         return Scaffold(
           appBar: widget.type == typeScreen.fromChat
               ? AppBar(
-                  actions: const [
-                    // PopupMenuButton<int>(
-                    //   itemBuilder: (context) => [
-                    //     const PopupMenuItem(
-                    //       value: 1,
-                    //       child: Text(
-                    //         "Edit",
-                    //         style: TextStyle(
-                    //             color: Colors.black,
-                    //             fontWeight: FontWeight.w500),
-                    //       ),
-                    //     ),
-                    //   ],
-                    //   onSelected: (int menu) {
-                    //     if (menu == 1) {
-                    //       BlocProvider.of<ContactsCubit>(context)
-                    //           .isEdit(state.isEdit);
-                    //     }
-                    //     // else if (menu == 2) {
-                    //     //   Navigator.of(context).push(
-                    //     //       CupertinoPageRoute(builder: (context) => TicketPage()));
-                    //     // } else if (menu == 3) {
-                    //     //   _buildActionPriority(context, 'Leave Conversation',
-                    //     //       _buildItemPriority(context, priority, colorPri));
-                    //     // }
-                    //   },
-                    //   icon: const Icon(
-                    //     Icons.more_vert_rounded,
-                    //     color: Colors.white,
-                    //   ),
-                    //   offset: const Offset(40, 50.0),
-                    // )
-                    IconButton(
-                      onPressed: null,
-                      icon: Icon(null),
+                  actions: [
+                    PopupMenuButton<int>(
+                      itemBuilder: (context) => [
+                        const PopupMenuItem(
+                          value: 1,
+                          child: Text(
+                            "Edit",
+                            style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.w500),
+                          ),
+                        ),
+                      ],
+                      onSelected: (int menu) {
+                        if (menu == 1) {
+                          cubit.isEdit(state.isEdit);
+                        }
+                        // else if (menu == 2) {
+                        //   Navigator.of(context).push(
+                        //       CupertinoPageRoute(builder: (context) => TicketPage()));
+                        // } else if (menu == 3) {
+                        //   _buildActionPriority(context, 'Leave Conversation',
+                        //       _buildItemPriority(context, priority, colorPri));
+                        // }
+                      },
+                      icon: const Icon(
+                        Icons.more_vert_rounded,
+                        color: Colors.white,
+                      ),
+                      offset: const Offset(40, 50.0),
                     )
+                    // IconButton(
+                    //   onPressed: null,
+                    //   icon: Icon(null),
+                    // )
                   ],
                   elevation: 0,
                   backgroundColor: kThemeApp,
@@ -175,32 +193,51 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   _buildBody(BuildContext context, ContactsState state) {
-    var dataCompany = widget.contact.getCustomer
-        .map((e) => Text(e.fullname.toString()))
-        .toList();
+    var dataCompany = state.contact.getCustomer.map((e) {
+      int index = state.contact.getCustomer.indexOf(e);
+      return _buildItemListToObject(
+          title: AppString.textCompany,
+          context,
+          content: e.fullname,
+          index: index,
+          state: state);
+    }).toList();
     //map data to widget
-    var itemPhone = widget.contact.phone
+    var itemPhone = state.contact.phone.map((e) {
+      int index = state.contact.phone.indexOf(e);
+      return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+          child:
+              _buildItemPhone(context, number: e, state: state, index: index));
+    }).toList();
+    var itemEmailCenter = state.contact.email
         .map((e) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-            child: _buildItemPhone(context, number: e)))
+            child: Text(
+              e,
+            )))
         .toList();
-    var itemEmail = widget.contact.email
-        .map((e) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-            child: Text(e)))
-        .toList();
-    var itemOwner = widget.contact.getAssginAgent
+    var itemEmail = state.contact.email.map((e) {
+      int index = state.contact.email.indexOf(e);
+      return _buildItemListToObject(
+          index: index,
+          title: AppString.textEmail,
+          context,
+          content: e,
+          state: state);
+    }).toList();
+    var itemOwner = state.contact.getAssginAgent
         .map((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
               child: itemTags(e.fullname, Colors.green, state),
             ))
         .toList();
-    var itemTag = widget.contact.getAllTag
+    var itemTag = state.contact.getAllTag
         .map<Widget>((e) => Padding(
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
-              child: itemTags(e.name, e.color.HextoColor(), state),
+              child: itemTags(e.name, e.color.toString().HextoColor(), state),
             ))
         .toList();
 
@@ -209,24 +246,29 @@ class _ScreenProfileState extends State<ScreenProfile> {
       child: Column(children: [
         Container(
           padding: const EdgeInsets.only(top: 20.0, bottom: 20.0),
-          child: const CircleAvatar(
-            radius: 40.0,
-            backgroundImage: AssetImage('assets/images/userunknow.png'),
-          ),
+          child: !(widget.image.contains('https'))
+              ? const CircleAvatar(
+                  radius: 40.0,
+                  backgroundImage: AssetImage("assets/images/userunknow.png"),
+                )
+              : CircleAvatar(
+                  radius: 40.0,
+                  backgroundImage: CachedNetworkImageProvider(widget.image),
+                ),
         ),
         Text(
-          widget.contact.fullname,
+          state.contact.fullname,
           style: TextStyle(fontSize: textLarge, fontWeight: FontWeight.w500),
         ),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [...itemEmail],
+          children: [...itemEmailCenter],
         ),
         const SizedBox(height: 5),
         InkWell(
           onTap: () {
-            if (widget.contact.email.isEmpty && widget.contact.phone.isEmpty ||
-                widget.contact.phone.isEmpty) {
+            if (state.contact.email.isEmpty && state.contact.phone.isEmpty ||
+                state.contact.phone.isEmpty) {
               ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
@@ -235,7 +277,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       'Email and Phone is empty, please choose another contact!')));
             } else {
               ArgNewTicket data = ArgNewTicket(
-                  newContact: widget.contact,
+                  newContact: state.contact,
                   newScreen: NewScreen.ticketprofile);
               Navigator.pushNamed(context, RoutePaths.screen_createTicket,
                   arguments: data);
@@ -260,95 +302,100 @@ class _ScreenProfileState extends State<ScreenProfile> {
         // _buildItem(
         //     AppString.textName + ":",
         //     Text(
-        //       widget.contact.fullname.toString(),
+        //       state.contact.fullname.toString(),
         //       style: TextStyle(fontWeight: FontWeight.w500),
         //     )),
-        dataCompany.isNotEmpty
-            ? _buildItem(
-                '${AppString.textCompany}:',
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [...dataCompany],
-                ),
-                dialogEdit(context,
-                    title: AppString.textCompany,
-                    controller: companyController,
-                    submit: () {}),
-                state)
-            : _buildItem(
-                '${AppString.textCompany}:',
-                const Text(AppString.textUnknow),
-                dialogEdit(context,
-                    title: AppString.textCompany,
-                    controller: companyController,
-                    submit: () {}),
-                state),
         _buildItem(
-            '${AppString.textPosition}:',
-            Text('${widget.contact.position} '),
-            dialogEdit(context,
-                title: AppString.textPosition,
-                controller: positionController,
-                submit: () {}),
+            '${AppString.textCompany}:',
+            Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [...dataCompany]),
+            const SizedBox(),
             state),
-        _buildItem(
+        // : _buildItem(
+        //     '${AppString.textCompany}:',
+        //     const Text(AppString.textUnknow),
+        //     dialogEdit(context,
+        //         title: AppString.textCompany,
+        //         controller: companyController,
+        //         submit: () {}),
+        // state),
+        buildItemPhone(
             AppString.textPhone + ':',
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [...itemPhone],
             ),
-            dialogEdit(context,
-                title: AppString.textPhone,
-                controller: phoneController,
-                submit: () {}),
-            state),
+            const SizedBox(),
+            // GestureDetector(
+            //   child: const Icon(
+            //     Icons.edit,
+            //     size: 15,
+            //     color: k9E9E9E,
+            //   ),
+            //   onTap: () {
+            //     // showModalBottomSheet(
+            //     //   context: context,
+            //     //   builder: (context) {
+            //     //     return const SizedBox(height: 300, width: 400);
+            //     //   },
+            //     // );
+            //   },
+            // ),
+            state,
+            2),
         _buildItem(
             '${AppString.textEmail}:',
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [...itemEmail],
             ),
-            dialogEdit(context,
-                title: AppString.textEmail,
-                controller: emailController,
-                submit: () {}),
+            const SizedBox(),
             state),
+
         _buildItem(
             '${AppString.textFacebook}:',
             Text(
-              widget.contact.facebookName.toString(),
+              state.contact.facebookName.toString(),
             ),
-            dialogEdit(context,
-                title: AppString.textFacebook,
-                controller: facebookController,
-                submit: () {}),
+            const Text(''),
             state),
         _buildItem(
             '${AppString.textZalo}:',
             Text(
-              widget.contact.zaloName.toString(),
+              state.contact.zaloName.toString(),
             ),
+            const Text(''),
+            // dialogEdit(context,
+            //     title: AppString.textZalo,
+            //     controller: zaloController,
+            //     submit: () {}),
+            state),
+        _buildItem(
+            '${AppString.textPosition}:',
+            Text(state.contact.position.toString()),
             dialogEdit(context,
-                title: AppString.textZalo,
-                controller: zaloController,
+                title: AppString.textPosition,
+                controller: positionController,
                 submit: () {}),
             state),
         _buildItem(
             "${AppString.textAddress}:",
-            Text(widget.contact.address.toString()),
+            Text(state.contact.address.toString()),
             dialogEdit(context,
                 title: AppString.textAddress,
                 controller: addressController,
                 submit: () {}),
             state),
-        if (widget.contact.relationTitle != "")
+        if (state.contact.relationTitle != "")
           _buildItem(
               '${AppString.textRelationship}:',
               Wrap(children: [
-                itemTags('${widget.contact.relationTitle} ',
-                    widget.contact.relationColor.HextoColor(), state)
+                itemTags('${state.contact.relationTitle} ',
+                    state.contact.relationColor.HextoColor(), state)
               ]),
-              Container(),
+              dialogRelation(context, state,
+                  title: AppString.textRelationship, submit: () {}),
               state
               // DialogEdit(context,
               //     title: AppString.textRelationship,
@@ -356,29 +403,31 @@ class _ScreenProfileState extends State<ScreenProfile> {
               //
               //     ok: null)
               ),
-        if (widget.contact.groupTitle != "")
-          _buildItem(
-              '${AppString.textGroup} :',
-              Wrap(children: [
-                _buildItemGroup('${widget.contact.groupTitle} ',
-                    widget.contact.groupColor.HextoColor(), state, onData: () {
-                  print('print haha');
-                })
-              ]),
-              Container(),
-              state
-              // DialogEdit(context,
-              //     title: AppString.textGroup,
-              //     controller: GroupController,
-              //
-              //     ok: null)
-              ),
+        (state.contact.groupTitle != "")
+            ? _buildItem(
+                '${AppString.textGroup} :',
+                Wrap(children: [
+                  _buildItemGroup('${state.contact.groupTitle} ',
+                      state.contact.groupColor.HextoColor(), state, onData: () {
+                    print('print haha');
+                  })
+                ]),
+                dialogTagGroup(context, state,
+                    isTag: false, title: AppString.textGroup, submit: () {}),
+                state)
+            : _buildItem(
+                '${AppString.textGroup} :',
+                const Text(''),
+                dialogTagGroup(context, state,
+                    isTag: false, title: AppString.textGroup, submit: () {}),
+                state),
         _buildItem(
             '${AppString.textTag}:',
             Wrap(
               children: [...itemTag],
             ),
-            Container(),
+            dialogTagGroup(context, state,
+                isTag: true, title: AppString.textTag, submit: () {}),
             state
             // DialogEdit(context,
             //     title: AppString.textTag,
@@ -391,25 +440,48 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Wrap(
               children: [...itemOwner],
             ),
-            const SizedBox(),
+            dialogOwners(context, state, title: AppString.textOwner,
+                submit: () {
+              null;
+            }),
             state),
         _buildItem(
             AppString.textCreatedTime,
             Text(DateCommon.convertTimeStampToHumanDate(
-                widget.contact.dateCreate)),
-            dialogEdit(context,
-                title: AppString.textCreatedTime, controller: null, submit: () {
-              null;
-            }),
+                state.contact.dateCreate)),
+            const SizedBox()
+            // dialogEdit(context,
+            //     title: AppString.textCreatedTime, controller: null, submit: () {
+            //   null;
+            // })
+            ,
             state),
         _buildItem(
             AppString.textCreatedBy,
-            Text(widget.contact.createByUpdate),
-            dialogEdit(context,
-                title: AppString.textCreatedBy, controller: null, submit: () {
-              null;
-            }),
+            Text(state.contact.createByUpdate),
+            const SizedBox()
+            // dialogEdit(context,
+            //     title: AppString.textCreatedBy, controller: null, submit: () {
+            //   null;
+            // })
+            ,
             state),
+        ElevatedButton(
+          onPressed: () {
+            cubit.assignNewData(state.contact);
+          },
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.0),
+            child: Text('Update'),
+          ),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.green,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+          ),
+        )
       ]),
     );
   }
@@ -445,62 +517,113 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  _buildItemPhone(BuildContext context, {required String number}) {
-    return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2.0),
-        child: Row(
-          children: [
-            Text(
-              number,
-              style: const TextStyle(fontSize: 13),
-            ),
-            const SizedBox(width: 4),
-            ElevatedButton(
-              onPressed: () {
-                // customSnackBar(context,number);
-                if (!isValidPhoneNumber(number)) {
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        title: const Text('Error'),
-                        content: const Text('Incorrect phone number'),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop();
-                            },
-                            child: const Text('OK'),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                } else {
-                  customSnackBar(context,number);
-                }
-              },
-              style: ButtonStyle(
-                shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                  RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(50),
-                  ),
-                ),
-                backgroundColor: MaterialStateProperty.all<Color>(Colors.green),
-                minimumSize: MaterialStateProperty.all(const Size(10, 30)),
-                padding: MaterialStateProperty.all(const EdgeInsets.all(10)),
-                textStyle:
-                    MaterialStateProperty.all(const TextStyle(fontSize: 16)),
-              ),
+  _buildItemPhone(BuildContext context,
+      {required String number,
+      required ContactsState state,
+      required int index}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      // crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            number,
+            style:
+                const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis),
+          ),
+        ),
+        Flexible(
+          child: GestureDetector(
+            onTap: () {
+              if (!isValidPhoneNumber(number)) {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    return AlertDialog(
+                      title: const Text('Error'),
+                      content: const Text('Incorrect phone number'),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          child: const Text('OK'),
+                        ),
+                      ],
+                    );
+                  },
+                );
+              } else {
+                customSnackBar(context, number);
+              }
+              // customSnackBar(context,number);
+            },
+            child: Container(
+              padding: const EdgeInsets.all(6.0),
+              decoration: const BoxDecoration(
+                  color: Colors.green,
+                  borderRadius: BorderRadius.all(Radius.circular(20.0))),
               child: const Icon(
                 Icons.call,
                 color: Colors.white,
                 size: 13,
               ),
             ),
-          ],
-        )
-        );
+          ),
+        ),
+        (state.isEdit == true)
+            ? dialogEditPhone(
+                context,
+                index: index,
+                content: number,
+                title: 'Phone',
+                submit: () {},
+              )
+            : const SizedBox(),
+      ],
+    );
+  }
+
+  _buildItemListToObject(BuildContext context,
+      {required String content,
+      required String title,
+      required int index,
+      required ContactsState state}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      // crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: SelectableText(
+              content,
+              style: const TextStyle(fontSize: 13),
+            ),
+          ),
+        ),
+        if (state.isEdit == true)
+          dialogEditPhone(
+            context,
+            index: index,
+            title: title,
+            content: content,
+            submit: () {
+              switch (title) {
+                case 'Company':
+                  break;
+                case 'Phone':
+                  break;
+                case 'Email':
+                  break;
+                case 'Position':
+                  break;
+              }
+            },
+          )
+      ],
+    );
   }
 
   _buildItem(
@@ -525,8 +648,34 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  dialogEdit(BuildContext context,
-      {required title, required controller, required Function submit}) {
+  buildItemPhone(String title, Widget? widget, Widget widget2,
+      ContactsState state, int index) {
+    return Container(
+      padding: const EdgeInsets.all(10.0),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+            flex: 2,
+            child: Text(title.toString(),
+                style: const TextStyle(fontWeight: FontWeight.bold))),
+        Expanded(
+            flex: 4,
+            child: Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                    padding: const EdgeInsets.only(left: 15.0),
+                    child: widget ?? const Text('-')))),
+        Expanded(
+            flex: 1, child: state.isEdit == true ? widget2 : const Text(''))
+      ]),
+    );
+  }
+
+  dialogEdit(
+    BuildContext context, {
+    required title,
+    required controller,
+    required VoidCallback submit,
+  }) {
     return GestureDetector(
       onTap: () => showDialog(
           context: context,
@@ -542,10 +691,384 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 maxLines: 6,
                 controller: controller,
                 autofocus: true,
+                onChanged: (value) {},
                 decoration: const InputDecoration(
                   border: InputBorder.none,
                   fillColor: kWhiteColor,
                   filled: true,
+                ),
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 15, right: 25),
+                  child: GestureDetector(
+                    onTap: () async {
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      AppString.textCancel.toUpperCase(),
+                      style: TextStyle(
+                          color: kBlueColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSmall),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 25, bottom: 15),
+                  child: GestureDetector(
+                    onTap: submit
+                    // Navigator.pop(context);
+                    ,
+                    child: Text(
+                      AppString.textOk,
+                      style: TextStyle(
+                          color: kBlueColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSmall),
+                    ),
+                  ),
+                )
+              ],
+            );
+          }),
+      child: const Icon(
+        Icons.edit,
+        size: 15,
+        color: k9E9E9E,
+      ),
+    );
+  }
+
+  dialogEditPhone(BuildContext context,
+      {required title,
+      required String content,
+      required Function submit,
+      required int index}) {
+    print(title);
+    return GestureDetector(
+      onTap: () => showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              backgroundColor: kF4F4F4,
+              shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(20))),
+              insetPadding: const EdgeInsets.only(
+                  top: 10, bottom: 10, left: 10, right: 10),
+              title: Text(title),
+              content: TextFormField(
+                maxLines: 6,
+                initialValue: content,
+                autofocus: true,
+                onChanged: (value) {
+                  switch (title) {
+                    case AppString.textCompany:
+                      cubit.changeValueContact(company: value, index: index);
+
+                      break;
+                    case AppString.textPhone:
+                      cubit.changeValueContact(phone: value, index: index);
+                      break;
+                    case AppString.textEmail:
+                      cubit.changeValueContact(email: value, index: index);
+                      break;
+                    case AppString.textPosition:
+                      cubit.changeValueContact(position: value, index: index);
+                      break;
+                  }
+                },
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  fillColor: kWhiteColor,
+                  filled: true,
+                ),
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 15, right: 25),
+                  child: GestureDetector(
+                    onTap: () async {
+                      switch (title) {
+                        case AppString.textCompany:
+                          cubit.GetInitCompany();
+                          break;
+                        case AppString.textPhone:
+                          break;
+                        case AppString.textEmail:
+                          break;
+                        case AppString.textPosition:
+                          break;
+                      }
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      AppString.textCancel.toUpperCase(),
+                      style: TextStyle(
+                          color: kBlueColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSmall),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 25, bottom: 15),
+                  child: GestureDetector(
+                    onTap: () async {
+                      submit;
+                      // Navigator.pop(context);
+                    },
+                    child: Text(
+                      AppString.textOk,
+                      style: TextStyle(
+                          color: kBlueColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSmall),
+                    ),
+                  ),
+                )
+              ],
+            );
+          }),
+      child: const Icon(
+        Icons.edit,
+        size: 15,
+        color: k9E9E9E,
+      ),
+    );
+  }
+
+  dialogTagGroup(BuildContext context, ContactsState state,
+      {required title, required Function submit, required bool isTag}) {
+    return GestureDetector(
+      onTap: () => showGeneralDialog(
+          context: context,
+          barrierDismissible: true,
+          barrierLabel:
+              MaterialLocalizations.of(context).modalBarrierDismissLabel,
+          barrierColor: Colors.black45,
+          transitionDuration: const Duration(milliseconds: 200),
+          pageBuilder: (BuildContext buildContext, Animation animation,
+              Animation secondaryAnimation) {
+            return BlocProvider.value(
+              value: cubit,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                  child: Container(
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(15.0)),
+                        color: kF4F4F4,
+                      ),
+                      child: DefaultTextStyle(
+                          style: const TextStyle(color: Colors.black),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                alignment: Alignment.center,
+                                padding: const EdgeInsets.only(
+                                    top: 20.0, bottom: 0.0),
+                                child: Text(title,
+                                    style: const TextStyle(
+                                        fontSize: 16.0,
+                                        fontWeight: FontWeight.bold)),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20.0),
+                                child: Card(
+                                  elevation: 0,
+                                  color: kF4F4F4,
+                                  child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10.0),
+                                      child: const Divider(
+                                        thickness: 1.5,
+                                        color: Colors.black,
+                                      )
+                                      // child: TextFormField(
+                                      //   onChanged: (data) {
+                                      //     if (data.isEmpty) {
+                                      //       // cubit.getTags();
+                                      //     }
+                                      //     // cubit.searchTagCubit(
+                                      //     //     edittingSearch.text);
+                                      //   },
+                                      //   // controller: edittingSearch,
+                                      //   decoration: InputDecoration(
+                                      //       hintText: AppString.textSearch,
+                                      //       hintStyle: TextStyle(color: kCFCFCF),
+                                      //       suffixIcon: IconButton(
+                                      //         icon: const Icon(
+                                      //             Icons.highlight_remove_sharp),
+                                      //         onPressed: () {
+                                      //           // edittingSearch.clear();
+                                      //           // cubit.getTags();
+                                      //         },
+                                      //       )),
+                                      // ),
+                                      ),
+                                ),
+                              ),
+                              SizedBox(
+                                height:
+                                    MediaQuery.of(context).size.height * 0.270,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 15.0),
+                                  child: isTag == true
+                                      ? buildTag(state, context)
+                                      : buildGroup(state, context),
+                                ),
+                              )
+                            ],
+                          ))),
+                ),
+              ),
+            );
+          }),
+      child: const Icon(
+        Icons.edit,
+        size: 15,
+        color: k9E9E9E,
+      ),
+    );
+  }
+
+  Scrollbar buildTag(ContactsState state, BuildContext context) {
+    return Scrollbar(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        shrinkWrap: true,
+        children: [
+          for (var item in state.tags)
+            GestureDetector(
+              onTap: () {
+                // cubit.changeTag(
+                //     data: item.name,
+                //     idTag: item.idTag.toString(),
+                //     colorTag: item.color);
+                Navigator.pop(context);
+              },
+              child: Container(
+                  color: Colors.white,
+                  margin: const EdgeInsets.symmetric(
+                      horizontal: 20.0, vertical: 5.0),
+                  padding: const EdgeInsets.all(10.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(item.name),
+                      Container(
+                          color: item.color.toString().HextoColor(),
+                          height: 20.0,
+                          width: 20.0)
+                    ],
+                  )),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Scrollbar buildGroup(ContactsState state, BuildContext context) {
+    return Scrollbar(
+      child: ListView(
+        padding: EdgeInsets.zero,
+        shrinkWrap: true,
+        children: [
+          for (var item in state.group)
+            GestureDetector(
+              onTap: () {
+                // cubit.changeTag(
+                //     data: item.name,
+                //     idTag: item.idTag.toString(),
+                //     colorTag: item.color);
+                Navigator.pop(context);
+              },
+              child: Container(
+                  color: Colors.white,
+                  margin: const EdgeInsets.symmetric(
+                      horizontal: 20.0, vertical: 5.0),
+                  padding: const EdgeInsets.all(10.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(item.group_name),
+                      Container(
+                          color: item.color.toString().HextoColor(),
+                          height: 20.0,
+                          width: 20.0)
+                    ],
+                  )),
+            ),
+        ],
+      ),
+    );
+  }
+
+  dialogRelation(BuildContext context, ContactsState state,
+      {required title, required Function submit}) {
+    return GestureDetector(
+      onTap: () => showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(20))),
+              insetPadding: const EdgeInsets.all(10),
+              title: Center(child: Text(title)),
+              content: SizedBox(
+                width: 300,
+                height: 400,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12.0),
+                      child: Divider(
+                        thickness: 1.5,
+                        color: Colors.black,
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView(
+                        children: [
+                          for (var item in state.relationships)
+                            InkWell(
+                              onTap: () {
+                                print('ontap in $item');
+                              },
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 10.0),
+                                margin: const EdgeInsets.symmetric(
+                                    vertical: 6.0, horizontal: 12.0),
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[350],
+                                ),
+                                child: Row(children: [
+                                  const SizedBox(width: 20),
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    color: item.color.HextoColor(),
+                                  ),
+                                  Expanded(
+                                    child: Container(
+                                      padding: const EdgeInsets.only(left: 10),
+                                      child: Text(item.title),
+                                    ),
+                                  ),
+                                ]),
+                              ),
+                            )
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
               actions: [
@@ -591,9 +1114,108 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  customSnackBar(BuildContext context, String? phone) {
-    print('\n==============================================\n');
-    print(phone);
+  dialogOwners(BuildContext context, ContactsState state,
+      {required title, required Function submit}) {
+    return GestureDetector(
+      onTap: () => showDialog(
+          context: context,
+          builder: (BuildContext context) {
+            return AlertDialog(
+              shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(20))),
+              insetPadding: const EdgeInsets.all(10),
+              title: Center(child: Text(title)),
+              content: SizedBox(
+                width: 300,
+                height: 400,
+                child: Column(
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12.0),
+                      child: Divider(
+                        thickness: 1.5,
+                        color: Colors.black,
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView(
+                        children: [
+                          for (var item in state.owners)
+                            InkWell(
+                              onTap: () {},
+                              child: Container(
+                                margin:
+                                    const EdgeInsets.symmetric(vertical: 6.0),
+                                decoration: const BoxDecoration(
+                                  borderRadius:
+                                      BorderRadius.all(Radius.circular(8.0)),
+                                  color: kThemeApp,
+                                ),
+                                child: Row(children: [
+                                  // Container(
+                                  //   width: 30,
+                                  //   height: 30,
+                                  //   color: item.color.HextoColor(),
+                                  // ),
+                                  Expanded(
+                                    child: Container(
+                                      padding: const EdgeInsets.all(10.0),
+                                      child: Text(item['fullname'] ?? "nulls"),
+                                    ),
+                                  ),
+                                ]),
+                              ),
+                            )
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 15, right: 25),
+                  child: GestureDetector(
+                    onTap: () async {
+                      Navigator.pop(context);
+                    },
+                    child: Text(
+                      AppString.textCancel.toUpperCase(),
+                      style: TextStyle(
+                          color: kBlueColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSmall),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(right: 25, bottom: 15),
+                  child: GestureDetector(
+                    onTap: () async {
+                      submit;
+                      // Navigator.pop(context);
+                    },
+                    child: Text(
+                      AppString.textOk,
+                      style: TextStyle(
+                          color: kBlueColor,
+                          fontWeight: FontWeight.bold,
+                          fontSize: textSmall),
+                    ),
+                  ),
+                )
+              ],
+            );
+          }),
+      child: const Icon(
+        Icons.edit,
+        size: 15,
+        color: k9E9E9E,
+      ),
+    );
+  }
+
+  customSnackBar(BuildContext context, String phone) {
     showAdaptiveActionSheet(
       context: context,
       title: Text(
@@ -622,8 +1244,23 @@ class _ScreenProfileState extends State<ScreenProfile> {
               style: TextStyle(color: Colors.blue, fontSize: 18),
             ),
             onPressed: (context) {
-              Navigator.of(context).pop();
-              _handleCall(phone!);
+              if (MifoneSdkFlutter.instance
+                  .getRegisteredState()
+                  .toString()
+                  .contains("RegistrationStateEnum.REGISTERED")) {
+                Navigator.of(context).pop();
+                _handleCall(phone);
+              } else {
+                Navigator.of(context).pop();
+                Fluttertoast.showToast(
+                  msg: "Cannot call because extension is not registered",
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                  timeInSecForIosWeb: 1,
+                  backgroundColor: Colors.black54,
+                  textColor: Colors.white,
+                );
+              }
             }),
       ],
       cancelAction: CancelAction(title: const Text('Cancel')),

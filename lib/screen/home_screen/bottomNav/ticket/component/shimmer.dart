@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../../../accessories/size/scale_size.dart';
+import '../../../../../accessories/style/HexColor.dart';
+import '../../../../../utils/app_string.dart';
 
 enum TypeLoading {
   ticket,
@@ -15,10 +18,22 @@ enum TypeLoading {
 }
 
 class LoadingShimmer {
-  static loadingShimmer({required TypeLoading type}) {
+  static loadingShimmer(
+      {typeScreen typeScr = typeScreen.fromTicket, required TypeLoading type}) {
     var height = SizeExtension.maxHeight;
     var width = SizeExtension.maxWidth;
     return Scaffold(
+      appBar: typeScr == typeScreen.fromChat
+          ? AppBar(
+              backgroundColor: kThemeApp,
+              title: const Text(
+                AppString.textLoading,
+                style: TextStyle(fontSize: 15.0, color: kWhiteColor),
+              ),
+              elevation: 0,
+              centerTitle: true,
+            )
+          : null,
       body: Shimmer.fromColors(
           baseColor: Colors.grey[350]!,
           highlightColor: Colors.grey[100]!,

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:intl/intl.dart';
@@ -39,13 +40,13 @@ class MessageView extends StatelessWidget {
         FocusScope.of(context).unfocus();
       },
       child: Padding(
-        padding: const EdgeInsets.only(top: kDefaultPadding),
+        padding: const EdgeInsets.only(top: 0),
         child: Column(children: [
           Align(
             alignment:
                 isSendByUser ? Alignment.centerRight : Alignment.centerLeft,
             child: Container(
-              margin: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+              margin: const EdgeInsets.symmetric(horizontal: 8),
               child: Column(
                 crossAxisAlignment: isSendByUser
                     ? CrossAxisAlignment.end
@@ -60,10 +61,10 @@ class MessageView extends StatelessWidget {
                             // if (!isSendByUser)
                             Container(
                               padding: const EdgeInsets.only(right: 8),
-                              child: const CircleAvatar(
+                              child: CircleAvatar(
                                 radius: 14.0,
                                 backgroundImage:
-                                    AssetImage("assets/images/userunknow.png"),
+                                    CachedNetworkImageProvider(chat.avatar),
                               ),
                             ),
                             buildContentMessage(chat, isSendByUser),
@@ -134,7 +135,7 @@ class ImageMessage extends StatelessWidget {
     var year = DateCommon.convertTimeStampToYears(message.datecreate);
     if (message is FacebookMessenger) {
       var m = message as FacebookMessenger;
-      parseString = m.linkImages; //linkimages
+      // parseString = m.linkImages; //linkimages
     } else {
       parseString = "";
     }

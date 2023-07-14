@@ -1,4 +1,4 @@
-import 'dart:async';
+// ignore_for_file: must_be_immutable
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,19 +7,15 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 
-import 'package:flutter/cupertino.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../libs/debounce.dart';
 import '../../../utils/app_string.dart';
 import '../../navigation/Argument/agrument.dart';
-import 'customer/screen_information.dart';
-import 'customer/screen_new_contact.dart';
 
 class ContactScreen extends StatefulWidget {
   ContactScreen({Key? key, this.controllerScroll}) : super(key: key);
@@ -281,7 +277,7 @@ class _ContactScreenState extends State<ContactScreen> {
                         onTap: () {
                           Navigator.pushNamed(
                               context, RoutePaths.screen_inforContact,
-                              arguments: ArgInforContact(SIPUAHelper(),
+                              arguments: ArgInforContact(
                                   contact: state.contact,
                                   id: state.contacts[index].id));
                           context

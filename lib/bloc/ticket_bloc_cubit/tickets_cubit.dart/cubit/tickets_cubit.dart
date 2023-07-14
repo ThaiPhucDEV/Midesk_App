@@ -18,14 +18,15 @@ class TicketsCubit extends Cubit<TicketsState> {
   final TicketRepository repository;
 
   TicketsCubit(this.repository, this.socket) : super(TicketsState());
+  int limit = 10;
+  var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+
   initSocket() {
+    var data = User.fromJson(userMap);
+    var idUser = data.data_user.agent_id;
     socket.connect();
     socket.listenMessageTicket(
       (newData) async {
-        var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
-
-        var data = User.fromJson(userMap);
-        var idUser = data.data_user.agent_id;
         var id = newData.first.content.assignAgent.id;
         var idTicket = newData.first.ticketId;
 
@@ -69,16 +70,11 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future fetchTicketsDetail(String id) async {
-    return await repository.fetchTicketDetail(id).then((value) {
-      return value;
-    });
+    return await repository.fetchTicketDetail(id);
   }
 
-  int limit = 10;
-  var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
-
   dispose() {
-    socket.dispose();
+    // socket.dispose();
   }
 
 /*-----tickets------*/
@@ -133,6 +129,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future getTotalTicketcubit() async {
     await repository.getTotalTicketRepo().then((value) {
+      print('===GET COUNT TICKET');
       emit(state.copyWith(
           status: StateStatus.success, dataTotal: value['data']['data2']));
     }).onError((String error, stackTrace) {

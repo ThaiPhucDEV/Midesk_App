@@ -4,6 +4,7 @@ class Tags {
   final int idTag;
   final String name;
   final String color;
+  get data => this.name;
   const Tags.empty({this.idTag = -1, this.name = "", this.color = '#FF0000'});
   Tags({required this.idTag, required this.name, required this.color});
 
