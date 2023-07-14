@@ -220,7 +220,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     var itemPhone = state.contact.phone.map((e) {
       int index = state.contact.phone.indexOf(e);
       return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
+          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 0),
           child:
               _buildItemPhone(context, number: e, state: state, index: index));
     }).toList();
@@ -319,17 +319,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
         //       state.contact.fullname.toString(),
         //       style: TextStyle(fontWeight: FontWeight.w500),
         //     )),
-        _buildItem(
+        _buildItemCompanyEmail(
             '${AppString.textCompany}:',
             Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [...dataCompany]),
-            dataCompany.isEmpty
-                ? dialogEdit(context,
-                    title: AppString.textCompany,
-                    controller: companyController,
-                    submit: () {})
-                : const SizedBox(),
+            dataCompany.isEmpty ? createNewCompany(context) : Text(''),
             state),
 
         // : _buildItem(
@@ -355,7 +350,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               : const SizedBox(),
           state,
         ),
-        _buildItem(
+        _buildItemCompanyEmail(
             '${AppString.textEmail}:',
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -645,92 +640,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 },
               ),
               (title == "Company")
-                  ? InkWell(
-                      child: iconAdd(),
-                      onTap: () {
-                        showGeneralDialog(
-                          pageBuilder:
-                              (context, animation, secondaryAnimation) {
-                            return Dialog(
-                              shape: const RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.all(Radius.circular(20.0))),
-                              child: Container(
-                                margin: const EdgeInsets.all(20),
-                                child: Form(
-                                  key: _formkey,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Padding(
-                                        padding:
-                                            const EdgeInsets.only(bottom: 12.0),
-                                        child: Text(
-                                          'Thêm mới khách hàng',
-                                          style: TextStyleCustom
-                                              .dynamicBoldTextStyle(
-                                                  fontSize: 20),
-                                        ),
-                                      ),
-                                      textFieldCreateCompany(
-                                          title: "Name",
-                                          controller: nameCompanyController),
-                                      textFieldCreateCompany(
-                                          title: "Phone",
-                                          type: TextInputType.number,
-                                          controller: phoneCompanyController),
-                                      textFieldCreateCompany(
-                                          title: "Email",
-                                          controller: emailCompanyController),
-                                      textFieldCreateCompany(
-                                          title: "Address",
-                                          controller: addressCompanyController),
-                                      const SizedBox(
-                                        height: 10,
-                                      ),
-                                      Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.end,
-                                        children: [
-                                          TextButton(
-                                            child: Text(AppString.textCancel
-                                                .toUpperCase()),
-                                            onPressed: () {},
-                                          ),
-                                          TextButton(
-                                            child: const Text(AppString.textOk),
-                                            onPressed: () async {
-                                              if (_formkey.currentState!
-                                                  .validate()) {
-                                                await cubit.createCompany(
-                                                    text: nameCompanyController
-                                                        .text,
-                                                    text2:
-                                                        phoneCompanyController
-                                                            .text,
-                                                    text3:
-                                                        emailCompanyController
-                                                            .text,
-                                                    text4:
-                                                        addressCompanyController
-                                                            .text,
-                                                    id: widget.id);
-                                                Navigator.pop(context);
-                                              }
-                                            },
-                                          )
-                                        ],
-                                      )
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                          context: context,
-                        );
-                      },
-                    )
+                  ? createNewCompany(context)
                   : dialogEditItems(context,
                       title: AppString.textEmail, content: "", submit: () {
                       if (title == "Email") {
@@ -740,6 +650,82 @@ class _ScreenProfileState extends State<ScreenProfile> {
             ],
           )
       ],
+    );
+  }
+
+  InkWell createNewCompany(BuildContext context) {
+    return InkWell(
+      child: iconAdd(),
+      onTap: () {
+        showGeneralDialog(
+          pageBuilder: (context, animation, secondaryAnimation) {
+            return Dialog(
+              shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(20.0))),
+              child: Container(
+                margin: const EdgeInsets.all(20),
+                child: Form(
+                  key: _formkey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12.0),
+                        child: Text(
+                          'Thêm mới khách hàng',
+                          style: TextStyleCustom.dynamicBoldTextStyle(
+                              fontSize: 20),
+                        ),
+                      ),
+                      textFieldCreateCompany(
+                          title: "Name", controller: nameCompanyController),
+                      textFieldCreateCompany(
+                          title: "Phone",
+                          type: TextInputType.number,
+                          controller: phoneCompanyController),
+                      textFieldCreateCompany(
+                          title: "Email", controller: emailCompanyController),
+                      textFieldCreateCompany(
+                          title: "Address",
+                          controller: addressCompanyController),
+                      const SizedBox(
+                        height: 10,
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            child: Text(AppString.textCancel.toUpperCase()),
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                          ),
+                          TextButton(
+                            child: const Text(AppString.textOk),
+                            onPressed: () async {
+                              if (_formkey.currentState!.validate()) {
+                                await cubit.createCompany(
+                                    text: nameCompanyController.text,
+                                    text2: phoneCompanyController.text,
+                                    text3: emailCompanyController.text,
+                                    text4: addressCompanyController.text,
+                                    id: widget.id);
+                                // ignore: use_build_context_synchronously
+                                Navigator.pop(context);
+                              }
+                            },
+                          )
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+          context: context,
+        );
+      },
     );
   }
 
@@ -790,25 +776,25 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return Container(
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-            color: Colors.red,
-            width: 80,
-            child: Text(title.toString(),
-                style: const TextStyle(fontWeight: FontWeight.bold))),
-        Container(
-            color: Colors.green,
-            width: 180,
-            child: Align(
+        Expanded(
+          flex: 2,
+          child: Text(title.toString(),
+              style: const TextStyle(fontWeight: FontWeight.bold)),
+        ),
+        Expanded(
+            flex: 5,
+            child: Container(
                 alignment: Alignment.centerLeft,
                 child: Padding(
                     padding: const EdgeInsets.only(left: 15.0),
                     child: widget ?? const Text('-')))),
         Expanded(
-          child: Container(
-              color: Colors.yellow,
-              width: 100,
-              child: state.isEdit == true ? widget2 : const Text('')),
-        )
+            child: state.isEdit == true
+                ? Container(
+                    alignment: Alignment.centerRight,
+                    child: widget2,
+                  )
+                : const Text(''))
       ]),
     );
   }
@@ -818,25 +804,30 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return Container(
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-            color: Colors.red,
-            width: 80,
-            child: Text(title.toString(),
-                style: const TextStyle(fontWeight: FontWeight.bold))),
-        Container(
-            color: Colors.green,
-            width: 180,
-            child: Align(
+        Expanded(
+            flex: 2,
+            child: Text(
+              title.toString(),
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            )),
+        Expanded(
+            flex: state.isEdit != true ? 5 : 6,
+            child: Container(
+                color: Colors.red,
                 alignment: Alignment.centerLeft,
                 child: Padding(
                     padding: const EdgeInsets.only(left: 15.0),
                     child: widget ?? const Text('-')))),
-        Expanded(
-          child: Container(
-              color: Colors.yellow,
-              width: 100,
-              child: state.isEdit == true ? widget2 : const Text('')),
-        )
+        state.isEdit == true
+            ? Expanded(
+                child: Container(
+                color: Colors.blue,
+                child: widget2,
+              ))
+            : const SizedBox(
+                child: Text(''),
+                width: 0,
+              )
       ]),
     );
   }
@@ -846,21 +837,29 @@ class _ScreenProfileState extends State<ScreenProfile> {
     return Container(
       padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Container(
-            color: Colors.red,
-            width: 80,
-            child: Text(title.toString(),
-                style: const TextStyle(fontWeight: FontWeight.bold))),
         Expanded(
-          child: Container(
-              color: Colors.green,
-              width: 250,
-              child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Padding(
-                      padding: const EdgeInsets.only(left: 15.0),
-                      child: widget ?? const Text('-')))),
+          flex: 2,
+          child: Text(title.toString(),
+              style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
+        Expanded(
+            flex: state.isEdit != true ? 5 : 6,
+            child: Container(
+                color: Colors.yellow,
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                    padding: const EdgeInsets.only(left: 15.0),
+                    child: widget ?? const Text('-')))),
+        if (state.isEdit == true)
+          Expanded(
+              child: Container(
+            color: Colors.pink,
+            child: widget2,
+          ))
+        // : Container(
+        //     color: Colors.pink,
+        //     width: 0,
+        //   )
       ]),
     );
   }
