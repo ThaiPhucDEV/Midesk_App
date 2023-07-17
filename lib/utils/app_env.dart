@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class AppEnvironment {
+
   // PRD
   String url = dotenv.get('PRD_URL', fallback: '');
 
@@ -15,11 +16,12 @@ class AppEnvironment {
   String url_view_base = dotenv.get('SOCKET_URL_VIEW', fallback: '');
 
   String getApiURL() {
-    if (kReleaseMode) {
-      return url;
-    } else {
-      return url_dev;
-    }
+    // if (kReleaseMode) {
+    //   return url_dev;
+    // } else {
+    //   return url_dev;
+    // }
+    return url_dev;
   }
 
   String getSocketURL(String type) {
