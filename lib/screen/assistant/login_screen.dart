@@ -16,14 +16,11 @@ class LoginScreen extends StatelessWidget {
       resizeToAvoidBottomInset: false,
       body: BlocProvider(
         create: (context) {
-          return LoginBloc(
-            userRepository: userRepository,
-          );
+          return LoginBloc(userRepository: userRepository);
         },
         child: LoginForm(
-          // ignore: null_check_always_fails
-          userRepository: userRepository,
-        ),
+            // ignore: null_check_always_fails
+            userRepository: userRepository),
       ),
     );
   }

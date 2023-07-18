@@ -11,6 +11,7 @@ enum StatusClose {
 }
 
 class CloseChatState {
+  List<String> idTags;
   StatusClose stateStatus;
   String subject;
   Contacts request;
@@ -44,6 +45,7 @@ class CloseChatState {
       this.messenger = '',
       this.colorTag = '',
       this.tags = const [],
+      this.idTags = const [],
       this.agents = const [],
       this.categorys = const [],
       this.departments = const [],
@@ -86,6 +88,7 @@ class CloseChatState {
       bool? hasData,
       int? idAgent,
       String? idCate,
+      List<String>? idTags,
       int? idRequester,
       bool? loading}) {
     return CloseChatState(
@@ -107,6 +110,7 @@ class CloseChatState {
       idCate: idCate ?? this.idCate,
       category: category ?? this.category,
       status: status ?? this.status,
+      idTags: idTags ?? this.idTags,
       nameTag: nameTag ?? this.nameTag,
       nameStatus: nameStatus ?? this.nameStatus,
       loading: loading ?? this.loading,

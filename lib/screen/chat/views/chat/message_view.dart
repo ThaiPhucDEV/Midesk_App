@@ -3,16 +3,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:intl/intl.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:html/dom.dart' as dom;
 
+import '../../../navigation/router.dart';
+
 class MessageView extends StatelessWidget {
   BaseMessenger chat;
+  int id;
   MessageView({
     Key? key,
+    required this.id,
     required this.chat,
   }) : super(key: key);
   final f = DateFormat('hh:mm a');
@@ -59,22 +65,30 @@ class MessageView extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             // if (!isSendByUser)
-                            Container(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: CircleAvatar(
-                                radius: 14.0,
-                                backgroundImage:
-                                    CachedNetworkImageProvider(chat.avatar),
+                            GestureDetector(
+                              onTap: () {
+                                ArgInforContact data = ArgInforContact(id: id);
+                                Navigator.pushNamed(
+                                    context, RoutePaths.screen_inforContact,
+                                    arguments: data);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: CircleAvatar(
+                                  radius: 14.0,
+                                  backgroundImage:
+                                      CachedNetworkImageProvider(chat.avatar),
+                                ),
                               ),
                             ),
-                            buildContentMessage(chat, isSendByUser),
+                            buildContentMessage(chat, isSendByUser, id),
                           ],
                         )
                       : Row(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            buildContentMessage(chat, isSendByUser),
+                            buildContentMessage(chat, isSendByUser, id),
                             // if (!isSendByUser)
                             Container(
                               padding: const EdgeInsets.only(left: 8),
@@ -107,12 +121,13 @@ class MessageView extends StatelessWidget {
     return false;
   }
 
-  buildContentMessage(BaseMessenger chatMessage, bool isSendByUser) {
+  buildContentMessage(BaseMessenger chatMessage, bool isSendByUser, int id) {
     if (chatMessage.item == "image") {
       return ImageMessage(message: chatMessage);
     } else {
       return TextMessage(
         message: chatMessage,
+        id: id,
         isSender: isSendByUser,
         name: chat.name,
       );
@@ -154,8 +169,13 @@ class ImageMessage extends StatelessWidget {
 }
 
 class TextMessage extends StatelessWidget {
-  const TextMessage(
-      {Key? key, this.message, required this.isSender, required this.name})
+  int id;
+  TextMessage(
+      {Key? key,
+      this.message,
+      required this.isSender,
+      required this.id,
+      required this.name})
       : super(key: key);
 
   final BaseMessenger? message;
@@ -163,6 +183,7 @@ class TextMessage extends StatelessWidget {
   final String name;
   @override
   Widget build(BuildContext context) {
+    late ContactsCubit cubit;
     var size = MediaQuery.of(context).size;
     return Container(
       padding: const EdgeInsets.all(10),
@@ -188,11 +209,17 @@ class TextMessage extends StatelessWidget {
               "Unknown",
               style: TextStyle(color: Colors.black),
             ))
-          : _buildContentMessage(message!.message, isSender, name),
+          : _buildContentMessage(message!.message, isSender, name, context, id),
     );
   }
 
-  _buildContentMessage(String? content, bool sender, String name) {
+  _buildContentMessage(
+    String? content,
+    bool sender,
+    String name,
+    BuildContext context,
+    int id,
+  ) {
     if (content!.startsWith('<b>')) {
       return Html(
         data: content,
@@ -202,12 +229,21 @@ class TextMessage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            (name),
-            style: TextStyle(
-                fontSize: 11.0,
-                fontWeight: FontWeight.w400,
-                color: sender ? k03A9F4 : Colors.red[400]),
+          GestureDetector(
+            onTap: sender == false
+                ? () {
+                    ArgInforContact data = ArgInforContact(id: id);
+                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                        arguments: data);
+                  }
+                : () {},
+            child: Text(
+              (name),
+              style: TextStyle(
+                  fontSize: 11.0,
+                  fontWeight: FontWeight.w400,
+                  color: sender ? k03A9F4 : Colors.red[400]),
+            ),
           ),
           const SizedBox(
             height: 5.0,

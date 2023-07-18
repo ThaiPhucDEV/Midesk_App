@@ -18,9 +18,8 @@ import '../../../navigation/Argument/agrument.dart';
 import '../../../navigation/router.dart';
 
 class NotifiScreen extends StatefulWidget {
-  NotifiScreen({Key? key, this.controllerScroll}) : super(key: key);
+  NotifiScreen({Key? key}) : super(key: key);
   int? indexx;
-  ScrollController? controllerScroll;
   @override
   State<NotifiScreen> createState() => _NotifiScreenState();
 }
@@ -28,6 +27,7 @@ class NotifiScreen extends StatefulWidget {
 class _NotifiScreenState extends State<NotifiScreen> {
   late NotificationCubit cubit;
 
+  ScrollController controllerScroll = ScrollController();
   final _firebase = ServiceFireBase();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   int id = 0;
@@ -41,7 +41,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
     FirebaseMessaging.onMessage.listen(firebaseMessagingBackgroundHandler);
     initUser();
     cubit.fetchNotifications(id: initUser());
-    widget.controllerScroll?.addListener(_scrollListener);
+    controllerScroll?.addListener(_scrollListener);
     cubit.initSocket();
     // bloc.initTotal();
   }
@@ -57,9 +57,9 @@ class _NotifiScreenState extends State<NotifiScreen> {
   }
 
   void _scrollListener() {
-    print(widget.controllerScroll?.position.extentAfter);
-    if (widget.controllerScroll?.position.pixels ==
-        widget.controllerScroll?.position.maxScrollExtent) {
+    print(controllerScroll?.position.extentAfter);
+    if (controllerScroll?.position.pixels ==
+        controllerScroll?.position.maxScrollExtent) {
       cubit.loadMoreNotifications(id: initUser());
     }
   }
@@ -67,7 +67,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
   @override
   void dispose() {
     // TODO: implement dispose
-    widget.controllerScroll?.removeListener(_scrollListener);
+    controllerScroll?.removeListener(_scrollListener);
     super.dispose();
   }
 
@@ -160,7 +160,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
               color: kWhiteColor,
               child: state.notifications.isNotEmpty
                   ? ListView.builder(
-                      controller: widget.controllerScroll,
+                      controller: controllerScroll,
                       padding: EdgeInsets.only(top: 5.0),
                       itemBuilder: (context, index) {
                         if (index == state.notifications.length) {

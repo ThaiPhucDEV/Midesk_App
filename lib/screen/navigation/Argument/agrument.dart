@@ -1,4 +1,5 @@
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 
 import '../../../libs/src/sip_ua_helper.dart';
 import '../../../model/chat/ChatMessage.dart';
@@ -30,12 +31,10 @@ class ArgNewTicket {
 }
 
 class ArgInforContact {
-  final SIPUAHelper? _helper;
-  final Contact contact;
   final int id;
+  typeScreen? type;
 
-  ArgInforContact(this._helper,
-      {this.contact = const Contact.empty(), this.id = -1});
+  ArgInforContact({this.id = -1, this.type});
 }
 
 class ArgSeemore {

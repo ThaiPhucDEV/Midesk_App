@@ -14,7 +14,10 @@ import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/app_string.dart';
+import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src/sip_ua_helper.dart';
@@ -55,9 +58,11 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
-    _cubit.fetchData(id: widget.chats.id);
+    // _cubit.fetchData(id: widget.chats.id);
+    _cubit.initData(widget.chats.id);
     scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
+    // _cubit.fetchTicketClose(id: widget.chats.id.toString());
   }
 
   @override
@@ -162,12 +167,17 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
             Expanded(
                 child: ListView(
                     reverse: true,
-                    physics: BouncingScrollPhysics(),
+                    physics: const BouncingScrollPhysics(),
                     controller: scrollController,
                     children: [
-                  for (var data in state.newListen) MessageView(chat: data),
+                  for (var data in state.newListen)
+                    MessageView(
+                      chat: data,
+                      id: state.chatContact.id,
+                    ),
                   for (var item in messageChat) ...[
-                    for (var chatView in item) MessageView(chat: chatView),
+                    for (var chatView in item)
+                      MessageView(chat: chatView, id: state.chatContact.id),
                     // Container(
                     //   margin: const EdgeInsets.only(right: 12),
                     //   alignment: Alignment.centerRight,
@@ -188,17 +198,17 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   (state.canLoadmore == true)
                       ? Center(
                           child: Container(
-                          margin: EdgeInsets.symmetric(vertical: 5.0),
+                          margin: const EdgeInsets.symmetric(vertical: 5.0),
                           width: 20.0,
                           height: 20.0,
-                          child: CircularProgressIndicator(
+                          child: const CircularProgressIndicator(
                             color: kThemeApp,
                           ),
                         ))
                       : Container(
                           alignment: Alignment.center,
-                          margin: EdgeInsets.symmetric(vertical: 8.0),
-                          child: Text(
+                          margin: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: const Text(
                             'No more chat to load ',
                             style: TextStyle(
                                 fontStyle: FontStyle.italic,
@@ -300,31 +310,39 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
           Navigator.pop(context),
         },
       ),
-      title: Row(
-        children: [
-          Flexible(
-              child: (widget.chats.avatar.contains('https'))
-                  ? CircleAvatar(
-                      backgroundImage:
-                          CachedNetworkImageProvider(widget.chats.avatar),
-                      // backgroundColor: Theme.of(context).cardColor,
-                    )
-                  : const CircleAvatar(
-                      backgroundImage:
-                          AssetImage('assets/images/userunknow.png'),
-                    )),
-          const SizedBox(width: kDefaultPadding * 0.7),
-          Expanded(
-            flex: 3,
-            child: Text(
-              widget.chats.name,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.0,
+      title: GestureDetector(
+        onTap: () {
+          ArgInforContact data = ArgInforContact(id: state.chatContact.id);
+
+          Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+              arguments: data);
+        },
+        child: Row(
+          children: [
+            Flexible(
+                child: (widget.chats.avatar.contains('https'))
+                    ? CircleAvatar(
+                        backgroundImage:
+                            CachedNetworkImageProvider(widget.chats.avatar),
+                        // backgroundColor: Theme.of(context).cardColor,
+                      )
+                    : const CircleAvatar(
+                        backgroundImage:
+                            AssetImage('assets/images/userunknow.png'),
+                      )),
+            const SizedBox(width: kDefaultPadding * 0.7),
+            Expanded(
+              flex: 3,
+              child: Text(
+                widget.chats.name,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 11.0,
+                ),
               ),
             ),
-          )
-        ],
+          ],
+        ),
       ),
       actions: [
         // IconButton(
@@ -338,6 +356,27 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         //   icon: const Icon(Icons.videocam),
         //   onPressed: () {},
         // ),
+        SizedBox(
+          width: 30,
+          child: Stack(children: [
+            Align(
+                child: Image.asset(
+              'assets/images/cam-recorder.png',
+              color: Colors.white,
+            )),
+            Positioned(
+              left: 22.0,
+              top: 17,
+              child: Container(
+                height: 6,
+                width: 6,
+                decoration: const BoxDecoration(
+                    color: Colors.red,
+                    borderRadius: BorderRadius.all(Radius.circular(20.0))),
+              ),
+            )
+          ]),
+        ),
         (state.status == Status.loading)
             ? PopupMenuButton(
                 itemBuilder: (context) => [],
@@ -347,11 +386,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   const PopupMenuItem(
                     value: 1,
                     child: Text(
-                      "Infor Contact",
+                      "Contact Profile",
                       style: TextStyle(
                           color: Colors.black, fontWeight: FontWeight.w500),
                     ),
                   ),
+
                   const PopupMenuItem(
                     value: 2,
                     child: Text(
@@ -360,6 +400,24 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                           color: Colors.black, fontWeight: FontWeight.w500),
                     ),
                   ),
+                  const PopupMenuItem(
+                    value: 3,
+                    child: Text(
+                      "Ticket History",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                  // if (state.idTicket == true)
+                  const PopupMenuItem(
+                    value: 4,
+                    child: Text(
+                      "Ticket",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+
                   // const PopupMenuItem(
                   //   value: 2,
                   //   child: Text(
@@ -379,29 +437,32 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 ],
                 onSelected: (int menu) {
                   if (menu == 1) {
-                    Navigator.of(context)
-                        .push(CupertinoPageRoute(builder: (context) {
-                      return BlocProvider(
-                        create: (context) {
-                          return ContactsCubit(ContactsRepo());
-                        },
-                        child: ScreenProfile(
-                          type: typeScreen.fromChat, id: state.chatContact.id,
-                          image: widget.chats.avatar,
-                          // contact: convertModel(state.chatContact)
-                        ),
-                      );
-                    }));
+                    ArgInforContact data =
+                        ArgInforContact(id: state.chatContact.id);
+
+                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                        arguments: data);
                   }
                   if (menu == 2) {
                     Navigator.of(context)
                         .push(CupertinoPageRoute(builder: (context) {
                       return BlocProvider(
                         create: (context) => CloseChatCubit(TicketRepository()),
-                        child:
-                            ScreenCloseChat(chat: widget.chats.id.toString()),
+                        child: ScreenCloseChat(
+                            chat: widget.chats.id.toString(),
+                            ticket: state.ticket),
                       );
                     }));
+                  }
+                  if (menu == 3) {
+                    ArgInforContact data = ArgInforContact(
+                        id: state.chatContact.id, type: typeScreen.fromChat);
+                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                        arguments: data);
+                  }
+                  if (menu == 4) {
+                    Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                        arguments: ArgDetailTicket(id: state.ticket.id));
                   }
                   // else if (menu == 2) {
                   //   Navigator.of(context).push(
@@ -518,7 +579,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       actions: <BottomSheetAction>[
         BottomSheetAction(
             title: widget.chats.phone.isEmpty
-                ? Text('Null Phone')
+                ? const Text('Null Phone')
                 : Text(
                     widget.chats.phone,
                     style: const TextStyle(color: Colors.blue),
@@ -555,7 +616,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   color: kF4F4F4,
                 ),
                 child: DefaultTextStyle(
-                    style: TextStyle(color: Colors.black),
+                    style: const TextStyle(color: Colors.black),
                     child: Column(
                       children: [
                         Align(

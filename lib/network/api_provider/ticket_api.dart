@@ -333,29 +333,33 @@ class TicketAPI {
       {required String title,
       required String content,
       required int priority,
+      required List<String> idTags,
       required String status,
       required int category,
       required int idRequester,
       required int idAgent,
       required int idTicket}) async {
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap);
-    var id = user.data_user.agent_id;
+    // var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    // var user = User.fromJson(userMap);
+    // var id = user.data_user.agent_id;
     try {
-      String data = '';
-      if (id == idRequester) {
-        data = 'user_id';
-      } else {
-        data = 'contact_id';
-      }
+      var newidTags = idTags.join(",");
+      // String data = '';
+      // if (id == idRequester) {
+      //   data = 'user_id';
+      // } else {
+      //   data = 'contact_id';
+      // }
       var formData = FormData.fromMap({
-        'title': title,
-        'content': content,
-        'priority': priority,
+        "title": title,
+        "content": content,
+        "tag": newidTags,
+        "priority": priority,
         "status": status,
-        'category': category,
-        data: idRequester,
-        'assign_agent': idAgent,
+        "category": category,
+        // data: idRequester,
+        "assign_agent": idAgent,
+        "type_close": 1,
         "message_insert": 1
         // 'file[]': dataImage,
       });
@@ -363,8 +367,7 @@ class TicketAPI {
           // .dioPutRequest('ticket/$idTicket', body: {
           // .dioPostRequestWithV2('${ConstantBase.updateTicketAPI}$idTicket',
           //     body: formData);
-          .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket',
-              body: formData);
+          .dioPostRequest('v3/chat/close/$idTicket', body: formData);
 
       print('KET QUA$result');
       return result;
@@ -593,6 +596,23 @@ class TicketAPI {
     }
   }
 
+  Future getTagsCloseChat() async {
+    url = 'tag';
+    var params = {
+      "page": 1,
+      "limit": 10,
+      "order_by": "id:asc,groupid:desc",
+      "search": "type<like>ticket"
+    };
+    try {
+      var db = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags,
+          params: params);
+      return db;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
   //-get labels
   Future getLables({int parent = 0, required int idParent}) async {
     url = 'label';
@@ -671,7 +691,7 @@ class TicketAPI {
 
       return res;
     } on AppException catch (e) {
-      return Future.error(e.toString());
+      return Future.error(e);
     }
   }
 

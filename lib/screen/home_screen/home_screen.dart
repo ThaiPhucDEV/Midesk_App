@@ -8,6 +8,7 @@ import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import 'package:midesk/service/file_local_txt/read_write_tag.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import '../../libs/src/sip_ua_helper.dart';
@@ -92,8 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
     String sipProxy = decodedData['pr'];
     String port = '${decodedData['wss']}';
     String ext = decodedData['u'];
-    String password =
-        decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
+    String password = decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
     String domain = decodedData['d'];
     String platform = 'android';
     String appId = '12312312312312';
@@ -342,16 +342,13 @@ class _HomeScreenState extends State<HomeScreen> {
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
-          return TicketScreen(scrollController: scrollController);
-          break;
+          return TicketScreen();
         case 1:
-          return ContactScreen(controllerScroll: scrollController);
-          break;
+          return ContactScreen();
         case 2:
-          return TicketScreen(scrollController: scrollController);
-          break;
+          return TicketScreen();
         default:
-          return TicketScreen(scrollController: scrollController);
+          return TicketScreen();
       }
     } else {
       // switch (selectedIndex) {
@@ -372,25 +369,19 @@ class _HomeScreenState extends State<HomeScreen> {
       // }
       switch (selectedIndex) {
         case 0:
-          return TicketScreen(scrollController: scrollController);
-          break;
+          return TicketScreen();
         case 1:
           return ChatsScreen(
             SIPUAHelper(),
-            scrollController: scrollController,
           );
-          break;
         case 2:
-          return ContactScreen(controllerScroll: scrollController);
-          break;
+          return ContactScreen();
         case 3:
-          return NotifiScreen(controllerScroll: scrollController);
-          break;
+          return NotifiScreen();
         case 4:
           return SettingScreen();
-          break;
         default:
-          return TicketScreen(scrollController: scrollController);
+          return TicketScreen();
       }
     }
   }

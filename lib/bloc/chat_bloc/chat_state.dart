@@ -1,6 +1,13 @@
 import 'package:midesk/model/chat/ChatMessage.dart';
 
-enum StateStatus { init, loading, loaded, failure, searchFailure }
+enum StateStatus {
+  init,
+  loading,
+  loaded,
+  failure,
+  searchFailure,
+  loadingShadow
+}
 
 class ChatState {
   final List<ChatMessage> chats;

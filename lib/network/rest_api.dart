@@ -70,7 +70,7 @@ class DioHttpProvider {
     // var responseJson;
     var responseJson;
     try {
-      print('dioPutRequest $url');
+      print('dioPutRequest $url' + constantBase.toString());
       Response res = await dio!.put(constantBase!,
           data: body,
           options: Options(headers: {

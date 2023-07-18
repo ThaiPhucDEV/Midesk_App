@@ -59,14 +59,19 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  Future fetchChats({bool refresh = false}) async {
+  Future fetchChats(
+      {bool refresh = false, int index = 0, bool shadow = false}) async {
     int page = 1;
+    emit(state.copyWith(page: 1));
     var oldChats = <ChatMessage>[];
     if (refresh == true) {
       emit(state.copyWith(
           status: StateStatus.loading, page: page, chats: oldChats));
     }
-    ChatRepository().fetchChat(page: page).then((response) {
+    if (shadow == true) {
+      emit(state.copyWith(status: StateStatus.loadingShadow));
+    }
+    ChatRepository().fetchChat(page: page, index: index).then((response) {
       var newData = response['data']['data'] != null
           ? (response['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))

@@ -6,7 +6,9 @@ enum StateStatusContact {
   success,
   failure,
   submited,
-  loadingSearch
+  loadingSearch,
+  actionSuccess,
+  actionFailure
 }
 
 class ContactsState {

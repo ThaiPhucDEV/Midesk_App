@@ -97,6 +97,22 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(email: ""));
   }
 
+  updatePositionAddress({String? address, String? position, int id = 0}) {
+    try {
+      contactsRepo
+          .updatePositionAdress(address ?? state.contact.address,
+              position ?? state.contact.position, state.contact.id)
+          .then((value) {
+        emit(state.copyWith(
+            contact:
+                state.contact.copyWith(address: address, position: position)));
+        // fetchDetailContacts(id: state.contact.id, refresh: false);
+      });
+    } catch (e) {
+      throw UnimplementedError;
+    }
+  }
+
   updatePhoneEmail(
       {String? phone,
       String? email,
@@ -194,6 +210,7 @@ class ContactsCubit extends Cubit<ContactsState> {
               .map((e) => DataContacts.fromJson(e))
               .toList()
           : [];
+
       int lengthTotal = value['data']['total'];
       int lengthTo = value['data']['to'] ?? value['data']['total'];
 
@@ -219,8 +236,10 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   Future fetchContacts({int page = 1, bool refresh = false}) async {
+    emit(state.copyWith(page: 1));
     if (refresh == true) {
-      emit(state.copyWith(status: StateStatusContact.loading, contacts: []));
+      emit(state.copyWith(
+          status: StateStatusContact.loading, contacts: [], page: 1));
     }
     await contactsRepo.fetchContacts(page: page).then((value) {
       int lengthTotal = value['data']['total'] ?? 0;
@@ -310,11 +329,31 @@ class ContactsCubit extends Cubit<ContactsState> {
             id: id)
         .then((value) {
       fetchDetailContacts(id: id, refresh: false);
+      emit(state.copyWith(
+          status: StateStatusContact.actionSuccess, message: "Create success"));
+    }).onError((error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: "Create failure"));
     });
   }
 
   Future deleteCompany(int idCompany) async {
-    await contactsRepo.deleteCompany(state.contact.id, idCompany).then(
-        (value) => fetchDetailContacts(id: state.contact.id, refresh: false));
+    await contactsRepo.deleteCompany(state.contact.id, idCompany).then((value) {
+      fetchDetailContacts(id: state.contact.id, refresh: false);
+      emit(state.copyWith(
+          status: StateStatusContact.actionSuccess, message: "Delete success"));
+    }).onError((error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: "Delete failure"));
+    });
+    ;
+  }
+
+  void deteleTag() {}
+
+  Future deteleAddress({required int id}) async {
+    await contactsRepo
+        .deleteAddress(id)
+        .then((value) => fetchDetailContacts(id: id, refresh: false));
   }
 }

@@ -239,4 +239,18 @@ class ContactAPI {
         .dioDeleteRequest('v3/customer/relation/$idCompany', params: body);
     return rs;
   }
+
+  updatePositionAdress(String address, position, int id) async {
+    var body = {"address": address, "position": position};
+    var rs =
+        await _apiDioHttpProvider.dioPutRequest('v2/contact/$id', params: body);
+    return rs;
+  }
+
+  deleteAddress(int id) async {
+    var body = {"address": ""};
+    var rs =
+        await _apiDioHttpProvider.dioPutRequest('v2/contact/$id', params: body);
+    return rs;
+  }
 }

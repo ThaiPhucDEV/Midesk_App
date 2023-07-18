@@ -75,7 +75,10 @@ class AppRoute {
             return BlocProvider(
               create: (context) => ContactsCubit(contactRepo),
               // value: BlocProvider.of<ContactsCubit>(context),
-              child: ScreenInformation(id: agrument.id),
+              child: ScreenInformation(
+                id: agrument.id,
+                type: agrument.type,
+              ),
             );
           },
         );
@@ -125,8 +128,8 @@ class AppRoute {
           settings: settings,
           builder: (context) {
             return BlocProvider(
-              create: (context) =>
-                  ChatPageCubit(SocketChat(), ChatRepository()),
+              create: (context) => ChatPageCubit(
+                  SocketChat(), ChatRepository(), TicketRepository()),
               child: ChatPage(
                 chats: agrument.chat,
                 idKey: agrument.key,

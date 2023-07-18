@@ -8,6 +8,8 @@ import 'package:midesk/service/socket/socket_service_chat.dart';
 
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../model/chat/MessageDetail.dart';
+import '../../../model/home/ticket/ticket/ticket_model.dart';
+import '../../../respository/ticket_repository.dart';
 
 part 'chat_page_state.dart';
 
@@ -17,7 +19,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   bool data = false;
 
   final ChatRepository _chatPageRepository;
-  ChatPageCubit(this._socket, this._chatPageRepository)
+  TicketRepository? ticketRepo;
+  ChatPageCubit(this._socket, this._chatPageRepository, this.ticketRepo)
       : super(ChatsPageState()) {
     //initSocket
     _socket.connect();
@@ -92,6 +95,18 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   getStateButton() {
     return state.isButton;
+  }
+
+  Future fetchTicketClose({required String id}) async {
+    await ticketRepo?.fetchTicketDetailCloseChat(id).then((value) {
+      emit(state.copyWith(ticket: value));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(idTicket: false));
+    });
+  }
+
+  Future initData(id) async {
+    Future.wait([fetchData(id: id), fetchTicketClose(id: '$id')]);
   }
 
   Future fetchData({required int id, bool refresh = false}) async {

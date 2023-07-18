@@ -217,4 +217,12 @@ class ContactsRepo {
   Future deleteCompany(int idContact, idCompany) async {
     await api.deleteCompany(idContact, idCompany);
   }
+
+  Future updatePositionAdress(String email, position, int id) async {
+    await api.updatePositionAdress(email, position, id);
+  }
+
+  Future deleteAddress(int id) async {
+    await api.deleteAddress(id);
+  }
 }

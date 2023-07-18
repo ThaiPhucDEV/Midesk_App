@@ -9,6 +9,7 @@ class ChatsPageState {
   bool typing;
   String idKey;
   Status status;
+  Ticketdetail ticket;
   String fullname;
   String mess;
   bool isVisible;
@@ -16,18 +17,21 @@ class ChatsPageState {
   bool canLoadmore;
   List<XFile> imageList;
   bool isButton;
+  bool idTicket;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = true,
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,
+      this.ticket = const Ticketdetail.empty(),
       this.isVisible = false,
       this.isButton = false,
       this.fullname = '',
       this.idKey = '',
       this.chatContact = const ChatContact.empty(),
       this.page = 1,
+      this.idTicket = true,
       this.status = Status.init,
       this.mess = ''});
 
@@ -41,20 +45,24 @@ class ChatsPageState {
       bool? isVisible,
       String? fullname,
       String? mess,
+      Ticketdetail? ticket,
       ChatContact? chatContact,
       int? page,
+      bool? idTicket,
       String? idKey,
       Status? status}) {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
         isButton: isButton ?? this.isButton,
         chatData: chatData ?? this.chatData,
+        idTicket: idTicket ?? this.idTicket,
         canLoadmore: canLoadmore ?? this.canLoadmore,
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
         mess: mess ?? this.mess,
         newListen: newDataListen ?? this.newListen,
         chatContact: chatContact ?? this.chatContact,
+        ticket: ticket ?? this.ticket,
         idKey: idKey ?? this.idKey,
         status: status ?? this.status,
         fullname: fullname ?? this.fullname,

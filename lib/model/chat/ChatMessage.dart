@@ -101,7 +101,7 @@ class ChatMessage {
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatMessage(
         id: jsonData['id'] ?? 0,
-        seen: jsonData['seen'] ?? false,
+        seen: jsonData[''] ?? true,
         groupid: jsonData['groupid'] ?? 0,
         name: jsonData['name'] ?? "",
         message: jsonData['message'] ?? "",

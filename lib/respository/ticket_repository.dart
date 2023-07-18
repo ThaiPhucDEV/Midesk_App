@@ -203,6 +203,7 @@ class TicketRepository {
         return Ticketdetail.empty();
       } else {
         var tickets = Ticketdetail.fromJson(rs['data']);
+        print('my data ticket $tickets');
         return tickets;
       }
     } on TimeOutException catch (e) {
@@ -393,11 +394,13 @@ class TicketRepository {
       required int category,
       required int idRequester,
       required int idAgent,
-      required int idTicket}) async {
+      required int idTicket,
+      required List<String> idTags}) async {
     try {
       var rs = await api.createCloseChat(
           category: category,
           content: content,
+          idTags: idTags,
           idAgent: idAgent,
           idRequester: idRequester,
           idTicket: idTicket,
@@ -529,6 +532,19 @@ class TicketRepository {
   Future<List<Tags>> getTagsRepo() async {
     try {
       var res = await api.getTags();
+      // return res['data']['data'];
+      List<Tags> data =
+          (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      return data;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+    return [];
+  }
+
+  Future<List<Tags>> getTagsCloseChatRepo() async {
+    try {
+      var res = await api.getTagsCloseChat();
       // return res['data']['data'];
       List<Tags> data =
           (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
