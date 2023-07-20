@@ -151,7 +151,7 @@ class ContactAPI {
       };
       var rs = await _apiDioHttpProvider
           .dioPutRequest('v2/contact/special-update/$id', params: body);
-      print('this is data from getOwners ' + rs.toString());
+      print('this is data from updatePhoneEmail ' + rs.toString());
       return rs;
     } catch (e) {
       print(e.toString());

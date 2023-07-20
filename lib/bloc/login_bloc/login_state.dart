@@ -14,9 +14,7 @@ class LoginLoading extends LoginState {}
 
 class LoginSuccess extends LoginState {
   String token;
-  LoginSuccess({
-    required this.token,
-  });
+  LoginSuccess({required this.token});
 }
 
 class LoginFailure extends LoginState {

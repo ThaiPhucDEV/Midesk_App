@@ -130,14 +130,21 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   }
 
   Future getTags() async {
-    await ticketRepo.getTagsCloseChatRepo().then((value) async {
-      // List<Tags> data = value;
-      // await TagService().writeFile(data);
-      // var readData = await TagService().readFile();
-      print('=====data $value');
-      emit(state.copyWith(tags: value));
-      // return readData;
-    });
+    var readData = await TagService().readFile();
+    if (readData.isEmpty) {
+      print('Tag empty');
+      return await ticketRepo.getTagsRepo().then((value) async {
+        List<Tags> data = value;
+        await TagService().writeFile(data);
+        var readData = await TagService().readFile();
+        emit(state.copyWith(stateStatus: StatusClose.success, tags: readData));
+        // return readData;
+      });
+    } else {
+      print('Tag not empty');
+      var readData = await TagService().readFile();
+      emit(state.copyWith(stateStatus: StatusClose.success, tags: readData));
+    }
   }
 
   changeTag({required Tags tag, String? idTag, String? colorTag}) {

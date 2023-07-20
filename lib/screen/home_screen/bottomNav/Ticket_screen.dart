@@ -49,7 +49,7 @@ class _TicketScreenState extends State<TicketScreen> {
     authorize.init(userMap);
     _cubit.initial(id);
     _cubit.initSocket();
-    _cubit.initLabelTag();
+    // _cubit.initLabelTag();
     FirebaseMessaging.onMessage.listen(handle);
     // _bloc.fetchTickets(id: id);
     scrollController.addListener(_scrollListener);

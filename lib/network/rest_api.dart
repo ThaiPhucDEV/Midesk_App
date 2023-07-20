@@ -142,7 +142,7 @@ class DioHttpProvider {
 
   Future<dynamic> dioGetRequest(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    print("dioGetRequest $url + $constantBase");
+    print("dioGetRequest $url + $constantBase + $params");
     var responseJson;
     try {
       var res = await dio!.get(

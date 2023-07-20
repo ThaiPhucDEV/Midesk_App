@@ -372,6 +372,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(state: StateStatus.loading));
     var readData = await TagService().readFile();
     if (readData.isEmpty) {
+      print('Tag empty');
       return await ticketRepo.getTagsRepo().then((value) async {
         List<Tags> data = value;
         await TagService().writeFile(data);
@@ -380,6 +381,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         // return readData;
       });
     } else {
+      print('Tag not empty');
       var readData = await TagService().readFile();
       emit(state.copyWith(state: StateStatus.success, tags: readData));
     }

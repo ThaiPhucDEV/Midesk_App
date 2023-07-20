@@ -68,6 +68,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   @override
   void dispose() {
     _cubit.dispose();
+    _cubit.close();
     super.dispose();
   }
 
@@ -78,9 +79,11 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     }
     if (scrollController.position.pixels != 0) {
       var value = _cubit.getStateButton();
-      if (value == false) {
-        _cubit.showButton(true);
-      }
+      if (value == false) _cubit.showButton(true);
+    }
+    if (scrollController.position.pixels == 0) {
+      _cubit.showButton(false);
+      _cubit.changeStateNewMess(false);
     }
   }
 
@@ -91,11 +94,9 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(children: [
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: _buildBody(context),
-          ),
-        ]),
+        Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Expanded(child: _buildBody(context))])
       ]),
     );
   }
@@ -142,10 +143,13 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   child: FloatingActionButton(
                       backgroundColor: Colors.grey,
                       onPressed: () {
+                        // _cubit.showButton(false);
+                        // Future.delayed(Duration.zero, () {
+                        //   _cubit.showButton(false);
+                        // });
                         scrollController.animateTo(0,
                             duration: const Duration(milliseconds: 1000),
                             curve: Curves.easeInOut);
-                        // _cubit.changeBottom(false);
                       },
                       child: const Icon(
                         Icons.arrow_downward,
@@ -157,7 +161,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     ],
                   ),
                 )
-              : null,
+              : Text(''),
         ),
         backgroundColor: 'E2E9F1'.HextoColor(),
         appBar: buildAppBar(context, state),
@@ -165,58 +169,86 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-                child: ListView(
+                child: Stack(
+              children: [
+                ListView(
                     reverse: true,
                     physics: const BouncingScrollPhysics(),
                     controller: scrollController,
                     children: [
-                  for (var data in state.newListen)
-                    MessageView(
-                      chat: data,
-                      id: state.chatContact.id,
-                    ),
-                  for (var item in messageChat) ...[
-                    for (var chatView in item)
-                      MessageView(chat: chatView, id: state.chatContact.id),
-                    // Container(
-                    //   margin: const EdgeInsets.only(right: 12),
-                    //   alignment: Alignment.centerRight,
-                    //   child: Text(
-                    //     (item.first.name ?? ''),
-                    //     style: const TextStyle(
-                    //         fontSize: 13, fontWeight: FontWeight.bold),
-                    //   ),
-                    // ),
-                    Align(
-                      alignment: Alignment.center,
-                      child: Text(
-                        DateCommon.dateTime(item.first.datecreate).toString(),
-                        style: const TextStyle(fontSize: 10),
-                      ),
-                    ),
-                  ],
-                  (state.canLoadmore == true)
-                      ? Center(
-                          child: Container(
-                          margin: const EdgeInsets.symmetric(vertical: 5.0),
-                          width: 20.0,
-                          height: 20.0,
-                          child: const CircularProgressIndicator(
-                            color: kThemeApp,
-                          ),
-                        ))
-                      : Container(
+                      for (var data in state.newListen)
+                        MessageView(
+                          chat: data,
+                          id: state.chatContact.id,
+                        ),
+                      for (var item in messageChat) ...[
+                        for (var chatView in item)
+                          MessageView(chat: chatView, id: state.chatContact.id),
+                        // Container(
+                        //   margin: const EdgeInsets.only(right: 12),
+                        //   alignment: Alignment.centerRight,
+                        //   child: Text(
+                        //     (item.first.name ?? ''),
+                        //     style: const TextStyle(
+                        //         fontSize: 13, fontWeight: FontWeight.bold),
+                        //   ),
+                        // ),
+                        Align(
                           alignment: Alignment.center,
-                          margin: const EdgeInsets.symmetric(vertical: 8.0),
-                          child: const Text(
-                            'No more chat to load ',
-                            style: TextStyle(
-                                fontStyle: FontStyle.italic,
-                                fontSize: 14.0,
-                                color: Colors.black54),
+                          child: Text(
+                            DateCommon.dateTime(item.first.datecreate)
+                                .toString(),
+                            style: const TextStyle(fontSize: 10),
                           ),
-                        )
-                ])),
+                        ),
+                      ],
+                      (state.canLoadmore == true)
+                          ? Center(
+                              child: Container(
+                              margin: const EdgeInsets.symmetric(vertical: 5.0),
+                              width: 20.0,
+                              height: 20.0,
+                              child: const CircularProgressIndicator(
+                                color: kThemeApp,
+                              ),
+                            ))
+                          : Container(
+                              alignment: Alignment.center,
+                              margin: const EdgeInsets.symmetric(vertical: 8.0),
+                              child: const Text(
+                                'No more chat to load ',
+                                style: TextStyle(
+                                    fontStyle: FontStyle.italic,
+                                    fontSize: 14.0,
+                                    color: Colors.black54),
+                              ),
+                            )
+                    ]),
+                if (state.newMess == true)
+                  Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Container(
+                        margin: EdgeInsets.only(bottom: 6.0),
+                        decoration: BoxDecoration(
+                            color: Colors.black45,
+                            borderRadius:
+                                BorderRadius.all(Radius.circular(20))),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(
+                              vertical: 2.0, horizontal: 6.0),
+                          child: Text(
+                            'New message',
+                            style: TextStyle(
+                                fontSize: 15.0,
+                                color: Colors.white,
+                                fontStyle: FontStyle.italic),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ))
+              ],
+            )),
             BlocProvider.value(
               value: _cubit,
               child: ChatTextInput(
@@ -357,31 +389,21 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         //   onPressed: () {},
         // ),
         SizedBox(
-          width: 30,
-          child: Stack(children: [
-            Align(
-                child: Image.asset(
-              'assets/images/cam-recorder.png',
-              color: Colors.white,
-            )),
-            Positioned(
-              left: 22.0,
-              top: 17,
-              child: Container(
-                height: 6,
-                width: 6,
-                decoration: const BoxDecoration(
-                    color: Colors.red,
-                    borderRadius: BorderRadius.all(Radius.circular(20.0))),
+          width: 25,
+          child: Align(child: Icon(Icons.call)
+              //      Image.asset(
+              //   'assets/images/cam-recorder.png',
+              //   color: Colors.white,
+              // )
               ),
-            )
-          ]),
         ),
         (state.status == Status.loading)
             ? PopupMenuButton(
+                padding: EdgeInsets.zero,
                 itemBuilder: (context) => [],
               )
             : PopupMenuButton<int>(
+                padding: EdgeInsets.zero,
                 itemBuilder: (context) => [
                   const PopupMenuItem(
                     value: 1,

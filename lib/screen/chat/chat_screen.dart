@@ -148,7 +148,8 @@ class _ChatsScreenState extends State<ChatsScreen>
                           color: Colors.white,
                         ),
                         hintText: "Search...",
-                        contentPadding: EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                        contentPadding:
+                            const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
                         hintStyle: const TextStyle(color: Colors.white),
                         enabledBorder: const UnderlineInputBorder(
                           borderSide: BorderSide(color: Colors.white),
@@ -255,34 +256,25 @@ class _ChatsScreenState extends State<ChatsScreen>
               color: Colors.white,
               child: Column(
                 children: [
-                  TabBar(
-                    onTap: (index) {
-                      switch (index) {
-                        case 0:
-                          _cubit.fetchChats(index: 0, shadow: true);
-                        case 1:
-                          _cubit.fetchChats(index: 1, shadow: true);
-                        case 2:
-                          _cubit.fetchChats(index: 2, shadow: true);
-                        case 3:
-                          _cubit.fetchChats(index: 3, shadow: true);
-                      }
-                    },
-                    indicatorColor: kThemeApp,
-                    labelColor: Colors.black,
-                    tabs: const <Widget>[
-                      Tab(text: "Inbox"),
-                      Tab(text: "Comment"),
-                      Tab(text: "Live Chat"),
-                      Tab(text: "Đã xử lý"),
-                    ],
-                    controller: _tabbarController,
+                  Material(
+                    color: Colors.grey[200],
+                    child: TabBar(
+                      indicatorColor: kThemeApp,
+                      labelColor: Colors.black,
+                      tabs: const <Widget>[
+                        Tab(text: "Inbox"),
+                        Tab(text: "Comment"),
+                        Tab(text: "Live Chat"),
+                        Tab(text: "Đã xử lý"),
+                      ],
+                      controller: _tabbarController,
+                    ),
                   ),
                   Expanded(
                     child: (state.chats.isEmpty)
                         ? EmptyDataWidget()
                         : TabBarView(
-                            physics: NeverScrollableScrollPhysics(),
+                            physics: const NeverScrollableScrollPhysics(),
                             controller: _tabbarController,
                             children: [
                               buildSuccess(state, onTap),
@@ -306,34 +298,38 @@ class _ChatsScreenState extends State<ChatsScreen>
           color: Colors.white,
           child: Column(
             children: [
-              TabBar(
-                onTap: (index) {
-                  switch (index) {
-                    case 0:
-                      _cubit.fetchChats(index: 0, shadow: true);
-                    case 1:
-                      _cubit.fetchChats(index: 1, shadow: true);
-                    case 2:
-                      _cubit.fetchChats(index: 2, shadow: true);
-                    case 3:
-                      _cubit.fetchChats(index: 3, shadow: true);
-                  }
-                },
-                indicatorColor: kThemeApp,
-                labelColor: Colors.black,
-                tabs: const <Widget>[
-                  Tab(text: "Inbox"),
-                  Tab(text: "Comment"),
-                  Tab(text: "Live Chat"),
-                  Tab(text: "Đã xử lý"),
-                ],
-                controller: _tabbarController,
+              Material(
+                color: Colors.grey[200],
+                child: TabBar(
+                  onTap: (index) {
+                    switch (index) {
+                      case 0:
+                        _cubit.fetchChats(index: 0, shadow: true);
+                      case 1:
+                        _cubit.fetchChats(index: 1, shadow: true);
+                      case 2:
+                        _cubit.fetchChats(index: 2, shadow: true);
+                      case 3:
+                        _cubit.fetchChats(index: 3, shadow: true);
+                    }
+                    _cubit.changeIndex(index);
+                  },
+                  indicatorColor: kThemeApp,
+                  labelColor: Colors.black,
+                  tabs: const <Widget>[
+                    Tab(text: "Inbox"),
+                    Tab(text: "Comment"),
+                    Tab(text: "Live Chat"),
+                    Tab(text: "Đã xử lý"),
+                  ],
+                  controller: _tabbarController,
+                ),
               ),
               Expanded(
                 child: (state.chats.isEmpty)
                     ? EmptyDataWidget()
                     : TabBarView(
-                        physics: NeverScrollableScrollPhysics(),
+                        physics: const NeverScrollableScrollPhysics(),
                         controller: _tabbarController,
                         children: [
                           buildSuccess(state, onTap),
@@ -384,10 +380,10 @@ class _ChatsScreenState extends State<ChatsScreen>
                 alignment: Alignment.center,
                 child: (state.canLoadmore == true)
                     ? Container(
-                        margin: EdgeInsets.symmetric(vertical: 15.0),
+                        margin: const EdgeInsets.symmetric(vertical: 15.0),
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(
+                        child: const CircularProgressIndicator(
                           color: kThemeApp,
                         ),
                       )

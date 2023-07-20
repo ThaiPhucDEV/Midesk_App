@@ -58,7 +58,6 @@ class TagService implements ReadWriteService<Tags> {
   Future<int> deleteFile() async {
     try {
       final file = await _localFile;
-
       await file.delete();
     } catch (e) {
       return 0;

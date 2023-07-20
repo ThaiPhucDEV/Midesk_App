@@ -18,6 +18,7 @@ class ChatsPageState {
   List<XFile> imageList;
   bool isButton;
   bool idTicket;
+  bool newMess;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = true,
@@ -27,6 +28,7 @@ class ChatsPageState {
       this.ticket = const Ticketdetail.empty(),
       this.isVisible = false,
       this.isButton = false,
+      this.newMess = false,
       this.fullname = '',
       this.idKey = '',
       this.chatContact = const ChatContact.empty(),
@@ -42,6 +44,7 @@ class ChatsPageState {
       List<XFile>? imageList,
       bool? canLoadmore,
       bool? isButton,
+      bool? newMess,
       bool? isVisible,
       String? fullname,
       String? mess,
@@ -60,6 +63,7 @@ class ChatsPageState {
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
         mess: mess ?? this.mess,
+        newMess: newMess ?? this.newMess,
         newListen: newDataListen ?? this.newListen,
         chatContact: chatContact ?? this.chatContact,
         ticket: ticket ?? this.ticket,

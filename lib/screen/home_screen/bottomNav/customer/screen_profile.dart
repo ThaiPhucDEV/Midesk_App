@@ -77,7 +77,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     // TODO: implement initState
     super.initState();
 
-    ContextService.init(context);
+    // ContextService.init(context);
     //helper!.addSipUaHelperListener(this);
     //initialSIPVoip();
     cubit = context.read<ContactsCubit>();
@@ -386,15 +386,24 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Text(
               state.contact.facebookName.toString(),
             ),
-            const Text(''),
+            dialogEdit(context,
+                title: 'facebook',
+                controller: facebookController,
+                submit: () {},
+                icon: facebookController.text.isEmpty
+                    ? iconAdd()
+                    : handleEditDelete(state, event: () async {})),
             state),
         _buildItem(
             '${AppString.textZalo}:',
-            Text(
-              state.contact.zaloName.toString(),
-            ),
+            Text(state.contact.zaloName),
             dialogEdit(context,
-                title: 'zaloo', controller: zaloController, submit: () {}),
+                title: 'zaloo',
+                controller: zaloController,
+                submit: () {},
+                icon: zaloController.text.isEmpty
+                    ? iconAdd()
+                    : handleEditDelete(state, event: () async {})),
             state),
         _buildItem(
             "${AppString.textPosition}:",
@@ -406,17 +415,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             },
                 icon: positionController.text.isEmpty
                     ? iconAdd()
-                    : Row(
-                        children: [
-                          GestureDetector(
-                              onTap: () async {
-                                await cubit.deteleAddress(id: state.contact.id);
-                              },
-                              child: const Icon(Icons.highlight_remove,
-                                  color: Colors.grey, size: 20)),
-                          const Icon(Icons.edit, color: Colors.grey, size: 15)
-                        ],
-                      )),
+                    : handleEditDelete(state, event: () async {})),
             state),
         _buildItem(
             "${AppString.textAddress}:",
@@ -428,20 +427,9 @@ class _ScreenProfileState extends State<ScreenProfile> {
             },
                 icon: (state.contact.address == "")
                     ? iconAdd()
-                    : Row(
-                        children: [
-                          GestureDetector(
-                              onTap: () async {
-                                await cubit.deteleAddress(id: state.contact.id);
-                              },
-                              child: const Icon(
-                                Icons.highlight_remove,
-                                color: Colors.grey,
-                                size: 20,
-                              )),
-                          const Icon(Icons.edit, color: Colors.grey, size: 15)
-                        ],
-                      )),
+                    : handleEditDelete(state, event: () async {
+                        await cubit.deteleAddress(id: state.contact.id);
+                      })),
             state),
         if (state.contact.relationTitle != "")
           _buildItem(
@@ -462,13 +450,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     print('print haha');
                   })
                 ]),
-                dialogTagGroup(context, state,
+                dialogChip(context, state,
                     isTag: false, title: AppString.textGroup, submit: () {}),
                 state)
             : _buildItem(
                 '${AppString.textGroup} :',
                 const Text(''),
-                dialogTagGroup(context, state,
+                dialogChip(context, state,
                     isTag: false, title: AppString.textGroup, submit: () {}),
                 state),
         _buildItem(
@@ -476,7 +464,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             Wrap(
               children: [...itemTag],
             ),
-            dialogTagGroup(context, state,
+            dialogChip(context, state,
                 isTag: true, title: AppString.textTag, submit: () {}),
             state),
         _buildItem(
@@ -501,9 +489,27 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
+  handleEditDelete(ContactsState state, {required Function event}) {
+    return Row(
+      children: [
+        GestureDetector(
+            onTap: () async {
+              await event();
+            },
+            child: const Icon(Icons.highlight_remove,
+                color: Colors.grey, size: 20)),
+        const Padding(
+          padding: EdgeInsets.only(left: 4.0),
+          child: Icon(Icons.edit, color: Colors.grey, size: 15),
+        )
+      ],
+    );
+  }
+
   Icon iconAdd() => const Icon(
         Icons.add,
         color: Colors.grey,
+        size: 20,
       );
   _buildItemGroup(dynamic title, var color, ContactsState state,
       {required Function onData}) {
@@ -606,7 +612,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   ),
                   InkWell(
                     child: const Icon(Icons.highlight_remove_rounded,
-                        color: Colors.grey),
+                        color: Colors.grey, size: 20),
                     onTap: () {
                       cubit.deletePhone(index);
                     },
@@ -667,7 +673,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               ),
               InkWell(
                 child: const Icon(Icons.highlight_remove_rounded,
-                    color: Colors.grey),
+                    color: Colors.grey, size: 20),
                 onTap: () {
                   if (title == "Email") {
                     cubit.deleteEmail(index);
@@ -820,19 +826,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
               Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
         Expanded(
-            flex: 5,
+            flex: state.isEdit != true ? 6 : 5,
             child: Container(
                 alignment: Alignment.centerLeft,
                 child: Padding(
                     padding: const EdgeInsets.only(left: 15.0),
                     child: widget ?? const Text('-')))),
-        Expanded(
-            child: state.isEdit == true
-                ? Container(
-                    alignment: Alignment.centerRight,
-                    child: widget2,
-                  )
-                : const Text(''))
+        if (state.isEdit == true) widget2
       ]),
     );
   }
@@ -849,13 +849,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
               style: const TextStyle(fontWeight: FontWeight.bold),
             )),
         Expanded(
-            flex: state.isEdit != true ? 6 : 5,
+            flex: state.isEdit != true ? 5 : 5,
             child: Container(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                    padding: const EdgeInsets.only(left: 15.0),
+                    padding: const EdgeInsets.only(left: 0.0),
                     child: widget ?? const Text('-')))),
-        if (state.isEdit == true) Expanded(child: widget2)
+        if (state.isEdit == true) widget2
       ]),
     );
   }
@@ -871,13 +871,16 @@ class _ScreenProfileState extends State<ScreenProfile> {
               style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
         Expanded(
-            flex: state.isEdit != true ? 6 : 5,
+            flex: state.isEdit != true ? 5 : 5,
             child: Container(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                    padding: const EdgeInsets.only(left: 15.0),
+                    padding: const EdgeInsets.only(left: 0.0),
                     child: widget ?? const Text('-')))),
-        if (state.isEdit == true) Expanded(child: widget2)
+        if (state.isEdit == true)
+          Container(
+            child: widget2,
+          )
       ]),
     );
   }
@@ -902,9 +905,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
               title: Text(title),
               content: TextFormField(
                 maxLines: 6,
-                controller: controller,
+                initialValue: controller.text,
                 autofocus: true,
-                onChanged: (value) {},
+                onChanged: (value) {
+                  controller.text = value;
+                },
                 decoration: const InputDecoration(
                   border: InputBorder.none,
                   fillColor: kWhiteColor,
@@ -982,10 +987,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 onChanged: (value) {
                   switch (title) {
                     case AppString.textCompany:
-                      cubit.changeValueContact(
-                        company: value,
-                        index: index,
-                      );
+                      cubit.changeValueContact(company: value, index: index);
                       break;
                     case AppString.textPhone:
                       if (content.isNotEmpty) {
@@ -1000,7 +1002,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                       } else {
                         cubit.changeNewEmail(email: value);
                       }
-
                       break;
                     case AppString.textPosition:
                       cubit.changeValueContact(position: value, index: index);
@@ -1068,7 +1069,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
-  dialogTagGroup(BuildContext context, ContactsState state,
+  dialogChip(BuildContext context, ContactsState state,
       {required title, required Function submit, required bool isTag}) {
     return GestureDetector(
       onTap: () => showGeneralDialog(
@@ -1157,11 +1158,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               ),
             );
           }),
-      child: const Icon(
-        Icons.edit,
-        size: 15,
-        color: k9E9E9E,
-      ),
+      child: iconAdd(),
     );
   }
 
@@ -1335,11 +1332,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               ],
             );
           }),
-      child: const Icon(
-        Icons.edit,
-        size: 15,
-        color: k9E9E9E,
-      ),
+      child: iconAdd(),
     );
   }
 
@@ -1436,11 +1429,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               ],
             );
           }),
-      child: const Icon(
-        Icons.edit,
-        size: 15,
-        color: k9E9E9E,
-      ),
+      child: iconAdd(),
     );
   }
 

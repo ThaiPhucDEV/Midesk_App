@@ -32,8 +32,10 @@ class ChatCubit extends Cubit<ChatState> {
       return;
     }
     emit(state.copyWith(page: state.page + 1));
-    print('pageToInt ' + state.page.toString());
-    await ChatRepository().fetchChat(page: state.page).then((value) {
+    print('pageToInt ${state.page}');
+    await ChatRepository()
+        .fetchChat(page: state.page, index: state.index)
+        .then((value) {
       var data = value['data']['data'] != null
           ? (value['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))
@@ -57,6 +59,11 @@ class ChatCubit extends Cubit<ChatState> {
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, mess: error));
     });
+  }
+
+  changeIndex(int index) {
+    emit(state.copyWith(index: index));
+    print('index ${state.index}');
   }
 
   Future fetchChats(

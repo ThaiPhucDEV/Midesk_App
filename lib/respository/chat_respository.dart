@@ -16,7 +16,6 @@ class ChatRepository {
       if (index == 0) {
         var params = {
           "page": page,
-          "limit": 10,
           "search": "name<like>$searched",
           "orderby": "id:DESC",
           // {{url}}api/v3/chat?page=1&limit=10&GetAll=1

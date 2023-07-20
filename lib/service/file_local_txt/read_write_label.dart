@@ -38,6 +38,16 @@ class LabelSerivce implements ReadWriteService<NestedMenuItem> {
     }
   }
 
+  Future<int> deleteFile() async {
+    try {
+      final file = await _localFile;
+      await file.delete();
+    } catch (e) {
+      return 0;
+    }
+    return 0;
+  }
+
   @override
   Future<File> writeFile(List<NestedMenuItem> data) async {
     final file = await _localFile;

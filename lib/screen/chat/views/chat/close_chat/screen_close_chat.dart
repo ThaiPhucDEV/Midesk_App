@@ -65,6 +65,13 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     // cubit.getCategorysCubit();
   }
 
+  @override
+  void dispose() {
+    // TODO: implement dispose
+    cubit.close();
+    super.dispose();
+  }
+
   bool visibility = false;
 
   @override
