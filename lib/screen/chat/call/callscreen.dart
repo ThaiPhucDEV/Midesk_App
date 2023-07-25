@@ -1,9 +1,10 @@
+// ignore_for_file: must_be_immutable, no_leading_underscores_for_local_identifiers, unused_element, library_private_types_in_public_api
+
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/context_service.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
-import '../../home_screen/home_screen.dart';
 import 'widgets/action_button.dart';
 
 class CallScreenWidget extends StatefulWidget {
@@ -18,9 +19,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   late DateTime startTime;
   late DateTime currentTime;
   Duration totalCallDuration = Duration.zero;
-
-  //Map<String, Call> calls = {};
-
   late Timer timer = Timer(Duration.zero, () {});
 
   late Timer _timerDots;
@@ -37,6 +35,9 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   bool checkSpeaker = false;
   bool checkKeyboard = false;
   bool checkHold = true;
+  bool _speakerOn = false;
+
+  bool isCheckEnableButton = false;
 
   @override
   void dispose() {
@@ -53,7 +54,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   }
 
   void _startTimer() {
-    _timerDots = Timer.periodic(Duration(milliseconds: 500), (timer) {
+    _timerDots = Timer.periodic(const Duration(milliseconds: 500), (timer) {
       setState(() {
         _dotCount = (_dotCount + 1) % 4;
         _dotsNotifier.value = '.' * _dotCount;
@@ -71,9 +72,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
         setState(() {
           check = event.state.toString();
         });
-        print(
-            'MifoneSdkFlutter.instance.setEventListener ===================\n');
-        print(check);
         if (check == 'CallStateEnum.PROGRESS') {
           setState(() {
             callRemote = MifoneSdkFlutter.instance.getRemoteIdentity();
@@ -101,6 +99,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   }
 
   List<Widget> _buildNumPad() {
+    TextEditingController _numberController = TextEditingController();
     var lables = [
       [
         {'1': ''},
@@ -124,20 +123,42 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
       ],
     ];
 
-    return lables
-        .map((row) => Padding(
-            padding: const EdgeInsets.all(3),
-            child: Row(
+    return [
+      // TextField để hiển thị số mình vừa nhấn
+      Padding(
+        padding: const EdgeInsets.all(8.0),
+        child: TextField(
+          controller: _numberController,
+          textAlign: TextAlign.center,
+          readOnly: true,
+          style: const TextStyle(fontSize: 20, color: Colors.white),
+        ),
+      ),
+      ...lables
+          .map(
+            (row) => Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: row
-                    .map((label) => ActionButton(
-                          title: label.keys.first,
-                          subTitle: label.values.first,
-                          onPressed: () => _handleDtmf(label.keys.first),
-                          number: true,
-                        ))
-                    .toList())))
-        .toList();
+                    .map(
+                      (label) => ActionButton(
+                        title: label.keys.first,
+                        subTitle: label.values.first,
+                        onPressed: () => {
+                          print("[ACTION NUMPAD]  ${label.keys.first}"),
+                          _numberController.text += label.keys.first,
+                          _handleDtmf(label.keys.first)
+                        },
+                        number: true,
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          )
+          .toList(),
+    ];
   }
 
   String callId = '';
@@ -148,9 +169,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
         setState(() {
           check = event.state.toString();
         });
-        print(check);
         if (check == 'CallStateEnum.CONFIRMED') {
-          // bắt máy
           setState(() {
             checkConfir = true;
             startTime = DateTime.now();
@@ -160,7 +179,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                 Duration timeElapsed = currentTime.difference(startTime);
                 timeText = formatTime(timeElapsed);
                 totalCallDuration = Duration.zero;
-                //callRemote = MifoneSdkFlutter.instance.getRemoteIdentity();
               });
             });
           });
@@ -168,18 +186,13 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
         } else if (check == 'CallStateEnum.ENDED' ||
             check == 'CallStateEnum.FAILED') {
           Navigator.pop(context);
+        } else if (check == 'CallStateEnum.FAILED') {
+          Navigator.pop(context);
+        } else if (check == 'CallStateEnum.PROGRESS') {
           setState(() {
-            totalCallDuration += currentTime.difference(startTime);
-            checkEnded = true;
-            if (checkEnded) {
-              print(
-                  'Tổng thời gian cuộc gọi: ${formatTime(totalCallDuration)}');
-            }
+            isCheckEnableButton = true;
           });
         }
-        print(
-            '----------------------------------- [TEST] ------------------------------------------');
-        print(event.state.toString());
       },
     );
   }
@@ -193,6 +206,20 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     String twoDigitMinutes = twoDigits(duration.inMinutes.remainder(60));
     String twoDigitSeconds = twoDigits(duration.inSeconds.remainder(60));
     return "$twoDigitMinutes:$twoDigitSeconds";
+  }
+
+  void _toggleSpeaker() {
+    setState(() {
+      _speakerOn = !_speakerOn;
+    });
+    MifoneSdkFlutter.instance.handleSpeaker(_speakerOn);
+  }
+
+  void _toggleMute() {
+    setState(() {
+      checkMute = !checkMute;
+    });
+    MifoneSdkFlutter.instance.handleMute(checkMute);
   }
 
   @override
@@ -229,7 +256,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                 height: 10,
               ),
               Text(
-                widget.remoteCall ?? 'Unknown',
+                widget.remoteCall,
                 style: const TextStyle(color: Colors.white, fontSize: 25),
               ),
               const SizedBox(
@@ -254,84 +281,131 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  optionCall(
-                      icon: Icon(
-                        checkMute ? Icons.mic_off_outlined : Icons.mic,
-                        color: checkMute ? Colors.white : Colors.grey[350],
-                      ),
-                      onPressed: () {
-                        MifoneSdkFlutter.instance.handleMute(checkMute);
-                        setState(() {
-                          checkMute = !checkMute;
-                        });
-                      },
-                      text: 'Micro'),
-                  const SizedBox(
-                    height: 15,
+                  InkWell(
+                    onTap: isCheckEnableButton
+                        ? () {
+                            _toggleMute();
+                          }
+                        : null,
+                    highlightColor: Colors.grey,
+                    borderRadius: BorderRadius.circular(50),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Container(
+                            width: 60,
+                            height: 60,
+                            decoration: BoxDecoration(
+                                color: checkMute ? Colors.white : Colors.green,
+                                borderRadius: BorderRadius.circular(100)),
+                            child: Icon(
+                                checkMute ? Icons.mic_off_outlined : Icons.mic,
+                                color: checkMute ? Colors.black : Colors.white,
+                                size: 28),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  // optionCall(
-                  //     icon: const Icon(
-                  //       Icons.phone_forwarded_rounded,
-                  //       color: Colors.white,
-                  //     ),
-                  //     onPressed: () {},
-                  //     text: 'Add call'),
-                ],
-              ),
-              Column(
-                children: [
-                  optionCall(
-                      icon: const Icon(
-                        Icons.keyboard_alt_outlined,
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Mute',
+                    style: TextStyle(
                         color: Colors.white,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          checkKeyboard = true;
-                          _showSimpleDialog();
-                        });
-                      },
-                      text: 'Numpad'),
-                  const SizedBox(
-                    height: 15,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14),
                   ),
-                  // optionCall(
-                  //     icon: Icon(
-                  //       Icons.pause,
-                  //       color: checkHold ? Colors.grey : Colors.white,
-                  //     ),
-                  //     onPressed: () {
-                  //       setState(() {
-                  //         checkHold = !checkHold;
-                  //         print('checkHold========');
-                  //         print(checkHold);
-                  //       });
-
-                  //       MifoneSdkFlutter.instance.hold(checkHold);
-                  //     },
-                  //     text: 'Hold'),
                 ],
               ),
               Column(
                 children: [
-                  optionCall(
-                      icon: Icon(
-                        checkSpeaker
-                            ? Icons.volume_up_outlined
-                            : Icons.volume_down,
-                        color: checkSpeaker ? Colors.white : Colors.grey[350],
-                      ),
-                      onPressed: () {
-                        checkSpeaker = !checkSpeaker;
-                        MifoneSdkFlutter.instance.handleSpeaker(!checkSpeaker);
-                        setState(() {
-                          checkSpeaker = !checkSpeaker;
-                        });
-                      },
-                      text: 'Speaker'),
-                  const SizedBox(
-                    height: 15,
+                  InkWell(
+                    onTap: isCheckEnableButton
+                        ? () {
+                            setState(() {
+                              checkKeyboard = true;
+                              _showSimpleDialog();
+                            });
+                          }
+                        : null,
+                    highlightColor: Colors.grey,
+                    borderRadius: BorderRadius.circular(50),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Container(
+                            width: 60,
+                            height: 60,
+                            decoration: BoxDecoration(
+                                color: Colors.green,
+                                borderRadius: BorderRadius.circular(100)),
+                            child: const Icon(
+                              Icons.keyboard_alt_outlined,
+                              color: Colors.white,
+                              size: 28,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Numpad',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14),
+                  ),
+                ],
+              ),
+              Column(
+                children: [
+                  InkWell(
+                    onTap: isCheckEnableButton
+                        ? () {
+                            _toggleSpeaker();
+                          }
+                        : null,
+                    highlightColor: Colors.grey,
+                    borderRadius: BorderRadius.circular(50),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Container(
+                            width: 60,
+                            height: 60,
+                            decoration: BoxDecoration(
+                                color: _speakerOn ? Colors.white : Colors.green,
+                                borderRadius: BorderRadius.circular(100)),
+                            child: Icon(
+                                _speakerOn
+                                    ? Icons.volume_up
+                                    : Icons.volume_down,
+                                color: _speakerOn ? Colors.black : Colors.white,
+                                size: 28),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'Speaker',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14),
                   ),
                 ],
               ),

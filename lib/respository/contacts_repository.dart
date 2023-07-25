@@ -76,7 +76,9 @@ class ContactsRepo {
   Future<Contact> fetchDetailContact(int id) async {
     try {
       var rs = await api.fetchDetailContact(id);
-      var data = Contact.fromJson(rs['data']);
+      var data = Contact.fromJson(rs['data']); //.data!;
+      print('detail Contact from api');
+      print(data.toString());
       return data;
     } on TimeoutException catch (e) {
       return Future.error('Cannot communication to Server');
@@ -154,5 +156,73 @@ class ContactsRepo {
 
   updateContact() async {
     await api.updateContact();
+  }
+
+  Future updatePhoneEmail(
+      String? phone, String? email, int id, int? indexEmail, int? indexPhone) {
+    var rs = api.updatePhoneEmail(phone, email, id, indexEmail, indexPhone);
+    return rs;
+  }
+
+  Future createNewPhone(
+    String phone,
+    int id,
+  ) {
+    var rs = api.updateNewPhone(phone, id);
+    return rs;
+  }
+
+  Future createNewEmail(
+    String email,
+    int id,
+  ) {
+    var rs = api.updateNewEmail(email, id);
+    return rs;
+  }
+
+  Future deletePhone(int index, int id) async {
+    try {
+      return api.deletePhone(index, id);
+    } on Exception catch (e) {
+      return e;
+    }
+  }
+
+  Future deleteEmail(int index, int id) async {
+    try {
+      return api.deleteEmail(index, id);
+    } on Exception catch (e) {
+      return e;
+    }
+  }
+
+  Future createCompany(
+      {required text,
+      required String text2,
+      String? text3,
+      String? text4,
+      required int id}) async {
+    try {
+      return api.createCompany(
+          text: text,
+          text2: text2,
+          text3: text3 ?? "",
+          text4: text4 ?? "",
+          id: id);
+    } catch (e) {
+      throw UnimplementedError();
+    }
+  }
+
+  Future deleteCompany(int idContact, idCompany) async {
+    await api.deleteCompany(idContact, idCompany);
+  }
+
+  Future updatePositionAdress(String email, position, int id) async {
+    await api.updatePositionAdress(email, position, id);
+  }
+
+  Future deleteAddress(int id) async {
+    await api.deleteAddress(id);
   }
 }

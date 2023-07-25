@@ -80,7 +80,11 @@ class AuthenticationBloc
   void loggedOut(
       AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
+    SharedPreferences prefsMode = await PreferenceUtils.init();
     prefs.remove('token');
+    prefsMode.remove("profile");
+    MifoneSdkFlutter.instance.handleUnregistered();
+    prefsMode.remove("key-sip");
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 

@@ -1237,7 +1237,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "9ba3f3001f4e072dd26cd0b434f5acdea742f4b5"
+      resolved-ref: "9cab426d0593908857b87831ce835e7b45123771"
       url: "https://bitbucket.org/mitek-mobile-app/flutter-webrtc-dart.git"
     source: git
     version: "0.0.1"

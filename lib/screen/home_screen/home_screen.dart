@@ -124,16 +124,39 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   incomingCallSIP() {
     MifoneSdkFlutter.instance.setEventListener(
       (event) {
-        String direct = MifoneSdkFlutter.instance.callDirect();
-        if (direct == "INCOMING") {
-          String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-          String callId = MifoneSdkFlutter.instance.getCallId();
-          CallService().makeFakeCallInComing(callId: callId, name: remoteCall, phone: remoteCall);
-          CallService().listenerEvent(onEvent, context, callId, remoteCall);
-        }
-        print(
-            '----------------------------------- [TEST] ------------------------------------------');
-        print(event.state.toString());
+        // String direct = MifoneSdkFlutter.instance.callDirect();
+        // if (direct == "INCOMING") {
+        //   String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+        //   String callId = MifoneSdkFlutter.instance.getCallId();
+        //   CallService().makeFakeCallInComing(callId: callId, name: remoteCall, phone: remoteCall);
+        //   CallService().listenerEvent(onEvent, context, callId, remoteCall);
+        // }
+        // print(
+        //     '----------------------------------- [TEST] ------------------------------------------');
+        // print(event.state.toString());
+        MifoneSdkFlutter.instance.setEventListener(
+          (event) {
+            if (event.state.toString() == 'CallStateEnum.CONNECTING') {
+              String direct = MifoneSdkFlutter.instance.callDirect();
+              if (direct == "INCOMING") {
+                String remoteCall =
+                    MifoneSdkFlutter.instance.getRemoteIdentity();
+                String callId = MifoneSdkFlutter.instance.getCallId();
+                CallService().makeFakeCallInComing(
+                    callId: callId, name: remoteCall, phone: remoteCall);
+                CallService()
+                    .listenerEvent(onEvent, context, callId, remoteCall);
+              }
+            } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
+                event.state.toString() == 'CallStateEnum.FAILED') {
+              CallService().endAllCalls();
+              Navigator.pop(context);
+            }
+            print(
+                '----------------------------------- [TEST] ------------------------------------------');
+            print(event.state.toString());
+          },
+        );
       },
     );
   }
@@ -370,5 +393,4 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // TODO: implement didChangeAppLifecycleState
     print("didChangeAppLifecycleState:  $state");
   }
-
 }

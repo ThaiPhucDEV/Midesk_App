@@ -37,7 +37,7 @@ class Contact {
       this.birthday = '',
       this.facebookName = '',
       this.zaloName = '',
-      this.position = 'x',
+      this.position = '',
       this.relationTitle = '',
       this.relationColor = '',
       this.groupTitle = '',
@@ -83,7 +83,7 @@ class Contact {
         birthday: json['birthday'] ?? "",
         facebookName: json['facebook_name'] ?? "-",
         zaloName: json['zalo_name'] ?? "-",
-        position: json['position'] ?? "-",
+        position: json['position'] ?? "",
         relationTitle: json['relation_title'] ?? "",
         relationColor: json['relation_color'] ?? "",
         groupTitle: json['group_title'] ?? "",
@@ -203,24 +203,25 @@ class GetAssginAgent {
 
 class GetCustomer {
   String fullname;
+  int id;
 
-  GetCustomer({this.fullname = ''});
+  GetCustomer({this.fullname = '', this.id = -1});
 
   factory GetCustomer.fromJson(Map<String, dynamic> json) {
-    return GetCustomer(fullname: json['fullname'] ?? "");
+    return GetCustomer(fullname: json['fullname'] ?? "", id: json['id'] ?? -1);
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
     data['fullname'] = this.fullname;
+    data['id'] = this.id;
     return data;
   }
 
-  GetCustomer copyWith({
-    String? fullname,
-  }) {
+  GetCustomer copyWith({String? fullname, int? id}) {
     return GetCustomer(
       fullname: fullname ?? this.fullname,
+      id: id ?? this.id,
     );
   }
 

@@ -60,20 +60,12 @@ class _SettingScreenState extends State<SettingScreen> {
               print(value),
               BlocProvider.of<AuthenticationBloc>(context)
                   .add(AuthenticationLoggedOut()),
-              PreferenceUtils.remove("profile"),
-              MifoneSdkFlutter.instance.handleUnregistered(),
-              PreferenceUtils.remove("key-sip"),
+              
               print("#########################################"),
-              MifoneSdkFlutter.instance.setRegistrationStateEventListener(
-                (event) {
-                  print(
-                      '----------------------------------- [TEST Register] ------------------------------------------');
-                  print(event.state.toString());
-                },
-              )
             });
     _authBloc.add(AuthenticationLoggedOut());
   }
+
 
   // get UniqueDevice
   Future<String?> _getId() async {
@@ -275,7 +267,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           text: AppString.textVersion,
                           style: TextStyle(color: kBlackColor)),
                       TextSpan(
-                          text: '1.03.26', style: TextStyle(color: kBlackColor))
+                          text: '1.03.27', style: TextStyle(color: kBlackColor))
                     ])),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

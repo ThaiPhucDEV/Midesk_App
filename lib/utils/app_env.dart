@@ -1,6 +1,5 @@
 // ignore_for_file: non_constant_identifier_names
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -41,7 +40,7 @@ class AppEnvironment {
       if (line.contains('=') //Set Key Value Pairs on lines separated by =
           &&
           !line.startsWith(RegExp(r'=|#'))) {
-        //No need to add emty keys and remove comments
+        //No need to add emty keys and remove comment
         List<String> contents = line.split('=');
         environment[contents[0]] = contents.sublist(1).join('=');
       }
