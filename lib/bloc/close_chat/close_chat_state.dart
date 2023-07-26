@@ -34,7 +34,6 @@ class CloseChatState {
   int idRequester;
   int idAgent;
   String titleSubjectFirst;
-  bool hasData = false;
   CloseChatState(
       {this.subject = '',
       this.stateStatus = StatusClose.init,
@@ -57,7 +56,6 @@ class CloseChatState {
       this.nameTag = '',
       this.idTag = '',
       this.idAgent = 0,
-      this.hasData = false,
       this.loading = false,
       this.idRequester = 0});
 
@@ -85,7 +83,6 @@ class CloseChatState {
       String? assign,
       String? nameStatus,
       String? nameTag,
-      bool? hasData,
       int? idAgent,
       String? idCate,
       List<String>? idTags,
@@ -114,7 +111,6 @@ class CloseChatState {
       nameTag: nameTag ?? this.nameTag,
       nameStatus: nameStatus ?? this.nameStatus,
       loading: loading ?? this.loading,
-      hasData: hasData ?? this.hasData,
       idRequester: idRequester ?? this.idRequester,
     );
   }

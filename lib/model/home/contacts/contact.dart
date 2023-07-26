@@ -185,12 +185,14 @@ class Contact {
 
 class GetAssginAgent {
   String fullname;
+  int id;
 
-  GetAssginAgent({required this.fullname});
+  GetAssginAgent({required this.fullname, required this.id});
 
   factory GetAssginAgent.fromJson(Map<String, dynamic> json) {
     return GetAssginAgent(
       fullname: json['fullname'] ?? "",
+      id: json['id'] ?? -1,
     );
   }
 

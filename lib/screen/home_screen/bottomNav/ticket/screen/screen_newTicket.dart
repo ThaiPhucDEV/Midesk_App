@@ -1944,9 +1944,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     children: [
                       Text(item.name),
                       Container(
-                          color: item.color.toString().HextoColor(),
-                          height: 20.0,
-                          width: 20.0)
+                        color: item.color.toString().HextoColor(),
+                        height: 20.0,
+                        width: 20.0,
+                      )
                     ],
                   )),
             ),
@@ -2300,8 +2301,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       },
                       child: Image.asset(
                         'assets/images/gallery_4.png',
-                        width: 20.0,
                         height: 20.0,
+                        width: 20.0,
                         color: kGreyTextColor,
                       )),
                 ),
@@ -2312,8 +2313,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         },
                         child: Image.asset(
                           'assets/images/camera_4.png',
-                          width: 20.0,
-                          height: 20.0,
+                          height: 28.0,
+                          width: 28.0,
                           color: kGreyTextColor,
                         ))),
                 Expanded(
@@ -2323,8 +2324,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       },
                       child: Image.asset(
                         'assets/images/attachment_4.png',
-                        width: 28.0,
                         height: 28.0,
+                        width: 28.0,
                         color: kGreyTextColor,
                       )),
                 ),

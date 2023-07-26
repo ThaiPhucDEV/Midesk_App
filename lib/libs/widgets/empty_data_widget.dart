@@ -17,8 +17,8 @@ class EmptyDataWidget extends StatelessWidget {
         Image.asset(
           'assets/images/nulldata.png',
           color: kGreyText,
-          width: 80.0,
           height: 80.0,
+          width: 80.0,
         ),
         Padding(
           padding: const EdgeInsets.only(top: 8.0),

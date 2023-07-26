@@ -72,12 +72,6 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     // return categorys;
   }
 
-  Future closeChat(int id) async {
-    await ticketRepo.closeChatRepo(id).then((value) {
-      emit(state.copyWith(stateStatus: StatusClose.success));
-    });
-  }
-
   Future createChat(
       {String? title,
       String? content,
@@ -173,7 +167,6 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     emit(state.copyWith(
         ticket: ticket,
         stateStatus: StatusClose.success,
-        hasData: state.hasData = true,
         titleSubjectFirst: ticket.title));
   }
 

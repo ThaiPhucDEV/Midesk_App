@@ -1,31 +1,28 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/accessories/size/scale_size.dart' as sizer;
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
 import 'package:midesk/utils/date_common.dart';
 
 class ChatCard extends StatelessWidget {
-  const ChatCard({
-    Key? key,
-    required this.chats,
-    required this.press,
-  }) : super(key: key);
+  const ChatCard({Key? key, required this.chats, required this.press})
+      : super(key: key);
 
   final ChatMessage chats;
   final VoidCallback press;
   @override
   Widget build(BuildContext context) {
-    SizeExtension().init(context);
-    final f = DateFormat('hh:mm a');
+    sizer.SizeExtension().init(context);
+    // final f = DateFormat('hh:mm a');
     var url = chats.avatar;
     // var isSeen = chats.seen ? Colors.white : kF4F4F4;
     return InkWell(
       onTap: press,
       child: Container(
-        decoration: BoxDecoration(color: Colors.white),
+        decoration: const BoxDecoration(color: Colors.white),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Column(
           children: <Widget>[
@@ -34,24 +31,25 @@ class ChatCard extends StatelessWidget {
               children: [
                 Stack(
                   children: [
-                    PreviewCardImage(
-                        url: url,
-                        errorImage:
-                            const AssetImage('assets/images/userunknow.png')),
+                    Container(
+                      width: 50,
+                      height: 50,
+                      child: PreviewCardImage(
+                          url: url,
+                          errorImage:
+                              const AssetImage('assets/images/userunknow.png')),
+                    ),
                     Positioned(
                       right: 0,
                       bottom: 0,
                       child: SizedBox(
-                          height: 20,
-                          width: 20,
+                          height: 20.0,
+                          width: 20.0,
                           child: Container(
-                              height: 15,
-                              width: 15,
                               decoration: const BoxDecoration(
                                 color: Colors.white,
                                 shape: BoxShape.circle,
                               ),
-                              // Chỗ này 1
                               child: Padding(
                                   padding: const EdgeInsets.all(2.0),
                                   child: _icons(chats.channel)))),
@@ -83,7 +81,7 @@ class ChatCard extends StatelessWidget {
                               ? Text(
                                   chats.message,
                                   maxLines: 1,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 14,
                                   ),
                                   overflow: TextOverflow.ellipsis,
@@ -91,7 +89,7 @@ class ChatCard extends StatelessWidget {
                               : Text(chats.message,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold)),
                         ),
@@ -178,7 +176,7 @@ class ChatCard extends StatelessWidget {
             ),
             Row(
               children: [
-                Expanded(
+                const Expanded(
                   child: SizedBox(),
                 ),
                 Expanded(
@@ -213,9 +211,7 @@ class ChatCard extends StatelessWidget {
                         : null,
                   ),
                 ),
-                SizedBox(
-                  width: 10.0,
-                ),
+                SizedBox(width: 10.0),
                 Expanded(
                   flex: 2,
                   child: Align(
@@ -279,8 +275,10 @@ class ChatCard extends StatelessWidget {
       );
     } else if (channel == "zalo") {
       return Image.asset(iconZalo);
-    } else if (channel == "instagram") {
-      return Image.asset(iconInstagram);
+    } else if (channel == "chat") {
+      return SvgPicture.asset('assets/icon/livechat.svg');
+    } else if (channel == "youtube") {
+      return SvgPicture.asset('assets/icon/youtube.svg');
     } else {
       return const Icon(
         Icons.forum,
@@ -335,8 +333,8 @@ class PreviewCardImage extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url,
       imageBuilder: (context, imageProvider) => Container(
-        height: 50,
-        width: 50,
+        height: 50.0,
+        width: 50.0,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(25),
           color: Colors.white,
@@ -348,8 +346,8 @@ class PreviewCardImage extends StatelessWidget {
       ),
       placeholder: (context, url) => const CircularProgressIndicator(),
       errorWidget: (context, url, error) => Container(
-        height: 50,
-        width: 50,
+        height: 50.0,
+        width: 50.0,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(25),
           color: Colors.white,

@@ -11,7 +11,6 @@ import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubi
 import '../../../../libs/src/auths/authorize.dart';
 import '../../../../utils/app_string.dart';
 import '../../../../utils/preference_utils.dart';
-import '../../../navigation/router.dart';
 import 'screen_profile.dart';
 import 'screen_tickets_contact.dart';
 
@@ -23,7 +22,6 @@ class ScreenInformation extends StatefulWidget {
   int id;
   typeScreen? type;
 
-  //Contact contact;
   late ContactsRepo contactsRepo;
   @override
   State<ScreenInformation> createState() => _ScreenInformationState();
@@ -144,6 +142,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                       // contact: state.contact,
                       type: typeScreen.fromTicket),
                   ScreenTicketsContact(
+                      id: widget.id,
                       contact: state.contact,
                       filterTicketStatus: FilterTicketStatus.statusDefault,
                       filterTimeTicketContact: FilterTimeTicketContact.home)

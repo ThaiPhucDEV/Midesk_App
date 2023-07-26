@@ -317,18 +317,6 @@ class TicketAPI {
     // params: {'status': status},
   }
 
-  closeChat(int id) async {
-    try {
-      var body = {"type_close": 1};
-      var rs = await _apiDioHttpProvider
-          .dioPostRequest('${ConstantBase.closeChat}$id', body: body);
-      print('==param close chat $rs');
-      return rs;
-    } catch (e) {
-      print('error ' + e.toString());
-    }
-  }
-
   Future createCloseChat(
       {required String title,
       required String content,
@@ -690,7 +678,7 @@ class TicketAPI {
           .dioGetRequest(ConstantBase.searchContactAPI, params: params);
 
       return res;
-    } on AppException catch (e) {
+    } catch (e) {
       return Future.error(e);
     }
   }

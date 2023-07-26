@@ -36,10 +36,12 @@ import '../../../../model/chat/QuickChat.dart';
 
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
-  ChatPage({Key? key, required this.chats, required this.idKey})
+  ChatPage(
+      {Key? key, required this.chats, required this.idKey, required this.flag})
       : super(key: key);
   ChatMessage chats;
   String idKey;
+  int flag;
 
   @override
   ChatPageChild createState() => ChatPageChild();
@@ -369,7 +371,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                 widget.chats.name,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 11.0,
+                  fontSize: 14.0,
                 ),
               ),
             ),
@@ -471,6 +473,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                       return BlocProvider(
                         create: (context) => CloseChatCubit(TicketRepository()),
                         child: ScreenCloseChat(
+                            flag: widget.flag,
                             chat: widget.chats.id.toString(),
                             ticket: state.ticket),
                       );

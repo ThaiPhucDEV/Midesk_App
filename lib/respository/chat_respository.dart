@@ -25,23 +25,17 @@ class ChatRepository {
         paramss = params;
       } else if (index == 1) {
         isUrl = false;
-        var params = {
-          "page": page,
-          "order_by": "id:asc"
-        }; //comment: {{url}}api/v3/comment?page=1&limit=10&order by =id:asc
+        var params = {"page": page, "order_by": "id:desc"};
         paramss = params;
       } else if (index == 2) {
-        //{{url}}api/v3/chat?page=1&limit=10&search=channel<=>chat&order by =id:asc&GetAll=1
         var params = {
           "page": page,
           "search": "channel<=>chat",
-          "order_by": "id:asc",
-          "GetAll": 1
+          "message_handle": 1
         };
         paramss = params;
       } else if (index == 3) {
-        //đã xử lý : {{url}}api/v3/chat?page=1&limit=10&order by =id:asc
-        var params = {"page": page, "order_by": "id:desc"};
+        var params = {"page": page, "search": "flag<=>1"};
         paramss = params;
       }
       final response = await apiDioHttpProvider.dioGetRequest(
@@ -57,7 +51,7 @@ class ChatRepository {
     } on BadRequestException {
       return Future.error("Bad Request");
     } on NoPermissionException {
-      return Future.error("You dont't have access");
+      return Future.error("You don't have access");
     }
   }
 

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_speed_dial/flutter_speed_dial.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -9,10 +8,8 @@ import 'package:midesk/bloc/chat_bloc/chat_state.dart';
 import 'package:midesk/bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/screen/chat/call/call_stable.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/service/service_location.dart';
@@ -78,10 +75,14 @@ class _ChatsScreenState extends State<ChatsScreen>
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChats();
+    _cubit.fetchChats(refresh: true);
     _controller = TextEditingController();
     scrollController.addListener(setupScrollController);
-    _tabbarController = TabController(length: 4, vsync: this);
+    _tabbarController = TabController(
+      length: 4,
+      vsync: this,
+      initialIndex: 0,
+    );
     // _tabbarController.addListener(addListenertabController);
   }
 
@@ -110,6 +111,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     _controller.removeListener(_onSearchChange);
     scrollController.dispose();
     super.dispose();
+    _tabbarController.dispose();
   }
 
   @override
@@ -225,20 +227,20 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   Widget _buildBody(BuildContext ctt) {
-    void onTap(ChatMessage chats) {
-      Navigator.push(
-        context,
-        CupertinoPageRoute(
-          builder: (context) => BlocProvider(
-            create: (context) => ChatPageCubit(
-                SocketChat(), ChatRepository(), TicketRepository()),
-            child: ChatPage(chats: chats, idKey: chats.id_key),
-          ),
-        ),
-      ).then((value) {
-        _cubit.fetchChats(refresh: false);
-      });
-    }
+    // void onTap(ChatMessage chats) {
+    //   Navigator.push(
+    //     context,
+    //     CupertinoPageRoute(
+    //       builder: (context) => BlocProvider(
+    //         create: (context) => ChatPageCubit(
+    //             SocketChat(), ChatRepository(), TicketRepository()),
+    //         child: ChatPage(chats: chats, idKey: chats.id_key),
+    //       ),
+    //     ),
+    //   ).then((value) {
+    //     _cubit.fetchChats(refresh: false);
+    //   });
+    // }
 
     return RefreshIndicator(onRefresh: () async {
       _cubit.fetchChats(refresh: true);
@@ -252,22 +254,26 @@ class _ChatsScreenState extends State<ChatsScreen>
       if (state.status == StateStatus.loadingShadow) {
         return Stack(
           children: [
+            // posts = state.chats;
             Container(
               color: Colors.white,
               child: Column(
                 children: [
                   Material(
                     color: Colors.grey[200],
-                    child: TabBar(
-                      indicatorColor: kThemeApp,
-                      labelColor: Colors.black,
-                      tabs: const <Widget>[
-                        Tab(text: "Inbox"),
-                        Tab(text: "Comment"),
-                        Tab(text: "Live Chat"),
-                        Tab(text: "Đã xử lý"),
-                      ],
-                      controller: _tabbarController,
+                    child: SizedBox(
+                      height: 30,
+                      child: TabBar(
+                        indicatorColor: kThemeApp,
+                        labelColor: Colors.black,
+                        tabs: const <Widget>[
+                          Tab(text: "Inbox"),
+                          Tab(text: "Comment"),
+                          Tab(text: "Live Chat"),
+                          Tab(text: "Solved"),
+                        ],
+                        controller: _tabbarController,
+                      ),
                     ),
                   ),
                   Expanded(
@@ -277,10 +283,10 @@ class _ChatsScreenState extends State<ChatsScreen>
                             physics: const NeverScrollableScrollPhysics(),
                             controller: _tabbarController,
                             children: [
-                              buildSuccess(state, onTap),
-                              buildSuccess(state, onTap),
-                              buildSuccess(state, onTap),
-                              buildSuccess(state, onTap),
+                              buildSuccess(state, index: state.index),
+                              buildSuccess(state, index: state.index),
+                              buildSuccess(state, index: state.index),
+                              buildSuccess(state, index: state.index),
                             ],
                           ),
                   ),
@@ -300,29 +306,32 @@ class _ChatsScreenState extends State<ChatsScreen>
             children: [
               Material(
                 color: Colors.grey[200],
-                child: TabBar(
-                  onTap: (index) {
-                    switch (index) {
-                      case 0:
-                        _cubit.fetchChats(index: 0, shadow: true);
-                      case 1:
-                        _cubit.fetchChats(index: 1, shadow: true);
-                      case 2:
-                        _cubit.fetchChats(index: 2, shadow: true);
-                      case 3:
-                        _cubit.fetchChats(index: 3, shadow: true);
-                    }
-                    _cubit.changeIndex(index);
-                  },
-                  indicatorColor: kThemeApp,
-                  labelColor: Colors.black,
-                  tabs: const <Widget>[
-                    Tab(text: "Inbox"),
-                    Tab(text: "Comment"),
-                    Tab(text: "Live Chat"),
-                    Tab(text: "Đã xử lý"),
-                  ],
-                  controller: _tabbarController,
+                child: SizedBox(
+                  height: 30,
+                  child: TabBar(
+                    onTap: (index) {
+                      switch (index) {
+                        case 0:
+                          _cubit.fetchChats(index: 0, shadow: true);
+                        case 1:
+                          _cubit.fetchChats(index: 1, shadow: true);
+                        case 2:
+                          _cubit.fetchChats(index: 2, shadow: true);
+                        case 3:
+                          _cubit.fetchChats(index: 3, shadow: true);
+                      }
+                      _cubit.changeIndex(index);
+                    },
+                    indicatorColor: kThemeApp,
+                    labelColor: Colors.black,
+                    tabs: const <Widget>[
+                      Tab(text: "Inbox"),
+                      Tab(text: "Comment"),
+                      Tab(text: "Live Chat"),
+                      Tab(text: "Solved"),
+                    ],
+                    controller: _tabbarController,
+                  ),
                 ),
               ),
               Expanded(
@@ -332,10 +341,10 @@ class _ChatsScreenState extends State<ChatsScreen>
                         physics: const NeverScrollableScrollPhysics(),
                         controller: _tabbarController,
                         children: [
-                          buildSuccess(state, onTap),
-                          buildSuccess(state, onTap),
-                          buildSuccess(state, onTap),
-                          buildSuccess(state, onTap),
+                          buildSuccess(state, index: state.index),
+                          buildSuccess(state, index: state.index),
+                          buildSuccess(state, index: state.index),
+                          buildSuccess(state, index: state.index),
                         ],
                       ),
               ),
@@ -368,39 +377,64 @@ class _ChatsScreenState extends State<ChatsScreen>
     }));
   }
 
-  ListView buildSuccess(ChatState state, void onTap(ChatMessage chats)) {
-    return ListView.builder(
-      shrinkWrap: true,
-      controller: scrollController,
-      itemBuilder: (context, index) {
-        if (index == state.chats.length) {
-          return Container(
-            color: Colors.white,
-            child: Align(
-                alignment: Alignment.center,
-                child: (state.canLoadmore == true)
-                    ? Container(
-                        margin: const EdgeInsets.symmetric(vertical: 15.0),
-                        width: 20,
-                        height: 20,
-                        child: const CircularProgressIndicator(
-                          color: kThemeApp,
-                        ),
-                      )
-                    : const Text(
-                        'No chat to load!',
-                        style: TextStyle(fontSize: 14.0, color: Colors.black54),
-                      )),
-          );
-        }
-        return ChatCard(
-            chats: state.chats[index],
-            press: () {
-              onTap(state.chats[index]);
-            });
+  buildSuccess(ChatState state, {int? index = -1}) {
+    return RefreshIndicator(
+      onRefresh: () async {
+        _cubit.fetchChats(refresh: true, index: index ?? 0);
       },
-      itemCount: state.chats.length + 1,
+      child: ListView.builder(
+        shrinkWrap: true,
+        controller: scrollController,
+        itemBuilder: (context, index) {
+          if (index == state.chats.length) {
+            return Container(
+              color: Colors.white,
+              child: Align(
+                  alignment: Alignment.center,
+                  child: (state.canLoadmore == true)
+                      ? Container(
+                          margin: const EdgeInsets.symmetric(vertical: 15.0),
+                          width: 20,
+                          height: 20,
+                          child: const CircularProgressIndicator(
+                            color: kThemeApp,
+                          ),
+                        )
+                      : const Text(
+                          'No chat to load!',
+                          style:
+                              TextStyle(fontSize: 14.0, color: Colors.black54),
+                        )),
+            );
+          }
+          return ChatCard(
+              chats: state.chats[index],
+              press: () {
+                onTap(context, state, index);
+                // onTap(state.chats[index]);
+              });
+        },
+        itemCount: state.chats.length + 1,
+      ),
     );
+  }
+
+  void onTap(BuildContext context, ChatState state, int index) {
+    Navigator.push(
+      context,
+      CupertinoPageRoute(
+        builder: (context) => BlocProvider(
+          create: (context) =>
+              ChatPageCubit(SocketChat(), ChatRepository(), TicketRepository()),
+          child: ChatPage(
+              flag: state.chats[index].flag,
+              chats: state.chats[index],
+              idKey: state.chats[index].id_key),
+        ),
+      ),
+    ).then((value) {
+      _cubit.fetchChats(refresh: false, index: state.index);
+    });
   }
 
   Widget _loadingIndicator() {

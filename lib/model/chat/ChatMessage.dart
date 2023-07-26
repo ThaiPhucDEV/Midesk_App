@@ -63,9 +63,11 @@ class ChatMessage {
   final String id_key;
   final String avatar;
   final String assign_name;
+  final int flag;
   const ChatMessage.empty(
-      {this.id = 0,
+      {this.id = -1,
       this.seen = false,
+      this.flag = -1,
       this.groupid = 0,
       this.name = '',
       this.message = '',
@@ -85,6 +87,7 @@ class ChatMessage {
       required this.seen,
       required this.groupid,
       required this.name,
+      required this.flag,
       required this.message,
       required this.datecreate,
       required this.phone,
@@ -101,9 +104,10 @@ class ChatMessage {
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     return ChatMessage(
         id: jsonData['id'] ?? 0,
-        seen: jsonData[''] ?? true,
+        seen: jsonData['seen'] ?? false,
         groupid: jsonData['groupid'] ?? 0,
         name: jsonData['name'] ?? "",
+        flag: jsonData['flag'] ?? -1,
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
         phone: jsonData['phone'] ?? "",

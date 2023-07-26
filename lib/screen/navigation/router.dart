@@ -131,6 +131,7 @@ class AppRoute {
               create: (context) => ChatPageCubit(
                   SocketChat(), ChatRepository(), TicketRepository()),
               child: ChatPage(
+                flag: agrument.flag,
                 chats: agrument.chat,
                 idKey: agrument.key,
               ),

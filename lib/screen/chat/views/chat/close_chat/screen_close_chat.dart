@@ -22,9 +22,11 @@ class ScreenCloseChat extends StatefulWidget {
   ScreenCloseChat({
     super.key,
     this.chat = '',
+    this.flag = -1,
     this.ticket = const Ticketdetail.empty(),
   });
   String chat;
+  int flag;
   Ticketdetail ticket;
   @override
   State<ScreenCloseChat> createState() => _ScreenCloseChatState();
@@ -127,7 +129,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                   },
                   child: ButtonBar(
                     children: [
-                      (state.hasData == false)
+                      (widget.flag == 1)
                           ? SizedBox()
                           : InkResponse(
                               child: const Text('Create'),
@@ -153,10 +155,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                                         int.parse(widget.chat),
                                                     priority:
                                                         state.ticket.priority,
-                                                    status:
-                                                        state.ticket.status),
-                                                cubit.closeChat(
-                                                    int.parse(widget.chat))
+                                                    status: state.ticket.status)
                                               ]);
 
                                               Navigator.of(context).popUntil(

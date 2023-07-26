@@ -17,8 +17,9 @@ class ArgWebView {
 
 class ArgChatPage {
   ChatMessage chat;
+  int flag;
   String key;
-  ArgChatPage(this.chat, this.key);
+  ArgChatPage(this.chat, this.key, this.flag);
 }
 
 class ArgNewTicket {

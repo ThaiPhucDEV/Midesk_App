@@ -375,17 +375,6 @@ class TicketRepository {
     }
   }
 
-  Future closeChatRepo(int id) async {
-    try {
-      var rs;
-      rs = await api.closeChat(id);
-      print('=DATA CLOS CHAT' + rs.toString());
-      return rs;
-    } catch (e) {
-      throw e;
-    }
-  }
-
   Future createCloseChat(
       {required String title,
       required String content,

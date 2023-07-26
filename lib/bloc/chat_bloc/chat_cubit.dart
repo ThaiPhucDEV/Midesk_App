@@ -78,12 +78,24 @@ class ChatCubit extends Cubit<ChatState> {
     if (shadow == true) {
       emit(state.copyWith(status: StateStatus.loadingShadow));
     }
+
     ChatRepository().fetchChat(page: page, index: index).then((response) {
+      // emit(state.copyWith(status: StateStatus.loadingShadow));
       var newData = response['data']['data'] != null
           ? (response['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))
               .toList()
           : (response['data']['data']);
+      int total = response['data']['total'];
+      int to = (response['data']['to']) != null
+          ? response['data']['to']
+          : response['data']['total'];
+      ;
+      if (to == total) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
       emit(state.copyWith(chats: newData, status: StateStatus.loaded));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, mess: error));
