@@ -1,4 +1,4 @@
-// ignore_for_file: prefer_is_empty, must_be_immutable
+// ignore_for_file: prefer_is_empty, must_be_immutable, sort_child_properties_last
 
 import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -112,6 +112,7 @@ class _ItemCommentState extends State<ItemComment> {
               // child: buildDetailHTML(context, widget.title)),
               child: Builder(
                 builder: (context) {
+                  //print("[CONTEXT]  ${widget.title}");
                   return HtmlWidget(
                     widget.title,
                     // onTapImage: (p0) {

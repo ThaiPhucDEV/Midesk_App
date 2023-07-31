@@ -3,15 +3,10 @@ import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
-import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/respository/contacts_repository.dart';
-import 'package:midesk/respository/ticket_repository.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
-import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../../libs/auths/authorize.dart';
@@ -22,10 +17,12 @@ import 'screen_tickets_contact.dart';
 
 // ignore: must_be_immutable
 class ScreenInformation extends StatefulWidget {
-  ScreenInformation({Key? key, required this.id}) : super(key: key);
+  ScreenInformation(
+      {Key? key, required this.id, this.type = typeScreen.fromTicket})
+      : super(key: key);
   int id;
+  typeScreen? type;
 
-  //Contact contact;
   late ContactsRepo contactsRepo;
   @override
   State<ScreenInformation> createState() => _ScreenInformationState();
@@ -53,6 +50,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   Widget build(BuildContext context) {
     auth.init(userMap);
     return DefaultTabController(
+      initialIndex: widget.type == typeScreen.fromChat ? 1 : 0,
       // length: (auth.IsView('social')) ? 3 : 2,
       length: 2,
       child: Scaffold(
@@ -85,9 +83,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   unselectedLabelColor: Colors.black,
                   tabs: _dbTab1
                       .map((e) => Tab(
-                            // height: 10.0,
-                            text: e,
-                          ))
+                          // height: 10.0,
+                          text: e))
                       .toList(),
                 )
               : TabBar(
@@ -102,9 +99,8 @@ class _ScreenInformationState extends State<ScreenInformation> {
                   unselectedLabelColor: Colors.black,
                   tabs: _dbTab2
                       .map((e) => Tab(
-                            // height: 10.0,
-                            text: e,
-                          ))
+                          // height: 10.0,
+                          text: e))
                       .toList(),
                 ),
           backgroundColor: kAppBar,
@@ -141,11 +137,12 @@ class _ScreenInformationState extends State<ScreenInformation> {
                 // },
                 children: [
                   ScreenProfile(
-                    image: state.contact.address, id: widget.id,
-                    // contact: state.contact,
-                    type: typeScreen.fromTicket,
-                  ),
+                      image: state.contact.address,
+                      id: widget.id,
+                      // contact: state.contact,
+                      type: typeScreen.fromTicket),
                   ScreenTicketsContact(
+                      id: widget.id,
                       contact: state.contact,
                       filterTicketStatus: FilterTicketStatus.statusDefault,
                       filterTimeTicketContact: FilterTimeTicketContact.home)
@@ -211,54 +208,28 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         },
                       ),
                     if (DefaultTabController.of(context).index == 0)
-                      // PopupMenuButton(
-                      //   padding: EdgeInsets.zero,
-                      //   enabled: true,
-                      //   offset: const Offset(-10, 50.0),
-                      //   itemBuilder: (BuildContext context) => [
-                      // if (checkPerEdit())
-                      // PopupMenuItem(
-                      //     onTap: () {
-                      //       BlocProvider.of<ContactsCubit>(context)
-                      //           .isEdit(state.isEdit);
-                      //           null;
-                      //     },
-                      //     child: Row(
-                      //       mainAxisSize: MainAxisSize.min,
-                      //       children: const [
-                      //         Text('Edit'),
-                      //         Icon(
-                      //           Icons.edit,
-                      //           color: kBlackColor,
-                      //           size: 18,
-                      //         )
-                      //       ],
-                      //     )),
-                      // if (checkPerDelete())
-                      //   PopupMenuItem(
-                      //       onTap: () {
-                      //         Future.delayed(const Duration(seconds: 0),
-                      //             () => _dialogDelete(context));
-                      //       },
-                      //       child: Row(
-                      //         children: const [
-                      //           Icon(
-                      //             Icons.delete_forever_outlined,
-                      //             color: kBlackColor,
-                      //           ),
-                      //           Text('Delete'),
-                      //         ],
-                      //       )),
-                      // ],
-                      // ),
-                      const IconButton(
-                        onPressed: null,
-                        icon: Icon(null),
-                      ),
-                    if (DefaultTabController.of(context).index == 2)
-                      const IconButton(
-                        onPressed: null,
-                        icon: Icon(null),
+                      PopupMenuButton<int>(
+                        itemBuilder: (context) => [
+                          PopupMenuItem(
+                            value: 1,
+                            child: Text(
+                              state.isEdit ? "Unedit" : "Edit",
+                              style: const TextStyle(
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ],
+                        onSelected: (int menu) {
+                          if (menu == 1) {
+                            _cubit.isEdit(state.isEdit);
+                          }
+                        },
+                        icon: const Icon(
+                          Icons.more_vert_rounded,
+                          color: Colors.white,
+                        ),
+                        offset: const Offset(40, 50.0),
                       )
                   ],
                 ),

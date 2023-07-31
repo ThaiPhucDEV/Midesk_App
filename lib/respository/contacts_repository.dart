@@ -1,3 +1,5 @@
+// ignore_for_file: unused_catch_clause
+
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -21,13 +23,13 @@ class ContactsRepo {
     try {
       var rs = await api.getRawFetchcontacts(page: page);
       return rs;
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error(AppString.textInternetFail);
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error('Page not found');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to Server');
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error("Bad Request");
     }
   }
@@ -158,59 +160,117 @@ class ContactsRepo {
     await api.updateContact();
   }
 
-  Future updatePhoneEmail(
-      String? phone, String? email, int id, int? indexEmail, int? indexPhone) {
-    var rs = api.updatePhoneEmail(phone, email, id, indexEmail, indexPhone);
-    return rs;
+  Future updatePhoneEmail(String? phone, String? email, int id, int? indexEmail,
+      int? indexPhone, int? idTag, int? idAssign) {
+    print('id of Tag $idTag');
+    try {
+      return api.updatePhoneEmail(
+          phone, email, id, indexEmail, indexPhone, idTag, idAssign);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    }
   }
 
-  Future createNewPhone(
-    String phone,
-    int id,
-  ) {
-    var rs = api.updateNewPhone(phone, id);
-    return rs;
+  Future createNewPhone(String phone, int id) async {
+    try {
+      return await api.updateNewPhone(phone, id);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    } on PageNotFoundException {
+      return Future.error('Please check again');
+    }
   }
 
-  Future createNewEmail(
-    String email,
-    int id,
-  ) {
-    var rs = api.updateNewEmail(email, id);
-    return rs;
+  Future createNewEmail(String email, int id) {
+    try {
+      return api.updateNewEmail(email, id);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    } on PageNotFoundException {
+      return Future.error('Please check again');
+    }
   }
 
   Future deletePhone(int index, int id) async {
     try {
       return api.deletePhone(index, id);
-    } on Exception catch (e) {
-      return e;
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
     }
   }
 
   Future deleteEmail(int index, int id) async {
     try {
       return api.deleteEmail(index, id);
-    } on Exception catch (e) {
-      return e;
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
     }
   }
 
   Future createCompany(
-      {required text,
-      required String text2,
-      String? text3,
-      String? text4,
+      {required textName,
+      required String textPhone,
+      String? textEmail,
+      String? textAddress,
       required int id}) async {
     try {
-      return api.createCompany(
-          text: text,
-          text2: text2,
-          text3: text3 ?? "",
-          text4: text4 ?? "",
+      var data = await api.createCompany(
+          textName: textName,
+          text2: textPhone,
+          textEmail: textEmail ?? "",
+          textAddress: textAddress ?? "",
           id: id);
-    } catch (e) {
-      throw UnimplementedError();
+      return data;
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error('Please check again!');
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
     }
   }
 
@@ -218,11 +278,74 @@ class ContactsRepo {
     await api.deleteCompany(idContact, idCompany);
   }
 
-  Future updatePositionAdress(String email, position, int id) async {
-    await api.updatePositionAdress(email, position, id);
+  Future updatePositionAdress(
+      String email, position, facebook, zalo, int id) async {
+    try {
+      await api.updatePositionAdress(email, position, facebook, zalo, id);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    }
   }
 
-  Future deleteAddress(int id) async {
-    await api.deleteAddress(id);
+  Future removeAddPosGroupRelaRepo(int id, int? deleteAdd, int? deletePos,
+      int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
+    try {
+      await api.removeAddPosGroupRela(
+          id, deleteAdd, deletePos, deleteGroup, deleteRela, facebook, zalo);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    }
+  }
+
+  Future addRelationship(int? idRela, int idContact, int? idGroup) async {
+    try {
+      await api.addRelationship(idRela, idContact, idGroup);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    }
+  }
+
+  Future removeTag(int id, int? idTag, int? idAgent) async {
+    try {
+      await api.removeTag(id, idTag, idAgent);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    }
   }
 }

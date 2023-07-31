@@ -6,6 +6,8 @@ import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../../model/chat/MessageDetail.dart';
+import '../../../model/home/ticket/ticket/ticket_model.dart';
+import '../../../respository/ticket_repository.dart';
 
 part 'chat_page_state.dart';
 
@@ -15,7 +17,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   bool data = false;
 
   final ChatRepository _chatPageRepository;
-  ChatPageCubit(this._socket, this._chatPageRepository)
+  TicketRepository? ticketRepo;
+  ChatPageCubit(this._socket, this._chatPageRepository, this.ticketRepo)
       : super(ChatsPageState()) {
     //initSocket
     _socket.connect();
@@ -29,9 +32,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
             var msg = state.newListen.toList();
             msg.insertAll(0, newMessages);
             emit(state.copyWith(
-              newDataListen: msg,
-              status: Status.success,
-            ));
+                newDataListen: msg, status: Status.success, newMess: true));
           }
         }
       },
@@ -54,6 +55,10 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       },
     );
   }
+  changeStateNewMess(bool data) {
+    emit(state.copyWith(newMess: data));
+  }
+
   changeIdKey(String id) {
     emit(state.copyWith(idKey: id));
   }
@@ -77,6 +82,31 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   void sendMessage(ChatMessage chat, String message) {
     _socket.sendMessage(chat, message, state.imageList);
     // emit(state.copyWith(status: Status.success));
+  }
+
+  // void onTextChanged(String text) {
+  //   _socket.typing();
+  //   // Do something else here
+  // }
+  showButton(bool data) {
+    emit(state.copyWith(isButton: data));
+    print('isButton ' + state.isButton.toString());
+  }
+
+  getStateButton() {
+    return state.isButton;
+  }
+
+  Future fetchTicketClose({required String id}) async {
+    await ticketRepo?.fetchTicketDetailCloseChat(id).then((value) {
+      emit(state.copyWith(ticket: value));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(idTicket: false));
+    });
+  }
+
+  Future initData(id) async {
+    Future.wait([fetchData(id: id), fetchTicketClose(id: '$id')]);
   }
 
   Future fetchData({required int id, bool refresh = false}) async {

@@ -54,4 +54,14 @@ class TagService implements ReadWriteService<Tags> {
     // Write the file
     return file.writeAsString(jsonNew);
   }
+
+  Future<int> deleteFile() async {
+    try {
+      final file = await _localFile;
+      await file.delete();
+    } catch (e) {
+      return 0;
+    }
+    return 0;
+  }
 }

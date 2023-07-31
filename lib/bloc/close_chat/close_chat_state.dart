@@ -11,6 +11,7 @@ enum StatusClose {
 }
 
 class CloseChatState {
+  List<String> idTags;
   StatusClose stateStatus;
   String subject;
   Contacts request;
@@ -20,6 +21,7 @@ class CloseChatState {
   List<dynamic> departments;
   List<dynamic> agents;
   List<String> onTapCategory;
+  List<String> onTapCategoryId;
   Ticketdetail ticket;
   List<NestedCategoryItem> categorys;
   String assign;
@@ -33,7 +35,6 @@ class CloseChatState {
   int idRequester;
   int idAgent;
   String titleSubjectFirst;
-  bool hasData = false;
   CloseChatState(
       {this.subject = '',
       this.stateStatus = StatusClose.init,
@@ -43,7 +44,9 @@ class CloseChatState {
       this.nameStatus = '',
       this.messenger = '',
       this.colorTag = '',
+      this.onTapCategoryId = const [],
       this.tags = const [],
+      this.idTags = const [],
       this.agents = const [],
       this.categorys = const [],
       this.departments = const [],
@@ -55,7 +58,6 @@ class CloseChatState {
       this.nameTag = '',
       this.idTag = '',
       this.idAgent = 0,
-      this.hasData = false,
       this.loading = false,
       this.idRequester = 0});
 
@@ -75,6 +77,7 @@ class CloseChatState {
       List<dynamic>? agents,
       List<dynamic>? departments,
       List<String>? onTapCategory,
+      List<String>? onTapCategoryId,
       String? idTag,
       StatusClose? stateStatus,
       String? category,
@@ -83,9 +86,9 @@ class CloseChatState {
       String? assign,
       String? nameStatus,
       String? nameTag,
-      bool? hasData,
       int? idAgent,
       String? idCate,
+      List<String>? idTags,
       int? idRequester,
       bool? loading}) {
     return CloseChatState(
@@ -98,6 +101,7 @@ class CloseChatState {
       departments: departments ?? this.departments,
       idTag: idTag ?? this.idTag,
       categorys: categorys ?? this.categorys,
+      onTapCategoryId: onTapCategoryId ?? this.onTapCategoryId,
       agents: agents ?? this.agents,
       titleSubjectFirst: titleSubjectFirst ?? this.titleSubjectFirst,
       idAgent: idAgent ?? this.idAgent,
@@ -107,10 +111,10 @@ class CloseChatState {
       idCate: idCate ?? this.idCate,
       category: category ?? this.category,
       status: status ?? this.status,
+      idTags: idTags ?? this.idTags,
       nameTag: nameTag ?? this.nameTag,
       nameStatus: nameStatus ?? this.nameStatus,
       loading: loading ?? this.loading,
-      hasData: hasData ?? this.hasData,
       idRequester: idRequester ?? this.idRequester,
     );
   }

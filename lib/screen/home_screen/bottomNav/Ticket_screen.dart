@@ -28,15 +28,15 @@ import '../../navigation/router.dart';
 import 'ticket/component/shimmer.dart';
 
 class TicketScreen extends StatefulWidget {
-  TicketScreen({Key? key, this.scrollController}) : super(key: key);
-  ScrollController? scrollController;
+  TicketScreen({Key? key}) : super(key: key);
   @override
   State<TicketScreen> createState() => _TicketScreenState();
 }
 
 class _TicketScreenState extends State<TicketScreen> {
+  ScrollController scrollController = ScrollController();
   final authorize = Authorize();
-  late TicketsCubit _bloc;
+  late TicketsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var authPermission = Authorize();
   @override
@@ -45,35 +45,37 @@ class _TicketScreenState extends State<TicketScreen> {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     authPermission.init(userMap);
-    _bloc = BlocProvider.of<TicketsCubit>(context);
+    _cubit = BlocProvider.of<TicketsCubit>(context);
     authorize.init(userMap);
-    _bloc.initial(id);
-    _bloc.initSocket();
+    _cubit.initial(id);
+    _cubit.initSocket();
+    // _cubit.initLabelTag();
     FirebaseMessaging.onMessage.listen(handle);
     // _bloc.fetchTickets(id: id);
-    widget.scrollController?.addListener(_scrollListener);
+    scrollController.addListener(_scrollListener);
   }
 
   @override
   void dispose() {
     // TODO: implement dispose
     super.dispose();
-    _bloc.dispose();
-    widget.scrollController?.removeListener(_scrollListener);
+    _cubit.dispose();
+    scrollController.removeListener(_scrollListener);
+    scrollController.dispose();
   }
 
 // ignore: prefer_typing_uninitialized_variables\
 
   void handle(RemoteMessage event) {
-    Future.wait([_bloc.getTotalTicketcubit()]);
+    Future.wait([_cubit.getTotalTicketcubit()]);
   }
 
   void _scrollListener() {
-    var data = User.fromJson(userMap);
-    var id = data.data_user.agent_id;
-    if (widget.scrollController?.position.pixels ==
-        widget.scrollController?.position.maxScrollExtent) {
-      _bloc.loadmoreTicket(id: id);
+    if (scrollController.position.pixels ==
+        scrollController.position.maxScrollExtent) {
+      var data = User.fromJson(userMap);
+      var id = data.data_user.agent_id;
+      _cubit.loadmoreTicket(id: id);
     }
   }
 
@@ -97,7 +99,7 @@ class _TicketScreenState extends State<TicketScreen> {
                   Navigator.pushNamed<String>(
                           context, RoutePaths.screen_createTicket,
                           arguments: data)
-                      .whenComplete(() => _bloc.loadTicketBack(id: id));
+                      .whenComplete(() => _cubit.loadTicketBack(id: id));
                 },
                 child: const Icon(
                   Icons.add,
@@ -224,7 +226,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                       child: GestureDetector(
                                         onTap: () {
                                           Future.delayed(Duration.zero, () {
-                                            _bloc.fetchAgentByDepartmentsCubit(
+                                            _cubit.fetchAgentByDepartmentsCubit(
                                                 id: state.idDepartment);
                                             _actionAgent(
                                                 context: context, state: state);
@@ -270,7 +272,7 @@ class _TicketScreenState extends State<TicketScreen> {
                       onRefresh: () async {
                         BlocProvider.of<TicketsCubit>(context)
                             .fetchTickets(refresh: true, id: id)
-                            .whenComplete(() => _bloc.getTotalTicketcubit());
+                            .whenComplete(() => _cubit.getTotalTicketcubit());
                       },
                       child: BlocBuilder<TicketsCubit, TicketsState>(
                         builder: (context, state) {
@@ -306,7 +308,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                             // physics: BouncingScrollPhysics(),
                                             padding: const EdgeInsets.only(
                                                 top: 10.0),
-                                            controller: widget.scrollController,
+                                            controller: scrollController,
                                             itemBuilder: (context, index) {
                                               if (index ==
                                                   state.tickets.length) {
@@ -412,8 +414,8 @@ class _TicketScreenState extends State<TicketScreen> {
             icon: const Icon(Icons.replay),
             onPressed: () {
               Future.wait([
-                _bloc.fetchTickets(refresh: true),
-                _bloc.getTotalTicketcubit()
+                _cubit.fetchTickets(refresh: true),
+                _cubit.getTotalTicketcubit()
               ]);
             },
           )
@@ -1318,11 +1320,11 @@ class _TicketScreenState extends State<TicketScreen> {
                                 return Card(
                                   child: ListTile(
                                     onTap: () {
-                                      _bloc.reloadName(
+                                      _cubit.reloadName(
                                           data2: state.agents[index]
                                                   ['fullname'] ??
                                               "null name");
-                                      _bloc.getTicketByAgentCubit(
+                                      _cubit.getTicketByAgentCubit(
                                           idAgent:
                                               state.agents[index]['id'] ?? 13,
                                           idDepartment: state.idDepartment);

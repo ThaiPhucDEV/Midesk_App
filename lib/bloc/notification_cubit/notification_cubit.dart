@@ -11,6 +11,7 @@ class NotificationCubit extends Cubit<NotificationState> {
   NotificationRepo repo;
   final SocketChat socketChat;
   fetchNotifications({required int id, bool refresh = false}) async {
+    emit(state.copyWith(page: 1));
     if (refresh == true) {
       emit(state.copyWith(state: StateNotifiCation.loading));
     }

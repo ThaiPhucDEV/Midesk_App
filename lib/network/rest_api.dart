@@ -70,16 +70,17 @@ class DioHttpProvider {
     // var responseJson;
     var responseJson;
     try {
-      print('dioPutRequest $url');
+      print('dioPutRequest $url' + constantBase.toString() + params.toString());
       Response res = await dio!.put(constantBase!,
           data: body,
           options: Options(headers: {
             HttpHeaders.contentTypeHeader: "application/json",
+            'Accept': 'application/json',
           }),
           queryParameters: params);
       print('HTTP STATUS CODE ${res.statusCode}');
       responseJson = _returnResponse(res);
-      return responseJson;
+      // return responseJson;
     } on DioError catch (e) {
       print(e.error);
       if (e.type == DioErrorType.receiveTimeout ||
@@ -89,7 +90,10 @@ class DioHttpProvider {
             message: "No internet!!! connectimeout or timeout");
       }
       responseJson = _returnResponse(e.response);
+      print('status code ${e.response!.statusCode}');
+      throw FetchDataException(message: e.message);
     }
+    return responseJson;
   }
 
   Future<dynamic> dioPatchRequest(
@@ -142,10 +146,10 @@ class DioHttpProvider {
 
   Future<dynamic> dioGetRequest(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    print("dioGetRequest $url + $constantBase");
+    print("dioGetRequest $url + $constantBase + $params");
     var responseJson;
     try {
-      var res = await dio!.get(
+      Response res = await dio!.get(
         constantBase!,
         queryParameters: params,
       );

@@ -118,12 +118,10 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
         BlocProvider<ContactsCubit>(
-          create: (context) => ContactsCubit(customersRepo),
-          child: ContactScreen(),
-        ),
+            create: (context) => ContactsCubit(customersRepo),
+            child: ContactScreen()),
         BlocProvider<NotificationCubit>(
-          create: (context) => NotificationCubit(notifiRepo, socket),
-        ),
+            create: (context) => NotificationCubit(notifiRepo, socket)),
         BlocProvider<TicketNewCubit>(
           create: (context) => TicketNewCubit(
             ticketRepo: ticketRepo,

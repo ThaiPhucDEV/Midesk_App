@@ -77,6 +77,7 @@ class ContactAPI {
 
   Future getRelationships() async {
     try {
+      ////Relation?page=1&limit=12&order_by=datecreate:desc,id:asc&search=type<=>contact
       var body = {'page': 1, 'order_by': "groupid:desc,id:asc"};
       var rs =
           await _apiDioHttpProvider.dioGetRequest('v3/Relation', params: body);
@@ -121,7 +122,7 @@ class ContactAPI {
       var body = {'search': "type<like>contact"};
       var rs = await _apiDioHttpProvider.dioGetRequest('v3/group/customer',
           params: body);
-      print('this is data from getOwners ' + rs.toString());
+      print('this is data from getGroup ' + rs.toString());
       return rs;
     } catch (e) {
       print(e.toString());
@@ -142,12 +143,21 @@ class ContactAPI {
     }
   }
 
-  updatePhoneEmail(String? phone, String? email, int id, int? indexEmail,
-      int? indexPhone) async {
+  updatePhoneEmail(
+    String? phone,
+    String? email,
+    int id,
+    int? indexEmail,
+    int? indexPhone,
+    int? idTag,
+    int? idAssign,
+  ) async {
     try {
       Map<String, dynamic> body = {
         "email": {"index": indexEmail, "value": email},
-        "phone": {"index": indexPhone, "value": phone}
+        "phone": {"index": indexPhone, "value": phone},
+        "tag": {"new": idTag},
+        "assign_agent": {"new": idAssign}
       };
       var rs = await _apiDioHttpProvider
           .dioPutRequest('v2/contact/special-update/$id', params: body);
@@ -155,53 +165,51 @@ class ContactAPI {
       return rs;
     } catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      Future.error(e);
     }
   }
 
-  updateNewPhone(
-    String phone,
-    int id,
-  ) async {
+  updateNewPhone(String phone, int id) async {
     try {
       Map<String, dynamic> body = {
         "phone": {"value": phone}
       };
       var rs = await _apiDioHttpProvider
           .dioPutRequest('v2/contact/special-update/$id', params: body);
-      print('this is data from getOwners ' + rs.toString());
+      print('this is data from updateNewPhone ' + rs.toString());
       return rs;
     } catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
-  updateNewEmail(
-    String data,
-    int id,
-  ) async {
+  updateNewEmail(String data, int id) async {
     try {
       Map<String, dynamic> body = {
         "email": {"value": data}
       };
       var rs = await _apiDioHttpProvider
           .dioPutRequest('v2/contact/special-update/$id', params: body);
-      print('this is data from getOwners ' + rs.toString());
+      print('this is data from updateNewEmail ' + rs.toString());
       return rs;
     } catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
-  deletePhone(int index, int id) async {
-    var body = {
-      "phone": {"index": index, "isDelete": 1}
-    };
-    var rs = await _apiDioHttpProvider
-        .dioPutRequest('v2/contact/special-update/$id', params: body);
-    return rs;
+  Future deletePhone(int index, int id) async {
+    try {
+      var body = {
+        "phone": {"index": index, "isDelete": 1}
+      };
+      var rs = await _apiDioHttpProvider
+          .dioPutRequest('v2/contact/special-update/$id', params: body);
+      return rs;
+    } catch (e) {
+      return Future.error(e);
+    }
   }
 
   deleteEmail(int index, int id) async {
@@ -214,23 +222,28 @@ class ContactAPI {
   }
 
   Future createCompany(
-      {required String text,
+      {required String textName,
       required String text2,
-      String? text3,
-      String? text4,
+      String? textEmail,
+      String? textAddress,
       required int id}) async {
-    var body = {
-      "company": {
-        "fullname": text,
-        "phone": text2,
-        "email": text3,
-        "address": text4
-      }
-    };
-    var rs =
-        await _apiDioHttpProvider.dioPutRequest('v2/contact/$id', params: body);
-    print('result company CREATE $rs');
-    return rs;
+    try {
+      var body = {
+        "company": {
+          "fullname": textName,
+          "phone": text2,
+          "email": textEmail,
+          "address": textAddress
+        }
+      };
+      var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/$id',
+          params: body);
+      return rs;
+    } catch (e) {
+      print('status code , status mess');
+      print(e.toString());
+      return Future.error(e);
+    }
   }
 
   Future deleteCompany(int idContact, idCompany) async {
@@ -240,17 +253,65 @@ class ContactAPI {
     return rs;
   }
 
-  updatePositionAdress(String address, position, int id) async {
-    var body = {"address": address, "position": position};
-    var rs =
-        await _apiDioHttpProvider.dioPutRequest('v2/contact/$id', params: body);
-    return rs;
+  updatePositionAdress(String address, position, facebook, zalo, int id) async {
+    try {
+      var body = {
+        "address": address,
+        "position": position,
+        "facebook_name": facebook,
+        "zalo_name": zalo
+      };
+      var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/$id',
+          params: body);
+      return rs;
+    } catch (e) {
+      return Future.error(e);
+    }
   }
 
-  deleteAddress(int id) async {
-    var body = {"address": ""};
-    var rs =
-        await _apiDioHttpProvider.dioPutRequest('v2/contact/$id', params: body);
-    return rs;
+  Future removeAddPosGroupRela(int id, int? deleteAdd, int? deletePos,
+      int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
+    try {
+      var body = {
+        "position_delete": deletePos,
+        "address_delete": deleteAdd,
+        "group_delete": deleteGroup,
+        "relation_delete": deleteRela,
+        "facebook_delete": facebook,
+        "zalo_delete": zalo,
+      };
+      var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/$id',
+          params: body);
+      return rs;
+    } catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  Future addRelationship(int? idRela, int idContact, int? idGroup) async {
+    try {
+      var body = {"relation_id": idRela, "group_id": idGroup};
+      var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/$idContact',
+          params: body);
+
+      return rs;
+    } catch (e) {
+      return Future.error(e);
+    }
+  }
+
+  removeTag(int id, int? idTag, int? idAgent) async {
+    try {
+      var body = {
+        "tag": {"delete": idTag},
+        "assign_agent": {"delete": idAgent}
+      };
+      var rs = await _apiDioHttpProvider
+          .dioPutRequest('v2/contact/special-update/$id', params: body);
+
+      return rs;
+    } catch (e) {
+      return Future.error(e);
+    }
   }
 }

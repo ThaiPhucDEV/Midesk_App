@@ -134,9 +134,10 @@ class TicketAPI {
         params2 = {
           'filed': 'tag,createby',
           'order_by': 'id:desc,groupid:desc',
-          'search': 'assign_agent<like>$id',
+          //'search': 'assign_agent<like>$id',
           'search_or':
-              'status<like>pending,status<like>open,status<like>new,createby<=>$id'
+              'status<like>pending,status<like>open,status<like>new'
+          // Dieu kien search
         };
         url = 'v2/getall/ticket';
         params.addAll(params2);
@@ -312,54 +313,48 @@ class TicketAPI {
     // params: {'status': status},
   }
 
-  closeChat(int id) async {
-    try {
-      var body = {"type_close": 1};
-      var rs = await _apiDioHttpProvider
-          .dioPostRequest('${ConstantBase.closeChat}$id', body: body);
-      print('==param close chat $rs');
-      return rs;
-    } catch (e) {
-      print('error ' + e.toString());
-    }
-  }
-
   Future createCloseChat(
       {required String title,
       required String content,
       required int priority,
+      required List<String> idTags,
       required String status,
       required int category,
       required int idRequester,
       required int idAgent,
-      required int idTicket}) async {
-    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-    var user = User.fromJson(userMap);
-    var id = user.data_user.agent_id;
+      required int idTicket,
+      required List<String> idCate}) async {
+    // var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    // var user = User.fromJson(userMap);
+    // var id = user.data_user.agent_id;
     try {
-      String data = '';
-      if (id == idRequester) {
-        data = 'user_id';
-      } else {
-        data = 'contact_id';
-      }
+      var newIdTags = idTags.join(",");
+      var newIdCate = idCate.join(",");
+      // String data = '';
+      // if (id == idRequester) {
+      //   data = 'user_id';
+      // } else {
+      //   data = 'contact_id';
+      // }
       var formData = FormData.fromMap({
-        'title': title,
-        'content': content,
-        'priority': priority,
+        "title": title,
+        "content": content,
+        "tag": newIdTags,
+        "priority": priority,
         "status": status,
-        'category': category,
-        data: idRequester,
-        'assign_agent': idAgent,
-        "message_insert": 1
+        "category": category,
+        // data: idRequester,
+        "assign_agent": idAgent,
+        "type_close": 1,
+        "message_insert": 1,
+        "category_parent": newIdCate
         // 'file[]': dataImage,
       });
       var result = await _apiDioHttpProvider
           // .dioPutRequest('ticket/$idTicket', body: {
           // .dioPostRequestWithV2('${ConstantBase.updateTicketAPI}$idTicket',
           //     body: formData);
-          .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket',
-              body: formData);
+          .dioPostRequest('v3/chat/close/$idTicket', body: formData);
 
       print('KET QUA$result');
       return result;
@@ -503,7 +498,6 @@ class TicketAPI {
 
   /*--Get List Department--*/
   Future fetchDepartmentsApi() async {
-    url = 'team';
     var params = {
       'page': 1,
       "limit": 10,
@@ -572,6 +566,23 @@ class TicketAPI {
 
   ///-- get Tag --//{{url}}api/v3/tag?page=1&limit=27&order_by=id:asc,groupid:desc
   Future getTags() async {
+    url = 'tag';
+    var params = {
+      "page": 1,
+      "limit": 10,
+      "order_by": "id:asc,groupid:desc",
+      "search": "type<like>ticket"
+    };
+    try {
+      var db = await _apiDioHttpProvider.dioGetRequest(ConstantBase.fetchTags,
+          params: params);
+      return db;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+  }
+
+  Future getTagsCloseChat() async {
     url = 'tag';
     var params = {
       "page": 1,
@@ -665,8 +676,8 @@ class TicketAPI {
           .dioGetRequest(ConstantBase.searchContactAPI, params: params);
 
       return res;
-    } on AppException catch (e) {
-      return Future.error(e.toString());
+    } catch (e) {
+      return Future.error(e);
     }
   }
 

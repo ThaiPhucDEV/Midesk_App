@@ -1,21 +1,19 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:bloc/bloc.dart';
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
-import 'package:midesk/respository/firebase_push_token.dart';
+import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
+import 'package:midesk/model/home/ticket/ticket/tags.dart';
+import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
-import 'package:midesk/utils/aes_cruypto.dart';
-import 'package:midesk/utils/preference_utils.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:midesk/service/file_local_txt/read_write_label.dart';
+import 'package:midesk/service/file_local_txt/read_write_tag.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final UserRepository userRepository;
-
+  final TicketRepository ticketRepository;
   LoginBloc({
     required this.userRepository,
+    required this.ticketRepository,
   }) : super(LoginInitial()) {
     on<LoginButtonPressed>(loginButton);
   }
@@ -23,8 +21,23 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   void loginButton(LoginButtonPressed event, Emitter<LoginState> emit) async {
     emit(LoginLoading());
     try {
-      await userRepository.login(event.username, event.password).then((value) {
+      //call api login
+      await userRepository
+          .login(event.username, event.password)
+          .then((value) async {
         emit(LoginSuccess(token: value));
+
+        await LabelSerivce().deleteFile();
+        await TagService().deleteFile();
+
+        await ticketRepository.getLabels().then((value) async {
+          List<NestedMenuItem> data = value;
+          await LabelSerivce().writeFile(data);
+        });
+        await ticketRepository.getTagsRepo().then((value) async {
+          List<Tags> data = value;
+          await TagService().writeFile(data);
+        });
       });
     } catch (error) {
       emit(LoginFailure(error: error.toString()));

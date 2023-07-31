@@ -72,12 +72,6 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     // return categorys;
   }
 
-  Future closeChat(int id) async {
-    await ticketRepo.closeChatRepo(id).then((value) {
-      emit(state.copyWith(stateStatus: StatusClose.success));
-    });
-  }
-
   Future createChat(
       {String? title,
       String? content,
@@ -85,17 +79,27 @@ class CloseChatCubit extends Cubit<CloseChatState> {
       String? status,
       int? category,
       int? idRequester,
+      List<String>? idTags,
+      List<String>? idCate,
       int? idAgent,
       required int idTicket}) async {
+    var init = '${state.ticket.getTicketCategory.childrenLevel1}';
+    var init2 = '${state.ticket.getTicketCategory.childrenLevel2}';
+    var init3 = '${state.ticket.getTicketCategory.childrenLevel3}';
+    var sum = init + init2 + init3;
+    // var dataIdCate = state.onTapCategoryId.toList();
+    // dataIdCate.join(',');
     await ticketRepo
         .createCloseChat(
+            idCate: idCate ?? [sum],
             category: category ?? state.ticket.category,
             content: content ?? "",
-            idAgent: idAgent ?? state.ticket.assignAgent,
+            idAgent: state.idAgent,
             idRequester: idRequester ?? state.ticket.requester,
             idTicket: idTicket,
             priority: priority ?? state.ticket.priority,
             status: status ?? state.ticket.status,
+            idTags: idTags ?? state.idTags,
             title: title ?? state.ticket.title)
         .then((value) async {
       // Ticketdetail data =
@@ -108,7 +112,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   }
 
   removeSelectedCategories() {
-    emit(state.copyWith(onTapCategory: []));
+    emit(state.copyWith(onTapCategory: [], onTapCategoryId: []));
   }
 
   Future changeCategory({required String data, String? idcate}) async {
@@ -116,35 +120,39 @@ class CloseChatCubit extends Cubit<CloseChatState> {
         stateStatus: StatusClose.success, category: data, idCate: idcate
         // state: StateStatus.success, idCategory: idcate
         ));
+    print('object' + state.idCate);
   }
 
-  Future onTapCategoryCubit(String data) async {
+  Future onTapCategoryCubit(String data, String id) async {
     List<String> select = state.onTapCategory.toList();
+    List<String> selectId = state.onTapCategoryId.toList();
     if (!select.contains(data)) {
       select.add(data);
+      selectId.add(id.toString());
     }
     emit(state.copyWith(
-        onTapCategory: select, stateStatus: StatusClose.success));
+        onTapCategory: select,
+        stateStatus: StatusClose.success,
+        onTapCategoryId: selectId));
+    print('new data selectId' + state.onTapCategoryId.toString());
   }
 
   Future getTags() async {
     var readData = await TagService().readFile();
     if (readData.isEmpty) {
+      print('Tag empty');
       return await ticketRepo.getTagsRepo().then((value) async {
         List<Tags> data = value;
         await TagService().writeFile(data);
         var readData = await TagService().readFile();
-        emit(state.copyWith(tags: readData));
+        emit(state.copyWith(stateStatus: StatusClose.success, tags: readData));
         // return readData;
       });
     } else {
+      print('Tag not empty');
       var readData = await TagService().readFile();
-      emit(state.copyWith(tags: readData));
+      emit(state.copyWith(stateStatus: StatusClose.success, tags: readData));
     }
-    // emit(state.copyWith(state: StateStatus.loadingData));
-    // await ticketRepo.getTagsRepoCloseChat().then((value) {
-    //   emit(state.copyWith(tags: value, stateStatus: StatusClose.success));
-    // });
   }
 
   changeTag({required Tags tag, String? idTag, String? colorTag}) {
@@ -154,7 +162,10 @@ class CloseChatCubit extends Cubit<CloseChatState> {
       emit(state.copyWith(stateStatus: StatusClose.exists));
     } else {
       data.add(tag);
+      var newData = state.idTags.toList();
+      newData.add(idTag ?? "");
       emit(state.copyWith(
+          idTags: newData,
           ticket: state.ticket.copyWith(tags: data),
           stateStatus: StatusClose.success));
     }
@@ -164,22 +175,13 @@ class CloseChatCubit extends Cubit<CloseChatState> {
     await Future.wait([getTags(), getCategorysCubit()]);
   }
 
-  Future fetchTicketClose({required String id}) async {
+  Future fetchTicketClose({required Ticketdetail ticket}) async {
     emit(state.copyWith(stateStatus: StatusClose.loading));
-    await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
-      emit(state.copyWith(
-          ticket: value,
-          stateStatus: StatusClose.success,
-          hasData: state.hasData = true,
-          titleSubjectFirst: value.title));
-    }).onError((String error, stackTrace) {
-      if (error == 'Page not found') {
-        emit(state.copyWith(
-            messenger: error,
-            hasData: state.hasData = false,
-            stateStatus: StatusClose.failure));
-      }
-    });
+
+    emit(state.copyWith(
+        ticket: ticket,
+        stateStatus: StatusClose.success,
+        titleSubjectFirst: ticket.title));
   }
 
   changeIdRequester({required int data}) {

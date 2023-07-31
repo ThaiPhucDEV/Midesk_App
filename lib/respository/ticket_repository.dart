@@ -203,6 +203,7 @@ class TicketRepository {
         return Ticketdetail.empty();
       } else {
         var tickets = Ticketdetail.fromJson(rs['data']);
+        print('my data ticket $tickets');
         return tickets;
       }
     } on TimeOutException catch (e) {
@@ -376,17 +377,6 @@ class TicketRepository {
     }
   }
 
-  Future closeChatRepo(int id) async {
-    try {
-      var rs;
-      rs = await api.closeChat(id);
-      print('=DATA CLOS CHAT' + rs.toString());
-      return rs;
-    } catch (e) {
-      throw e;
-    }
-  }
-
   Future createCloseChat(
       {required String title,
       required String content,
@@ -395,11 +385,15 @@ class TicketRepository {
       required int category,
       required int idRequester,
       required int idAgent,
-      required int idTicket}) async {
+      required int idTicket,
+      required List<String> idTags,
+      required List<String> idCate}) async {
     try {
       var rs = await api.createCloseChat(
+          idCate: idCate,
           category: category,
           content: content,
+          idTags: idTags,
           idAgent: idAgent,
           idRequester: idRequester,
           idTicket: idTicket,
@@ -459,19 +453,14 @@ class TicketRepository {
       var response = await api.fetchDepartmentsApi();
       return response['data']['data'];
     } on PageNotFoundException catch (e) {
-      print(e.message);
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {
-      print(e.message);
       return Future.error('Many requester to Server');
     } on BadRequestException catch (e) {
-      print(e.message);
       return Future.error("Bad Request");
     } on TimeOutException catch (e) {
-      print(e.message);
       return Future.error(AppString.textInternetFail);
     } on UnauthorisedException catch (e) {
-      print(e.message);
       return Future.error(e);
     }
   }
@@ -531,6 +520,19 @@ class TicketRepository {
   Future<List<Tags>> getTagsRepo() async {
     try {
       var res = await api.getTags();
+      // return res['data']['data'];
+      List<Tags> data =
+          (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();
+      return data;
+    } on AppException catch (e) {
+      Future.error(e.toString());
+    }
+    return [];
+  }
+
+  Future<List<Tags>> getTagsCloseChatRepo() async {
+    try {
+      var res = await api.getTagsCloseChat();
       // return res['data']['data'];
       List<Tags> data =
           (res['data']['data'] as List).map((e) => Tags.fromJson(e)).toList();

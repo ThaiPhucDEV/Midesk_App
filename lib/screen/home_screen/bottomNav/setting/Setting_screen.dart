@@ -267,7 +267,7 @@ class _SettingScreenState extends State<SettingScreen> {
                           text: AppString.textVersion,
                           style: TextStyle(color: kBlackColor)),
                       TextSpan(
-                          text: '1.03.27', style: TextStyle(color: kBlackColor))
+                          text: '1.03.28', style: TextStyle(color: kBlackColor))
                     ])),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

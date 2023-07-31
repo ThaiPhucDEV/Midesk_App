@@ -81,8 +81,8 @@ class Contact {
         email: json['email'] ?? const [],
         address: json['address'] ?? "",
         birthday: json['birthday'] ?? "",
-        facebookName: json['facebook_name'] ?? "-",
-        zaloName: json['zalo_name'] ?? "-",
+        facebookName: json['facebook_name'] ?? "",
+        zaloName: json['zalo_name'] ?? "",
         position: json['position'] ?? "",
         relationTitle: json['relation_title'] ?? "",
         relationColor: json['relation_color'] ?? "",
@@ -185,12 +185,14 @@ class Contact {
 
 class GetAssginAgent {
   String fullname;
+  int id;
 
-  GetAssginAgent({required this.fullname});
+  GetAssginAgent({required this.fullname, required this.id});
 
   factory GetAssginAgent.fromJson(Map<String, dynamic> json) {
     return GetAssginAgent(
       fullname: json['fullname'] ?? "",
+      id: json['id'] ?? -1,
     );
   }
 

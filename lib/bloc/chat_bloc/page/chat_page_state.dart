@@ -9,23 +9,31 @@ class ChatsPageState {
   bool typing;
   String idKey;
   Status status;
+  Ticketdetail ticket;
   String fullname;
   String mess;
   bool isVisible;
   int page;
   bool canLoadmore;
   List<XFile> imageList;
+  bool isButton;
+  bool idTicket;
+  bool newMess;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = true,
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,
+      this.ticket = const Ticketdetail.empty(),
       this.isVisible = false,
+      this.isButton = false,
+      this.newMess = false,
       this.fullname = '',
       this.idKey = '',
       this.chatContact = const ChatContact.empty(),
       this.page = 1,
+      this.idTicket = true,
       this.status = Status.init,
       this.mess = ''});
 
@@ -36,22 +44,28 @@ class ChatsPageState {
       List<XFile>? imageList,
       bool? canLoadmore,
       bool? isButton,
+      bool? newMess,
       bool? isVisible,
       String? fullname,
       String? mess,
+      Ticketdetail? ticket,
       ChatContact? chatContact,
       int? page,
+      bool? idTicket,
       String? idKey,
       Status? status}) {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
         chatData: chatData ?? this.chatData,
+        idTicket: idTicket ?? this.idTicket,
         canLoadmore: canLoadmore ?? this.canLoadmore,
         imageList: imageList ?? this.imageList,
         page: page ?? this.page,
         mess: mess ?? this.mess,
+        newMess: newMess ?? this.newMess,
         newListen: newDataListen ?? this.newListen,
         chatContact: chatContact ?? this.chatContact,
+        ticket: ticket ?? this.ticket,
         idKey: idKey ?? this.idKey,
         status: status ?? this.status,
         fullname: fullname ?? this.fullname,

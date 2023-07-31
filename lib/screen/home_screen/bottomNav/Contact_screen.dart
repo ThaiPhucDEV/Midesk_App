@@ -18,8 +18,10 @@ import '../../../utils/app_string.dart';
 import '../../navigation/Argument/agrument.dart';
 
 class ContactScreen extends StatefulWidget {
-  ContactScreen({Key? key, this.controllerScroll}) : super(key: key);
-  ScrollController? controllerScroll;
+  ContactScreen({
+    Key? key,
+  }) : super(key: key);
+
   @override
   State<ContactScreen> createState() => _ContactScreenState();
 }
@@ -28,14 +30,14 @@ class _ContactScreenState extends State<ContactScreen> {
   bool? isVisib = false;
   late ContactsCubit _bloc;
   TextEditingController _controller = TextEditingController();
-
+  ScrollController controllerScroll = ScrollController();
   @override
   void initState() {
     _controller = TextEditingController();
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
-    widget.controllerScroll?.addListener(_scrollListener);
+    controllerScroll?.addListener(_scrollListener);
   }
 
   var _debounce = Debouncer();
@@ -50,9 +52,9 @@ class _ContactScreenState extends State<ContactScreen> {
   }
 
   void _scrollListener() {
-    print(widget.controllerScroll?.position.extentAfter);
-    if (widget.controllerScroll?.position.pixels ==
-        widget.controllerScroll?.position.maxScrollExtent) {
+    print(controllerScroll?.position.extentAfter);
+    if (controllerScroll?.position.pixels ==
+        controllerScroll?.position.maxScrollExtent) {
       _bloc.loadMoreContacts();
     }
   }
@@ -61,7 +63,7 @@ class _ContactScreenState extends State<ContactScreen> {
   void dispose() {
     _controller.removeListener(onSearch);
     _debounce.dispose();
-    widget.controllerScroll?.removeListener(_scrollListener);
+    controllerScroll?.removeListener(_scrollListener);
     super.dispose();
   }
 
@@ -248,7 +250,7 @@ class _ContactScreenState extends State<ContactScreen> {
             },
             child: (state.contacts.isNotEmpty)
                 ? ListView.builder(
-                    controller: widget.controllerScroll,
+                    controller: controllerScroll,
                     padding: const EdgeInsets.only(top: 10.0),
                     shrinkWrap: true,
                     itemBuilder: (context, index) {
@@ -278,7 +280,6 @@ class _ContactScreenState extends State<ContactScreen> {
                           Navigator.pushNamed(
                               context, RoutePaths.screen_inforContact,
                               arguments: ArgInforContact(
-                                  contact: state.contact,
                                   id: state.contacts[index].id));
                           context
                               .read<TicketsCubit>()

@@ -32,8 +32,10 @@ class ChatCubit extends Cubit<ChatState> {
       return;
     }
     emit(state.copyWith(page: state.page + 1));
-    print('pageToInt ' + state.page.toString());
-    await ChatRepository().fetchChat(page: state.page).then((value) {
+    print('pageToInt ${state.page}');
+    await ChatRepository()
+        .fetchChat(page: state.page, index: state.index)
+        .then((value) {
       var data = value['data']['data'] != null
           ? (value['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))
@@ -59,19 +61,41 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  Future fetchChats({bool refresh = false}) async {
+  changeIndex(int index) {
+    emit(state.copyWith(index: index));
+    print('index ${state.index}');
+  }
+
+  Future fetchChats(
+      {bool refresh = false, int index = 0, bool shadow = false}) async {
     int page = 1;
+    emit(state.copyWith(page: 1));
     var oldChats = <ChatMessage>[];
     if (refresh == true) {
       emit(state.copyWith(
           status: StateStatus.loading, page: page, chats: oldChats));
     }
-    ChatRepository().fetchChat(page: page).then((response) {
+    if (shadow == true) {
+      emit(state.copyWith(status: StateStatus.loadingShadow));
+    }
+
+    ChatRepository().fetchChat(page: page, index: index).then((response) {
+      // emit(state.copyWith(status: StateStatus.loadingShadow));
       var newData = response['data']['data'] != null
           ? (response['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))
               .toList()
           : (response['data']['data']);
+      int total = response['data']['total'];
+      int to = (response['data']['to']) != null
+          ? response['data']['to']
+          : response['data']['total'];
+      ;
+      if (to == total) {
+        emit(state.copyWith(canLoadmore: false));
+      } else {
+        emit(state.copyWith(canLoadmore: true));
+      }
       emit(state.copyWith(chats: newData, status: StateStatus.loaded));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, mess: error));

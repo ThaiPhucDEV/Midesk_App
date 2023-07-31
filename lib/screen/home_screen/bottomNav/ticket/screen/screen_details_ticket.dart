@@ -15,6 +15,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
+import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/widgets/nested_category_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
@@ -325,6 +326,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 _cubit.isSend(valueNew: false);
                                                 return 'Please enter title';
                                               }
+                                              return null;
                                             },
                                             initialValue: state.ticket.title,
                                             readOnly: true,
@@ -355,52 +357,153 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                           // ignore: prefer_const_literals_to_create_immutables
                                           children: [
                                             const SizedBox(height: 15),
-                                            InkWell(
-                                              onTap: (checkDelete)
-                                                  ? () async {
-                                                      if (checkPerEdit()) {
-                                                        editRequesterController
-                                                            .clear();
-                                                        var data2 =
-                                                            DialogAssignee();
-                                                        data2.buildActionRequest(
-                                                            state: state,
-                                                            context: context,
-                                                            title: AppString
-                                                                .textRequester,
-                                                            textController2:
-                                                                editRequesterController);
-                                                      }
-                                                    }
-                                                  : null,
-                                              child: Row(
-                                                children: [
-                                                  RichText(
-                                                      text: TextSpan(
-                                                          children: <TextSpan>[
-                                                        TextSpan(
-                                                          text: 'by ',
-                                                          style: TextStyle(
-                                                              color: k9E9E9E,
-                                                              fontSize:
-                                                                  textSeemore),
-                                                        ),
-                                                        TextSpan(
-                                                            text:
-                                                                '${state.ticket.requesterInfo.fullname} ',
-                                                            style: TextStyle(
-                                                                color:
-                                                                    kBlackColor,
-                                                                overflow:
-                                                                    TextOverflow
-                                                                        .ellipsis,
-                                                                fontSize:
-                                                                    textMedium))
-                                                      ])),
-                                                  const Icon(Icons.edit,
-                                                      color: k9E9E9E, size: 15)
-                                                ],
-                                              ),
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: [
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        ArgInforContact data =
+                                                            ArgInforContact(
+                                                          id: state
+                                                              .ticket.requester,
+                                                        );
+                                                        Navigator.pushNamed(
+                                                            context,
+                                                            RoutePaths
+                                                                .screen_inforContact,
+                                                            arguments: data);
+                                                      },
+                                                      child: RichText(
+                                                          text: TextSpan(
+                                                              children: <TextSpan>[
+                                                            TextSpan(
+                                                              text: 'by ',
+                                                              style: TextStyle(
+                                                                  color:
+                                                                      k9E9E9E,
+                                                                  fontSize:
+                                                                      textSeemore),
+                                                            ),
+                                                            TextSpan(
+                                                                text:
+                                                                    '${state.ticket.requesterInfo.fullname} ',
+                                                                style: TextStyle(
+                                                                    color:
+                                                                        kBlackColor,
+                                                                    overflow:
+                                                                        TextOverflow
+                                                                            .ellipsis,
+                                                                    fontSize:
+                                                                        textMedium))
+                                                          ])),
+                                                    ),
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        if (state
+                                                            .ticket
+                                                            .requesterInfo
+                                                            .phone
+                                                            .isEmpty) {
+                                                          showDialog(
+                                                              builder:
+                                                                  (context) {
+                                                                return Dialog(
+                                                                  shape: const RoundedRectangleBorder(
+                                                                      borderRadius:
+                                                                          BorderRadius.all(
+                                                                              Radius.circular(10.0))),
+                                                                  child:
+                                                                      Container(
+                                                                          padding: const EdgeInsets.fromLTRB(
+                                                                              25,
+                                                                              20,
+                                                                              25,
+                                                                              10),
+                                                                          child: Column(
+                                                                              mainAxisSize: MainAxisSize.min,
+                                                                              children: [
+                                                                                Text('Add Phone Number', style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
+                                                                                const SizedBox(height: 20),
+                                                                                TextFormField(
+                                                                                  decoration: const InputDecoration(
+                                                                                    isDense: true,
+                                                                                    label: Text("Phone"),
+                                                                                    border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
+                                                                                  ),
+                                                                                ),
+                                                                                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                                                                  TextButton(
+                                                                                    child: const Text('OK'),
+                                                                                    onPressed: () {
+                                                                                      Navigator.pop(context);
+                                                                                    },
+                                                                                  ),
+                                                                                  TextButton(
+                                                                                    child: const Text('CANCEL'),
+                                                                                    onPressed: () {
+                                                                                      Navigator.pop(context);
+                                                                                    },
+                                                                                  )
+                                                                                ])
+                                                                              ])),
+                                                                );
+                                                              },
+                                                              context: context);
+                                                        }
+                                                      },
+                                                      child: Container(
+                                                        decoration: BoxDecoration(
+                                                            color: state
+                                                                    .ticket
+                                                                    .requesterInfo
+                                                                    .phone
+                                                                    .isNotEmpty
+                                                                ? Colors.green
+                                                                : Colors.grey,
+                                                            borderRadius:
+                                                                const BorderRadius
+                                                                        .all(
+                                                                    Radius.circular(
+                                                                        25.0))),
+                                                        width: 20,
+                                                        height: 20,
+                                                        child: const Icon(
+                                                            Icons.call,
+                                                            color: Colors.white,
+                                                            size: 12.0),
+                                                      ),
+                                                    )
+                                                  ],
+                                                ),
+                                                GestureDetector(
+                                                  onTap: (checkDelete)
+                                                      ? () async {
+                                                          if (checkPerEdit()) {
+                                                            editRequesterController
+                                                                .clear();
+                                                            var data2 =
+                                                                DialogAssignee();
+                                                            data2.buildActionRequest(
+                                                                state: state,
+                                                                context:
+                                                                    context,
+                                                                title: AppString
+                                                                    .textRequester,
+                                                                textController2:
+                                                                    editRequesterController);
+                                                          }
+                                                        }
+                                                      : null,
+                                                  child: const Icon(Icons.edit,
+                                                      color: k9E9E9E, size: 15),
+                                                )
+                                              ],
                                             ),
                                             Row(
                                               mainAxisAlignment:
@@ -688,10 +791,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     shape: RoundedRectangleBorder(
                                                                         borderRadius:
                                                                             BorderRadius.circular(5)),
-                                                                    labelPadding:
-                                                                        const EdgeInsets.symmetric(
-                                                                            horizontal:
-                                                                                3),
+                                                                    labelPadding: const EdgeInsets
+                                                                            .symmetric(
+                                                                        horizontal:
+                                                                            3),
                                                                     label: Text(
                                                                       state
                                                                           .ticket
@@ -887,11 +990,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                             BoxDecoration(
                                                       color: kWhiteColor,
                                                       border: Border.all(
-                                                          color: const Color.fromARGB(
-                                                              255,
-                                                              168,
-                                                              168,
-                                                              168)),
+                                                          color: const Color
+                                                                  .fromARGB(255,
+                                                              168, 168, 168)),
                                                     )),
                                                     Container(
                                                       padding:
@@ -2116,7 +2217,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                         maxLines: 3,
                         minLines: 1,
                         decoration: InputDecoration(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                          contentPadding:
+                              const EdgeInsets.symmetric(horizontal: 10),
                           focusedBorder: UnderlineInputBorder(
                               borderSide:
                                   new BorderSide(color: Colors.grey[350]!)),

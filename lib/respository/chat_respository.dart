@@ -8,7 +8,7 @@ import 'package:midesk/network/rest_api.dart';
 import '../utils/app_string.dart';
 
 class ChatRepository {
-  Future fetchChat({int page = 1, String? searched = ""}) async {
+  Future fetchChat({int page = 1, String? searched = "", int index = 0}) async {
     try {
       final apiDioHttpProvider = DioHttpProvider();
       Map<String, dynamic>? params = {
@@ -31,7 +31,7 @@ class ChatRepository {
     } on BadRequestException {
       return Future.error("Bad Request");
     } on NoPermissionException {
-      return Future.error("You dont't have access");
+      return Future.error("You don't have access");
     }
   }
 

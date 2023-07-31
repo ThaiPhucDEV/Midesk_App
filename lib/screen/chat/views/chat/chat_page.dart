@@ -15,7 +15,10 @@ import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/app_string.dart';
+import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
@@ -33,10 +36,12 @@ import '../../../../model/chat/QuickChat.dart';
 
 // ignore: must_be_immutable
 class ChatPage extends StatefulWidget {
-  ChatPage({Key? key, required this.chats, required this.idKey})
+  ChatPage(
+      {Key? key, required this.chats, required this.idKey, required this.flag})
       : super(key: key);
   ChatMessage chats;
   String idKey;
+  int flag;
 
   @override
   ChatPageChild createState() => ChatPageChild();
@@ -57,14 +62,17 @@ class ChatPageChild extends State<ChatPage> {
     super.initState();
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
-    _cubit.fetchData(id: widget.chats.id);
+    // _cubit.fetchData(id: widget.chats.id);
+    _cubit.initData(widget.chats.id);
     scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
+    // _cubit.fetchTicketClose(id: widget.chats.id.toString());
   }
 
   @override
   void dispose() {
     _cubit.dispose();
+    _cubit.close();
     super.dispose();
   }
 
@@ -91,11 +99,9 @@ class ChatPageChild extends State<ChatPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(children: [
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: _buildBody(context),
-          ),
-        ]),
+        Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Expanded(child: _buildBody(context))])
       ]),
     );
   }
@@ -184,9 +190,9 @@ class ChatPageChild extends State<ChatPage> {
                       physics: const BouncingScrollPhysics(),
                       controller: scrollController,
                       children: [
-                    for (var data in state.newListen) MessageView(chat: data),
+                    for (var data in state.newListen) MessageView(chat: data, id: state.chatContact.id,),
                     for (var item in messageChat) ...[
-                      for (var chatView in item) MessageView(chat: chatView),
+                      for (var chatView in item) MessageView(chat: chatView, id: state.chatContact.id),
                       // Container(
                       //   margin: const EdgeInsets.only(right: 12),
                       //   alignment: Alignment.centerRight,
@@ -320,31 +326,39 @@ class ChatPageChild extends State<ChatPage> {
           Navigator.pop(context),
         },
       ),
-      title: Row(
-        children: [
-          Flexible(
-              child: (widget.chats.avatar.contains('https'))
-                  ? CircleAvatar(
-                      backgroundImage:
-                          CachedNetworkImageProvider(widget.chats.avatar),
-                      // backgroundColor: Theme.of(context).cardColor,
-                    )
-                  : const CircleAvatar(
-                      backgroundImage:
-                          AssetImage('assets/images/userunknow.png'),
-                    )),
-          const SizedBox(width: kDefaultPadding * 0.7),
-          Expanded(
-            flex: 3,
-            child: Text(
-              widget.chats.name,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 11.0,
+      title: GestureDetector(
+        onTap: () {
+          ArgInforContact data = ArgInforContact(id: state.chatContact.id);
+
+          Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+              arguments: data);
+        },
+        child: Row(
+          children: [
+            Flexible(
+                child: (widget.chats.avatar.contains('https'))
+                    ? CircleAvatar(
+                        backgroundImage:
+                            CachedNetworkImageProvider(widget.chats.avatar),
+                        // backgroundColor: Theme.of(context).cardColor,
+                      )
+                    : const CircleAvatar(
+                        backgroundImage:
+                            AssetImage('assets/images/userunknow.png'),
+                      )),
+            const SizedBox(width: kDefaultPadding * 0.7),
+            Expanded(
+              flex: 3,
+              child: Text(
+                widget.chats.name,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 14.0,
+                ),
               ),
             ),
-          )
-        ],
+          ],
+        ),
       ),
       actions: [
         // IconButton(
@@ -358,20 +372,32 @@ class ChatPageChild extends State<ChatPage> {
         //   icon: const Icon(Icons.videocam),
         //   onPressed: () {},
         // ),
+        SizedBox(
+          width: 25,
+          child: Align(child: Icon(Icons.call)
+              //      Image.asset(
+              //   'assets/images/cam-recorder.png',
+              //   color: Colors.white,
+              // )
+              ),
+        ),
         (state.status == Status.loading)
             ? PopupMenuButton(
+                padding: EdgeInsets.zero,
                 itemBuilder: (context) => [],
               )
             : PopupMenuButton<int>(
+                padding: EdgeInsets.zero,
                 itemBuilder: (context) => [
                   const PopupMenuItem(
                     value: 1,
                     child: Text(
-                      "Infor Contact",
+                      "Contact Profile",
                       style: TextStyle(
                           color: Colors.black, fontWeight: FontWeight.w500),
                     ),
                   ),
+
                   const PopupMenuItem(
                     value: 2,
                     child: Text(
@@ -380,6 +406,24 @@ class ChatPageChild extends State<ChatPage> {
                           color: Colors.black, fontWeight: FontWeight.w500),
                     ),
                   ),
+                  const PopupMenuItem(
+                    value: 3,
+                    child: Text(
+                      "Ticket History",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                  // if (state.idTicket == true)
+                  const PopupMenuItem(
+                    value: 4,
+                    child: Text(
+                      "Ticket",
+                      style: TextStyle(
+                          color: Colors.black, fontWeight: FontWeight.w500),
+                    ),
+                  ),
+
                   // const PopupMenuItem(
                   //   value: 2,
                   //   child: Text(
@@ -399,29 +443,33 @@ class ChatPageChild extends State<ChatPage> {
                 ],
                 onSelected: (int menu) {
                   if (menu == 1) {
-                    Navigator.of(context)
-                        .push(CupertinoPageRoute(builder: (context) {
-                      return BlocProvider(
-                        create: (context) {
-                          return ContactsCubit(ContactsRepo());
-                        },
-                        child: ScreenProfile(
-                          type: typeScreen.fromChat, id: state.chatContact.id,
-                          image: widget.chats.avatar,
-                          // contact: convertModel(state.chatContact)
-                        ),
-                      );
-                    }));
+                    ArgInforContact data =
+                        ArgInforContact(id: state.chatContact.id);
+
+                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                        arguments: data);
                   }
                   if (menu == 2) {
                     Navigator.of(context)
                         .push(CupertinoPageRoute(builder: (context) {
                       return BlocProvider(
                         create: (context) => CloseChatCubit(TicketRepository()),
-                        child:
-                            ScreenCloseChat(chat: widget.chats.id.toString()),
+                        child: ScreenCloseChat(
+                            flag: widget.flag,
+                            chat: widget.chats.id.toString(),
+                            ticket: state.ticket),
                       );
                     }));
+                  }
+                  if (menu == 3) {
+                    ArgInforContact data = ArgInforContact(
+                        id: state.chatContact.id, type: typeScreen.fromChat);
+                    Navigator.pushNamed(context, RoutePaths.screen_inforContact,
+                        arguments: data);
+                  }
+                  if (menu == 4) {
+                    Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                        arguments: ArgDetailTicket(id: state.ticket.id));
                   }
                   // else if (menu == 2) {
                   //   Navigator.of(context).push(

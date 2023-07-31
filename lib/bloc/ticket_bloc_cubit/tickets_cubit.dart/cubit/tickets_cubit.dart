@@ -6,8 +6,10 @@ import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 
+import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
 import '../../../../network/app_exception.dart';
+import '../../../../service/file_local_txt/read_write_tag.dart';
 import '../../../../service/socket/socket_service_chat.dart';
 import '../../../../utils/preference_utils.dart';
 
@@ -20,6 +22,15 @@ class TicketsCubit extends Cubit<TicketsState> {
   TicketsCubit(this.repository, this.socket) : super(TicketsState());
   int limit = 10;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+
+  Future initLabelTag() async {
+    await TagService().deleteFile();
+    await repository.getTagsRepo().then((value) async {
+      List<Tags> data = value;
+      await TagService().writeFile(data);
+      // return readData;
+    });
+  }
 
   initSocket() {
     var data = User.fromJson(userMap);
@@ -237,11 +248,11 @@ class TicketsCubit extends Cubit<TicketsState> {
       {bool refresh = false,
       TicketsFilter? filter,
       int? id}) async {
+    emit(state.copyWith(page: 1));
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
       limit = 10;
     }
-    emit(state.copyWith(page: 1));
     await repository
         .fetchTicketsRepo(id: id ?? 0, filter: state.filter, page: 1)
         .then((value) {

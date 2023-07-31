@@ -85,7 +85,8 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                         menuItems[index].children.isNotEmpty ? false : true;
                     if (item.children.isNotEmpty) {
                       bloc is TicketNewCubit || bloc is CloseChatCubit
-                          ? bloc.onTapCategoryCubit(item.name)
+                          ? bloc.onTapCategoryCubit(
+                              item.name, item.id.toString())
                           : bloc.selectCategory(item.name);
 
                       updateMenu(item.children);
@@ -93,12 +94,12 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                       if (widget.state is TicketNewState ||
                           widget.state is CloseChatState) {
                         listCategorySelected.add(item.name);
-                        bloc.onTapCategoryCubit(item.name);
+                        bloc.onTapCategoryCubit(item.name, item.id.toString());
                         bloc
                             .changeCategory(
                                 data: item.name, idcate: item.id.toString())
                             .whenComplete(() => Navigator.of(context).pop());
-                        bloc.onTapCategoryCubit(item.name);
+                        bloc.onTapCategoryCubit(item.name, item.id.toString());
                       } else {
                         bloc.isSend(valueNew: true);
                         bloc.changeIdCategory(item.id);

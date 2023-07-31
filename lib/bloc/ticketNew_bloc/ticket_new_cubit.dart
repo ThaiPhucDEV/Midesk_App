@@ -27,8 +27,19 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   }
 
   Future fetchDepartmentsCubit() async {
-    var data = await ticketRepo.fetchDepartmentsRepo();
-    emit(state.copyWith(state: StateStatus.success, departments: data));
+    await ticketRepo.fetchDepartmentsRepo().then((value) {
+      emit(state.copyWith(state: StateStatus.success, departments: value));
+      var dataOld = state.departments.toList();
+      for (var i = 0; i < dataOld.length; i++) {
+        if (dataOld[i]['countAgent'] == 0 ||
+            dataOld[i]['countAgent'] == null ||
+            dataOld[i]['countAgent'] == 'undefined') {
+          print('DELETE' + dataOld.removeAt(i).toString());
+          dataOld.removeAt(i);
+        }
+        emit(state.copyWith(departments2: dataOld));
+      }
+    });
   }
 
   sendFileToServe(int id) async {
@@ -372,6 +383,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(state: StateStatus.loading));
     var readData = await TagService().readFile();
     if (readData.isEmpty) {
+      print('Tag empty');
       return await ticketRepo.getTagsRepo().then((value) async {
         List<Tags> data = value;
         await TagService().writeFile(data);
@@ -380,6 +392,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         // return readData;
       });
     } else {
+      print('Tag not empty');
       var readData = await TagService().readFile();
       emit(state.copyWith(state: StateStatus.success, tags: readData));
     }

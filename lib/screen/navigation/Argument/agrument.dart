@@ -1,8 +1,6 @@
-import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
-
+import 'package:midesk/screen/home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../model/chat/ChatMessage.dart';
 import '../../../model/home/contacts/contact.dart';
-import '../../../model/home/ticket/ticket/newcontact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 
@@ -15,8 +13,9 @@ class ArgWebView {
 
 class ArgChatPage {
   ChatMessage chat;
+  int flag;
   String key;
-  ArgChatPage(this.chat, this.key);
+  ArgChatPage(this.chat, this.key, this.flag);
 }
 
 class ArgNewTicket {
@@ -29,11 +28,10 @@ class ArgNewTicket {
 }
 
 class ArgInforContact {
-  final Contact contact;
   final int id;
+  typeScreen? type;
 
-  ArgInforContact(
-      {this.contact = const Contact.empty(), this.id = -1});
+  ArgInforContact({this.id = -1, this.type});
 }
 
 class ArgSeemore {

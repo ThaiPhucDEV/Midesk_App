@@ -14,12 +14,14 @@ import '../../../../model/home/contacts/contact.dart';
 
 class ScreenTicketsContact extends StatefulWidget {
   ScreenTicketsContact({
+    this.id,
     required this.contact,
     required this.filterTimeTicketContact,
     Key? key,
     required this.filterTicketStatus,
   }) : super(key: key);
   final FilterTimeTicketContact filterTimeTicketContact;
+  int? id;
   final FilterTicketStatus filterTicketStatus;
   final Contact contact;
   @override
@@ -33,7 +35,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
   void initState() {
     cubit = context.read<TicketsCubit>();
     cubit.loadTicketsContact(
-      id: widget.contact.id,
+      id: widget.id,
       filter: FilterTimeTicketContact.home,
       filterTicketStatus: FilterTicketStatus.statusDefault,
     );
@@ -45,9 +47,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
     print(scrollController.position.extentAfter);
     if (scrollController.position.pixels ==
         scrollController.position.maxScrollExtent) {
-      cubit.loadMoreTicketsContact(
-        id: widget.contact.id,
-      );
+      cubit.loadMoreTicketsContact(id: widget.id);
     }
   }
 

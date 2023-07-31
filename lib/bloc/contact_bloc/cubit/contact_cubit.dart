@@ -2,10 +2,12 @@ import 'dart:math';
 
 import 'package:bloc/bloc.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
+import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/contact.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
+import '../../../utils/app_string.dart';
 
 part 'contact_state.dart';
 
@@ -50,42 +52,56 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   createNewPhone({required int id}) {
-    try {
-      contactsRepo.createNewPhone(state.phone, id).then((value) {
-        contactsRepo.fetchDetailContact(id).then((data) {
-          resetPhone();
-          emit(state.copyWith(
-              contact: state.contact.copyWith(phone: data.phone)));
-        });
+    contactsRepo.createNewPhone(state.phone, id).then((value) {
+      contactsRepo.fetchDetailContact(id).then((data) {
+        resetPhone();
+        emit(state.copyWith(
+            status: StateStatusContact.actionSuccess,
+            message: 'Successfully',
+            contact: state.contact.copyWith(phone: data.phone)));
       });
-    } catch (e) {
-      throw UnimplementedError;
-    }
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: error));
+    });
   }
 
   createNewEmail({required int id}) {
-    try {
-      contactsRepo.createNewEmail(state.email, id).then((value) {
-        contactsRepo.fetchDetailContact(id).then((data) {
-          resetEmail();
-          emit(state.copyWith(
-              contact: state.contact.copyWith(email: data.email)));
-        });
+    contactsRepo.createNewEmail(state.email, id).then((value) {
+      contactsRepo.fetchDetailContact(id).then((data) {
+        resetEmail();
+        emit(state.copyWith(
+            status: StateStatusContact.actionSuccess,
+            message: 'Successfully',
+            contact: state.contact.copyWith(email: data.email)));
       });
-    } catch (e) {
-      throw UnimplementedError;
-    }
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: error));
+    });
   }
 
   deletePhone(int index) {
     contactsRepo.deletePhone(index, state.contact.id).then((value) {
       fetchDetailContacts(id: state.contact.id, refresh: false);
+      emit(state.copyWith(
+          status: StateStatusContact.actionSuccess,
+          message: "Delete Successfully"));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: error));
     });
   }
 
   deleteEmail(int index) {
     contactsRepo.deleteEmail(index, state.contact.id).then((value) {
       fetchDetailContacts(id: state.contact.id, refresh: false);
+      emit(state.copyWith(
+          status: StateStatusContact.actionSuccess,
+          message: "Delete Successfully"));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: error));
     });
   }
 
@@ -97,42 +113,59 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(email: ""));
   }
 
-  updatePositionAddress({String? address, String? position, int id = 0}) {
-    try {
-      contactsRepo
-          .updatePositionAdress(address ?? state.contact.address,
-              position ?? state.contact.position, state.contact.id)
-          .then((value) {
-        emit(state.copyWith(
-            contact:
-                state.contact.copyWith(address: address, position: position)));
-        // fetchDetailContacts(id: state.contact.id, refresh: false);
-      });
-    } catch (e) {
-      throw UnimplementedError;
-    }
+  updatePositionAddress(
+      {String? address,
+      String? position,
+      String? facebook,
+      String? zalo,
+      int id = 0}) {
+    contactsRepo
+        .updatePositionAdress(
+            address ?? state.contact.address,
+            position ?? state.contact.position,
+            facebook ?? state.contact.facebookName,
+            zalo ?? state.contact.zaloName,
+            state.contact.id)
+        .then((value) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionSuccess,
+          message: AppString.textSuccessfully,
+          contact: state.contact.copyWith(
+              address: address,
+              position: position,
+              facebookName: facebook,
+              zaloName: zalo)));
+      // fetchDetailContacts(id: state.contact.id, refresh: false);
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatusContact.actionFailure));
+    });
   }
 
-  updatePhoneEmail(
+  Future updatePhoneEmail(
       {String? phone,
       String? email,
       required int id,
       int? indexEmail,
-      int? indexPhone}) {
-    try {
-      contactsRepo
-          .updatePhoneEmail(
-              state.phone, state.email, id, indexEmail, indexPhone)
-          .then((value) {
-        contactsRepo.fetchDetailContact(id).then((data) {
-          resetPhone();
-          resetEmail();
-          emit(state.copyWith(contact: data));
-        });
+      int? indexPhone,
+      int? idTag,
+      int? idAssign}) async {
+    contactsRepo
+        .updatePhoneEmail(state.phone, state.email, id, indexEmail, indexPhone,
+            idTag, idAssign)
+        .then((value) {
+      contactsRepo.fetchDetailContact(id).then((data) {
+        resetPhone();
+        resetEmail();
+        emit(state.copyWith(
+            contact: data,
+            status: StateStatusContact.actionSuccess,
+            message: AppString.textSuccessfully));
+        emit(state.copyWith(status: StateStatusContact.success));
       });
-    } catch (e) {
-      throw UnimplementedError;
-    }
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: error));
+    });
   }
 
   changeNewPhone({required String phone}) {
@@ -315,25 +348,25 @@ class ContactsCubit extends Cubit<ContactsState> {
   }
 
   Future createCompany(
-      {required String text,
-      required String text2,
-      String? text3,
-      String? text4,
+      {required String textName,
+      required String textPhone,
+      String? textEmail,
+      String? textAddress,
       required int id}) async {
     await contactsRepo
         .createCompany(
-            text: text,
-            text2: text2,
-            text3: text3 ?? "",
-            text4: text4 ?? "",
+            textName: textName,
+            textPhone: textPhone,
+            textEmail: textEmail ?? "",
+            textAddress: textAddress ?? "",
             id: id)
         .then((value) {
       fetchDetailContacts(id: id, refresh: false);
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess, message: "Create success"));
-    }).onError((error, stackTrace) {
+    }).onError((String error, stackTrace) {
       emit(state.copyWith(
-          status: StateStatusContact.actionFailure, message: "Create failure"));
+          status: StateStatusContact.actionFailure, message: error));
     });
   }
 
@@ -346,14 +379,58 @@ class ContactsCubit extends Cubit<ContactsState> {
       emit(state.copyWith(
           status: StateStatusContact.actionFailure, message: "Delete failure"));
     });
-    ;
   }
 
-  void deteleTag() {}
-
-  Future deteleAddress({required int id}) async {
+  Future removeAddPosGroupRela(
+      {required int id,
+      int? deleteAdd,
+      int? deletePos,
+      int? deleteGroup,
+      int? deleteRela,
+      int? facebook,
+      int? zalo}) async {
     await contactsRepo
-        .deleteAddress(id)
-        .then((value) => fetchDetailContacts(id: id, refresh: false));
+        .removeAddPosGroupRelaRepo(
+            id, deleteAdd, deletePos, deleteGroup, deleteRela, facebook, zalo)
+        .then((value) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionSuccess,
+          message: "Delete Successfully"));
+      return fetchDetailContacts(id: id, refresh: false);
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(status: StateStatusContact.actionFailure));
+    });
+  }
+
+  void changeDataRelationship(String title, String color) {
+    emit(state.copyWith(
+        contact: state.contact
+            .copyWith(relationColor: color, relationTitle: title)));
+  }
+
+  Future addRelationship(
+      {int? idRelation, required int idContact, int? idGroup}) async {
+    await contactsRepo
+        .addRelationship(idRelation, idContact, idGroup)
+        .then((value) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionSuccess, message: "Successfully"));
+      fetchDetailContacts(id: idContact, refresh: false);
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: "Create Failed"));
+    });
+  }
+
+  removeTagAgent({required int id, int? idTag, int? idAgent}) async {
+    await contactsRepo.removeTag(id, idTag, idAgent).then((value) {
+      fetchDetailContacts(id: id, refresh: false);
+      emit(state.copyWith(
+          status: StateStatusContact.actionSuccess,
+          message: "Delete Successfully"));
+    }).onError((error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: "Failed"));
+    });
   }
 }

@@ -15,6 +15,9 @@ import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/service/call_service.dart';
+import 'package:midesk/respository/firebase_push_token.dart';
+import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import 'package:midesk/service/file_local_txt/read_write_tag.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import '../../model/user/User.dart';
@@ -199,9 +202,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ? (SizeExtension.safeBlockVertical! * 10)
                 : (SizeExtension.safeBlockVertical! * 6.8),
             child: BottomNavigationBar(
-                selectedFontSize: Platform.isIOS
-                    ? (SizeExtension.safeBlockHorizontal! * 2.5)
-                    : (SizeExtension.safeBlockHorizontal! * 2.5),
+                selectedFontSize: (SizeExtension.safeBlockHorizontal! * 2.5),
                 unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
                 selectedLabelStyle:
                     const TextStyle(fontWeight: FontWeight.bold),
@@ -375,30 +376,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
-          return TicketScreen(scrollController: scrollController);
+          return TicketScreen();
         case 1:
-          return ContactScreen(controllerScroll: scrollController);
+          return ContactScreen();
         case 2:
-          return TicketScreen(scrollController: scrollController);
+          return TicketScreen();
         default:
-          return TicketScreen(scrollController: scrollController);
+          return TicketScreen();
       }
     } else {
       switch (selectedIndex) {
         case 0:
-          return TicketScreen(scrollController: scrollController);
+          return TicketScreen();
         case 1:
           return ChatsScreen(
-            scrollController: scrollController,
           );
         case 2:
-          return ContactScreen(controllerScroll: scrollController);
+          return ContactScreen();
         case 3:
-          return NotifiScreen(controllerScroll: scrollController);
+          return NotifiScreen();
         case 4:
-          return const SettingScreen();
+          return SettingScreen();
         default:
-          return TicketScreen(scrollController: scrollController);
+          return TicketScreen();
       }
     }
   }
