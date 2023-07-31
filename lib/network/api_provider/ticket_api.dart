@@ -326,12 +326,14 @@ class TicketAPI {
       required int category,
       required int idRequester,
       required int idAgent,
-      required int idTicket}) async {
+      required int idTicket,
+      required List<String> idCate}) async {
     // var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     // var user = User.fromJson(userMap);
     // var id = user.data_user.agent_id;
     try {
-      var newidTags = idTags.join(",");
+      var newIdTags = idTags.join(",");
+      var newIdCate = idCate.join(",");
       // String data = '';
       // if (id == idRequester) {
       //   data = 'user_id';
@@ -341,14 +343,15 @@ class TicketAPI {
       var formData = FormData.fromMap({
         "title": title,
         "content": content,
-        "tag": newidTags,
+        "tag": newIdTags,
         "priority": priority,
         "status": status,
         "category": category,
         // data: idRequester,
         "assign_agent": idAgent,
         "type_close": 1,
-        "message_insert": 1
+        "message_insert": 1,
+        "category_parent": newIdCate
         // 'file[]': dataImage,
       });
       var result = await _apiDioHttpProvider
@@ -499,7 +502,6 @@ class TicketAPI {
 
   /*--Get List Department--*/
   Future fetchDepartmentsApi() async {
-    url = 'team';
     var params = {
       'page': 1,
       "limit": 10,

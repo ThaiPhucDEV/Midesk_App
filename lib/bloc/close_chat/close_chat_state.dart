@@ -21,6 +21,7 @@ class CloseChatState {
   List<dynamic> departments;
   List<dynamic> agents;
   List<String> onTapCategory;
+  List<String> onTapCategoryId;
   Ticketdetail ticket;
   List<NestedCategoryItem> categorys;
   String assign;
@@ -43,6 +44,7 @@ class CloseChatState {
       this.nameStatus = '',
       this.messenger = '',
       this.colorTag = '',
+      this.onTapCategoryId = const [],
       this.tags = const [],
       this.idTags = const [],
       this.agents = const [],
@@ -75,6 +77,7 @@ class CloseChatState {
       List<dynamic>? agents,
       List<dynamic>? departments,
       List<String>? onTapCategory,
+      List<String>? onTapCategoryId,
       String? idTag,
       StatusClose? stateStatus,
       String? category,
@@ -98,6 +101,7 @@ class CloseChatState {
       departments: departments ?? this.departments,
       idTag: idTag ?? this.idTag,
       categorys: categorys ?? this.categorys,
+      onTapCategoryId: onTapCategoryId ?? this.onTapCategoryId,
       agents: agents ?? this.agents,
       titleSubjectFirst: titleSubjectFirst ?? this.titleSubjectFirst,
       idAgent: idAgent ?? this.idAgent,

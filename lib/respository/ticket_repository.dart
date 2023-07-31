@@ -384,9 +384,11 @@ class TicketRepository {
       required int idRequester,
       required int idAgent,
       required int idTicket,
-      required List<String> idTags}) async {
+      required List<String> idTags,
+      required List<String> idCate}) async {
     try {
       var rs = await api.createCloseChat(
+          idCate: idCate,
           category: category,
           content: content,
           idTags: idTags,
@@ -449,19 +451,14 @@ class TicketRepository {
       var response = await api.fetchDepartmentsApi();
       return response['data']['data'];
     } on PageNotFoundException catch (e) {
-      print(e.message);
       return Future.error('Page not found');
     } on ManyRequestException catch (e) {
-      print(e.message);
       return Future.error('Many requester to Server');
     } on BadRequestException catch (e) {
-      print(e.message);
       return Future.error("Bad Request");
     } on TimeOutException catch (e) {
-      print(e.message);
       return Future.error(AppString.textInternetFail);
     } on UnauthorisedException catch (e) {
-      print(e.message);
       return Future.error(e);
     }
   }

@@ -763,12 +763,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               onTap: () async {
                                                 var data = await cubit
                                                     .fetchAgentByDepartmentsCubit(
-                                                        id: state.departments[
+                                                        id: state.departments2[
                                                             index]['team_id']);
                                                 Navigator.pop(context);
                                                 // ignore: use_build_context_synchronously
                                                 dialogAgent(
-                                                  id: state.departments[index]
+                                                  id: state.departments2[index]
                                                       ['team_id'],
                                                   context: context,
                                                   // state: state,
@@ -776,7 +776,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 );
                                               },
                                               title: Text(
-                                                state.departments[index]
+                                                state.departments2[index]
                                                         ['team_name']
                                                     .toString(),
                                                 style: const TextStyle(
@@ -787,25 +787,36 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                               leading: CircleAvatar(
+                                                  backgroundColor: Colors.amber,
                                                   child: Text(state
-                                                      .departments[index]
+                                                      .departments2[index]
                                                           ['team_name']
-                                                      .toString()[0]),
-                                                  backgroundColor:
-                                                      Colors.amber),
-                                              subtitle: Text(
-                                                state.departments[index]
-                                                            ['countAgent']
-                                                        .toString() +
-                                                    "\tMembers",
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
+                                                      .toString()[0])),
+                                              subtitle: state.departments2[
+                                                                  index]
+                                                              ['countAgent'] ==
+                                                          null ||
+                                                      state.departments2[index]
+                                                              ['countAgent'] ==
+                                                          0
+                                                  ? const Text(
+                                                      "0\tMembers",
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    )
+                                                  : Text(
+                                                      "${state.departments2[index]['countAgent']}\tMembers",
+                                                      maxLines: 2,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+
                                               //     trailing: const Icon(Icons.arrow_right_sharp),
                                             ),
                                           );
                                         },
-                                        itemCount: state.departments.length,
+                                        itemCount: state.departments2.length,
                                         shrinkWrap: true,
                                       )
                                     : const Center(

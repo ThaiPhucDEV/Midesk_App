@@ -146,6 +146,8 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                             onPressed: () async {
                                               Future.wait([
                                                 cubit.createChat(
+                                                    idCate:
+                                                        state.onTapCategoryId,
                                                     title: state.ticket.title,
                                                     category: int.tryParse(
                                                         state.idCate),
@@ -715,17 +717,13 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                                 overflow: TextOverflow.ellipsis,
                                               ),
                                               leading: CircleAvatar(
+                                                  backgroundColor: Colors.amber,
                                                   child: Text(state
                                                       .departments[index]
                                                           ['team_name']
-                                                      .toString()[0]),
-                                                  backgroundColor:
-                                                      Colors.amber),
+                                                      .toString()[0])),
                                               subtitle: Text(
-                                                state.departments[index]
-                                                            ['countAgent']
-                                                        .toString() +
-                                                    "\tMembers",
+                                                "${state.departments[index]['countAgent']}\tMembers",
                                                 maxLines: 2,
                                                 overflow: TextOverflow.ellipsis,
                                               ),

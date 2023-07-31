@@ -188,6 +188,8 @@ class ContactsRepo {
     } on SyntaxRequestException {
       return Future.error(
           'Character length error! Characters must be more than 6');
+    } on PageNotFoundException {
+      return Future.error('Please check again');
     }
   }
 
@@ -203,6 +205,8 @@ class ContactsRepo {
     } on SyntaxRequestException {
       return Future.error(
           'Character length error! Characters must be more than 6');
+    } on PageNotFoundException {
+      return Future.error('Please check again');
     }
   }
 
@@ -261,7 +265,7 @@ class ContactsRepo {
     } on ManyRequestException {
       return Future.error('Many requester to server');
     } on PageNotFoundException {
-      return Future.error(AppString.textSearchFailNameContact);
+      return Future.error('Please check again!');
     } on SyntaxRequestException {
       return Future.error(
           'Character length error! Characters must be more than 6');
@@ -272,9 +276,10 @@ class ContactsRepo {
     await api.deleteCompany(idContact, idCompany);
   }
 
-  Future updatePositionAdress(String email, position, int id) async {
+  Future updatePositionAdress(
+      String email, position, facebook, zalo, int id) async {
     try {
-      await api.updatePositionAdress(email, position, id);
+      await api.updatePositionAdress(email, position, facebook, zalo, id);
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
@@ -290,10 +295,10 @@ class ContactsRepo {
   }
 
   Future removeAddPosGroupRelaRepo(int id, int? deleteAdd, int? deletePos,
-      int? deleteGroup, int? deleteRela) async {
+      int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
     try {
       await api.removeAddPosGroupRela(
-          id, deleteAdd, deletePos, deleteGroup, deleteRela);
+          id, deleteAdd, deletePos, deleteGroup, deleteRela, facebook, zalo);
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException catch (e) {
@@ -309,7 +314,20 @@ class ContactsRepo {
   }
 
   Future addRelationship(int? idRela, int idContact, int? idGroup) async {
-    await api.addRelationship(idRela, idContact, idGroup);
+    try {
+      await api.addRelationship(idRela, idContact, idGroup);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException catch (e) {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on PageNotFoundException {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    }
   }
 
   Future removeTag(int id, int? idTag, int? idAgent) async {

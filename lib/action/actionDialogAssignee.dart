@@ -650,11 +650,22 @@ class DialogAssignee {
                                           backgroundColor: Colors.amber,
                                           child: Text(state.departments[index]
                                               ['team_name'][0])),
-                                      subtitle: Text(
-                                        "${state.departments[index]['countAgent']}\tMembers",
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                      subtitle: state.departments[index]
+                                                      ['countAgent'] ==
+                                                  null ||
+                                              state.departments[index]
+                                                      ['countAgent'] ==
+                                                  0
+                                          ? const Text(
+                                              "0\tMembers",
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            )
+                                          : Text(
+                                              "${state.departments[index]['countAgent']}\tMembers",
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
                                       //     trailing: const Icon(Icons.arrow_right_sharp),
                                     ),
                                   ),

@@ -113,16 +113,28 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(email: ""));
   }
 
-  updatePositionAddress({String? address, String? position, int id = 0}) {
+  updatePositionAddress(
+      {String? address,
+      String? position,
+      String? facebook,
+      String? zalo,
+      int id = 0}) {
     contactsRepo
-        .updatePositionAdress(address ?? state.contact.address,
-            position ?? state.contact.position, state.contact.id)
+        .updatePositionAdress(
+            address ?? state.contact.address,
+            position ?? state.contact.position,
+            facebook ?? state.contact.facebookName,
+            zalo ?? state.contact.zaloName,
+            state.contact.id)
         .then((value) {
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess,
           message: AppString.textSuccessfully,
-          contact:
-              state.contact.copyWith(address: address, position: position)));
+          contact: state.contact.copyWith(
+              address: address,
+              position: position,
+              facebookName: facebook,
+              zaloName: zalo)));
       // fetchDetailContacts(id: state.contact.id, refresh: false);
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatusContact.actionFailure));
@@ -374,10 +386,12 @@ class ContactsCubit extends Cubit<ContactsState> {
       int? deleteAdd,
       int? deletePos,
       int? deleteGroup,
-      deleteRela}) async {
+      int? deleteRela,
+      int? facebook,
+      int? zalo}) async {
     await contactsRepo
         .removeAddPosGroupRelaRepo(
-            id, deleteAdd, deletePos, deleteGroup, deleteRela)
+            id, deleteAdd, deletePos, deleteGroup, deleteRela, facebook, zalo)
         .then((value) {
       emit(state.copyWith(
           status: StateStatusContact.actionSuccess,
@@ -398,7 +412,14 @@ class ContactsCubit extends Cubit<ContactsState> {
       {int? idRelation, required int idContact, int? idGroup}) async {
     await contactsRepo
         .addRelationship(idRelation, idContact, idGroup)
-        .then((value) => fetchDetailContacts(id: idContact, refresh: false));
+        .then((value) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionSuccess, message: "Successfully"));
+      fetchDetailContacts(id: idContact, refresh: false);
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          status: StateStatusContact.actionFailure, message: "Create Failed"));
+    });
   }
 
   removeTagAgent({required int id, int? idTag, int? idAgent}) async {

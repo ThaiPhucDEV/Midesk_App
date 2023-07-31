@@ -80,10 +80,18 @@ class CloseChatCubit extends Cubit<CloseChatState> {
       int? category,
       int? idRequester,
       List<String>? idTags,
+      List<String>? idCate,
       int? idAgent,
       required int idTicket}) async {
+    var init = '${state.ticket.getTicketCategory.childrenLevel1}';
+    var init2 = '${state.ticket.getTicketCategory.childrenLevel2}';
+    var init3 = '${state.ticket.getTicketCategory.childrenLevel3}';
+    var sum = init + init2 + init3;
+    // var dataIdCate = state.onTapCategoryId.toList();
+    // dataIdCate.join(',');
     await ticketRepo
         .createCloseChat(
+            idCate: idCate ?? [sum],
             category: category ?? state.ticket.category,
             content: content ?? "",
             idAgent: state.idAgent,
@@ -104,7 +112,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
   }
 
   removeSelectedCategories() {
-    emit(state.copyWith(onTapCategory: []));
+    emit(state.copyWith(onTapCategory: [], onTapCategoryId: []));
   }
 
   Future changeCategory({required String data, String? idcate}) async {
@@ -112,15 +120,21 @@ class CloseChatCubit extends Cubit<CloseChatState> {
         stateStatus: StatusClose.success, category: data, idCate: idcate
         // state: StateStatus.success, idCategory: idcate
         ));
+    print('object' + state.idCate);
   }
 
-  Future onTapCategoryCubit(String data) async {
+  Future onTapCategoryCubit(String data, String id) async {
     List<String> select = state.onTapCategory.toList();
+    List<String> selectId = state.onTapCategoryId.toList();
     if (!select.contains(data)) {
       select.add(data);
+      selectId.add(id.toString());
     }
     emit(state.copyWith(
-        onTapCategory: select, stateStatus: StatusClose.success));
+        onTapCategory: select,
+        stateStatus: StatusClose.success,
+        onTapCategoryId: selectId));
+    print('new data selectId' + state.onTapCategoryId.toString());
   }
 
   Future getTags() async {

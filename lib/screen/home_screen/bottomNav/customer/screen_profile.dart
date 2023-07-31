@@ -4,7 +4,6 @@ import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/size.dart';
@@ -13,11 +12,9 @@ import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/src_action_sheets/bottom_sheet_action.dart';
 import 'package:midesk/libs/src_action_sheets/cancel_action.dart';
-import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
-import 'package:midesk/service/context_service.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -403,23 +400,31 @@ class _ScreenProfileState extends State<ScreenProfile> {
               state.contact.facebookName.toString(),
             ),
             dialogEdit(context,
-                title: 'Facebook',
-                controller: facebookController,
-                submit: () {},
+                title: AppString.textFacebook,
+                controller: facebookController, submit: () {
+              cubit.updatePositionAddress(facebook: facebookController.text);
+            },
                 icon: facebookController.text.isEmpty
                     ? iconAdd()
-                    : handleEditDelete(state, event: () async {})),
+                    : handleEditDelete(state, event: () async {
+                        await cubit.removeAddPosGroupRela(
+                            id: state.contact.id, facebook: 1);
+                      })),
             state),
         _buildItem(
             '${AppString.textZalo}:',
             Text(state.contact.zaloName),
             dialogEdit(context,
-                title: 'Zalo',
-                controller: zaloController,
-                submit: () {},
+                title: AppString.textZalo,
+                controller: zaloController, submit: () {
+              cubit.updatePositionAddress(zalo: zaloController.text);
+            },
                 icon: zaloController.text.isEmpty
                     ? iconAdd()
-                    : handleEditDelete(state, event: () async {})),
+                    : handleEditDelete(state, event: () async {
+                        await cubit.removeAddPosGroupRela(
+                            id: state.contact.id, zalo: 1);
+                      })),
             state),
         _buildItem(
             "${AppString.textPosition}:",

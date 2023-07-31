@@ -180,25 +180,22 @@ class ContactAPI {
       return rs;
     } catch (e) {
       print(e.toString());
-      Future.error(e);
+      return Future.error(e);
     }
   }
 
-  updateNewEmail(
-    String data,
-    int id,
-  ) async {
+  updateNewEmail(String data, int id) async {
     try {
       Map<String, dynamic> body = {
         "email": {"value": data}
       };
       var rs = await _apiDioHttpProvider
           .dioPutRequest('v2/contact/special-update/$id', params: body);
-      print('this is data from getOwners ' + rs.toString());
+      print('this is data from updateNewEmail ' + rs.toString());
       return rs;
     } catch (e) {
       print(e.toString());
-      throw UnimplementedError();
+      return Future.error(e);
     }
   }
 
@@ -256,25 +253,13 @@ class ContactAPI {
     return rs;
   }
 
-  updatePositionAdress(String address, position, int id) async {
-    try {
-      var body = {"address": address, "position": position};
-      var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/$id',
-          params: body);
-      return rs;
-    } catch (e) {
-      return Future.error(e);
-    }
-  }
-
-  Future removeAddPosGroupRela(int id, int? deleteAdd, int? deletePos,
-      int? deleteGroup, int? deleteRela) async {
+  updatePositionAdress(String address, position, facebook, zalo, int id) async {
     try {
       var body = {
-        "position_delete": deletePos,
-        "address_delete": deleteAdd,
-        "group_delete": deleteGroup,
-        "relation_delete": deleteRela
+        "address": address,
+        "position": position,
+        "facebook_name": facebook,
+        "zalo_name": zalo
       };
       var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/$id',
           params: body);
@@ -284,12 +269,35 @@ class ContactAPI {
     }
   }
 
-  addRelationship(int? idRela, int idContact, int? idGroup) async {
-    var body = {"relation_id": idRela, "group_id": idGroup};
-    var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/$idContact',
-        params: body);
+  Future removeAddPosGroupRela(int id, int? deleteAdd, int? deletePos,
+      int? deleteGroup, int? deleteRela, int? facebook, int? zalo) async {
+    try {
+      var body = {
+        "position_delete": deletePos,
+        "address_delete": deleteAdd,
+        "group_delete": deleteGroup,
+        "relation_delete": deleteRela,
+        "facebook_delete": facebook,
+        "zalo_delete": zalo,
+      };
+      var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/$id',
+          params: body);
+      return rs;
+    } catch (e) {
+      return Future.error(e);
+    }
+  }
 
-    return rs;
+  Future addRelationship(int? idRela, int idContact, int? idGroup) async {
+    try {
+      var body = {"relation_id": idRela, "group_id": idGroup};
+      var rs = await _apiDioHttpProvider.dioPutRequest('v2/contact/$idContact',
+          params: body);
+
+      return rs;
+    } catch (e) {
+      return Future.error(e);
+    }
   }
 
   removeTag(int id, int? idTag, int? idAgent) async {
