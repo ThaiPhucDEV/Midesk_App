@@ -1,7 +1,3 @@
-// ignore_for_file: camel_case_types
-
-import 'dart:async';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -96,7 +92,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   @override
   Widget build(BuildContext context) {
-    print("[CHECK] ${MifoneSdkFlutter.instance.getRegisteredState()}");
+    print("[CHECK REGISTER] ${MifoneSdkFlutter.instance.getRegisteredState()}");
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
         if (state.status == StateStatusContact.actionSuccess ||
@@ -1369,11 +1365,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                   color: kThemeApp,
                                 ),
                                 child: Row(children: [
-                                  // Container(
-                                  //   width: 30,
-                                  //   height: 30,
-                                  //   color: item.color.HextoColor(),
-                                  // ),
                                   Expanded(
                                     child: Container(
                                       padding: const EdgeInsets.all(10.0),
@@ -1467,19 +1458,27 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   _handleCall(String phone) {
     if (MifoneSdkFlutter.instance
-        .getRegisteredState()
-        .contains("RegistrationStateEnum.REGISTRATION_FAILED")) {
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") || MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED")) {
       Fluttertoast.showToast(
         msg: "User is not logged in connection!",
         toastLength: Toast.LENGTH_SHORT,
-        gravity: ToastGravity.CENTER,
+        gravity: ToastGravity.BOTTOM,
         timeInSecForIosWeb: 1,
         backgroundColor: const Color.fromARGB(255, 109, 109, 109),
         textColor: Colors.white,
         fontSize: 16.0,
       );
-    } else {
-      MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
+    } else if (MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTERED")) {
+      MifoneSdkFlutter.instance
+          .makeCall(phone); // 0768673001 // 0938790617
       Navigator.push(
           context,
           CupertinoPageRoute(

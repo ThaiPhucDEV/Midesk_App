@@ -16,9 +16,8 @@ class ChatRepository {
         "limit": 10,
         "search": "name<like>$searched",
         "orderby": "id:DESC",
-        // {{url}}api/v3/chat?page=1&limit=10&GetAll=1
-        "message_handle": 1,
-        // "GetAll": 1
+        // ???
+        //"message_handle": 1,
       };
       final response = await apiDioHttpProvider
           .dioGetRequest(ConstantBase.getAllChat, params: params);

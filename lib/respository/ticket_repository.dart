@@ -254,6 +254,8 @@ class TicketRepository {
       required int id}) async {
     try {
       var result = await api.filterTicket(filter: filter, id: id, page: page);
+      print("[DEBUG]");
+      print(result.toString());
       return result;
     } on PageNotFoundException {
       return Future.error('Page not found');

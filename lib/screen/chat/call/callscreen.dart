@@ -4,8 +4,19 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/context_service.dart';
+import 'package:midesk/theme/toast.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'widgets/action_button.dart';
+
+enum CallStateEnum {
+  CALL_INITIATION,
+  CONNECTING,
+  STREAM,
+  PROGRESS,
+  FAILED,
+  CONFIRMED,
+  ENDED,
+}
 
 class CallScreenWidget extends StatefulWidget {
   CallScreenWidget(this.remoteCall, {super.key});
@@ -38,6 +49,9 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   bool _speakerOn = false;
 
   bool isCheckEnableButton = false;
+
+  CallStateEnum lastStreamState = CallStateEnum.CALL_INITIATION;
+  bool hasLastStreamState = false;
 
   @override
   void dispose() {
@@ -166,6 +180,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   checkConfirm() {
     MifoneSdkFlutter.instance.setEventListener(
       (event) {
+        print("[CHECK CALL STATE] ${event.state.toString()}");
         setState(() {
           check = event.state.toString();
         });
@@ -185,16 +200,39 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
           callId = MifoneSdkFlutter.instance.getCallId();
         } else if (check == 'CallStateEnum.ENDED' ||
             check == 'CallStateEnum.FAILED') {
-          Navigator.pop(context);
+          // Navigator.pop(context);
+          if (Navigator.of(context).canPop()) {
+            Navigator.pop(context);
+            setState(() {
+              isCheckEnableButton = false;
+            });
+          }
         } else if (check == 'CallStateEnum.FAILED') {
-          Navigator.pop(context);
-        } else if (check == 'CallStateEnum.PROGRESS') {
+          // Navigator.pop(context);
+          if (Navigator.of(context).canPop()) {
+            Navigator.pop(context);
+          }
           setState(() {
-            isCheckEnableButton = true;
+            isCheckEnableButton = false;
           });
+        } else if (check == "CallStateEnum.STREAM") {
+          updateCallState(CallStateEnum.STREAM);
+        } else if (check == "CallStateEnum.PROGRESS") {
+          updateCallState(CallStateEnum.PROGRESS);
         }
       },
     );
+  }
+
+  void updateCallState(CallStateEnum newState) {
+    lastStreamState = newState;
+    print("[CHECK CALL STATE] ${lastStreamState.toString()}");
+
+    if (lastStreamState == CallStateEnum.STREAM && !hasLastStreamState) {
+      setState(() {
+        isCheckEnableButton = true;
+      });
+    }
   }
 
   String formatTime(Duration duration) {
@@ -212,7 +250,9 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     setState(() {
       _speakerOn = !_speakerOn;
     });
+    //String toggle = _speakerOn ? "Enable Speaker" : "Disable Speaker";
     MifoneSdkFlutter.instance.handleSpeaker(_speakerOn);
+    //ToastDialog().showLoaderDialog(context, toggle);
   }
 
   void _toggleMute() {
@@ -307,7 +347,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                             child: Icon(
                                 checkMute ? Icons.mic_off_outlined : Icons.mic,
                                 color: checkMute ? Colors.black : Colors.white,
-                                size: 28),
+                                size: 30),
                           ),
                         ),
                       ],
@@ -350,7 +390,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                             child: const Icon(
                               Icons.keyboard_alt_outlined,
                               color: Colors.white,
-                              size: 28,
+                              size: 30,
                             ),
                           ),
                         ),
@@ -393,7 +433,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                                     ? Icons.volume_up
                                     : Icons.volume_down,
                                 color: _speakerOn ? Colors.black : Colors.white,
-                                size: 28),
+                                size: 30),
                           ),
                         ),
                       ],
@@ -440,28 +480,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget optionCall(
-      {required Icon icon,
-      required String text,
-      required VoidCallback onPressed}) {
-    return Column(
-      children: [
-        IconButton(
-          onPressed: onPressed,
-          icon: icon,
-          iconSize: 35,
-        ),
-        const SizedBox(
-          height: 5,
-        ),
-        Text(
-          text,
-          style: const TextStyle(color: Colors.white54),
-        )
-      ],
     );
   }
 

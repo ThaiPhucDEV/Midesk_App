@@ -1,3 +1,5 @@
+// ignore_for_file: unused_field, sort_child_properties_last
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
@@ -41,8 +43,6 @@ class _TicketScreenState extends State<TicketScreen> {
   void initState() {
     super.initState();
     var data = User.fromJson(userMap);
-    print('data of Shared');
-    print(data.toString());
     var id = data.data_user.agent_id;
     authPermission.init(userMap);
     _bloc = BlocProvider.of<TicketsCubit>(context);
@@ -71,7 +71,6 @@ class _TicketScreenState extends State<TicketScreen> {
   void _scrollListener() {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
-    print(widget.scrollController?.position.extentAfter);
     if (widget.scrollController?.position.pixels ==
         widget.scrollController?.position.maxScrollExtent) {
       _bloc.loadmoreTicket(id: id);
@@ -89,15 +88,6 @@ class _TicketScreenState extends State<TicketScreen> {
           centerTitle: true,
           title: buildAppBar(state),
           backgroundColor: kAppBar,
-          // actions: [
-          //   IconButton(
-          //       padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
-          //       icon: const Icon(Icons.filter_alt),
-          //       onPressed: () {
-          //         return showdialog();
-          //         // ticketDropdownKey.currentContext.callTap();
-          //       })
-          // ],
         ),
         floatingActionButton: (authPermission.IsAdd('timeline'))
             ? FloatingActionButton(

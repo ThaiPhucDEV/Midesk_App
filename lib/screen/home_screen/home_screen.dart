@@ -7,6 +7,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
@@ -89,11 +90,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     await FirebaseTokenRepository().fetchUserConfig().then((value) => {
           print(
               "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
-          print(value['data']['encrypted']),
-          getSIP(value['data']['encrypted']),
-          PreferenceUtils.setString("key-sip", value['data']['encrypted']),
-          print(
-              "############################# [FirebaseTokenRepository] ###############################"),
+          print("[PRINT VALUE CONFIG]  $value"),
+          if (value == null)
+            {
+              // Fluttertoast.showToast(
+              //   msg: "User is not connection!",
+              //   toastLength: Toast.LENGTH_SHORT,
+              //   gravity: ToastGravity.CENTER,
+              //   timeInSecForIosWeb: 1,
+              //   backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+              //   textColor: Colors.white,
+              //   fontSize: 16.0,
+              // )
+              print("Can't connection with SIP"),
+            }
+          else
+            {
+              getSIP(value['data']['encrypted']),
+              PreferenceUtils.setString("key-sip", value['data']['encrypted']),
+            },
         });
   }
 

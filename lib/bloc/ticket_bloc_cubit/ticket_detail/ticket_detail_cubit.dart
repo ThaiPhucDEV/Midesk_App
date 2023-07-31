@@ -45,8 +45,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       (data) {
         idTickett = data[0]['ticket_id'];
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
-        print('RESULT SOCKET ALERT UPDATE + $rs');
-
         idTickett = data[0]['ticket_id'];
         if (idTickett == state.ticket.id) {
           if (idAgent == rs.createby.id) {
@@ -220,8 +218,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
     emit(state.copyWith(
         ticketstatus: StatusDetail.loadingImage, images: [], files: []));
-    // await ticketRepo.uploadImage(dataImage, id).whenComplete(() async {
-    print('POST IMAGE');
     return await ticketRepo.uploadFile(value, id).whenComplete(() async {
       emit(state.copyWith(isSendFile: false));
       Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());

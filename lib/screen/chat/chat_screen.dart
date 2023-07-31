@@ -103,9 +103,9 @@ class _ChatsScreenState extends State<ChatsScreen> {
               icon: actionIcon,
               onPressed: () {
                 setState(() {
-                  if (this.actionIcon.icon == Icons.search) {
-                    this.actionIcon = const Icon(Icons.close);
-                    this.appBarTitle = TextField(
+                  if (actionIcon.icon == Icons.search) {
+                    actionIcon = const Icon(Icons.close);
+                    appBarTitle = TextField(
                       controller: _controller,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(

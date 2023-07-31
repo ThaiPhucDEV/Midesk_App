@@ -36,8 +36,8 @@ class SizeExtension {
   static double? textSize(double size) {
     const guidelineBaseWidth = 350.0;
     scale = (screenWidth! / guidelineBaseWidth) * size;
-    print('size scale');
-    print(scale);
+    // print('size scale');
+    // print(scale);
     return scale;
   }
 

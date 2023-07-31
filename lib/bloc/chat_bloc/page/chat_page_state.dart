@@ -15,7 +15,6 @@ class ChatsPageState {
   int page;
   bool canLoadmore;
   List<XFile> imageList;
-  bool isButton;
   ChatsPageState(
       {this.chatData = const [],
       this.canLoadmore = true,
@@ -23,7 +22,6 @@ class ChatsPageState {
       this.newListen = const [],
       this.typing = false,
       this.isVisible = false,
-      this.isButton = false,
       this.fullname = '',
       this.idKey = '',
       this.chatContact = const ChatContact.empty(),
@@ -47,7 +45,6 @@ class ChatsPageState {
       Status? status}) {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
-        isButton: isButton ?? this.isButton,
         chatData: chatData ?? this.chatData,
         canLoadmore: canLoadmore ?? this.canLoadmore,
         imageList: imageList ?? this.imageList,

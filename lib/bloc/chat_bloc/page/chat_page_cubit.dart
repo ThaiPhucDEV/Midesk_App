@@ -5,8 +5,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
-
-import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../../../model/chat/MessageDetail.dart';
 
 part 'chat_page_state.dart';
@@ -40,7 +38,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     );
 
     _socket.handleTyping(
-      (dataListen) {
+      (dataListen) {  
         String idKey = state.idKey;
         if (idKey == dataListen['id'].toString()) {
           String data = dataListen['action'];
@@ -67,8 +65,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   loadingFile(List<XFile> image) {
     var data = state.imageList.toList();
     data.addAll(image);
-    print('data.toString()');
-    print(data.toString());
+    // print('data.toString()');
+    // print(data.toString());
     emit(state.copyWith(imageList: data));
   }
 
@@ -79,19 +77,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   void sendMessage(ChatMessage chat, String message) {
     _socket.sendMessage(chat, message, state.imageList);
     // emit(state.copyWith(status: Status.success));
-  }
-
-  // void onTextChanged(String text) {
-  //   _socket.typing();
-  //   // Do something else here
-  // }
-  showButton(bool data) {
-    emit(state.copyWith(isButton: data));
-    print('isButton ' + state.isButton.toString());
-  }
-
-  getStateButton() {
-    return state.isButton;
   }
 
   Future fetchData({required int id, bool refresh = false}) async {
@@ -105,8 +90,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           status: Status.success,
           chatContact: newData.chatContact,
           chatData: newData.chatData.data));
-      print('data detail');
-      print(value.toJson());
     }).onError((String error, stackTrace) {
       print(stackTrace);
       emit(state.copyWith(status: Status.failure, mess: error));
@@ -128,10 +111,51 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
         emit(state.copyWith(canLoadmore: true));
       }
 
-      // old!.addAll(newData);
     }).onError((String error, stackTrace) {
       print(stackTrace);
       emit(state.copyWith(status: Status.failure, mess: error));
     });
   }
 }
+
+/** 
+ int page = 1;
+  var oldChats = <ChatMessage>[];
+  void loadPosts({bool refresh = false}) async {
+    if (state is ChatLoading) return;
+
+    final currentState = state;
+
+    if (currentState is ChatLoaded) {
+      oldChats = currentState.chats;
+    }
+
+    if (refresh == true) {
+      page = 1;
+      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
+      try {
+        ChatRepository().fetchingChat(page).then((newPosts) {
+          page++;
+          emit(ChatLoaded(newPosts.data));
+        });
+      } catch (e) {
+        print("Loading Failure + $e");
+        emit(ChatFailure([]));
+      }
+    } else {
+      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
+      try {
+        ChatRepository().fetchingChat(page).then((newPosts) {
+          page++;
+          final chats = (state as ChatLoading).oldChat;
+          chats.addAll(newPosts.data);
+          emit(ChatLoaded(chats));
+        });
+      } catch (e) {
+        print("Loading Failure + $e");
+        emit(ChatFailure([]));
+      }
+    }
+  }
+
+*/

@@ -29,8 +29,6 @@ class AuthenticationBloc
     SharedPreferences shref = await SharedPreferences.getInstance();
     var keyFirstLogin = shref.getBool('keyIsFirstLaunch');
     var token = shref.getString('token');
-    print("token of user");
-    print(token);
     if (keyFirstLogin == null || keyFirstLogin == true) {
       emit(state.copyWith(page: AuthenticationPage.intro));
     } else {
@@ -48,8 +46,8 @@ class AuthenticationBloc
   }
 
   getSIP(String value) async {
-    print('\n=================================================\n');
-    print(value);
+    // print('\n=================================================\n');
+    // print(value);
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
     String sipProxy = decodedData['pr'];
@@ -90,9 +88,6 @@ class AuthenticationBloc
 
   void saveToken(
       AuthenticationTokenSaved event, Emitter<AuthenticationState> emit) async {
-    print("START Logged");
-    print(event.token);
-    // emit(AuthenticationLoading());
     SharedPreferences _shared = await SharedPreferences.getInstance();
     _shared.setString('token', event.token);
     emit(state.copyWith(page: AuthenticationPage.main));

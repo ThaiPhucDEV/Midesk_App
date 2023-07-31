@@ -189,13 +189,8 @@ class TicketAPI {
         break;
     }
     try {
-      // var res =
-      //     await _apiDioHttpProvider.dioGetRequestWithV2(ConstantBase.filterTicket, params: params);
       var res = await _apiDioHttpProvider.dioGetRequest(url, params: params);
-      // if (res != null) {
       return res;
-      // }
-      // return {};
     } on TimeOutException catch (e) {
       return Future.error(e);
     } on AppException catch (e) {
