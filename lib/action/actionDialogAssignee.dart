@@ -88,7 +88,7 @@ class DialogAssignee {
                             itemBuilder: (context, index) => Card(
                               child: ListTile(
                                 onTap: () {
-                                  cubitTickets.reloadName(
+                                  cubitTickets.changeNameDepart(
                                     data: state.departments[index]['team_name']
                                         .toString(),
                                   );

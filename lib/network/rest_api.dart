@@ -156,11 +156,22 @@ class DioHttpProvider {
       responseJson = _returnResponse(res);
       print(responseJson.toString());
     } on DioError catch (e) {
-      print(e.response?.statusCode.toString());
-      print('try catch Api:::');
-      print(e.response?.data.toString());
+      print(e.error);
+      if (e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.connectionTimeout) {
+        print('Exception connecttimout or timeout');
+        throw TimeOutException(
+            message: "No internet!!! connectimeout or timeout");
+      }
       responseJson = _returnResponse(e.response);
-      responseJson = e.response!.data;
+      print('try catch Api::: $responseJson');
+      print('status code ${e.response!.statusCode}');
+      throw FetchDataException(message: e.message);
+      // print(e.response?.statusCode.toString());
+      // print('try catch Api:::');
+      // print(e.response?.data.toString());
+      // responseJson = _returnResponse(e.response);
+      // responseJson = e.response!.data;
     }
     return responseJson;
   }

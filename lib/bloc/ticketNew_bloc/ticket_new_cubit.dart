@@ -30,12 +30,12 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     await ticketRepo.fetchDepartmentsRepo().then((value) {
       emit(state.copyWith(state: StateStatus.success, departments: value));
       var dataOld = state.departments.toList();
-      for (var i = 0; i < dataOld.length; i++) {
-        if (dataOld[i]['countAgent'] == 0 ||
-            dataOld[i]['countAgent'] == null ||
-            dataOld[i]['countAgent'] == 'undefined') {
-          print('DELETE' + dataOld.removeAt(i).toString());
-          dataOld.removeAt(i);
+      for (var item = 0; item < dataOld.length; item++) {
+        if (dataOld[item]['countAgent'] == 0 ||
+            dataOld[item]['countAgent'] == null ||
+            dataOld[item]['countAgent'] == 'undefined') {
+          print('DELETE' + dataOld.removeAt(item).toString());
+          dataOld.removeAt(item);
         }
         emit(state.copyWith(departments2: dataOld));
       }

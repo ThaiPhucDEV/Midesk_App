@@ -174,9 +174,9 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.success));
   }
 
-  reloadName({String? data, String? data2}) {
+  changeNameDepart({String? data, String? agentName}) {
     emit(state.copyWith(
-        status: StateStatus.success, department: data, agent: data2));
+        status: StateStatus.success, department: data, agent: agentName));
   }
 
 //change id contact

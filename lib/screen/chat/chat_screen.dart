@@ -24,8 +24,10 @@ import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
   final SIPUAHelper? _helper;
+  ScrollController? scrollController = ScrollController();
   ChatsScreen(
     this._helper, {
+    this.scrollController,
     Key? key,
   }) : super(key: key);
   @override
@@ -35,7 +37,6 @@ class ChatsScreen extends StatefulWidget {
 class _ChatsScreenState extends State<ChatsScreen>
     with TickerProviderStateMixin
     implements SipUaHelperListener {
-  ScrollController scrollController = ScrollController();
   late TabController _tabbarController;
   final int _selectedIndex = 1;
   bool extend = false;
@@ -56,9 +57,9 @@ class _ChatsScreenState extends State<ChatsScreen>
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
 
   void setupScrollController() {
-    print(scrollController.position.extentAfter);
-    if (scrollController.position.pixels ==
-        scrollController.position.maxScrollExtent) {
+    print(widget.scrollController?.position.extentAfter);
+    if (widget.scrollController?.position.pixels ==
+        widget.scrollController?.position.maxScrollExtent) {
       _cubit.loadMoreChats();
     }
   }
@@ -77,7 +78,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     _cubit = context.read<ChatCubit>();
     _cubit.fetchChats(refresh: true);
     _controller = TextEditingController();
-    scrollController.addListener(setupScrollController);
+    widget.scrollController?.addListener(setupScrollController);
     _tabbarController = TabController(
       length: 4,
       vsync: this,
@@ -109,9 +110,9 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   void dispose() {
     _controller.removeListener(_onSearchChange);
-    scrollController.dispose();
-    super.dispose();
+    // widget.scrollController?.dispose();
     _tabbarController.dispose();
+    super.dispose();
   }
 
   @override
@@ -384,7 +385,7 @@ class _ChatsScreenState extends State<ChatsScreen>
       },
       child: ListView.builder(
         shrinkWrap: true,
-        controller: scrollController,
+        controller: widget.scrollController,
         itemBuilder: (context, index) {
           if (index == state.chats.length) {
             return Container(
@@ -394,8 +395,6 @@ class _ChatsScreenState extends State<ChatsScreen>
                   child: (state.canLoadmore == true)
                       ? Container(
                           margin: const EdgeInsets.symmetric(vertical: 15.0),
-                          width: 20,
-                          height: 20,
                           child: const CircularProgressIndicator(
                             color: kThemeApp,
                           ),
