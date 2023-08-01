@@ -36,7 +36,7 @@ class _ContactScreenState extends State<ContactScreen> {
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
-    controllerScroll?.addListener(_scrollListener);
+    controllerScroll.addListener(_scrollListener);
   }
 
   var _debounce = Debouncer();
@@ -51,9 +51,9 @@ class _ContactScreenState extends State<ContactScreen> {
   }
 
   void _scrollListener() {
-    print(controllerScroll?.position.extentAfter);
-    if (controllerScroll?.position.pixels ==
-        controllerScroll?.position.maxScrollExtent) {
+    print(controllerScroll.position.extentAfter);
+    if (controllerScroll.position.pixels ==
+        controllerScroll.position.maxScrollExtent) {
       _bloc.loadMoreContacts();
     }
   }
@@ -85,6 +85,9 @@ class _ContactScreenState extends State<ContactScreen> {
                   if (this.actionIcon.icon == Icons.search) {
                     this.actionIcon = const Icon(Icons.close);
                     this.appBarTitle = TextField(
+                      onSubmitted: (value) {
+                        onSearch();
+                      },
                       controller: _controller,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(

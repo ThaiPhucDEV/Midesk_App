@@ -252,7 +252,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         category: data, state: StateStatus.success, idCategory: idcate));
   }
 
-  Future onTapCategoryCubit(String data) async {
+  Future onTapCategoryCubit(String data, String id) async {
     List<String> select = state.onTapCategory.toList();
     if (!select.contains(data)) {
       select.add(data);

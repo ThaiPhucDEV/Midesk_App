@@ -65,15 +65,8 @@ class ItemContact extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(
-                flex: 2,
-                child: Column(
-                  children: [
-                    Text(DateCommon.formatTime(date),
-                        style: const TextStyle(color: Colors.grey)),
-                  ],
-                ),
-              )
+              Text(DateCommon.formatTime(date),
+                  style: const TextStyle(color: Colors.grey)),
             ],
           )
         ]),

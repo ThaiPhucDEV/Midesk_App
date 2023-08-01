@@ -1,3 +1,5 @@
+import 'package:get/get.dart';
+
 class Authorize {
   Map<String, dynamic> _permission = {};
   Map<String, dynamic> _roles = {};
@@ -37,8 +39,7 @@ class Authorize {
 
   bool IsViewDepartment(String key) {
     var temp = _roles[key];
-    return temp?.any(
-            (element) => element == "Admin_Mitekx" || element == "Supervisorx"
+    return temp?.any((element) => element == "adminx" || element == "Supervisor"
             //  ||
             // element == "Admin"
             ) ??

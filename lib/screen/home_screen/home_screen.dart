@@ -37,7 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // late NotificationCubit notifications;
   var auth = Authorize();
   late TicketNewCubit cubit;
-  ScrollController scrollController = ScrollController();
+  late ScrollController scrollController;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void dispose() {

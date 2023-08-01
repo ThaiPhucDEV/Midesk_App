@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:bloc/bloc.dart';
+import 'package:get/get.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
@@ -75,6 +76,8 @@ class TicketsCubit extends Cubit<TicketsState> {
           });
           msg.insert(0, msgNew);
           emit(state.copyWith(status: StateStatus.success, tickets: msg));
+        } else {
+          await fetchTickets(id: idTicket, filter: state.filter);
         }
       },
     );

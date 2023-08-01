@@ -346,7 +346,6 @@ class TicketAPI {
         "tag": newIdTags,
         "priority": priority,
         "status": status,
-        "category": category,
         // data: idRequester,
         "assign_agent": idAgent,
         "type_close": 1,

@@ -91,7 +91,7 @@ class _ItemTicketState extends State<ItemTicket>
                           isDeleted: widget.isDeleted))
                   .then((e) => setState(() {
                         isCount = isCount + 1;
-                        _cubit.loadTicketBack(id: id);
+                        // _cubit.loadTicketBack(id: id);
                       }));
             },
             child: _buildBody(context)));

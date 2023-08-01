@@ -167,7 +167,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               width: 80,
                               // Image.asset('assets/images/userunknow.png')
                               image:
-                                  'https://th.bing.com/th?id=OIP.icfi7Ly5Xwa7Dd4uDcD_eQHaKC&w=214&h=291&c=8&rs=1&qlt=90&o=6&pid=3.1&rm=2',
+                                  'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
                             ),
                           ),
                     info(
