@@ -19,7 +19,7 @@ import '../../navigation/Argument/agrument.dart';
 class ContactScreen extends StatefulWidget {
   ContactScreen({Key? key, this.controllerScroll}) : super(key: key);
 
-  ScrollController? controllerScroll = ScrollController();
+  ScrollController? controllerScroll;
   @override
   State<ContactScreen> createState() => _ContactScreenState();
 }
@@ -49,10 +49,12 @@ class _ContactScreenState extends State<ContactScreen> {
   }
 
   void _scrollListener() {
-    print(widget.controllerScroll?.position.extentAfter);
-    if (widget.controllerScroll?.position.pixels ==
-        widget.controllerScroll?.position.maxScrollExtent) {
-      _bloc.loadMoreContacts();
+    if (mounted) {
+      print(widget.controllerScroll?.position.extentAfter);
+      if (widget.controllerScroll?.position.pixels ==
+          widget.controllerScroll?.position.maxScrollExtent) {
+        _bloc.loadMoreContacts();
+      }
     }
   }
 

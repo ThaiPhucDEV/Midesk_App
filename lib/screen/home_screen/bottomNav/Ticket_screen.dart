@@ -27,7 +27,7 @@ import 'ticket/component/shimmer.dart';
 
 class TicketScreen extends StatefulWidget {
   TicketScreen({Key? key, this.scrollController}) : super(key: key);
-  ScrollController? scrollController = ScrollController();
+  ScrollController? scrollController;
   @override
   State<TicketScreen> createState() => _TicketScreenState();
 }
@@ -71,12 +71,15 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   void _scrollListener() {
-    print(widget.scrollController?.position.extentAfter);
-    if (widget.scrollController?.position.pixels ==
-        widget.scrollController?.position.maxScrollExtent) {
-      var data = User.fromJson(userMap);
-      var id = data.data_user.agent_id;
-      _cubit.loadmoreTicket(id: id);
+    if (mounted) {
+      print(widget.scrollController?.position.extentAfter);
+      if (widget.scrollController?.position.pixels ==
+          widget.scrollController?.position.maxScrollExtent) {
+        var data = User.fromJson(userMap);
+        var id = data.data_user.agent_id;
+
+        _cubit.loadmoreTicket(id: id);
+      }
     }
   }
 
@@ -91,15 +94,15 @@ class _TicketScreenState extends State<TicketScreen> {
           centerTitle: true,
           title: buildAppBar(state),
           backgroundColor: kAppBar,
-          // actions: [
-          //   IconButton(
-          //       padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
-          //       icon: const Icon(Icons.filter_alt),
-          //       onPressed: () {
-          //         return showdialog();
-          //         // ticketDropdownKey.currentContext.callTap();
-          //       })
-          // ],
+          actions: [
+            IconButton(
+                padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
+                icon: const Icon(Icons.filter_alt),
+                onPressed: () {
+                  return showdialog();
+                  // ticketDropdownKey.currentContext.callTap();
+                })
+          ],
         ),
         floatingActionButton: (authPermission.IsAdd('timeline'))
             ? FloatingActionButton(

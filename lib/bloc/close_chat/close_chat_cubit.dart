@@ -94,7 +94,7 @@ class CloseChatCubit extends Cubit<CloseChatState> {
             idCate: idCate ?? [sum],
             category: category ?? state.ticket.category,
             content: content ?? "",
-            idAgent: state.idAgent,
+            idAgent: idAgent ?? state.idAgent,
             idRequester: idRequester ?? state.ticket.requester,
             idTicket: idTicket,
             priority: priority ?? state.ticket.priority,

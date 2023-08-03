@@ -157,6 +157,8 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                                         int.parse(widget.chat),
                                                     priority:
                                                         state.ticket.priority,
+                                                    idAgent: state
+                                                        .ticket.assignAgent,
                                                     status: state.ticket.status)
                                               ]);
 

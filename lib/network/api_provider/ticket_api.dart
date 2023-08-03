@@ -405,7 +405,6 @@ class TicketAPI {
           //     body: formData);
           .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket',
               body: formData);
-
       print('KET QUA$result');
       return result;
     } on AppException catch (e) {

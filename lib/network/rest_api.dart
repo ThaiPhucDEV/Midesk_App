@@ -203,7 +203,7 @@ class DioHttpProvider {
     print("dioPostRequest $url");
     var responseJson;
     Map<String, String> headers = {
-      'Content-type': 'application/json',
+      'Content-Type': 'application/json',
       'Accept': 'application/json',
     };
     try {
@@ -213,13 +213,13 @@ class DioHttpProvider {
         queryParameters: params,
         // options: Options(contentType: 'multipart/form-data')
       );
-      print('Data of Respone:');
       print(res.toString());
       print("POST RESPONSE ${res.statusCode}");
       // if (res.statusCode == 401) {
       //   throw BadRequestException();
       // }
       responseJson = _returnResponse(res);
+      print('POST RESPONSE ' + responseJson.toString());
     } on DioError catch (e) {
       if (e.type == DioErrorType.receiveTimeout ||
           e.type == DioErrorType.connectionTimeout) {
@@ -231,6 +231,7 @@ class DioHttpProvider {
       print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
     }
+    print('data reponse POST request' + responseJson.toString());
     return responseJson;
   }
 

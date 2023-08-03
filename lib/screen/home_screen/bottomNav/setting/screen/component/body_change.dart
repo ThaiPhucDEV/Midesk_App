@@ -1,0 +1,240 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/setting_bloc/cubit/setting_state.dart';
+
+import '../../../../../../bloc/setting_bloc/cubit/setting_cubit.dart';
+import '../../../../../../libs/item_loading.dart';
+import '../../../../../../utils/app_string.dart';
+import 'build_textfield.dart';
+import 'build_textfieldConfirm.dart';
+
+class BodyChangePassword extends StatefulWidget {
+  const BodyChangePassword({super.key});
+
+  @override
+  State<BodyChangePassword> createState() => _BodyChangePasswordState();
+}
+
+class _BodyChangePasswordState extends State<BodyChangePassword> {
+  bool isHide = true;
+  late SettingCubit cubit;
+  @override
+  void initState() {
+    super.initState();
+    cubit = context.read<SettingCubit>();
+  }
+
+  TextEditingController oldPassCtroller = TextEditingController();
+  TextEditingController newPassCtroller = TextEditingController();
+  TextEditingController confirmPassCtroller = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    final _formkey = GlobalKey<FormState>();
+    return Container(
+      alignment: Alignment.topCenter,
+      child: SingleChildScrollView(
+        child: BlocConsumer<SettingCubit, SettingState>(
+          listener: (context, state) {
+            if (state.status == StatusSetting.successUpdate) {
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return Dialog(
+                    shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(20))),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 20.0),
+                      child: buildDialogSuccess(context),
+                    ),
+                  );
+                },
+              );
+            } else if (state.status == StatusSetting.updateFailed) {
+              showDialog(
+                context: context,
+                builder: (context) {
+                  return Dialog(
+                    shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(20))),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 20.0),
+                      child: buildDialogFailed(context, state.messager),
+                    ),
+                  );
+                },
+              );
+            }
+          },
+          builder: (context, state) {
+            return Stack(children: [
+              Container(
+                padding: const EdgeInsets.only(top: 30.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset(
+                      'assets/icon/unlockuser.svg',
+                      width: 120,
+                      height: 120,
+                    ),
+                    const SizedBox(height: 12.0),
+                    const Text(
+                      'Change Password',
+                      style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.bold),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 12.0),
+                      child: Text('Enter your new password to reset the old'),
+                    ),
+                    const Text('password'),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12.0, horizontal: 24),
+                      child: Form(
+                        key: _formkey,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            BuildTextField(
+                                title: 'Current Password',
+                                controller: oldPassCtroller),
+                            BuildTextField(
+                                title: 'New Password',
+                                controller: newPassCtroller),
+                            BuildTextFieldConfirm(
+                                title: 'Confirm Password',
+                                controller: confirmPassCtroller,
+                                controller2: newPassCtroller),
+                            // BuildTextField(
+                            //     title: 'Confirm Password',
+                            //     controller: confirmPassCtroller),
+                            Container(
+                              margin: const EdgeInsets.only(top: 24.0),
+                              width: 200,
+                              height: 40,
+                              child: ElevatedButton(
+                                  style: ButtonStyle(
+                                      backgroundColor:
+                                          MaterialStateProperty.all(kThemeApp),
+                                      shape: MaterialStateProperty.all<
+                                              RoundedRectangleBorder>(
+                                          RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(18.0),
+                                      ))),
+                                  onPressed: () async {
+                                    if (_formkey.currentState!.validate()) {
+                                      // cubit.init();
+                                      await cubit.updatePassword(
+                                          oldPassCtroller.text,
+                                          newPassCtroller.text);
+                                    }
+                                  },
+                                  child: const Text('UPDATE PASSWORD')),
+                            )
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (state.status == StatusSetting.loading)
+                loadingWidget(title: AppString.textUpdating),
+            ]);
+          },
+        ),
+      ),
+    );
+  }
+
+  Column buildDialogSuccess(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset('assets/images/checksuccess.png'),
+        const SizedBox(height: 12.0),
+        const Text(
+          'Congratulations !',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        SizedBox(
+          height: 20,
+        ),
+        const Text(
+          'Your password has been updated!',
+          textAlign: TextAlign.center,
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                  onPressed: () {
+                    Navigator.popUntil(
+                      context,
+                      (route) => route.isFirst,
+                    );
+                  },
+                  child: const Text('OK')),
+              TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    oldPassCtroller.clear();
+                    newPassCtroller.clear();
+                    confirmPassCtroller.clear();
+                  },
+                  child: const Text('Cancel'))
+            ],
+          ),
+        )
+      ],
+    );
+  }
+
+  Column buildDialogFailed(BuildContext context, String mess) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset('assets/images/failed.png'),
+        const SizedBox(height: 12.0),
+        const Text(
+          'Failed !',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          child: Text(
+            mess,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(right: 8.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text('OK')),
+            ],
+          ),
+        )
+      ],
+    );
+  }
+}

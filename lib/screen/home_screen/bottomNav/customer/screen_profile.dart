@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -95,6 +96,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
     if (buttonCallback != null) {
       buttonCallback!();
     }
+  }
+
+  final _numberOnlyRegex = RegExp(r'^[0-9]+$');
+
+  bool containsNonNumeric(String text) {
+    return !_numberOnlyRegex.hasMatch(text);
   }
 
   @override
@@ -848,6 +855,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
               title == "Phone" && value.length > 15) {
             return 'Phone length must be at least 8 characters \nand less than 15 characters';
           }
+          if (title == "Phone") {
+            bool hasNonNumeric = containsNonNumeric(value);
+            if (hasNonNumeric == true) {
+              return 'Phone number cannot contain characters';
+            }
+          }
+          if (title == "Email" && !value.contains("@")) {
+            return "Email should contains @";
+          }
           return null;
         },
         onChanged: (_) {},
@@ -1033,7 +1049,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   dialogEditItems(BuildContext context,
-      {required title,
+      {required String title,
       required String content,
       required Function submit,
       int? index,
@@ -1055,9 +1071,23 @@ class _ScreenProfileState extends State<ScreenProfile> {
               content: Form(
                 key: _formkey,
                 child: TextFormField(
+                  keyboardType: title == "Phone"
+                      ? TextInputType.number
+                      : TextInputType.text,
                   validator: (value) {
                     if (value!.isEmpty || value == '') {
                       return "Please enter value!";
+                    } else if (title == "Email" && !value.contains("@")) {
+                      return "Email should contains @";
+                    } else if (title == "Phone" && value.length < 8 ||
+                        title == "Phone" && value.length > 15) {
+                      return 'Phone must be more than 8 characters \nand less than 15 characters';
+                    }
+                    if (title == "Phone") {
+                      bool hasNonNumeric = containsNonNumeric(value);
+                      if (hasNonNumeric == true) {
+                        return 'Phone number cannot contain \ncharacters';
+                      }
                     }
                     return null;
                   },

@@ -16,7 +16,7 @@ import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
-import 'bottomNav/setting/Setting_screen.dart';
+import 'bottomNav/setting/screen/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
@@ -41,15 +41,6 @@ class _HomeScreenState extends State<HomeScreen> {
     // TODO: implement dispose
     super.dispose();
     scrollController.dispose();
-  }
-
-  @override
-  void initState() {
-    //getEnv();
-    scrollController = ScrollController();
-    //logout();
-    init();
-    super.initState();
   }
 
   init() async {
@@ -117,6 +108,19 @@ class _HomeScreenState extends State<HomeScreen> {
   //   final env = await AppEnvironment(version: 'v3').parseStringToMap(assetsFileName: '.env');
   //   print("Day la gia tri version khi chia ENV:  ${env}");
   // }
+  @override
+  void initState() {
+    //getEnv();
+    scrollController = ScrollController();
+    //logout();
+    init();
+    scrollController.addListener(() {
+      if (!mounted) return;
+      setState(() {});
+    });
+
+    super.initState();
+  }
 
   int selectedIndex = 0;
 

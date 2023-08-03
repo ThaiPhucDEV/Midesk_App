@@ -24,7 +24,7 @@ import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
   final SIPUAHelper? _helper;
-  ScrollController? scrollController = ScrollController();
+  ScrollController? scrollController;
   ChatsScreen(
     this._helper, {
     this.scrollController,
@@ -57,10 +57,12 @@ class _ChatsScreenState extends State<ChatsScreen>
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
 
   void setupScrollController() {
-    print(widget.scrollController?.position.extentAfter);
-    if (widget.scrollController?.position.pixels ==
-        widget.scrollController?.position.maxScrollExtent) {
-      _cubit.loadMoreChats();
+    if (mounted) {
+      print(widget.scrollController?.position.extentAfter);
+      if (widget.scrollController?.position.pixels ==
+          widget.scrollController?.position.maxScrollExtent) {
+        _cubit.loadMoreChats();
+      }
     }
   }
 

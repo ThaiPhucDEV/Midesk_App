@@ -448,8 +448,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             title: title ?? "")
         .then((value) async {
       emit(state.copyWith(images: [], files: []));
-      Ticketdetail data =
-          await ticketRepo.fetchTicketDetail(idTicket.toString());
+      var data = await ticketRepo.fetchTicketDetail(idTicket.toString());
       emit(state.copyWith(ticketstatus: StatusDetail.success, ticket: data));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: error));

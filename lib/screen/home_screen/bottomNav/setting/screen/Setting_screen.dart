@@ -8,14 +8,17 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
+import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
+import 'package:midesk/respository/setting_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/preference_utils.dart';
 //import 'package:package_info_plus/package_info_plus.dart';
-import '../../../../model/user/User.dart';
-import '../../../../utils/app_string.dart';
-import '../../../navigation/Argument/agrument.dart';
-import '../ticket/component/avatar_widget.dart';
+import '../../../../../model/user/User.dart';
+import '../../../../../utils/app_string.dart';
+import '../../../../navigation/Argument/agrument.dart';
+import '../../ticket/component/avatar_widget.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -141,6 +144,7 @@ class _SettingScreenState extends State<SettingScreen> {
     return Padding(
       padding: const EdgeInsets.all(8.0),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
@@ -208,11 +212,24 @@ class _SettingScreenState extends State<SettingScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
-                      // text(data: AppString.btnChangePassword),
+                      GestureDetector(
+                        child: buildTextPassword(
+                            data: AppString.btnChangePassword),
+                        onTap: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => BlocProvider(
+                                  create: (context) =>
+                                      SettingCubit(SettingRepo()),
+                                  child: ChangePasswordScreen(),
+                                ),
+                              ));
+                        },
+                      ),
                       ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             shape: const StadiumBorder(),
-                            // side: BorderSide(color: Colors.black, width: 0.6),
                             primary: kGreenColor,
                           ),
                           onPressed: () {
@@ -316,7 +333,7 @@ class _SettingScreenState extends State<SettingScreen> {
         arguments: ArgWebView(url, title));
   }
 
-  Padding text({required String data}) {
+  Widget buildTextPassword({required String data}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Text(

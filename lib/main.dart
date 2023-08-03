@@ -7,6 +7,7 @@ import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
+import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/libs/sip_ua.dart';
@@ -14,6 +15,7 @@ import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
 import 'package:midesk/respository/seemore_repository.dart';
+import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
@@ -127,6 +129,9 @@ class _MyAppState extends State<MyApp> {
             )),
         BlocProvider<ContactsCubit>(
             create: (context) => ContactsCubit(customersRepo),
+            child: ContactScreen()),
+        BlocProvider<SettingCubit>(
+            create: (context) => SettingCubit(SettingRepo()),
             child: ContactScreen()),
         BlocProvider<NotificationCubit>(
             create: (context) => NotificationCubit(notifiRepo, socket)),

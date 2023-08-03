@@ -19,7 +19,7 @@ import '../../../navigation/router.dart';
 
 class NotifiScreen extends StatefulWidget {
   NotifiScreen({Key? key, required this.controllerScroll}) : super(key: key);
-  ScrollController? controllerScroll = ScrollController();
+  ScrollController? controllerScroll;
   int? indexx;
   @override
   State<NotifiScreen> createState() => _NotifiScreenState();
@@ -57,10 +57,12 @@ class _NotifiScreenState extends State<NotifiScreen> {
   }
 
   void _scrollListener() {
-    print(widget.controllerScroll?.position.extentAfter);
-    if (widget.controllerScroll?.position.pixels ==
-        widget.controllerScroll?.position.maxScrollExtent) {
-      cubit.loadMoreNotifications(id: initUser());
+    if (mounted) {
+      print(widget.controllerScroll?.position.extentAfter);
+      if (widget.controllerScroll?.position.pixels ==
+          widget.controllerScroll?.position.maxScrollExtent) {
+        cubit.loadMoreNotifications(id: initUser());
+      }
     }
   }
 
