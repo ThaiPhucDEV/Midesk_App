@@ -1,3 +1,5 @@
+// ignore_for_file: unnecessary_this, unnecessary_null_comparison, non_constant_identifier_names
+
 import 'tags.dart';
 
 class TicketDetails {
@@ -11,11 +13,11 @@ class TicketDetails {
         message: json['message'],
         ticketdetail: (json['data'] != null)
             ? Ticketdetail.fromJson(json['data'])
-            : Ticketdetail.empty());
+            : const Ticketdetail.empty());
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['message'] = this.message;
     if (this.ticketdetail != null) {
       data['data'] = this.ticketdetail.toJson();
@@ -132,17 +134,17 @@ class Ticketdetail {
             : [],
         getTicketCategory: json['get_ticket_category'] != null
             ? GetTicketCategory.fromJson(json['get_ticket_category'])
-            : GetTicketCategory.empty(),
+            : const GetTicketCategory.empty(),
         getTicketAssign: json['get_ticket_assign'] != null
             ? GetTicketAssign.fromJson(json['get_ticket_assign'])
-            : GetTicketAssign.empty(),
+            : const GetTicketAssign.empty(),
         getTicketLabel: json['get_ticket_label'] != null
             ? Tags.fromJson(json['get_ticket_label'])
-            : Tags.empty());
+            : const Tags.empty());
   }
 
   Map<String, dynamic> toJson() {
-    final data = Map<String, dynamic>();
+    final data = <String, dynamic>{};
     data['id'] = id;
     data['ticket_id'] = ticketId;
     data['title'] = title;
@@ -255,7 +257,7 @@ class RequesterInfo {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['fullname'] = this.fullname;
     data['phone'] = this.phone;
     return data;
@@ -292,17 +294,17 @@ class GetTicketCategory {
     return GetTicketCategory(
         childrenLevel1: json['children_level_1'] != null
             ? ChildrenLevel.fromJson(json['children_level_1'])
-            : ChildrenLevel.empty(),
+            : const ChildrenLevel.empty(),
         childrenLevel2: json['children_level_2'] != null
             ? ChildrenLevel.fromJson(json['children_level_2'])
-            : ChildrenLevel.empty(),
+            : const ChildrenLevel.empty(),
         childrenLevel3: json['children_level_3'] != null
             ? ChildrenLevel.fromJson(json['children_level_3'])
-            : ChildrenLevel.empty());
+            : const ChildrenLevel.empty());
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     if (this.childrenLevel1 != null) {
       data['children_level_1'] = this.childrenLevel1.toJson();
     }
@@ -343,7 +345,7 @@ class ChildrenLevel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = this.id;
     data['name'] = this.name;
     data['parent'] = this.parent;
@@ -368,6 +370,10 @@ class GetTicketsDetail {
   final String content;
   final String type;
   final int dateCreate;
+  //
+  final String audio;
+  final List<dynamic> tag_content;
+  //
   final List<Attaments> attaments;
   final int private;
   final GetTicketsCreator getTicketCreator;
@@ -376,12 +382,16 @@ class GetTicketsDetail {
       this.content = "",
       this.type = "",
       this.dateCreate = -1,
+      this.audio = "",
+      this.tag_content = const [],
       this.attaments = const [],
       this.private = -1,
       this.getTicketCreator = const GetTicketsCreator.empty()});
   GetTicketsDetail(
       {required this.id,
       required this.dateCreate,
+      required this.audio,
+      required this.tag_content,
       required this.private,
       required this.content,
       required this.type,
@@ -389,10 +399,13 @@ class GetTicketsDetail {
       required this.getTicketCreator});
 
   factory GetTicketsDetail.fromJson(Map<String, dynamic> json) {
+    print("[DATA JSON] ${json.toString()}");
     return GetTicketsDetail(
         private: json['private'] ?? -1,
         id: json['id'] ?? 0,
         content: json['content'] ?? "",
+        audio: json['audio'] ?? "null",
+        tag_content: json['tag_content'] ?? [],
         type: json['type'] ?? "",
         dateCreate: json['datecreate'] ?? -1,
         attaments: json['attaments'] != null
@@ -402,14 +415,16 @@ class GetTicketsDetail {
             : [],
         getTicketCreator: json['get_tickets_creator'] != ""
             ? GetTicketsCreator.fromJson(json['get_tickets_creator'])
-            : GetTicketsCreator.empty());
+            : const GetTicketsCreator.empty());
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = this.id;
     data['private'] = this.private;
     data['content'] = this.content;
+    data['audio'] = this.audio;
+    data['tag_content'] = this.tag_content;
     data['type'] = this.type;
     if (this.attaments != null) {
       data['attaments'] = this.attaments.map((v) => v.toJson()).toList();
@@ -450,7 +465,7 @@ class Attaments {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['file_size'] = this.fileSize;
     data['file_extension'] = this.fileExtension;
     data['file_name'] = this.fileName;
@@ -487,7 +502,7 @@ class GetTicketsCreator {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = this.id;
     data['fullname'] = this.fullname;
     data['path'] = this.path;
@@ -508,7 +523,7 @@ class GetTicketAssign {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['id'] = this.id;
     data['fullname'] = this.fullname;
     return data;

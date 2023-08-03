@@ -100,7 +100,7 @@ class TicketAPI {
   var subfield = {"sub_field": "field:contact,field:creator,field:assign"};
   Future filterTicket(
       {TicketsFilter? filter,
-      int limit = 10,
+      int limit = 20,
       int page = 1,
       required int id}) async {
     Map<String, dynamic> params = {
@@ -134,7 +134,7 @@ class TicketAPI {
         params2 = {
           'filed': 'tag,createby',
           'order_by': 'id:desc,groupid:desc',
-          //'search': 'assign_agent<like>$id',
+          'search': 'assign_agent<like>$id',
           'search_or':
               'status<like>pending,status<like>open,status<like>new'
           // Dieu kien search
@@ -356,7 +356,6 @@ class TicketAPI {
           //     body: formData);
           .dioPostRequest('v3/chat/close/$idTicket', body: formData);
 
-      print('KET QUA$result');
       return result;
     } on AppException catch (e) {
       return Future.error(e);

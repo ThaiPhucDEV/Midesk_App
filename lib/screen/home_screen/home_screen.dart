@@ -1,4 +1,4 @@
-// ignore_for_file: use_build_context_synchronously, unused_local_variable
+// ignore_for_file: use_build_context_synchronously, unused_local_variable, prefer_interpolation_to_compose_strings
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -20,6 +20,8 @@ import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/service/file_local_txt/read_write_tag.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+//import 'package:package_info_plus/package_info_plus.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
@@ -117,6 +119,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> getDevicePushTokenVoIP() async {
     _deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
+    PreferenceUtils.setString("key-tokenFirebase", _deviceTokenVOIP);
     print("[Device Token Push VoIP:  $_deviceTokenVOIP]");
   }
 
@@ -142,16 +145,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   incomingCallSIP() {
     MifoneSdkFlutter.instance.setEventListener(
       (event) {
-        // String direct = MifoneSdkFlutter.instance.callDirect();
-        // if (direct == "INCOMING") {
-        //   String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-        //   String callId = MifoneSdkFlutter.instance.getCallId();
-        //   CallService().makeFakeCallInComing(callId: callId, name: remoteCall, phone: remoteCall);
-        //   CallService().listenerEvent(onEvent, context, callId, remoteCall);
-        // }
-        // print(
-        //     '----------------------------------- [TEST] ------------------------------------------');
-        // print(event.state.toString());
         MifoneSdkFlutter.instance.setEventListener(
           (event) {
             if (event.state.toString() == 'CallStateEnum.CONNECTING') {
@@ -353,7 +346,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     } else if (Platform.isAndroid) {
       AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
       print('====DEVICE ID===== ' + '${androidDeviceInfo.id}');
-      return androidDeviceInfo.id; // unique ID on Android
+      return androidDeviceInfo.id;
     }
     return null;
   }
@@ -389,8 +382,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         case 0:
           return TicketScreen();
         case 1:
-          return ChatsScreen(
-          );
+          return ChatsScreen();
         case 2:
           return ContactScreen();
         case 3:

@@ -5,21 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
-import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
-import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/app_string.dart';
-import 'package:simple_ripple_animation/simple_ripple_animation.dart';
-import '../../../../accessories/size/scale_size.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
@@ -81,15 +80,6 @@ class ChatPageChild extends State<ChatPage> {
         scrollController.position.maxScrollExtent) {
       _cubit.fetchDataLoadMore(id: widget.chats.id);
     }
-
-    // Dư ()
-    // if (scrollController.position.pixels != 0) {
-    //   var value = _cubit.getStateButton();
-    //   print("[======> ] $scrollController.position.pixels");
-    //   if (value == false) {
-    //     _cubit.showButton(true);
-    //   }
-    // }
   }
 
   // ignore: unused_field
@@ -190,18 +180,14 @@ class ChatPageChild extends State<ChatPage> {
                       physics: const BouncingScrollPhysics(),
                       controller: scrollController,
                       children: [
-                    for (var data in state.newListen) MessageView(chat: data, id: state.chatContact.id,),
+                    for (var data in state.newListen)
+                      MessageView(
+                        chat: data,
+                        id: state.chatContact.id,
+                      ),
                     for (var item in messageChat) ...[
-                      for (var chatView in item) MessageView(chat: chatView, id: state.chatContact.id),
-                      // Container(
-                      //   margin: const EdgeInsets.only(right: 12),
-                      //   alignment: Alignment.centerRight,
-                      //   child: Text(
-                      //     (item.first.name ?? ''),
-                      //     style: const TextStyle(
-                      //         fontSize: 13, fontWeight: FontWeight.bold),
-                      //   ),
-                      // ),
+                      for (var chatView in item)
+                        MessageView(chat: chatView, id: state.chatContact.id),
                       Align(
                         alignment: Alignment.center,
                         child: Text(
@@ -268,52 +254,8 @@ class ChatPageChild extends State<ChatPage> {
     return currentScroll >= (maxScroll * 0.9);
   }
 
-  Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
-      [bool voiceonly = false]) async {
-    if (phoneNumber == null || phoneNumber.isEmpty) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text('Target is empty.'),
-            content: const Text('Please enter a SIP URI or username!'),
-            actions: <Widget>[
-              TextButton(
-                child: const Text('Ok'),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-          );
-        },
-      );
-      return null;
-    }
-
-    final mediaConstraints = <String, dynamic>{'audio': true, 'video': true};
-
-    MediaStream mediaStream;
-
-    if (kIsWeb && !voiceonly) {
-      mediaStream =
-          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
-      mediaConstraints['video'] = false;
-      MediaStream userStream =
-          await navigator.mediaDevices.getUserMedia(mediaConstraints);
-      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
-    } else {
-      mediaConstraints['video'] = !voiceonly;
-      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-    }
-
-    // widget._helper!
-    //     .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
-    return null;
-  }
-
   AppBar buildAppBar(BuildContext context, ChatsPageState state) {
+    print('[CHAT PAGE]  ${widget.chats.toString()}');
     return AppBar(
       elevation: 0,
       backgroundColor: kThemeApp,
@@ -361,26 +303,21 @@ class ChatPageChild extends State<ChatPage> {
         ),
       ),
       actions: [
-        // IconButton(
-        //   icon: const Icon(null),
-        //   // icon: const Icon(Icons.local_phone),
-        //   onPressed: () {
-        //     customSnackBar(context);
-        //   },
-        // ),
-        // IconButton(
-        //   icon: const Icon(Icons.videocam),
-        //   onPressed: () {},
-        // ),
-        SizedBox(
-          width: 25,
-          child: Align(child: Icon(Icons.call)
-              //      Image.asset(
-              //   'assets/images/cam-recorder.png',
-              //   color: Colors.white,
-              // )
+        widget.chats.phone.isEmpty
+            ? IconButton(
+                //icon: const Icon(null),
+                icon: const Icon(null),
+                onPressed: () {
+                  //customSnackBar(context);
+                },
+              )
+            : IconButton(
+                //icon: const Icon(null),
+                icon: const Icon(Icons.local_phone),
+                onPressed: () {
+                  customSnackBar(context);
+                },
               ),
-        ),
         (state.status == Status.loading)
             ? PopupMenuButton(
                 padding: EdgeInsets.zero,
@@ -556,15 +493,48 @@ class ChatPageChild extends State<ChatPage> {
       androidBorderRadius: 30,
       actions: <BottomSheetAction>[
         BottomSheetAction(
-            title: widget.chats.phone.isEmpty
-                ? const Text('Null Phone')
-                : Text(
-                    widget.chats.phone,
-                    style: const TextStyle(color: Colors.blue),
-                  ),
+            title: Text(
+              widget.chats.phone,
+              style: const TextStyle(color: Colors.blue),
+            ),
             onPressed: (context) {
-              _handleCall(context, '8007');
-              // Navigator.of(context).pop();
+              Navigator.of(context).pop();
+              if (MifoneSdkFlutter.instance
+                      .getRegisteredState()
+                      .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+                  MifoneSdkFlutter.instance
+                      .getRegisteredState()
+                      .contains("RegistrationStateEnum.NONE") ||
+                  MifoneSdkFlutter.instance
+                      .getRegisteredState()
+                      .contains("RegistrationStateEnum.UNREGISTERED")) {
+                Fluttertoast.showToast(
+                  msg: "User is not logged in connection!",
+                  toastLength: Toast.LENGTH_SHORT,
+                  gravity: ToastGravity.BOTTOM,
+                  timeInSecForIosWeb: 1,
+                  backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+                  textColor: Colors.white,
+                  fontSize: 16.0,
+                );
+              } else if (MifoneSdkFlutter.instance
+                  .getRegisteredState()
+                  .contains("RegistrationStateEnum.REGISTERED")) {
+                MifoneSdkFlutter.instance
+                    .makeCall(widget.chats.phone); // 0768673001 // 0938790617
+                Navigator.push(
+                    context,
+                    CupertinoPageRoute(
+                      builder: (context) => CallScreenWidget(widget.chats.phone),
+                    ));
+              }
+              // MifoneSdkFlutter.instance
+              //     .makeCall("0938790617"); // 0768673001 // 0938790617
+              // Navigator.push(
+              //     context,
+              //     CupertinoPageRoute(
+              //       builder: (context) => CallScreenWidget("0938790617"),
+              //     ));
             }),
       ],
       cancelAction: CancelAction(

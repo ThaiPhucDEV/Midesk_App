@@ -100,6 +100,7 @@ class LocalNotificationService {
       required String body,
       required String payload}) async {
     final details = await _notificationDetails();
+    print('[showNotificationWithPayload]  $payload');
     await _localNotificationService.show(id, title, body, details,
         payload: payload);
   }
@@ -110,6 +111,7 @@ class LocalNotificationService {
       required String body,
       required String payload}) async {
     final details = await _notificationDetails();
+    print('[showNotification]  $payload');
     await _localNotificationService.show(id, title, body, details,
         payload: payload);
   }
@@ -121,11 +123,7 @@ class LocalNotificationService {
 
   void onSelectNotification(String? payload) {
     print('payload $payload');
-    // var db = DataParam.fromJson(payload);
     var data = jsonDecode(payload!);
-//SHow screen when have payload
-    // var dataTitle = data['title'].toString().split('-');
-    // var dataTitle2 = dataTitle.last.trim();
     if (payload != null && payload.isNotEmpty) {
       var naviKey = locator<NavigationService>().navigatorKey;
       naviKey.currentState!.pushNamed('/' + data['name_router'],
@@ -135,19 +133,4 @@ class LocalNotificationService {
           ));
     }
   }
-
-  // void onSelectNotification(String? payload) {
-  //   print('[PAYLOAD] $payload');
-
-  //   // var db = DataParam.fromJson(payload);
-  //   var data = jsonDecode(payload!);
-
-  //   //SHow screen when have payload
-  //   if (payload != null && payload.isNotEmpty) {
-  //     var naviKey = locator<NavigationService>().navigatorKey;
-  //     naviKey.currentState!.pushNamed(data['name_router'],
-  //         arguments: ArgDetailTicket(
-  //             index: 2, id: data['id'], titleTicket: data['title']));
-  //   }
-  // }
 }

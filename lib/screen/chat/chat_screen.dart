@@ -201,7 +201,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                   Material(
                     color: Colors.grey[200],
                     child: SizedBox(
-                      height: 30,
+                      height: SizeExtension.sizeBox(20),
                       child: TabBar(
                         indicatorColor: kThemeApp,
                         labelColor: Colors.black,
@@ -244,9 +244,9 @@ class _ChatsScreenState extends State<ChatsScreen>
           child: Column(
             children: [
               Material(
-                color: Colors.grey[200],
+                color: const Color.fromARGB(255, 245, 245, 245),
                 child: SizedBox(
-                  height: 30,
+                  height: SizeExtension.sizeBox(45),
                   child: TabBar(
                     onTap: (index) {
                       switch (index) {

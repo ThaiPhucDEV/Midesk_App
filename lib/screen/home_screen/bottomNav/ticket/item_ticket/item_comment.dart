@@ -1,7 +1,7 @@
-// ignore_for_file: prefer_is_empty, must_be_immutable, sort_child_properties_last
+// ignore_for_file: prefer_is_empty, must_be_immutable, sort_child_properties_last, non_constant_identifier_names
 
 import 'dart:io';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -27,12 +27,16 @@ class ItemComment extends StatefulWidget {
       required this.name,
       required this.title,
       required this.date,
+      required this.audio,
+      required this.tag_content,
       this.file,
       required this.private,
       required this.image})
       : super(key: key);
   dynamic name, title, date, image;
   int private;
+  String audio;
+  List<dynamic> tag_content;
   List<Attaments>? file;
   @override
   State<ItemComment> createState() => _ItemCommentState();
@@ -40,6 +44,16 @@ class ItemComment extends StatefulWidget {
 
 class _ItemCommentState extends State<ItemComment> {
   late TicketDetailCubit cubit;
+  AudioPlayer player = AudioPlayer();
+  double _currentSliderValue = 0.0;
+  String _currentTime = '00:00';
+  String _totalTime = '00:00';
+  bool _isPlaying = false;
+  bool isComplete = false;
+  bool isPause = false;
+  late Duration currDuration;
+
+  double _sliderValue = 0.0;
   @override
   void initState() {
     // TODO: implement initState
@@ -47,14 +61,90 @@ class _ItemCommentState extends State<ItemComment> {
     cubit = context.read<TicketDetailCubit>();
   }
 
+  Widget buildContextIOS(String audio, String htmlTitle) {
+    print("[DEBUG AUDIO]  $audio");
+    return audio.contains("null")
+        ? HtmlWidget(
+            htmlTitle,
+            onTapUrl: (p0) {
+              Navigator.push(
+                  context,
+                  CupertinoPageRoute(
+                      builder: (context) => ScreenWebView(
+                            url: p0,
+                            title: p0,
+                          )));
+              return true;
+            },
+          )
+        : Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  icon: _isPlaying ? Icon(Icons.pause) : Icon(Icons.play_arrow),
+                  onPressed: () {
+                    setState(() {
+                      _isPlaying = !_isPlaying;
+                    });
+                  },
+                ),
+                Expanded(
+                  child: Slider(
+                    value: _sliderValue,
+                    onChanged: (value) {
+                      setState(() {
+                        _sliderValue = value;
+                      });
+                    },
+                    min: 0.0,
+                    max: 100.0,
+                  ),
+                ),
+              ],
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(_currentTime, style: TextStyle(fontSize: 18)),
+                Text(_totalTime, style: TextStyle(fontSize: 18)),
+              ],
+            ),
+          ],
+        ),
+      );
+  }
+
+  // void convertOggToWav(String oggUrl) async {
+  //   final Directory tempDir = Directory.systemTemp;
+  //   final String oggFilePath = '${tempDir.path}/temp_audio.ogg';
+  //   final String wavFilePath = '${tempDir.path}/temp_audio.wav';
+  //   await FFmpegKit.execute('-i $oggUrl $oggFilePath');
+  //   FFmpegKit.execute('-y -i $oggFilePath -c:a pcm_s16le $wavFilePath')
+  //       .then((session) async {
+  //     final returnCode = await session.getReturnCode();
+  //     await player.play(DeviceFileSource(wavFilePath));
+  //     print('played');
+  //     if (ReturnCode.isSuccess(returnCode)) {
+  //     } else if (ReturnCode.isCancel(returnCode)) {
+  //       print('wav path cancel: $wavFilePath');
+  //       // CANCEL
+  //     } else {
+  //       print('wav path error: $wavFilePath');
+  //       // ERROR
+  //     }
+  //   });
+  // }
+
   @override
   Widget build(BuildContext context) {
+    print("[DEBUG TICKET DETAIL]  ${widget.title}");
     return InkWell(
       onTap: () {
         cubit.changeVisible(payload: true);
-        // setState(() {
-        //   isVisible = !isVisible;
-        // });
       },
       child: Container(
         decoration: BoxDecoration(
@@ -109,29 +199,23 @@ class _ItemCommentState extends State<ItemComment> {
           ),
           Padding(
               padding: const EdgeInsets.only(top: 10.0, bottom: 5.0),
-              // child: buildDetailHTML(context, widget.title)),
               child: Builder(
                 builder: (context) {
-                  //print("[CONTEXT]  ${widget.title}");
-                  return HtmlWidget(
-                    widget.title,
-                    // onTapImage: (p0) {
-                    //   Navigator.push(
-                    //       context,
-                    //       CupertinoPageRoute(
-                    //           builder: (context) => ImageMore(src: '$p0')));y
-                    // },
-                    onTapUrl: (p0) {
-                      Navigator.push(
-                          context,
-                          CupertinoPageRoute(
-                              builder: (context) => ScreenWebView(
-                                    url: p0,
-                                    title: p0,
-                                  )));
-                      return true;
-                    },
-                  );
+                  return Platform.isIOS
+                      ? buildContextIOS(widget.audio, widget.title)
+                      : HtmlWidget(
+                          widget.title,
+                          onTapUrl: (p0) {
+                            Navigator.push(
+                                context,
+                                CupertinoPageRoute(
+                                    builder: (context) => ScreenWebView(
+                                          url: p0,
+                                          title: p0,
+                                        )));
+                            return true;
+                          },
+                        );
                 },
               )),
           widget.file?.length != 0
@@ -151,7 +235,8 @@ class _ItemCommentState extends State<ItemComment> {
                       padding: EdgeInsets.zero,
                       physics: const BouncingScrollPhysics(),
                       scrollDirection: Axis.horizontal,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 1,
                         mainAxisSpacing: 4.0,
                         mainAxisExtent: 70.0,
@@ -172,7 +257,8 @@ class _ItemCommentState extends State<ItemComment> {
                               functionCommon()
                                   .iconFile(widget.file?[index].fileExtension),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4.0),
                                 child: Text(
                                     widget.file?[index].fileOriginal
                                             .toString() ??
@@ -197,7 +283,7 @@ class _ItemCommentState extends State<ItemComment> {
 Future openFile(BuildContext context,
     {required String name, required String url, String? fileName}) async {
   print('[TEST] onTab:  $url');
-  if (name.contains('png')|| name.contains('jpg')) {
+  if (name.contains('png') || name.contains('jpg')) {
     Navigator.push(
       context,
       MaterialPageRoute(
