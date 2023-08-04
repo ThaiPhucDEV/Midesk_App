@@ -130,7 +130,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   dispose() {
     // socket.dispose();
   }
-
+  List dataTotal = [];
   Future<void> filter(String? time, String? priority, List<String>? status,
       String? requesterId, String? assignAgents, String? departmentId) async {
     emit(state.copyWith(status: StateStatus.loading));
@@ -158,8 +158,13 @@ class TicketsCubit extends Cubit<TicketsState> {
         status, requesterId, assignAgents, departmentId);
     print("Data::: $data2");
     emit(state.copyWith(
-        tickets: data2, status: StateStatus.success, filter: state.filter));
+        tickets: data2,
+        status: StateStatus.success,
+        filter: state.filter,
+        dataTotal: dataTotal));
   }
+
+  List departments = [];
 
 /*-----tickets------*/
   void loadmoreTicket({TicketsFilter? filter, int? id}) async {
@@ -228,6 +233,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       pendingCount = dataCount[3]['PendingTickets'] as int;
       emit(state.copyWith(
           status: StateStatus.success, dataTotal: value['data']['data2']));
+      dataTotal = value['data']['data2'];
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });
@@ -320,7 +326,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future fetchDepartmentsCubit() async {
     await repository.fetchDepartmentsRepo().then((value) {
-      state.departments = value;
+      departments = value;
       print('DEPARTMENTSSSSS: ${state.departments}');
       emit(state.copyWith(status: StateStatus.success, departments: value));
     }).onError((String error, stackTrace) {

@@ -10,6 +10,7 @@ import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/setting/screen/Setting_screen.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 
 import '../../libs/src/sip_ua_helper.dart';
@@ -18,10 +19,7 @@ import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
-import 'bottomNav/setting/screen/Setting_screen.dart';
-import 'bottomNav/Ticket_screen.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-
+import 'bottomNav/ticket/Ticket_screen.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
 class HomeScreen extends StatefulWidget {
