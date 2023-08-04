@@ -433,6 +433,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.9.4"
+  dropdown_search:
+    dependency: "direct main"
+    description:
+      name: dropdown_search
+      sha256: "55106e8290acaa97ed15bea1fdad82c3cf0c248dd410e651f5a8ac6870f783ab"
+      url: "https://pub.dev"
+    source: hosted
+    version: "5.0.6"
   email_validator:
     dependency: "direct main"
     description:
@@ -1221,7 +1229,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: dd34b77ed2e56db6ab3a79d6e78a93595393ccf9
+      resolved-ref: "9cab426d0593908857b87831ce835e7b45123771"
       url: "https://bitbucket.org/mitek-mobile-app/flutter-webrtc-dart.git"
     source: git
     version: "0.0.1"

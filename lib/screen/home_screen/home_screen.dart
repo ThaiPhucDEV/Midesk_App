@@ -1,15 +1,17 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+
 import '../../libs/src/sip_ua_helper.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
@@ -95,8 +97,8 @@ class _HomeScreenState extends State<HomeScreen> {
     String appId = '12312312312312';
     String token = 'StringTokenFCM';
     String? deviceName = await _getDeviceName();
-    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName!, platform, appId, token);
+    // MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+    //     domain, deviceName!, platform, appId, token,false);
   }
 
   // void logout() {
