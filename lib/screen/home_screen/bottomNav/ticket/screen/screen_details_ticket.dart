@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
-import 'dart:ui';
+
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -11,11 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get_connect/http/src/utils/utils.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/accessories/style/themes.dart' as Style;
-import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
+import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
@@ -29,24 +26,19 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_stat
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
+import 'package:midesk/utils/funtion_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
-import '../../../../../accessories/size/scale_size.dart';
+
 import '../../../../../action/actionStatus.dart';
-import '../../../../../bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
-import '../../../../../libs/debounce.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
-import '../../../../../service/socket/socket_service_chat.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../navigation/Argument/agrument.dart';
-import 'package:midesk/utils/funtion_common.dart';
-
 import '../component/shimmer.dart';
 
 // ignore: must_be_immutable
@@ -429,7 +421,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               Radius.circular(10.0))),
                                                                   child:
                                                                       Container(
-                                                                          padding: const EdgeInsets.fromLTRB(
+                                                                          padding: const EdgeInsets
+                                                                              .fromLTRB(
                                                                               25,
                                                                               20,
                                                                               25,
@@ -477,7 +470,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                 : Colors.grey,
                                                             borderRadius:
                                                                 const BorderRadius
-                                                                        .all(
+                                                                    .all(
                                                                     Radius.circular(
                                                                         25.0))),
                                                         width: 20,
@@ -684,7 +677,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                 selectedRadioStatus:
                                                                     state.ticket
                                                                         .status
-                                                                        .toString()),
+                                                                        .toString()
+                                                            ),
                                                             icon:
                                                                 iconDangerous()))
                                                   ],
@@ -801,7 +795,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                         borderRadius:
                                                                             BorderRadius.circular(5)),
                                                                     labelPadding: const EdgeInsets
-                                                                            .symmetric(
+                                                                        .symmetric(
                                                                         horizontal:
                                                                             3),
                                                                     label: Text(
@@ -1000,7 +994,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                       color: kWhiteColor,
                                                       border: Border.all(
                                                           color: const Color
-                                                                  .fromARGB(255,
+                                                              .fromARGB(255,
                                                               168, 168, 168)),
                                                     )),
                                                     Container(
@@ -1201,7 +1195,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             _cubit.actionAlertUpdate();
                             _cubit.closeAlert();
                           },
-                        )
+                        ),
                       ],
                       content: const SizedBox(
                           child: Text(

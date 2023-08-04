@@ -2,10 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
-import 'package:midesk/network/api_provider/ticket_api.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
+import 'package:midesk/network/api_provider/ticket_api.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/utils/app_string.dart';
 
@@ -31,6 +31,82 @@ class TicketRepository {
     } on PageNotFoundException {
       return Future.error(AppString.textSearchFailNameContact);
     }
+  }
+
+  Future<List<Tickets>> getTicketFilter(
+      String? startDate,
+      String? endDate,
+      String? priority,
+      List<String>? status,
+      String? requesterId,
+      String? assignAgents,
+      String? departmentId) async {
+    Map<String, dynamic> params = {};
+    params['page'] = 1;
+    params['order_by'] = 'id:desc';
+
+    if (startDate != null && endDate != null) {
+      params['date'] = '$startDate<=>$endDate';
+    }
+
+    if (status != null && status.isNotEmpty) {
+      String stringField = '';
+      for (int i = 0; i < status.length; ++i) {
+        if (i < status.length - 1) {
+          stringField += 'status<like>${status[i].toLowerCase()},';
+        } else {
+          stringField += 'status<like>${status[i].toLowerCase()}';
+        }
+      }
+      params['search_or'] = stringField;
+    }
+
+    if (departmentId != null ||
+        requesterId != null ||
+        assignAgents != null ||
+        priority != null) {
+      params['search'] = "";
+    }
+
+    if (departmentId != null) {
+      params['search'] += 'assign_team<=>$departmentId';
+    }
+
+    if (requesterId != null) {
+      params['search'] += 'requester<=>$requesterId,';
+    }
+
+    if (assignAgents != null) {
+      params['search'] += 'assign_agent<=>$assignAgents';
+    }
+
+    if (priority != null) {
+      String idPri = "";
+      switch (priority) {
+        case "Urgent":
+          idPri = "1";
+          break;
+        case "High":
+          idPri = "2";
+          break;
+        case "Medium":
+          idPri = "3";
+          break;
+        case "Low":
+          idPri = "4";
+          break;
+      }
+      params['search'] += 'priority<=>$idPri';
+    }
+
+    final res = (await api.filterTickets(params));
+    final List<Tickets> resFilter = [];
+    res.forEach((element) {
+      resFilter.add(Tickets.fromRawJson(element));
+    });
+    print('repo called');
+
+    return resFilter;
   }
 
 //create ticket
@@ -120,7 +196,7 @@ class TicketRepository {
           .map((e) => NestedMenuItem.fromJson(e))
           .toList();
     } on AppException catch (e) {
-      print('this is CATCH getLabels' + e.toString());
+      print('this is CATCH getLabels$e');
       Future.error(e.toString());
     }
     return [NestedMenuItem.empty()];
@@ -379,7 +455,7 @@ class TicketRepository {
     try {
       var rs;
       rs = await api.closeChat(id);
-      print('=DATA CLOS CHAT' + rs.toString());
+      print('=DATA CLOS CHAT$rs');
       return rs;
     } catch (e) {
       throw e;
@@ -475,6 +551,11 @@ class TicketRepository {
       print(e.message);
       return Future.error(e);
     }
+  }
+
+  Future<List<dynamic>> fetchAgentByNameRepo(String name) async {
+    final response = await api.fetchAgentByNameApi(name);
+    return response['data']['data'];
   }
 
   //-- get agent by department --//

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
@@ -28,6 +29,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   Future fetchDepartmentsCubit() async {
     var data = await ticketRepo.fetchDepartmentsRepo();
+
     emit(state.copyWith(state: StateStatus.success, departments: data));
   }
 

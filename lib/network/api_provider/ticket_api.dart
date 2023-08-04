@@ -41,6 +41,14 @@ class TicketAPI {
     }
   }
 
+  Future<List<dynamic>> filterTickets(Map<String, dynamic> params) async {
+    final List res = (await _apiDioHttpProvider.dioGetRequest(
+        ConstantBase.filterTicketAPI,
+        params: params))['data']['data'];
+    print('api called: $res');
+    return res;
+  }
+
   // ==> {1} v3
   Future classifyCommentApi(
       {required ClassifyComment classify,
@@ -539,6 +547,13 @@ class TicketAPI {
     } on AppException catch (e) {
       return Future.error(e.toString());
     }
+  }
+
+  Future<dynamic> fetchAgentByNameApi(String name) async {
+    Map<String, dynamic> params = {"search": "fullname<like>$name"};
+    final response = await _apiDioHttpProvider
+        .dioGetRequest(ConstantBase.fetchAgentByName, params: params);
+    return response;
   }
 
   ///--- Get Agent by id Department--
