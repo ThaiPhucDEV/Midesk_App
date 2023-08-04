@@ -137,13 +137,13 @@ class TicketsCubit extends Cubit<TicketsState> {
       DateTime endDateObj = DateTime.now();
       DateTime? startDateObj;
       switch (time) {
-        case "Hôm nay":
+        case "Today":
           startDateObj = endDateObj;
           break;
-        case "1 tuần":
+        case "1 week":
           startDateObj = endDateObj.subtract(const Duration(days: 7));
           break;
-        case "1 tháng":
+        case "1 month":
           startDateObj = endDateObj.subtract(const Duration(days: 30));
           break;
       }
