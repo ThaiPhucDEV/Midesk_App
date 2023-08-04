@@ -268,6 +268,20 @@ class ContactsCubit extends Cubit<ContactsState> {
     emit(state.copyWith(isEdit: !check));
   }
 
+  Future deleteContact(int id) async {
+    await contactsRepo.deleteContactRepo(id).then((value) {
+      emit(state.copyWith(
+        status: StateStatusContact.actionSuccess,
+        message: 'Delete Successfully!',
+      ));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+        status: StateStatusContact.actionFailure,
+        message: 'Delete Failed!',
+      ));
+    });
+  }
+
   Future fetchContacts({int page = 1, bool refresh = false}) async {
     emit(state.copyWith(page: 1));
     if (refresh == true) {

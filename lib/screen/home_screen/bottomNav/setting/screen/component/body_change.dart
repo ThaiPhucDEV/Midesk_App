@@ -32,7 +32,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
 
   @override
   Widget build(BuildContext context) {
-    final _formkey = GlobalKey<FormState>();
+    final formkey = GlobalKey<FormState>();
     return Container(
       alignment: Alignment.topCenter,
       child: SingleChildScrollView(
@@ -40,6 +40,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
           listener: (context, state) {
             if (state.status == StatusSetting.successUpdate) {
               showDialog(
+                barrierDismissible: false,
                 context: context,
                 builder: (context) {
                   return Dialog(
@@ -54,6 +55,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
               );
             } else if (state.status == StatusSetting.updateFailed) {
               showDialog(
+                barrierDismissible: false,
                 context: context,
                 builder: (context) {
                   return Dialog(
@@ -77,6 +79,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                   children: [
                     SvgPicture.asset(
                       'assets/icon/unlockuser.svg',
+                      color: Colors.grey[400],
                       width: 120,
                       height: 120,
                     ),
@@ -85,7 +88,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                       'Change Password',
                       style: TextStyle(
                           color: Colors.black,
-                          fontSize: 14.0,
+                          fontSize: 18.0,
                           fontWeight: FontWeight.bold),
                     ),
                     const Padding(
@@ -97,7 +100,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                       padding: const EdgeInsets.symmetric(
                           vertical: 12.0, horizontal: 24),
                       child: Form(
-                        key: _formkey,
+                        key: formkey,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -129,7 +132,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                                             BorderRadius.circular(18.0),
                                       ))),
                                   onPressed: () async {
-                                    if (_formkey.currentState!.validate()) {
+                                    if (formkey.currentState!.validate()) {
                                       // cubit.init();
                                       await cubit.updatePassword(
                                           oldPassCtroller.text,
@@ -146,7 +149,9 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                 ),
               ),
               if (state.status == StatusSetting.loading)
-                loadingWidget(title: AppString.textUpdating),
+                Container(
+                    margin: const EdgeInsets.only(top: 180),
+                    child: loadingWidget(title: AppString.textUpdating)),
             ]);
           },
         ),

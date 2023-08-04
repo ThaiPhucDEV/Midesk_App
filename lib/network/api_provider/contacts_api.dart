@@ -314,4 +314,14 @@ class ContactAPI {
       return Future.error(e);
     }
   }
+
+  deleteContact(int id) async {
+    try {
+      var rs = await _apiDioHttpProvider.dioDeleteRequest('v3/contact/$id');
+
+      return rs;
+    } catch (e) {
+      return Future.error(e);
+    }
+  }
 }

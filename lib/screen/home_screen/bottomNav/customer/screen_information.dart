@@ -37,6 +37,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
     AppString.textTicket,
     // AppString.textActivity
   ];
+
   final _dbTab2 = [AppString.textProfile, AppString.textTicket];
   @override
   void initState() {
@@ -208,29 +209,54 @@ class _ScreenInformationState extends State<ScreenInformation> {
                         },
                       ),
                     if (DefaultTabController.of(context).index == 0)
-                      PopupMenuButton<int>(
-                        itemBuilder: (context) => [
-                          PopupMenuItem(
-                            value: 1,
-                            child: Text(
-                              state.isEdit ? "Unedit" : "Edit",
-                              style: const TextStyle(
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w500),
-                            ),
-                          ),
-                        ],
-                        onSelected: (int menu) {
-                          if (menu == 1) {
-                            _cubit.isEdit(state.isEdit);
-                          }
-                        },
-                        icon: const Icon(
-                          Icons.more_vert_rounded,
-                          color: Colors.white,
-                        ),
-                        offset: const Offset(40, 50.0),
-                      )
+                      auth.IsEdit('contact')
+                          ? PopupMenuButton<int>(
+                              itemBuilder: (context) => [
+                                PopupMenuItem(
+                                  value: 1,
+                                  child: Text(
+                                    state.isEdit ? "Unedit" : "Edit",
+                                    style: const TextStyle(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500),
+                                  ),
+                                ),
+                                const PopupMenuItem(
+                                  value: 2,
+                                  child: Text(
+                                    'Delete',
+                                    style: TextStyle(
+                                        color: Colors.black,
+                                        fontWeight: FontWeight.w500),
+                                  ),
+                                ),
+                              ],
+                              onSelected: (int menu) {
+                                if (menu == 1) {
+                                  _cubit.isEdit(state.isEdit);
+                                }
+                                if (menu == 2) {
+                                  _cubit.deleteContact(widget.id).then((value) {
+                                    Future.delayed(const Duration(seconds: 1),
+                                        () {
+                                      Navigator.pop(context);
+                                    });
+                                  });
+                                }
+                              },
+                              icon: const Icon(
+                                Icons.more_vert_rounded,
+                                color: Colors.white,
+                              ),
+                              offset: const Offset(40, 50.0),
+                            )
+                          : PopupMenuButton(
+                              enabled: false,
+                              icon: const Text(''),
+                              itemBuilder: (context) {
+                                return [];
+                              },
+                            )
                   ],
                 ),
               ],

@@ -34,7 +34,7 @@ class _BuildTextFieldState extends State<BuildTextFieldConfirm> {
           TextFormField(
             validator: (data) {
               if (data!.isEmpty) {
-                return "No empty, Please enter value!";
+                return "Empty, Please enter value!";
               }
               if (widget.controller.text != widget.controller2.text) {
                 return "Password don't match !";

@@ -259,20 +259,31 @@ class DioHttpProvider {
   Future<dynamic> dioDeleteRequest(String constantBase,
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
-    Response res = await dio!.delete(
-      constantBase,
-      data: body,
-      options: Options(
-        followRedirects: false,
-        validateStatus: (status) {
-          return status! < 500;
-        },
-      ),
-      queryParameters: params,
-    );
-    responseJson = _returnResponse(res);
-    print("Delete RESPONSE ${res.statusCode}");
-    responseJson = _returnResponse(res);
+    try {
+      Response res = await dio!.delete(
+        constantBase,
+        data: body,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        ),
+        queryParameters: params,
+      );
+      responseJson = _returnResponse(res);
+      print("Delete RESPONSE ${res.statusCode}");
+    } on DioError catch (e) {
+      if (e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.connectionTimeout) {
+        print('Exception connecttimout or timeout');
+        throw TimeOutException(
+            message: "No internet!!! connectimeout or timeout");
+      }
+      responseJson = _returnResponse(e.response);
+      print('status code ${e.response!.statusCode}');
+      throw FetchDataException(message: e.message);
+    }
     return responseJson;
   }
 

@@ -29,7 +29,7 @@ class _BuildTextFieldState extends State<BuildTextField> {
           TextFormField(
             validator: (data) {
               if (data!.isEmpty) {
-                return "No empty, Please enter value!";
+                return "Empty, Please enter value!";
               } else if (widget.title == "New Password" && data.length < 7) {
                 return "Password must be more than 6 characters";
               }
@@ -37,6 +37,7 @@ class _BuildTextFieldState extends State<BuildTextField> {
             obscureText: isHide,
             controller: widget.controller,
             decoration: InputDecoration(
+                // hintText: widget.title,
                 prefixIcon: Icon(Icons.lock),
                 suffixIcon: GestureDetector(
                   onTap: () {

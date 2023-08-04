@@ -390,15 +390,16 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         //   icon: const Icon(Icons.videocam),
         //   onPressed: () {},
         // ),
-        SizedBox(
-          width: 25,
-          child: Align(child: Icon(Icons.call)
-              //      Image.asset(
-              //   'assets/images/cam-recorder.png',
-              //   color: Colors.white,
-              // )
-              ),
-        ),
+        if (state.chatContact.phone.isNotEmpty)
+          SizedBox(
+            width: 25,
+            child: Align(child: Icon(Icons.call)
+                //      Image.asset(
+                //   'assets/images/cam-recorder.png',
+                //   color: Colors.white,
+                // )
+                ),
+          ),
         (state.status == Status.loading)
             ? PopupMenuButton(
                 padding: EdgeInsets.zero,

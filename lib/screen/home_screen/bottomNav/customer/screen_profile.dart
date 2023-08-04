@@ -108,15 +108,17 @@ class _ScreenProfileState extends State<ScreenProfile> {
   Widget build(BuildContext context) {
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
-        if (state.status == StateStatusContact.actionSuccess ||
-            state.status == StateStatusContact.actionFailure) {
+        if (state.status == StateStatusContact.actionSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(state.message),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: state.status == StateStatusContact.actionSuccess
-                ? Colors.green
-                : Colors.red,
-          ));
+              content: Text(state.message),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.green));
+        }
+        if (state.status == StateStatusContact.actionFailure) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(state.message),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.red));
         }
       },
       builder: (context, state) {
@@ -777,6 +779,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   key: _formkey,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12.0),
@@ -861,7 +864,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               return 'Phone number cannot contain characters';
             }
           }
-          if (title == "Email" && !value.contains("@")) {
+          if (title == "Email" && !value.contains("@") && value.isNotEmpty) {
             return "Email should contains @";
           }
           return null;

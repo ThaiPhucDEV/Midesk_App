@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -6,6 +8,7 @@ import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_c
 import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/sip_ua.dart';
+import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
 
@@ -14,6 +17,7 @@ import 'package:midesk/screen/navigation/router.dart';
 import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../libs/debounce.dart';
 import '../../../utils/app_string.dart';
+import '../../../utils/preference_utils.dart';
 import '../../navigation/Argument/agrument.dart';
 
 class ContactScreen extends StatefulWidget {
@@ -27,6 +31,7 @@ class ContactScreen extends StatefulWidget {
 class _ContactScreenState extends State<ContactScreen> {
   bool? isVisib = false;
   late ContactsCubit _bloc;
+  final Authorize authorize = Authorize();
   TextEditingController _controller = TextEditingController();
   @override
   void initState() {
@@ -34,6 +39,8 @@ class _ContactScreenState extends State<ContactScreen> {
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
+    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    authorize.init(userMap);
     widget.controllerScroll?.addListener(_scrollListener);
   }
 
@@ -119,15 +126,17 @@ class _ContactScreenState extends State<ContactScreen> {
               })
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.green,
-        onPressed: () {
-          Navigator.of(context)
-              .pushNamed(RoutePaths.screen_NewContact)
-              .whenComplete(() => _bloc.fetchContacts());
-        },
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: authorize.IsAdd('contact')
+          ? FloatingActionButton(
+              backgroundColor: Colors.green,
+              onPressed: () {
+                Navigator.of(context)
+                    .pushNamed(RoutePaths.screen_NewContact)
+                    .whenComplete(() => _bloc.fetchContacts());
+              },
+              child: const Icon(Icons.add),
+            )
+          : null,
       body: BlocBuilder<ContactsCubit, ContactsState>(
         builder: (context, state) {
           return SafeArea(

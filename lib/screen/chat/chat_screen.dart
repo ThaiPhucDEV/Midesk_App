@@ -135,6 +135,11 @@ class _ChatsScreenState extends State<ChatsScreen>
                   if (this.actionIcon.icon == Icons.search) {
                     this.actionIcon = const Icon(Icons.close);
                     this.appBarTitle = TextField(
+                      onChanged: (value) {
+                        if (value.isEmpty) {
+                          _cubit.searchContactsCubit(data: _controller.text);
+                        }
+                      },
                       controller: _controller,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
