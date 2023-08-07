@@ -3,6 +3,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
 class AppEnvironment {
   // PRD
@@ -14,6 +15,9 @@ class AppEnvironment {
   String url_view_base = dotenv.get('SOCKET_URL_VIEW', fallback: '');
 
   String getApiURL() {
+    if (PreferenceUtils.getString("customDomain") != null) {
+      return PreferenceUtils.getString("customDomain")!;
+    }
     if (kReleaseMode) {
       return url_dev;
     } else {
