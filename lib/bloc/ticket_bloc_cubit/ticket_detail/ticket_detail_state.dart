@@ -38,6 +38,7 @@ enum StatusDetail {
 
 class TicketDetailState {
   bool checkLoad;
+  bool isRegistrantionSuccess;
   bool isSend;
   List<String> dataIsView;
   bool isView;
@@ -84,6 +85,7 @@ class TicketDetailState {
       {this.ticketstatus = StatusDetail.init,
       this.mess = ' ',
       this.idLabel = 0,
+      this.isRegistrantionSuccess = false,
       this.checkLoad = false,
       this.tabLevelLabel = 1,
       this.dataIsView = const [],
@@ -133,6 +135,7 @@ class TicketDetailState {
       bool? checkLoad,
       String? mess,
       bool? isVisible,
+      bool? isRegistrantionSuccess,
       bool? isComment,
       bool? isSendRequester,
       bool? isSendFile,
@@ -174,6 +177,8 @@ class TicketDetailState {
         loading: loading ?? this.loading,
         idParentCategory: idParentCategory ?? this.idParentCategory,
         checkLoad: checkLoad ?? this.checkLoad,
+        isRegistrantionSuccess:
+            isRegistrantionSuccess ?? this.isRegistrantionSuccess,
         idAgent: idAgent ?? this.idAgent,
         isShowOption: isShowOption ?? this.isShowOption,
         tabLevel: tabLevel ?? this.tabLevel,

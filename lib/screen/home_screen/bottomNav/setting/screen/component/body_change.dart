@@ -79,7 +79,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                   children: [
                     SvgPicture.asset(
                       'assets/icon/unlockuser.svg',
-                      color: Colors.grey[400],
+                      color: const Color.fromARGB(255, 10, 10, 10),
                       width: 120,
                       height: 120,
                     ),
@@ -120,7 +120,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                             Container(
                               margin: const EdgeInsets.only(top: 24.0),
                               width: 200,
-                              height: 40,
+                              height: 35,
                               child: ElevatedButton(
                                   style: ButtonStyle(
                                       backgroundColor:

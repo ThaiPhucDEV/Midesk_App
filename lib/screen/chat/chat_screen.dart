@@ -419,12 +419,15 @@ class _ChatsScreenState extends State<ChatsScreen>
                         )),
             );
           }
-          return ChatCard(
-              chats: state.chats[index],
-              press: () {
-                onTap(context, state, index);
-                // onTap(state.chats[index]);
-              });
+          return Padding(
+            padding: const EdgeInsets.only(top: 16.0),
+            child: ChatCard(
+                chats: state.chats[index],
+                press: () {
+                  onTap(context, state, index);
+                  // onTap(state.chats[index]);
+                }),
+          );
         },
         itemCount: state.chats.length + 1,
       ),

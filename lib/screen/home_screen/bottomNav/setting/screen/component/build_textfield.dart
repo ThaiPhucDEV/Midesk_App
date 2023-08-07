@@ -21,7 +21,7 @@ class _BuildTextFieldState extends State<BuildTextField> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(4.0),
+      padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 35),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -43,6 +43,7 @@ class _BuildTextFieldState extends State<BuildTextField> {
                   _validatePassword(data) == false) {
                 return "Phải chứa kí tự hoa,đặc biệt";
               }
+              return '';
             },
             obscureText: isHide,
             controller: widget.controller,

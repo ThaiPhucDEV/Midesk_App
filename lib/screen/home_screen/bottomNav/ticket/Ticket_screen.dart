@@ -269,7 +269,7 @@ class _TicketScreenState extends State<TicketScreen> {
                           buildCountAction("New tickets",
                               'assets/icon/ticket_new.svg', _cubit.newCount),
                           buildCountAction(
-                              "Time over",
+                              "Overdue",
                               'assets/icon/ticket_over_time.svg',
                               _cubit.closedCount),
                           buildCountAction(

@@ -1,13 +1,17 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:bloc/bloc.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 
+import '../../../libs/src/sip_ua_helper.dart';
 import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';
 import '../../../model/home/contacts/contacts.dart';
@@ -15,11 +19,13 @@ import '../../../model/home/ticket/ticket/category.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/user/User.dart';
+import '../../../respository/firebase_push_token.dart';
 import '../../../service/file_local_txt/read_write_category.dart';
 import '../../../service/file_local_txt/read_write_label.dart';
 import '../../../service/file_local_txt/read_write_tag.dart';
 import '../../../service/socket/socket_service_chat.dart';
 import '../../../service/socket/socket_service_viewticket.dart';
+import '../../../utils/aes_cruypto.dart';
 import '../../../utils/app_string.dart';
 import '../../../utils/preference_utils.dart';
 
@@ -57,6 +63,60 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
         }
       },
     );
+  }
+
+  getSIP(String value) async {
+    print('\n=================================================\n');
+    print(value);
+    String parseData = DecryptionUtil.DecryptAES(value);
+    Map<String, dynamic> decodedData = jsonDecode(parseData);
+    print('\n=================================================\n');
+
+    print(parseData);
+    print(decodedData['d']);
+    String sipProxy = decodedData['pr'];
+    String port = decodedData['wss'];
+    String ext = decodedData['u'];
+    String password = decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
+    String domain = decodedData['d'];
+    String platform = 'android';
+    String appId = '12312312312312';
+    String token = 'StringTokenFCM';
+    String? deviceName = await _getDeviceName();
+    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+        domain, deviceName!, platform, appId, token, false);
+  }
+
+  Future<String?> _getDeviceName() async {
+    var deviceInfo = DeviceInfoPlugin();
+    if (Platform.isIOS) {
+      // import 'dart:io'
+      var iosDeviceInfo = await deviceInfo.iosInfo;
+      return iosDeviceInfo.name;
+    } else if (Platform.isAndroid) {
+      var androidDeviceInfo = await deviceInfo.androidInfo;
+      return androidDeviceInfo.device;
+    }
+    return null;
+  }
+
+  initSIPUser() async {
+    await FirebaseTokenRepository().fetchUserConfig().then((value) => {
+          print(
+              "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
+          print(value['data']['encrypted']),
+          getSIP(value['data']['encrypted']),
+          print(
+              "############################# [FirebaseTokenRepository] ###############################"),
+        });
+    MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
+      if (event.state == RegistrationStateEnum.REGISTERED ||
+          event.state == RegistrationStateEnum.NONE ||
+          event.state == RegistrationStateEnum.UNREGISTERED) {
+        // isHaveData = true;
+        emit(state.copyWith(isRegistrantionSuccess: true));
+      }
+    });
   }
 
   closeAlert() {

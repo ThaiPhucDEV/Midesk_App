@@ -1,3 +1,6 @@
+// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print, sort_child_properties_last, unnecessary_string_interpolations
+
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -9,16 +12,18 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
+import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/ChangePassword.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
+import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
-//import 'package:package_info_plus/package_info_plus.dart';
-import '../../../../../model/user/User.dart';
-import '../../../../../utils/app_string.dart';
-import '../../../../navigation/Argument/agrument.dart';
-import '../../ticket/component/avatar_widget.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -29,28 +34,34 @@ class SettingScreen extends StatefulWidget {
 
 class _SettingScreenState extends State<SettingScreen> {
   late AuthenticationBloc _authBloc;
-  // PackageInfo _packageInfo = PackageInfo(
-  //   appName: 'Unknown',
-  //   packageName: 'Unknown',
-  //   version: '1.0.1',
-  //   buildNumber: 'Unknown',
-  // );
+  late String version;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+
+  bool checkRegister = false;
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    //_initPackageInfo();
+    _initPackageInfo();
 
     _authBloc = context.read<AuthenticationBloc>();
+
+    checkStatus();
   }
 
-  // Future<void> _initPackageInfo() async {
-  //   final PackageInfo info = await PackageInfo.fromPlatform();
-  //   setState(() {
-  //     _packageInfo = info;
-  //   });
-  // }
+  Future<void> _initPackageInfo() async {
+    version = "";
+    PackageInfo.fromPlatform().then((packageInfo) {
+      print('[DEVICE INFO] appName: ' + packageInfo.appName);
+      print('[DEVICE INFO] packageName: ' + packageInfo.packageName);
+      print('[DEVICE INFO] version: ' + packageInfo.version);
+      print('[DEVICE INFO] buildNumber: ' + packageInfo.buildNumber);
+      setState(() {
+        version = packageInfo.version;
+      });
+    });
+  }
 
   void removeToken() async {
     var data = User.fromJson(userMap);
@@ -62,8 +73,7 @@ class _SettingScreenState extends State<SettingScreen> {
               print(value),
               BlocProvider.of<AuthenticationBloc>(context)
                   .add(AuthenticationLoggedOut()),
-              PreferenceUtils.remove("profile"),
-              print("#########################################")
+              print("#########################################"),
             });
     _authBloc.add(AuthenticationLoggedOut());
   }
@@ -98,7 +108,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   Widget info({required String value1, required dynamic widget}) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5.0),
+      padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Row(
         children: [
           Expanded(
@@ -114,6 +124,85 @@ class _SettingScreenState extends State<SettingScreen> {
         ],
       ),
     );
+  }
+
+  checkStatus() {
+    print(
+        "[STATUS] ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
+    if (!(MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED"))) {
+      setState(() {
+        checkRegister = true;
+      });
+    }
+  }
+
+  void handleEvent() {
+    if (!checkRegister) {
+      MifoneSdkFlutter.instance.handleUnregistered();
+
+      setState(() {
+        checkRegister = false;
+      });
+    } else {
+      String? value = PreferenceUtils.getString('key-sip');
+      String? tokenPushing = PreferenceUtils.getString('key-tokenFirebase');
+      getSIP(value!, tokenPushing!);
+      const duration = Duration(seconds: 3);
+      Timer.periodic(duration, (timer) {
+        checkStatus();
+      });
+
+      print('Sự kiện không được xử lý.');
+    }
+  }
+
+  getSIP(String value, String tokenFirebase) async {
+    print('\n=================================================\n');
+    print(value);
+    String platformDevice = await getPlatform();
+    String parseData = DecryptionUtil.DecryptAES(value);
+    Map<String, dynamic> decodedData = jsonDecode(parseData);
+    String sipProxy = decodedData['pr'];
+    String port = '${decodedData['wss']}';
+    String ext = decodedData['u'];
+    String password = decodedData['p'];
+    String domain = decodedData['d'];
+    String platform = platformDevice;
+    String appId = 'mitek.midesk.omi.build';
+    String token = tokenFirebase;
+    String? deviceName = await _getDeviceName();
+    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+        domain, deviceName!, platform, appId, token, true);
+  }
+
+  Future<String?> _getDeviceName() async {
+    var deviceInfo = DeviceInfoPlugin();
+    if (Platform.isIOS) {
+      var iosDeviceInfo = await deviceInfo.iosInfo;
+      return iosDeviceInfo.name;
+    } else if (Platform.isAndroid) {
+      var androidDeviceInfo = await deviceInfo.androidInfo;
+      return androidDeviceInfo.device;
+    }
+    return null;
+  }
+
+  Future getPlatform() async {
+    if (Platform.isAndroid) {
+      print("Platform Android");
+      return "Android";
+    } else if (Platform.isIOS) {
+      print("Platform IOS");
+      return "IOS";
+    }
   }
 
   Widget _buildBody(BuildContext context) {
@@ -169,9 +258,8 @@ class _SettingScreenState extends State<SettingScreen> {
                             child: itemAvatar(
                               heigth: 80,
                               width: 80,
-                              // Image.asset('assets/images/userunknow.png')
                               image:
-                                  'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
+                                  'https://i.pinimg.com/originals/60/ae/41/60ae41481bb13170e574f6016c4980bd.jpg',
                             ),
                           ),
                     info(
@@ -180,32 +268,80 @@ class _SettingScreenState extends State<SettingScreen> {
                           userData.fullname,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         )),
-                    // user.departments.length == 1 || user.departments.isEmpty
-                    // info(
-                    //     value1: AppString.textDepartment,
-                    //     widget: Wrap(children: [
-                    //       for (var item in dataDepartment) Text(item)
-                    //     ])),
                     info(
                         value1: AppString.textDepartment,
                         widget: Wrap(children: [Text(value)])),
-                    // : info(
-                    //     value1: AppString.textDepartment,
-                    //     widget: Wrap(children: [Text(depart)])),
                     info(value1: AppString.textAccountType, widget: Text(name)),
                     info(
                         value1: AppString.textRoles,
                         widget: Text('${user.roles.nameRoles.name}')),
-                    info(
-                        value1: AppString.textExtension,
-                        widget: Text(userData.extension)),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment
+                              .start, // Đặt crossAxisAlignment thành CrossAxisAlignment.start
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: SizeExtension.sizeBox(260),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  const Expanded(
+                                    child: Text(
+                                      "Extension",
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.w500),
+                                    ),
+                                    flex: 2,
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      '${userData.extension.isEmpty ? 'Unkown' : userData.extension}',
+                                      style: const TextStyle(fontSize: 15),
+                                    ),
+                                    flex: 2,
+                                  )
+                                ],
+                              ),
+                            ),
+                            const SizedBox(
+                              height: 5,
+                            ),
+                            Text(
+                              checkRegister ? "Connected" : "Connected Failed",
+                              style: const TextStyle(
+                                  fontSize: 12, color: Colors.grey),
+                            ),
+                          ],
+                        ),
+                        Column(
+                          children: [
+                            Switch(
+                              value: checkRegister,
+                              onChanged: (value) {
+                                checkRegister = value;
+                                handleEvent();
+                              },
+                              inactiveTrackColor:
+                                  checkRegister ? Colors.green : Colors.grey,
+                              activeTrackColor:
+                                  checkRegister ? Colors.green : Colors.grey,
+                              activeColor:
+                                  checkRegister ? Colors.white : Colors.white,
+                            )
+                          ],
+                        ),
+                      ],
+                    ),
                   ],
-                ),
-                const SizedBox(
-                  height: 8.0,
                 ),
                 const Divider(
                   thickness: 1.5,
+                ),
+                const SizedBox(
+                  height: 20.0,
                 ),
                 Container(
                   alignment: Alignment.topRight,
@@ -277,12 +413,13 @@ class _SettingScreenState extends State<SettingScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     RichText(
-                        text: const TextSpan(children: <TextSpan>[
-                      TextSpan(
+                        text: TextSpan(children: <TextSpan>[
+                      const TextSpan(
                           text: AppString.textVersion,
                           style: TextStyle(color: kBlackColor)),
                       TextSpan(
-                          text: '1.03.30', style: TextStyle(color: kBlackColor))
+                          text: "$version",
+                          style: const TextStyle(color: kBlackColor))
                     ])),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,

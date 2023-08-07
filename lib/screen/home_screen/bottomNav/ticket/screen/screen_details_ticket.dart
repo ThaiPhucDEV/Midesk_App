@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -41,6 +42,8 @@ import '../../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
+import '../../../../../respository/firebase_push_token.dart';
+import '../../../../../utils/aes_cruypto.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
 import '../../../../chat/call/callscreen.dart';
@@ -141,7 +144,54 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
     _cubit.initSocketTicket(widget.id);
     _cubit.initSocketChat();
+    _cubit.initSIPUser();
   }
+
+  // initSIPUser() async {
+  //   await FirebaseTokenRepository().fetchUserConfig().then((value) => {
+  //         print(
+  //             "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
+  //         print(value['data']['encrypted']),
+  //         getSIP(value['data']['encrypted']),
+  //         print(
+  //             "############################# [FirebaseTokenRepository] ###############################"),
+  //       });
+  // }
+
+  // Future<String?> _getDeviceName() async {
+  //   var deviceInfo = DeviceInfoPlugin();
+  //   if (Platform.isIOS) {
+  //     // import 'dart:io'
+  //     var iosDeviceInfo = await deviceInfo.iosInfo;
+  //     return iosDeviceInfo.name;
+  //   } else if (Platform.isAndroid) {
+  //     var androidDeviceInfo = await deviceInfo.androidInfo;
+  //     return androidDeviceInfo.device;
+  //   }
+  //   return null;
+  // }
+
+  // getSIP(String value) async {
+  //   print('\n=================================================\n');
+  //   print(value);
+  //   String parseData = DecryptionUtil.DecryptAES(value);
+  //   Map<String, dynamic> decodedData = jsonDecode(parseData);
+  //   print('\n=================================================\n');
+
+  //   print(parseData);
+  //   print(decodedData['d']);
+  //   String sipProxy = decodedData['pr'];
+  //   String port = decodedData['wss'];
+  //   String ext = decodedData['u'];
+  //   String password = decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
+  //   String domain = decodedData['d'];
+  //   String platform = 'android';
+  //   String appId = '12312312312312';
+  //   String token = 'StringTokenFCM';
+  //   String? deviceName = await _getDeviceName();
+  //   MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+  //       domain, deviceName!, platform, appId, token, false);
+  // }
 
   @override
   Widget buildAppBar({required String title, required Widget body}) {
@@ -497,7 +547,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     Navigator.of(
                                                                             context)
                                                                         .pop();
-                                                                    if (MifoneSdkFlutter.instance.getRegisteredState().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+                                                                    if (!state.isRegistrantionSuccess ==
+                                                                            true ||
                                                                         MifoneSdkFlutter
                                                                             .instance
                                                                             .getRegisteredState()
