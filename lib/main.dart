@@ -10,6 +10,7 @@ import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
+import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/libs/sip_ua.dart';
@@ -117,6 +118,10 @@ class _MyAppState extends State<MyApp> {
       providers: [
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo, socket),
+            // lazy: false,
+            child: TicketScreen(scrollController: scrollController)),
+        BlocProvider<ShowhidebottomCubit>(
+            create: (context) => ShowhidebottomCubit(),
             // lazy: false,
             child: TicketScreen(scrollController: scrollController)),
         BlocProvider<TicketDetailCubit>(

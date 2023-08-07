@@ -12,7 +12,6 @@ import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_information.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_Webview.dart';
-import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_seemore.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
@@ -21,6 +20,7 @@ import '../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../respository/chat_respository.dart';
 import '../../service/socket/socket_service_viewticket.dart';
+import '../home_screen/bottomNav/ticket/screen/screen_details_ticket.dart';
 import 'Argument/agrument.dart';
 
 class AppRoute {

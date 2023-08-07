@@ -1,8 +1,11 @@
-// ignore_for_file: prefer_is_empty, must_be_immutable
+// ignore_for_file: prefer_is_empty, must_be_immutable, sort_child_properties_last, non_constant_identifier_names, unnecessary_string_interpolations, unnecessary_null_comparison
 
+import 'dart:convert';
 import 'dart:io';
-import 'package:cached_network_image/cached_network_image.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:dio/dio.dart';
+import 'package:ffmpeg_kit_flutter/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_flutter/return_code.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
@@ -15,7 +18,6 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
-
 import 'package:flutter/cupertino.dart';
 import '../../../../../model/home/ticket/ticket/ticket_model.dart';
 import '../component/avatar_widget.dart';
@@ -27,12 +29,16 @@ class ItemComment extends StatefulWidget {
       required this.name,
       required this.title,
       required this.date,
+      required this.audio,
+      required this.tag_content,
       this.file,
       required this.private,
       required this.image})
       : super(key: key);
   dynamic name, title, date, image;
   int private;
+  String audio;
+  List<dynamic> tag_content;
   List<Attaments>? file;
   @override
   State<ItemComment> createState() => _ItemCommentState();
@@ -40,21 +46,269 @@ class ItemComment extends StatefulWidget {
 
 class _ItemCommentState extends State<ItemComment> {
   late TicketDetailCubit cubit;
+  final player = AudioPlayer();
+  bool _isPlaying = false;
+  bool isComplete = false;
+  bool isPause = false;
+  late Duration _duration;
+  bool isLoading = false;
+  bool isPlaying = false;
+  double value = 00;
+  Duration? duration = const Duration(seconds: 0);
+
+  // tag_content
+  String? content1 = "";
+  String? content2 = "";
+  String? content3 = "";
+  String? content4 = "";
+  String? content5 = "";
+  String? content6 = "";
+  String wavFilePath = "";
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     cubit = context.read<TicketDetailCubit>();
+    initPlayer();
+  }
+
+  @override
+  void dispose() {
+    player.dispose();
+    super.dispose();
+  }
+
+  initPlayer() async {
+    if (widget.audio != null) {
+      wavFilePath = await convertOggToWav(widget.audio);
+      print("======================> $wavFilePath");
+      //await player.play(DeviceFileSource(wavFilePath));
+      // await player.setSource(DeviceFileSource(wavFilePath));
+      // duration = await player.getDuration();
+    }
+  }
+
+  void togglePlay() async {
+    setState(() {
+      _isPlaying = !_isPlaying;
+    });
+
+    if (_isPlaying) {
+      //await player.setSource(DeviceFileSource(wavFilePath));
+      await player.play((DeviceFileSource(wavFilePath)));
+      await player.setVolume(100.0);
+      duration = await player.getDuration();
+      player.onPositionChanged.listen(
+        (Duration d) {
+          setState(() {
+            value = d.inSeconds.toDouble();
+          });
+        },
+      );
+    } else {
+      player.pause();
+    }
+  }
+
+  String parseTextSymbols(String text) {
+    String valueParse = const Utf8Decoder().convert(text.codeUnits);
+    return valueParse ?? text.toString();
+  }
+
+  Widget buildContextIOS(
+      String audio, List<dynamic> tag_content, String htmlTitle) {
+    if (tag_content.isNotEmpty) {
+      List<String> variables = [];
+      for (String element in tag_content) {
+        String s1 = element;
+        variables.add(s1);
+      }
+      content1 = variables[0].toString();
+      content2 = variables[1].toString();
+      content3 = variables[2].toString();
+      content4 = variables[3].toString();
+      content5 = variables[4].toString();
+      content6 = variables[5].toString();
+    }
+
+    return audio.contains("null")
+        ? HtmlWidget(
+            htmlTitle,
+            onTapUrl: (p0) {
+              Navigator.push(
+                  context,
+                  CupertinoPageRoute(
+                      builder: (context) => ScreenWebView(
+                            url: p0,
+                            title: p0,
+                          )));
+              return true;
+            },
+          )
+        : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Padding(
+                padding: const EdgeInsets.only(left: 5, bottom: 10),
+                child: Text(
+                  content1 != null ? "${parseTextSymbols(content1!)}" : '',
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.w600),
+                )),
+            Padding(
+                padding: const EdgeInsets.only(left: 5, bottom: 10),
+                child: Text(
+                  content1 != null ? "Từ: ${parseTextSymbols(content2!)}" : '',
+                  style: const TextStyle(fontSize: 13),
+                )),
+            Padding(
+                padding: const EdgeInsets.only(left: 5, bottom: 10),
+                child: Text(
+                  content1 != null ? "Đến: ${parseTextSymbols(content4!)}" : '',
+                  style: const TextStyle(fontSize: 13),
+                )),
+            Padding(
+                padding: const EdgeInsets.only(left: 5, bottom: 10),
+                child: Text(
+                  content1 != null
+                      ? "Thời gian gọi: ${parseTextSymbols(content5!)}"
+                      : '',
+                  style: const TextStyle(fontSize: 13),
+                )),
+            Padding(
+                padding: const EdgeInsets.only(left: 5, bottom: 10),
+                child: Text(
+                  content1 != null
+                      ? "Trạng thái: ${parseTextSymbols(content6!)}"
+                      : '',
+                  style: const TextStyle(fontSize: 13),
+                )),
+            const SizedBox(
+              height: 10.0,
+            ),
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        value == null ? "00:00" : "${formatWithInt(value)}",
+                        style: const TextStyle(color: Colors.black),
+                      ),
+                      SizedBox(
+                        width: 260.0,
+                        child: Slider.adaptive(
+                          onChangeEnd: (new_value) async {
+                            setState(() {
+                              value = new_value;
+                            });
+                            await player
+                                .seek(Duration(seconds: new_value.toInt()));
+                          },
+                          min: 0.0,
+                          value: value,
+                          max: getMaxValue(duration),
+                          onChanged: (value) {},
+                          activeColor: Colors.green,
+                        ),
+                      ),
+                      Text(
+                        duration == null
+                            ? "00:00"
+                            : "${formatDuration(duration)}",
+                        style: const TextStyle(color: Colors.black),
+                      ),
+                    ],
+                  ),
+                  //setting the player controller
+                  const SizedBox(
+                    height: 10.0,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30.0),
+                          color: const Color.fromARGB(221, 203, 203, 203),
+                          border: Border.all(color: Colors.white38),
+                        ),
+                        width: 30.0,
+                        height: 30.0,
+                        child: InkWell(
+                          onTapDown: (details) {
+                            player.setPlaybackRate(0.5);
+                          },
+                          onTapUp: (details) {
+                            player.setPlaybackRate(1);
+                          },
+                          child: const Center(
+                            child: Icon(
+                              Icons.fast_rewind_rounded,
+                              color: Color.fromARGB(255, 69, 69, 69),
+                              size: 15,
+                            ),
+                          ),
+                        ),
+                      ),
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 20.0),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(60.0),
+                          color: const Color.fromARGB(221, 203, 203, 203),
+                          //border: Border.all(color: Colors.pink),
+                        ),
+                        width: 40.0,
+                        height: 40.0,
+                        child: IconButton(
+                          icon: _isPlaying
+                              ? const Icon(Icons.pause)
+                              : const Icon(Icons.play_arrow),
+                          color: const Color.fromARGB(255, 69, 69, 69),
+                          onPressed: () {
+                            togglePlay();
+                          },
+                        ),
+                      ),
+                      Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30.0),
+                          color: const Color.fromARGB(221, 203, 203, 203),
+                          //border: Border.all(color: Colors.white38),
+                        ),
+                        width: 30.0,
+                        height: 30.0,
+                        child: InkWell(
+                          onTapDown: (details) {
+                            player.setPlaybackRate(2);
+                          },
+                          onTapUp: (details) {
+                            player.setPlaybackRate(1);
+                          },
+                          child: const Center(
+                            child: Icon(
+                              Icons.fast_forward_rounded,
+                              color: Color.fromARGB(255, 69, 69, 69),
+                              size: 15,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                ],
+              ),
+            ),
+          ]);
   }
 
   @override
   Widget build(BuildContext context) {
+    print("[DEBUG TICKET DETAIL]  ${widget.title}");
     return InkWell(
       onTap: () {
         cubit.changeVisible(payload: true);
-        // setState(() {
-        //   isVisible = !isVisible;
-        // });
       },
       child: Container(
         decoration: BoxDecoration(
@@ -109,28 +363,24 @@ class _ItemCommentState extends State<ItemComment> {
           ),
           Padding(
               padding: const EdgeInsets.only(top: 10.0, bottom: 5.0),
-              // child: buildDetailHTML(context, widget.title)),
               child: Builder(
                 builder: (context) {
-                  return HtmlWidget(
-                    widget.title,
-                    // onTapImage: (p0) {
-                    //   Navigator.push(
-                    //       context,
-                    //       CupertinoPageRoute(
-                    //           builder: (context) => ImageMore(src: '$p0')));y
-                    // },
-                    onTapUrl: (p0) {
-                      Navigator.push(
-                          context,
-                          CupertinoPageRoute(
-                              builder: (context) => ScreenWebView(
-                                    url: p0,
-                                    title: p0,
-                                  )));
-                      return true;
-                    },
-                  );
+                  return Platform.isIOS
+                      ? buildContextIOS(
+                          widget.audio, widget.tag_content, widget.title)
+                      : HtmlWidget(
+                          widget.title,
+                          onTapUrl: (p0) {
+                            Navigator.push(
+                                context,
+                                CupertinoPageRoute(
+                                    builder: (context) => ScreenWebView(
+                                          url: p0,
+                                          title: p0,
+                                        )));
+                            return true;
+                          },
+                        );
                 },
               )),
           widget.file?.length != 0
@@ -150,7 +400,8 @@ class _ItemCommentState extends State<ItemComment> {
                       padding: EdgeInsets.zero,
                       physics: const BouncingScrollPhysics(),
                       scrollDirection: Axis.horizontal,
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 1,
                         mainAxisSpacing: 4.0,
                         mainAxisExtent: 70.0,
@@ -171,7 +422,8 @@ class _ItemCommentState extends State<ItemComment> {
                               functionCommon()
                                   .iconFile(widget.file?[index].fileExtension),
                               Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 4.0),
                                 child: Text(
                                     widget.file?[index].fileOriginal
                                             .toString() ??
@@ -195,8 +447,7 @@ class _ItemCommentState extends State<ItemComment> {
 
 Future openFile(BuildContext context,
     {required String name, required String url, String? fileName}) async {
-  print('[TEST] onTab:  $url');
-  if (name.contains('png')|| name.contains('jpg')) {
+  if (name.contains('png') || name.contains('jpg')) {
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -213,6 +464,56 @@ Future openFile(BuildContext context,
   }
 }
 
+Future<String> convertOggToWav(String oggUrl) async {
+  final Directory tempDir = Directory.systemTemp;
+  final String oggFilePath = '${tempDir.path}/temp_audio.ogg';
+  final String wavFilePath = '${tempDir.path}/temp_audio.wav';
+  await FFmpegKit.execute('-i $oggUrl $oggFilePath');
+  FFmpegKit.execute('-y -i $oggFilePath -c:a pcm_s16le $wavFilePath')
+      .then((session) async {
+    final returnCode = await session.getReturnCode();
+    if (ReturnCode.isSuccess(returnCode)) {
+    } else if (ReturnCode.isCancel(returnCode)) {
+      print('wav path cancel: $wavFilePath');
+    } else {
+      print('wav path error: $wavFilePath');
+    }
+  });
+  return wavFilePath;
+}
+
+String formatDuration(Duration? duration) {
+  if (duration == null) return '00:00';
+
+  String twoDigits(int n) => n.toString().padLeft(2, '0');
+
+  String minutes = twoDigits(duration.inMinutes);
+  String seconds = twoDigits(duration.inSeconds % 60);
+
+  return '$minutes:$seconds';
+}
+
+String formatWithInt(double duration) {
+  String twoDigits(int n) => n.toString().padLeft(2, '0');
+
+  int intValue = duration.toInt();
+  String minutes = twoDigits((intValue / 60).floor());
+  String seconds = twoDigits((intValue % 60).floor());
+
+  return '$minutes:$seconds';
+}
+
+double getMaxValue(Duration? duration) {
+  if (duration == null) return 100.0;
+  double totalSeconds = duration.inSeconds.toDouble();
+  double maxValue = 100.0;
+  if (totalSeconds > 0) {
+    maxValue = totalSeconds;
+  }
+
+  return maxValue;
+}
+
 Future<File?> downloadFile(String url, String name) async {
   final appStorage = await getApplicationDocumentsDirectory();
   final file = File('${appStorage.path}/$name');
@@ -224,8 +525,6 @@ Future<File?> downloadFile(String url, String name) async {
             receiveTimeout: const Duration(milliseconds: 0)));
     final raf = file.openSync(mode: FileMode.write);
     raf.writeFromSync(response.data);
-    print('raf');
-    print(raf.toString());
     await raf.close();
     return file;
   } catch (e) {

@@ -3,7 +3,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter/src/widgets/placeholder.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/showhide_cubit/showhidebottom_state.dart';
 
+import '../../../../../bloc/showhide_cubit/showhidebottom_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
 class ShowHideBottomBar extends StatefulWidget {
@@ -22,12 +24,12 @@ class ShowHideBottomBar extends StatefulWidget {
 }
 
 class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
-  late TicketsCubit cubit;
+  late ShowhidebottomCubit cubit;
   @override
   void initState() {
     widget.scrollController.addListener(listen);
     super.initState();
-    cubit = context.read<TicketsCubit>();
+    cubit = context.read<ShowhidebottomCubit>();
   }
 
   void listen() {
@@ -40,13 +42,13 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
   }
 
   void show() {
-    if (!BlocProvider.of<TicketsCubit>(context).getIsHideBottom()) {
+    if (!BlocProvider.of<ShowhidebottomCubit>(context).state.isHide) {
       cubit.emitHide(true);
     }
   }
 
   void hide() {
-    if (BlocProvider.of<TicketsCubit>(context).getIsHideBottom()) {
+    if (BlocProvider.of<ShowhidebottomCubit>(context).state.isHide) {
       cubit.emitHide(false);
     }
   }
@@ -60,11 +62,11 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TicketsCubit, TicketsState>(
+    return BlocBuilder<ShowhidebottomCubit, ShowHidebottomState>(
       builder: (context, state) {
         return AnimatedContainer(
           duration: widget.duration,
-          height: state.isHideBottom ? widget.height : 0,
+          height: state.isHide ? widget.height : 0,
           child: Wrap(children: [widget.child]),
         );
       },

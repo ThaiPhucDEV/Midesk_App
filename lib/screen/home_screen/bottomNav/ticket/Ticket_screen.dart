@@ -57,7 +57,7 @@ class _TicketScreenState extends State<TicketScreen> {
     // _cubit.initLabelTag();
     FirebaseMessaging.onMessage.listen(handle);
     // _bloc.fetchTickets(id: id);
-    widget.scrollController!.addListener(_scrollListener);
+    widget.scrollController.addListener(_scrollListener);
   }
 
   @override
@@ -65,7 +65,7 @@ class _TicketScreenState extends State<TicketScreen> {
     // TODO: implement dispose
     super.dispose();
     // _cubit.dispose();
-    widget.scrollController!.removeListener(_scrollListener);
+    widget.scrollController.removeListener(_scrollListener);
   }
 
 // ignore: prefer_typing_uninitialized_variables\
@@ -75,10 +75,12 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   void _scrollListener() {
+    print('it keeps scrolling');
     if (mounted) {
       print(widget.scrollController!.position.extentAfter);
       if (widget.scrollController!.position.pixels ==
           widget.scrollController!.position.maxScrollExtent) {
+        print('it keeps scrolling until donw');
         var data = User.fromJson(userMap);
         var id = data.data_user.agent_id;
         _cubit.loadmoreTicket(id: id);

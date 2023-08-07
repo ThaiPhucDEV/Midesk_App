@@ -81,10 +81,10 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId "mitek.midesk.omi.build"
-        minSdkVersion 23
+        minSdkVersion 24
         targetSdkVersion 32
         versionCode 186
-        versionName "1.03.29"
+        versionName "1.03.30"
         // PRD 1.0.0
         multiDexEnabled true
 
@@ -108,19 +108,19 @@ android {
             outputFileName = "midesk-android-${variant.buildType.name}-1.03.29.apk"
         }
 
-       /* if (variant.buildType.name == "release") {
-            variant.getMergedFlavor().manifestPlaceholders = [mifone_address_mime_type: "vnd.android.cursor.item/vnd." + "vn.mitek.mifone" + ".provider.sip_address",
-                                                              mifone_file_provider: "vn.mitek.mifone"]
-        } else {
-            variant.getMergedFlavor().manifestPlaceholders = [mifone_address_mime_type: "vnd.android.cursor.item/vnd." + "vn.mitek.mifone" + ".provider.sip_address",
-                                                              mifone_file_provider: "vn.mitek.mifone"]
-        }*/
+        /* if (variant.buildType.name == "release") {
+             variant.getMergedFlavor().manifestPlaceholders = [mifone_address_mime_type: "vnd.android.cursor.item/vnd." + "vn.mitek.mifone" + ".provider.sip_address",
+                                                               mifone_file_provider: "vn.mitek.mifone"]
+         } else {
+             variant.getMergedFlavor().manifestPlaceholders = [mifone_address_mime_type: "vnd.android.cursor.item/vnd." + "vn.mitek.mifone" + ".provider.sip_address",
+                                                               mifone_file_provider: "vn.mitek.mifone"]
+         }*/
     }
 
     buildTypes {
         release {
             minifyEnabled true
-            shrinkResources true 
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
 
             signingConfig signingConfigs.release
@@ -136,6 +136,13 @@ android {
 
 flutter {
     source '../..'
+}
+task wrapper(type: Wrapper){
+    gradleVersion = '4.2.1'
+}
+
+task prepareKotlinBuildScriptModel {
+
 }
 dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$kotlin_version"
