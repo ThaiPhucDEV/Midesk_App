@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
@@ -7,9 +8,8 @@ import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../theme/image.dart';
-import 'package:flutter/cupertino.dart';
 
+import '../../theme/image.dart';
 import '../../utils/app_string.dart';
 
 class LoginForm extends StatefulWidget {
@@ -27,6 +27,8 @@ class _LoginFormState extends State<LoginForm> {
   // final UserRepository userRepository;
   _LoginFormState(//this.userRepository
       );
+
+  bool isCustomDomain = false;
   bool _value = false;
   bool _isChecked = false;
   bool showpassword = true;
@@ -34,6 +36,7 @@ class _LoginFormState extends State<LoginForm> {
   final Urtext = TextEditingController();
   // ignore: non_constant_identifier_names
   final Passkeys = TextEditingController();
+  final customDomainController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   final _userError = "Please enter your username!";
   final _passError = "Please enter your password!";
@@ -43,6 +46,7 @@ class _LoginFormState extends State<LoginForm> {
   @override
   void initState() {
     super.initState();
+    customDomainController.text = "1000.def6ad9243ea3d2720fbbf076b492f2d";
     _loadUserEmailPassword();
   }
 
@@ -130,7 +134,10 @@ class _LoginFormState extends State<LoginForm> {
       }
       if (!_isUserError! && !_isPassError!) {
         BlocProvider.of<LoginBloc>(context).add(
-          LoginButtonPressed(username: Urtext.text, password: Passkeys.text),
+          LoginButtonPressed(
+              username: Urtext.text,
+              password: Passkeys.text,
+              key: (isCustomDomain) ? customDomainController.text : null),
         );
         //   userRepository.isLogin = true;
       }
@@ -141,7 +148,12 @@ class _LoginFormState extends State<LoginForm> {
   Widget build(BuildContext context) {
     var _isLoading = false;
 
-    return BlocListener<LoginBloc, LoginState>(listener: (context, state) {
+    return BlocListener<LoginBloc, LoginState>(listenWhen: (prev, curr) {
+      return curr is LoginFailure ||
+          curr is LoginSuccess ||
+          curr is AuthenticateKeyCustomState;
+    }, listener: (context, state) {
+      print('DEBUG TOGGLE: from listener: ${state.runtimeType}');
       if (state is LoginFailure) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -153,6 +165,16 @@ class _LoginFormState extends State<LoginForm> {
       if (state is LoginSuccess) {
         BlocProvider.of<AuthenticationBloc>(context)
             .add(AuthenticationTokenSaved(token: state.token));
+      }
+      if (state is AuthenticateKeyCustomState) {
+        if (!state.isSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(AppString.textAuthenticateKeyFailed),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     }, child: BlocBuilder<LoginBloc, LoginState>(builder: (context, state) {
       return Scaffold(
@@ -221,12 +243,34 @@ class _LoginFormState extends State<LoginForm> {
                               showpassword
                                   ? Icons.visibility
                                   : Icons.visibility_off,
-                              color: Color.fromARGB(255, 11, 147, 115),
+                              color: const Color.fromARGB(255, 11, 147, 115),
                               size: 25,
                             )),
                       ],
                     ),
                   ),
+
+                  /////////////AUTHEN FIELD
+                  Visibility(
+                    visible: isCustomDomain,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
+                      child: Stack(
+                        alignment: AlignmentDirectional.centerEnd,
+                        children: <Widget>[
+                          TextField(
+                            controller: customDomainController,
+                            decoration: const InputDecoration(
+                              labelText: "Key",
+                              hintText: "Key",
+                              // suffixIcon: Icon(Icons.key)
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10.0, 40.0, 10.0, 10.0),
                     child: Column(
@@ -284,6 +328,65 @@ class _LoginFormState extends State<LoginForm> {
                       ),
                     ],
                   ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Checkbox(
+                        checkColor: Colors.white,
+                        value: isCustomDomain,
+                        shape: const CircleBorder(),
+                        onChanged: (value) {
+                          setState(() {
+                            isCustomDomain = value!;
+                          });
+                        },
+                      ),
+                      const Text("Use custom domain"),
+                    ],
+                  )
+                  // BlocBuilder<LoginBloc, LoginState>(
+                  //   buildWhen: (prev, curr) {
+                  //     return curr is ToggleCustomDomainState;
+                  //   },
+                  //   builder: (context, state) {
+                  //     print(
+                  //         'DEBUG TOGGLE:from WHEN BUILD TYPE: ${state.runtimeType}');
+                  //     if (state is ToggleCustomDomainState) {
+                  //       print(
+                  //           'DEBUG TOGGLE: from WHEN BUILD: ${state.isCustomDomain}');
+                  //       return Row(
+                  //         crossAxisAlignment: CrossAxisAlignment.center,
+                  //         children: [
+                  //           Checkbox(
+                  //             checkColor: Colors.white,
+                  //             value: state.isCustomDomain,
+                  //             shape: const CircleBorder(),
+                  //             onChanged: (value) {
+                  //               BlocProvider.of<LoginBloc>(context)
+                  //                   .add(ToggleCustomDomainEvent(value!));
+                  //             },
+                  //           ),
+                  //           const Text("Use custom domain"),
+                  //         ],
+                  //       );
+                  //     }
+                  //     return Row(
+                  //       crossAxisAlignment: CrossAxisAlignment.center,
+                  //       children: [
+                  //         Checkbox(
+                  //           checkColor: Colors.white,
+                  //           value: false,
+                  //           shape: const CircleBorder(),
+                  //           onChanged: (value) {
+                  //             BlocProvider.of<LoginBloc>(context)
+                  //                 .add(ToggleCustomDomainEvent(value!));
+                  //           },
+                  //         ),
+                  //         const Text("Use custom domain"),
+                  //       ],
+                  //     );
+                  //   },
+                  // ),
                   // const Padding(
                   //   padding: EdgeInsets.all(8.0),
                   //   child: SizedBox(

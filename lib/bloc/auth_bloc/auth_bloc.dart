@@ -17,6 +17,8 @@ class AuthenticationBloc
     on<AuthenticationTokenSaved>(saveToken);
   }
 
+  bool isCustomDomain = false;
+
   Future initial(
       AuthenticationInited event, Emitter<AuthenticationState> emit) async {
     SharedPreferences shref = await SharedPreferences.getInstance();

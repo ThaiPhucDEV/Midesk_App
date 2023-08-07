@@ -1,5 +1,3 @@
-import 'package:equatable/equatable.dart';
-
 enum AuthenticationPage { intro, login, main }
 
 class AuthenticationState {
