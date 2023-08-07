@@ -20,9 +20,9 @@ import '../../../../utils/preference_utils.dart';
 import '../../../navigation/Argument/agrument.dart';
 
 class ContactScreen extends StatefulWidget {
-  ContactScreen({Key? key, this.controllerScroll}) : super(key: key);
+  ContactScreen({Key? key, this.scrollController}) : super(key: key);
 
-  ScrollController? controllerScroll;
+  ScrollController? scrollController;
   @override
   State<ContactScreen> createState() => _ContactScreenState();
 }
@@ -40,7 +40,7 @@ class _ContactScreenState extends State<ContactScreen> {
     super.initState();
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     authorize.init(userMap);
-    widget.controllerScroll?.addListener(_scrollListener);
+    widget.scrollController?.addListener(_scrollListener);
   }
 
   var _debounce = Debouncer();
@@ -56,9 +56,9 @@ class _ContactScreenState extends State<ContactScreen> {
 
   void _scrollListener() {
     if (mounted) {
-      print(widget.controllerScroll?.position.extentAfter);
-      if (widget.controllerScroll?.position.pixels ==
-          widget.controllerScroll?.position.maxScrollExtent) {
+      print(widget.scrollController?.position.extentAfter);
+      if (widget.scrollController?.position.pixels ==
+          widget.scrollController?.position.maxScrollExtent) {
         _bloc.loadMoreContacts();
       }
     }
@@ -260,7 +260,7 @@ class _ContactScreenState extends State<ContactScreen> {
             },
             child: (state.contacts.isNotEmpty)
                 ? ListView.builder(
-                    controller: widget.controllerScroll,
+                    controller: widget.scrollController,
                     padding: const EdgeInsets.only(top: 10.0),
                     shrinkWrap: true,
                     itemBuilder: (context, index) {

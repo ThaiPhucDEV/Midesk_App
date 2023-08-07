@@ -167,6 +167,7 @@ class TicketsState {
   List<dynamic> departments;
   int? selectedDepartment;
   int isCount = 0;
+  bool isHideBottom;
 
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
@@ -182,6 +183,7 @@ class TicketsState {
       this.searchedAgents = const [],
       this.department,
       this.canLoadmore = false,
+      this.isHideBottom = true,
       this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
@@ -207,6 +209,7 @@ class TicketsState {
       List<dynamic>? departments,
       String? agent,
       int? idAgent,
+      bool? isHideBottom,
       bool? canLoadmore,
       int? page,
       int? idcontact,
@@ -223,6 +226,7 @@ class TicketsState {
       filterTimeTicketContact:
           filterTimeTicketContact ?? this.filterTimeTicketContact,
       status: status ?? this.status,
+      isHideBottom: isHideBottom ?? this.isHideBottom,
       idcontact: idcontact ?? this.idcontact,
       page: page ?? this.page,
       idAgent: idAgent ?? this.idAgent,

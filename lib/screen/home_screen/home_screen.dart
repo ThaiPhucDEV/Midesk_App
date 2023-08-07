@@ -30,11 +30,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  ScrollController scrollController = ScrollController();
   ScrollController homecontroller = ScrollController();
   // late NotificationCubit notifications;
   var auth = Authorize();
   late TicketNewCubit cubit;
-  ScrollController scrollController = ScrollController();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void dispose() {
@@ -82,7 +82,6 @@ class _HomeScreenState extends State<HomeScreen> {
     Map<String, dynamic> decodedData = jsonDecode(parseData);
     print('\n=================================================\n');
 
-    // đem đồ ăn về
     print(parseData);
     print(decodedData['d']);
     String sipProxy = decodedData['pr'];
@@ -351,10 +350,12 @@ class _HomeScreenState extends State<HomeScreen> {
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
-          return TicketScreen(scrollController: scrollController);
+          return TicketScreen(
+            scrollController: scrollController,
+          );
           break;
         case 1:
-          return ContactScreen(controllerScroll: scrollController);
+          return ContactScreen(scrollController: scrollController);
           break;
         case 2:
           return TicketScreen(scrollController: scrollController);
@@ -390,7 +391,7 @@ class _HomeScreenState extends State<HomeScreen> {
           );
           break;
         case 2:
-          return ContactScreen(controllerScroll: scrollController);
+          return ContactScreen(scrollController: scrollController);
           break;
         case 3:
           return NotifiScreen(controllerScroll: scrollController);

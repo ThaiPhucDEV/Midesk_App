@@ -55,3 +55,8 @@ class TimeOutException extends AppException {
   TimeOutException({int errorCode = 0, String message = ''})
       : super(errorCode, message, 'Connection');
 }
+
+class ExistsException extends AppException {
+  ExistsException({int errorCode = 0, String message = ''})
+      : super(errorCode, message, 'Duplicate data');
+}

@@ -23,10 +23,12 @@ import 'package:midesk/utils/preference_utils.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../navigation/router.dart';
+import '../../home_screen.dart';
 import 'component/shimmer.dart';
 
 class TicketScreen extends StatefulWidget {
   TicketScreen({Key? key, required this.scrollController}) : super(key: key);
+
   ScrollController scrollController;
   @override
   State<TicketScreen> createState() => _TicketScreenState();
@@ -55,7 +57,7 @@ class _TicketScreenState extends State<TicketScreen> {
     // _cubit.initLabelTag();
     FirebaseMessaging.onMessage.listen(handle);
     // _bloc.fetchTickets(id: id);
-    widget.scrollController.addListener(_scrollListener);
+    widget.scrollController!.addListener(_scrollListener);
   }
 
   @override
@@ -63,7 +65,7 @@ class _TicketScreenState extends State<TicketScreen> {
     // TODO: implement dispose
     super.dispose();
     // _cubit.dispose();
-    widget.scrollController.removeListener(_scrollListener);
+    widget.scrollController!.removeListener(_scrollListener);
   }
 
 // ignore: prefer_typing_uninitialized_variables\
@@ -74,9 +76,9 @@ class _TicketScreenState extends State<TicketScreen> {
 
   void _scrollListener() {
     if (mounted) {
-      print(widget.scrollController.position.extentAfter);
-      if (widget.scrollController.position.pixels ==
-          widget.scrollController.position.maxScrollExtent) {
+      print(widget.scrollController!.position.extentAfter);
+      if (widget.scrollController!.position.pixels ==
+          widget.scrollController!.position.maxScrollExtent) {
         var data = User.fromJson(userMap);
         var id = data.data_user.agent_id;
         _cubit.loadmoreTicket(id: id);
@@ -155,7 +157,7 @@ class _TicketScreenState extends State<TicketScreen> {
               ));
             }
             if (state.status == StateStatus.success) {
-              print('SUCESSSSS');
+              print('SUCCESSSSS');
               return SafeArea(child: buildBody());
             }
             return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
@@ -286,7 +288,10 @@ class _TicketScreenState extends State<TicketScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          const Icon(Icons.calendar_month),
+                          const Icon(
+                            Icons.calendar_month,
+                            color: Colors.grey,
+                          ),
                           DropdownButtonHideUnderline(
                             child: DropdownButton2(
                               hint: const Text(

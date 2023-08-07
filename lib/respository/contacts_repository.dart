@@ -185,6 +185,8 @@ class ContactsRepo {
       return Future.error('Data already exists!');
     } on ManyRequestException {
       return Future.error('Many requester to server');
+    } on ExistsException {
+      return Future.error(AppString.existsData('Phone'));
     } on SyntaxRequestException {
       return Future.error(
           'Character length error! Characters must be more than 6');

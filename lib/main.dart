@@ -24,6 +24,7 @@ import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/screen_close_chat.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
@@ -42,7 +43,6 @@ import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'model/home/contacts/contact.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
-import 'screen/home_screen/bottomNav/Ticket_screen.dart';
 
 // 1 check backgroundless
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
@@ -102,6 +102,7 @@ class _MyAppState extends State<MyApp> {
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
   final socket = SocketChat();
+  ScrollController scrollController = ScrollController();
   @override
   void initState() {
     _firebase.init();
@@ -117,12 +118,12 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo, socket),
             // lazy: false,
-            child: TicketScreen()),
+            child: TicketScreen(scrollController: scrollController)),
         BlocProvider<TicketDetailCubit>(
             create: (context) => TicketDetailCubit(
                 ticketRepo, seemoreRepo, SocketTicket(), socket),
             // lazy: false,
-            child: TicketScreen()),
+            child: TicketScreen(scrollController: scrollController)),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(SocketChat()),
             child: ChatsScreen(

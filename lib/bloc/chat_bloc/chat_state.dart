@@ -19,7 +19,7 @@ class ChatState {
   ChatState({
     this.chats = const [],
     this.page = 1,
-    this.index = -1,
+    this.index = 0,
     this.mess = '',
     this.canLoadmore = false,
     this.status = StateStatus.init,

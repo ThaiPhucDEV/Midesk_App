@@ -54,6 +54,15 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
+  getIsHideBottom() {
+    return state.isHideBottom;
+  }
+
+  emitHide(bool data) {
+    print(data.toString() + 'data.toString()');
+    emit(state.copyWith(isHideBottom: data));
+  }
+
   Future<void> fetchAgentByName(String name) async {
     emit(state.copyWith(status: StateStatus.searchLoading));
     try {

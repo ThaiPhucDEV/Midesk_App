@@ -120,117 +120,122 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: kAppBar,
-        title: appBarTitle,
-        centerTitle: true,
-        leadingWidth: 54,
-        actions: <Widget>[
-          IconButton(
-              icon: actionIcon,
-              onPressed: () {
-                setState(() {
-                  if (this.actionIcon.icon == Icons.search) {
-                    this.actionIcon = const Icon(Icons.close);
-                    this.appBarTitle = TextField(
-                      onChanged: (value) {
-                        if (value.isEmpty) {
-                          _cubit.searchContactsCubit(data: _controller.text);
-                        }
-                      },
-                      controller: _controller,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        prefixIcon: IconButton(
-                          icon: const Icon(Icons.search),
-                          onPressed: () {
-                            debouncing(
-                              function: () {
-                                print(
-                                    'get search from keyword: ${_controller.text}');
-                                _cubit.searchContactsCubit(
-                                    data: _controller.text);
-                              },
-                            );
+    return BlocBuilder<ChatCubit, ChatState>(
+      builder: (context, state) {
+        return Scaffold(
+          appBar: AppBar(
+            elevation: 0,
+            backgroundColor: kAppBar,
+            title: appBarTitle,
+            centerTitle: true,
+            leadingWidth: 54,
+            actions: <Widget>[
+              IconButton(
+                  icon: actionIcon,
+                  onPressed: () {
+                    setState(() {
+                      if (this.actionIcon.icon == Icons.search) {
+                        this.actionIcon = const Icon(Icons.close);
+                        this.appBarTitle = TextField(
+                          onChanged: (value) {
+                            if (value.isEmpty) {
+                              _cubit.searchContactsCubit(
+                                  data: _controller.text);
+                            }
                           },
-                          color: Colors.white,
-                        ),
-                        hintText: "Search...",
-                        contentPadding:
-                            const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
-                        hintStyle: const TextStyle(color: Colors.white),
-                        enabledBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                        focusedBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                      ),
-                    );
-                  } else {
-                    actionIcon = const Icon(Icons.search);
-                    appBarTitle = const Text("Messenger");
-                    _controller.text = "";
-                    _cubit.fetchChats(refresh: true);
-                  }
-                });
-              })
-        ],
-      ),
-      body: SafeArea(
-          child: Stack(children: [
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: SafeArea(child: _buildBody(context)),
+                          controller: _controller,
+                          style: const TextStyle(color: Colors.white),
+                          decoration: InputDecoration(
+                            prefixIcon: IconButton(
+                              icon: const Icon(Icons.search),
+                              onPressed: () {
+                                debouncing(
+                                  function: () {
+                                    print(
+                                        'get search from keyword: ${_controller.text}');
+                                    _cubit.searchContactsCubit(
+                                        data: _controller.text);
+                                  },
+                                );
+                              },
+                              color: Colors.white,
+                            ),
+                            hintText: "Search...",
+                            contentPadding:
+                                const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                            hintStyle: const TextStyle(color: Colors.white),
+                            enabledBorder: const UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white),
+                            ),
+                            focusedBorder: const UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white),
+                            ),
+                          ),
+                        );
+                      } else {
+                        actionIcon = const Icon(Icons.search);
+                        appBarTitle = const Text("Messenger");
+                        _controller.text = "";
+                        _cubit.fetchChats(refresh: true, index: state.index);
+                      }
+                    });
+                  })
+            ],
           ),
-        ]),
-      ])),
-      // floatingActionButton: SpeedDial(
-      //   // visible: authorize.IsView(
-      //   //     'dashboard_cskh'), // Check isView not show floating
-      //   icon: Icons.call,
-      //   spacing: 3,
-      //   overlayColor: Colors.white,
-      //   backgroundColor: Colors.green,
-      //   animatedIconTheme: const IconThemeData.fallback(),
-      //   shape: const CircleBorder(),
-      //   onPress: () => Navigator.push(
-      //     context,
-      //     CupertinoPageRoute(
-      //       builder: (context) => CallContent(helper),
-      //     ),
-      //   ),
-      //   // children: [
-      //   //   SpeedDialChild(
-      //   //     child: !rmIcons ? const Icon(Icons.call) : null,
-      //   //     backgroundColor: const Color.fromARGB(255, 98, 59, 241),
-      //   //     foregroundColor: Colors.white,
-      //   //     onTap: () => Navigator.push(
-      //   //       context,
-      //   //       CupertinoPageRoute(
-      //   //         builder: (context) => CallContent(helper),
-      //   //       ),
-      //   //     ),
-      //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-      //   //   ),
-      //   //   SpeedDialChild(
-      //   //     child: !rmIcons ? const Icon(Icons.account_circle) : null,
-      //   //     backgroundColor: Colors.red,
-      //   //     foregroundColor: Colors.white,
-      //   //     //label: 'First',
-      //   //     onTap: () => setState(() => rmIcons = !rmIcons),
-      //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
-      //   //   ),
-      //   //   SpeedDialChild(
-      //   //     child: !rmIcons ? const Icon(Icons.brush) : null,
-      //   //     backgroundColor: Colors.deepOrange,
-      //   //     foregroundColor: Colors.white,
-      //   //     onTap: () => debugPrint('SECOND CHILD'),
-      //   //   ),
-      //   // ],
-      // ),
+          body: SafeArea(
+              child: Stack(children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: SafeArea(child: _buildBody(context)),
+              ),
+            ]),
+          ])),
+          // floatingActionButton: SpeedDial(
+          //   // visible: authorize.IsView(
+          //   //     'dashboard_cskh'), // Check isView not show floating
+          //   icon: Icons.call,
+          //   spacing: 3,
+          //   overlayColor: Colors.white,
+          //   backgroundColor: Colors.green,
+          //   animatedIconTheme: const IconThemeData.fallback(),
+          //   shape: const CircleBorder(),
+          //   onPress: () => Navigator.push(
+          //     context,
+          //     CupertinoPageRoute(
+          //       builder: (context) => CallContent(helper),
+          //     ),
+          //   ),
+          //   // children: [
+          //   //   SpeedDialChild(
+          //   //     child: !rmIcons ? const Icon(Icons.call) : null,
+          //   //     backgroundColor: const Color.fromARGB(255, 98, 59, 241),
+          //   //     foregroundColor: Colors.white,
+          //   //     onTap: () => Navigator.push(
+          //   //       context,
+          //   //       CupertinoPageRoute(
+          //   //         builder: (context) => CallContent(helper),
+          //   //       ),
+          //   //     ),
+          //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+          //   //   ),
+          //   //   SpeedDialChild(
+          //   //     child: !rmIcons ? const Icon(Icons.account_circle) : null,
+          //   //     backgroundColor: Colors.red,
+          //   //     foregroundColor: Colors.white,
+          //   //     //label: 'First',
+          //   //     onTap: () => setState(() => rmIcons = !rmIcons),
+          //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+          //   //   ),
+          //   //   SpeedDialChild(
+          //   //     child: !rmIcons ? const Icon(Icons.brush) : null,
+          //   //     backgroundColor: Colors.deepOrange,
+          //   //     foregroundColor: Colors.white,
+          //   //     onTap: () => debugPrint('SECOND CHILD'),
+          //   //   ),
+          //   // ],
+          // ),
+        );
+      },
     );
   }
 
@@ -307,6 +312,7 @@ class _ChatsScreenState extends State<ChatsScreen>
       }
 
       if (state.status == StateStatus.loaded) {
+        print('SUCCESSSSS Chat');
         // posts = state.chats;
         return Container(
           color: Colors.white,

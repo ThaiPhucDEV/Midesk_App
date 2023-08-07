@@ -10,7 +10,6 @@ class AppEnvironment {
 
   //DEV
   String url_dev = dotenv.get('DEV_URL', fallback: '');
-
   String url_chat_base = dotenv.get('SOCKET_URL', fallback: '');
   String url_view_base = dotenv.get('SOCKET_URL_VIEW', fallback: '');
 

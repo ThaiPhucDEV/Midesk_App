@@ -331,6 +331,9 @@ class DioHttpProvider {
         case 429:
           throw ManyRequestException(
               errorCode: 429, message: response.data.toString());
+        case 409:
+          throw ExistsException(
+              errorCode: 409, message: response.data.toString());
 
         case 500:
           print('ERROR SERVER 500');
@@ -338,7 +341,7 @@ class DioHttpProvider {
               errorCode: 500, message: response.data.toString());
 
         default:
-          print("status code: ${response.data}");
+          print("status code: ${response.statusCode}");
           throw FetchDataException(
               message: 'Eror occured while Communication with Server');
       }

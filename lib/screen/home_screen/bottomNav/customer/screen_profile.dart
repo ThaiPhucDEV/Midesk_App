@@ -1161,7 +1161,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     onTap: () {
                       if (_formkey.currentState!.validate()) {
                         submit();
-
                         Navigator.pop(context);
                       }
                     },
