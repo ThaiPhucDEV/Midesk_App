@@ -1,9 +1,7 @@
-// ignore_for_file: unused_field, sort_child_properties_last
-
+// ignore_for_file: unused_field, sort_child_properties_last, must_be_immutable
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
-
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
@@ -18,7 +16,6 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
-import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import '../../../action/actionDialogAssignee.dart';
@@ -28,13 +25,13 @@ import '../../navigation/router.dart';
 import 'ticket/component/shimmer.dart';
 
 class TicketScreen extends StatefulWidget {
-  TicketScreen({Key? key}) : super(key: key);
+  TicketScreen({Key? key, this.scrollController}) : super(key: key);
+  ScrollController? scrollController;
   @override
   State<TicketScreen> createState() => _TicketScreenState();
 }
 
 class _TicketScreenState extends State<TicketScreen> {
-  ScrollController scrollController = ScrollController();
   final authorize = Authorize();
   late TicketsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
@@ -49,10 +46,8 @@ class _TicketScreenState extends State<TicketScreen> {
     authorize.init(userMap);
     _cubit.initial(id);
     _cubit.initSocket();
-    // _cubit.initLabelTag();
     FirebaseMessaging.onMessage.listen(handle);
-    // _bloc.fetchTickets(id: id);
-    scrollController.addListener(_scrollListener);
+    widget.scrollController?.addListener(_scrollListener);
   }
 
   @override
@@ -60,8 +55,6 @@ class _TicketScreenState extends State<TicketScreen> {
     // TODO: implement dispose
     super.dispose();
     _cubit.dispose();
-    scrollController.removeListener(_scrollListener);
-    scrollController.dispose();
   }
 
 // ignore: prefer_typing_uninitialized_variables\
@@ -71,11 +64,14 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   void _scrollListener() {
-    if (scrollController.position.pixels ==
-        scrollController.position.maxScrollExtent) {
-      var data = User.fromJson(userMap);
-      var id = data.data_user.agent_id;
-      _cubit.loadmoreTicket(id: id);
+    if (mounted) {
+      if (widget.scrollController?.position.pixels ==
+          widget.scrollController?.position.maxScrollExtent) {
+        var data = User.fromJson(userMap);
+        var id = data.data_user.agent_id;
+
+        _cubit.loadmoreTicket(id: id);
+      }
     }
   }
 
@@ -83,6 +79,7 @@ class _TicketScreenState extends State<TicketScreen> {
   Widget build(BuildContext context) {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
+    setState(() {});
     return BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
       return Scaffold(
         appBar: AppBar(
@@ -90,6 +87,15 @@ class _TicketScreenState extends State<TicketScreen> {
           centerTitle: true,
           title: buildAppBar(state),
           backgroundColor: kAppBar,
+          actions: [
+            IconButton(
+                padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
+                icon: const Icon(Icons.filter_alt),
+                onPressed: () {
+                  return showdialog();
+                  // ticketDropdownKey.currentContext.callTap();
+                })
+          ],
         ),
         floatingActionButton: (authPermission.IsAdd('timeline'))
             ? FloatingActionButton(
@@ -303,12 +309,12 @@ class _TicketScreenState extends State<TicketScreen> {
                               child: Column(
                                 children: [
                                   Expanded(
-                                    child: state.tickets.length != 0
+                                    child: state.tickets.isNotEmpty
                                         ? ListView.builder(
                                             // physics: BouncingScrollPhysics(),
                                             padding: const EdgeInsets.only(
                                                 top: 10.0),
-                                            controller: scrollController,
+                                            controller: widget.scrollController,
                                             itemBuilder: (context, index) {
                                               if (index ==
                                                   state.tickets.length) {
@@ -1320,8 +1326,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                 return Card(
                                   child: ListTile(
                                     onTap: () {
-                                      _cubit.reloadName(
-                                          data2: state.agents[index]
+                                      _cubit.changeNameDepart(
+                                          agentName: state.agents[index]
                                                   ['fullname'] ??
                                               "null name");
                                       _cubit.getTicketByAgentCubit(

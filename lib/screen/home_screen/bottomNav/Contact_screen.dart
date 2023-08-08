@@ -18,10 +18,9 @@ import '../../../utils/app_string.dart';
 import '../../navigation/Argument/agrument.dart';
 
 class ContactScreen extends StatefulWidget {
-  ContactScreen({
-    Key? key,
-  }) : super(key: key);
+  ContactScreen({Key? key, this.controllerScroll}) : super(key: key);
 
+  ScrollController? controllerScroll;
   @override
   State<ContactScreen> createState() => _ContactScreenState();
 }
@@ -30,14 +29,13 @@ class _ContactScreenState extends State<ContactScreen> {
   bool? isVisib = false;
   late ContactsCubit _bloc;
   TextEditingController _controller = TextEditingController();
-  ScrollController controllerScroll = ScrollController();
   @override
   void initState() {
     _controller = TextEditingController();
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
-    controllerScroll?.addListener(_scrollListener);
+    widget.controllerScroll?.addListener(_scrollListener);
   }
 
   var _debounce = Debouncer();
@@ -52,10 +50,12 @@ class _ContactScreenState extends State<ContactScreen> {
   }
 
   void _scrollListener() {
-    print(controllerScroll?.position.extentAfter);
-    if (controllerScroll?.position.pixels ==
-        controllerScroll?.position.maxScrollExtent) {
-      _bloc.loadMoreContacts();
+    if (mounted) {
+      print(widget.controllerScroll?.position.extentAfter);
+      if (widget.controllerScroll?.position.pixels ==
+          widget.controllerScroll?.position.maxScrollExtent) {
+        _bloc.loadMoreContacts();
+      }
     }
   }
 
@@ -63,7 +63,7 @@ class _ContactScreenState extends State<ContactScreen> {
   void dispose() {
     _controller.removeListener(onSearch);
     _debounce.dispose();
-    controllerScroll?.removeListener(_scrollListener);
+    // widget.controllerScroll?.removeListener(_scrollListener);
     super.dispose();
   }
 
@@ -86,6 +86,9 @@ class _ContactScreenState extends State<ContactScreen> {
                   if (this.actionIcon.icon == Icons.search) {
                     this.actionIcon = const Icon(Icons.close);
                     this.appBarTitle = TextField(
+                      onSubmitted: (value) {
+                        onSearch();
+                      },
                       controller: _controller,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
@@ -250,7 +253,7 @@ class _ContactScreenState extends State<ContactScreen> {
             },
             child: (state.contacts.isNotEmpty)
                 ? ListView.builder(
-                    controller: controllerScroll,
+                    controller: widget.controllerScroll,
                     padding: const EdgeInsets.only(top: 10.0),
                     shrinkWrap: true,
                     itemBuilder: (context, index) {

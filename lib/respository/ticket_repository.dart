@@ -220,7 +220,6 @@ class TicketRepository {
   Future fetchTicketDetail(String id) async {
     try {
       var rs = await api.getTicketDetail(id);
-
       var tickets = Ticketdetail.fromJson(rs['data']);
       return tickets;
     } on TimeOutException catch (e) {

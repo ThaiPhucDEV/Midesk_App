@@ -1,4 +1,4 @@
-// ignore_for_file: unnecessary_null_comparison, sort_child_properties_last, unused_catch_clause, unnecessary_string_interpolations
+// ignore_for_file: unnecessary_null_comparison, sort_child_properties_last, unused_catch_clause, unnecessary_string_interpolations, invalid_use_of_visible_for_testing_member
 
 import 'dart:async';
 import 'dart:convert';
@@ -13,6 +13,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
@@ -26,6 +27,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merg
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/screen/navigation/router.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
 import 'package:open_file/open_file.dart';
@@ -126,6 +128,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString());
+    print("[TICKET DETAIL]  ${widget.id.toString()}");
     //_cubit.fetchTicket(id: "7558");
     _cubit.changeStateIsShowOption(false);
     focusNode.addListener(() {
@@ -153,7 +156,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           title,
           style: const TextStyle(fontSize: 14.0),
         ),
-        centerTitle: true,
       ),
       body: body,
     );
@@ -270,7 +272,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
-                //   automaticallyImplyLeading: false,
+                // actions: <Widget>[
+                //   IconButton(
+                //       icon: const Icon(
+                //     Icons.keyboard_backspace_rounded,
+                //   ), onPressed: () {  },)
+                // ],
                 title: _buildAppbar(context, state.ticket, state),
               ),
               key: key,
@@ -290,7 +297,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             listener: (context, state) {},
 
                             builder: (context, state) {
-                              print("[DEBUG]  ${state.ticket.getTicketsDetail.first.audio}");
+                              print(
+                                  "[DEBUG]  ${state.ticket.getTicketsDetail.first.audio}");
                               // state.ticket.getTicketsDetail.map((e) => {
                               //       print("[DEBUG TICKET DETAIL TEST]  $e"),
                               //     });
@@ -458,26 +466,40 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                               context: context);
                                                         }
                                                       },
-                                                      child: Container(
-                                                        decoration: BoxDecoration(
-                                                            color: state
-                                                                    .ticket
-                                                                    .requesterInfo
-                                                                    .phone
-                                                                    .isNotEmpty
-                                                                ? Colors.green
-                                                                : Colors.grey,
-                                                            borderRadius:
-                                                                const BorderRadius
-                                                                        .all(
-                                                                    Radius.circular(
-                                                                        25.0))),
-                                                        width: 20,
-                                                        height: 20,
-                                                        child: const Icon(
-                                                            Icons.call,
-                                                            color: Colors.white,
-                                                            size: 12.0),
+                                                      child: InkWell(
+                                                        onTap: () => {
+                                                          print("[onTab]"),
+                                                          CallService().makeCall(
+                                                              state
+                                                                  .ticket
+                                                                  .requesterInfo
+                                                                  .phone,
+                                                              context),
+                                                        },
+                                                        child: Container(
+                                                          decoration: BoxDecoration(
+                                                              color: state
+                                                                      .ticket
+                                                                      .requesterInfo
+                                                                      .phone
+                                                                      .isNotEmpty
+                                                                  ? Colors.green
+                                                                  : Colors.grey,
+                                                              borderRadius:
+                                                                  const BorderRadius
+                                                                          .all(
+                                                                      Radius.circular(
+                                                                          25.0))),
+                                                          width: SizeExtension
+                                                              .sizeBox(30),
+                                                          height: SizeExtension
+                                                              .sizeBox(30),
+                                                          child: const Icon(
+                                                              Icons.call,
+                                                              color:
+                                                                  Colors.white,
+                                                              size: 14.0),
+                                                        ),
                                                       ),
                                                     )
                                                   ],
@@ -1038,16 +1060,22 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           .getTicketsDetail[
                                                               index]
                                                           .private,
-                                                      name: state
-                                                          .ticket
-                                                          .getTicketsDetail[
-                                                              index]
-                                                          .getTicketCreator
-                                                          .fullname
-                                                          .toString(),
-                                                      title: state.ticket.getTicketsDetail[index].content
-                                                          .toString(),
-                                                      image: state.ticket.getTicketsDetail[index].getTicketCreator !=
+                                                      name:
+                                                          state
+                                                              .ticket
+                                                              .getTicketsDetail[
+                                                                  index]
+                                                              .getTicketCreator
+                                                              .fullname
+                                                              .toString(),
+                                                      title:
+                                                          state.ticket.getTicketsDetail[index].content
+                                                              .toString(),
+                                                      image: state
+                                                                  .ticket
+                                                                  .getTicketsDetail[
+                                                                      index]
+                                                                  .getTicketCreator !=
                                                               null
                                                           ? state
                                                               .ticket
@@ -1059,13 +1087,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           : "",
                                                       file: state
                                                           .ticket
-                                                          .getTicketsDetail[
-                                                              index]
+                                                          .getTicketsDetail[index]
                                                           .attaments,
-                                                      audio: state.ticket.getTicketsDetail[index]
-                                                          .audio,
-                                                      tag_content: state.ticket.getTicketsDetail[index]
-                                                          .tag_content),
+                                                      audio: state.ticket.getTicketsDetail[index].audio,
+                                                      tag_content: state.ticket.getTicketsDetail[index].tag_content),
                                                 ],
                                               ),
                                             );
@@ -1187,12 +1212,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       child: Row(
         // key: UniqueKey(),
         children: [
-          const Expanded(
-            child: SizedBox(),
-            flex: 1,
-          ),
           Expanded(
-            flex: 6,
+            flex: 8,
             child: Text(
               '${states.ticketId}',
               style:
@@ -1201,7 +1222,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           ),
           if (state.isView == true)
             Expanded(
-                flex: 2,
+                flex: 1,
                 child: GestureDetector(
                   child: const RippleAnimation(
                       color: Colors.redAccent,
@@ -1277,7 +1298,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
           ),
           if (checkPerDelete())
-            Expanded(flex: 2, child: _popupMenu(context, states, state)),
+            Expanded(flex: 1, child: _popupMenu(context, states, state)),
         ],
       ),
     );

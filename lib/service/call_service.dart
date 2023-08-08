@@ -2,7 +2,9 @@
 
 import 'dart:async';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:uuid/uuid.dart';
@@ -145,6 +147,37 @@ class CallService {
       //     CupertinoPageRoute(
       //       builder: (context) => CallScreenWidget(currentCall.callerName!),
       //     ));
+    }
+  }
+
+  void makeCall(String phone, BuildContext context){
+    if (MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") || MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED")) {
+      Fluttertoast.showToast(
+        msg: "User is not logged in connection!",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 1,
+        backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } else if (MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTERED")) {
+      MifoneSdkFlutter.instance
+          .makeCall(phone); // 0768673001 // 0938790617
+      Navigator.push(
+          context,
+          CupertinoPageRoute(
+            builder: (context) => CallScreenWidget(phone),
+          ));
     }
   }
 }

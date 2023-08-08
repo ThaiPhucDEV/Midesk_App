@@ -95,7 +95,7 @@ class SocketChat {
 
   listenMessageTicket(Function(List<ListenTicket>) data) {
     _socket.on('NEW_UPDATE_TICKET', (value) {
-      print('data json' + value.toString());
+      print('data json NEW_UPDATE_TICKET' + value.toString());
       var json = value as List;
       // var data = jsonDecode(value.toString()).toString();
 

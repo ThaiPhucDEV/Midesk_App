@@ -342,7 +342,6 @@ class TicketAPI {
         "tag": newIdTags,
         "priority": priority,
         "status": status,
-        "category": category,
         // data: idRequester,
         "assign_agent": idAgent,
         "type_close": 1,
@@ -401,7 +400,6 @@ class TicketAPI {
           //     body: formData);
           .dioPostRequest('${ConstantBase.updateTicketAPI}$idTicket',
               body: formData);
-
       print('KET QUA$result');
       return result;
     } on AppException catch (e) {

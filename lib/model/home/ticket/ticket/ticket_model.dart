@@ -399,13 +399,12 @@ class GetTicketsDetail {
       required this.getTicketCreator});
 
   factory GetTicketsDetail.fromJson(Map<String, dynamic> json) {
-    print("[DATA JSON] ${json.toString()}");
     return GetTicketsDetail(
         private: json['private'] ?? -1,
         id: json['id'] ?? 0,
         content: json['content'] ?? "",
         audio: json['audio'] ?? "null",
-        tag_content: json['tag_content'] ?? [],
+        tag_content: json['tag_content'] ?? "",
         type: json['type'] ?? "",
         dateCreate: json['datecreate'] ?? -1,
         attaments: json['attaments'] != null

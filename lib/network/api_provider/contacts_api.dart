@@ -165,7 +165,7 @@ class ContactAPI {
       return rs;
     } catch (e) {
       print(e.toString());
-      Future.error(e);
+      return Future.error(e);
     }
   }
 

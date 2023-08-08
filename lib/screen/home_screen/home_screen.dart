@@ -2,12 +2,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
@@ -15,19 +13,15 @@ import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
 import 'package:midesk/service/call_service.dart';
-import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
-import 'package:midesk/service/file_local_txt/read_write_tag.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 //import 'package:package_info_plus/package_info_plus.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
-import 'bottomNav/setting/Setting_screen.dart';
+import 'bottomNav/setting/screen/Setting_screen.dart';
 import 'bottomNav/Ticket_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
@@ -130,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
     String sipProxy = decodedData['pr'];
-    String port = '${decodedData['wss']}';
+    String port = decodedData['wss'];
     String ext = decodedData['u'];
     String password = decodedData['p'];
     String domain = decodedData['d'];
@@ -195,7 +189,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ? (SizeExtension.safeBlockVertical! * 10)
                 : (SizeExtension.safeBlockVertical! * 6.8),
             child: BottomNavigationBar(
-                selectedFontSize: (SizeExtension.safeBlockHorizontal! * 2.5),
+                selectedFontSize: Platform.isIOS
+                    ? (SizeExtension.safeBlockHorizontal! * 2.5)
+                    : (SizeExtension.safeBlockHorizontal! * 2.5),
                 unselectedFontSize: SizeExtension.safeBlockHorizontal! * 2.5,
                 selectedLabelStyle:
                     const TextStyle(fontWeight: FontWeight.bold),
@@ -369,28 +365,35 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
-          return TicketScreen();
+          return TicketScreen(scrollController: scrollController);
+          break;
         case 1:
-          return ContactScreen();
+          return ContactScreen(controllerScroll: scrollController);
+          break;
         case 2:
-          return TicketScreen();
+          return TicketScreen(scrollController: scrollController);
+          break;
         default:
-          return TicketScreen();
+          return TicketScreen(scrollController: scrollController);
       }
     } else {
       switch (selectedIndex) {
         case 0:
-          return TicketScreen();
+          return TicketScreen(scrollController: scrollController);
+          break;
         case 1:
           return ChatsScreen();
         case 2:
-          return ContactScreen();
+          return ContactScreen(controllerScroll: scrollController);
+          break;
         case 3:
-          return NotifiScreen();
+          return NotifiScreen(controllerScroll: scrollController);
+          break;
         case 4:
           return SettingScreen();
+          break;
         default:
-          return TicketScreen();
+          return TicketScreen(scrollController: scrollController);
       }
     }
   }
