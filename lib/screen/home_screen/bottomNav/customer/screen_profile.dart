@@ -909,7 +909,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   _buildItem(
       String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 5.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           flex: 2,
@@ -931,7 +931,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   _buildItemCompanyEmail(
       String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 5.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
             flex: 2,
@@ -940,7 +940,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               style: const TextStyle(fontWeight: FontWeight.bold),
             )),
         Expanded(
-            flex: state.isEdit != true ? 5 : 5,
+            flex: 5,
             child: Container(
                 alignment: Alignment.centerLeft,
                 child: Padding(
@@ -954,7 +954,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   buildItemPhone(
       String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 5.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           flex: 2,

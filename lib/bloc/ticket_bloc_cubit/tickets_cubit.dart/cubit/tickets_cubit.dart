@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
-import 'package:get/get.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
@@ -39,6 +38,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   final SocketChat socket;
   final TicketRepository repository;
 
+  static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
   TicketsCubit(this.repository, this.socket) : super(TicketsState());
   int limit = 10;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
@@ -254,6 +254,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   changeTicketFilter(TicketsFilter filters, int? id) async {
+    TicketsCubit.valueFilterSelected = filters;
     emit(state.copyWith(filter: filters, status: StateStatus.success));
     await fetchTickets(refresh: true, filter: filters, id: id);
   }

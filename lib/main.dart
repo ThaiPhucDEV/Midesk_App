@@ -47,7 +47,7 @@ import 'screen/chat/chat_screen.dart';
 
 // 1 check backgroundless
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print("Handling a background message: ${message}");
+  print("Handling a background message: $message");
 }
 
 Future main() async {

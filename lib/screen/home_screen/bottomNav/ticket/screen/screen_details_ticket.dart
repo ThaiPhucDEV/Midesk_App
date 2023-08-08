@@ -1393,36 +1393,39 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
               ],
             ),
-          Stack(
-            children: [
-              IconButton(
-                  alignment: Alignment.centerLeft,
-                  onPressed: () {
-                    if (_formKey.currentState!.validate()) {
-                      if (state.isSend == true) {
-                        handleSubmited(state);
+          Flexible(
+            child: Stack(
+              children: [
+                IconButton(
+                    padding: EdgeInsets.zero,
+                    alignment: Alignment.centerRight,
+                    onPressed: () {
+                      if (_formKey.currentState!.validate()) {
+                        if (state.isSend == true) {
+                          handleSubmited(state);
+                        }
                       }
-                    }
-                  },
-                  icon: SvgPicture.asset(
-                    AppString.sendIcon,
-                    height: 22.0,
-                    width: 22.0,
-                    color: kWhiteColor,
-                  )),
-              if (state.isSend == true)
-                Positioned(
-                  top: 12.0,
-                  left: 18.0,
-                  child: Container(
-                    decoration: BoxDecoration(
-                        color: Colors.red,
-                        borderRadius: BorderRadius.circular(10.0)),
-                    height: 8.0,
-                    width: 8.0,
-                  ),
-                )
-            ],
+                    },
+                    icon: SvgPicture.asset(
+                      AppString.sendIcon,
+                      height: 22.0,
+                      width: 22.0,
+                      color: kWhiteColor,
+                    )),
+                if (state.isSend == true)
+                  Positioned(
+                    top: 12.0,
+                    left: 18.0,
+                    child: Container(
+                      decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(10.0)),
+                      height: 8.0,
+                      width: 8.0,
+                    ),
+                  )
+              ],
+            ),
           ),
           if (checkPerDelete())
             Expanded(flex: 2, child: _popupMenu(context, states, state)),

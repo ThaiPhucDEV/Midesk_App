@@ -20,7 +20,7 @@ class ChangePasswordScreen extends StatelessWidget {
           icon: Icon(Icons.west),
           color: Colors.white,
         ),
-        title: const Text("Setting"),
+        title: const Text("Settings"),
         backgroundColor: kThemeApp,
         centerTitle: true,
         elevation: 0,

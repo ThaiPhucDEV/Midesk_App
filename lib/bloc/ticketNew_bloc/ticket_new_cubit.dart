@@ -29,7 +29,6 @@ class TicketNewCubit extends Cubit<TicketNewState> {
 
   Future fetchDepartmentsCubit() async {
     var data = await ticketRepo.fetchDepartmentsRepo();
-
     emit(state.copyWith(state: StateStatus.success, departments: data));
   }
 
