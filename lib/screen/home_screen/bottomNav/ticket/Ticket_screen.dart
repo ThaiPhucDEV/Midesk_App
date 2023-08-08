@@ -26,8 +26,8 @@ import '../../../navigation/router.dart';
 import 'component/shimmer.dart';
 
 class TicketScreen extends StatefulWidget {
-  TicketScreen({Key? key, required this.scrollController}) : super(key: key);
-  ScrollController scrollController;
+  TicketScreen({Key? key, this.scrollController}) : super(key: key);
+  ScrollController? scrollController;
   @override
   State<TicketScreen> createState() => _TicketScreenState();
 }
@@ -55,7 +55,7 @@ class _TicketScreenState extends State<TicketScreen> {
     // _cubit.initLabelTag();
     FirebaseMessaging.onMessage.listen(handle);
     // _bloc.fetchTickets(id: id);
-    widget.scrollController.addListener(_scrollListener);
+    widget.scrollController!.addListener(_scrollListener);
   }
 
   @override
@@ -63,7 +63,7 @@ class _TicketScreenState extends State<TicketScreen> {
     // TODO: implement dispose
     super.dispose();
     // _cubit.dispose();
-    widget.scrollController.removeListener(_scrollListener);
+    widget.scrollController!.removeListener(_scrollListener);
   }
 
 // ignore: prefer_typing_uninitialized_variables\
@@ -74,9 +74,9 @@ class _TicketScreenState extends State<TicketScreen> {
 
   void _scrollListener() {
     if (mounted) {
-      print(widget.scrollController.position.extentAfter);
-      if (widget.scrollController.position.pixels ==
-          widget.scrollController.position.maxScrollExtent) {
+      print(widget.scrollController!.position.extentAfter);
+      if (widget.scrollController!.position.pixels ==
+          widget.scrollController!.position.maxScrollExtent) {
         var data = User.fromJson(userMap);
         var id = data.data_user.agent_id;
         _cubit.loadmoreTicket(id: id);
@@ -196,49 +196,87 @@ class _TicketScreenState extends State<TicketScreen> {
   Set<String> statusList = {};
   String? valueTime;
 
-  Widget buildCountAction(String nameCount, String? pathSvg, int count) {
+  Widget buildCountAction(String nameCount, String? pathSvg, int count,
+      int index, bool isSelected) {
     return GestureDetector(
-      onTap: () {},
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.all(Radius.circular(12))),
-        margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (pathSvg != null)
-              SvgPicture.asset(
-                pathSvg,
-                width: 16,
-                height: 16,
-              ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  count.toString(),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      color: Colors.black,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold),
+      onTap: () {
+        var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+        var user = User.fromJson(userMap);
+        var id = user.data_user.agent_id;
+        TicketsFilter filters;
+        switch (index) {
+          case 1:
+            filters = TicketsFilter.created;
+            break;
+          case 2:
+            filters = TicketsFilter.closed;
+            break;
+          case 3:
+            filters = TicketsFilter.unassigned;
+            break;
+          case 4:
+            filters = TicketsFilter.pending;
+            break;
+          default:
+            filters = TicketsFilter.yourUnresolved;
+            break;
+        }
+
+        BlocProvider.of<TicketsCubit>(context).changeTicketFilter(filters, id);
+      },
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 60,
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.all(Radius.circular(8))),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    (pathSvg != null)
+                        ? SvgPicture.asset(
+                            pathSvg,
+                            width: 18,
+                            height: 18,
+                          )
+                        : const SizedBox(
+                            // width: 13,
+                            // height: 13,
+                            ),
+                    const Padding(padding: EdgeInsets.only(right: 4)),
+                    Text(
+                      count.toString(),
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.start,
+                      style: const TextStyle(
+                          color: Colors.black,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold),
+                    ),
+                  ],
                 ),
-                const Padding(padding: EdgeInsets.only(bottom: 2)),
-                SizedBox(
-                  width: 50,
-                  child: Text(
-                    nameCount,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.grey, fontSize: 9),
-                  ),
-                )
-              ],
-            )
-          ],
-        ),
+              ),
+              const Padding(padding: EdgeInsets.only(bottom: 4)),
+              Text(
+                nameCount,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                    color: (isSelected) ? Colors.black : kThemeApp,
+                    fontWeight:
+                        (isSelected) ? FontWeight.bold : FontWeight.normal,
+                    fontSize: (isSelected) ? 11 : 9),
+              )
+            ],
+          )
+        ],
       ),
     );
   }
@@ -255,27 +293,50 @@ class _TicketScreenState extends State<TicketScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
+                      width: MediaQuery.of(context).size.width,
                       height: 60,
-                      color: Colors.grey.shade300,
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.only(left: 8, right: 8),
+                      color: kF4F4F4,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        // scrollDirection: Axis.horizontal,
                         children: [
                           buildCountAction(
-                              "Unsolved", null, _cubit.unsolvedCount),
-                          buildCountAction("New tickets",
-                              'assets/icon/ticket_new.svg', _cubit.newCount),
+                              "Unsolved",
+                              null,
+                              _cubit.unsolvedCount,
+                              0,
+                              TicketsCubit.valueFilterSelected ==
+                                  TicketsFilter.yourUnresolved),
                           buildCountAction(
-                              "Time over",
+                              "New tickets",
+                              'assets/icon/ticket_new.svg',
+                              _cubit.newCount,
+                              1,
+                              TicketsCubit.valueFilterSelected ==
+                                  TicketsFilter.created),
+                          buildCountAction(
+                              "Overdue",
                               'assets/icon/ticket_over_time.svg',
-                              _cubit.closedCount),
+                              _cubit.closedCount,
+                              2,
+                              TicketsCubit.valueFilterSelected ==
+                                  TicketsFilter.closed),
                           buildCountAction(
                               "Unassigned",
                               'assets/icon/ticket_not_assign.svg',
-                              _cubit.notAssignCount),
+                              _cubit.notAssignCount,
+                              3,
+                              TicketsCubit.valueFilterSelected ==
+                                  TicketsFilter.unassigned),
                           buildCountAction(
                               "Pending",
                               'assets/icon/ticket_pending.svg',
-                              _cubit.pendingCount),
+                              _cubit.pendingCount,
+                              4,
+                              TicketsCubit.valueFilterSelected ==
+                                  TicketsFilter.pending),
                         ],
                       )),
                   if (authorize.IsViewDepartment('type'))
@@ -286,7 +347,10 @@ class _TicketScreenState extends State<TicketScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          const Icon(Icons.calendar_month),
+                          const Icon(
+                            Icons.calendar_month,
+                            color: Colors.grey,
+                          ),
                           DropdownButtonHideUnderline(
                             child: DropdownButton2(
                               hint: const Text(
