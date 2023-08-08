@@ -26,13 +26,13 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
     cubit = context.read<SettingCubit>();
   }
 
+  final formkey = GlobalKey<FormState>();
   TextEditingController oldPassCtroller = TextEditingController();
   TextEditingController newPassCtroller = TextEditingController();
   TextEditingController confirmPassCtroller = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
-    final formkey = GlobalKey<FormState>();
     return Container(
       alignment: Alignment.topCenter,
       child: SingleChildScrollView(

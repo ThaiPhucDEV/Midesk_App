@@ -41,9 +41,8 @@ class _BuildTextFieldState extends State<BuildTextField> {
                 return "Password must be more than 6 characters";
               } else if (widget.title == "New Password" &&
                   _validatePassword(data) == false) {
-                return "Phải chứa kí tự hoa,đặc biệt";
+                return "Password must contain uppercase and\nspecial characters";
               }
-              return '';
             },
             obscureText: isHide,
             controller: widget.controller,
