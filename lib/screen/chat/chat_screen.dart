@@ -145,6 +145,9 @@ class _ChatsScreenState extends State<ChatsScreen>
                           },
                           controller: _controller,
                           style: const TextStyle(color: Colors.white),
+                          onSubmitted: (value) {
+                            _cubit.searchContactsCubit(data: _controller.text);
+                          },
                           decoration: InputDecoration(
                             prefixIcon: IconButton(
                               icon: const Icon(Icons.search),

@@ -85,7 +85,7 @@ class TicketDetailState {
       {this.ticketstatus = StatusDetail.init,
       this.mess = ' ',
       this.idLabel = 0,
-      this.isRegistrantionSuccess = false,
+      this.isRegistrantionSuccess = true,
       this.checkLoad = false,
       this.tabLevelLabel = 1,
       this.dataIsView = const [],

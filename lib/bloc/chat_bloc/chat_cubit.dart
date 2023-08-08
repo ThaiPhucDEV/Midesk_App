@@ -108,7 +108,7 @@ class ChatCubit extends Cubit<ChatState> {
   Future searchContactsCubit({required String data}) async {
     emit(state.copyWith(status: StateStatus.loading));
     ChatRepository()
-        .fetchChat(searched: data, index: state.index)
+        .fetchChat(dataSearch: data, index: state.index)
         .then((newsChat) {
       List<ChatMessage> data = newsChat['data']['data'] != null
           ? (newsChat['data']['data'] as List)

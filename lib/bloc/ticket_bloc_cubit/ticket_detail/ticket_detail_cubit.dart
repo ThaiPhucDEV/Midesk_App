@@ -119,6 +119,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
+  changeisRegistrantionSuccess(bool data) {
+    emit(state.copyWith(
+        isRegistrantionSuccess: state.isRegistrantionSuccess = data));
+    print('datatatatata' + data.toString());
+  }
+
   closeAlert() {
     emit(state.copyWith(ticketstatus: StatusDetail.success, checkLoad: false));
   }

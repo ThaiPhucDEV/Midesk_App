@@ -840,6 +840,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
+  bool isValidEmail(String email) {
+    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
+    RegExp regExp = RegExp(emailPattern);
+    return regExp.hasMatch(email);
+  }
+
   textFieldCreateCompany(
       {required String title,
       required TextEditingController controller,
@@ -866,6 +872,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
           }
           if (title == "Email" && !value.contains("@") && value.isNotEmpty) {
             return "Email should contains @";
+          }
+          if (title == "Email" &&
+              isValidEmail(value) == false &&
+              value.isNotEmpty) {
+            return "Email format is wrong, please check again";
           }
           return null;
         },

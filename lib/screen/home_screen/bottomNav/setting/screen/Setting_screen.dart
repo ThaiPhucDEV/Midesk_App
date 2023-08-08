@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -46,7 +47,6 @@ class _SettingScreenState extends State<SettingScreen> {
     _initPackageInfo();
 
     _authBloc = context.read<AuthenticationBloc>();
-
     checkStatus();
   }
 
@@ -127,8 +127,9 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   checkStatus() {
-    print(
-        "[STATUS] ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
+    // print(
+    //     "[STATUS] ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
+    // if (MifoneSdkFlutter.instance.setRegistrationStateEventListener ) {
     if (!(MifoneSdkFlutter.instance
             .getRegisteredState()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
@@ -142,9 +143,10 @@ class _SettingScreenState extends State<SettingScreen> {
         checkRegister = true;
       });
     }
+    // }
   }
 
-  void handleEvent() {
+  void handleEvent() async {
     if (!checkRegister) {
       MifoneSdkFlutter.instance.handleUnregistered();
 
@@ -152,16 +154,28 @@ class _SettingScreenState extends State<SettingScreen> {
         checkRegister = false;
       });
     } else {
-      String? value = PreferenceUtils.getString('key-sip');
-      String? tokenPushing = PreferenceUtils.getString('key-tokenFirebase');
-      getSIP(value!, tokenPushing!);
-      const duration = Duration(seconds: 3);
+      print('String? value = PreferenceUtils.getString');
+
+      String value = PreferenceUtils.getString('key-sip') ?? "x1";
+      print('=string valuee' + value.toString());
+      // String tokenPushing =
+      //     PreferenceUtils.getString('key-tokenFirebase') ?? "11";
+      getSIP(value, await getDeviceToken());
+      const duration = Duration(seconds: 2);
       Timer.periodic(duration, (timer) {
         checkStatus();
       });
 
       print('Sự kiện không được xử lý.');
     }
+  }
+
+  Future<String> getDeviceToken() async {
+    //request user permission for push notification
+    FirebaseMessaging.instance.requestPermission();
+    FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
+    String? deviceToken = await firebaseMessage.getToken();
+    return (deviceToken == null) ? "" : deviceToken;
   }
 
   getSIP(String value, String tokenFirebase) async {
@@ -394,7 +408,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 Align(
                   alignment: Alignment.topLeft,
                   child: Text(
-                    AppString.textMidesk,
+                    'MiDesk',
                     style: TextStyle(
                         fontSize: textHeader,
                         color: kGreenColor,

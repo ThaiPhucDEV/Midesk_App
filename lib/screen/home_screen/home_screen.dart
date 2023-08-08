@@ -10,11 +10,13 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
 import 'package:midesk/bloc/showhide_cubit/showhidebottom_state.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/Setting_screen.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 
 import '../../libs/src/sip_ua_helper.dart';
 import '../../model/user/User.dart';
@@ -38,6 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // late NotificationCubit notifications;
   var auth = Authorize();
   late TicketNewCubit cubit;
+  late TicketDetailCubit cubitDetail;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void dispose() {
@@ -63,7 +66,6 @@ class _HomeScreenState extends State<HomeScreen> {
               print(
                   "############################################################")
             });
-
     initSIPUser();
   }
 
@@ -72,33 +74,41 @@ class _HomeScreenState extends State<HomeScreen> {
           print(
               "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
           print(value['data']['encrypted']),
-          // getSIP(value['data']['encrypted']),
+          getSIP(value['data']['encrypted']),
+          PreferenceUtils.setString("key-sip", value['data']['encrypted']),
           print(
               "############################# [FirebaseTokenRepository] ###############################"),
         });
   }
 
-  // getSIP(String value) async {
-  //   print('\n=================================================\n');
-  //   print(value);
-  //   String parseData = DecryptionUtil.DecryptAES(value);
-  //   Map<String, dynamic> decodedData = jsonDecode(parseData);
-  //   print('\n=================================================\n');
-
-  //   print(parseData);
-  //   print(decodedData['d']);
-  //   String sipProxy = decodedData['pr'];
-  //   String port = decodedData['wss'];
-  //   String ext = decodedData['u'];
-  //   String password = decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
-  //   String domain = decodedData['d'];
-  //   String platform = 'android';
-  //   String appId = '12312312312312';
-  //   String token = 'StringTokenFCM';
-  //   String? deviceName = await _getDeviceName();
-  //   // MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-  //   //     domain, deviceName!, platform, appId, token, false);
+  // String _deviceTokenVOIP = '';
+  // Future<void> getDevicePushTokenVoIP() async {
+  //   // _deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
+  //   PreferenceUtils.setString("key-tokenFirebase", _deviceTokenVOIP);
+  //   print("[Device Token Push VoIP:  $_deviceTokenVOIP]");
   // }
+
+  getSIP(String value) async {
+    print('\n=================================================\n');
+    print(value);
+    String parseData = DecryptionUtil.DecryptAES(value);
+    Map<String, dynamic> decodedData = jsonDecode(parseData);
+    print('\n=================================================\n');
+
+    print(parseData);
+    print(decodedData['d']);
+    String sipProxy = decodedData['pr'];
+    String port = decodedData['wss'];
+    String ext = decodedData['u'];
+    String password = decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
+    String domain = decodedData['d'];
+    String platform = 'android';
+    String appId = '12312312312312';
+    String token = 'StringTokenFCM';
+    String? deviceName = await _getDeviceName();
+    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+        domain, deviceName!, platform, appId, token, false);
+  }
 
   // void logout() {
   //   // BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
@@ -115,6 +125,8 @@ class _HomeScreenState extends State<HomeScreen> {
     scrollController = ScrollController();
     //logout();
     init();
+    cubitDetail = context.read<TicketDetailCubit>();
+    cubitDetail.changeisRegistrantionSuccess(true);
     scrollController.addListener(() {
       if (!mounted) return;
       setState(() {});

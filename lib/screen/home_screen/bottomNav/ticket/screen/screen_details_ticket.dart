@@ -144,7 +144,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
     _cubit.initSocketTicket(widget.id);
     _cubit.initSocketChat();
-    _cubit.initSIPUser();
+    // _cubit.initSIPUser();
   }
 
   // initSIPUser() async {
@@ -217,8 +217,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print('===mifone===' +
-        MifoneSdkFlutter.instance.getRegisteredState().toString());
+    // print('===mifone===' +
+    //     MifoneSdkFlutter.instance.getRegisteredState().toString());
     return GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
@@ -547,18 +547,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     Navigator.of(
                                                                             context)
                                                                         .pop();
-                                                                    if (!state.isRegistrantionSuccess ==
-                                                                            true ||
-                                                                        MifoneSdkFlutter
-                                                                            .instance
-                                                                            .getRegisteredState()
-                                                                            .contains(
-                                                                                "RegistrationStateEnum.NONE") ||
-                                                                        MifoneSdkFlutter
-                                                                            .instance
-                                                                            .getRegisteredState()
-                                                                            .contains(
-                                                                                "RegistrationStateEnum.UNREGISTERED")) {
+                                                                    if (state
+                                                                            .isRegistrantionSuccess ==
+                                                                        false) {
                                                                       Fluttertoast
                                                                           .showToast(
                                                                         msg:
@@ -579,11 +570,9 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                         fontSize:
                                                                             16.0,
                                                                       );
-                                                                    } else if (MifoneSdkFlutter
-                                                                        .instance
-                                                                        .getRegisteredState()
-                                                                        .contains(
-                                                                            "RegistrationStateEnum.REGISTERED")) {
+                                                                    } else if (state
+                                                                            .isRegistrantionSuccess ==
+                                                                        true) {
                                                                       MifoneSdkFlutter.instance.makeCall(state
                                                                           .ticket
                                                                           .requesterInfo
@@ -595,6 +584,13 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                 CallScreenWidget(state.ticket.requesterInfo.phone),
                                                                           ));
                                                                     }
+                                                                    // else if (MifoneSdkFlutter
+                                                                    //     .instance
+                                                                    //     .getRegisteredState()
+                                                                    //     .contains(
+                                                                    //         "RegistrationStateEnum.REGISTERED")) {
+
+                                                                    // }
                                                                     // MifoneSdkFlutter.instance
                                                                     //     .makeCall("0938790617"); // 0768673001 // 0938790617
                                                                     // Navigator.push(
@@ -1397,39 +1393,36 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
               ],
             ),
-          Expanded(
-            flex: (checkPerDelete()) ? 2 : 1,
-            child: Stack(
-              children: [
-                IconButton(
-                    alignment: Alignment.centerLeft,
-                    onPressed: () {
-                      if (_formKey.currentState!.validate()) {
-                        if (state.isSend == true) {
-                          handleSubmited(state);
-                        }
+          Stack(
+            children: [
+              IconButton(
+                  alignment: Alignment.centerLeft,
+                  onPressed: () {
+                    if (_formKey.currentState!.validate()) {
+                      if (state.isSend == true) {
+                        handleSubmited(state);
                       }
-                    },
-                    icon: SvgPicture.asset(
-                      AppString.sendIcon,
-                      height: 22.0,
-                      width: 22.0,
-                      color: kWhiteColor,
-                    )),
-                if (state.isSend == true)
-                  Positioned(
-                    top: 12.0,
-                    left: 18.0,
-                    child: Container(
-                      decoration: BoxDecoration(
-                          color: Colors.red,
-                          borderRadius: BorderRadius.circular(10.0)),
-                      height: 8.0,
-                      width: 8.0,
-                    ),
-                  )
-              ],
-            ),
+                    }
+                  },
+                  icon: SvgPicture.asset(
+                    AppString.sendIcon,
+                    height: 22.0,
+                    width: 22.0,
+                    color: kWhiteColor,
+                  )),
+              if (state.isSend == true)
+                Positioned(
+                  top: 12.0,
+                  left: 18.0,
+                  child: Container(
+                    decoration: BoxDecoration(
+                        color: Colors.red,
+                        borderRadius: BorderRadius.circular(10.0)),
+                    height: 8.0,
+                    width: 8.0,
+                  ),
+                )
+            ],
           ),
           if (checkPerDelete())
             Expanded(flex: 2, child: _popupMenu(context, states, state)),
