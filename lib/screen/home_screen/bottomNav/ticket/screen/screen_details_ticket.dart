@@ -34,7 +34,9 @@ import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../../action/actionStatus.dart';
+import '../../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../libs/item_loading.dart';
 import '../../../../../libs/src/auths/authorize.dart';
@@ -69,10 +71,12 @@ class DetailTicketScreen extends StatefulWidget {
 
 class _DetailTicketScreenState extends State<DetailTicketScreen> {
   late TicketDetailCubit _cubit;
+
   TextEditingController txtWriteReplyController = TextEditingController();
   TextEditingController textSearchAssigneeController = TextEditingController();
   TextEditingController editRequesterController = TextEditingController();
   TextEditingController txtSearchCategory = TextEditingController();
+  TextEditingController txtSewPhoneController = TextEditingController();
   List<dynamic>? dataImages;
   final auth = Authorize();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
@@ -127,6 +131,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     kSolvedStatus
   ];
   final _formKey = GlobalKey<FormState>();
+  final _formKey2 = GlobalKey<FormState>();
   @override
   void initState() {
     super.initState();
@@ -134,7 +139,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     auth.init(userMap);
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
-    _cubit.fetchTicket(id: widget.id.toString());
+    _cubit.fetchTicket(id: widget.id.toString(), refresh: true);
     //_cubit.fetchTicket(id: "7558");
     _cubit.changeStateIsShowOption(false);
     focusNode.addListener(() {
@@ -314,6 +319,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         }));
   }
 
+  final _numberOnlyRegex = RegExp(r'^[0-9]+$');
+
+  bool containsNonNumeric(String text) {
+    return !_numberOnlyRegex.hasMatch(text);
+  }
+
   Widget buildSuccess(BuildContext context) {
     return BlocBuilder<TicketDetailCubit, TicketDetailState>(
       builder: (context, state) {
@@ -348,8 +359,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                             listener: (context, state) {},
 
                             builder: (context, state) {
-                              print(
-                                  "[DEBUG]  ${state.ticket.getTicketsDetail.first.audio}");
+                              // print(
+                              //     "[DEBUG]  ${state.ticket.getTicketsDetail.first.audio}");
                               // state.ticket.getTicketsDetail.map((e) => {
                               //       print("[DEBUG TICKET DETAIL TEST]  $e"),
                               //     });
@@ -434,10 +445,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                               .ticket.requester,
                                                         );
                                                         Navigator.pushNamed(
-                                                            context,
-                                                            RoutePaths
-                                                                .screen_inforContact,
-                                                            arguments: data);
+                                                                context,
+                                                                RoutePaths
+                                                                    .screen_inforContact,
+                                                                arguments: data)
+                                                            .whenComplete(() {
+                                                          _cubit.fetchTicket(
+                                                              refresh: false,
+                                                              id: widget.id
+                                                                  .toString());
+                                                        });
                                                       },
                                                       child: RichText(
                                                           text: TextSpan(
@@ -473,6 +490,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           showDialog(
                                                               builder:
                                                                   (context) {
+                                                                txtSewPhoneController
+                                                                    .text = '';
                                                                 return Dialog(
                                                                   shape: const RoundedRectangleBorder(
                                                                       borderRadius:
@@ -485,45 +504,65 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               20,
                                                                               25,
                                                                               10),
-                                                                          child: Column(
-                                                                              mainAxisSize: MainAxisSize.min,
-                                                                              children: [
-                                                                                Text('Add Phone Number', style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
-                                                                                const SizedBox(height: 20),
-                                                                                TextFormField(
-                                                                                  decoration: const InputDecoration(
-                                                                                    isDense: true,
-                                                                                    label: Text("Phone"),
-                                                                                    border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
-                                                                                  ),
+                                                                          child:
+                                                                              Form(
+                                                                            key:
+                                                                                _formKey2,
+                                                                            child:
+                                                                                Column(mainAxisSize: MainAxisSize.min, children: [
+                                                                              Text('Add Phone Number', style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
+                                                                              const SizedBox(height: 20),
+                                                                              TextFormField(
+                                                                                validator: (value) {
+                                                                                  bool hasNonNumeric = containsNonNumeric(value ?? "");
+                                                                                  if (hasNonNumeric == true) {
+                                                                                    return 'Phone number cannot contain \ncharacters';
+                                                                                  } else if (value!.length < 8 || value.length > 15) {
+                                                                                    return 'Phone must be more than 8 characters \nand less than 15 characters';
+                                                                                  }
+                                                                                },
+                                                                                controller: txtSewPhoneController,
+                                                                                decoration: const InputDecoration(
+                                                                                  isDense: true,
+                                                                                  label: Text("Phone"),
+                                                                                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
                                                                                 ),
-                                                                                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                                                                  TextButton(
-                                                                                    child: const Text('OK'),
-                                                                                    onPressed: () {
-                                                                                      Navigator.pop(context);
-                                                                                    },
-                                                                                  ),
-                                                                                  TextButton(
-                                                                                    child: const Text('CANCEL'),
-                                                                                    onPressed: () {
-                                                                                      Navigator.pop(context);
-                                                                                    },
-                                                                                  )
-                                                                                ])
-                                                                              ])),
+                                                                              ),
+                                                                              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                                                                TextButton(
+                                                                                  child: const Text('OK'),
+                                                                                  onPressed: () {
+                                                                                    if (_formKey2.currentState!.validate()) {
+                                                                                      _cubit.createPhoneContact(txtSewPhoneController.text, state.ticket.requester).then((value) {
+                                                                                        _cubit.changeStatePhone(txtSewPhoneController.text);
+                                                                                        Navigator.pop(context);
+                                                                                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
+                                                                                      });
+                                                                                      // Navigator.pop(context);
+                                                                                    }
+                                                                                  },
+                                                                                ),
+                                                                                TextButton(
+                                                                                  child: const Text('CANCEL'),
+                                                                                  onPressed: () {
+                                                                                    Navigator.pop(context);
+                                                                                  },
+                                                                                )
+                                                                              ])
+                                                                            ]),
+                                                                          )),
                                                                 );
                                                               },
                                                               context: context);
                                                         } else {
                                                           showAdaptiveActionSheet(
                                                             context: context,
-                                                            title: const Text(
-                                                              'Would you like to call the number',
+                                                            title: Text(
+                                                              'Would you like to call the number  (${state.ticket.requesterInfo.phone})',
                                                               textAlign:
                                                                   TextAlign
                                                                       .center,
-                                                              style: TextStyle(
+                                                              style: const TextStyle(
                                                                   fontSize:
                                                                       16.0,
                                                                   color: Colors
@@ -532,6 +571,28 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                             androidBorderRadius:
                                                                 30,
                                                             actions: <BottomSheetAction>[
+                                                              BottomSheetAction(
+                                                                  title:
+                                                                      const Text(
+                                                                    'Call by phone',
+                                                                    style: TextStyle(
+                                                                        color: Colors
+                                                                            .blue,
+                                                                        fontSize:
+                                                                            18),
+                                                                  ),
+                                                                  onPressed:
+                                                                      (context) async {
+                                                                    final url =
+                                                                        'tel:${state.ticket.requesterInfo.phone}';
+                                                                    if (await canLaunch(
+                                                                        url)) {
+                                                                      await launch(
+                                                                          url);
+                                                                    } else {
+                                                                      throw 'Không thể gọi số điện thoại $url';
+                                                                    }
+                                                                  }),
                                                               BottomSheetAction(
                                                                   title: Text(
                                                                     state
@@ -1018,10 +1079,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                               arguments:
                                                                   argument)
                                                           .then((data) async {
-                                                        await _cubit
-                                                            .fetchTicketNoLoading(
-                                                                id: widget.id
-                                                                    .toString());
+                                                        await _cubit.fetchTicket(
+                                                            refresh: false,
+                                                            id: widget.id
+                                                                .toString());
                                                       });
 
                                                       // Navigator.push(

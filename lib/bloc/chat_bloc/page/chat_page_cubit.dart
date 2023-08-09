@@ -34,7 +34,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
             var msg = state.newListen.toList();
             msg.insertAll(0, newMessages);
             emit(state.copyWith(
-                newDataListen: msg, status: Status.success, newMess: true));
+                newListen: msg, status: Status.success, newMess: true));
           }
         }
       },

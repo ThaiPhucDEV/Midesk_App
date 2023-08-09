@@ -39,7 +39,7 @@ class ChatsPageState {
 
   ChatsPageState copyWith(
       {List<List<BaseMessenger>>? chatData,
-      List<BaseMessenger>? newDataListen,
+      List<BaseMessenger>? newListen,
       bool? typing,
       List<XFile>? imageList,
       bool? canLoadmore,
@@ -64,7 +64,7 @@ class ChatsPageState {
         page: page ?? this.page,
         mess: mess ?? this.mess,
         newMess: newMess ?? this.newMess,
-        newListen: newDataListen ?? this.newListen,
+        newListen: newListen ?? this.newListen,
         chatContact: chatContact ?? this.chatContact,
         ticket: ticket ?? this.ticket,
         idKey: idKey ?? this.idKey,

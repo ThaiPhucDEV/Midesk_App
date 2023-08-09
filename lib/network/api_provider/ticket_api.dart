@@ -865,4 +865,19 @@ class TicketAPI {
       return Future.error(e);
     }
   }
+
+  createPhoneContact(String phone, int id) async {
+    try {
+      Map<String, dynamic> body = {
+        "phone": {"value": phone}
+      };
+      var rs = await _apiDioHttpProvider
+          .dioPutRequest('v2/contact/special-update/$id', params: body);
+      print('this is data from updateNewPhone ' + rs.toString());
+      return rs;
+    } catch (e) {
+      print(e.toString());
+      return Future.error(e);
+    }
+  }
 }

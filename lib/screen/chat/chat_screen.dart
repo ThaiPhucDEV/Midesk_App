@@ -271,42 +271,45 @@ class _ChatsScreenState extends State<ChatsScreen>
         return Stack(
           children: [
             // posts = state.chats;
-            Container(
-              color: Colors.white,
-              child: Column(
-                children: [
-                  Material(
-                    color: Colors.grey[200],
-                    child: SizedBox(
-                      height: 30,
-                      child: TabBar(
-                        indicatorColor: kThemeApp,
-                        labelColor: Colors.black,
-                        tabs: const <Widget>[
-                          Tab(text: "Inbox"),
-                          Tab(text: "Comment"),
-                          Tab(text: "Live Chat"),
-                          Tab(text: "Solved"),
-                        ],
-                        controller: _tabbarController,
+            AbsorbPointer(
+              absorbing: true,
+              child: Container(
+                color: Colors.white,
+                child: Column(
+                  children: [
+                    Material(
+                      color: Colors.grey[200],
+                      child: SizedBox(
+                        height: 30,
+                        child: TabBar(
+                          indicatorColor: kThemeApp,
+                          labelColor: Colors.black,
+                          tabs: const <Widget>[
+                            Tab(text: "Inbox"),
+                            Tab(text: "Comment"),
+                            Tab(text: "Live Chat"),
+                            Tab(text: "Solved"),
+                          ],
+                          controller: _tabbarController,
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: (state.chats.isEmpty)
-                        ? EmptyDataWidget()
-                        : TabBarView(
-                            physics: const NeverScrollableScrollPhysics(),
-                            controller: _tabbarController,
-                            children: [
-                              buildSuccess(state, index: state.index),
-                              buildSuccess(state, index: state.index),
-                              buildSuccess(state, index: state.index),
-                              buildSuccess(state, index: state.index),
-                            ],
-                          ),
-                  ),
-                ],
+                    Expanded(
+                      child: (state.chats.isEmpty)
+                          ? EmptyDataWidget()
+                          : TabBarView(
+                              physics: const NeverScrollableScrollPhysics(),
+                              controller: _tabbarController,
+                              children: [
+                                buildSuccess(state, index: state.index),
+                                buildSuccess(state, index: state.index),
+                                buildSuccess(state, index: state.index),
+                                buildSuccess(state, index: state.index),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
             loadingWidget(title: 'Loading...')
@@ -316,7 +319,6 @@ class _ChatsScreenState extends State<ChatsScreen>
 
       if (state.status == StateStatus.loaded) {
         print('SUCCESSSSS Chat');
-        // posts = state.chats;
         return Container(
           color: Colors.white,
           child: Column(
@@ -400,6 +402,7 @@ class _ChatsScreenState extends State<ChatsScreen>
         _cubit.fetchChats(refresh: true, index: index ?? 0);
       },
       child: ListView.builder(
+        padding: const EdgeInsets.only(top: 16.0),
         shrinkWrap: true,
         controller: widget.scrollController,
         itemBuilder: (context, index) {
@@ -423,7 +426,7 @@ class _ChatsScreenState extends State<ChatsScreen>
             );
           }
           return Padding(
-            padding: const EdgeInsets.only(top: 16.0),
+            padding: const EdgeInsets.only(top: 0.0),
             child: ChatCard(
                 chats: state.chats[index],
                 press: () {

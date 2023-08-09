@@ -259,6 +259,7 @@ class DioHttpProvider {
   Future<dynamic> dioDeleteRequest(String constantBase,
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
+    print('dioPostRequest $url' + constantBase.toString() + params.toString());
     try {
       Response res = await dio!.delete(
         constantBase,
@@ -272,7 +273,7 @@ class DioHttpProvider {
         queryParameters: params,
       );
       responseJson = _returnResponse(res);
-      print("Delete RESPONSE ${res.statusCode}");
+      print("Delete RESPONSE $res");
     } on DioError catch (e) {
       if (e.type == DioErrorType.receiveTimeout ||
           e.type == DioErrorType.connectionTimeout) {

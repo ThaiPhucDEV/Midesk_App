@@ -105,7 +105,11 @@ class _TicketScreenState extends State<TicketScreen> {
               visible: _cubit.departments.isNotEmpty,
               child: IconButton(
                   padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
-                  icon: const Icon(Icons.filter_alt),
+                  icon: SvgPicture.asset(
+                    "assets/icon/filter.svg",
+                    height: 20.0,
+                    color: kWhiteColor,
+                  ),
                   onPressed: () {
                     _valuestatus = null;
                     statusList = {};

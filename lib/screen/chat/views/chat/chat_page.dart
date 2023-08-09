@@ -6,19 +6,15 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
-import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/model/home/contacts/contact.dart';
-import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/app_string.dart';
-import 'package:simple_ripple_animation/simple_ripple_animation.dart';
-import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import '../../../../libs/src/sip_ua_helper.dart';
 import 'package:flutter/cupertino.dart';
@@ -148,7 +144,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                         // _cubit.showButton(false);
                         // Future.delayed(Duration.zero, () {
                         //   _cubit.showButton(false);
-                        // });
+                        // // });
                         scrollController.animateTo(0,
                             duration: const Duration(milliseconds: 1000),
                             curve: Curves.easeInOut);
@@ -163,7 +159,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     ],
                   ),
                 )
-              : Text(''),
+              : const Text(''),
         ),
         backgroundColor: 'E2E9F1'.HextoColor(),
         appBar: buildAppBar(context, state),

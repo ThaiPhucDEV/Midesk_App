@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
@@ -236,12 +237,35 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                   _cubit.isEdit(state.isEdit);
                                 }
                                 if (menu == 2) {
-                                  _cubit.deleteContact(widget.id).then((value) {
-                                    Future.delayed(const Duration(seconds: 1),
-                                        () {
-                                      Navigator.pop(context);
-                                    });
-                                  });
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) {
+                                      return AlertDialog(
+                                        shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.all(
+                                                Radius.circular(12))),
+                                        content: Text(
+                                            'Do you want to delete this Contact?'),
+                                        title: Text("Delete Contact !"),
+                                        actions: [
+                                          TextButton(
+                                              onPressed: () {
+                                                _cubit
+                                                    .deleteContact(widget.id)
+                                                    .then((value) {
+                                                  Navigator.of(context)
+                                                      .popUntil((route) =>
+                                                          route.isFirst);
+                                                });
+                                              },
+                                              child: Text('OK')),
+                                          TextButton(
+                                              onPressed: () {},
+                                              child: Text('CANCEL'))
+                                        ],
+                                      );
+                                    },
+                                  );
                                 }
                               },
                               icon: const Icon(
