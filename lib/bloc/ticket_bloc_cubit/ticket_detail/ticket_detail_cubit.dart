@@ -174,7 +174,11 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   Future createPhoneContact(String phone, int id) async {
-    await ticketRepo.createPhoneContact(phone, id);
+    await ticketRepo
+        .createPhoneContact(phone, id)
+        .onError((String error, stackTrace) {
+      // emit(state.copyWith(ticketstatus: StatusDetail.createPhoneFailed));
+    });
   }
 
   removeSocket() {

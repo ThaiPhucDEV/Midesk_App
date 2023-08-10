@@ -887,7 +887,7 @@ class TicketAPI {
           .dioPutRequest('v2/contact/special-update/$id', params: body);
       print('this is data from updateNewPhone ' + rs.toString());
       return rs;
-    } catch (e) {
+    } on AppException catch (e) {
       print(e.toString());
       return Future.error(e);
     }

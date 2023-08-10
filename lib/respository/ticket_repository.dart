@@ -680,7 +680,7 @@ class TicketRepository {
     }
   }
 
-  createPhoneContact(String phone, int id) async {
+  Future createPhoneContact(String phone, int id) async {
     try {
       return await api.createPhoneContact(phone, id);
     } on TimeOutException {

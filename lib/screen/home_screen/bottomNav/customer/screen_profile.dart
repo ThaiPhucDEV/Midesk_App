@@ -777,6 +777,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
+  bool isValidEmail(String email) {
+    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
+    RegExp regExp = RegExp(emailPattern);
+    return regExp.hasMatch(email);
+  }
+
   InkWell createNewCompany(BuildContext context) {
     return InkWell(
       child: iconAdd(),
@@ -883,7 +889,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
           if (title == "Email" && !value.contains("@") && value.isNotEmpty) {
             return "Email should contains @";
           }
-          return null;
+          if (title == "Email" &&
+              isValidEmail(value) == false &&
+              value.isNotEmpty) {
+            return "Email format is wrong, please check again";
+          }
         },
         onChanged: (_) {},
         controller: controller,

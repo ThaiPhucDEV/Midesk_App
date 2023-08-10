@@ -246,6 +246,18 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   borderRadius: BorderRadius.all(Radius.circular(20.0))),
             ));
           }
+          if (state.ticketstatus == StatusDetail.createPhoneFailed) {  
+            ScaffoldMessenger.of(context).showSnackBar( SnackBar(
+              width: 250,
+              content: Text(
+                textAlign: TextAlign.center,
+                state.mess,
+              ),
+              behavior: SnackBarBehavior.floating,
+              shape:const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(20.0))),
+            ));
+          }
           if (state.ticketstatus == StatusDetail.removeSuccess) {
             Navigator.of(context).popUntil((route) => route.isFirst);
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
