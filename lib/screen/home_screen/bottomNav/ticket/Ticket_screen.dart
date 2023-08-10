@@ -736,23 +736,23 @@ class _TicketScreenState extends State<TicketScreen> {
                                     isExpanded: true,
                                     onChanged: (newValue) async {
                                       _valueDepartmentSelected = newValue;
-                                      String teamId =
-                                          _valueDepartmentSelected['team_id']
-                                              .toString();
-                                      await _cubit.fetchAgentByName("");
-                                      for (var element in _cubit.localAgents) {
-                                        List<dynamic> departmentsOfAgent =
-                                            element['departmanet'];
-                                        for (var elementDepart
-                                            in departmentsOfAgent) {
-                                          if (elementDepart['id'].toString() ==
-                                              teamId) {
-                                            _cubit.localAgentFromDepartment
-                                                .add(element);
-                                            break;
-                                          }
-                                        }
-                                      }
+                                      int teamId =
+                                          _valueDepartmentSelected['team_id'];
+                                      print('IDIDID: $teamId');
+                                      await _cubit.fetchAgentByDepartmentsCubit(
+                                          id: teamId);
+                                      // for (var element in _cubit.localAgents) {
+                                      //   List<dynamic> departmentsOfAgent =
+                                      //       element['departmanet'];
+                                      //   for (var elementDepart
+                                      //       in departmentsOfAgent) {
+                                      //     if (elementDepart['id'] == teamId) {
+                                      //       _cubit.localAgentFromDepartment
+                                      //           .add(element);
+                                      //       break;
+                                      //     }
+                                      //   }
+                                      // }
                                       setState(() {});
                                     },
                                     value: _valueDepartmentSelected,
@@ -967,9 +967,9 @@ class _TicketScreenState extends State<TicketScreen> {
                                         right: 20, top: 10, bottom: 8),
                                     child: _button(
                                         text: 'Cancel',
-                                        onpressed: _cancelfilter(),
+                                        onpressed: () => Navigator.pop(context),
                                         colortext: kBlackColor,
-                                        colorbutton: k9E9E9E)),
+                                        colorbutton: Colors.grey.shade200)),
                                 ElevatedButton(
                                   onPressed: () {
                                     print(
@@ -1238,6 +1238,120 @@ class _TicketScreenState extends State<TicketScreen> {
                           child: CircularProgressIndicator(),
                         );
                       }
+                      if (_cubit.localAgentFromDepartment.isNotEmpty) {
+                        return Expanded(
+                          child: ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: _cubit.localAgentFromDepartment.length,
+                              scrollDirection: Axis.vertical,
+                              itemBuilder: (context, index) {
+                                return Container(
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 22),
+                                  child: Column(
+                                    children: [
+                                      InkWell(
+                                        onTap: () async {
+                                          if (type == AGENT_ASSIGNEE) {
+                                            _idAssigneeSelected =
+                                                (_cubit.localAgentFromDepartment[
+                                                        index]['id'])
+                                                    .toString();
+                                            _nameAssigneeSelected =
+                                                _cubit.localAgentFromDepartment[
+                                                    index]['fullname'];
+                                          } else {
+                                            _idRequesterSelected =
+                                                (_cubit.localAgentFromDepartment[
+                                                        index]['id'])
+                                                    .toString();
+                                            _nameRequesterSelected =
+                                                _cubit.localAgentFromDepartment[
+                                                    index]['fullname'];
+                                          }
+                                          await _cubit.selectAgent();
+                                          controller.text = "";
+                                          Navigator.pop(context);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 8),
+                                          decoration: const BoxDecoration(
+                                              borderRadius: BorderRadius.all(
+                                                  Radius.circular(12))),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              (_cubit.localAgentFromDepartment[
+                                                                  index]
+                                                              ['picture'] !=
+                                                          null &&
+                                                      _cubit.localAgentFromDepartment[
+                                                                  index]
+                                                              ['picture'] !=
+                                                          "")
+                                                  ? Container(
+                                                      margin:
+                                                          const EdgeInsets.only(
+                                                              right: 8),
+                                                      height: 30,
+                                                      width: 30,
+                                                      child: CircleAvatar(
+                                                        backgroundImage:
+                                                            NetworkImage(
+                                                                "https://dev2022.midesk.vn/upload/images/userthumb/${_cubit.localAgentFromDepartment[index]['picture']}"),
+                                                      ),
+                                                    )
+                                                  : Container(
+                                                      margin:
+                                                          const EdgeInsets.only(
+                                                              right: 8),
+                                                      height: 30,
+                                                      width: 30,
+                                                      child: const Icon(
+                                                          Icons.person)),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    _cubit.localAgentFromDepartment[
+                                                        index]["fullname"],
+                                                    style: const TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 12),
+                                                  ),
+                                                  const Padding(
+                                                      padding: EdgeInsets.only(
+                                                          bottom: 4)),
+                                                  Text(
+                                                    _cubit.localAgentFromDepartment[
+                                                        index]["email"],
+                                                    style: const TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 12),
+                                                  ),
+                                                ],
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const Divider(
+                                        color: Colors.grey,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                        );
+                      }
+
                       return const SizedBox();
                     }),
                   ],
@@ -1319,127 +1433,6 @@ class _TicketScreenState extends State<TicketScreen> {
                 borderRadius: BorderRadius.circular(5)),
             child: widget));
   }
-
-  _actionAgent({required BuildContext context, required TicketsState state}) {
-    return showGeneralDialog(
-        context: context,
-        barrierDismissible: true,
-        barrierLabel:
-            MaterialLocalizations.of(context).modalBarrierDismissLabel,
-        barrierColor: Colors.black45,
-        transitionDuration: const Duration(milliseconds: 200),
-        pageBuilder: (BuildContext buildContext, Animation animation,
-            Animation secondaryAnimation) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Container(
-                decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.HextoColor(),
-                ),
-
-                //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
-                padding: const EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 5.0),
-
-                child: DefaultTextStyle(
-                    style: const TextStyle(),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Container(
-                          alignment: Alignment.center,
-                          child: const Text(
-                            'Agent',
-                            style: TextStyle(
-                                color: Colors.black,
-                                fontSize: 18.0,
-                                fontWeight: FontWeight.bold),
-                          ),
-                        ),
-                        Card(
-                          elevation: 0,
-                          color: '#F4F4F4'.HextoColor(),
-                          child: Container(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 10.0),
-                            child: TextFormField(
-                              controller: edittingSearch,
-                              decoration: InputDecoration(
-                                  hintText: 'Search',
-                                  hintStyle:
-                                      TextStyle(color: '#CFCFCF'.HextoColor()),
-                                  suffixIcon: IconButton(
-                                    color: Colors.green,
-                                    icon: const Icon(Icons.search),
-                                    onPressed: () {},
-                                  )),
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          height: MediaQuery.of(context).size.height * 0.42,
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: 14.0),
-                            child: ListView.builder(
-                              padding: EdgeInsets.zero,
-                              itemBuilder: (context, index) {
-                                return Card(
-                                  child: ListTile(
-                                    onTap: () {
-                                      _cubit.changeNameDepart(
-                                          data: state.agents[index]
-                                                  ['fullname'] ??
-                                              "null name");
-                                      _cubit.getTicketByAgentCubit(
-                                          idAgent:
-                                              state.agents[index]['id'] ?? 13,
-                                          idDepartment: state.idDepartment);
-                                      Navigator.pop(context);
-                                    },
-                                    title: Text(
-                                      state.agents[index]['fullname'] ??
-                                          "null name",
-                                      style: TextStyle(
-                                        color: '#69BC86'.HextoColor(),
-                                        fontSize: 16.0,
-                                      ),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    leading: CircleAvatar(
-                                      backgroundColor: Colors.primaries[_random
-                                              .nextInt(Colors.primaries.length)]
-                                          [_random.nextInt(9) * 100],
-                                    ),
-                                    subtitle: Text(
-                                      state.agents[index]['email'] ??
-                                          "null email",
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                );
-                              },
-                              itemCount: state.agents.length,
-                              shrinkWrap: true,
-                            ),
-                          ),
-                        ),
-                      ],
-                    )),
-              ),
-            ),
-          );
-        });
-  }
-
-  // String getValueAssigneeFromAgents(){
-  //   _cubit.agents.forEach((element) {
-  //     if(element[])
-  //   });
-  // }
 
   String? ticketbegin;
   String? ticketend;
