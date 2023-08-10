@@ -973,16 +973,18 @@ class _TicketScreenState extends State<TicketScreen> {
                                 ElevatedButton(
                                   onPressed: () {
                                     print(
-                                        'department selected: ${_cubit.idSelectedDepartment}');
+                                        'department selected: $_valueDepartmentSelected');
                                     print(
-                                        'id agent selected: ${_cubit.idSelectedAgent}');
+                                        'id agent selected: $_idAssigneeSelected');
                                     _cubit.filter(
                                       valueTime,
                                       _valuepriority,
                                       statusList.toList(),
-                                      _valuerequester,
-                                      (_cubit.idSelectedAgent != null)
-                                          ? _cubit.idSelectedAgent.toString()
+                                      (_idRequesterSelected != null)
+                                          ? _idRequesterSelected
+                                          : null,
+                                      (_idAssigneeSelected != null)
+                                          ? _idAssigneeSelected.toString()
                                           : _valueassignee,
                                       (_valueDepartmentSelected != null)
                                           ? _valueDepartmentSelected['team_id']
