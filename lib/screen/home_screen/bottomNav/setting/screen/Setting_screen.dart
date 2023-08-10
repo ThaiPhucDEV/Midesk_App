@@ -13,6 +13,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
@@ -48,6 +49,9 @@ class _SettingScreenState extends State<SettingScreen> {
 
     _authBloc = context.read<AuthenticationBloc>();
     checkStatus();
+
+    bool isTurnOn = PreferenceUtils.getBool('isTurnOn') ?? true;
+    checkRegister = isTurnOn;
   }
 
   Future<void> _initPackageInfo() async {
@@ -130,17 +134,13 @@ class _SettingScreenState extends State<SettingScreen> {
     // print(
     //     "[STATUS] ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
     // if (MifoneSdkFlutter.instance.setRegistrationStateEventListener ) {
-    if (!(MifoneSdkFlutter.instance
-            .getRegisteredState()
-            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
-            .contains("RegistrationStateEnum.NONE") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
-            .contains("RegistrationStateEnum.UNREGISTERED"))) {
+    if (TicketDetailCubit.isRegistered) {
       setState(() {
         checkRegister = true;
+      });
+    } else {
+      setState(() {
+        checkRegister = false;
       });
     }
     // }
@@ -168,6 +168,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
       print('Sự kiện không được xử lý.');
     }
+    PreferenceUtils.setBool('isTurnOn', checkRegister);
   }
 
   Future<String> getDeviceToken() async {

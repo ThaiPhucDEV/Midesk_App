@@ -48,7 +48,7 @@ class SyntaxRequestException extends AppException {
 
 class ManyRequestException extends AppException {
   ManyRequestException({int? errorCode, String? message})
-      : super(errorCode, message, "Too Many Request: ");
+      : super(errorCode ?? 429, message, "Too Many Request: ");
 }
 
 class TimeOutException extends AppException {
@@ -57,6 +57,6 @@ class TimeOutException extends AppException {
 }
 
 class ExistsException extends AppException {
-  ExistsException({int errorCode = 0, String message = ''})
+  ExistsException({int errorCode = 409, String message = ''})
       : super(errorCode, message, 'Duplicate data');
 }

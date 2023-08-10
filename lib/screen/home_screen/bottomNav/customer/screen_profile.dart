@@ -126,6 +126,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
           return LoadingShimmer.loadingShimmer(
               type: TypeLoading.profileContact, typeScr: widget.type);
         }
+        if (state.status == StateStatusContact.failure) {
+          return Center(
+            child: Text('${state.message},Try again!'),
+          );
+        }
         companyController.text =
             state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
         positionController.text = state.contact.position;
@@ -785,58 +790,61 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 margin: const EdgeInsets.all(20),
                 child: Form(
                   key: _formkey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12.0),
-                        child: Text(
-                          'Add New Customer',
-                          style: TextStyleCustom.dynamicBoldTextStyle(
-                              fontSize: 20),
-                        ),
-                      ),
-                      textFieldCreateCompany(
-                          title: "Name", controller: nameCompanyCtroller),
-                      textFieldCreateCompany(
-                          title: "Phone",
-                          type: TextInputType.number,
-                          controller: phoneCompanyCtroller),
-                      textFieldCreateCompany(
-                          title: "Email", controller: emailCompanyCtroller),
-                      textFieldCreateCompany(
-                          title: "Address", controller: addressCompanyCtroller),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            child: Text(AppString.textCancel.toUpperCase()),
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12.0),
+                          child: Text(
+                            'Add New Customer',
+                            style: TextStyleCustom.dynamicBoldTextStyle(
+                                fontSize: 20),
                           ),
-                          TextButton(
-                            child: const Text(AppString.textOk),
-                            onPressed: () {
-                              if (_formkey.currentState!.validate()) {
+                        ),
+                        textFieldCreateCompany(
+                            title: "Name", controller: nameCompanyCtroller),
+                        textFieldCreateCompany(
+                            title: "Phone",
+                            type: TextInputType.number,
+                            controller: phoneCompanyCtroller),
+                        textFieldCreateCompany(
+                            title: "Email", controller: emailCompanyCtroller),
+                        textFieldCreateCompany(
+                            title: "Address",
+                            controller: addressCompanyCtroller),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              child: Text(AppString.textCancel.toUpperCase()),
+                              onPressed: () {
                                 Navigator.pop(context);
-                                cubit.createCompany(
-                                    textName: nameCompanyCtroller.text,
-                                    textPhone: phoneCompanyCtroller.text,
-                                    textEmail: emailCompanyCtroller.text,
-                                    textAddress: addressCompanyCtroller.text,
-                                    id: widget.id);
-                                // ignore: use_build_context_synchronously
-                              }
-                            },
-                          )
-                        ],
-                      )
-                    ],
+                              },
+                            ),
+                            TextButton(
+                              child: const Text(AppString.textOk),
+                              onPressed: () {
+                                if (_formkey.currentState!.validate()) {
+                                  Navigator.pop(context);
+                                  cubit.createCompany(
+                                      textName: nameCompanyCtroller.text,
+                                      textPhone: phoneCompanyCtroller.text,
+                                      textEmail: emailCompanyCtroller.text,
+                                      textAddress: addressCompanyCtroller.text,
+                                      id: widget.id);
+                                  // ignore: use_build_context_synchronously
+                                }
+                              },
+                            )
+                          ],
+                        )
+                      ],
+                    ),
                   ),
                 ),
               ),

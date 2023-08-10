@@ -36,6 +36,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   final SocketChat socketChat;
   final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
+  static bool isRegistered = false;
 
   TicketDetailCubit(
       this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat)
@@ -110,19 +111,22 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
               "############################# [FirebaseTokenRepository] ###############################"),
         });
     MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
-      if (event.state == RegistrationStateEnum.REGISTERED ||
-          event.state == RegistrationStateEnum.NONE ||
+      print('STATE FROM REGISTER IS : ${event.state}');
+      if (event.state == RegistrationStateEnum.NONE ||
           event.state == RegistrationStateEnum.UNREGISTERED) {
         // isHaveData = true;
+        emit(state.copyWith(isRegistrantionSuccess: false));
+      } else {
         emit(state.copyWith(isRegistrantionSuccess: true));
       }
     });
   }
 
   changeisRegistrantionSuccess(bool data) {
+    isRegistered = data;
     emit(state.copyWith(
         isRegistrantionSuccess: state.isRegistrantionSuccess = data));
-    print('datatatatata' + data.toString());
+    print('data from state ==>REGISTE<== ' + data.toString());
   }
 
   closeAlert() {

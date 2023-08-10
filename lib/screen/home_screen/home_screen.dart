@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
               print(
                   "############################################################")
             });
-    initSIPUser();
+    await initSIPUser();
   }
 
   initSIPUser() async {
@@ -78,6 +78,19 @@ class _HomeScreenState extends State<HomeScreen> {
           PreferenceUtils.setString("key-sip", value['data']['encrypted']),
           print(
               "############################# [FirebaseTokenRepository] ###############################"),
+          MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
+            print('STATE FROM REGISTER IS : ${event.state}');
+            if (event.state == RegistrationStateEnum.NONE ||
+                event.state == RegistrationStateEnum.UNREGISTERED) {
+              // isHaveData = true;
+              BlocProvider.of<TicketDetailCubit>(context)
+                  .changeisRegistrantionSuccess(false);
+              // emit(state.copyWith(isRegistrantionSuccess: true));
+            } else {
+              BlocProvider.of<TicketDetailCubit>(context)
+                  .changeisRegistrantionSuccess(true);
+            }
+          })
         });
   }
 
@@ -360,6 +373,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   _buildBody() {
     bool isCheckMess = (auth.IsView('social'));
+    bool isCheckContact = (auth.IsView('contact'));
     int index = selectedIndex + 1;
     if (isCheckMess == false) {
       switch (selectedIndex) {

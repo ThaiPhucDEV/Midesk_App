@@ -77,12 +77,8 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    SvgPicture.asset(
-                      'assets/icon/unlockuser.svg',
-                      color: const Color.fromARGB(255, 10, 10, 10),
-                      width: 120,
-                      height: 120,
-                    ),
+                    Image.asset('assets/images/reset_password.png',
+                        color: kThemeApp, width: 100, height: 100),
                     const SizedBox(height: 12.0),
                     const Text(
                       'Change Password',

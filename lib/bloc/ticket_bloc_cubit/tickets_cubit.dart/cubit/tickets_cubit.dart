@@ -244,7 +244,7 @@ class TicketsCubit extends Cubit<TicketsState> {
           status: StateStatus.success, dataTotal: value['data']['data2']));
       dataTotal = value['data']['data2'];
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failure, message: error));
+      emit(state.copyWith(dataTotal: state.dataTotal));
     });
   }
 

@@ -70,8 +70,8 @@ class _TicketScreenState extends State<TicketScreen> {
 
 // ignore: prefer_typing_uninitialized_variables\
 
-  void handle(RemoteMessage event) {
-    Future.wait([_cubit.getTotalTicketcubit()]);
+  void handle(RemoteMessage event) async {
+    await Future.wait([_cubit.getTotalTicketcubit()]);
   }
 
   void _scrollListener() {
