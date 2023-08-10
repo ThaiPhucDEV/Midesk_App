@@ -51,7 +51,9 @@ class _SettingScreenState extends State<SettingScreen> {
     checkStatus();
 
     bool isTurnOn = PreferenceUtils.getBool('isTurnOn') ?? true;
-    checkRegister = isTurnOn;
+    setState(() {
+      checkRegister = isTurnOn;
+    });
   }
 
   Future<void> _initPackageInfo() async {
@@ -162,9 +164,9 @@ class _SettingScreenState extends State<SettingScreen> {
       //     PreferenceUtils.getString('key-tokenFirebase') ?? "11";
       getSIP(value, await getDeviceToken());
       const duration = Duration(seconds: 2);
-      Timer.periodic(duration, (timer) {
-        checkStatus();
-      });
+      // Timer.periodic(duration, (timer) {
+      checkStatus();
+      // });
 
       print('Sự kiện không được xử lý.');
     }

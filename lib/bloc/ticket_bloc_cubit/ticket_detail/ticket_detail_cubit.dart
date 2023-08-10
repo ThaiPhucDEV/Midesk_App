@@ -123,6 +123,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   changeisRegistrantionSuccess(bool data) {
+    PreferenceUtils.setBool('isTurnOn', data);
     isRegistered = data;
     emit(state.copyWith(
         isRegistrantionSuccess: state.isRegistrantionSuccess = data));
