@@ -69,7 +69,7 @@ class TicketRepository {
     }
 
     if (departmentId != null) {
-      params['search'] += 'assign_team<=>$departmentId';
+      params['search'] += 'assign_team<=>$departmentId,';
     }
 
     if (requesterId != null) {
@@ -77,7 +77,7 @@ class TicketRepository {
     }
 
     if (assignAgents != null) {
-      params['search'] += 'assign_agent<=>$assignAgents';
+      params['search'] += 'assign_agent<=>$assignAgents,';
     }
 
     if (priority != null) {
@@ -327,9 +327,11 @@ class TicketRepository {
   Future fetchTicketsRepo(
       {required TicketsFilter filter,
       required int page,
-      required int id}) async {
+      required int id,
+      String? date}) async {
     try {
-      var result = await api.filterTicket(filter: filter, id: id, page: page);
+      var result = await api.filterTicket(
+          filter: filter, id: id, page: page, date: date);
       return result;
     } on PageNotFoundException {
       return Future.error('Page not found');

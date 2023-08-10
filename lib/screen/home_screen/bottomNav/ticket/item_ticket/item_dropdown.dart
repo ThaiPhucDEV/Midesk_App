@@ -83,7 +83,15 @@ class _Item_DropDownState extends State<Item_DropDown> {
         ],
         onChanged: (value) {
           if (value != null) {
-            context.read<TicketsCubit>().changeTicketFilter(value, id);
+            // context.read<TicketsCubit>().changeTicketFilter(value, id);
+            setState(() {
+              context.read<TicketsCubit>().state.filter = value;
+              context.read<TicketsCubit>().fetchTickets(
+                  refresh: true,
+                  filter: value,
+                  id: id,
+                  time: context.read<TicketsCubit>().time);
+            });
           }
         },
       ),

@@ -42,11 +42,15 @@ class TicketAPI {
   }
 
   Future<List<dynamic>> filterTickets(Map<String, dynamic> params) async {
-    final List res = (await _apiDioHttpProvider.dioGetRequest(
-        ConstantBase.filterTicketAPI,
-        params: params))['data']['data'];
-    print('api called: $res');
-    return res;
+    try {
+      final List res = (await _apiDioHttpProvider.dioGetRequest(
+          ConstantBase.filterTicketAPI,
+          params: params))['data']['data'];
+      print('api called: $res');
+      return res;
+    } catch (e) {
+      return [];
+    }
   }
 
   // ==> {1} v3
@@ -110,12 +114,17 @@ class TicketAPI {
       {TicketsFilter? filter,
       int limit = 10,
       int page = 1,
-      required int id}) async {
+      required int id,
+      String? date}) async {
     Map<String, dynamic> params = {
       'page': page,
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
+
+    if (date != null) {
+      params['date'] = date;
+    }
 
     Map<String, dynamic> params2;
     url = 'v2/ticket';
@@ -538,7 +547,10 @@ class TicketAPI {
   }
 
   Future<dynamic> fetchAgentByNameApi(String name) async {
-    Map<String, dynamic> params = {"search": "fullname<like>$name"};
+    Map<String, dynamic> params = {
+      'limit': 40,
+      "search": "fullname<like>$name"
+    };
     final response = await _apiDioHttpProvider
         .dioGetRequest(ConstantBase.fetchAgentByName, params: params);
     return response;

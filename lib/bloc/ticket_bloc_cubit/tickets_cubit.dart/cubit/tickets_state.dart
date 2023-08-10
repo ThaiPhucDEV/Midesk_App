@@ -170,7 +170,7 @@ class TicketsState {
 
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
-  final TicketsFilter filter;
+  TicketsFilter filter;
   final Datas1 contacts;
   final FilterTicketStatus filterTicketStatus;
   final int idcontact;
