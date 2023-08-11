@@ -122,7 +122,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           status: Status.success,
           chatContact: newData.chatContact,
           chatData: newData.chatData.data));
-      print('data detail');
+      print('data detail fetchData');
       print(value.toJson());
     }).onError((String error, stackTrace) {
       print(stackTrace);

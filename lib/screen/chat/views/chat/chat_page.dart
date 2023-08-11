@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +22,10 @@ import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
+import '../../../../model/chat/Typing.dart';
+import '../../../../model/user/User.dart';
 import '../../../../utils/date_common.dart';
+import '../../../../utils/preference_utils.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'close_chat/screen_close_chat.dart';
@@ -51,6 +55,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   List<DataQuick> dataQuickChat = [];
   //
   bool typing = false;
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void initState() {
     super.initState();
@@ -100,6 +105,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   }
 
   _buildBody(BuildContext ctt) {
+    var dataUser = User.fromJson(userMap);
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
         builder: (context, state) {
       if (state.status == Status.loading) {
@@ -174,6 +180,31 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     physics: const BouncingScrollPhysics(),
                     controller: scrollController,
                     children: [
+                      Container(
+                        padding: const EdgeInsets.only(
+                          left: 10.0,
+                        ),
+                        child: state.typing == false
+                            ? null
+                            : Stack(
+                                children: [
+                                  const TypingIndicator(showIndicator: true),
+                                  Positioned(
+                                    top: 30.0,
+                                    left: 15.0,
+                                    child: Text(
+                                      '${state.fullname} is typing...',
+                                      style: const TextStyle(
+                                          fontSize: 9.0,
+                                          color: Colors.green,
+                                          fontStyle: FontStyle.italic),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                      ),
                       for (var data in state.newListen)
                         MessageView(
                           chat: data,
@@ -222,7 +253,9 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                               ),
                             )
                     ]),
-                if (state.newMess == true)
+                if (state.newMess == true &&
+                    (state.newListen.first.replyby !=
+                        dataUser.data_user.agent_id))
                   Align(
                       alignment: Alignment.bottomCenter,
                       child: Container(
@@ -231,7 +264,7 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                             color: Colors.black45,
                             borderRadius:
                                 BorderRadius.all(Radius.circular(20))),
-                        child: const Padding(
+                        child: Padding(
                           padding: EdgeInsets.symmetric(
                               vertical: 2.0, horizontal: 6.0),
                           child: Text(

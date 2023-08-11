@@ -40,7 +40,7 @@ class DioHttpProvider {
             }
             return handler.next(options);
           } catch (e) {
-            print('......................................   $e');
+            print(' bug from onRequest $e');
           }
         },
         onError: (DioError error, handler) async {

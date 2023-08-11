@@ -14,6 +14,7 @@ import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
@@ -26,6 +27,7 @@ import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -49,11 +51,6 @@ class _SettingScreenState extends State<SettingScreen> {
 
     _authBloc = context.read<AuthenticationBloc>();
     checkStatus();
-
-    bool isTurnOn = PreferenceUtils.getBool('isTurnOn') ?? true;
-    setState(() {
-      checkRegister = isTurnOn;
-    });
   }
 
   Future<void> _initPackageInfo() async {
@@ -132,45 +129,60 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
-  checkStatus() {
+  checkStatus() async {
+    SharedPreferences _share = await SharedPreferences.getInstance();
     // print(
     //     "[STATUS] ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
     // if (MifoneSdkFlutter.instance.setRegistrationStateEventListener ) {
-    if (TicketDetailCubit.isRegistered) {
-      setState(() {
-        checkRegister = true;
-      });
-    } else {
-      setState(() {
-        checkRegister = false;
-      });
-    }
+    //  if (TicketDetailCubit.isRegistered) {
+    //   setState(() {
+    //     checkRegister = true;
+    //   });
+    // } else {
+    //   setState(() {
+    //     checkRegister = false;
+    //   });
+    // }
+
+    bool isTurnOn = _share.getBool('isTurnOn') ?? false;
+    print('isTurnOn state: $isTurnOn');
+    checkRegister = isTurnOn ?? false;
     // }
   }
 
   void handleEvent() async {
+    SharedPreferences _share = await SharedPreferences.getInstance();
     if (!checkRegister) {
       MifoneSdkFlutter.instance.handleUnregistered();
 
       setState(() {
         checkRegister = false;
+        _share.setBool('isTurnOn', false);
+        var data = PreferenceUtils.getBool('isTurnOn');
+        print('data isTurnOn handle1 $data');
+        setState(() {
+          checkRegister = data!;
+        });
       });
     } else {
       print('String? value = PreferenceUtils.getString');
-
-      String value = PreferenceUtils.getString('key-sip') ?? "x1";
+      _share.setBool('isTurnOn', true);
+      bool data = _share.getBool('isTurnOn') ?? false;
+      print('data isTurnOn handle2 $data');
+      String value = _share.getString('key-sip') ?? "x1";
       print('=string valuee' + value.toString());
       // String tokenPushing =
       //     PreferenceUtils.getString('key-tokenFirebase') ?? "11";
       getSIP(value, await getDeviceToken());
       const duration = Duration(seconds: 2);
       // Timer.periodic(duration, (timer) {
-      checkStatus();
       // });
-
+      // checkStatus();
+      setState(() {
+        checkRegister = data;
+      });
       print('Sự kiện không được xử lý.');
     }
-    PreferenceUtils.setBool('isTurnOn', checkRegister);
   }
 
   Future<String> getDeviceToken() async {
@@ -338,7 +350,9 @@ class _SettingScreenState extends State<SettingScreen> {
                             Switch(
                               value: checkRegister,
                               onChanged: (value) {
-                                checkRegister = value;
+                                setState(() {
+                                  checkRegister = value;
+                                });
                                 handleEvent();
                               },
                               inactiveTrackColor:

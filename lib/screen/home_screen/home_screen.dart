@@ -17,6 +17,7 @@ import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart'
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/Setting_screen.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../libs/src/sip_ua_helper.dart';
 import '../../model/user/User.dart';
@@ -139,7 +140,6 @@ class _HomeScreenState extends State<HomeScreen> {
     //logout();
     init();
     cubitDetail = context.read<TicketDetailCubit>();
-    cubitDetail.changeisRegistrantionSuccess(true);
     scrollController.addListener(() {
       if (!mounted) return;
       setState(() {});

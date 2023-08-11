@@ -10,6 +10,7 @@ import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../libs/src/sip_ua_helper.dart';
 import '../../../libs/widgets/advanced_search.dart';
@@ -119,11 +120,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       } else {
         emit(state.copyWith(isRegistrantionSuccess: true));
       }
+      print(
+          'isRegistrantionSuccess ' + state.isRegistrantionSuccess.toString());
     });
   }
 
-  changeisRegistrantionSuccess(bool data) {
-    PreferenceUtils.setBool('isTurnOn', data);
+  changeisRegistrantionSuccess(bool data) async {
     isRegistered = data;
     emit(state.copyWith(
         isRegistrantionSuccess: state.isRegistrantionSuccess = data));

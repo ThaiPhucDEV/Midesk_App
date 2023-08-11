@@ -81,12 +81,12 @@ class SocketChat {
   listenMessage(Function(List<BaseMessenger>) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      print('this is data :' + value.toString());
+      print('this is data NEW_MESSAGE :' + value.toString());
       if (json.isEmpty) {
         onData([]);
       } else {
         var messages = json.map((e) => BaseMessenger.fromJson(e)).toList();
-        print('json detail chat');
+        print('json detail chat failed NEW_MESSAGE');
         print(messages.toString());
         onData(messages);
       }
