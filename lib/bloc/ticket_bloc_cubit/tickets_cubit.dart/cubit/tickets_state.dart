@@ -6,6 +6,9 @@ enum StateStatus {
   success,
   failure,
   failureToken,
+  searchLoading,
+  searchSuccess,
+  onChooseAgent,
 }
 
 enum FilterTimeTicketContact {
@@ -43,6 +46,12 @@ enum FilterTimeTicketContact {
         return 'Lỗi filter!';
     }
   }
+}
+
+class TicketFilterAdvanced extends TicketsState {
+  List<Ticketdetail> ticket;
+
+  TicketFilterAdvanced(this.ticket);
 }
 
 enum FilterTicketStatus {
@@ -129,6 +138,20 @@ enum TicketsFilter {
   }
 }
 
+class SearchState {}
+
+class SelectAgent extends SearchState {}
+
+class InitState extends SearchState {}
+
+class AgentSearchByName extends SearchState {
+  List<dynamic> searchedAgents;
+
+  AgentSearchByName(this.searchedAgents);
+}
+
+class LoadingState extends SearchState {}
+
 class TicketsState {
   //--ticket--//
   final StateStatus status;
@@ -137,12 +160,14 @@ class TicketsState {
   final List<dynamic> agents;
   final String agent;
   final int idDepartment;
-  final int idAgent;
+  int? idAgent;
+  List<dynamic> searchedAgents = [];
   final List<dynamic> dataTotal;
   final String? department;
-  final List<dynamic> departments;
-  final int selectedDepartment;
+  List<dynamic> departments;
+  int? selectedDepartment;
   int isCount = 0;
+  bool isHideBottom;
 
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
@@ -155,8 +180,10 @@ class TicketsState {
   TicketsState(
       {this.status = StateStatus.init,
       this.dataTotal = const [],
+      this.searchedAgents = const [],
       this.department,
       this.canLoadmore = false,
+      this.isHideBottom = true,
       this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
@@ -175,12 +202,14 @@ class TicketsState {
 
   TicketsState copyWith(
       {StateStatus? status,
+      List<dynamic>? searchedAgents,
       TicketsFilter? filter,
       List<dynamic>? dataTotal,
       String? department,
       List<dynamic>? departments,
       String? agent,
       int? idAgent,
+      bool? isHideBottom,
       bool? canLoadmore,
       int? page,
       int? idcontact,
@@ -197,6 +226,7 @@ class TicketsState {
       filterTimeTicketContact:
           filterTimeTicketContact ?? this.filterTimeTicketContact,
       status: status ?? this.status,
+      isHideBottom: isHideBottom ?? this.isHideBottom,
       idcontact: idcontact ?? this.idcontact,
       page: page ?? this.page,
       idAgent: idAgent ?? this.idAgent,

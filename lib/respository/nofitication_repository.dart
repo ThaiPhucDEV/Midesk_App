@@ -9,7 +9,7 @@ import '../utils/app_string.dart';
 class NotificationRepo {
   NotificationAPI api = NotificationAPI();
 
-  Future fetchNotifications({required int id, int page = 0}) async {
+  Future fetchNotifications({required int id, int page = 1}) async {
     try {
       var rs = await api.fetchNotificationsAPI(id: id, page: page);
       //  return Notification.fromJson(rs['data']);

@@ -34,7 +34,10 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(page: state.page + 1));
     print('pageToInt ${state.page}');
     await ChatRepository()
-        .fetchChat(page: state.page, index: state.index)
+        .fetchChat(
+      page: state.page,
+      index: state.index,
+    )
         .then((value) {
       var data = value['data']['data'] != null
           ? (value['data']['data'] as List)
@@ -104,7 +107,9 @@ class ChatCubit extends Cubit<ChatState> {
 
   Future searchContactsCubit({required String data}) async {
     emit(state.copyWith(status: StateStatus.loading));
-    ChatRepository().fetchChat(searched: data).then((newsChat) {
+    ChatRepository()
+        .fetchChat(dataSearch: data, index: state.index)
+        .then((newsChat) {
       List<ChatMessage> data = newsChat['data']['data'] != null
           ? (newsChat['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))

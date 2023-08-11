@@ -15,7 +15,7 @@ class NotificationCubit extends Cubit<NotificationState> {
     if (refresh == true) {
       emit(state.copyWith(state: StateNotifiCation.loading));
     }
-    await repo.fetchNotifications(id: id).then((value) {
+    await repo.fetchNotifications(id: id, page: 1).then((value) {
       var lengthTo = value['to'] ?? 0;
       int lengthTotal = value['total'] ?? 0;
       print('value from api' + value.toString());

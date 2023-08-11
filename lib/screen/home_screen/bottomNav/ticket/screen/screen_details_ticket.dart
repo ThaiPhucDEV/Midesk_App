@@ -1,9 +1,10 @@
-// ignore_for_file: unnecessary_null_comparison, sort_child_properties_last, unused_catch_clause, unnecessary_string_interpolations, invalid_use_of_visible_for_testing_member
+// ignore_for_file: unnecessary_null_comparison, sort_child_properties_last, unused_catch_clause, unnecessary_string_interpolations
 
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
@@ -12,13 +13,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/action/actionDialogAssignee.dart';
 import 'package:midesk/action/actionPriotiry.dart';
 import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/widgets/nested_category_dialog.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_channel.dart';
@@ -27,19 +29,24 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_merg
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_priority.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_status_detail.dart';
 import 'package:midesk/screen/navigation/router.dart';
-import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/changeColorItem.dart';
 import 'package:midesk/utils/date_common.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import '../../../../../libs/item_loading.dart';
-import '../../../../../libs/auths/authorize.dart';
+import '../../../../../libs/src_action_sheets/bottom_sheet_action.dart';
+import '../../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
+import '../../../../../libs/src_action_sheets/cancel_action.dart';
 import '../../../../../model/home/ticket/ticket/category.dart';
+import '../../../../../respository/firebase_push_token.dart';
+import '../../../../../utils/aes_cruypto.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
+import '../../../../chat/call/callscreen.dart';
 import '../../../../navigation/Argument/agrument.dart';
 import 'package:midesk/utils/funtion_common.dart';
 import '../component/shimmer.dart';
@@ -128,7 +135,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
     _cubit.fetchTicket(id: widget.id.toString());
-    print("[TICKET DETAIL]  ${widget.id.toString()}");
     //_cubit.fetchTicket(id: "7558");
     _cubit.changeStateIsShowOption(false);
     focusNode.addListener(() {
@@ -138,7 +144,54 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
     });
     _cubit.initSocketTicket(widget.id);
     _cubit.initSocketChat();
+    // _cubit.initSIPUser();
   }
+
+  // initSIPUser() async {
+  //   await FirebaseTokenRepository().fetchUserConfig().then((value) => {
+  //         print(
+  //             "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
+  //         print(value['data']['encrypted']),
+  //         getSIP(value['data']['encrypted']),
+  //         print(
+  //             "############################# [FirebaseTokenRepository] ###############################"),
+  //       });
+  // }
+
+  // Future<String?> _getDeviceName() async {
+  //   var deviceInfo = DeviceInfoPlugin();
+  //   if (Platform.isIOS) {
+  //     // import 'dart:io'
+  //     var iosDeviceInfo = await deviceInfo.iosInfo;
+  //     return iosDeviceInfo.name;
+  //   } else if (Platform.isAndroid) {
+  //     var androidDeviceInfo = await deviceInfo.androidInfo;
+  //     return androidDeviceInfo.device;
+  //   }
+  //   return null;
+  // }
+
+  // getSIP(String value) async {
+  //   print('\n=================================================\n');
+  //   print(value);
+  //   String parseData = DecryptionUtil.DecryptAES(value);
+  //   Map<String, dynamic> decodedData = jsonDecode(parseData);
+  //   print('\n=================================================\n');
+
+  //   print(parseData);
+  //   print(decodedData['d']);
+  //   String sipProxy = decodedData['pr'];
+  //   String port = decodedData['wss'];
+  //   String ext = decodedData['u'];
+  //   String password = decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
+  //   String domain = decodedData['d'];
+  //   String platform = 'android';
+  //   String appId = '12312312312312';
+  //   String token = 'StringTokenFCM';
+  //   String? deviceName = await _getDeviceName();
+  //   MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
+  //       domain, deviceName!, platform, appId, token, false);
+  // }
 
   @override
   Widget buildAppBar({required String title, required Widget body}) {
@@ -156,6 +209,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           title,
           style: const TextStyle(fontSize: 14.0),
         ),
+        centerTitle: true,
       ),
       body: body,
     );
@@ -163,6 +217,8 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // print('===mifone===' +
+    //     MifoneSdkFlutter.instance.getRegisteredState().toString());
     return GestureDetector(
         onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
         child: BlocConsumer<TicketDetailCubit, TicketDetailState>(
@@ -272,12 +328,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                   ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
-                // actions: <Widget>[
-                //   IconButton(
-                //       icon: const Icon(
-                //     Icons.keyboard_backspace_rounded,
-                //   ), onPressed: () {  },)
-                // ],
+                //   automaticallyImplyLeading: false,
                 title: _buildAppbar(context, state.ticket, state),
               ),
               key: key,
@@ -464,42 +515,117 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                 );
                                                               },
                                                               context: context);
+                                                        } else {
+                                                          showAdaptiveActionSheet(
+                                                            context: context,
+                                                            title: const Text(
+                                                              'Would you like to call the number',
+                                                              textAlign:
+                                                                  TextAlign
+                                                                      .center,
+                                                              style: TextStyle(
+                                                                  fontSize:
+                                                                      16.0,
+                                                                  color: Colors
+                                                                      .black),
+                                                            ),
+                                                            androidBorderRadius:
+                                                                30,
+                                                            actions: <BottomSheetAction>[
+                                                              BottomSheetAction(
+                                                                  title: Text(
+                                                                    state
+                                                                        .ticket
+                                                                        .requesterInfo
+                                                                        .phone,
+                                                                    style: const TextStyle(
+                                                                        color: Colors
+                                                                            .blue),
+                                                                  ),
+                                                                  onPressed:
+                                                                      (context) {
+                                                                    Navigator.of(
+                                                                            context)
+                                                                        .pop();
+                                                                    if (state
+                                                                            .isRegistrantionSuccess ==
+                                                                        false) {
+                                                                      Fluttertoast
+                                                                          .showToast(
+                                                                        msg:
+                                                                            "User is not logged in connection!",
+                                                                        toastLength:
+                                                                            Toast.LENGTH_SHORT,
+                                                                        gravity:
+                                                                            ToastGravity.BOTTOM,
+                                                                        timeInSecForIosWeb:
+                                                                            1,
+                                                                        backgroundColor: const Color.fromARGB(
+                                                                            255,
+                                                                            109,
+                                                                            109,
+                                                                            109),
+                                                                        textColor:
+                                                                            Colors.white,
+                                                                        fontSize:
+                                                                            16.0,
+                                                                      );
+                                                                    } else if (state
+                                                                            .isRegistrantionSuccess ==
+                                                                        true) {
+                                                                      MifoneSdkFlutter.instance.makeCall(state
+                                                                          .ticket
+                                                                          .requesterInfo
+                                                                          .phone); // 0768673001 // 0938790617
+                                                                      Navigator.push(
+                                                                          context,
+                                                                          CupertinoPageRoute(
+                                                                            builder: (context) =>
+                                                                                CallScreenWidget(state.ticket.requesterInfo.phone),
+                                                                          ));
+                                                                    }
+                                                                    // else if (MifoneSdkFlutter
+                                                                    //     .instance
+                                                                    //     .getRegisteredState()
+                                                                    //     .contains(
+                                                                    //         "RegistrationStateEnum.REGISTERED")) {
+
+                                                                    // }
+                                                                    // MifoneSdkFlutter.instance
+                                                                    //     .makeCall("0938790617"); // 0768673001 // 0938790617
+                                                                    // Navigator.push(
+                                                                    //     context,
+                                                                    //     CupertinoPageRoute(
+                                                                    //       builder: (context) => CallScreenWidget("0938790617"),
+                                                                    //     ));
+                                                                  }),
+                                                            ],
+                                                            cancelAction: CancelAction(
+                                                                title: const Text(
+                                                                    'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+                                                          );
                                                         }
                                                       },
-                                                      child: InkWell(
-                                                        onTap: () => {
-                                                          print("[onTab]"),
-                                                          CallService().makeCall(
-                                                              state
-                                                                  .ticket
-                                                                  .requesterInfo
-                                                                  .phone,
-                                                              context),
-                                                        },
-                                                        child: Container(
-                                                          decoration: BoxDecoration(
-                                                              color: state
-                                                                      .ticket
-                                                                      .requesterInfo
-                                                                      .phone
-                                                                      .isNotEmpty
-                                                                  ? Colors.green
-                                                                  : Colors.grey,
-                                                              borderRadius:
-                                                                  const BorderRadius
-                                                                          .all(
-                                                                      Radius.circular(
-                                                                          25.0))),
-                                                          width: SizeExtension
-                                                              .sizeBox(30),
-                                                          height: SizeExtension
-                                                              .sizeBox(30),
-                                                          child: const Icon(
-                                                              Icons.call,
-                                                              color:
-                                                                  Colors.white,
-                                                              size: 14.0),
-                                                        ),
+                                                      child: Container(
+                                                        decoration: BoxDecoration(
+                                                            color: state
+                                                                    .ticket
+                                                                    .requesterInfo
+                                                                    .phone
+                                                                    .isNotEmpty
+                                                                ? Colors.green
+                                                                : Colors.grey,
+                                                            borderRadius:
+                                                                const BorderRadius
+                                                                        .all(
+                                                                    Radius.circular(
+                                                                        25.0))),
+                                                        width: 20,
+                                                        height: 20,
+                                                        child: const Icon(
+                                                            Icons.call,
+                                                            color: Colors.white,
+                                                            size: 12.0),
                                                       ),
                                                     )
                                                   ],
@@ -1212,8 +1338,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
       child: Row(
         // key: UniqueKey(),
         children: [
+          const Expanded(
+            child: SizedBox(),
+            flex: 1,
+          ),
           Expanded(
-            flex: 8,
+            flex: 6,
             child: Text(
               '${states.ticketId}',
               style:
@@ -1222,7 +1352,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           ),
           if (state.isView == true)
             Expanded(
-                flex: 1,
+                flex: 2,
                 child: GestureDetector(
                   child: const RippleAnimation(
                       color: Colors.redAccent,
@@ -1263,12 +1393,12 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                 // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
               ],
             ),
-          Expanded(
-            flex: (checkPerDelete()) ? 2 : 1,
+          Flexible(
             child: Stack(
               children: [
                 IconButton(
-                    alignment: Alignment.centerLeft,
+                    padding: EdgeInsets.zero,
+                    alignment: Alignment.centerRight,
                     onPressed: () {
                       if (_formKey.currentState!.validate()) {
                         if (state.isSend == true) {
@@ -1298,7 +1428,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
             ),
           ),
           if (checkPerDelete())
-            Expanded(flex: 1, child: _popupMenu(context, states, state)),
+            Expanded(flex: 2, child: _popupMenu(context, states, state)),
         ],
       ),
     );

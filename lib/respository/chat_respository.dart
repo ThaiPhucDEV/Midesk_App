@@ -8,19 +8,49 @@ import 'package:midesk/network/rest_api.dart';
 import '../utils/app_string.dart';
 
 class ChatRepository {
-  Future fetchChat({int page = 1, String? searched = "", int index = 0}) async {
+  Future fetchChat(
+      {int page = 1, String? dataSearch = "", int index = 0}) async {
     try {
       final apiDioHttpProvider = DioHttpProvider();
-      Map<String, dynamic>? params = {
-        "page": page,
-        "limit": 10,
-        "search": "name<like>$searched",
-        "orderby": "id:DESC",
-        // ???
-        //"message_handle": 1,
-      };
-      final response = await apiDioHttpProvider
-          .dioGetRequest(ConstantBase.getAllChat, params: params);
+      Map<String, dynamic>? paramss = {};
+
+      bool isUrl = true;
+      (index == 1) ? isUrl = false : true;
+      if (index == 0) {
+        var params = {
+          "page": page,
+          "search": "name<like>$dataSearch",
+          "order_by": "datecreate:desc,id:asc",
+          // {{url}}api/v3/chat?page=1&limit=10&GetAll=1
+          "message_handle": 1,
+          // "GetAll": 1
+        };
+        paramss = params;
+      } else if (index == 1) {
+        //:{{url}}api/v3/comment?page=1&limit=10&search=name<like>facebook&order by =id:desc
+
+        var params = {
+          "page": page,
+          "order_by": "id:desc",
+          "search": "name<like>$dataSearch"
+        };
+        paramss = params;
+      } else if (index == 2) {
+        //}api/v3/chat?page=1&limit=10&search=channel<=>chat,name<like>Tran
+        var params = {
+          "page": page,
+          "search": "channel<=>chat,name<like>$dataSearch",
+          "message_handle": 1
+        };
+        paramss = params;
+      } else if (index == 3) {
+        //api/v3/chat?page=1&limit=&search=name<like>Nguyễn Hằng
+        var params = {"page": page, "search": "flag<=>1,name<like>$dataSearch"};
+        paramss = params;
+      }
+      final response = await apiDioHttpProvider.dioGetRequest(
+          isUrl == true ? ConstantBase.getAllChat : 'v3/comment',
+          params: paramss);
       return response;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);

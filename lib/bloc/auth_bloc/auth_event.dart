@@ -1,6 +1,3 @@
-import 'package:meta/meta.dart';
-import 'package:equatable/equatable.dart';
-
 class AuthenticationEvent {
   const AuthenticationEvent();
 }

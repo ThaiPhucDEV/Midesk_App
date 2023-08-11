@@ -105,15 +105,17 @@ class _ScreenProfileState extends State<ScreenProfile> {
     print("[CHECK REGISTER] ${MifoneSdkFlutter.instance.getRegisteredState()}");
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
-        if (state.status == StateStatusContact.actionSuccess ||
-            state.status == StateStatusContact.actionFailure) {
+        if (state.status == StateStatusContact.actionSuccess) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(state.message),
-            behavior: SnackBarBehavior.floating,
-            backgroundColor: state.status == StateStatusContact.actionSuccess
-                ? Colors.green
-                : Colors.red,
-          ));
+              content: Text(state.message),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.green));
+        }
+        if (state.status == StateStatusContact.actionFailure) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(state.message),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.red));
         }
       },
       builder: (context, state) {
@@ -774,6 +776,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   key: _formkey,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12.0),
@@ -834,6 +837,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
+  bool isValidEmail(String email) {
+    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
+    RegExp regExp = RegExp(emailPattern);
+    return regExp.hasMatch(email);
+  }
+
   textFieldCreateCompany(
       {required String title,
       required TextEditingController controller,
@@ -858,8 +867,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
               return 'Phone number cannot contain characters';
             }
           }
-          if (title == "Email" && !value.contains("@")) {
+          if (title == "Email" && !value.contains("@") && value.isNotEmpty) {
             return "Email should contains @";
+          }
+          if (title == "Email" &&
+              isValidEmail(value) == false &&
+              value.isNotEmpty) {
+            return "Email format is wrong, please check again";
           }
           return null;
         },
@@ -892,7 +906,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   _buildItem(
       String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 5.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           flex: 2,
@@ -914,7 +928,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   _buildItemCompanyEmail(
       String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 5.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
             flex: 2,
@@ -923,7 +937,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               style: const TextStyle(fontWeight: FontWeight.bold),
             )),
         Expanded(
-            flex: state.isEdit != true ? 5 : 5,
+            flex: 5,
             child: Container(
                 alignment: Alignment.centerLeft,
                 child: Padding(
@@ -937,7 +951,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   buildItemPhone(
       String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.all(10.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 5.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           flex: 2,
@@ -1155,7 +1169,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     onTap: () {
                       if (_formkey.currentState!.validate()) {
                         submit();
-
                         Navigator.pop(context);
                       }
                     },

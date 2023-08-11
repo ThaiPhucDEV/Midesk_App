@@ -1,4 +1,4 @@
-// ignore_for_file: must_be_immutable
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,21 +6,22 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/components/text_customize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/item_customer/item_contact.dart';
-
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'package:midesk/screen/navigation/router.dart';
-import '../../../bloc/contact_bloc/cubit/contact_cubit.dart';
-import '../../../libs/debounce.dart';
-import '../../../utils/app_string.dart';
-import '../../navigation/Argument/agrument.dart';
+import '../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
+import '../../../../libs/debounce.dart';
+import '../../../../utils/app_string.dart';
+import '../../../../utils/preference_utils.dart';
+import '../../../navigation/Argument/agrument.dart';
 
 class ContactScreen extends StatefulWidget {
-  ContactScreen({Key? key, this.controllerScroll}) : super(key: key);
+  ContactScreen({Key? key, this.scrollController}) : super(key: key);
 
-  ScrollController? controllerScroll;
+  ScrollController? scrollController;
   @override
   State<ContactScreen> createState() => _ContactScreenState();
 }
@@ -28,6 +29,7 @@ class ContactScreen extends StatefulWidget {
 class _ContactScreenState extends State<ContactScreen> {
   bool? isVisib = false;
   late ContactsCubit _bloc;
+  final Authorize authorize = Authorize();
   TextEditingController _controller = TextEditingController();
   @override
   void initState() {
@@ -35,7 +37,9 @@ class _ContactScreenState extends State<ContactScreen> {
     _bloc = BlocProvider.of<ContactsCubit>(context);
     _bloc.fetchContacts();
     super.initState();
-    widget.controllerScroll?.addListener(_scrollListener);
+    var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+    authorize.init(userMap);
+    widget.scrollController?.addListener(_scrollListener);
   }
 
   var _debounce = Debouncer();
@@ -51,9 +55,9 @@ class _ContactScreenState extends State<ContactScreen> {
 
   void _scrollListener() {
     if (mounted) {
-      print(widget.controllerScroll?.position.extentAfter);
-      if (widget.controllerScroll?.position.pixels ==
-          widget.controllerScroll?.position.maxScrollExtent) {
+      print(widget.scrollController?.position.extentAfter);
+      if (widget.scrollController?.position.pixels ==
+          widget.scrollController?.position.maxScrollExtent) {
         _bloc.loadMoreContacts();
       }
     }
@@ -120,15 +124,17 @@ class _ContactScreenState extends State<ContactScreen> {
               })
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.green,
-        onPressed: () {
-          Navigator.of(context)
-              .pushNamed(RoutePaths.screen_NewContact)
-              .whenComplete(() => _bloc.fetchContacts());
-        },
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: authorize.IsAdd('contact')
+          ? FloatingActionButton(
+              backgroundColor: Colors.green,
+              onPressed: () {
+                Navigator.of(context)
+                    .pushNamed(RoutePaths.screen_NewContact)
+                    .whenComplete(() => _bloc.fetchContacts());
+              },
+              child: const Icon(Icons.add),
+            )
+          : null,
       body: BlocBuilder<ContactsCubit, ContactsState>(
         builder: (context, state) {
           return SafeArea(
@@ -253,7 +259,7 @@ class _ContactScreenState extends State<ContactScreen> {
             },
             child: (state.contacts.isNotEmpty)
                 ? ListView.builder(
-                    controller: widget.controllerScroll,
+                    controller: widget.scrollController,
                     padding: const EdgeInsets.only(top: 10.0),
                     shrinkWrap: true,
                     itemBuilder: (context, index) {

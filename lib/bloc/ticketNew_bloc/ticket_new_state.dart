@@ -39,7 +39,6 @@ class TicketNewState {
   final String colorTag;
   final List<NestedMenuItem> labels;
   final List<dynamic> departments;
-  final List<dynamic> departments2;
   final List<dynamic> agents;
   final List<Tags> tags;
   final String department;
@@ -52,7 +51,6 @@ class TicketNewState {
 
   TicketNewState(
       {this.state = StateStatus.init,
-      this.departments2 = const [],
       this.searchedCategories = const [],
       this.images = const [],
       this.tags = const [],
@@ -145,7 +143,6 @@ class TicketNewState {
         idAgent: idAgent ?? this.idAgent,
         idPriority: dbPriorityNumber ?? this.idPriority,
         departments: departments ?? this.departments,
-        departments2: departments2 ?? this.departments2,
         label: label ?? this.label,
         labels: labels ?? this.labels,
         email: email ?? this.email,

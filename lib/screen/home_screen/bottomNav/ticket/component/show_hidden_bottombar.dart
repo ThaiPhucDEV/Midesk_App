@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/src/widgets/framework.dart';
 import 'package:flutter/src/widgets/placeholder.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:midesk/bloc/showhide_cubit/showhidebottom_state.dart';
+
+import '../../../../../bloc/showhide_cubit/showhidebottom_cubit.dart';
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
 class ShowHideBottomBar extends StatefulWidget {
   ShowHideBottomBar(
@@ -19,10 +24,12 @@ class ShowHideBottomBar extends StatefulWidget {
 }
 
 class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
+  late ShowhidebottomCubit cubit;
   @override
   void initState() {
     widget.scrollController.addListener(listen);
     super.initState();
+    cubit = context.read<ShowhidebottomCubit>();
   }
 
   void listen() {
@@ -35,11 +42,15 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
   }
 
   void show() {
-    if (!isVisible) setState(() => isVisible = true);
+    if (!BlocProvider.of<ShowhidebottomCubit>(context).state.isHide) {
+      cubit.emitHide(true);
+    }
   }
 
   void hide() {
-    if (isVisible) setState(() => isVisible = false);
+    if (BlocProvider.of<ShowhidebottomCubit>(context).state.isHide) {
+      cubit.emitHide(false);
+    }
   }
 
   @override
@@ -49,13 +60,16 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
     super.dispose();
   }
 
-  bool isVisible = true;
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: widget.duration,
-      height: isVisible ? widget.height : 0,
-      child: Wrap(children: [widget.child]),
+    return BlocBuilder<ShowhidebottomCubit, ShowHidebottomState>(
+      builder: (context, state) {
+        return AnimatedContainer(
+          duration: widget.duration,
+          height: state.isHide ? widget.height : 0,
+          child: Wrap(children: [widget.child]),
+        );
+      },
     );
   }
 }

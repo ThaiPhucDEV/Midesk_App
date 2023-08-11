@@ -36,6 +36,8 @@ class ConstantBase {
   static String maskReadAll = 'v2/notification/ViewAll/';
   static String maskRead = 'v2/notification/View/';
 
+  static String fetchAgentByName = 'v3/agent';
+
   /* ================================================================================================ */
 
   // v2
@@ -46,8 +48,7 @@ class ConstantBase {
   static String filterTicketFollow = "v2/ticket";
   static String fetchRequesterAPI =
       "v2/contact"; // new ticket - fetch requester
-  static String updateTicketAPI =
-      "v2/ticket/updateWithFile/"; // Future updateTicketAPI [???]
+  static String updateTicketAPI = "v2/ticket/updateWithFile/";
   static String deleteTicketApi = "v2/ticket"; // Future deleteTicketApi
   static String deleteTicketNewApi = "v2/ticket/"; // Future deleteTicketApi
   static String filterTicketAPI = "v2/ticket"; // Future filterTicketAPI

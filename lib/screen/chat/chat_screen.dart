@@ -29,9 +29,7 @@ class ChatsScreen extends StatefulWidget {
 
 class _ChatsScreenState extends State<ChatsScreen>
     with TickerProviderStateMixin {
-  ScrollController scrollController = ScrollController();
   late TabController _tabbarController;
-  final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
   bool rmIcons = false;
@@ -46,16 +44,17 @@ class _ChatsScreenState extends State<ChatsScreen>
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
-
+  
   void setupScrollController() {
+    print('it keeps scrolling');
     if (mounted) {
-      print(widget.scrollController?.position.extentAfter);
-      if (widget.scrollController?.position.pixels ==
-          widget.scrollController?.position.maxScrollExtent) {
+      if (widget.scrollController!.position.pixels ==
+          widget.scrollController!.position.maxScrollExtent) {
         _cubit.loadMoreChats();
       }
     }
   }
+
 
   @override
   void initState() {
@@ -69,7 +68,6 @@ class _ChatsScreenState extends State<ChatsScreen>
       vsync: this,
       initialIndex: 0,
     );
-    // _tabbarController.addListener(addListenertabController);
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -168,21 +166,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   Widget _buildBody(BuildContext ctt) {
-    // void onTap(ChatMessage chats) {
-    //   Navigator.push(
-    //     context,
-    //     CupertinoPageRoute(
-    //       builder: (context) => BlocProvider(
-    //         create: (context) => ChatPageCubit(
-    //             SocketChat(), ChatRepository(), TicketRepository()),
-    //         child: ChatPage(chats: chats, idKey: chats.id_key),
-    //       ),
-    //     ),
-    //   ).then((value) {
-    //     _cubit.fetchChats(refresh: false);
-    //   });
-    // }
-
     return RefreshIndicator(onRefresh: () async {
       _cubit.fetchChats(refresh: true);
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
@@ -193,54 +176,56 @@ class _ChatsScreenState extends State<ChatsScreen>
       isLoading = true;
 
       if (state.status == StateStatus.loadingShadow) {
-        return Stack(
-          children: [
-            // posts = state.chats;
-            Container(
-              color: Colors.white,
-              child: Column(
-                children: [
-                  Material(
-                    color: Colors.grey[200],
-                    child: SizedBox(
-                      height: SizeExtension.sizeBox(20),
-                      child: TabBar(
-                        indicatorColor: kThemeApp,
-                        labelColor: Colors.black,
-                        tabs: const <Widget>[
-                          Tab(text: "Inbox"),
-                          Tab(text: "Comment"),
-                          Tab(text: "Live Chat"),
-                          Tab(text: "Solved"),
-                        ],
-                        controller: _tabbarController,
+        return Padding(
+          padding: const EdgeInsets.only(top: 20),
+          child: Stack(
+            children: [
+              // posts = state.chats;
+              Container(
+                color: Colors.white,
+                child: Column(
+                  children: [
+                    Material(
+                      color: Colors.grey[200],
+                      child: SizedBox(
+                        height: SizeExtension.sizeBox(20),
+                        child: TabBar(
+                          indicatorColor: kThemeApp,
+                          labelColor: Colors.black,
+                          tabs: const <Widget>[
+                            Tab(text: "Inbox"),
+                            Tab(text: "Comment"),
+                            Tab(text: "Live Chat"),
+                            Tab(text: "Solved"),
+                          ],
+                          controller: _tabbarController,
+                        ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    child: (state.chats.isEmpty)
-                        ? EmptyDataWidget()
-                        : TabBarView(
-                            physics: const NeverScrollableScrollPhysics(),
-                            controller: _tabbarController,
-                            children: [
-                              buildSuccess(state, index: state.index),
-                              buildSuccess(state, index: state.index),
-                              buildSuccess(state, index: state.index),
-                              buildSuccess(state, index: state.index),
-                            ],
-                          ),
-                  ),
-                ],
+                    Expanded(
+                      child: (state.chats.isEmpty)
+                          ? EmptyDataWidget()
+                          : TabBarView(
+                              physics: const NeverScrollableScrollPhysics(),
+                              controller: _tabbarController,
+                              children: [
+                                buildSuccess(state, index: state.index),
+                                buildSuccess(state, index: state.index),
+                                buildSuccess(state, index: state.index),
+                                buildSuccess(state, index: state.index),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            loadingWidget(title: 'Loading...')
-          ],
+              loadingWidget(title: 'Loading...')
+            ],
+          ),
         );
       }
 
       if (state.status == StateStatus.loaded) {
-        // posts = state.chats;
         return Container(
           color: Colors.white,
           child: Column(
@@ -323,37 +308,39 @@ class _ChatsScreenState extends State<ChatsScreen>
       onRefresh: () async {
         _cubit.fetchChats(refresh: true, index: index ?? 0);
       },
-      child: ListView.builder(
-        shrinkWrap: true,
-        controller: widget.scrollController,
-        itemBuilder: (context, index) {
-          if (index == state.chats.length) {
-            return Container(
-              color: Colors.white,
-              child: Align(
-                  alignment: Alignment.center,
-                  child: (state.canLoadmore == true)
-                      ? Container(
-                          margin: const EdgeInsets.symmetric(vertical: 15.0),
-                          child: const CircularProgressIndicator(
-                            color: kThemeApp,
-                          ),
-                        )
-                      : const Text(
-                          'No chat to load!',
-                          style:
-                              TextStyle(fontSize: 14.0, color: Colors.black54),
-                        )),
-            );
-          }
-          return ChatCard(
-              chats: state.chats[index],
-              press: () {
-                onTap(context, state, index);
-                // onTap(state.chats[index]);
-              });
-        },
-        itemCount: state.chats.length + 1,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 20),
+        child: ListView.builder(
+          shrinkWrap: true,
+          controller: widget.scrollController,
+          itemBuilder: (context, index) {
+            if (index == state.chats.length) {
+              return Container(
+                color: Colors.white,
+                child: Align(
+                    alignment: Alignment.center,
+                    child: (state.canLoadmore == true)
+                        ? Container(
+                            margin: const EdgeInsets.symmetric(vertical: 15.0),
+                            child: const CircularProgressIndicator(
+                              color: kThemeApp,
+                            ),
+                          )
+                        : const Text(
+                            'No chat to load!',
+                            style: TextStyle(
+                                fontSize: 14.0, color: Colors.black54),
+                          )),
+              );
+            }
+            return ChatCard(
+                chats: state.chats[index],
+                press: () {
+                  onTap(context, state, index);
+                });
+          },
+          itemCount: state.chats.length + 1,
+        ),
       ),
     );
   }

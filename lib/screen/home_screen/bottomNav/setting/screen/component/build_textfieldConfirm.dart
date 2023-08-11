@@ -19,7 +19,7 @@ class _BuildTextFieldState extends State<BuildTextFieldConfirm> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(4.0),
+      padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 35),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -34,7 +34,7 @@ class _BuildTextFieldState extends State<BuildTextFieldConfirm> {
           TextFormField(
             validator: (data) {
               if (data!.isEmpty) {
-                return "No empty, Please enter value!";
+                return "Empty, Please enter value!";
               }
               if (widget.controller.text != widget.controller2.text) {
                 return "Password don't match !";

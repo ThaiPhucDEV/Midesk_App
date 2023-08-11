@@ -28,13 +28,13 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
     cubit = context.read<SettingCubit>();
   }
 
+  final formkey = GlobalKey<FormState>();
   TextEditingController oldPassCtroller = TextEditingController();
   TextEditingController newPassCtroller = TextEditingController();
   TextEditingController confirmPassCtroller = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
-    final _formkey = GlobalKey<FormState>();
     return Container(
       alignment: Alignment.topCenter,
       child: SingleChildScrollView(
@@ -42,6 +42,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
           listener: (context, state) {
             if (state.status == StatusSetting.successUpdate) {
               showDialog(
+                barrierDismissible: false,
                 context: context,
                 builder: (context) {
                   return Dialog(
@@ -56,6 +57,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
               );
             } else if (state.status == StatusSetting.updateFailed) {
               showDialog(
+                barrierDismissible: false,
                 context: context,
                 builder: (context) {
                   return Dialog(
@@ -105,7 +107,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                       padding: const EdgeInsets.symmetric(
                           vertical: 12.0, horizontal: 24),
                       child: Form(
-                        key: _formkey,
+                        key: formkey,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -125,7 +127,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                             Container(
                               margin: const EdgeInsets.only(top: 24.0),
                               width: 200,
-                              height: 40,
+                              height: 35,
                               child: ElevatedButton(
                                   style: ButtonStyle(
                                       backgroundColor:
@@ -137,7 +139,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                                             BorderRadius.circular(18.0),
                                       ))),
                                   onPressed: () async {
-                                    if (_formkey.currentState!.validate()) {
+                                    if (formkey.currentState!.validate()) {
                                       // cubit.init();
                                       await cubit.updatePassword(
                                           oldPassCtroller.text,
@@ -154,7 +156,9 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
                 ),
               ),
               if (state.status == StatusSetting.loading)
-                loadingWidget(title: AppString.textUpdating),
+                Container(
+                    margin: const EdgeInsets.only(top: 180),
+                    child: loadingWidget(title: AppString.textUpdating)),
             ]);
           },
         ),

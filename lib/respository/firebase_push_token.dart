@@ -38,9 +38,10 @@ class FirebaseTokenRepository {
       final apiDioHttpProvider = DioHttpProvider();
       final response =
           await apiDioHttpProvider.dioGetRequest(ConstantBase.getUserConfigSIP);
+      print("[DEBUG SIP CONFIG] ${response.toString()}");
       return response;
     } catch (e) {
-      print(e);
+      print("[DEBUG SIP CONFIG] ${e.toString()}");
     }
   }
 }

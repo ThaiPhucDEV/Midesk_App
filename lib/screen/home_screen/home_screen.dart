@@ -2,16 +2,19 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:device_info_plus/device_info_plus.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
+import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
@@ -22,7 +25,6 @@ import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/screen/Setting_screen.dart';
-import 'bottomNav/Ticket_screen.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
@@ -33,18 +35,12 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class Call {
-  Call(this.number);
-  String number;
-  bool held = false;
-  bool muted = false;
-}
-
-class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen> {
+  ScrollController scrollController = ScrollController();
   ScrollController homecontroller = ScrollController();
   var auth = Authorize();
   late TicketNewCubit cubit;
-  ScrollController scrollController = ScrollController();
+  late TicketDetailCubit cubitDetail;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   late String _deviceTokenVOIP;
@@ -81,7 +77,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               print(
                   "############################################################")
             });
-
     initSIPUser();
   }
 
@@ -92,15 +87,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           print("[PRINT VALUE CONFIG]  $value"),
           if (value == null)
             {
-              // Fluttertoast.showToast(
-              //   msg: "User is not connection!",
-              //   toastLength: Toast.LENGTH_SHORT,
-              //   gravity: ToastGravity.CENTER,
-              //   timeInSecForIosWeb: 1,
-              //   backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-              //   textColor: Colors.white,
-              //   fontSize: 16.0,
-              // )
               print("Can't connection with SIP"),
             }
           else
@@ -365,10 +351,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
-          return TicketScreen(scrollController: scrollController);
+          return TicketScreen(
+            scrollController: scrollController,
+          );
           break;
         case 1:
-          return ContactScreen(controllerScroll: scrollController);
+          return ContactScreen(scrollController: scrollController);
           break;
         case 2:
           return TicketScreen(scrollController: scrollController);
@@ -382,9 +370,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           return TicketScreen(scrollController: scrollController);
           break;
         case 1:
-          return ChatsScreen();
+          return ChatsScreen(scrollController: scrollController);
         case 2:
-          return ContactScreen(controllerScroll: scrollController);
+          return ContactScreen(scrollController: scrollController);
           break;
         case 3:
           return NotifiScreen(controllerScroll: scrollController);

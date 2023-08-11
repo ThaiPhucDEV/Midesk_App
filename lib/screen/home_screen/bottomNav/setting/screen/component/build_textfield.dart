@@ -11,10 +11,17 @@ class BuildTextField extends StatefulWidget {
 
 class _BuildTextFieldState extends State<BuildTextField> {
   bool isHide = true;
+  bool _validatePassword(String value) {
+    // Điều kiện kiểm tra: ít nhất 1 chữ hoa và 1 ký tự đặc biệt, và 1 chữ số
+    String pattern = r'^(?=.*[A-Z])(?=.*[0-9])(?=.*[@!#\$&\*]).+$';
+    RegExp regExp = RegExp(pattern);
+    return regExp.hasMatch(value);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(4.0),
+      padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 35),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -29,14 +36,18 @@ class _BuildTextFieldState extends State<BuildTextField> {
           TextFormField(
             validator: (data) {
               if (data!.isEmpty) {
-                return "No empty, Please enter value!";
+                return "Empty, Please enter value!";
               } else if (widget.title == "New Password" && data.length < 7) {
                 return "Password must be more than 6 characters";
+              } else if (widget.title == "New Password" &&
+                  _validatePassword(data) == false) {
+                return "Password must contain uppercase and\nspecial characters";
               }
             },
             obscureText: isHide,
             controller: widget.controller,
             decoration: InputDecoration(
+                // hintText: widget.title,
                 prefixIcon: Icon(Icons.lock),
                 suffixIcon: GestureDetector(
                   onTap: () {

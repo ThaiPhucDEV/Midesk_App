@@ -1,5 +1,4 @@
 import 'package:equatable/equatable.dart';
-import 'package:meta/meta.dart';
 
 abstract class LoginState extends Equatable {
   const LoginState();
@@ -15,6 +14,18 @@ class LoginLoading extends LoginState {}
 class LoginSuccess extends LoginState {
   String token;
   LoginSuccess({required this.token});
+}
+
+class AuthenticateKeyCustomState extends LoginState {
+  bool isSuccess;
+
+  AuthenticateKeyCustomState(this.isSuccess);
+}
+
+class ToggleCustomDomainState extends LoginState {
+  bool isCustomDomain;
+
+  ToggleCustomDomainState(this.isCustomDomain);
 }
 
 class LoginFailure extends LoginState {

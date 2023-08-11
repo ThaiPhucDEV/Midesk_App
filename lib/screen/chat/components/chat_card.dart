@@ -23,7 +23,7 @@ class ChatCard extends StatelessWidget {
       onTap: press,
       child: Container(
         decoration: const BoxDecoration(color: Colors.white),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 0),
         child: Column(
           children: <Widget>[
             Row(
@@ -74,7 +74,7 @@ class ChatCard extends StatelessWidget {
                                 style: const TextStyle(
                                     fontSize: 14, fontWeight: FontWeight.bold),
                               ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 5),
                         Opacity(
                           opacity: 0.64,
                           child: chats.seen

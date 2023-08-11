@@ -10,12 +10,22 @@ class ChangePasswordScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Setting"),
+        leading: IconButton(
+          onPressed: () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            Future.delayed(const Duration(milliseconds: 500), () {
+              Navigator.pop(context);
+            });
+          },
+          icon: Icon(Icons.west),
+          color: Colors.white,
+        ),
+        title: const Text("Settings"),
         backgroundColor: kThemeApp,
         centerTitle: true,
         elevation: 0,
       ),
-      body: BodyChangePassword(),
+      body: const BodyChangePassword(),
     );
   }
 }

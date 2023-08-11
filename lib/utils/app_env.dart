@@ -1,5 +1,4 @@
 // ignore_for_file: non_constant_identifier_names
-
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -10,7 +9,6 @@ class AppEnvironment {
 
   //DEV
   String url_dev = dotenv.get('DEV_URL', fallback: '');
-
   String url_chat_base = dotenv.get('SOCKET_URL', fallback: '');
   String url_view_base = dotenv.get('SOCKET_URL_VIEW', fallback: '');
 
@@ -29,7 +27,7 @@ class AppEnvironment {
     } else {
       return url_view_base;
     }
-  }
+  } 
 
   Future<Map<String, String>> parseStringToMap(
       {String assetsFileName = '.env'}) async {

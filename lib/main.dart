@@ -1,15 +1,16 @@
-import 'dart:async';
-
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
+import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/core/observe.dart';
 import 'package:midesk/respository/chat_respository.dart';
@@ -21,9 +22,9 @@ import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/screen_close_chat.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Contact_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/Ticket_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
@@ -33,7 +34,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/preference_utils.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -42,11 +43,10 @@ import 'bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'model/home/contacts/contact.dart';
 import 'network/rest_api.dart';
 import 'screen/chat/chat_screen.dart';
-import 'package:firebase_core/firebase_core.dart';
 
 // 1 check backgroundless
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  print("Handling a background message: ${message}");
+  print("Handling a background message: $message");
 }
 
 Future main() async {
@@ -100,7 +100,7 @@ class _MyAppState extends State<MyApp> {
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
   final socket = SocketChat();
-
+  ScrollController scrollController = ScrollController();
   @override
   void initState() {
     _firebase.init();
@@ -115,11 +115,17 @@ class _MyAppState extends State<MyApp> {
       providers: [
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo, socket),
-            child: TicketScreen()),
+            // lazy: false,
+            child: TicketScreen(scrollController: scrollController)),
+        BlocProvider<ShowhidebottomCubit>(
+            create: (context) => ShowhidebottomCubit(),
+            // lazy: false,
+            child: TicketScreen(scrollController: scrollController)),
         BlocProvider<TicketDetailCubit>(
             create: (context) => TicketDetailCubit(
                 ticketRepo, seemoreRepo, SocketTicket(), socket),
-            child: TicketScreen()),
+            // lazy: false,
+            child: TicketScreen(scrollController: scrollController)),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
         BlocProvider<ContactsCubit>(

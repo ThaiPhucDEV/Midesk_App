@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:bloc/bloc.dart';
-import 'package:get/get.dart';
 import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
@@ -16,13 +16,34 @@ import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
 
+class SearchAgentCubit extends Cubit<SearchState> {
+  late TicketRepository repository;
+
+  SearchAgentCubit(super.initialState);
+
+  Future<void> fetchAgentByName(String name) async {
+    emit(LoadingState());
+    repository = TicketRepository();
+    List<dynamic> data = await repository.fetchAgentByNameRepo(name);
+    print('DATA  AGENT SEACH: ${data}');
+    emit(AgentSearchByName(data));
+  }
+
+  Future<void> selectAgent() async {
+    emit(SelectAgent());
+  }
+}
+
 class TicketsCubit extends Cubit<TicketsState> {
   final SocketChat socket;
   final TicketRepository repository;
 
+  static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
   TicketsCubit(this.repository, this.socket) : super(TicketsState());
   int limit = 10;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+  int? idSelectedDepartment;
+  int? idSelectedAgent;
 
   Future initLabelTag() async {
     await TagService().deleteFile();
@@ -31,6 +52,34 @@ class TicketsCubit extends Cubit<TicketsState> {
       await TagService().writeFile(data);
       // return readData;
     });
+  }
+
+  // getIsHideBottom() {
+  //   return state.isHideBottom;
+  // }
+
+  // emitHide(bool data) {
+  //   print(data.toString() + 'data.toString()');
+  //   emit(state.copyWith(isHideBottom: data));
+  // }
+
+  Future<void> fetchAgentByName(String name) async {
+    emit(state.copyWith(status: StateStatus.searchLoading));
+    try {
+      List<dynamic> data = await repository.fetchAgentByNameRepo(name);
+      state.searchedAgents = data;
+      emit(TicketsState(
+          status: StateStatus.searchSuccess, searchedAgents: data));
+    } catch (e) {
+      state.searchedAgents = [];
+      emit(TicketsState(
+          status: StateStatus.searchSuccess,
+          searchedAgents: state.searchedAgents));
+    }
+  }
+
+  Future<void> selectAgent() async {
+    emit(state.copyWith(status: StateStatus.onChooseAgent));
   }
 
   initSocket() {
@@ -90,6 +139,41 @@ class TicketsCubit extends Cubit<TicketsState> {
   dispose() {
     socket.dispose();
   }
+  List dataTotal = [];
+  Future<void> filter(String? time, String? priority, List<String>? status,
+      String? requesterId, String? assignAgents, String? departmentId) async {
+    emit(state.copyWith(status: StateStatus.loading));
+    String? startDate;
+    String? endDate;
+    if (time != null) {
+      DateTime endDateObj = DateTime.now();
+      DateTime? startDateObj;
+      switch (time) {
+        case "Today":
+          startDateObj = endDateObj;
+          break;
+        case "1 week":
+          startDateObj = endDateObj.subtract(const Duration(days: 7));
+          break;
+        case "1 month":
+          startDateObj = endDateObj.subtract(const Duration(days: 30));
+          break;
+      }
+      startDate =
+          "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+      endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+    }
+    final data2 = await repository.getTicketFilter(startDate, endDate, priority,
+        status, requesterId, assignAgents, departmentId);
+    print("Data::: $data2");
+    emit(state.copyWith(
+        tickets: data2,
+        status: StateStatus.success,
+        filter: state.filter,
+        dataTotal: dataTotal));
+  }
+
+  List departments = [];
 
 /*-----tickets------*/
   void loadmoreTicket({TicketsFilter? filter, int? id}) async {
@@ -132,7 +216,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     if (state.department != null) {
       // khong chon department
       final id = state.selectedDepartment;
-      getTicketByDepartmentCubit(id: id);
+      getTicketByDepartmentCubit(id: id!);
     } else {
       // da chon department
       final id = idUser;
@@ -141,25 +225,36 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
   }
 
+  int unsolvedCount = 0;
+  int newCount = 0;
+  int closedCount = 0;
+  int notAssignCount = 0;
+  int pendingCount = 0;
+
   Future getTotalTicketcubit() async {
     await repository.getTotalTicketRepo().then((value) {
       print('===GET COUNT TICKET');
+      List<dynamic> dataCount = value['data']['data2'];
+      unsolvedCount = dataCount[0]['MyUnsolved'] as int;
+      newCount = 2;
+      closedCount = dataCount[7]['ClosedTickets'] as int;
+      notAssignCount = dataCount[2]['ticketUnassinged'] as int;
+      pendingCount = dataCount[3]['PendingTickets'] as int;
       emit(state.copyWith(
           status: StateStatus.success, dataTotal: value['data']['data2']));
+      dataTotal = value['data']['data2'];
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });
   }
 
   initial(int id) async {
-    await Future.wait([
-      this.fetchTickets(id: id),
-      this.getTotalTicketcubit(),
-      this.fetchDepartmentsCubit()
-    ]);
+    await Future.wait(
+        [fetchTickets(id: id), getTotalTicketcubit(), fetchDepartmentsCubit()]);
   }
 
   changeTicketFilter(TicketsFilter filters, int? id) async {
+    TicketsCubit.valueFilterSelected = filters;
     emit(state.copyWith(filter: filters, status: StateStatus.success));
     await fetchTickets(refresh: true, filter: filters, id: id);
   }
@@ -211,6 +306,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   // get ticket by agent //assign_agent<=>26,assign_team<like>79
   Future getTicketByAgentCubit(
       {required int idAgent, required int idDepartment}) async {
+    idSelectedAgent = idAgent;
     emit(state.copyWith(status: StateStatus.loading));
     var data = await repository.getTicketByAgent(
         idAgent: idAgent, idDepartment: idDepartment);
@@ -220,12 +316,16 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(tickets: value, status: StateStatus.success));
   }
 
+  List<dynamic> agents = [];
+
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     var data = await repository.fetchAgentByDepartmentRepo(id: id);
+    agents = data;
     emit(state.copyWith(status: StateStatus.success, agents: data));
   }
 
   Future getTicketByDepartmentCubit({required int id}) async {
+    idSelectedDepartment = id;
     emit(state.copyWith(status: StateStatus.loading));
     await repository.getTicketByDepartmentRepo(id: id).then((value) {
       emit(state.copyWith(tickets: value, status: StateStatus.success));
@@ -236,6 +336,8 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future fetchDepartmentsCubit() async {
     await repository.fetchDepartmentsRepo().then((value) {
+      departments = value;
+      print('DEPARTMENTSSSSS: ${state.departments}');
       emit(state.copyWith(status: StateStatus.success, departments: value));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
@@ -348,10 +450,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         .then((value) {
       int lengthTotal = value.total;
       int lengthTo = value.to;
-      print('lengthTotal ' +
-          lengthTotal.toString() +
-          'lengthTo' +
-          lengthTo.toString());
+      print('lengthTotal ${lengthTotal}lengthTo$lengthTo');
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
@@ -365,7 +464,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });
-    // print('data from servec' + repository.filerPhysic().toString());
   }
 
   Future<void> loadMoreTicketsContact({bool refresh = true, int? id}) async {

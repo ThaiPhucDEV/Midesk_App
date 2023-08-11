@@ -400,9 +400,7 @@ class DialogAssignee {
                                 return SizedBox(
                                   height: 400,
                                   child: Center(
-                                      child: ItemLoading(
-                                    title: '',
-                                  )),
+                                      child: CircularProgressIndicator()),
                                 );
                               }
 

@@ -152,8 +152,7 @@ class _ItemCommentState extends State<ItemComment> {
     return valueParse ?? text.toString();
   }
 
-  Widget buildContextIOS(
-      String audio, List<dynamic> tag_content, String htmlTitle) {
+  Widget buildContextIOS(String audio, List<dynamic> tag_content) {
     if (tag_content.isNotEmpty) {
       List<String> variables = [];
       for (String element in tag_content) {
@@ -166,22 +165,17 @@ class _ItemCommentState extends State<ItemComment> {
       content4 = variables[3].toString() ?? "";
       content5 = variables[4].toString() ?? "";
       content6 = variables[5].toString() ?? "";
+    } else {
+      content1 = "";
+      content2 = "";
+      content3 = "";
+      content4 = "";
+      content5 = "";
+      content6 = "";
     }
 
-    return audio.contains('null') && tag_content.isEmpty
-        ? HtmlWidget(
-            htmlTitle,
-            onTapUrl: (p0) {
-              Navigator.push(
-                  context,
-                  CupertinoPageRoute(
-                      builder: (context) => ScreenWebView(
-                            url: p0,
-                            title: p0,
-                          )));
-              return true;
-            },
-          )
+    return audio.contains('null')
+        ? SizedBox()
         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
                 padding: const EdgeInsets.only(left: 5, bottom: 10),
@@ -400,9 +394,8 @@ class _ItemCommentState extends State<ItemComment> {
               padding: const EdgeInsets.only(top: 10.0, bottom: 5.0),
               child: Builder(
                 builder: (context) {
-                  return Platform.isIOS
-                      ? buildContextIOS(
-                          widget.audio, widget.tag_content, widget.title)
+                  return Platform.isIOS && !widget.audio.contains("null")
+                      ? buildContextIOS(widget.audio, widget.tag_content)
                       : HtmlWidget(
                           widget.title,
                           onTapUrl: (p0) {

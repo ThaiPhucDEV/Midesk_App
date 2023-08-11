@@ -101,7 +101,6 @@ class DioHttpProvider {
     body,
     Map<String, dynamic>? params,
   }) async {
-    // var responseJson;
     var responseJson;
     try {
       Response res =
@@ -113,36 +112,6 @@ class DioHttpProvider {
     }
     return responseJson;
   }
-
-  /*Future<dynamic> dioGetRequestWithV2(String? constantBase,
-      {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    var responseJson;
-    try {
-      var res = await dio!.get(
-        constantBase!,
-        options: Options(
-          followRedirects: false,
-          validateStatus: (status) {
-            return status! < 500;
-          },
-        ),
-        queryParameters: params,
-      );
-      if (res != null) {
-        responseJson = _returnResponse(res);
-      }
-      return responseJson;
-    } on DioError catch (e) {
-      print(e.error);
-      if (e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.connectionTimeout) {
-        print('Exception connecttimout or timeout');
-        throw TimeOutException(
-            message: "No internet!!! connectimeout or timeout");
-      }
-      responseJson = _returnResponse(e.response);
-    }
-  }*/
 
   Future<dynamic> dioGetRequest(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
@@ -166,36 +135,9 @@ class DioHttpProvider {
       print('try catch Api::: $responseJson');
       print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
-      // print(e.response?.statusCode.toString());
-      // print('try catch Api:::');
-      // print(e.response?.data.toString());
-      // responseJson = _returnResponse(e.response);
-      // responseJson = e.response!.data;
     }
     return responseJson;
   }
-
-  /*Future<dynamic> dioPostRequestWithV2(String? constantBase,
-      {body, Map<String, dynamic>? params}) async {
-    print("dioPostRequest");
-    var responseJson;
-    try {
-      Response res = await dio!.post(constantBase!,
-          data: body, //json , object
-          queryParameters: params); //);
-
-      print("POST RESPONSE ${res.statusCode}");
-
-      responseJson = _returnResponse(res);
-    } on DioError catch (e) {
-      print(e.response?.data.toString());
-      responseJson = e.response!.data;
-      print('status code' + e.response!.statusCode.toString());
-
-      throw FetchDataException(message: 'No Internet connection');
-    }
-    return responseJson;
-  } */
 
   Future<dynamic> dioPostRequest(String? constantBase,
       {body, Map<String, dynamic>? params}) async {
@@ -258,38 +200,36 @@ class DioHttpProvider {
   Future<dynamic> dioDeleteRequest(String constantBase,
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
-    Response res = await dio!.delete(
-      constantBase,
-      data: body,
-      options: Options(
-        followRedirects: false,
-        validateStatus: (status) {
-          return status! < 500;
-        },
-      ),
-      queryParameters: params,
-    );
-    responseJson = _returnResponse(res);
-    print("Delete RESPONSE ${res.statusCode}");
-    responseJson = _returnResponse(res);
+    try {
+      Response res = await dio!.delete(
+        constantBase,
+        data: body,
+        options: Options(
+          followRedirects: false,
+          validateStatus: (status) {
+            return status! < 500;
+          },
+        ),
+        queryParameters: params,
+      );
+      responseJson = _returnResponse(res);
+      print("Delete RESPONSE ${res.statusCode}");
+    } on DioError catch (e) {
+      if (e.type == DioErrorType.receiveTimeout ||
+          e.type == DioErrorType.connectionTimeout) {
+        print('Exception connecttimout or timeout');
+        throw TimeOutException(
+            message: "No internet!!! connectimeout or timeout");
+      }
+      responseJson = _returnResponse(e.response);
+      print('status code ${e.response!.statusCode}');
+      throw FetchDataException(message: e.message);
+    }
     return responseJson;
   }
 
-  /*Future<dynamic> dioDeleteRequestWithV2(String constantBase,
-      {body, Map<String, dynamic>? params}) async {
-    var responseJson;
-    Response res = await dio!.delete(
-      constantBase,
-      data: body,
-      queryParameters: params,
-    );
-    responseJson = _returnResponse(res);
-    return responseJson;
-  }*/
-
   dynamic _returnResponse(Response? response) {
     if (response == null) {
-      //throw FetchDataException(message: "FETCH DATA TIME OUT");
       throw TimeOutException(
           errorCode: 0, message: "Cannot communication to server");
     } else {
@@ -319,6 +259,9 @@ class DioHttpProvider {
         case 429:
           throw ManyRequestException(
               errorCode: 429, message: response.data.toString());
+        case 409:
+          throw ExistsException(
+              errorCode: 409, message: response.data.toString());
 
         case 500:
           print('ERROR SERVER 500');
@@ -326,7 +269,7 @@ class DioHttpProvider {
               errorCode: 500, message: response.data.toString());
 
         default:
-          print("status code: ${response.data}");
+          print("status code: ${response.statusCode}");
           throw FetchDataException(
               message: 'Eror occured while Communication with Server');
       }

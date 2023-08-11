@@ -4,8 +4,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -47,7 +49,6 @@ class _SettingScreenState extends State<SettingScreen> {
 
     _authBloc = context.read<AuthenticationBloc>();
     checkStatus();
-    
   }
 
   Future<void> _initPackageInfo() async {
@@ -95,7 +96,7 @@ class _SettingScreenState extends State<SettingScreen> {
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    
+
     return Scaffold(
         appBar: AppBar(
             elevation: 0,
@@ -128,8 +129,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   checkStatus() {
-    print(
-        "[STATUS] ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
     if (!(MifoneSdkFlutter.instance
             .getRegisteredState()
             .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
@@ -155,7 +154,22 @@ class _SettingScreenState extends State<SettingScreen> {
     } else {
       String? value = PreferenceUtils.getString('key-sip');
       String? tokenPushing = PreferenceUtils.getString('key-tokenFirebase');
-      getSIP(value!, tokenPushing!);
+      if (value == null) {
+        Fluttertoast.showToast(
+          msg: "User has no credentials to connect! Please check again!",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
+        setState(() {
+          checkRegister = false;
+        });
+      } else {
+        getSIP(value, tokenPushing!);
+      }
       const duration = Duration(seconds: 1);
       Timer.periodic(duration, (timer) {
         checkStatus();
@@ -163,6 +177,14 @@ class _SettingScreenState extends State<SettingScreen> {
 
       print('Sự kiện không được xử lý.');
     }
+  }
+
+  Future<String> getDeviceToken() async {
+    //request user permission for push notification
+    FirebaseMessaging.instance.requestPermission();
+    FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
+    String? deviceToken = await firebaseMessage.getToken();
+    return (deviceToken == null) ? "" : deviceToken;
   }
 
   getSIP(String value, String tokenFirebase) async {
@@ -359,7 +381,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                 builder: (context) => BlocProvider(
                                   create: (context) =>
                                       SettingCubit(SettingRepo()),
-                                  child: ChangePasswordScreen(),
+                                  child: const ChangePasswordScreen(),
                                 ),
                               ));
                         },
@@ -395,7 +417,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 Align(
                   alignment: Alignment.topLeft,
                   child: Text(
-                    AppString.textMidesk,
+                    'MiDesk',
                     style: TextStyle(
                         fontSize: textHeader,
                         color: kGreenColor,

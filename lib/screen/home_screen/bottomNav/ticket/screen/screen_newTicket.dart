@@ -86,13 +86,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     kNormalPriority,
     kLowPriority
   ];
-  final _tag = ['Midesk', 'MiCXM', 'MiPBX', 'miscall'];
-  final List<Color> _colorTag = [
-    kMideskTag,
-    kMiCXMTag,
-    kMiPBXTag,
-    kMisscallTag
-  ];
   // var dataAssignee = Ticket.fakeDataAssignee
   Timer? _debounceTimer;
   bool visibility = true;
@@ -763,12 +756,12 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               onTap: () async {
                                                 var data = await cubit
                                                     .fetchAgentByDepartmentsCubit(
-                                                        id: state.departments2[
+                                                        id: state.departments[
                                                             index]['team_id']);
                                                 Navigator.pop(context);
                                                 // ignore: use_build_context_synchronously
                                                 dialogAgent(
-                                                  id: state.departments2[index]
+                                                  id: state.departments[index]
                                                       ['team_id'],
                                                   context: context,
                                                   // state: state,
@@ -776,7 +769,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                 );
                                               },
                                               title: Text(
-                                                state.departments2[index]
+                                                state.departments[index]
                                                         ['team_name']
                                                     .toString(),
                                                 style: const TextStyle(
@@ -789,14 +782,13 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                               leading: CircleAvatar(
                                                   backgroundColor: Colors.amber,
                                                   child: Text(state
-                                                      .departments2[index]
+                                                      .departments[index]
                                                           ['team_name']
                                                       .toString()[0])),
-                                              subtitle: state.departments2[
-                                                                  index]
+                                              subtitle: state.departments[index]
                                                               ['countAgent'] ==
                                                           null ||
-                                                      state.departments2[index]
+                                                      state.departments[index]
                                                               ['countAgent'] ==
                                                           0
                                                   ? const Text(
@@ -806,7 +798,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                                           TextOverflow.ellipsis,
                                                     )
                                                   : Text(
-                                                      "${state.departments2[index]['countAgent']}\tMembers",
+                                                      "${state.departments[index]['countAgent']}\tMembers",
                                                       maxLines: 2,
                                                       overflow:
                                                           TextOverflow.ellipsis,
@@ -816,7 +808,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                             ),
                                           );
                                         },
-                                        itemCount: state.departments2.length,
+                                        itemCount: state.departments.length,
                                         shrinkWrap: true,
                                       )
                                     : const Center(
