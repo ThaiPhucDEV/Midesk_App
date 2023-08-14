@@ -361,9 +361,13 @@ class _TicketScreenState extends State<TicketScreen> {
                                   valueTime = newValue.toString();
                                   _cubit.time = valueTime;
                                   _cubit.fetchTickets(
+                                      id: id,
                                       refresh: true,
                                       time: valueTime,
                                       filter: TicketsCubit.valueFilterSelected);
+                                  // _cubit.filter(
+                                  //     time: valueTime,
+                                  //     filter: TicketsCubit.valueFilterSelected);
                                 });
                               },
                               value: valueTime,
@@ -977,16 +981,19 @@ class _TicketScreenState extends State<TicketScreen> {
                                     print(
                                         'id agent selected: $_idAssigneeSelected');
                                     _cubit.filter(
-                                      valueTime,
-                                      _valuepriority,
-                                      statusList.toList(),
-                                      (_idRequesterSelected != null)
-                                          ? _idRequesterSelected
-                                          : null,
-                                      (_idAssigneeSelected != null)
-                                          ? _idAssigneeSelected.toString()
-                                          : _valueassignee,
-                                      (_valueDepartmentSelected != null)
+                                      time: valueTime,
+                                      priority: _valuepriority,
+                                      status: statusList.toList(),
+                                      requesterId:
+                                          (_idRequesterSelected != null)
+                                              ? _idRequesterSelected
+                                              : null,
+                                      assignAgents:
+                                          (_idAssigneeSelected != null)
+                                              ? _idAssigneeSelected.toString()
+                                              : _valueassignee,
+                                      departmentId: (_valueDepartmentSelected !=
+                                              null)
                                           ? _valueDepartmentSelected['team_id']
                                               .toString()
                                           : null,

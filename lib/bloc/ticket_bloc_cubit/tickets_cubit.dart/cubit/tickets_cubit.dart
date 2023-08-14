@@ -139,8 +139,14 @@ class TicketsCubit extends Cubit<TicketsState> {
     // socket.dispose();
   }
   List dataTotal = [];
-  Future<void> filter(String? time, String? priority, List<String>? status,
-      String? requesterId, String? assignAgents, String? departmentId) async {
+  Future<void> filter(
+      {String? time,
+      String? priority,
+      List<String>? status,
+      String? requesterId,
+      String? assignAgents,
+      String? departmentId,
+      TicketsFilter? filter}) async {
     emit(state.copyWith(status: StateStatus.loading));
     String? startDate;
     String? endDate;

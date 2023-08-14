@@ -129,6 +129,7 @@ class TicketAPI {
     Map<String, dynamic> params2;
     url = 'v2/ticket';
 
+    print('filter curr: $filter');
     switch (filter) {
       case TicketsFilter.unassigned:
         params2 = {
