@@ -140,8 +140,14 @@ class TicketsCubit extends Cubit<TicketsState> {
     // socket.dispose();
   }
   List dataTotal = [];
-  Future<void> filter(String? time, String? priority, List<String>? status,
-      String? requesterId, String? assignAgents, String? departmentId) async {
+  Future<void> filter(
+      {String? time,
+      String? priority,
+      List<String>? status,
+      String? requesterId,
+      String? assignAgents,
+      String? departmentId,
+      TicketsFilter? filter}) async {
     emit(state.copyWith(status: StateStatus.loading));
     String? startDate;
     String? endDate;
@@ -259,10 +265,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     ]);
   }
 
-  changeTicketFilter(TicketsFilter filters, int? id) async {
-    TicketsCubit.valueFilterSelected = filters;
+  changeTicketFilter({TicketsFilter? filters, int? id, String? time}) async {
+    TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     emit(state.copyWith(filter: filters, status: StateStatus.success));
-    await fetchTickets(refresh: true, filter: filters, id: id);
+    await fetchTickets(refresh: true, filter: filters, id: id, time: time);
   }
 
   realoadData(int depart) {
