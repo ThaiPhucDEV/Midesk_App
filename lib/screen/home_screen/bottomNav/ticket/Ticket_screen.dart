@@ -218,7 +218,8 @@ class _TicketScreenState extends State<TicketScreen> {
             filters = TicketsFilter.yourUnresolved;
             break;
         }
-        BlocProvider.of<TicketsCubit>(context).changeTicketFilter(filters, id);
+        BlocProvider.of<TicketsCubit>(context)
+            .changeTicketFilter(filters: filters, id: id, time: valueTime);
       },
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -391,7 +392,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                 setState(() {
                                   valueTime = null;
                                   _cubit.changeTicketFilter(
-                                      TicketsCubit.valueFilterSelected, id);
+                                      filters: TicketsCubit.valueFilterSelected,
+                                      id: id);
                                 });
                               },
                               child: const Icon(

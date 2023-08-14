@@ -264,10 +264,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     ]);
   }
 
-  changeTicketFilter(TicketsFilter filters, int? id) async {
-    TicketsCubit.valueFilterSelected = filters;
+  changeTicketFilter({TicketsFilter? filters, int? id, String? time}) async {
+    TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     emit(state.copyWith(filter: filters, status: StateStatus.success));
-    await fetchTickets(refresh: true, filter: filters, id: id);
+    await fetchTickets(refresh: true, filter: filters, id: id, time: time);
   }
 
   realoadData(int depart) {
