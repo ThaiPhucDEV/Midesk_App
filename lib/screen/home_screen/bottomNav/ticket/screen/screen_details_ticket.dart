@@ -232,32 +232,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
           return (current.ticketstatus == StatusDetail.removeSuccess ||
               current.ticketstatus == StatusDetail.reStoresuccess);
         }, listener: (context, state) {
-          if (state.ticketstatus == StatusDetail.reStoresuccess) {
-            Navigator.of(context).popUntil((route) => route.isFirst);
-
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-              width: 250,
-              content: Text(
-                textAlign: TextAlign.center,
-                'Restore Successfully !',
-              ),
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(20.0))),
-            ));
-          }
-          if (state.ticketstatus == StatusDetail.createPhoneFailed) {  
-            ScaffoldMessenger.of(context).showSnackBar( SnackBar(
-              width: 250,
-              content: Text(
-                textAlign: TextAlign.center,
-                state.mess,
-              ),
-              behavior: SnackBarBehavior.floating,
-              shape:const RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(20.0))),
-            ));
-          }
           if (state.ticketstatus == StatusDetail.removeSuccess) {
             Navigator.of(context).popUntil((route) => route.isFirst);
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -338,7 +312,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   }
 
   Widget buildSuccess(BuildContext context) {
-    return BlocBuilder<TicketDetailCubit, TicketDetailState>(
+    return BlocConsumer<TicketDetailCubit, TicketDetailState>(
+      listener: (context, state) {
+        if (state.ticketstatus == StatusDetail.createPhoneFailed) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(state.mess),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.red));
+        }
+        if (state.ticketstatus == StatusDetail.createPhoneSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(state.mess),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: Colors.green));
+        }
+      },
       builder: (context, state) {
         return Stack(children: [
           Scaffold(
@@ -546,10 +534,11 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                   onPressed: () {
                                                                                     if (_formKey2.currentState!.validate()) {
                                                                                       _cubit.createPhoneContact(txtSewPhoneController.text, state.ticket.requester).then((value) {
-                                                                                        _cubit.changeStatePhone(txtSewPhoneController.text);
+                                                                                        // _cubit.changeStatePhone(txtSewPhoneController.text);
                                                                                         Navigator.pop(context);
-                                                                                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
+                                                                                        // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
                                                                                       });
+                                                                                      // Navigator.pop(context);
                                                                                       // Navigator.pop(context);
                                                                                     }
                                                                                   },

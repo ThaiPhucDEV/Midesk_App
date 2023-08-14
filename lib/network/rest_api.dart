@@ -32,6 +32,8 @@ class DioHttpProvider {
     dio!.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) async {
+          String tokenn =
+              "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJodHRwOlwvXC9hcGktZGV2MjAyMS5taWRlc2sudm5cL2FwaVwvdjNcL2F1dGhcL2xvZ2luIiwiaWF0IjoxNjkxNzQ3MTQ4LCJleHAiOjE2OTE3NjUxNDgsIm5iZiI6MTY5MTc0NzE0OCwianRpIjoibmRpckVZUktyVUE1SEV5cyIsInN1YiI6MTAzNCwicHJ2IjoiMjNiZDVjODk0OWY2MDBhZGIzOWU3MDFjNDAwODcyZGI3YTU5NzZmNyJ9.TKMQxIk7SNLnq8M09gHfuaRuV7r-UZ9gzmmvLZneVA0";
           try {
             SharedPreferences storage = await SharedPreferences.getInstance();
             token = storage.getString('token') ?? '';
@@ -44,6 +46,7 @@ class DioHttpProvider {
           }
         },
         onError: (DioError error, handler) async {
+          print('error from Dioerror ' + error.response.toString());
           if (error.response?.statusCode == 401) {
             SharedPreferences storage = await SharedPreferences.getInstance();
             await refreshToken(); // {1 }
@@ -334,7 +337,8 @@ class DioHttpProvider {
               errorCode: 429, message: response.data.toString());
         case 409:
           throw ExistsException(
-              errorCode: 409, message: response.data.toString());
+              errorCode: 409,
+              message: "data failder" + response.data.toString());
 
         case 500:
           print('ERROR SERVER 500');
@@ -375,7 +379,7 @@ class DioHttpProvider {
           jsonDecode(PreferenceUtils.getString("profile")!);
       var user = User.fromJson(userMap!);
       var id = user.data_user.agent_id;
-      Response response = await dio!.post('$url' 'v3/auth/refresh/' + ' $id');
+      Response response = await dio!.post('${url}v3/auth/refresh/' + '$id');
       var jsonInput = jsonDecode(response.toString());
       if (response.statusCode == 200) {
         SharedPreferences storage = await SharedPreferences.getInstance();

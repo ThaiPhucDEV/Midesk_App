@@ -495,10 +495,10 @@ class GetTicketsCreator {
       {this.id = 0, this.fullname = 'Unknow', this.path = '', this.level = ''});
   factory GetTicketsCreator.fromJson(Map<String, dynamic> json) {
     return GetTicketsCreator(
-        id: json['id'],
-        fullname: json['fullname'],
-        path: json['path'],
-        level: json['level']);
+        id: json['id'] ?? 0,
+        fullname: json['fullname'] ?? "",
+        path: json['path'] ?? "",
+        level: json['level'] ?? "");
   }
 
   Map<String, dynamic> toJson() {

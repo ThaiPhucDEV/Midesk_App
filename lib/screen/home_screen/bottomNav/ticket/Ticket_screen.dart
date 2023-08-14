@@ -88,8 +88,8 @@ class _TicketScreenState extends State<TicketScreen> {
   Widget build(BuildContext context) {
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
-    return BlocBuilder<TicketsCubit, TicketsState>(buildWhen: (prev, curr) {
-      return curr.status == StateStatus.success;
+    return BlocBuilder<TicketsCubit, TicketsState>(buildWhen: (prev, current) {
+      return current.status == StateStatus.success;
     }, builder: (context, state) {
       return Scaffold(
         appBar: AppBar(
@@ -99,7 +99,7 @@ class _TicketScreenState extends State<TicketScreen> {
           backgroundColor: kAppBar,
           actions: [
             Visibility(
-              visible: _cubit.departments.isNotEmpty,
+              visible: state.departments.isNotEmpty,
               child: IconButton(
                   padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
                   icon: SvgPicture.asset(
@@ -190,9 +190,6 @@ class _TicketScreenState extends State<TicketScreen> {
       );
     }
     if (state.status == StateStatus.success) {
-      return Item_DropDown(value: state.filter, value2: state.dataTotal);
-    }
-    if (state.status == StateStatus.failure) {
       return Item_DropDown(value: state.filter, value2: state.dataTotal);
     }
   }

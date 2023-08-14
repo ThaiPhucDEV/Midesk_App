@@ -109,14 +109,14 @@ class _SettingScreenState extends State<SettingScreen> {
         body: _buildBody(context));
   }
 
-  Widget info({required String value1, required dynamic widget}) {
+  Widget info({required String value, required dynamic widget}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              value1,
+              value,
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
@@ -257,7 +257,7 @@ class _SettingScreenState extends State<SettingScreen> {
     } else {
       name = userData.level;
     }
-
+    Size size = Size(80, 80);
     var checkimg = userData.avatar.isNotEmpty ? true : false;
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -276,33 +276,43 @@ class _SettingScreenState extends State<SettingScreen> {
                         ? Container(
                             padding:
                                 const EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: itemAvatar(
-                              heigth: 80,
-                              width: 80,
+                            child: customizeAvatar(
+                              heigth: size.height,
+                              width: size.width,
                               image: userData.avatar,
                             ))
                         : Padding(
                             padding:
                                 const EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: itemAvatar(
-                              heigth: 80,
-                              width: 80,
-                              image:
-                                  'https://i.pinimg.com/originals/60/ae/41/60ae41481bb13170e574f6016c4980bd.jpg',
+                            child: Container(
+                              width: size.width,
+                              height: size.height,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                image: DecorationImage(
+                                    image: AssetImage(
+                                        'assets/images/userunknow.png'),
+                                    fit: BoxFit.fill),
+                              ),
+                            )
+// ; Image.asset(assets/images/userunknow.png
+                            // 'assets/images/.png',
+                            // height: 80,
+                            // width: 80,
+                            // ),
                             ),
-                          ),
                     info(
-                        value1: AppString.textName,
+                        value: AppString.textName,
                         widget: Text(
                           userData.fullname,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         )),
                     info(
-                        value1: AppString.textDepartment,
+                        value: AppString.textDepartment,
                         widget: Wrap(children: [Text(value)])),
-                    info(value1: AppString.textAccountType, widget: Text(name)),
+                    info(value: AppString.textAccountType, widget: Text(name)),
                     info(
-                        value1: AppString.textRoles,
+                        value: AppString.textRoles,
                         widget: Text('${user.roles.nameRoles.name}')),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -323,15 +333,13 @@ class _SettingScreenState extends State<SettingScreen> {
                                       style: TextStyle(
                                           fontWeight: FontWeight.w500),
                                     ),
-                                    flex: 2,
                                   ),
                                   Expanded(
                                     child: Text(
                                       '${userData.extension.isEmpty ? 'Unkown' : userData.extension}',
                                       style: const TextStyle(fontSize: 15),
                                     ),
-                                    flex: 2,
-                                  )
+                                  ),
                                 ],
                               ),
                             ),

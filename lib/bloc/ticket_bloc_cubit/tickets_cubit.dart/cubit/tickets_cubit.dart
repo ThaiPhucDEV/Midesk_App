@@ -69,6 +69,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       state.searchedAgents = localAgents;
       emit(TicketsState(
           status: StateStatus.searchSuccess, searchedAgents: localAgents));
+      // emit(TicketsState(status: StateStatus.success));
     } catch (e) {
       state.searchedAgents = [];
       emit(TicketsState(

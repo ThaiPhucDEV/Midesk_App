@@ -24,6 +24,7 @@ enum StatusDetail {
   reStoresuccess,
   removeSuccess,
   createPhoneFailed,
+  createPhoneSuccess,
   loadingDataCategory,
   exitsTagLabel,
   updateTagLabelFail,
