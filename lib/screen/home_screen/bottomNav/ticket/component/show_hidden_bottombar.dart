@@ -13,7 +13,7 @@ class ShowHideBottomBar extends StatefulWidget {
       {super.key,
       required this.child,
       required this.height,
-      this.duration = const Duration(milliseconds: 300),
+      this.duration = const Duration(milliseconds: 500),
       required this.scrollController});
   final Widget child;
   final Duration duration;

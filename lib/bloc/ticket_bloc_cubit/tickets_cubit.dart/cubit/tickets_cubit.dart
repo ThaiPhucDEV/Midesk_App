@@ -184,35 +184,43 @@ class TicketsCubit extends Cubit<TicketsState> {
 /*-----tickets------*/
   void loadmoreTicket({TicketsFilter? filter, int? id}) async {
     emit(state.copyWith(canLoadmore: true));
+    bool isLoadingData = false;
     if (state.canLoadmore == false) return;
 
-    emit(state.copyWith(page: state.page + 1));
-    var data = await repository.fetchTicketsRepo(
-      id: id ?? 0,
-      filter: state.filter,
-      page: state.page,
-    );
-    var dataNew = data['data']['data'] != null
-        ? (data['data']['data'] as List)
-            .map((e) => Tickets.fromRawJson(e))
-            .toList()
-        : [];
+    if (state.canLoadmore == true && isLoadingData == false) {
+      try {
+        isLoadingData = true;
+        emit(state.copyWith(page: state.page + 1));
+        var data = await repository.fetchTicketsRepo(
+          id: id ?? 0,
+          filter: state.filter,
+          page: state.page,
+        );
+        var dataNew = data['data']['data'] != null
+            ? (data['data']['data'] as List)
+                .map((e) => Tickets.fromRawJson(e))
+                .toList()
+            : [];
 
-    int lengthTotal = data['data']['total'];
-    int lengthTo = (data['data']['to']) != null
-        ? data['data']['to']
-        : data['data']['total'];
+        int lengthTotal = data['data']['total'];
+        int lengthTo = (data['data']['to']) != null
+            ? data['data']['to']
+            : data['data']['total'];
 
-    emit(state.copyWith(
-        canLoadmore: true,
-        page: state.page,
-        tickets: [...state.tickets, ...dataNew],
-        status: StateStatus.success,
-        filter: state.filter));
-    if (lengthTo == lengthTotal) {
-      emit(state.copyWith(canLoadmore: false));
-    } else {
-      emit(state.copyWith(canLoadmore: true));
+        emit(state.copyWith(
+            canLoadmore: true,
+            page: state.page,
+            tickets: [...state.tickets, ...dataNew],
+            status: StateStatus.success,
+            filter: state.filter));
+        if (lengthTo == lengthTotal) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
+      } finally {
+        isLoadingData = false;
+      }
     }
   }
 

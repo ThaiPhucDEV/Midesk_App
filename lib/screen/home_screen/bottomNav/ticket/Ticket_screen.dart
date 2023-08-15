@@ -433,6 +433,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                       child: const Icon(
                                         Icons.highlight_remove_outlined,
                                         color: Colors.grey,
+                                        size: 22,
                                       ),
                                     ),
                                   )

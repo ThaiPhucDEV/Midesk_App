@@ -56,7 +56,7 @@ class _ContactScreenState extends State<ContactScreen> {
       print(widget.scrollController?.position.extentAfter);
       if (widget.scrollController?.position.pixels ==
           widget.scrollController?.position.maxScrollExtent) {
-        _cubit.loadMoreContacts();
+        _cubit.loadMoreContacts(_controller.text);
       }
     }
   }
