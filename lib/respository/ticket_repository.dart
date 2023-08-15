@@ -326,12 +326,25 @@ class TicketRepository {
 
   Future fetchTicketsRepo(
       {required TicketsFilter filter,
+      bool isLoadMore = false,
       required int page,
       required int id,
+      String? priority,
+      String? status,
+      String? requesterId,
+      String? departmentId,
       String? date}) async {
     try {
       var result = await api.filterTicket(
-          filter: filter, id: id, page: page, date: date);
+          filter: filter,
+          isLoadMore: isLoadMore,
+          id: id,
+          page: page,
+          date: date,
+          status: status,
+          departmentId: departmentId,
+          priority: priority,
+          requesterId: requesterId);
       return result;
     } on PageNotFoundException {
       return Future.error('Page not found');
@@ -523,7 +536,7 @@ class TicketRepository {
   }
 
 //-- fetch list department --//
-  Future fetchDepartmentsRepo() async {
+  Future<List<dynamic>> fetchDepartmentsRepo() async {
     try {
       var response = await api.fetchDepartmentsApi();
       return response['data']['data'];

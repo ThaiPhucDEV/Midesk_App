@@ -114,10 +114,10 @@ class _HomeScreenState extends State<HomeScreen> {
     scrollController = ScrollController();
     //logout();
     init();
-    scrollController.addListener(() {
-      if (!mounted) return;
-      setState(() {});
-    });
+    // scrollController.addListener(() {
+    //   if (!mounted) return;
+    //   setState(() {});
+    // });
 
     super.initState();
   }

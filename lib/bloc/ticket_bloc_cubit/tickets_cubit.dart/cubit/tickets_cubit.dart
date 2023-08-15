@@ -38,12 +38,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
-  List<dynamic> localAgents = [];
-
   Future<void> searchLocalAgent(String name) async {
     emit(state.copyWith(status: StateStatus.searchLoading));
     List<dynamic> tmp = [];
-    for (var element in localAgents) {
+    for (var element in agents) {
       if (TiengViet.parse(element['fullname'].toString())
           .toLowerCase()
           .contains(TiengViet.parse(name.toLowerCase()))) {
@@ -53,22 +51,14 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(TicketsState(status: StateStatus.searchSuccess, searchedAgents: tmp));
   }
 
-  List<dynamic> localAgentFromDepartment = [];
-
   Future<void> fetchAgentByName(String name) async {
     emit(state.copyWith(status: StateStatus.searchLoading));
-    if (localAgentFromDepartment.isNotEmpty) {
-      emit(TicketsState(
-          status: StateStatus.searchSuccess,
-          searchedAgents: localAgentFromDepartment));
-      return;
-    }
     try {
-      localAgents = await repository.fetchAgentByNameRepo(name);
-      print('DATa AGENT SEARCHED: $localAgents');
-      state.searchedAgents = localAgents;
+      agents = await repository.fetchAgentByNameRepo(name);
+      print('DATa AGENT SEARCHED: $agents');
+      state.searchedAgents = agents;
       emit(TicketsState(
-          status: StateStatus.searchSuccess, searchedAgents: localAgents));
+          status: StateStatus.searchSuccess, searchedAgents: agents));
     } catch (e) {
       state.searchedAgents = [];
       emit(TicketsState(
@@ -79,6 +69,10 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> selectAgent() async {
     emit(state.copyWith(status: StateStatus.onChooseAgent));
+  }
+
+  Future<void> removeAgent() async {
+    emit(state.copyWith(status: StateStatus.onRemoveAgent));
   }
 
   initSocket() {
@@ -158,10 +152,10 @@ class TicketsCubit extends Cubit<TicketsState> {
           startDateObj = endDateObj;
           break;
         case "1 week":
-          startDateObj = endDateObj.subtract(const Duration(days: 7));
+          startDateObj = endDateObj.subtract(const Duration(days: 6));
           break;
         case "1 month":
-          startDateObj = endDateObj.subtract(const Duration(days: 30));
+          startDateObj = endDateObj.subtract(const Duration(days: 29));
           break;
       }
       startDate =
@@ -181,16 +175,56 @@ class TicketsCubit extends Cubit<TicketsState> {
   List departments = [];
 
 /*-----tickets------*/
-  void loadmoreTicket({TicketsFilter? filter, int? id}) async {
+  void loadmoreTicket({
+    TicketsFilter? filter,
+    String? time,
+    String? priority,
+    String? status,
+    String? requesterId,
+    String? assignAgents,
+    String? departmentId,
+  }) async {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) return;
 
     emit(state.copyWith(page: state.page + 1));
+    String? startDate;
+    String? endDate;
+    if (time != null) {
+      DateTime endDateObj = DateTime.now();
+      DateTime? startDateObj;
+      switch (time) {
+        case "Today":
+          startDateObj = endDateObj;
+          break;
+        case "1 week":
+          startDateObj = endDateObj.subtract(const Duration(days: 6));
+          break;
+        case "1 month":
+          startDateObj = endDateObj.subtract(const Duration(days: 29));
+          break;
+      }
+      startDate =
+          "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+      endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+    }
+    int id = 0;
+    if (assignAgents != null) {
+      id = int.parse(assignAgents);
+    } else {
+      var data = User.fromJson(userMap);
+      id = data.data_user.agent_id;
+    }
     var data = await repository.fetchTicketsRepo(
-      id: id ?? 0,
-      filter: state.filter,
-      page: state.page,
-    );
+        isLoadMore: true,
+        departmentId: departmentId,
+        priority: priority,
+        requesterId: requesterId,
+        status: status,
+        id: id,
+        filter: state.filter,
+        page: state.page,
+        date: (startDate != null) ? "$startDate<=>$endDate" : null);
     var dataNew = data['data']['data'] != null
         ? (data['data']['data'] as List)
             .map((e) => Tickets.fromRawJson(e))
@@ -256,7 +290,6 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   initial(int id) async {
-    await fetchAgentByName("");
     await Future.wait([
       fetchTickets(id: id),
       getTotalTicketcubit(),
@@ -266,6 +299,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   changeTicketFilter({TicketsFilter? filters, int? id, String? time}) async {
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
+    state.page = 1;
     emit(state.copyWith(filter: filters, status: StateStatus.success));
     await fetchTickets(refresh: true, filter: filters, id: id, time: time);
   }
@@ -292,9 +326,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
 //no loading
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
-    // if (state.status == StateStatus.success) {
-    // emit(state.copyWith(status: StateStatus.loading));
-
     var resultTickets = await repository.fetchTicketsRepo(
         page: state.page, id: id, filter: state.filter);
     var resultTotal = await repository.getTotalTicketRepo();
@@ -331,7 +362,6 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     var data = await repository.fetchAgentByDepartmentRepo(id: id);
-    localAgentFromDepartment = data;
     agents = data;
     emit(state.copyWith(status: StateStatus.success, agents: data));
   }
@@ -382,10 +412,10 @@ class TicketsCubit extends Cubit<TicketsState> {
           startDateObj = endDateObj;
           break;
         case "1 week":
-          startDateObj = endDateObj.subtract(const Duration(days: 7));
+          startDateObj = endDateObj.subtract(const Duration(days: 6));
           break;
         case "1 month":
-          startDateObj = endDateObj.subtract(const Duration(days: 30));
+          startDateObj = endDateObj.subtract(const Duration(days: 29));
           break;
       }
       startDate =

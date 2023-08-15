@@ -63,8 +63,6 @@ class _TicketScreenState extends State<TicketScreen> {
     widget.scrollController!.removeListener(_scrollListener);
   }
 
-// ignore: prefer_typing_uninitialized_variables\
-
   void handle(RemoteMessage event) {
     Future.wait([_cubit.getTotalTicketcubit()]);
   }
@@ -76,7 +74,14 @@ class _TicketScreenState extends State<TicketScreen> {
           widget.scrollController!.position.maxScrollExtent) {
         var data = User.fromJson(userMap);
         var id = data.data_user.agent_id;
-        _cubit.loadmoreTicket(id: id);
+        _cubit.loadmoreTicket(
+            assignAgents: _valueassignee,
+            time: valueTime,
+            requesterId: _valuerequester,
+            priority: _valuepriority,
+            departmentId: _valueDepartmentSelected,
+            status: _valuestatus,
+            filter: TicketsCubit.valueFilterSelected);
       }
     }
   }
@@ -509,7 +514,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                   contentSystem: item
                                                       .getTicketsComment
                                                       .contentSystem,
-                                                  datecreate: item.dateupdate);
+                                                  datecreate: item.datecreate);
                                             },
                                             shrinkWrap: true,
                                             itemCount: state.tickets.length + 1,
@@ -660,138 +665,182 @@ class _TicketScreenState extends State<TicketScreen> {
                             ),
                             _paddingdropdown(
                               widget: StatefulBuilder(
-                                builder: (context, setState) =>
+                                builder: (context, setState) => Row(
+                                  children: [
                                     DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    iconSize: 0,
-                                    hint: Text(
-                                      'Status',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.grey,
-                                          fontSize: textMini),
-                                    ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        statusList.clear();
-                                        statusList.add(newValue.toString());
-                                        _valuestatus = newValue.toString();
-                                      });
-                                    },
-                                    value: _valuestatus,
-                                    items: listtrangthai
-                                        .map<DropdownMenuItem<String>>((value) {
-                                      return DropdownMenuItem(
-                                          value: value,
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 4, horizontal: 8),
-                                            height: 32,
-                                            decoration: const BoxDecoration(
-                                                color: Colors.white),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  value,
-                                                  style: const TextStyle(
-                                                      fontSize: 12),
+                                      child: DropdownButton2(
+                                        dropdownMaxHeight: 200,
+                                        iconSize: 0,
+                                        hint: Text(
+                                          'Status',
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.grey,
+                                              fontSize: textMini),
+                                        ),
+                                        dropdownDecoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(5),
+                                        ),
+                                        isExpanded: false,
+                                        onChanged: (newValue) {
+                                          setState(() {
+                                            statusList.clear();
+                                            statusList.add(newValue.toString());
+                                            _valuestatus = newValue.toString();
+                                          });
+                                        },
+                                        value: _valuestatus,
+                                        items: listtrangthai
+                                            .map<DropdownMenuItem<String>>(
+                                                (value) {
+                                          return DropdownMenuItem(
+                                              value: value,
+                                              child: Container(
+                                                padding: const EdgeInsets.only(
+                                                    top: 4,
+                                                    bottom: 4,
+                                                    left: 8,
+                                                    right: 8),
+                                                height: 32,
+                                                width: 200,
+                                                decoration: const BoxDecoration(
+                                                    color: Colors.white),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      value,
+                                                      style: const TextStyle(
+                                                          fontSize: 12),
+                                                    ),
+                                                    const Spacer(),
+                                                    Container(
+                                                      width: 15,
+                                                      height: 15,
+                                                      color: (value == "New")
+                                                          ? colorStatus[0]
+                                                          : (value == "Open")
+                                                              ? colorStatus[1]
+                                                              : (value ==
+                                                                      "Pending")
+                                                                  ? colorStatus[
+                                                                      2]
+                                                                  : colorStatus[
+                                                                      3],
+                                                    ),
+                                                  ],
                                                 ),
-                                                const Spacer(),
-                                                Container(
-                                                  width: 15,
-                                                  height: 15,
-                                                  color: (value == "New")
-                                                      ? colorStatus[0]
-                                                      : (value == "Open")
-                                                          ? colorStatus[1]
-                                                          : (value == "Pending")
-                                                              ? colorStatus[2]
-                                                              : colorStatus[3],
-                                                ),
-                                              ],
-                                            ),
-                                          ));
-                                    }).toList(),
-                                  ),
+                                              ));
+                                        }).toList(),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Visibility(
+                                      visible: _valuestatus != null,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            _valuestatus = null;
+                                          });
+                                        },
+                                        child: Container(
+                                          margin:
+                                              const EdgeInsets.only(right: 8),
+                                          child: const Icon(
+                                              Icons.highlight_remove_outlined),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ),
                             _paddingdropdown(
                               widget: StatefulBuilder(
-                                builder: (context, setState) =>
+                                builder: (context, setState) => Row(
+                                  children: [
                                     DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    dropdownMaxHeight: 200,
-                                    iconSize: 0,
-                                    hint: Text(
-                                      'Department',
-                                      style: TextStyle(
-                                          fontWeight: FontWeight.w500,
-                                          color: Colors.grey,
-                                          fontSize: textMini),
-                                    ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-                                    onChanged: (newValue) async {
-                                      _valueDepartmentSelected = newValue;
-                                      int teamId =
-                                          _valueDepartmentSelected['team_id'];
-                                      print('IDIDID: $teamId');
-                                      await _cubit.fetchAgentByDepartmentsCubit(
-                                          id: teamId);
-                                      // for (var element in _cubit.localAgents) {
-                                      //   List<dynamic> departmentsOfAgent =
-                                      //       element['departmanet'];
-                                      //   for (var elementDepart
-                                      //       in departmentsOfAgent) {
-                                      //     if (elementDepart['id'] == teamId) {
-                                      //       _cubit.localAgentFromDepartment
-                                      //           .add(element);
-                                      //       break;
-                                      //     }
-                                      //   }
-                                      // }
-                                      setState(() {});
-                                    },
-                                    value: _valueDepartmentSelected,
-                                    items: _cubit.departments
-                                        .map<DropdownMenuItem<dynamic>>((e) {
-                                      return DropdownMenuItem(
-                                          value: e,
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Text(
-                                                e['team_name'],
-                                                style: const TextStyle(
-                                                  color: Colors.black,
-                                                  fontSize: 12,
+                                      child: DropdownButton2(
+                                        dropdownMaxHeight: 200,
+                                        iconSize: 0,
+                                        hint: Text(
+                                          'Department',
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.w500,
+                                              color: Colors.grey,
+                                              fontSize: textMini),
+                                        ),
+                                        dropdownDecoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(5),
+                                        ),
+                                        isExpanded: false,
+                                        onChanged: (newValue) async {
+                                          _valueDepartmentSelected = newValue;
+                                          int teamId = _valueDepartmentSelected[
+                                              'team_id'];
+                                          print('IDIDID: $teamId');
+                                          await _cubit
+                                              .fetchAgentByDepartmentsCubit(
+                                                  id: teamId);
+                                          setState(() {});
+                                        },
+                                        value: _valueDepartmentSelected,
+                                        items: _cubit.departments
+                                            .map<DropdownMenuItem<dynamic>>(
+                                                (e) {
+                                          return DropdownMenuItem(
+                                              value: e,
+                                              child: SizedBox(
+                                                width: 200,
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.center,
+                                                  children: [
+                                                    Text(
+                                                      e['team_name'],
+                                                      style: const TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 12,
+                                                      ),
+                                                    ),
+                                                    const Padding(
+                                                        padding:
+                                                            EdgeInsets.only(
+                                                                bottom: 4)),
+                                                    Text(
+                                                      '${e['countAgent']} member',
+                                                      style: const TextStyle(
+                                                          color: Colors.grey,
+                                                          fontSize: 10),
+                                                    )
+                                                  ],
                                                 ),
-                                              ),
-                                              const Padding(
-                                                  padding: EdgeInsets.only(
-                                                      bottom: 4)),
-                                              Text(
-                                                '${e['countAgent']} member',
-                                                style: const TextStyle(
-                                                    color: Colors.grey,
-                                                    fontSize: 10),
-                                              )
-                                            ],
-                                          ));
-                                    }).toList(),
-                                  ),
+                                              ));
+                                        }).toList(),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Visibility(
+                                      visible: _valueDepartmentSelected != null,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            _valueDepartmentSelected = null;
+                                          });
+                                        },
+                                        child: Container(
+                                          margin: EdgeInsets.only(right: 8),
+                                          child: const Icon(
+                                              Icons.highlight_remove_outlined),
+                                        ),
+                                      ),
+                                    )
+                                  ],
                                 ),
                               ),
                             ),
@@ -821,29 +870,81 @@ class _TicketScreenState extends State<TicketScreen> {
                                       builder: (context, state) {
                                         if (state.status ==
                                             StateStatus.onChooseAgent) {
-                                          return Text(
-                                            _nameRequesterSelected ??
-                                                "Requester",
-                                            style: TextStyle(
-                                                color:
-                                                    (_nameRequesterSelected !=
-                                                            null)
-                                                        ? Colors.black
-                                                        : Colors.grey,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w500),
+                                          return Expanded(
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  _nameRequesterSelected ??
+                                                      'Requester',
+                                                  style: TextStyle(
+                                                      color:
+                                                          (_nameRequesterSelected !=
+                                                                  null)
+                                                              ? Colors.black
+                                                              : Colors.grey,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w500),
+                                                ),
+                                                const Spacer(),
+                                                Visibility(
+                                                  visible:
+                                                      _nameRequesterSelected !=
+                                                          null,
+                                                  child: GestureDetector(
+                                                    onTap: () {
+                                                      _nameRequesterSelected =
+                                                          null;
+                                                      _cubit.removeAgent();
+                                                    },
+                                                    child: const Icon(Icons
+                                                        .highlight_remove_outlined),
+                                                  ),
+                                                )
+                                              ],
+                                            ),
                                           );
                                         }
-                                        return const Text(
-                                          'Requester',
-                                          style: TextStyle(
-                                              color: Colors.grey,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500),
+                                        return Expanded(
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                _nameRequesterSelected ??
+                                                    'Requester',
+                                                style: TextStyle(
+                                                    color:
+                                                        (_nameRequesterSelected !=
+                                                                null)
+                                                            ? Colors.black
+                                                            : Colors.grey,
+                                                    fontSize: 12,
+                                                    fontWeight:
+                                                        FontWeight.w500),
+                                              ),
+                                              const Spacer(),
+                                              Visibility(
+                                                visible:
+                                                    _nameRequesterSelected !=
+                                                        null,
+                                                child: GestureDetector(
+                                                  onTap: () {
+                                                    _nameRequesterSelected =
+                                                        null;
+                                                    _cubit.removeAgent();
+                                                  },
+                                                  child: const Icon(Icons
+                                                      .highlight_remove_outlined),
+                                                ),
+                                              )
+                                            ],
+                                          ),
                                         );
                                       },
                                     ),
-                                    const Spacer(),
                                   ],
                                 ),
                               ),
@@ -874,94 +975,173 @@ class _TicketScreenState extends State<TicketScreen> {
                                       builder: (context, state) {
                                         if (state.status ==
                                             StateStatus.onChooseAgent) {
-                                          return Text(
-                                            _nameAssigneeSelected ?? "Assignee",
-                                            style: TextStyle(
-                                                color: (_nameAssigneeSelected !=
-                                                        null)
-                                                    ? Colors.black
-                                                    : Colors.grey,
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w500),
+                                          return Expanded(
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  _nameAssigneeSelected ??
+                                                      'Assignee',
+                                                  style: TextStyle(
+                                                      color:
+                                                          (_nameAssigneeSelected !=
+                                                                  null)
+                                                              ? Colors.black
+                                                              : Colors.grey,
+                                                      fontSize: 12,
+                                                      fontWeight:
+                                                          FontWeight.w500),
+                                                ),
+                                                const Spacer(),
+                                                Visibility(
+                                                  visible:
+                                                      _nameAssigneeSelected !=
+                                                          null,
+                                                  child: GestureDetector(
+                                                    onTap: () {
+                                                      _nameAssigneeSelected =
+                                                          null;
+                                                      _cubit.removeAgent();
+                                                    },
+                                                    child: const Icon(Icons
+                                                        .highlight_remove_outlined),
+                                                  ),
+                                                )
+                                              ],
+                                            ),
                                           );
                                         }
-                                        return const Text(
-                                          'Assignee',
-                                          style: TextStyle(
-                                              color: Colors.grey,
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w500),
+                                        return Expanded(
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                _nameAssigneeSelected ??
+                                                    'Assignee',
+                                                style: TextStyle(
+                                                    color:
+                                                        (_nameAssigneeSelected !=
+                                                                null)
+                                                            ? Colors.black
+                                                            : Colors.grey,
+                                                    fontSize: 12,
+                                                    fontWeight:
+                                                        FontWeight.w500),
+                                              ),
+                                              const Spacer(),
+                                              Visibility(
+                                                visible:
+                                                    _nameAssigneeSelected !=
+                                                        null,
+                                                child: GestureDetector(
+                                                  onTap: () {
+                                                    _nameAssigneeSelected =
+                                                        null;
+                                                    _cubit.removeAgent();
+                                                  },
+                                                  child: const Icon(Icons
+                                                      .highlight_remove_outlined),
+                                                ),
+                                              )
+                                            ],
+                                          ),
                                         );
                                       },
                                     ),
-                                    const Spacer(),
                                   ],
                                 ),
                               ),
                             ),
                             _paddingdropdown(
                               widget: StatefulBuilder(
-                                builder: (context, setState) =>
+                                builder: (context, setState) => Row(
+                                  children: [
                                     DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    iconSize: 0,
-                                    hint: Text(
-                                      'Priority',
-                                      style: TextStyle(
-                                          color: Colors.grey,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: textMini),
+                                      child: DropdownButton2(
+                                        iconSize: 0,
+                                        hint: Text(
+                                          'Priority',
+                                          style: TextStyle(
+                                              color: Colors.grey,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: textMini),
+                                        ),
+                                        dropdownDecoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(5),
+                                        ),
+                                        isExpanded: false,
+                                        value: _valuepriority,
+                                        onChanged: (newValue) {
+                                          setState(() {
+                                            _valuepriority =
+                                                newValue.toString();
+                                          });
+                                        },
+                                        items: listdouutien
+                                            .map<DropdownMenuItem<String>>(
+                                                (value) {
+                                          return DropdownMenuItem(
+                                            value: value,
+                                            child: Container(
+                                                height: 32,
+                                                width: 200,
+                                                color: Colors.white,
+                                                margin: const EdgeInsets.only(
+                                                    bottom: 4),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 4,
+                                                        horizontal: 8),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      value,
+                                                      style: const TextStyle(
+                                                          fontSize: 12),
+                                                    ),
+                                                    const Spacer(),
+                                                    Container(
+                                                      width: 15,
+                                                      height: 15,
+                                                      color: (value == "Urgent")
+                                                          ? colorPriority[0]
+                                                          : (value == "High")
+                                                              ? colorPriority[1]
+                                                              : (value ==
+                                                                      "Medium")
+                                                                  ? colorPriority[
+                                                                      2]
+                                                                  : colorPriority[
+                                                                      3],
+                                                    )
+                                                  ],
+                                                )),
+                                          );
+                                        }).toList(),
+                                      ),
                                     ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    isExpanded: true,
-                                    value: _valuepriority,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valuepriority = newValue.toString();
-                                        print(
-                                            'Priority selected: $_valuepriority');
-                                      });
-                                    },
-                                    items: listdouutien
-                                        .map<DropdownMenuItem<String>>((value) {
-                                      return DropdownMenuItem(
-                                        value: value,
+                                    const Spacer(),
+                                    Visibility(
+                                      visible: _valuepriority != null,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            _valuepriority = null;
+                                          });
+                                        },
                                         child: Container(
-                                            height: 32,
-                                            color: Colors.white,
-                                            margin: const EdgeInsets.only(
-                                                bottom: 4),
-                                            padding: const EdgeInsets.symmetric(
-                                                vertical: 4, horizontal: 8),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  value,
-                                                  style: const TextStyle(
-                                                      fontSize: 12),
-                                                ),
-                                                const Spacer(),
-                                                Container(
-                                                  width: 15,
-                                                  height: 15,
-                                                  color: (value == "Urgent")
-                                                      ? colorPriority[0]
-                                                      : (value == "High")
-                                                          ? colorPriority[1]
-                                                          : (value == "Medium")
-                                                              ? colorPriority[2]
-                                                              : colorPriority[
-                                                                  3],
-                                                )
-                                              ],
-                                            )),
-                                      );
-                                    }).toList(),
-                                  ),
+                                          margin: EdgeInsets.only(right: 8),
+                                          child: const Icon(
+                                              Icons.highlight_remove_outlined),
+                                        ),
+                                      ),
+                                    )
+                                  ],
                                 ),
                               ),
                             ),
@@ -973,15 +1153,26 @@ class _TicketScreenState extends State<TicketScreen> {
                                         right: 20, top: 10, bottom: 8),
                                     child: _button(
                                         text: 'Cancel',
-                                        onpressed: () => Navigator.pop(context),
+                                        onpressed: () {
+                                          var data = User.fromJson(userMap);
+                                          var id = data.data_user.agent_id;
+                                          _cubit.changeTicketFilter(
+                                              id: id,
+                                              time: valueTime,
+                                              filters: TicketsCubit
+                                                  .valueFilterSelected);
+                                          _valuestatus = null;
+                                          _nameAssigneeSelected = null;
+                                          _nameRequesterSelected = null;
+                                          _valueDepartmentSelected = null;
+                                          _valuepriority = null;
+                                          _cubit.agents = [];
+                                          Navigator.pop(context);
+                                        },
                                         colortext: kBlackColor,
                                         colorbutton: Colors.grey.shade200)),
                                 ElevatedButton(
                                   onPressed: () {
-                                    print(
-                                        'department selected: $_valueDepartmentSelected');
-                                    print(
-                                        'id agent selected: $_idAssigneeSelected');
                                     _cubit.filter(
                                       time: valueTime,
                                       priority: _valuepriority,
@@ -1080,6 +1271,17 @@ class _TicketScreenState extends State<TicketScreen> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Container(
+                          width: 40,
+                          height: 40,
+                          margin: const EdgeInsets.only(top: 12),
+                          child: IconButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              icon: const Icon(Icons.arrow_back)),
+                        ),
+                        const Spacer(),
+                        Container(
                           margin: const EdgeInsets.only(top: 12),
                           child: Text(
                             (type == AGENT_REQUESTER)
@@ -1090,7 +1292,18 @@ class _TicketScreenState extends State<TicketScreen> {
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold),
                           ),
-                        )
+                        ),
+                        const Spacer(),
+                        Container(
+                          width: 40,
+                          height: 40,
+                          margin: const EdgeInsets.only(top: 12),
+                          child: IconButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              icon: const SizedBox()),
+                        ),
                       ],
                     ),
                     Container(
@@ -1247,11 +1460,11 @@ class _TicketScreenState extends State<TicketScreen> {
                           child: CircularProgressIndicator(),
                         );
                       }
-                      if (_cubit.localAgentFromDepartment.isNotEmpty) {
+                      if (_cubit.agents.isNotEmpty) {
                         return Expanded(
                           child: ListView.builder(
                               shrinkWrap: true,
-                              itemCount: _cubit.localAgentFromDepartment.length,
+                              itemCount: _cubit.agents.length,
                               scrollDirection: Axis.vertical,
                               itemBuilder: (context, index) {
                                 return Container(
@@ -1263,20 +1476,16 @@ class _TicketScreenState extends State<TicketScreen> {
                                         onTap: () async {
                                           if (type == AGENT_ASSIGNEE) {
                                             _idAssigneeSelected =
-                                                (_cubit.localAgentFromDepartment[
-                                                        index]['id'])
+                                                (_cubit.agents[index]['id'])
                                                     .toString();
-                                            _nameAssigneeSelected =
-                                                _cubit.localAgentFromDepartment[
-                                                    index]['fullname'];
+                                            _nameAssigneeSelected = _cubit
+                                                .agents[index]['fullname'];
                                           } else {
                                             _idRequesterSelected =
-                                                (_cubit.localAgentFromDepartment[
-                                                        index]['id'])
+                                                (_cubit.agents[index]['id'])
                                                     .toString();
-                                            _nameRequesterSelected =
-                                                _cubit.localAgentFromDepartment[
-                                                    index]['fullname'];
+                                            _nameRequesterSelected = _cubit
+                                                .agents[index]['fullname'];
                                           }
                                           await _cubit.selectAgent();
                                           controller.text = "";
@@ -1294,12 +1503,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.center,
                                             children: [
-                                              (_cubit.localAgentFromDepartment[
-                                                                  index]
+                                              (_cubit.agents[index]
                                                               ['picture'] !=
                                                           null &&
-                                                      _cubit.localAgentFromDepartment[
-                                                                  index]
+                                                      _cubit.agents[index]
                                                               ['picture'] !=
                                                           "")
                                                   ? Container(
@@ -1311,7 +1518,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                       child: CircleAvatar(
                                                         backgroundImage:
                                                             NetworkImage(
-                                                                "https://dev2022.midesk.vn/upload/images/userthumb/${_cubit.localAgentFromDepartment[index]['picture']}"),
+                                                                "https://dev2022.midesk.vn/upload/images/userthumb/${_cubit.agents[index]['picture']}"),
                                                       ),
                                                     )
                                                   : Container(
@@ -1329,8 +1536,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                                     MainAxisAlignment.center,
                                                 children: [
                                                   Text(
-                                                    _cubit.localAgentFromDepartment[
-                                                        index]["fullname"],
+                                                    _cubit.agents[index]
+                                                        ["fullname"],
                                                     style: const TextStyle(
                                                         color: Colors.black,
                                                         fontSize: 12),
@@ -1339,8 +1546,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                                       padding: EdgeInsets.only(
                                                           bottom: 4)),
                                                   Text(
-                                                    _cubit.localAgentFromDepartment[
-                                                        index]["email"],
+                                                    _cubit.agents[index]
+                                                        ["email"],
                                                     style: const TextStyle(
                                                         color: Colors.black,
                                                         fontSize: 12),
@@ -1367,7 +1574,7 @@ class _TicketScreenState extends State<TicketScreen> {
                 ),
               ));
         });
-    if (_cubit.localAgentFromDepartment.isEmpty) _cubit.fetchAgentByName("");
+    if (_cubit.agents.isEmpty) _cubit.fetchAgentByName("");
   }
 
   _dialog({required color, required height, required width, required widget}) {
@@ -1411,10 +1618,7 @@ class _TicketScreenState extends State<TicketScreen> {
       required colorbutton}) {
     return ElevatedButton(
       onPressed: () {
-        setState(() {
-          Navigator.pop(context);
-          onpressed;
-        });
+        onpressed();
       },
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 5),
