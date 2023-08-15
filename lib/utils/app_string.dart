@@ -152,7 +152,8 @@ class AppString {
   static const String textGetAllContentTicket = 'Get all content of tickets';
   static const String textGetAllEventTicket = 'Get all events of tickets';
   static const String textDeleteSuccess = 'Delete successfully!';
-  static const String textUpdateSuccess = 'Update Successfully';
+  static const String textUpdateSuccess = 'Update Successfully!';
+  static const String textCreateSuccess = 'Create Successfully!';
   static const String textAttachedFiles = 'Attached Files';
   static const String textLoginFailed = 'Login failed.';
   static const String textAuthenticateKeyFailed = "Not found your domain";

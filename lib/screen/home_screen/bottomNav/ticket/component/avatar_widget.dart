@@ -1,8 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-class itemAvatar extends StatelessWidget {
-  itemAvatar(
+class CustomizeAvatar extends StatelessWidget {
+  CustomizeAvatar(
       {super.key,
       required this.image,
       required this.heigth,

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,10 @@ import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../libs/src_action_sheets/cancel_action.dart';
+import '../../../../model/chat/Typing.dart';
+import '../../../../model/user/User.dart';
 import '../../../../utils/date_common.dart';
+import '../../../../utils/preference_utils.dart';
 import '../../../home_screen/bottomNav/customer/screen_profile.dart';
 import '../../../home_screen/bottomNav/ticket/component/shimmer.dart';
 import 'close_chat/screen_close_chat.dart';
@@ -56,6 +60,7 @@ class ChatPageChild extends State<ChatPage> {
   bool typing = false;
   bool onScrollController = false;
 
+  var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void initState() {
     super.initState();
@@ -105,6 +110,7 @@ class ChatPageChild extends State<ChatPage> {
   }
 
   _buildBody(BuildContext ctt) {
+    var dataUser = User.fromJson(userMap);
     return BlocBuilder<ChatPageCubit, ChatsPageState>(
         builder: (context, state) {
       if (state.status == Status.loading) {
@@ -171,53 +177,183 @@ class ChatPageChild extends State<ChatPage> {
             }
             return true;
           },
-          child: Column(
+          child:
+              // Column(
+              //   crossAxisAlignment: CrossAxisAlignment.start,
+              //   children: [
+              //     Expanded(
+              //         child: ListView(
+              //             reverse: true,
+              //             physics: const BouncingScrollPhysics(),
+              //             controller: scrollController,
+              //             children: [
+              //           for (var data in state.newListen)
+              //             MessageView(
+              //               chat: data,
+              //               id: state.chatContact.id,
+              //             ),
+              //           for (var item in messageChat) ...[
+              //             for (var chatView in item)
+              //               MessageView(chat: chatView, id: state.chatContact.id),
+              //             Align(
+              //               alignment: Alignment.center,
+              //               child: Text(
+              //                 DateCommon.dateTime(item.first.datecreate).toString(),
+              //                 style: const TextStyle(fontSize: 10),
+              //               ),
+              //             ),
+              //           ],
+              //           (state.canLoadmore == true)
+              //               ? Center(
+              //                   child: Container(
+              //                   margin: const EdgeInsets.symmetric(vertical: 5.0),
+              //                   width: 20.0,
+              //                   height: 20.0,
+              //                   child: const CircularProgressIndicator(
+              //                     color: kThemeApp,
+              //                   ),
+              //                 ))
+              //               : Container(
+              //                   alignment: Alignment.center,
+              //                   margin: const EdgeInsets.symmetric(vertical: 8.0),
+              //                   child: const Text(
+              //                     'No more chat to load ',
+              //                     style: TextStyle(
+              //                         fontStyle: FontStyle.italic,
+              //                         fontSize: 14.0,
+              //                         color: Colors.black54),
+              //                   ),
+              //                 )
+              //         ])),
+              //     BlocProvider.value(
+              //       value: _cubit,
+              //       child: ChatTextInput(
+              //         onChatSubmitted: (value) {
+              //           print('submit on chat page');
+              //           print(value);
+              //           if (value != null && value.isNotEmpty) {
+              //             _cubit.sendMessage(widget.chats, value);
+              //           }
+              //         },
+              //         chats: widget.chats,
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                  child: ListView(
+                  child: Stack(
+                children: [
+                  ListView(
                       reverse: true,
                       physics: const BouncingScrollPhysics(),
                       controller: scrollController,
                       children: [
-                    for (var data in state.newListen)
-                      MessageView(
-                        chat: data,
-                        id: state.chatContact.id,
-                      ),
-                    for (var item in messageChat) ...[
-                      for (var chatView in item)
-                        MessageView(chat: chatView, id: state.chatContact.id),
-                      Align(
-                        alignment: Alignment.center,
-                        child: Text(
-                          DateCommon.dateTime(item.first.datecreate).toString(),
-                          style: const TextStyle(fontSize: 10),
+                        Container(
+                          padding: const EdgeInsets.only(
+                            left: 10.0,
+                          ),
+                          child: state.typing == false
+                              ? null
+                              : Stack(
+                                  children: [
+                                    const TypingIndicator(showIndicator: true),
+                                    Positioned(
+                                      top: 30.0,
+                                      left: 15.0,
+                                      child: Text(
+                                        '${state.fullname} is typing...',
+                                        style: const TextStyle(
+                                            fontSize: 9.0,
+                                            color: Colors.green,
+                                            fontStyle: FontStyle.italic),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                         ),
-                      ),
-                    ],
-                    (state.canLoadmore == true)
-                        ? Center(
-                            child: Container(
-                            margin: const EdgeInsets.symmetric(vertical: 5.0),
-                            width: 20.0,
-                            height: 20.0,
-                            child: const CircularProgressIndicator(
-                              color: kThemeApp,
-                            ),
-                          ))
-                        : Container(
+                        for (var data in state.newListen)
+                          MessageView(
+                            chat: data,
+                            id: state.chatContact.id,
+                          ),
+                        for (var item in messageChat) ...[
+                          for (var chatView in item)
+                            MessageView(
+                                chat: chatView, id: state.chatContact.id),
+                          // Container(
+                          //   margin: const EdgeInsets.only(right: 12),
+                          //   alignment: Alignment.centerRight,
+                          //   child: Text(
+                          //     (item.first.name ?? ''),
+                          //     style: const TextStyle(
+                          //         fontSize: 13, fontWeight: FontWeight.bold),
+                          //   ),
+                          // ),
+                          Align(
                             alignment: Alignment.center,
-                            margin: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: const Text(
-                              'No more chat to load ',
-                              style: TextStyle(
-                                  fontStyle: FontStyle.italic,
-                                  fontSize: 14.0,
-                                  color: Colors.black54),
+                            child: Text(
+                              DateCommon.dateTime(item.first.datecreate)
+                                  .toString(),
+                              style: const TextStyle(fontSize: 10),
                             ),
-                          )
-                  ])),
+                          ),
+                        ],
+                        (state.canLoadmore == true)
+                            ? Center(
+                                child: Container(
+                                margin:
+                                    const EdgeInsets.symmetric(vertical: 5.0),
+                                width: 20.0,
+                                height: 20.0,
+                                child: const CircularProgressIndicator(
+                                  color: kThemeApp,
+                                ),
+                              ))
+                            : Container(
+                                alignment: Alignment.center,
+                                margin:
+                                    const EdgeInsets.symmetric(vertical: 8.0),
+                                child: const Text(
+                                  'No more chat to load ',
+                                  style: TextStyle(
+                                      fontStyle: FontStyle.italic,
+                                      fontSize: 14.0,
+                                      color: Colors.black54),
+                                ),
+                              )
+                      ]),
+                  if (state.newMess == true &&
+                      (state.newListen.first.replyby !=
+                          dataUser.data_user.agent_id))
+                    Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          margin: EdgeInsets.only(bottom: 6.0),
+                          decoration: BoxDecoration(
+                              color: Colors.black45,
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(20))),
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 2.0, horizontal: 6.0),
+                            child: Text(
+                              'New message',
+                              style: TextStyle(
+                                  fontSize: 15.0,
+                                  color: Colors.white,
+                                  fontStyle: FontStyle.italic),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ))
+                ],
+              )),
               BlocProvider.value(
                 value: _cubit,
                 child: ChatTextInput(
@@ -525,7 +661,8 @@ class ChatPageChild extends State<ChatPage> {
                 Navigator.push(
                     context,
                     CupertinoPageRoute(
-                      builder: (context) => CallScreenWidget(widget.chats.phone),
+                      builder: (context) =>
+                          CallScreenWidget(widget.chats.phone),
                     ));
               }
               // MifoneSdkFlutter.instance

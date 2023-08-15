@@ -35,6 +35,7 @@ class BaseMessenger {
   final String createdBy;
   final int id;
   final int reply;
+  final int replyby;
   final dynamic name;
   final String item;
   final int datecreate;
@@ -49,6 +50,7 @@ class BaseMessenger {
       this.idKey = '',
       this.groupid = 0,
       this.reply = 0,
+      this.replyby = 0,
       this.id = 0,
       this.name = 0,
       this.pageId = '',
@@ -61,6 +63,7 @@ class BaseMessenger {
     required this.idKey,
     required this.avatar,
     required this.reply,
+    required this.replyby,
     required this.datecreate,
     required this.item,
     required this.channel,
@@ -97,6 +100,7 @@ class ZaloMessenger extends BaseMessenger {
     required super.item,
     required super.name,
     required super.reply,
+    required super.replyby,
     required super.sender,
     required super.message,
     required super.groupid,
@@ -122,6 +126,7 @@ class ZaloMessenger extends BaseMessenger {
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
         reply: json['reply'] ?? 0,
+        replyby: json['replyby'] ?? 0,
         name: json['name'] ?? '',
         id: json['id'] ?? 0,
         idKey: json['id_key'] ?? "",
@@ -146,6 +151,7 @@ class FacebookMessenger extends BaseMessenger {
     required super.id,
     required super.idKey,
     required super.reply,
+    required super.replyby,
     required super.message,
     required super.groupid,
     required super.pageId,
@@ -169,6 +175,7 @@ class FacebookMessenger extends BaseMessenger {
       name: json['name'] ?? 0,
       id: json['id'] ?? 0,
       reply: json['reply'] ?? 0,
+      replyby: json['replyby'] ?? 0,
       message: json['message'] ?? "",
       groupid: json['group_id'] ?? 0,
       pageId: json['page_id'] ?? "",

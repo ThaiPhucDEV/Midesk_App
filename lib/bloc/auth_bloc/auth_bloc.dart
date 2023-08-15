@@ -1,3 +1,5 @@
+// ignore_for_file: no_leading_underscores_for_local_identifiers
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -85,7 +87,6 @@ class AuthenticationBloc
     prefsMode.remove("profile");
     MifoneSdkFlutter.instance.handleUnregistered();
     prefsMode.remove("key-sip");
-    //prefsMode.clear();
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 

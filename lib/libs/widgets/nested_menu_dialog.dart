@@ -6,7 +6,6 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/utils/app_string.dart';
 
 import '../../components/text_customize.dart';
@@ -101,8 +100,6 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                   if (item.children.isNotEmpty) {
                     updateMenu(item.children);
                   } else {
-                    // print('==============================================');
-                    // print(menuItems[index].name);
                     if (widget.cubit is TicketNewState) {
                       bloc.changeLabel(
                         idLabel: item.id.toString(),
@@ -112,8 +109,8 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                     } else {
                       bloc.updateLabelTicketCubit(
                           idLabel: item.id,
-                          id: bloc.getInFoTicket().id,
-                          label: bloc.getInFoTicket().getTicketLabel.name,
+                          id: bloc.state.ticket.id,
+                          label: bloc.state.ticket.getTicketLabel.name,
                           newName: menuItems[index].name);
                       bloc.selectLabel(menuItems[index].name);
                       Navigator.of(context).pop();

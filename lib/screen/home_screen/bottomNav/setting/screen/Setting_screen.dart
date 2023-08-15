@@ -38,7 +38,8 @@ class _SettingScreenState extends State<SettingScreen> {
   //late AuthenticationBloc _authBloc;
   late String version;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
-
+  String? valueSip = '';
+  String? userExtension = '';
   bool checkRegister = false;
 
   @override
@@ -68,8 +69,7 @@ class _SettingScreenState extends State<SettingScreen> {
     FirebaseTokenRepository()
         .deleteToken(deviceId!, data.data_user.agent_id)
         .then((value) => {
-              print("###### PRINT SUCCSESSFULLY DELETE TOKEN TO SERVER ######"),
-              print(value),
+              print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
               BlocProvider.of<AuthenticationBloc>(context)
                   .add(AuthenticationLoggedOut()),
               print("#########################################"),
@@ -125,21 +125,31 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
-  checkStatus() {
-    if (!(MifoneSdkFlutter.instance
-            .getRegisteredState()
-            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
-            .contains("RegistrationStateEnum.NONE") ||
-        MifoneSdkFlutter.instance
-            .getRegisteredState()
-            .contains("RegistrationStateEnum.UNREGISTERED"))) {
+  checkStatus() async {
+    valueSip = PreferenceUtils.getString('key-sip');
+    if (valueSip != null) {
+      String parseData = DecryptionUtil.DecryptAES(valueSip!);
+      Map<String, dynamic> decodedData = jsonDecode(parseData);
+      userExtension = decodedData['u'] ?? 'Unknown';
+      if (!(MifoneSdkFlutter.instance
+              .getRegisteredState()
+              .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+          MifoneSdkFlutter.instance
+              .getRegisteredState()
+              .contains("RegistrationStateEnum.NONE") ||
+          MifoneSdkFlutter.instance
+              .getRegisteredState()
+              .contains("RegistrationStateEnum.UNREGISTERED"))) {
+        setState(() {
+          checkRegister = true;
+        });
+      }
+    } else {
       setState(() {
-        checkRegister = true;
+        checkRegister = false;
+        valueSip = null;
       });
     }
-
   }
 
   void handleEvent() {
@@ -150,9 +160,8 @@ class _SettingScreenState extends State<SettingScreen> {
         checkRegister = false;
       });
     } else {
-      String? value = PreferenceUtils.getString('key-sip');
       String? tokenPushing = PreferenceUtils.getString('key-tokenDevice');
-      if (value == null) {
+      if (valueSip == null) {
         Fluttertoast.showToast(
           msg: "User has no credentials to connect! Please check again!",
           toastLength: Toast.LENGTH_SHORT,
@@ -166,7 +175,7 @@ class _SettingScreenState extends State<SettingScreen> {
           checkRegister = false;
         });
       } else {
-        getSIP(value, "");
+        getSIP(valueSip!, "");
       }
       const duration = Duration(seconds: 1);
       Timer.periodic(duration, (timer) {
@@ -268,7 +277,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         ? Container(
                             padding:
                                 const EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: itemAvatar(
+                            child: CustomizeAvatar(
                               heigth: 80,
                               width: 80,
                               image: userData.avatar,
@@ -276,7 +285,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         : Padding(
                             padding:
                                 const EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: itemAvatar(
+                            child: CustomizeAvatar(
                               heigth: 80,
                               width: 80,
                               image:
@@ -322,7 +331,9 @@ class _SettingScreenState extends State<SettingScreen> {
                                       // checkRegister
                                       //     ? '${userData.extension}'
                                       //     : "Unkown",
-                                      userData.extension.isEmpty ? "Unknown" : "${userData.extension}",
+                                      userData.extension.isEmpty
+                                          ? "Unknown"
+                                          : "${userData.extension}",
                                       style: const TextStyle(fontSize: 15),
                                     ),
                                     flex: 2,

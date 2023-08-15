@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:flutter/material.dart';
@@ -64,7 +65,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChats(refresh: true);
+    _cubit.fetchChats();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
     _tabbarController = TabController(
@@ -228,20 +229,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   Widget _buildBody(BuildContext ctt) {
-    // void onTap(ChatMessage chats) {
-    //   Navigator.push(
-    //     context,
-    //     CupertinoPageRoute(
-    //       builder: (context) => BlocProvider(
-    //         create: (context) => ChatPageCubit(
-    //             SocketChat(), ChatRepository(), TicketRepository()),
-    //         child: ChatPage(chats: chats, idKey: chats.id_key),
-    //       ),
-    //     ),
-    //   ).then((value) {
-    //     _cubit.fetchChats(refresh: false);
-    //   });
-    // }
 
     return RefreshIndicator(onRefresh: () async {
       _cubit.fetchChats(refresh: true);

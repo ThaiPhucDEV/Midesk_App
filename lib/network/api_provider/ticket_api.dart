@@ -873,7 +873,7 @@ class TicketAPI {
     }
   }
 
-  createPhoneContact(String phone, int id) async {
+  Future createPhoneContact(String phone, int id) async {
     try {
       Map<String, dynamic> body = {
         "phone": {"value": phone}
@@ -882,8 +882,8 @@ class TicketAPI {
           .dioPutRequest('v2/contact/special-update/$id', params: body);
       print('this is data from updateNewPhone ' + rs.toString());
       return rs;
-    } on AppException catch (e) {
-      print(e.toString());
+    } catch (e) {
+      print('bug createPhoneContact' + e.toString());
       return Future.error(e);
     }
   }

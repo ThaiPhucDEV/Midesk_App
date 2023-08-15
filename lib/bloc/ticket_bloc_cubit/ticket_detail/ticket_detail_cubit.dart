@@ -116,11 +116,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       } else {
         emit(state.copyWith(isRegistrantionSuccess: true));
       }
+      print(
+          'isRegistrantionSuccess ' + state.isRegistrantionSuccess.toString());
     });
   }
 
-  changeisRegistrantionSuccess(bool data) {
-    PreferenceUtils.setBool('isTurnOn', data);
+  changeisRegistrantionSuccess(bool data) async {
     isRegistered = data;
     emit(state.copyWith(
         isRegistrantionSuccess: state.isRegistrantionSuccess = data));
@@ -169,11 +170,18 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     );
   }
 
-  Future createPhoneContact(String phone, int id) async {
-    await ticketRepo
-        .createPhoneContact(phone, id)
-        .onError((String error, stackTrace) {
-      // emit(state.copyWith(ticketstatus: StatusDetail.createPhoneFailed));
+  createPhoneContact(String phone, int id) async {
+    await ticketRepo.createPhoneContact(phone, id).then((value) {
+      // emit(state.copyWith(ticketstatus: StatusDetail.createPhoneSuccess));
+      emit(state.copyWith(
+          ticketstatus: StatusDetail.createPhoneSuccess,
+          mess: AppString.textCreateSuccess,
+          ticket: state.ticket.copyWith(
+              requesterInfo:
+                  state.ticket.requesterInfo.copyWith(phone: phone))));
+    }).onError((String error, stackTrace) {
+      emit(state.copyWith(
+          ticketstatus: StatusDetail.createPhoneFailed, mess: error));
     });
   }
 

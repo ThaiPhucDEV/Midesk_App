@@ -357,7 +357,7 @@ class _ItemCommentState extends State<ItemComment> {
                           child: Image.asset('assets/images/userunknow.png')),
                     )
                   : SizedBox(
-                      child: itemAvatar(
+                      child: CustomizeAvatar(
                         heigth: 40,
                         image: widget.image,
                         width: 40,

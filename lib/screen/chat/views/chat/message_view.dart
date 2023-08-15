@@ -107,22 +107,16 @@ class MessageView extends StatelessWidget {
                 ),
               ),
             ])
-          : Row(children: [
-              const Expanded(child: SizedBox()),
-              Expanded(
-                  flex: 4,
-                  child: Html(
-                    data: chat.message,
-                    style: {
-                      "body": Style(
-                          fontSize: FontSize(12.0),
-                          fontStyle: FontStyle.italic,
-                          color: Colors.grey
-                          // fontWeight: FontWeight.bold
-                          ),
-                    },
-                  ))
-            ]),
+          : Html(
+              data: chat.message,
+              style: {
+                "body": Style(
+                    fontSize: FontSize(12.0),
+                    fontStyle: FontStyle.italic,
+                    color: Colors.grey,
+                    textAlign: TextAlign.center),
+              },
+            ),
     );
   }
 
@@ -264,10 +258,9 @@ class TextMessage extends StatelessWidget {
           const SizedBox(
             height: 5.0,
           ),
-          Text(
+          SelectableText(
             content,
             style: const TextStyle(color: Colors.black),
-            softWrap: true,
           ),
         ],
       );

@@ -68,6 +68,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       state.searchedAgents = localAgents;
       emit(TicketsState(
           status: StateStatus.searchSuccess, searchedAgents: localAgents));
+      // emit(TicketsState(status: StateStatus.success));
     } catch (e) {
       state.searchedAgents = [];
       emit(TicketsState(
@@ -250,11 +251,13 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   initial(int id) async {
     await fetchAgentByName("");
-    await Future.wait([
-      fetchTickets(id: id),
-      getTotalTicketcubit(),
-      fetchDepartmentsCubit(),
-    ]);
+    // await Future.wait([
+    //   fetchTickets(id: id),
+    //   getTotalTicketcubit(),
+    //   fetchDepartmentsCubit(),
+    // ]);
+    await Future.wait(
+        [fetchTickets(id: id), getTotalTicketcubit(), fetchDepartmentsCubit()]);
   }
 
   changeTicketFilter(TicketsFilter filters, int? id) async {
@@ -324,6 +327,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     var data = await repository.fetchAgentByDepartmentRepo(id: id);
+    localAgentFromDepartment = data;
     agents = data;
     emit(state.copyWith(status: StateStatus.success, agents: data));
   }
