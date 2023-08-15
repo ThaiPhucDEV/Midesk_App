@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
@@ -13,12 +14,14 @@ import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
+import '../../../../accessories/size/scale_size.dart';
 import '../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../components/text_customize.dart';
 import '../../../navigation/router.dart';
@@ -26,9 +29,9 @@ import '../../home_screen.dart';
 import 'component/shimmer.dart';
 
 class TicketScreen extends StatefulWidget {
-  TicketScreen({Key? key, required this.scrollController}) : super(key: key);
+  TicketScreen({Key? key, this.scrollController}) : super(key: key);
 
-  ScrollController scrollController;
+  ScrollController? scrollController;
   @override
   State<TicketScreen> createState() => _TicketScreenState();
 }
@@ -55,7 +58,7 @@ class _TicketScreenState extends State<TicketScreen> {
     // _cubit.initLabelTag();
     FirebaseMessaging.onMessage.listen(handle);
     // _bloc.fetchTickets(id: id);
-    widget.scrollController!.addListener(_scrollListener);
+    widget.scrollController?.addListener(_scrollListener);
   }
 
   @override
@@ -63,7 +66,7 @@ class _TicketScreenState extends State<TicketScreen> {
     // TODO: implement dispose
     super.dispose();
     // _cubit.dispose();
-    widget.scrollController!.removeListener(_scrollListener);
+    widget.scrollController?.removeListener(_scrollListener);
   }
 
 // ignore: prefer_typing_uninitialized_variables\
@@ -75,9 +78,9 @@ class _TicketScreenState extends State<TicketScreen> {
   void _scrollListener() {
     print('it keeps scrolling');
     if (mounted) {
-      print(widget.scrollController!.position.extentAfter);
-      if (widget.scrollController!.position.pixels ==
-          widget.scrollController!.position.maxScrollExtent) {
+      print(widget.scrollController?.position.extentAfter);
+      if (widget.scrollController?.position.pixels ==
+          widget.scrollController?.position.maxScrollExtent) {
         var data = User.fromJson(userMap);
         var id = data.data_user.agent_id;
         _cubit.loadmoreTicket(id: id);
@@ -295,132 +298,149 @@ class _TicketScreenState extends State<TicketScreen> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                      width: MediaQuery.of(context).size.width,
-                      height: 60,
-                      padding: const EdgeInsets.only(left: 8, right: 8),
-                      color: kF4F4F4,
-                      child: Row(
+                  ShowHideBottomBar(
+                    scrollController: widget.scrollController!,
+                    height: Platform.isIOS
+                        ? (SizeExtension.safeBlockVertical! * 15)
+                        : (SizeExtension.safeBlockVertical! * 12),
+                    child: Column(
                         mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          buildCountAction(
-                              "Unsolved",
-                              null,
-                              _cubit.unsolvedCount,
-                              0,
-                              TicketsCubit.valueFilterSelected ==
-                                  TicketsFilter.yourUnresolved),
-                          buildCountAction(
-                              "Unsolved team",
-                              'assets/icon/ticket_over_time.svg',
-                              _cubit.unsolvedDepartment,
-                              1,
-                              TicketsCubit.valueFilterSelected ==
-                                  TicketsFilter.unresolvedDepartment),
-                          buildCountAction(
-                              "Solved",
-                              'assets/icon/ticket_new.svg',
-                              _cubit.solvedCount,
-                              2,
-                              TicketsCubit.valueFilterSelected ==
-                                  TicketsFilter.processed),
-                          buildCountAction(
-                              "Unassigned",
-                              'assets/icon/ticket_not_assign.svg',
-                              _cubit.notAssignCount,
-                              3,
-                              TicketsCubit.valueFilterSelected ==
-                                  TicketsFilter.unassigned),
-                          buildCountAction(
-                              "Pending",
-                              'assets/icon/ticket_pending.svg',
-                              _cubit.pendingCount,
-                              4,
-                              TicketsCubit.valueFilterSelected ==
-                                  TicketsFilter.pending),
-                        ],
-                      )),
-                  if (authorize.IsViewDepartment('type'))
-                    Container(
-                      width: 300,
-                      height: 30,
-                      margin: const EdgeInsets.only(left: 12),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          const Icon(
-                            Icons.calendar_month,
-                            color: Colors.grey,
-                          ),
-                          DropdownButtonHideUnderline(
-                            child: DropdownButton2(
-                              dropdownPadding: EdgeInsets.zero,
-                              hint: const Text(
-                                "Time",
-                                style:
-                                    TextStyle(fontSize: 12, color: Colors.grey),
-                              ),
-                              dropdownDecoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              onChanged: (newValue) {
-                                setState(() {
-                                  valueTime = newValue.toString();
-                                  _cubit.time = valueTime;
-                                  _cubit.fetchTickets(
-                                      id: id,
-                                      refresh: true,
-                                      time: valueTime,
-                                      filter: TicketsCubit.valueFilterSelected);
-                                  // _cubit.filter(
-                                  //     time: valueTime,
-                                  //     filter: TicketsCubit.valueFilterSelected);
-                                });
-                              },
-                              value: valueTime,
-                              items: listTimePicker
-                                  .map<DropdownMenuItem<String>>((value) {
-                                return DropdownMenuItem(
-                                  value: value,
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        value,
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
-                                      // if (value != listTimePicker.last)
-                                      // const Divider()
-                                    ],
+                          Container(
+                              width: MediaQuery.of(context).size.width,
+                              height: 60,
+                              padding: const EdgeInsets.only(left: 8, right: 8),
+                              color: kF4F4F4,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceAround,
+                                children: [
+                                  buildCountAction(
+                                      "Unsolved",
+                                      null,
+                                      _cubit.unsolvedCount,
+                                      0,
+                                      TicketsCubit.valueFilterSelected ==
+                                          TicketsFilter.yourUnresolved),
+                                  buildCountAction(
+                                      "Unsolved team",
+                                      'assets/icon/ticket_over_time.svg',
+                                      _cubit.unsolvedDepartment,
+                                      1,
+                                      TicketsCubit.valueFilterSelected ==
+                                          TicketsFilter.unresolvedDepartment),
+                                  buildCountAction(
+                                      "Solved",
+                                      'assets/icon/ticket_new.svg',
+                                      _cubit.solvedCount,
+                                      2,
+                                      TicketsCubit.valueFilterSelected ==
+                                          TicketsFilter.processed),
+                                  buildCountAction(
+                                      "Unassigned",
+                                      'assets/icon/ticket_not_assign.svg',
+                                      _cubit.notAssignCount,
+                                      3,
+                                      TicketsCubit.valueFilterSelected ==
+                                          TicketsFilter.unassigned),
+                                  buildCountAction(
+                                      "Pending",
+                                      'assets/icon/ticket_pending.svg',
+                                      _cubit.pendingCount,
+                                      4,
+                                      TicketsCubit.valueFilterSelected ==
+                                          TicketsFilter.pending),
+                                ],
+                              )),
+                          if (authorize.IsViewDepartment('type'))
+                            Container(
+                              width: 300,
+                              height: 30,
+                              margin: const EdgeInsets.only(left: 12),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  const Icon(
+                                    Icons.calendar_month,
+                                    color: Colors.grey,
                                   ),
-                                );
-                              }).toList(),
-                            ),
-                          ),
-                          const Padding(padding: EdgeInsets.only(right: 8)),
-                          Visibility(
-                            visible: valueTime != null,
-                            child: GestureDetector(
-                              onTap: () {
-                                setState(() {
-                                  valueTime = null;
-                                  _cubit.changeTicketFilter(
-                                      filters: TicketsCubit.valueFilterSelected,
-                                      id: id);
-                                });
-                              },
-                              child: const Icon(
-                                Icons.highlight_remove_outlined,
-                                color: Colors.grey,
+                                  DropdownButtonHideUnderline(
+                                    child: DropdownButton2(
+                                      dropdownPadding: EdgeInsets.zero,
+                                      hint: const Text(
+                                        "Time",
+                                        style: TextStyle(
+                                            fontSize: 12, color: Colors.grey),
+                                      ),
+                                      dropdownDecoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      onChanged: (newValue) {
+                                        setState(() {
+                                          valueTime = newValue.toString();
+                                          _cubit.time = valueTime;
+                                          _cubit.fetchTickets(
+                                              id: id,
+                                              refresh: true,
+                                              time: valueTime,
+                                              filter: TicketsCubit
+                                                  .valueFilterSelected);
+                                          // _cubit.filter(
+                                          //     time: valueTime,
+                                          //     filter: TicketsCubit.valueFilterSelected);
+                                        });
+                                      },
+                                      value: valueTime,
+                                      items: listTimePicker
+                                          .map<DropdownMenuItem<String>>(
+                                              (value) {
+                                        return DropdownMenuItem(
+                                          value: value,
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                value,
+                                                style: const TextStyle(
+                                                    fontSize: 12),
+                                              ),
+                                              // if (value != listTimePicker.last)
+                                              // const Divider()
+                                            ],
+                                          ),
+                                        );
+                                      }).toList(),
+                                    ),
+                                  ),
+                                  const Padding(
+                                      padding: EdgeInsets.only(right: 8)),
+                                  Visibility(
+                                    visible: valueTime != null,
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        setState(() {
+                                          valueTime = null;
+                                          _cubit.changeTicketFilter(
+                                              filters: TicketsCubit
+                                                  .valueFilterSelected,
+                                              id: id);
+                                        });
+                                      },
+                                      child: const Icon(
+                                        Icons.highlight_remove_outlined,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                  )
+                                ],
                               ),
                             ),
-                          )
-                        ],
-                      ),
-                    ),
+                        ]),
+                  ),
                   Expanded(
                     child: RefreshIndicator(
                       onRefresh: () async {

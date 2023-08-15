@@ -140,10 +140,10 @@ class _HomeScreenState extends State<HomeScreen> {
     //logout();
     init();
     cubitDetail = context.read<TicketDetailCubit>();
-    scrollController.addListener(() {
-      if (!mounted) return;
-      setState(() {});
-    });
+    // scrollController.addListener(() {
+    //   if (!mounted) return;
+    //   setState(() {});
+    // });
 
     super.initState();
   }
@@ -378,9 +378,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
-          return TicketScreen(
-            scrollController: scrollController,
-          );
+          return TicketScreen(scrollController: scrollController);
           break;
         case 1:
           return ContactScreen(scrollController: scrollController);

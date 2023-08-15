@@ -224,6 +224,7 @@ class _ContactScreenState extends State<ContactScreen> {
                       return ItemLoading();
                     }
                     if (state.status == StateStatusContact.success) {
+                      print('SUCCESSS ');
                       return itemLoaded();
                     }
                     return LoadingShimmer.loadingShimmer(
