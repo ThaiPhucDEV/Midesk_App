@@ -12,6 +12,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/user/User.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
@@ -290,6 +291,7 @@ class _TicketScreenState extends State<TicketScreen> {
         Expanded(
           child: BlocBuilder<TicketsCubit, TicketsState>(
             builder: (context, state) {
+              print(state.status.toString());
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1205,10 +1207,11 @@ class _TicketScreenState extends State<TicketScreen> {
                                                               right: 8),
                                                       height: 30,
                                                       width: 30,
-                                                      child: CircleAvatar(
-                                                        backgroundImage:
-                                                            NetworkImage(
-                                                                "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}"),
+                                                      child: CustomizeAvatar(
+                                                        heigth: 30,
+                                                        width: 30,
+                                                        image:
+                                                            "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}",
                                                       ),
                                                     )
                                                   : Container(

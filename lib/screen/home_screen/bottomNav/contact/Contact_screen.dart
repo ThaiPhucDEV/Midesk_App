@@ -45,10 +45,7 @@ class _ContactScreenState extends State<ContactScreen> {
 
   var _debounce = Debouncer();
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
-  Widget appBarTitle = const Text(
-    AppString.textContact,
-    style: TextStyle(color: Colors.white),
-  );
+  Widget appBarTitle = const Text(AppString.textContact);
   void onSearch() {
     print('get search from keyword: ${_controller.text}');
     _cubit.searchContactsCubit(data: _controller.text);

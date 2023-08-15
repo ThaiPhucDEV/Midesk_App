@@ -112,8 +112,8 @@ class _NestedMenuPageState extends State<NestedMenuPage> {
                     } else {
                       bloc.updateLabelTicketCubit(
                           idLabel: item.id,
-                          id: bloc.getInFoTicket().id,
-                          label: bloc.getInFoTicket().getTicketLabel.name,
+                          id: bloc.state.ticket.id,
+                          label: bloc.state.ticket.getTicketLabel.name,
                           newName: menuItems[index].name);
                       bloc.selectLabel(menuItems[index].name);
                       Navigator.of(context).pop();

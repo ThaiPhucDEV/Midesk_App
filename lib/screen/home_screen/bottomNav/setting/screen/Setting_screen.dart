@@ -152,6 +152,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   void handleEvent() async {
     SharedPreferences _share = await SharedPreferences.getInstance();
+
     if (!checkRegister) {
       MifoneSdkFlutter.instance.handleUnregistered();
 
@@ -276,7 +277,7 @@ class _SettingScreenState extends State<SettingScreen> {
                         ? Container(
                             padding:
                                 const EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: customizeAvatar(
+                            child: CustomizeAvatar(
                               heigth: size.height,
                               width: size.width,
                               image: userData.avatar,

@@ -257,12 +257,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   initial(int id) async {
-    await fetchAgentByName("");
-    await Future.wait([
-      fetchTickets(id: id),
-      getTotalTicketcubit(),
-      fetchDepartmentsCubit(),
-    ]);
+    await Future.wait(
+        [fetchTickets(id: id), getTotalTicketcubit(), fetchDepartmentsCubit()]);
   }
 
   changeTicketFilter({TicketsFilter? filters, int? id, String? time}) async {

@@ -890,7 +890,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 const Padding(
                   padding: EdgeInsets.only(left: 2),
                   child: Icon(
-                    Icons.dangerous,
+                    Icons.highlight_remove_rounded,
                     size: 15,
                     color: kWhiteColor,
                   ),
