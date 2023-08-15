@@ -69,7 +69,7 @@ class TicketRepository {
     }
 
     if (departmentId != null) {
-      params['search'] += 'assign_team<=>$departmentId';
+      params['search'] += 'assign_team<=>$departmentId,';
     }
 
     if (requesterId != null) {
@@ -77,7 +77,7 @@ class TicketRepository {
     }
 
     if (assignAgents != null) {
-      params['search'] += 'assign_agent<=>$assignAgents';
+      params['search'] += 'assign_agent<=>$assignAgents,';
     }
 
     if (priority != null) {
@@ -327,11 +327,11 @@ class TicketRepository {
   Future fetchTicketsRepo(
       {required TicketsFilter filter,
       required int page,
-      required int id}) async {
+      required int id,
+      String? date}) async {
     try {
-      var result = await api.filterTicket(filter: filter, id: id, page: page);
-      // print("[DEBUG]");
-      // print(result.toString());
+      var result = await api.filterTicket(
+          filter: filter, id: id, page: page, date: date);
       return result;
     } on PageNotFoundException {
       return Future.error('Page not found');
@@ -677,6 +677,25 @@ class TicketRepository {
       }
     } on AppException catch (e) {
       return Future.error(e.toString());
+    }
+  }
+
+  Future createPhoneContact(String phone, int id) async {
+    try {
+      return await api.createPhoneContact(phone, id);
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException {
+      return Future.error('Data already exists!');
+    } on ManyRequestException {
+      return Future.error('Many requester to server');
+    } on ExistsException {
+      return Future.error(AppString.existsData('Phone'));
+    } on SyntaxRequestException {
+      return Future.error(
+          'Character length error! Characters must be more than 6');
+    } on PageNotFoundException {
+      return Future.error('Please check again');
     }
   }
 }

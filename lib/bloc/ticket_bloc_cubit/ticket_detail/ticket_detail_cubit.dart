@@ -35,6 +35,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   final SocketChat socketChat;
   final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
+  static bool isRegistered = false;
 
   TicketDetailCubit(
       this.ticketRepo, this.seemoreRepo, this.socketTicket, this.socketChat)
@@ -107,19 +108,22 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
               "############################# [FirebaseTokenRepository] ###############################"),
         });
     MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
-      if (event.state == RegistrationStateEnum.REGISTERED ||
-          event.state == RegistrationStateEnum.NONE ||
+      print('STATE FROM REGISTER IS : ${event.state}');
+      if (event.state == RegistrationStateEnum.NONE ||
           event.state == RegistrationStateEnum.UNREGISTERED) {
         // isHaveData = true;
+        emit(state.copyWith(isRegistrantionSuccess: false));
+      } else {
         emit(state.copyWith(isRegistrantionSuccess: true));
       }
     });
   }
 
   changeisRegistrantionSuccess(bool data) {
+    PreferenceUtils.setBool('isTurnOn', data);
+    isRegistered = data;
     emit(state.copyWith(
         isRegistrantionSuccess: state.isRegistrantionSuccess = data));
-    print('datatatatata' + data.toString());
   }
 
   closeAlert() {
@@ -165,8 +169,12 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     );
   }
 
-  Ticketdetail getInFoTicket() {
-    return state.ticket;
+  Future createPhoneContact(String phone, int id) async {
+    await ticketRepo
+        .createPhoneContact(phone, id)
+        .onError((String error, stackTrace) {
+      // emit(state.copyWith(ticketstatus: StatusDetail.createPhoneFailed));
+    });
   }
 
   removeSocket() {
@@ -328,7 +336,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     if (refresh == true) {
       emit(state.copyWith(ticketstatus: StatusDetail.loading));
     }
-    emit(state.copyWith(ticketstatus: StatusDetail.loading));
     await ticketRepo
         .fetchTicketDetail(id)
         .then((value) => emit(
@@ -353,16 +360,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
-  Future fetchTicketNoLoading(
-      {required String id, bool refresh = false}) async {
-    await ticketRepo
-        .fetchTicketDetail(id)
-        .then((value) => emit(
-            state.copyWith(ticketstatus: StatusDetail.success, ticket: value)))
-        .onError((String e, stackTrace) {
-      emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: e));
-    });
-  }
+  // Future fetchTicketNoLoading(
+  //     {required String id, bool refresh = false}) async {
+  //   await ticketRepo
+  //       .fetchTicketDetail(id)
+  //       .then((value) => emit(
+  //           state.copyWith(ticketstatus: StatusDetail.success, ticket: value)))
+  //       .onError((String e, stackTrace) {
+  //     emit(state.copyWith(ticketstatus: StatusDetail.failure, mess: e));
+  //   });
+  // }
 
   changeStateIsShowOption(bool isCheck) {
     emit(state.copyWith(isShowOption: isCheck));
@@ -427,7 +434,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             content: content,
             idTicket: idTicket)
         .whenComplete(() => emit(state.copyWith(isComment: false)));
-    fetchTicketNoLoading(id: idTicket.toString());
+    fetchTicket(id: idTicket.toString(), refresh: false);
     print('action Comment no IMAGE');
     emit(state.copyWith(ticketstatus: StatusDetail.success));
   }
@@ -786,5 +793,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
   removeSelectedCategories() {
     emit(state.copyWith(selectedCategories: [], tabLevel: 1));
+  }
+
+  changeStatePhone(String data) {
+    emit(state.copyWith(
+        ticket: state.ticket.copyWith(
+            requesterInfo: state.ticket.requesterInfo.copyWith(phone: data))));
+    //state
+    // .ticket
+    // .requesterInfo
+    // .phone
   }
 }

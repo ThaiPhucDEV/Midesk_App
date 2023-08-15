@@ -15,17 +15,14 @@ import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
-import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
-//import 'package:package_info_plus/package_info_plus.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
 import 'bottomNav/setting/screen/Setting_screen.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -43,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late TicketDetailCubit cubitDetail;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
-  late String _deviceTokenVOIP;
+  String deviceTokenVOIP = "";
 
   @override
   void dispose() {
@@ -55,16 +52,15 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     scrollController = ScrollController();
     init();
-    getDevicePushTokenVoIP();
-    CallService().getCurrentCall();
+    // getDevicePushTokenVoIP();
+    // CallService().getCurrentCall();
     super.initState();
   }
 
   init() async {
     var data = User.fromJson(userMap);
     String deviceToken = await getDeviceToken();
-    print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
-    print(deviceToken);
+    print("TOKEN PUSH NOTIFICATION  [$deviceToken]");
     String platformDevice = await getPlatform();
     String? deviceId = await _getId();
     String? deviceName = await _getDeviceName();
@@ -77,7 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
               print(
                   "############################################################")
             });
-    initSIPUser();
+    await initSIPUser();
+    await getDevicePushTokenVoIP();
   }
 
   initSIPUser() async {
@@ -98,14 +95,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> getDevicePushTokenVoIP() async {
-    _deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
-    PreferenceUtils.setString("key-tokenFirebase", _deviceTokenVOIP);
-    print("[Device Token Push VoIP:  $_deviceTokenVOIP]");
+    deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
+    PreferenceUtils.setString("key-tokenFirebase", deviceTokenVOIP);
+    print("[Device Token Push VoIP:  $deviceTokenVOIP]");
   }
 
   getSIP(String value) async {
-    print('\n=================================================\n');
-    print(value);
     String platformDevice = await getPlatform();
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
@@ -116,40 +111,12 @@ class _HomeScreenState extends State<HomeScreen> {
     String domain = decodedData['d'];
     String platform = platformDevice;
     String appId = 'mitek.midesk.omi.build';
-    String token = _deviceTokenVOIP;
+    String token = "null";
     String? deviceName = await _getDeviceName();
+    print('\n=================================================\n');
+    print("TOKEN:::   $token");
     MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName!, platform, appId, token, true);
-  }
-
-  incomingCallSIP() {
-    MifoneSdkFlutter.instance.setEventListener(
-      (event) {
-        MifoneSdkFlutter.instance.setEventListener(
-          (event) {
-            if (event.state.toString() == 'CallStateEnum.CONNECTING') {
-              String direct = MifoneSdkFlutter.instance.callDirect();
-              if (direct == "INCOMING") {
-                String remoteCall =
-                    MifoneSdkFlutter.instance.getRemoteIdentity();
-                String callId = MifoneSdkFlutter.instance.getCallId();
-                CallService().makeFakeCallInComing(
-                    callId: callId, name: remoteCall, phone: remoteCall);
-                CallService()
-                    .listenerEvent(onEvent, context, callId, remoteCall);
-              }
-            } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
-                event.state.toString() == 'CallStateEnum.FAILED') {
-              CallService().endAllCalls();
-              Navigator.pop(context);
-            }
-            print(
-                '----------------------------------- [TEST] ------------------------------------------');
-            print(event.state.toString());
-          },
-        );
-      },
-    );
+        domain, deviceName!, platform, appId, token, false);
   }
 
   onEvent(event) {
@@ -163,7 +130,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     auth.init(userMap);
     SizeExtension().init(context);
-    incomingCallSIP();
+    // incomingCallSIP();
+
     return WillPopScope(
         onWillPop: () async {
           return false;
@@ -182,14 +150,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 selectedLabelStyle:
                     const TextStyle(fontWeight: FontWeight.bold),
                 unselectedItemColor: Colors.black,
-                // type: BottomNavigationBarType.fixed,
                 selectedItemColor: Colors.blue,
                 backgroundColor: kF4F4F4,
                 items: <BottomNavigationBarItem>[
-                  // user.permissions?.dashboardCskh != ["view"]
-                  // if (user.permissions?.dashboardCskh.contains('view')??'')
-                  // if (user.permissions!.dashboardCskh!.contains("views"))
-
                   BottomNavigationBarItem(
                     activeIcon: Padding(
                       padding: const EdgeInsets.only(bottom: 5.0),
@@ -347,6 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   _buildBody() {
     bool isCheckMess = (auth.IsView('social'));
+    bool isCheckContact = (auth.IsView('contact'));
     int index = selectedIndex + 1;
     if (isCheckMess == false) {
       switch (selectedIndex) {
@@ -354,13 +318,10 @@ class _HomeScreenState extends State<HomeScreen> {
           return TicketScreen(
             scrollController: scrollController,
           );
-          break;
         case 1:
           return ContactScreen(scrollController: scrollController);
-          break;
         case 2:
           return TicketScreen(scrollController: scrollController);
-          break;
         default:
           return TicketScreen(scrollController: scrollController);
       }
@@ -368,18 +329,14 @@ class _HomeScreenState extends State<HomeScreen> {
       switch (selectedIndex) {
         case 0:
           return TicketScreen(scrollController: scrollController);
-          break;
         case 1:
           return ChatsScreen(scrollController: scrollController);
         case 2:
           return ContactScreen(scrollController: scrollController);
-          break;
         case 3:
           return NotifiScreen(controllerScroll: scrollController);
-          break;
         case 4:
-          return SettingScreen();
-          break;
+          return const SettingScreen();
         default:
           return TicketScreen(scrollController: scrollController);
       }

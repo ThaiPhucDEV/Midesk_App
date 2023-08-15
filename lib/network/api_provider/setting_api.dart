@@ -14,6 +14,7 @@ class SettingAPI {
           .dioPostRequest('v3/auth/password-change', params: param);
       return data;
     } catch (e) {
+      print('error from update $e');
       return Future.error(e);
     }
   }

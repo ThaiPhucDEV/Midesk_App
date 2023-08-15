@@ -4,11 +4,9 @@ import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:intl/intl.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/auths/authorize.dart';
@@ -43,11 +41,10 @@ class _TicketScreenState extends State<TicketScreen> {
   @override
   void initState() {
     super.initState();
-    searchAgentCubit = SearchAgentCubit(InitState());
     // valueTime = "Thời gian";
     var data = User.fromJson(userMap);
-    print('data of Shared');
-    print(data.toString());
+    // print('data of Shared');
+    // print(data.toString());
     var id = data.data_user.agent_id;
     authPermission.init(userMap);
     _cubit = BlocProvider.of<TicketsCubit>(context);
@@ -70,8 +67,8 @@ class _TicketScreenState extends State<TicketScreen> {
 
 // ignore: prefer_typing_uninitialized_variables\
 
-  void handle(RemoteMessage event) {
-    Future.wait([_cubit.getTotalTicketcubit()]);
+  void handle(RemoteMessage event) async {
+    await Future.wait([_cubit.getTotalTicketcubit()]);
   }
 
   void _scrollListener() {
@@ -104,13 +101,17 @@ class _TicketScreenState extends State<TicketScreen> {
               visible: _cubit.departments.isNotEmpty,
               child: IconButton(
                   padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
-                  icon: const Icon(Icons.filter_alt),
+                  icon: SvgPicture.asset(
+                    "assets/icon/filter.svg",
+                    height: 20.0,
+                    color: kWhiteColor,
+                  ),
                   onPressed: () {
-                    _valuestatus = null;
-                    statusList = {};
-                    _nameAssigneeSelected = null;
-                    _nameRequesterSelected = null;
-                    _valuepriority = null;
+                    // _valuestatus = null;
+                    // statusList = {};
+                    // _nameAssigneeSelected = null;
+                    // _nameRequesterSelected = null;
+                    // _valuepriority = null;
                     showDialogFilter();
                   }),
             )
@@ -157,7 +158,6 @@ class _TicketScreenState extends State<TicketScreen> {
               ));
             }
             if (state.status == StateStatus.success) {
-              print('SUCCESSSSS');
               return SafeArea(child: buildBody());
             }
             return LoadingShimmer.loadingShimmer(type: TypeLoading.ticket);
@@ -208,10 +208,10 @@ class _TicketScreenState extends State<TicketScreen> {
         TicketsFilter filters;
         switch (index) {
           case 1:
-            filters = TicketsFilter.created;
+            filters = TicketsFilter.unresolvedDepartment;
             break;
           case 2:
-            filters = TicketsFilter.closed;
+            filters = TicketsFilter.processed;
             break;
           case 3:
             filters = TicketsFilter.unassigned;
@@ -223,7 +223,6 @@ class _TicketScreenState extends State<TicketScreen> {
             filters = TicketsFilter.yourUnresolved;
             break;
         }
-
         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(filters, id);
       },
       child: Row(
@@ -297,12 +296,11 @@ class _TicketScreenState extends State<TicketScreen> {
                   Container(
                       width: MediaQuery.of(context).size.width,
                       height: 60,
-                      padding: EdgeInsets.only(left: 8, right: 8),
+                      padding: const EdgeInsets.only(left: 8, right: 8),
                       color: kF4F4F4,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        // scrollDirection: Axis.horizontal,
                         children: [
                           buildCountAction(
                               "Unsolved",
@@ -312,19 +310,19 @@ class _TicketScreenState extends State<TicketScreen> {
                               TicketsCubit.valueFilterSelected ==
                                   TicketsFilter.yourUnresolved),
                           buildCountAction(
-                              "New tickets",
-                              'assets/icon/ticket_new.svg',
-                              _cubit.newCount,
+                              "Unsolved team",
+                              'assets/icon/ticket_over_time.svg',
+                              _cubit.unsolvedDepartment,
                               1,
                               TicketsCubit.valueFilterSelected ==
-                                  TicketsFilter.created),
+                                  TicketsFilter.unresolvedDepartment),
                           buildCountAction(
-                              "Overdue",
-                              'assets/icon/ticket_over_time.svg',
-                              _cubit.closedCount,
+                              "Solved",
+                              'assets/icon/ticket_new.svg',
+                              _cubit.solvedCount,
                               2,
                               TicketsCubit.valueFilterSelected ==
-                                  TicketsFilter.closed),
+                                  TicketsFilter.processed),
                           buildCountAction(
                               "Unassigned",
                               'assets/icon/ticket_not_assign.svg',
@@ -343,7 +341,7 @@ class _TicketScreenState extends State<TicketScreen> {
                       )),
                   if (authorize.IsViewDepartment('type'))
                     Container(
-                      width: 150,
+                      width: 300,
                       height: 30,
                       margin: const EdgeInsets.only(left: 12),
                       child: Row(
@@ -367,14 +365,11 @@ class _TicketScreenState extends State<TicketScreen> {
                               onChanged: (newValue) {
                                 setState(() {
                                   valueTime = newValue.toString();
-                                  _cubit.filter(
-                                    valueTime,
-                                    null,
-                                    null,
-                                    null,
-                                    null,
-                                    null,
-                                  );
+                                  _cubit.time = valueTime;
+                                  _cubit.fetchTickets(
+                                      refresh: true,
+                                      time: valueTime,
+                                      filter: TicketsCubit.valueFilterSelected);
                                 });
                               },
                               value: valueTime,
@@ -397,6 +392,23 @@ class _TicketScreenState extends State<TicketScreen> {
                                   ),
                                 );
                               }).toList(),
+                            ),
+                          ),
+                          const Padding(padding: EdgeInsets.only(right: 8)),
+                          Visibility(
+                            visible: valueTime != null,
+                            child: GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  valueTime = null;
+                                  _cubit.changeTicketFilter(
+                                      TicketsCubit.valueFilterSelected, id);
+                                });
+                              },
+                              child: const Icon(
+                                Icons.highlight_remove_outlined,
+                                color: Colors.grey,
+                              ),
                             ),
                           )
                         ],
@@ -625,6 +637,7 @@ class _TicketScreenState extends State<TicketScreen> {
   // }
 
   dynamic _valueDepartmentSelected;
+  String? _valuepriority;
 
   showDialogFilter() {
     showDialog(
@@ -673,6 +686,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                     isExpanded: true,
                                     onChanged: (newValue) {
                                       setState(() {
+                                        statusList.clear();
                                         statusList.add(newValue.toString());
                                         _valuestatus = newValue.toString();
                                       });
@@ -735,13 +749,29 @@ class _TicketScreenState extends State<TicketScreen> {
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     isExpanded: true,
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valueDepartmentSelected = newValue;
-                                      });
+                                    onChanged: (newValue) async {
+                                      _valueDepartmentSelected = newValue;
+                                      String teamId =
+                                          _valueDepartmentSelected['team_id']
+                                              .toString();
+                                      await _cubit.fetchAgentByName("");
+                                      for (var element in _cubit.localAgents) {
+                                        List<dynamic> departmentsOfAgent =
+                                            element['departmanet'];
+                                        for (var elementDepart
+                                            in departmentsOfAgent) {
+                                          if (elementDepart['id'].toString() ==
+                                              teamId) {
+                                            _cubit.localAgentFromDepartment
+                                                .add(element);
+                                            break;
+                                          }
+                                        }
+                                      }
+                                      setState(() {});
                                     },
                                     value: _valueDepartmentSelected,
-                                    items: _cubit.state.departments
+                                    items: _cubit.departments
                                         .map<DropdownMenuItem<dynamic>>((e) {
                                       return DropdownMenuItem(
                                           value: e,
@@ -899,6 +929,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                     onChanged: (newValue) {
                                       setState(() {
                                         _valuepriority = newValue.toString();
+                                        print(
+                                            'Priority selected: $_valuepriority');
                                       });
                                     },
                                     items: listdouutien
@@ -956,16 +988,18 @@ class _TicketScreenState extends State<TicketScreen> {
                                 ElevatedButton(
                                   onPressed: () {
                                     print(
-                                        'department selected: ${_cubit.idSelectedDepartment}');
+                                        'department selected: $_valueDepartmentSelected');
                                     print(
-                                        'id agent selected: ${_cubit.idSelectedAgent}');
+                                        'id agent selected: $_idAssigneeSelected');
                                     _cubit.filter(
                                       valueTime,
                                       _valuepriority,
                                       statusList.toList(),
-                                      _valuerequester,
-                                      (_cubit.idSelectedAgent != null)
-                                          ? _cubit.idSelectedAgent.toString()
+                                      (_idRequesterSelected != null)
+                                          ? _idRequesterSelected
+                                          : null,
+                                      (_idAssigneeSelected != null)
+                                          ? _idAssigneeSelected.toString()
                                           : _valueassignee,
                                       (_valueDepartmentSelected != null)
                                           ? _valueDepartmentSelected['team_id']
@@ -1031,8 +1065,6 @@ class _TicketScreenState extends State<TicketScreen> {
   static const int AGENT_REQUESTER = 1;
   static const int AGENT_ASSIGNEE = 0;
 
-  late SearchAgentCubit searchAgentCubit;
-
   void showDialogSearchAgent(
       BuildContext contextParams, TextEditingController controller, int type) {
     showDialog(
@@ -1043,291 +1075,191 @@ class _TicketScreenState extends State<TicketScreen> {
               color: Colors.white,
               height: 0.5,
               width: 0.85,
-              widget: BlocProvider(
-                create: (context) => SearchAgentCubit(InitState()),
-                child: Builder(builder: (context) {
-                  return SizedBox(
-                    height: 360,
-                    child: Column(
+              widget: SizedBox(
+                height: 360,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.all(10),
-                          child: TextField(
-                            onSubmitted: (value) {
-                              if (controller.text.isEmpty) return;
-                              _cubit.fetchAgentByName(controller.text);
-                            },
-                            controller: controller,
-                            decoration: const InputDecoration(
-                                labelText: 'Search',
-                                suffixIcon: Icon(Icons.search_sharp)),
+                        Container(
+                          margin: const EdgeInsets.only(top: 12),
+                          child: Text(
+                            (type == AGENT_REQUESTER)
+                                ? "Requester"
+                                : "Assignee",
+                            style: const TextStyle(
+                                color: Colors.black,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold),
                           ),
-                        ),
-                        BlocBuilder<TicketsCubit, TicketsState>(
-                            builder: (contextBuilder, state) {
-                          if (state.status == StateStatus.searchSuccess) {
-                            List<dynamic> agents = state.searchedAgents;
-                            if (agents.isEmpty) {
-                              return const Center(
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 16),
-                                  child: Text(
-                                    "Empty data",
-                                    style: TextStyle(
-                                        color: Colors.grey,
-                                        fontStyle: FontStyle.italic),
-                                  ),
-                                ),
-                              );
-                            }
-                            return Expanded(
-                              child: ListView.builder(
-                                  shrinkWrap: true,
-                                  itemCount: agents.length,
-                                  scrollDirection: Axis.vertical,
-                                  itemBuilder: (context, index) {
-                                    return Column(
-                                      children: [
-                                        InkWell(
-                                          onTap: () async {
-                                            if (type == AGENT_ASSIGNEE) {
-                                              _idAssigneeSelected =
-                                                  (agents[index]['id'])
-                                                      .toString();
-                                              _nameAssigneeSelected =
-                                                  agents[index]['fullname'];
-                                            } else {
-                                              _idRequesterSelected =
-                                                  (agents[index]['id'])
-                                                      .toString();
-                                              _nameRequesterSelected =
-                                                  agents[index]['fullname'];
-                                              print(
-                                                  'NAME::::::: $_nameRequesterSelected');
-                                            }
-                                            await _cubit.selectAgent();
-                                            controller.text = "";
-                                            Navigator.pop(context);
-                                          },
-                                          child: Container(
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: 16, vertical: 8),
-                                            padding: const EdgeInsets.all(8),
-                                            decoration: const BoxDecoration(
-                                                borderRadius: BorderRadius.all(
-                                                    Radius.circular(12))),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.start,
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.center,
-                                              children: [
-                                                (agents[index]['picture'] !=
-                                                            null &&
-                                                        agents[index]
-                                                                ['picture'] !=
-                                                            "")
-                                                    ? Container(
-                                                        margin: const EdgeInsets
-                                                            .only(right: 8),
-                                                        height: 30,
-                                                        width: 30,
-                                                        child: CircleAvatar(
-                                                          backgroundImage:
-                                                              NetworkImage(
-                                                                  "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}"),
-                                                        ),
-                                                      )
-                                                    : Container(
-                                                        margin: const EdgeInsets
-                                                            .only(right: 8),
-                                                        height: 30,
-                                                        width: 30,
-                                                        child: const Icon(
-                                                            Icons.person)),
-                                                Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  mainAxisAlignment:
-                                                      MainAxisAlignment.center,
-                                                  children: [
-                                                    Text(
-                                                      agents[index]["fullname"],
-                                                      style: const TextStyle(
-                                                          color: Colors.black,
-                                                          fontSize: 12),
-                                                    ),
-                                                    const Padding(
-                                                        padding:
-                                                            EdgeInsets.only(
-                                                                bottom: 4)),
-                                                    Text(
-                                                      agents[index]["email"],
-                                                      style: const TextStyle(
-                                                          color: Colors.black,
-                                                          fontSize: 12),
-                                                    ),
-                                                  ],
-                                                )
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        const Divider(
-                                          color: Colors.grey,
-                                        ),
-                                      ],
-                                    );
-                                  }),
-                            );
-                          }
-                          if (state.status == StateStatus.searchLoading) {
-                            return const Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: CircularProgressIndicator(),
-                            );
-                          }
-                          return const SizedBox();
-                        }),
+                        )
                       ],
                     ),
-                  );
-                }),
-              ));
-        });
-  }
-
-  _showdialogpickertime(BuildContext context) {
-    DateTime endDateObj = DateTime.now();
-    DateTime startDateObj = endDateObj.subtract(const Duration(days: 30));
-    ticketbegin =
-        '${startDateObj.day}/${startDateObj.month}/${startDateObj.year}';
-    ticketend = '${endDateObj.day}/${endDateObj.month}/${endDateObj.year}';
-    showDialog(
-        context: context,
-        builder: ((BuildContext context) {
-          return _dialog(
-            color: Colors.grey[100],
-            height: 0.7,
-            width: 0.8,
-            widget: Wrap(
-              children: [
-                Align(
-                  alignment: Alignment.center,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 16),
-                        child: Text(
-                          'Select Ticket Time Created',
-                          style: TextStyle(
-                              fontSize: textLarge, fontWeight: FontWeight.bold),
-                        ),
+                    Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.all(10),
+                      child: TextField(
+                        onSubmitted: (value) {
+                          if (controller.text.isEmpty) {
+                            _cubit.fetchAgentByName("");
+                            return;
+                          }
+                          _cubit.fetchAgentByName(controller.text);
+                        },
+                        controller: controller,
+                        onChanged: (value) {
+                          _cubit.searchLocalAgent(value);
+                        },
+                        decoration: InputDecoration(
+                            labelText: 'Search',
+                            suffixIcon: GestureDetector(
+                                onTap: () {
+                                  if (controller.text.isEmpty) {
+                                    _cubit.fetchAgentByName("");
+                                    return;
+                                  }
+                                  _cubit.fetchAgentByName(controller.text);
+                                },
+                                child: const Icon(Icons.search_sharp))),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 16),
-                        child: Text(
-                          'Begin :',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: textMedium),
-                        ),
-                      ),
-                      Container(
-                        height: MediaQuery.of(context).size.height * 0.2,
-                        child: CupertinoDatePicker(
-                          minimumYear: startDateObj.year,
-                          minimumDate: startDateObj,
-                          maximumDate: endDateObj,
-                          maximumYear: endDateObj.year,
-                          dateOrder: DatePickerDateOrder.dmy,
-                          initialDateTime: startDateObj,
-                          mode: CupertinoDatePickerMode.date,
-                          onDateTimeChanged: (DateTime startdate) {
-                            setState(() {
-                              ticketbegin =
-                                  DateFormat('dd/MM/yyyy').format(startdate);
-                            });
-                          },
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 16, horizontal: 16),
-                        child: Text(
-                          'End :',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: textMedium),
-                        ),
-                      ),
-                      Container(
-                        height: MediaQuery.of(context).size.height * 0.2,
-                        child: CupertinoDatePicker(
-                            minimumDate: startDateObj,
-                            minimumYear: startDateObj.year,
-                            maximumYear: endDateObj.year,
-                            maximumDate: endDateObj,
-                            dateOrder: DatePickerDateOrder.dmy,
-                            initialDateTime: endDateObj,
-                            mode: CupertinoDatePickerMode.date,
-                            onDateTimeChanged: (DateTime enddate) {
-                              setState(() {
-                                ticketend = DateFormat('dd/MM/yyyy')
-                                    .format(enddate)
-                                    .toString();
-                              });
-                            }),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Padding(
-                              padding: const EdgeInsets.only(
-                                  right: 20, top: 0, bottom: 10),
-                              child: _button(
-                                  text: 'Cancel',
-                                  onpressed: _canceldatetime(),
-                                  colortext: kBlackColor,
-                                  colorbutton: k9E9E9E)),
-                          Padding(
-                            padding: const EdgeInsets.only(
-                                top: 0, bottom: 10, right: 20, left: 7),
-                            child: ElevatedButton(
-                              onPressed: () {
-                                setState(() {
-                                  txtdate.text = '$ticketbegin - $ticketend';
-                                  Navigator.pop(context);
-                                });
-                              },
-                              style: ElevatedButton.styleFrom(
-                                  shape: const StadiumBorder(),
-                                  primary: Colors.green[400]),
-                              child: const Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 5),
-                                child: Text(
-                                  'Confirm',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w500),
-                                ),
+                    ),
+                    BlocBuilder<TicketsCubit, TicketsState>(
+                        builder: (contextBuilder, state) {
+                      if (state.status == StateStatus.searchSuccess) {
+                        List<dynamic> agents = state.searchedAgents;
+                        if (agents.isEmpty) {
+                          return const Center(
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Text(
+                                "Empty data",
+                                style: TextStyle(
+                                    color: Colors.grey,
+                                    fontStyle: FontStyle.italic),
                               ),
                             ),
-                          ),
-                        ],
-                      )
-                    ],
-                  ),
+                          );
+                        }
+                        return Expanded(
+                          child: ListView.builder(
+                              shrinkWrap: true,
+                              itemCount: agents.length,
+                              scrollDirection: Axis.vertical,
+                              itemBuilder: (context, index) {
+                                return Container(
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 22),
+                                  child: Column(
+                                    children: [
+                                      InkWell(
+                                        onTap: () async {
+                                          if (type == AGENT_ASSIGNEE) {
+                                            _idAssigneeSelected = (agents[index]
+                                                    ['id'])
+                                                .toString();
+                                            _nameAssigneeSelected =
+                                                agents[index]['fullname'];
+                                          } else {
+                                            _idRequesterSelected =
+                                                (agents[index]['id'])
+                                                    .toString();
+                                            _nameRequesterSelected =
+                                                agents[index]['fullname'];
+                                          }
+                                          await _cubit.selectAgent();
+                                          controller.text = "";
+                                          Navigator.pop(context);
+                                        },
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 8),
+                                          decoration: const BoxDecoration(
+                                              borderRadius: BorderRadius.all(
+                                                  Radius.circular(12))),
+                                          child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              (agents[index]['picture'] !=
+                                                          null &&
+                                                      agents[index]
+                                                              ['picture'] !=
+                                                          "")
+                                                  ? Container(
+                                                      margin:
+                                                          const EdgeInsets.only(
+                                                              right: 8),
+                                                      height: 30,
+                                                      width: 30,
+                                                      child: CircleAvatar(
+                                                        backgroundImage:
+                                                            NetworkImage(
+                                                                "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}"),
+                                                      ),
+                                                    )
+                                                  : Container(
+                                                      margin:
+                                                          const EdgeInsets.only(
+                                                              right: 8),
+                                                      height: 30,
+                                                      width: 30,
+                                                      child: const Icon(
+                                                          Icons.person)),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                                  Text(
+                                                    agents[index]["fullname"],
+                                                    style: const TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 12),
+                                                  ),
+                                                  const Padding(
+                                                      padding: EdgeInsets.only(
+                                                          bottom: 4)),
+                                                  Text(
+                                                    agents[index]["email"],
+                                                    style: const TextStyle(
+                                                        color: Colors.black,
+                                                        fontSize: 12),
+                                                  ),
+                                                ],
+                                              )
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const Divider(
+                                        color: Colors.grey,
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }),
+                        );
+                      }
+                      if (state.status == StateStatus.searchLoading) {
+                        return const Padding(
+                          padding: EdgeInsets.all(8.0),
+                          child: CircularProgressIndicator(),
+                        );
+                      }
+                      return const SizedBox();
+                    }),
+                  ],
                 ),
-              ],
-            ),
-          );
-        }));
+              ));
+        });
+    if (_cubit.localAgentFromDepartment.isEmpty) _cubit.fetchAgentByName("");
   }
 
   _dialog({required color, required height, required width, required widget}) {
@@ -1589,7 +1521,6 @@ class _TicketScreenState extends State<TicketScreen> {
   String? _nameAssigneeSelected;
   String? _valuedepartment;
   String? _valueassignee;
-  String? _valuepriority;
   String? _valuecategory;
   String? _valuelastupdate;
   String? _valueoldestupdate;

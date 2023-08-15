@@ -14,6 +14,7 @@ import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
+
 import '../../components/text_customize.dart';
 import '../../libs/widgets/empty_data_widget.dart';
 import '../../service/socket/socket_service_chat.dart';
@@ -21,8 +22,11 @@ import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
-  ChatsScreen({Key? key, this.scrollController}) : super(key: key);
   ScrollController? scrollController;
+  ChatsScreen({
+    this.scrollController,
+    Key? key,
+  }) : super(key: key);
   @override
   _ChatsScreenState createState() => _ChatsScreenState();
 }
@@ -30,6 +34,7 @@ class ChatsScreen extends StatefulWidget {
 class _ChatsScreenState extends State<ChatsScreen>
     with TickerProviderStateMixin {
   late TabController _tabbarController;
+  final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
   bool rmIcons = false;
@@ -44,17 +49,16 @@ class _ChatsScreenState extends State<ChatsScreen>
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
-  
+
   void setupScrollController() {
-    print('it keeps scrolling');
     if (mounted) {
-      if (widget.scrollController!.position.pixels ==
-          widget.scrollController!.position.maxScrollExtent) {
+      print(widget.scrollController?.position.extentAfter);
+      if (widget.scrollController?.position.pixels ==
+          widget.scrollController?.position.maxScrollExtent) {
         _cubit.loadMoreChats();
       }
     }
   }
-
 
   @override
   void initState() {
@@ -68,6 +72,7 @@ class _ChatsScreenState extends State<ChatsScreen>
       vsync: this,
       initialIndex: 0,
     );
+    // _tabbarController.addListener(addListenertabController);
   }
 
   void debouncing({required Function() function, int waitForMs = 1000}) {
@@ -100,72 +105,144 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
-    return Scaffold(
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: kAppBar,
-        title: appBarTitle,
-        centerTitle: true,
-        leadingWidth: 54,
-        actions: <Widget>[
-          IconButton(
-              icon: actionIcon,
-              onPressed: () {
-                setState(() {
-                  if (actionIcon.icon == Icons.search) {
-                    actionIcon = const Icon(Icons.close);
-                    appBarTitle = TextField(
-                      controller: _controller,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: InputDecoration(
-                        prefixIcon: IconButton(
-                          icon: const Icon(Icons.search),
-                          onPressed: () {
-                            debouncing(
-                              function: () {
-                                print(
-                                    'get search from keyword: ${_controller.text}');
-                                _cubit.searchContactsCubit(
-                                    data: _controller.text);
-                              },
-                            );
+    return BlocBuilder<ChatCubit, ChatState>(
+      builder: (context, state) {
+        return Scaffold(
+          appBar: AppBar(
+            elevation: 0,
+            backgroundColor: kAppBar,
+            title: appBarTitle,
+            centerTitle: true,
+            leadingWidth: 54,
+            actions: <Widget>[
+              IconButton(
+                  icon: actionIcon,
+                  onPressed: () {
+                    setState(() {
+                      if (this.actionIcon.icon == Icons.search) {
+                        this.actionIcon = const Icon(Icons.close);
+                        this.appBarTitle = TextField(
+                          onChanged: (value) {
+                            if (value.isEmpty) {
+                              _cubit.searchContactsCubit(
+                                  data: _controller.text);
+                            }
                           },
-                          color: Colors.white,
-                        ),
-                        hintText: "Search...",
-                        contentPadding:
-                            const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
-                        hintStyle: const TextStyle(color: Colors.white),
-                        enabledBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                        focusedBorder: const UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.white),
-                        ),
-                      ),
-                    );
-                  } else {
-                    actionIcon = const Icon(Icons.search);
-                    appBarTitle = const Text("Messenger");
-                    _controller.text = "";
-                    _cubit.fetchChats(refresh: true);
-                  }
-                });
-              })
-        ],
-      ),
-      body: SafeArea(
-          child: Stack(children: [
-        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: SafeArea(child: _buildBody(context)),
+                          controller: _controller,
+                          style: const TextStyle(color: Colors.white),
+                          onSubmitted: (value) {
+                            _cubit.searchContactsCubit(data: _controller.text);
+                          },
+                          decoration: InputDecoration(
+                            prefixIcon: IconButton(
+                              icon: const Icon(Icons.search),
+                              onPressed: () {
+                                debouncing(
+                                  function: () {
+                                    print(
+                                        'get search from keyword: ${_controller.text}');
+                                    _cubit.searchContactsCubit(
+                                        data: _controller.text);
+                                  },
+                                );
+                              },
+                              color: Colors.white,
+                            ),
+                            hintText: "Search...",
+                            contentPadding:
+                                const EdgeInsets.fromLTRB(0, 15.0, 0, 0),
+                            hintStyle: const TextStyle(color: Colors.white),
+                            enabledBorder: const UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white),
+                            ),
+                            focusedBorder: const UnderlineInputBorder(
+                              borderSide: BorderSide(color: Colors.white),
+                            ),
+                          ),
+                        );
+                      } else {
+                        actionIcon = const Icon(Icons.search);
+                        appBarTitle = const Text("Messenger");
+                        _controller.text = "";
+                        _cubit.fetchChats(refresh: true, index: state.index);
+                      }
+                    });
+                  })
+            ],
           ),
-        ]),
-      ])),
+          body: SafeArea(
+              child: Stack(children: [
+            Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Expanded(
+                child: SafeArea(child: _buildBody(context)),
+              ),
+            ]),
+          ])),
+          // floatingActionButton: SpeedDial(
+          //   // visible: authorize.IsView(
+          //   //     'dashboard_cskh'), // Check isView not show floating
+          //   icon: Icons.call,
+          //   spacing: 3,
+          //   overlayColor: Colors.white,
+          //   backgroundColor: Colors.green,
+          //   animatedIconTheme: const IconThemeData.fallback(),
+          //   shape: const CircleBorder(),
+          //   onPress: () => Navigator.push(
+          //     context,
+          //     CupertinoPageRoute(
+          //       builder: (context) => CallContent(helper),
+          //     ),
+          //   ),
+          //   // children: [
+          //   //   SpeedDialChild(
+          //   //     child: !rmIcons ? const Icon(Icons.call) : null,
+          //   //     backgroundColor: const Color.fromARGB(255, 98, 59, 241),
+          //   //     foregroundColor: Colors.white,
+          //   //     onTap: () => Navigator.push(
+          //   //       context,
+          //   //       CupertinoPageRoute(
+          //   //         builder: (context) => CallContent(helper),
+          //   //       ),
+          //   //     ),
+          //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+          //   //   ),
+          //   //   SpeedDialChild(
+          //   //     child: !rmIcons ? const Icon(Icons.account_circle) : null,
+          //   //     backgroundColor: Colors.red,
+          //   //     foregroundColor: Colors.white,
+          //   //     //label: 'First',
+          //   //     onTap: () => setState(() => rmIcons = !rmIcons),
+          //   //     onLongPress: () => debugPrint('FIRST CHILD LONG PRESS'),
+          //   //   ),
+          //   //   SpeedDialChild(
+          //   //     child: !rmIcons ? const Icon(Icons.brush) : null,
+          //   //     backgroundColor: Colors.deepOrange,
+          //   //     foregroundColor: Colors.white,
+          //   //     onTap: () => debugPrint('SECOND CHILD'),
+          //   //   ),
+          //   // ],
+          // ),
+        );
+      },
     );
   }
 
   Widget _buildBody(BuildContext ctt) {
+    // void onTap(ChatMessage chats) {
+    //   Navigator.push(
+    //     context,
+    //     CupertinoPageRoute(
+    //       builder: (context) => BlocProvider(
+    //         create: (context) => ChatPageCubit(
+    //             SocketChat(), ChatRepository(), TicketRepository()),
+    //         child: ChatPage(chats: chats, idKey: chats.id_key),
+    //       ),
+    //     ),
+    //   ).then((value) {
+    //     _cubit.fetchChats(refresh: false);
+    //   });
+    // }
+
     return RefreshIndicator(onRefresh: () async {
       _cubit.fetchChats(refresh: true);
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
@@ -176,19 +253,19 @@ class _ChatsScreenState extends State<ChatsScreen>
       isLoading = true;
 
       if (state.status == StateStatus.loadingShadow) {
-        return Padding(
-          padding: const EdgeInsets.only(top: 20),
-          child: Stack(
-            children: [
-              // posts = state.chats;
-              Container(
+        return Stack(
+          children: [
+            // posts = state.chats;
+            AbsorbPointer(
+              absorbing: true,
+              child: Container(
                 color: Colors.white,
                 child: Column(
                   children: [
                     Material(
                       color: Colors.grey[200],
                       child: SizedBox(
-                        height: SizeExtension.sizeBox(20),
+                        height: 30,
                         child: TabBar(
                           indicatorColor: kThemeApp,
                           labelColor: Colors.black,
@@ -219,9 +296,9 @@ class _ChatsScreenState extends State<ChatsScreen>
                   ],
                 ),
               ),
-              loadingWidget(title: 'Loading...')
-            ],
-          ),
+            ),
+            loadingWidget(title: 'Loading...')
+          ],
         );
       }
 
@@ -231,9 +308,9 @@ class _ChatsScreenState extends State<ChatsScreen>
           child: Column(
             children: [
               Material(
-                color: const Color.fromARGB(255, 245, 245, 245),
+                color: Colors.grey[200],
                 child: SizedBox(
-                  height: SizeExtension.sizeBox(45),
+                  height: 30,
                   child: TabBar(
                     onTap: (index) {
                       switch (index) {
@@ -308,39 +385,41 @@ class _ChatsScreenState extends State<ChatsScreen>
       onRefresh: () async {
         _cubit.fetchChats(refresh: true, index: index ?? 0);
       },
-      child: Padding(
-        padding: const EdgeInsets.only(top: 20),
-        child: ListView.builder(
-          shrinkWrap: true,
-          controller: widget.scrollController,
-          itemBuilder: (context, index) {
-            if (index == state.chats.length) {
-              return Container(
-                color: Colors.white,
-                child: Align(
-                    alignment: Alignment.center,
-                    child: (state.canLoadmore == true)
-                        ? Container(
-                            margin: const EdgeInsets.symmetric(vertical: 15.0),
-                            child: const CircularProgressIndicator(
-                              color: kThemeApp,
-                            ),
-                          )
-                        : const Text(
-                            'No chat to load!',
-                            style: TextStyle(
-                                fontSize: 14.0, color: Colors.black54),
-                          )),
-              );
-            }
-            return ChatCard(
+      child: ListView.builder(
+        padding: const EdgeInsets.only(top: 16.0),
+        shrinkWrap: true,
+        controller: widget.scrollController,
+        itemBuilder: (context, index) {
+          if (index == state.chats.length) {
+            return Container(
+              color: Colors.white,
+              child: Align(
+                  alignment: Alignment.center,
+                  child: (state.canLoadmore == true)
+                      ? Container(
+                          margin: const EdgeInsets.symmetric(vertical: 15.0),
+                          child: const CircularProgressIndicator(
+                            color: kThemeApp,
+                          ),
+                        )
+                      : const Text(
+                          'No chat to load!',
+                          style:
+                              TextStyle(fontSize: 14.0, color: Colors.black54),
+                        )),
+            );
+          }
+          return Padding(
+            padding: const EdgeInsets.only(top: 0.0),
+            child: ChatCard(
                 chats: state.chats[index],
                 press: () {
                   onTap(context, state, index);
-                });
-          },
-          itemCount: state.chats.length + 1,
-        ),
+                  // onTap(state.chats[index]);
+                }),
+          );
+        },
+        itemCount: state.chats.length + 1,
       ),
     );
   }

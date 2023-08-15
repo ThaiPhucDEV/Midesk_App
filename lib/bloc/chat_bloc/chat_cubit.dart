@@ -10,7 +10,7 @@ class ChatCubit extends Cubit<ChatState> {
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
     socket.listenMessages((messages) {
-      fetchChats(refresh: false);
+      fetchChats(refresh: false, index: state.index);
       // if (state.status == StateStatus.loaded) {
       //   var msg = state.chats.toList();
 
@@ -81,7 +81,6 @@ class ChatCubit extends Cubit<ChatState> {
     if (shadow == true) {
       emit(state.copyWith(status: StateStatus.loadingShadow));
     }
-
     ChatRepository().fetchChat(page: page, index: index).then((response) {
       // emit(state.copyWith(status: StateStatus.loadingShadow));
       var newData = response['data']['data'] != null
@@ -93,7 +92,6 @@ class ChatCubit extends Cubit<ChatState> {
       int to = (response['data']['to']) != null
           ? response['data']['to']
           : response['data']['total'];
-      ;
       if (to == total) {
         emit(state.copyWith(canLoadmore: false));
       } else {

@@ -85,6 +85,7 @@ class AuthenticationBloc
     prefsMode.remove("profile");
     MifoneSdkFlutter.instance.handleUnregistered();
     prefsMode.remove("key-sip");
+    //prefsMode.clear();
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 

@@ -28,14 +28,14 @@ class ContactScreen extends StatefulWidget {
 
 class _ContactScreenState extends State<ContactScreen> {
   bool? isVisib = false;
-  late ContactsCubit _bloc;
+  late ContactsCubit _cubit;
   final Authorize authorize = Authorize();
   TextEditingController _controller = TextEditingController();
   @override
   void initState() {
     _controller = TextEditingController();
-    _bloc = BlocProvider.of<ContactsCubit>(context);
-    _bloc.fetchContacts();
+    _cubit = BlocProvider.of<ContactsCubit>(context);
+    _cubit.fetchContacts();
     super.initState();
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     authorize.init(userMap);
@@ -50,7 +50,7 @@ class _ContactScreenState extends State<ContactScreen> {
   );
   void onSearch() {
     print('get search from keyword: ${_controller.text}');
-    _bloc.searchContactsCubit(data: _controller.text);
+    _cubit.searchContactsCubit(data: _controller.text);
   }
 
   void _scrollListener() {
@@ -58,7 +58,7 @@ class _ContactScreenState extends State<ContactScreen> {
       print(widget.scrollController?.position.extentAfter);
       if (widget.scrollController?.position.pixels ==
           widget.scrollController?.position.maxScrollExtent) {
-        _bloc.loadMoreContacts();
+        _cubit.loadMoreContacts();
       }
     }
   }
@@ -118,7 +118,7 @@ class _ContactScreenState extends State<ContactScreen> {
                     actionIcon = const Icon(Icons.search);
                     appBarTitle = const Text(AppString.textContact);
                     _controller.text = "";
-                    _bloc.fetchContacts();
+                    _cubit.fetchContacts();
                   }
                 });
               })
@@ -130,7 +130,7 @@ class _ContactScreenState extends State<ContactScreen> {
               onPressed: () {
                 Navigator.of(context)
                     .pushNamed(RoutePaths.screen_NewContact)
-                    .whenComplete(() => _bloc.fetchContacts());
+                    .whenComplete(() => _cubit.fetchContacts());
               },
               child: const Icon(Icons.add),
             )
@@ -255,7 +255,7 @@ class _ContactScreenState extends State<ContactScreen> {
         return Stack(children: [
           RefreshIndicator(
             onRefresh: () async {
-              _bloc.fetchContacts(refresh: true);
+              _cubit.fetchContacts(refresh: true);
             },
             child: (state.contacts.isNotEmpty)
                 ? ListView.builder(
@@ -287,9 +287,10 @@ class _ContactScreenState extends State<ContactScreen> {
                       return InkWell(
                         onTap: () {
                           Navigator.pushNamed(
-                              context, RoutePaths.screen_inforContact,
-                              arguments: ArgInforContact(
-                                  id: state.contacts[index].id));
+                                  context, RoutePaths.screen_inforContact,
+                                  arguments: ArgInforContact(
+                                      id: state.contacts[index].id))
+                              .then((value) => _cubit.fetchContacts());
                           context
                               .read<TicketsCubit>()
                               .changeIdcontact(state.contacts[index].id);

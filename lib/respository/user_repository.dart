@@ -46,8 +46,8 @@ class UserRepository {
     Map<String, dynamic> jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
     PreferenceUtils.setString("profile", user);
-    print('------USER-------');
-    print(user.toString());
+    // print('------USER-------');
+    // print(user.toString());
     return jsonInput['data']['access_token'];
   }
   

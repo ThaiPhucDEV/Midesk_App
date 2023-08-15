@@ -318,9 +318,9 @@ class ContactAPI {
   deleteContact(int id) async {
     try {
       var rs = await _apiDioHttpProvider.dioDeleteRequest('v3/contact/$id');
-
       return rs;
     } catch (e) {
+      print("Delete RESPONSE $e");
       return Future.error(e);
     }
   }

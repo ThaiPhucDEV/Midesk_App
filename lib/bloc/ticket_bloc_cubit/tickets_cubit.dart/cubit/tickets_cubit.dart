@@ -6,6 +6,7 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:tiengviet/tiengviet.dart';
 
 import '../../../../model/home/ticket/ticket/tags.dart';
 import '../../../../model/user/User.dart';
@@ -16,27 +17,10 @@ import '../../../../utils/preference_utils.dart';
 
 part 'tickets_state.dart';
 
-class SearchAgentCubit extends Cubit<SearchState> {
-  late TicketRepository repository;
-
-  SearchAgentCubit(super.initialState);
-
-  Future<void> fetchAgentByName(String name) async {
-    emit(LoadingState());
-    repository = TicketRepository();
-    List<dynamic> data = await repository.fetchAgentByNameRepo(name);
-    print('DATA  AGENT SEACH: ${data}');
-    emit(AgentSearchByName(data));
-  }
-
-  Future<void> selectAgent() async {
-    emit(SelectAgent());
-  }
-}
-
 class TicketsCubit extends Cubit<TicketsState> {
   final SocketChat socket;
   final TicketRepository repository;
+  String? time;
 
   static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
   TicketsCubit(this.repository, this.socket) : super(TicketsState());
@@ -54,22 +38,36 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
-  // getIsHideBottom() {
-  //   return state.isHideBottom;
-  // }
+  List<dynamic> localAgents = [];
 
-  // emitHide(bool data) {
-  //   print(data.toString() + 'data.toString()');
-  //   emit(state.copyWith(isHideBottom: data));
-  // }
+  Future<void> searchLocalAgent(String name) async {
+    emit(state.copyWith(status: StateStatus.searchLoading));
+    List<dynamic> tmp = [];
+    for (var element in localAgents) {
+      if (TiengViet.parse(element['fullname'].toString())
+          .toLowerCase()
+          .contains(TiengViet.parse(name.toLowerCase()))) {
+        tmp.add(element);
+      }
+    }
+    emit(TicketsState(status: StateStatus.searchSuccess, searchedAgents: tmp));
+  }
+
+  List<dynamic> localAgentFromDepartment = [];
 
   Future<void> fetchAgentByName(String name) async {
     emit(state.copyWith(status: StateStatus.searchLoading));
-    try {
-      List<dynamic> data = await repository.fetchAgentByNameRepo(name);
-      state.searchedAgents = data;
+    if (localAgentFromDepartment.isNotEmpty) {
       emit(TicketsState(
-          status: StateStatus.searchSuccess, searchedAgents: data));
+          status: StateStatus.searchSuccess,
+          searchedAgents: localAgentFromDepartment));
+      return;
+    }
+    try {
+      localAgents = await repository.fetchAgentByNameRepo(name);
+      state.searchedAgents = localAgents;
+      emit(TicketsState(
+          status: StateStatus.searchSuccess, searchedAgents: localAgents));
     } catch (e) {
       state.searchedAgents = [];
       emit(TicketsState(
@@ -226,31 +224,37 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   int unsolvedCount = 0;
-  int newCount = 0;
-  int closedCount = 0;
+  int solvedCount = 0;
+  int unsolvedDepartment = 0;
   int notAssignCount = 0;
   int pendingCount = 0;
 
   Future getTotalTicketcubit() async {
-    await repository.getTotalTicketRepo().then((value) {
+    await repository.getTotalTicketRepo().then((value) async {
       print('===GET COUNT TICKET');
       List<dynamic> dataCount = value['data']['data2'];
       unsolvedCount = dataCount[0]['MyUnsolved'] as int;
-      newCount = 2;
-      closedCount = dataCount[7]['ClosedTickets'] as int;
+      solvedCount = (await repository.getTicketFilter(
+              null, null, null, ['solved'], null, null, null))
+          .length;
+      unsolvedDepartment = dataCount[1]['UnsolvedTeam'] as int;
       notAssignCount = dataCount[2]['ticketUnassinged'] as int;
       pendingCount = dataCount[3]['PendingTickets'] as int;
       emit(state.copyWith(
           status: StateStatus.success, dataTotal: value['data']['data2']));
       dataTotal = value['data']['data2'];
     }).onError((String error, stackTrace) {
-      emit(state.copyWith(status: StateStatus.failure, message: error));
+      emit(state.copyWith(dataTotal: state.dataTotal));
     });
   }
 
   initial(int id) async {
-    await Future.wait(
-        [fetchTickets(id: id), getTotalTicketcubit(), fetchDepartmentsCubit()]);
+    await fetchAgentByName("");
+    await Future.wait([
+      fetchTickets(id: id),
+      getTotalTicketcubit(),
+      fetchDepartmentsCubit(),
+    ]);
   }
 
   changeTicketFilter(TicketsFilter filters, int? id) async {
@@ -352,14 +356,40 @@ class TicketsCubit extends Cubit<TicketsState> {
       //initValue
       {bool refresh = false,
       TicketsFilter? filter,
-      int? id}) async {
+      int? id,
+      String? time}) async {
     emit(state.copyWith(page: 1));
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
       limit = 10;
     }
+    TicketsCubit.valueFilterSelected = filter ?? TicketsFilter.yourUnresolved;
+    String? startDate;
+    String? endDate;
+    if (time != null) {
+      DateTime endDateObj = DateTime.now();
+      DateTime? startDateObj;
+      switch (time) {
+        case "Today":
+          startDateObj = endDateObj;
+          break;
+        case "1 week":
+          startDateObj = endDateObj.subtract(const Duration(days: 7));
+          break;
+        case "1 month":
+          startDateObj = endDateObj.subtract(const Duration(days: 30));
+          break;
+      }
+      startDate =
+          "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+      endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+    }
     await repository
-        .fetchTicketsRepo(id: id ?? 0, filter: state.filter, page: 1)
+        .fetchTicketsRepo(
+            id: id ?? 0,
+            filter: filter ?? TicketsFilter.yourUnresolved,
+            page: 1,
+            date: (startDate != null) ? "$startDate<=>$endDate" : null)
         .then((value) {
       List<Tickets>? data2 = value['data']['data'] != null
           ? (value['data']['data'] as List)

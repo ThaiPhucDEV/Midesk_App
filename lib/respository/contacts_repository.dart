@@ -1,14 +1,10 @@
 // ignore_for_file: unused_catch_clause
 
 import 'dart:async';
-
-import 'package:dio/dio.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/network/api_provider/contacts_api.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/network/rest_api.dart';
-import 'package:midesk/network/timeoutException.dart';
-
 import '../model/home/contacts/contact.dart';
 import '../model/home/contacts/contacts.dart';
 import '../model/home/ticket/ticket/tags.dart';
@@ -16,7 +12,7 @@ import '../utils/app_string.dart';
 
 class ContactsRepo {
   ContactAPI api = ContactAPI();
-  DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
+  final DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
 
 // list contacts
   Future fetchContacts({int page = 1}) async {

@@ -39,7 +39,7 @@ class LoadingShimmer {
           highlightColor: Colors.grey[100]!,
           child: ListView.builder(
             itemBuilder: (_, index) {
-              if (TypeLoading.ticket == type) {
+              if (type == TypeLoading.ticket) {
                 return Padding(
                     padding: const EdgeInsets.symmetric(
                         horizontal: 4.0, vertical: 4.0),
@@ -563,6 +563,16 @@ class LoadingShimmer {
   }
 
   itemShimmer({required double height, double? width}) {
+    return Container(
+      decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.all(Radius.circular(12.0))),
+      height: height,
+      width: width,
+    );
+  }
+
+  itemShimmerTabbar({required double height, double? width}) {
     return Container(
       decoration: const BoxDecoration(
           color: Colors.white,

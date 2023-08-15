@@ -123,6 +123,11 @@ class _ScreenProfileState extends State<ScreenProfile> {
           return LoadingShimmer.loadingShimmer(
               type: TypeLoading.profileContact, typeScr: widget.type);
         }
+        if (state.status == StateStatusContact.failure) {
+          return Center(
+            child: Text('${state.message},Try again!'),
+          );
+        }
         companyController.text =
             state.contact.getCustomer.map((e) => (e.fullname)).join(", ");
         positionController.text = state.contact.position;
@@ -195,18 +200,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   itemTags(String title, dynamic color, ContactsState state, String titleItem,
       {int? id}) {
-    return IntrinsicWidth(
-      child: GestureDetector(
-        onTap: () async {
-          if (titleItem == "Tag") {
-            await cubit.removeTagAgent(id: state.contact.id, idTag: id);
-          } else if (titleItem == "Relationship") {
-            await cubit.removeAddPosGroupRela(
-                id: state.contact.id, deleteRela: 1);
-          } else {
-            await cubit.removeTagAgent(id: state.contact.id, idAgent: id);
-          }
-        },
+    return GestureDetector(
+      child: IntrinsicWidth(
         child: Container(
             decoration: BoxDecoration(
                 color: color,
@@ -224,10 +219,24 @@ class _ScreenProfileState extends State<ScreenProfile> {
                   ),
                 ),
                 if (state.isEdit == true)
-                  const Padding(
-                    padding: EdgeInsets.only(left: 4.0),
-                    child: Icon(Icons.highlight_remove_outlined,
-                        size: 15, color: kWhiteColor),
+                  GestureDetector(
+                    onTap: () async {
+                      if (titleItem == "Tag") {
+                        await cubit.removeTagAgent(
+                            id: state.contact.id, idTag: id);
+                      } else if (titleItem == "Relationship") {
+                        await cubit.removeAddPosGroupRela(
+                            id: state.contact.id, deleteRela: 1);
+                      } else {
+                        await cubit.removeTagAgent(
+                            id: state.contact.id, idAgent: id);
+                      }
+                    },
+                    child: const Padding(
+                      padding: EdgeInsets.only(left: 4.0),
+                      child: Icon(Icons.highlight_remove_outlined,
+                          size: 15, color: kWhiteColor),
+                    ),
                   )
               ],
             )),
@@ -402,7 +411,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
         _buildItem(
             '${AppString.textFacebook}:',
-            Text(
+            SelectableText(
               state.contact.facebookName.toString(),
             ),
             dialogEdit(context,
@@ -419,7 +428,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             state),
         _buildItem(
             '${AppString.textZalo}:',
-            Text(state.contact.zaloName),
+            SelectableText(state.contact.zaloName),
             dialogEdit(context,
                 title: AppString.textZalo,
                 controller: zaloController, submit: () {
@@ -434,7 +443,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             state),
         _buildItem(
             "${AppString.textPosition}:",
-            Text(state.contact.position),
+            SelectableText(state.contact.position),
             dialogEdit(context,
                 title: AppString.textPosition,
                 controller: positionController, submit: () {
@@ -449,7 +458,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             state),
         _buildItem(
             "${AppString.textAddress}:",
-            Text(state.contact.address),
+            SelectableText(state.contact.address),
             dialogEdit(context,
                 title: AppString.textAddress,
                 controller: addressController, submit: () {
@@ -538,12 +547,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
             state),
         _buildItem(
             AppString.textCreatedTime,
-            Text(DateCommon.convertTimeStampToHumanDate(
+            SelectableText(DateCommon.convertTimeStampToHumanDate(
                 state.contact.dateCreate)),
             const SizedBox(),
             state),
-        _buildItem(AppString.textCreatedBy, Text(state.contact.createByUpdate),
-            const SizedBox(), state)
+        _buildItem(
+            AppString.textCreatedBy,
+            SelectableText(state.contact.createByUpdate),
+            const SizedBox(),
+            state)
       ]),
     );
   }
@@ -572,35 +584,35 @@ class _ScreenProfileState extends State<ScreenProfile> {
       );
   _buildItemGroup(dynamic title, var color, ContactsState state) {
     return IntrinsicWidth(
-      child: GestureDetector(
-        onTap: () async {
-          await cubit.removeAddPosGroupRela(
-              id: state.contact.id, deleteGroup: 1);
-        },
-        child: Container(
-          decoration: BoxDecoration(
-              color: color,
-              borderRadius: const BorderRadius.all(Radius.circular(12.0))),
-          padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title.toString(),
-                  textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: kWhiteColor),
-                ),
+      child: Container(
+        decoration: BoxDecoration(
+            color: color,
+            borderRadius: const BorderRadius.all(Radius.circular(12.0))),
+        padding: const EdgeInsets.symmetric(vertical: 2.0, horizontal: 10.0),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title.toString(),
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: kWhiteColor),
               ),
-              state.isEdit == false
-                  ? const SizedBox()
-                  : const Padding(
+            ),
+            state.isEdit == false
+                ? const SizedBox()
+                : GestureDetector(
+                    onTap: () async {
+                      await cubit.removeAddPosGroupRela(
+                          id: state.contact.id, deleteGroup: 1);
+                    },
+                    child: const Padding(
                       padding: EdgeInsets.only(left: 4.0),
                       child: Icon(Icons.highlight_remove_sharp,
                           size: 15, color: kWhiteColor),
-                    )
-            ],
-          ),
+                    ),
+                  )
+          ],
         ),
       ),
     );
@@ -611,12 +623,13 @@ class _ScreenProfileState extends State<ScreenProfile> {
       required ContactsState state,
       required int index}) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       // crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
           width: 100,
-          child: Text(
+          child: SelectableText(
             number,
             style:
                 const TextStyle(fontSize: 13, overflow: TextOverflow.ellipsis),
@@ -761,6 +774,12 @@ class _ScreenProfileState extends State<ScreenProfile> {
     );
   }
 
+  bool isValidEmail(String email) {
+    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
+    RegExp regExp = RegExp(emailPattern);
+    return regExp.hasMatch(email);
+  }
+
   InkWell createNewCompany(BuildContext context) {
     return InkWell(
       child: iconAdd(),
@@ -774,58 +793,61 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 margin: const EdgeInsets.all(20),
                 child: Form(
                   key: _formkey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12.0),
-                        child: Text(
-                          'Add New Customer',
-                          style: TextStyleCustom.dynamicBoldTextStyle(
-                              fontSize: 20),
-                        ),
-                      ),
-                      textFieldCreateCompany(
-                          title: "Name", controller: nameCompanyCtroller),
-                      textFieldCreateCompany(
-                          title: "Phone",
-                          type: TextInputType.number,
-                          controller: phoneCompanyCtroller),
-                      textFieldCreateCompany(
-                          title: "Email", controller: emailCompanyCtroller),
-                      textFieldCreateCompany(
-                          title: "Address", controller: addressCompanyCtroller),
-                      const SizedBox(
-                        height: 10,
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          TextButton(
-                            child: Text(AppString.textCancel.toUpperCase()),
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12.0),
+                          child: Text(
+                            'Add New Customer',
+                            style: TextStyleCustom.dynamicBoldTextStyle(
+                                fontSize: 20),
                           ),
-                          TextButton(
-                            child: const Text(AppString.textOk),
-                            onPressed: () {
-                              if (_formkey.currentState!.validate()) {
+                        ),
+                        textFieldCreateCompany(
+                            title: "Name", controller: nameCompanyCtroller),
+                        textFieldCreateCompany(
+                            title: "Phone",
+                            type: TextInputType.number,
+                            controller: phoneCompanyCtroller),
+                        textFieldCreateCompany(
+                            title: "Email", controller: emailCompanyCtroller),
+                        textFieldCreateCompany(
+                            title: "Address",
+                            controller: addressCompanyCtroller),
+                        const SizedBox(
+                          height: 10,
+                        ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              child: Text(AppString.textCancel.toUpperCase()),
+                              onPressed: () {
                                 Navigator.pop(context);
-                                cubit.createCompany(
-                                    textName: nameCompanyCtroller.text,
-                                    textPhone: phoneCompanyCtroller.text,
-                                    textEmail: emailCompanyCtroller.text,
-                                    textAddress: addressCompanyCtroller.text,
-                                    id: widget.id);
-                                // ignore: use_build_context_synchronously
-                              }
-                            },
-                          )
-                        ],
-                      )
-                    ],
+                              },
+                            ),
+                            TextButton(
+                              child: const Text(AppString.textOk),
+                              onPressed: () {
+                                if (_formkey.currentState!.validate()) {
+                                  Navigator.pop(context);
+                                  cubit.createCompany(
+                                      textName: nameCompanyCtroller.text,
+                                      textPhone: phoneCompanyCtroller.text,
+                                      textEmail: emailCompanyCtroller.text,
+                                      textAddress: addressCompanyCtroller.text,
+                                      id: widget.id);
+                                  // ignore: use_build_context_synchronously
+                                }
+                              },
+                            )
+                          ],
+                        )
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -835,12 +857,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
         );
       },
     );
-  }
-
-  bool isValidEmail(String email) {
-    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
-    RegExp regExp = RegExp(emailPattern);
-    return regExp.hasMatch(email);
   }
 
   textFieldCreateCompany(
@@ -875,7 +891,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
               value.isNotEmpty) {
             return "Email format is wrong, please check again";
           }
-          return null;
         },
         onChanged: (_) {},
         controller: controller,
@@ -906,7 +921,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   _buildItem(
       String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 5.0),
+      padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           flex: 2,
@@ -928,7 +943,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   _buildItemCompanyEmail(
       String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 5.0),
+      padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
             flex: 2,
@@ -937,7 +952,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               style: const TextStyle(fontWeight: FontWeight.bold),
             )),
         Expanded(
-            flex: 5,
+            flex: state.isEdit != true ? 5 : 5,
             child: Container(
                 alignment: Alignment.centerLeft,
                 child: Padding(
@@ -951,7 +966,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   buildItemPhone(
       String title, Widget? widget, Widget widget2, ContactsState state) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 5.0),
+      padding: const EdgeInsets.all(10.0),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
           flex: 2,
@@ -1486,10 +1501,10 @@ class _ScreenProfileState extends State<ScreenProfile> {
                               child: Container(
                                 margin:
                                     const EdgeInsets.symmetric(vertical: 6.0),
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   borderRadius:
                                       BorderRadius.all(Radius.circular(8.0)),
-                                  color: kThemeApp,
+                                  color: Colors.grey[300],
                                 ),
                                 child: Row(children: [
                                   Expanded(

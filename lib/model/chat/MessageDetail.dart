@@ -115,8 +115,9 @@ class ZaloMessenger extends BaseMessenger {
                 DateTime.now().millisecondsSinceEpoch,
         item: json['item'] ?? 'text',
         sender: json['sender'] ?? '',
-        avatar: json['avatar'] ??
-            // avatar: json['zalo_avatar'] ??
+        // avatar: json['avatar'] ??
+        avatar: json['zalo_avatar'] ??
+            json['avatar'] ??
             'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',

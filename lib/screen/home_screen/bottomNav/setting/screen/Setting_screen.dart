@@ -35,7 +35,7 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  late AuthenticationBloc _authBloc;
+  //late AuthenticationBloc _authBloc;
   late String version;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
@@ -46,8 +46,6 @@ class _SettingScreenState extends State<SettingScreen> {
     // TODO: implement initState
     super.initState();
     _initPackageInfo();
-
-    _authBloc = context.read<AuthenticationBloc>();
     checkStatus();
   }
 
@@ -76,7 +74,6 @@ class _SettingScreenState extends State<SettingScreen> {
                   .add(AuthenticationLoggedOut()),
               print("#########################################"),
             });
-    _authBloc.add(AuthenticationLoggedOut());
   }
 
   // get UniqueDevice
@@ -142,6 +139,7 @@ class _SettingScreenState extends State<SettingScreen> {
         checkRegister = true;
       });
     }
+
   }
 
   void handleEvent() {
@@ -153,7 +151,7 @@ class _SettingScreenState extends State<SettingScreen> {
       });
     } else {
       String? value = PreferenceUtils.getString('key-sip');
-      String? tokenPushing = PreferenceUtils.getString('key-tokenFirebase');
+      String? tokenPushing = PreferenceUtils.getString('key-tokenDevice');
       if (value == null) {
         Fluttertoast.showToast(
           msg: "User has no credentials to connect! Please check again!",
@@ -168,7 +166,7 @@ class _SettingScreenState extends State<SettingScreen> {
           checkRegister = false;
         });
       } else {
-        getSIP(value, tokenPushing!);
+        getSIP(value, "");
       }
       const duration = Duration(seconds: 1);
       Timer.periodic(duration, (timer) {
@@ -200,10 +198,10 @@ class _SettingScreenState extends State<SettingScreen> {
     String domain = decodedData['d'];
     String platform = platformDevice;
     String appId = 'mitek.midesk.omi.build';
-    String token = tokenFirebase;
+    String token = "null";
     String? deviceName = await _getDeviceName();
     MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName!, platform, appId, token, true);
+        domain, deviceName!, platform, appId, token, false);
   }
 
   Future<String?> _getDeviceName() async {
@@ -321,7 +319,10 @@ class _SettingScreenState extends State<SettingScreen> {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      '${userData.extension.isEmpty ? 'Unkown' : userData.extension}',
+                                      // checkRegister
+                                      //     ? '${userData.extension}'
+                                      //     : "Unkown",
+                                      userData.extension.isEmpty ? "Unknown" : "${userData.extension}",
                                       style: const TextStyle(fontSize: 15),
                                     ),
                                     flex: 2,

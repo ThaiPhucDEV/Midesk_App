@@ -948,7 +948,8 @@ class DialogAssignee {
                 .updateTagCubit(
                     tag: item, idTag: item['id'], idTicket: idTicket)
                 .whenComplete(() => cubitDetails.getTagsCubit())
-                .whenComplete(() => cubitDetails.fetchTicketNoLoading(id: id));
+                .whenComplete(
+                    () => cubitDetails.fetchTicket(id: id, refresh: false));
             Navigator.pop(context);
           },
           child: Container(
