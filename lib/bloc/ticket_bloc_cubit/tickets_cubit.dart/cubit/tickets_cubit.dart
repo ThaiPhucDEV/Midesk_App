@@ -273,6 +273,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     emit(state.copyWith(filter: filters, status: StateStatus.success));
     await fetchTickets(refresh: true, filter: filters, id: id, time: time);
+    await getTotalTicketcubit();
   }
 
   realoadData(int depart) {
