@@ -84,7 +84,8 @@ class TicketsCubit extends Cubit<TicketsState> {
         var id = newData.first.content.assignAgent.id;
         var idTicket = newData.first.ticketId;
 
-        if (int.tryParse(id) == idUser) {
+        if (int.tryParse(id) == idUser &&
+            valueFilterSelected == TicketsFilter.yourUnresolved) {
           Ticketdetail dbTicket = await fetchTicketsDetail(idTicket.toString());
           // content: item.getTicketsComment.content,
           // contentSystem: item.getTicketsComment.contentSystem,
@@ -119,7 +120,17 @@ class TicketsCubit extends Cubit<TicketsState> {
           msg.insert(0, msgNew);
           emit(state.copyWith(status: StateStatus.success, tickets: msg));
         } else {
-          await fetchTickets(id: idTicket, filter: state.filter);
+          // await fetchTickets(id: idTicket, filter: state.filter);
+          await changeTicketFilter(
+              refresh: false,
+              filters: valueFilterSelected,
+              assigneeId: this.assigneeId,
+              departmentId: this.departmentId,
+              id: this.id,
+              priority: this.priority,
+              requesterId: this.requesterId,
+              status: this.status,
+              time: this.timer);
         }
       },
     );
@@ -144,6 +155,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(status: StateStatus.loading));
     String? startDate;
     String? endDate;
+    state.page = 1;
     if (time != null) {
       DateTime endDateObj = DateTime.now();
       DateTime? startDateObj;
@@ -290,28 +302,41 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   initial(int id) async {
-    await Future.wait([
-      fetchTickets(id: id),
-      getTotalTicketcubit(),
-      fetchDepartmentsCubit(),
-    ]);
+    await fetchTickets(id: id);
+    await getTotalTicketcubit();
+    await fetchDepartmentsCubit();
   }
 
-  Future<void> changeTicketFilter({
-    TicketsFilter? filters,
-    int? id,
-    String? time,
-    String? status,
-    String? requesterId,
-    String? assigneeId,
-    String? departmentId,
-    String? priority,
-  }) async {
+//new
+  int? id;
+  String? timer;
+  String? status;
+  String? requesterId;
+  String? assigneeId;
+  String? departmentId;
+  String? priority;
+  Future<void> changeTicketFilter(
+      {TicketsFilter? filters,
+      int? id,
+      String? time,
+      String? status,
+      String? requesterId,
+      String? assigneeId,
+      String? departmentId,
+      String? priority,
+      bool? refresh}) async {
+    this.id = id;
+    timer = time;
+    this.status = status;
+    this.requesterId = requesterId;
+    this.assigneeId = assigneeId;
+    this.departmentId = departmentId;
+    this.priority = priority;
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     state.page = 1;
     emit(state.copyWith(filter: filters, status: StateStatus.success));
     await fetchTickets(
-        refresh: true,
+        refresh: refresh ?? true,
         filter: filters,
         id: id,
         time: time,
@@ -408,9 +433,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
-  Future<void> fetchTickets(
-      //initValue
-      {
+  Future<void> fetchTickets({
     bool refresh = false,
     TicketsFilter? filter,
     int? id,

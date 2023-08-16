@@ -53,7 +53,7 @@ class _TicketScreenState extends State<TicketScreen> {
     _cubit.initial(id);
     _cubit.initSocket();
     // _cubit.initLabelTag();
-    FirebaseMessaging.onMessage.listen(handle);
+    FirebaseMessaging.onMessage.listen(handleFirebase);
     // _bloc.fetchTickets(id: id);
     widget.scrollController!.addListener(_scrollListener);
   }
@@ -66,7 +66,7 @@ class _TicketScreenState extends State<TicketScreen> {
     widget.scrollController!.removeListener(_scrollListener);
   }
 
-  void handle(RemoteMessage event) {
+  void handleFirebase(RemoteMessage event) {
     Future.wait([_cubit.getTotalTicketcubit()]);
   }
 
@@ -198,7 +198,7 @@ class _TicketScreenState extends State<TicketScreen> {
           var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
           var user = User.fromJson(userMap);
           var id = user.data_user.agent_id;
-          clearTime();
+          clearFilterTime();
           BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
               filters: TicketsCubit.valueFilterSelected,
               id: id,
@@ -221,7 +221,7 @@ class _TicketScreenState extends State<TicketScreen> {
             var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
             var user = User.fromJson(userMap);
             var id = user.data_user.agent_id;
-            clearTime();
+            clearFilterTime();
             BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
                 filters: TicketsCubit.valueFilterSelected,
                 id: id,
@@ -240,7 +240,7 @@ class _TicketScreenState extends State<TicketScreen> {
   Set<String> statusList = {};
   String? _valueTime;
 
-  void clearTime() {
+  void clearFilterTime() {
     _valueTime = null;
   }
 
@@ -279,7 +279,7 @@ class _TicketScreenState extends State<TicketScreen> {
             filters = TicketsFilter.yourUnresolved;
             break;
         }
-        clearTime();
+        clearFilterTime();
         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
             filters: filters,
             id: id,
@@ -512,7 +512,7 @@ class _TicketScreenState extends State<TicketScreen> {
                             jsonDecode(PreferenceUtils.getString('profile')!);
                         var user = User.fromJson(userMap);
                         var id = user.data_user.agent_id;
-                        clearTime();
+                        clearFilterTime();
                         BlocProvider.of<TicketsCubit>(context)
                             .changeTicketFilter(
                                 filters: TicketsCubit.valueFilterSelected,
@@ -913,6 +913,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                               child: SizedBox(
                                                 width: 200,
                                                 child: Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
                                                   crossAxisAlignment:
                                                       CrossAxisAlignment.start,
                                                   mainAxisAlignment:
@@ -967,7 +969,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                     _keySearchAgentRequester, AGENT_REQUESTER);
                               },
                               child: Container(
-                                height: 40,
+                                height: 50,
                                 margin: const EdgeInsets.symmetric(
                                     vertical: 4, horizontal: 20),
                                 padding: const EdgeInsets.all(4),
@@ -1075,7 +1077,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                     _keySearchAgentRequester, AGENT_ASSIGNEE);
                               },
                               child: Container(
-                                height: 40,
+                                height: 50,
                                 margin: const EdgeInsets.symmetric(
                                     vertical: 4, horizontal: 20),
                                 padding: const EdgeInsets.all(4),
@@ -1280,6 +1282,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                           var data = User.fromJson(userMap);
                                           var id = data.data_user.agent_id;
                                           _cubit.changeTicketFilter(
+                                              refresh: false,
                                               id: id,
                                               time: _valueTime,
                                               filters: TicketsCubit
@@ -1762,7 +1765,7 @@ class _TicketScreenState extends State<TicketScreen> {
     return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
         child: Container(
-            height: 42,
+            height: 50,
             decoration: BoxDecoration(
                 color: Colors.white,
                 border: Border.all(width: 1, color: Colors.white),

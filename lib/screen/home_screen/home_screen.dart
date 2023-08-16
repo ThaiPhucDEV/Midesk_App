@@ -140,10 +140,6 @@ class _HomeScreenState extends State<HomeScreen> {
     //logout();
     init();
     cubitDetail = context.read<TicketDetailCubit>();
-    // scrollController.addListener(() {
-    //   if (!mounted) return;
-    //   setState(() {});
-    // });
 
     super.initState();
   }
