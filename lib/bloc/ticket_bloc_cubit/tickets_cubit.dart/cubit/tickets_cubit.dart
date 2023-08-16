@@ -18,7 +18,7 @@ import '../../../../utils/preference_utils.dart';
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
-  //final SocketChat socket;
+  final SocketChat socket;
   final TicketRepository repository;
   String? time;
 
@@ -65,6 +65,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     try {
       localAgents = await repository.fetchAgentByNameRepo(name);
+      print('DATa AGENT SEARCHED: $localAgents');
       state.searchedAgents = localAgents;
       emit(TicketsState(
           status: StateStatus.searchSuccess, searchedAgents: localAgents));
@@ -136,7 +137,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   dispose() {
-    socket.dispose();
+    // socket.dispose();
   }
   List dataTotal = [];
   Future<void> filter(String? time, String? priority, List<String>? status,
@@ -251,13 +252,11 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   initial(int id) async {
     await fetchAgentByName("");
-    // await Future.wait([
-    //   fetchTickets(id: id),
-    //   getTotalTicketcubit(),
-    //   fetchDepartmentsCubit(),
-    // ]);
-    await Future.wait(
-        [fetchTickets(id: id), getTotalTicketcubit(), fetchDepartmentsCubit()]);
+    await Future.wait([
+      fetchTickets(id: id),
+      getTotalTicketcubit(),
+      fetchDepartmentsCubit(),
+    ]);
   }
 
   changeTicketFilter(TicketsFilter filters, int? id) async {
@@ -357,6 +356,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future<void> fetchTickets(
+      //initValue
       {bool refresh = false,
       TicketsFilter? filter,
       int? id,
