@@ -92,7 +92,6 @@ class DateCommon {
         time = diff.inDays.toString() + 'DAYS AGO';
       }
     }
-
     return time;
   }
 

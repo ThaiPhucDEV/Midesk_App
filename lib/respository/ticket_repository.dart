@@ -99,6 +99,12 @@ class TicketRepository {
       params['search'] += 'priority<=>$idPri';
     }
 
+    if (params['search'] != null && params['search'].toString().endsWith(',')) {
+      String stringSearch = params['search'].toString();
+      stringSearch = stringSearch.substring(0, stringSearch.length - 1);
+      print("STRINGGGGG: $stringSearch");
+      params['search'] = stringSearch;
+    }
     final res = (await api.filterTickets(params));
     final List<Tickets> resFilter = [];
     res.forEach((element) {
@@ -326,12 +332,25 @@ class TicketRepository {
 
   Future fetchTicketsRepo(
       {required TicketsFilter filter,
+      bool isLoadMore = false,
       required int page,
-      required int id,
+      required int idAssign,
+      String? priority,
+      String? status,
+      String? requesterId,
+      String? departmentId,
       String? date}) async {
     try {
       var result = await api.filterTicket(
-          filter: filter, id: id, page: page, date: date);
+          filter: filter,
+          isLoadMore: isLoadMore,
+          id: idAssign,
+          page: page,
+          date: date,
+          status: status,
+          departmentId: departmentId,
+          priority: priority,
+          requesterId: requesterId);
       return result;
     } on PageNotFoundException {
       return Future.error('Page not found');
@@ -523,7 +542,7 @@ class TicketRepository {
   }
 
 //-- fetch list department --//
-  Future fetchDepartmentsRepo() async {
+  Future<List<dynamic>> fetchDepartmentsRepo() async {
     try {
       var response = await api.fetchDepartmentsApi();
       return response['data']['data'];
