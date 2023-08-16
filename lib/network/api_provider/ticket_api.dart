@@ -127,21 +127,27 @@ class TicketAPI {
       'limit': limit,
       'sub_field': 'field:detail,field:contact,field:assign'
     };
+
+    bool isFilterAdvance = false;
+    params['search'] = '';
+    params['search_or'] = '';
     if (status != null) {
-      stringSearchOrLoadMore = 'status<like>${status.toLowerCase()}';
+      isFilterAdvance = true;
+      params['search_or'] = 'status<like>${status.toLowerCase()},';
     }
 
-    params['search'] = "assign_agent<=>$id";
-
     if (departmentId != null) {
-      params['search'] += ',assign_team<=>$departmentId';
+      isFilterAdvance = true;
+      params['search'] += 'assign_team<=>$departmentId,';
     }
 
     if (requesterId != null) {
-      params['search'] += ',requester<=>$requesterId';
+      isFilterAdvance = true;
+      params['search'] += 'requester<=>$requesterId,';
     }
 
     if (priority != null) {
+      isFilterAdvance = true;
       String idPri = "";
       switch (priority) {
         case "Urgent":
@@ -163,9 +169,24 @@ class TicketAPI {
       params['date'] = date;
     }
 
+    if (params['search'] != null && params['search'].toString().endsWith(',')) {
+      String stringSearch = params['search'].toString();
+      stringSearch = stringSearch.substring(0, stringSearch.length - 1);
+      print("STRINGGGGG: $stringSearch");
+      params['search'] = stringSearch;
+    }
+
+    if (params['search_or'] != null &&
+        params['search_or'].toString().endsWith(',')) {
+      String stringSearch = params['search_or'].toString();
+      stringSearch = stringSearch.substring(0, stringSearch.length - 1);
+      print("STRINGGGGG: $stringSearch");
+      params['search_or'] = stringSearch;
+    }
+
     Map<String, dynamic> params2;
     url = 'v2/ticket';
-
+    print('is filter advance: $isFilterAdvance');
     switch (filter) {
       case TicketsFilter.unassigned:
         params2 = {
@@ -174,7 +195,7 @@ class TicketAPI {
           'search_or': (isLoadMore) ? stringSearchOrLoadMore : null
         };
         url;
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.unresolvedDepartment:
         params2 = {
@@ -185,7 +206,7 @@ class TicketAPI {
               : 'status<like>pending,status<like>open,status<like>new'
         };
         url;
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.yourUnresolved:
         params2 = {
@@ -197,7 +218,7 @@ class TicketAPI {
               : 'status<like>pending,status<like>open,status<like>new,createby<=>$id'
         };
         url = 'v2/getall/ticket';
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
         params2 = {
@@ -205,7 +226,7 @@ class TicketAPI {
           "search_or": (isLoadMore) ? stringSearchOrLoadMore : null
         };
         url = 'v2/pending/ticket';
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.processed:
         params2 = {
@@ -215,12 +236,12 @@ class TicketAPI {
               (isLoadMore) ? stringSearchOrLoadMore : 'status<like>solved'
         };
         url;
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.follow:
         params2 = {};
         url = 'v2/ticket/ticketFollow/$id';
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.created:
         params2 = {
@@ -229,7 +250,7 @@ class TicketAPI {
           "search_or": (isLoadMore) ? stringSearchOrLoadMore : null
         };
         url;
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.closed:
         params2 = {
@@ -241,7 +262,7 @@ class TicketAPI {
           'groupid': 'desc&field=tag,createby'
         };
         url;
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.deleted:
         params2 = {
@@ -249,7 +270,7 @@ class TicketAPI {
           'search_or': (isLoadMore) ? stringSearchOrLoadMore : null
         };
         url = 'v2/deleteList/ticket';
-        params.addAll(params2);
+        if (!isFilterAdvance) params.addAll(params2);
         break;
       default:
         break;
@@ -261,6 +282,7 @@ class TicketAPI {
     } on TimeOutException catch (e) {
       return Future.error(e);
     } on AppException catch (e) {
+      print('this is bug changeticket: $e');
       return Future.error(e);
     }
   }

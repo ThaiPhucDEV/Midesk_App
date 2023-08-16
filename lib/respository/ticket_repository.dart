@@ -99,6 +99,12 @@ class TicketRepository {
       params['search'] += 'priority<=>$idPri';
     }
 
+    if (params['search'] != null && params['search'].toString().endsWith(',')) {
+      String stringSearch = params['search'].toString();
+      stringSearch = stringSearch.substring(0, stringSearch.length - 1);
+      print("STRINGGGGG: $stringSearch");
+      params['search'] = stringSearch;
+    }
     final res = (await api.filterTickets(params));
     final List<Tickets> resFilter = [];
     res.forEach((element) {
@@ -328,7 +334,7 @@ class TicketRepository {
       {required TicketsFilter filter,
       bool isLoadMore = false,
       required int page,
-      required int id,
+      required int idAssign,
       String? priority,
       String? status,
       String? requesterId,
@@ -338,7 +344,7 @@ class TicketRepository {
       var result = await api.filterTicket(
           filter: filter,
           isLoadMore: isLoadMore,
-          id: id,
+          id: idAssign,
           page: page,
           date: date,
           status: status,

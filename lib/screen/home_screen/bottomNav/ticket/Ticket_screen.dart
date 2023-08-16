@@ -75,9 +75,9 @@ class _TicketScreenState extends State<TicketScreen> {
         var data = User.fromJson(userMap);
         var id = data.data_user.agent_id;
         _cubit.loadmoreTicket(
-            assignAgents: _valueassignee,
-            time: valueTime,
-            requesterId: _valuerequester,
+            assignAgents: _idAssigneeSelected,
+            time: _valueTime,
+            requesterId: _idRequesterSelected,
             priority: _valuepriority,
             departmentId: _valueDepartmentSelected,
             status: _valuestatus,
@@ -188,15 +188,68 @@ class _TicketScreenState extends State<TicketScreen> {
       );
     }
     if (state.status == StateStatus.success) {
-      return Item_DropDown(value: state.filter, value2: state.dataTotal);
+      return Item_DropDown(
+        value: state.filter,
+        value2: state.dataTotal,
+        onChangeCallback: () {
+          var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+          var user = User.fromJson(userMap);
+          var id = user.data_user.agent_id;
+          clearTime();
+          BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+              filters: TicketsCubit.valueFilterSelected,
+              id: id,
+              time: _valueTime,
+              status: _valuestatus,
+              assigneeId: _idAssigneeSelected,
+              departmentId: (_valueDepartmentSelected != null)
+                  ? _valueDepartmentSelected['team_id'].toString()
+                  : null,
+              priority: _valuepriority,
+              requesterId: _idRequesterSelected);
+        },
+      );
     }
     if (state.status == StateStatus.failure) {
-      return Item_DropDown(value: state.filter, value2: state.dataTotal);
+      return Item_DropDown(
+          value: state.filter,
+          value2: state.dataTotal,
+          onChangeCallback: () {
+            var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+            var user = User.fromJson(userMap);
+            var id = user.data_user.agent_id;
+            clearTime();
+            BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+                filters: TicketsCubit.valueFilterSelected,
+                id: id,
+                time: _valueTime,
+                status: _valuestatus,
+                assigneeId: _idAssigneeSelected,
+                departmentId: (_valueDepartmentSelected != null)
+                    ? _valueDepartmentSelected['team_id'].toString()
+                    : null,
+                priority: _valuepriority,
+                requesterId: _idRequesterSelected);
+          });
     }
   }
 
   Set<String> statusList = {};
-  String? valueTime;
+  String? _valueTime;
+
+  void clearTime() {
+    _valueTime = null;
+  }
+
+  void resetFilter() {
+    _valuestatus = null;
+    statusList.clear();
+    _nameAssigneeSelected = null;
+    _nameRequesterSelected = null;
+    _valueDepartmentSelected = null;
+    _valuepriority = null;
+    _cubit.agents = [];
+  }
 
   Widget buildCountAction(String nameCount, String? pathSvg, int count,
       int index, bool isSelected) {
@@ -223,8 +276,18 @@ class _TicketScreenState extends State<TicketScreen> {
             filters = TicketsFilter.yourUnresolved;
             break;
         }
-        BlocProvider.of<TicketsCubit>(context)
-            .changeTicketFilter(filters: filters, id: id, time: valueTime);
+        clearTime();
+        BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+            filters: filters,
+            id: id,
+            time: _valueTime,
+            status: _valuestatus,
+            assigneeId: _idAssigneeSelected,
+            departmentId: (_valueDepartmentSelected != null)
+                ? _valueDepartmentSelected['team_id'].toString()
+                : null,
+            priority: _valuepriority,
+            requesterId: _idRequesterSelected);
       },
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -364,19 +427,27 @@ class _TicketScreenState extends State<TicketScreen> {
                               ),
                               onChanged: (newValue) {
                                 setState(() {
-                                  valueTime = newValue.toString();
-                                  _cubit.time = valueTime;
-                                  _cubit.fetchTickets(
-                                      id: id,
-                                      refresh: true,
-                                      time: valueTime,
-                                      filter: TicketsCubit.valueFilterSelected);
+                                  _valueTime = newValue.toString();
+                                  _cubit.time = _valueTime;
+                                  // _cubit.fetchTickets(
+                                  //     // id: id,
+                                  //     refresh: true,
+                                  //     time: valueTime,
+                                  //     filter: TicketsCubit.valueFilterSelected);
+                                  _cubit.filter(
+                                      assignAgents: _valueassignee,
+                                      departmentId: _valuedepartagent,
+                                      filter: TicketsCubit.valueFilterSelected,
+                                      priority: _valuepriority,
+                                      requesterId: _valuerequester,
+                                      status: statusList.toList(),
+                                      time: _valueTime);
                                   // _cubit.filter(
                                   //     time: valueTime,
                                   //     filter: TicketsCubit.valueFilterSelected);
                                 });
                               },
-                              value: valueTime,
+                              value: _valueTime,
                               items: listTimePicker
                                   .map<DropdownMenuItem<String>>((value) {
                                 return DropdownMenuItem(
@@ -391,11 +462,11 @@ class _TicketScreenState extends State<TicketScreen> {
                           ),
                           const Padding(padding: EdgeInsets.only(right: 8)),
                           Visibility(
-                            visible: valueTime != null,
+                            visible: _valueTime != null,
                             child: GestureDetector(
                               onTap: () {
                                 setState(() {
-                                  valueTime = null;
+                                  _valueTime = null;
                                   _cubit.changeTicketFilter(
                                       filters: TicketsCubit.valueFilterSelected,
                                       id: id);
@@ -743,6 +814,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                         onTap: () {
                                           setState(() {
                                             _valuestatus = null;
+                                            statusList.clear();
                                           });
                                         },
                                         child: Container(
@@ -891,11 +963,13 @@ class _TicketScreenState extends State<TicketScreen> {
                                                 const Spacer(),
                                                 Visibility(
                                                   visible:
-                                                      _nameRequesterSelected !=
+                                                      _idRequesterSelected !=
                                                           null,
                                                   child: GestureDetector(
                                                     onTap: () {
                                                       _nameRequesterSelected =
+                                                          null;
+                                                      _idRequesterSelected =
                                                           null;
                                                       _cubit.removeAgent();
                                                     },
@@ -934,6 +1008,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                   onTap: () {
                                                     _nameRequesterSelected =
                                                         null;
+                                                    _idRequesterSelected = null;
                                                     _cubit.removeAgent();
                                                   },
                                                   child: const Icon(Icons
@@ -1000,6 +1075,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                                           null,
                                                   child: GestureDetector(
                                                     onTap: () {
+                                                      _idAssigneeSelected =
+                                                          null;
                                                       _nameAssigneeSelected =
                                                           null;
                                                       _cubit.removeAgent();
@@ -1039,6 +1116,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                   onTap: () {
                                                     _nameAssigneeSelected =
                                                         null;
+                                                    _idAssigneeSelected = null;
                                                     _cubit.removeAgent();
                                                   },
                                                   child: const Icon(Icons
@@ -1158,15 +1236,10 @@ class _TicketScreenState extends State<TicketScreen> {
                                           var id = data.data_user.agent_id;
                                           _cubit.changeTicketFilter(
                                               id: id,
-                                              time: valueTime,
+                                              time: _valueTime,
                                               filters: TicketsCubit
                                                   .valueFilterSelected);
-                                          _valuestatus = null;
-                                          _nameAssigneeSelected = null;
-                                          _nameRequesterSelected = null;
-                                          _valueDepartmentSelected = null;
-                                          _valuepriority = null;
-                                          _cubit.agents = [];
+                                          resetFilter();
                                           Navigator.pop(context);
                                         },
                                         colortext: kBlackColor,
@@ -1174,7 +1247,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                 ElevatedButton(
                                   onPressed: () {
                                     _cubit.filter(
-                                      time: valueTime,
+                                      time: _valueTime,
                                       priority: _valuepriority,
                                       status: statusList.toList(),
                                       requesterId:
@@ -1368,12 +1441,17 @@ class _TicketScreenState extends State<TicketScreen> {
                                             _idAssigneeSelected = (agents[index]
                                                     ['id'])
                                                 .toString();
+                                            print(
+                                                'id assignee: $_idAssigneeSelected');
                                             _nameAssigneeSelected =
                                                 agents[index]['fullname'];
                                           } else {
                                             _idRequesterSelected =
                                                 (agents[index]['id'])
                                                     .toString();
+                                            print(
+                                                'id requester: $_idRequesterSelected');
+
                                             _nameRequesterSelected =
                                                 agents[index]['fullname'];
                                           }

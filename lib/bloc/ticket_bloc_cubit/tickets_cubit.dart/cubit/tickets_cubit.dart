@@ -208,12 +208,12 @@ class TicketsCubit extends Cubit<TicketsState> {
           "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
       endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
     }
-    int id = 0;
+    int idAgent = 0;
     if (assignAgents != null) {
-      id = int.parse(assignAgents);
+      idAgent = int.parse(assignAgents);
     } else {
       var data = User.fromJson(userMap);
-      id = data.data_user.agent_id;
+      idAgent = data.data_user.agent_id;
     }
     var data = await repository.fetchTicketsRepo(
         isLoadMore: true,
@@ -221,7 +221,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         priority: priority,
         requesterId: requesterId,
         status: status,
-        id: id,
+        idAssign: idAgent,
         filter: state.filter,
         page: state.page,
         date: (startDate != null) ? "$startDate<=>$endDate" : null);
@@ -297,11 +297,29 @@ class TicketsCubit extends Cubit<TicketsState> {
     ]);
   }
 
-  changeTicketFilter({TicketsFilter? filters, int? id, String? time}) async {
+  changeTicketFilter({
+    TicketsFilter? filters,
+    int? id,
+    String? time,
+    String? status,
+    String? requesterId,
+    String? assigneeId,
+    String? departmentId,
+    String? priority,
+  }) async {
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     state.page = 1;
     emit(state.copyWith(filter: filters, status: StateStatus.success));
-    await fetchTickets(refresh: true, filter: filters, id: id, time: time);
+    await fetchTickets(
+        refresh: true,
+        filter: filters,
+        id: id,
+        time: time,
+        status: status,
+        assigneeId: assigneeId,
+        departmentId: departmentId,
+        priority: priority,
+        requesterId: requesterId);
   }
 
   realoadData(int depart) {
@@ -327,7 +345,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 //no loading
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     var resultTickets = await repository.fetchTicketsRepo(
-        page: state.page, id: id, filter: state.filter);
+        page: state.page, idAssign: id, filter: state.filter);
     var resultTotal = await repository.getTotalTicketRepo();
     if (resultTickets != null && resultTotal != null) {
       var data = (resultTickets['data']['data'] as List)
@@ -392,10 +410,17 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future<void> fetchTickets(
       //initValue
-      {bool refresh = false,
-      TicketsFilter? filter,
-      int? id,
-      String? time}) async {
+      {
+    bool refresh = false,
+    TicketsFilter? filter,
+    int? id,
+    String? status,
+    String? requesterId,
+    String? assigneeId,
+    String? departmentId,
+    String? priority,
+    String? time,
+  }) async {
     emit(state.copyWith(page: 1));
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
@@ -424,7 +449,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     await repository
         .fetchTicketsRepo(
-            id: id ?? 0,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId,
+            status: status,
+            idAssign: id ?? 0,
             filter: filter ?? TicketsFilter.yourUnresolved,
             page: 1,
             date: (startDate != null) ? "$startDate<=>$endDate" : null)
