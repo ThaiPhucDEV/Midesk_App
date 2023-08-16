@@ -68,10 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
         .insertToken(deviceToken, platformDevice, deviceId!, deviceName!,
             data.data_user.agent_id)
         .then((value) => {
-              print("###### PRINT SUCCSESSFULLY PUSH TOKEN TO SERVER ######"),
-              print(value),
-              print(
-                  "############################################################")
+              print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
             });
     await initSIPUser();
     await getDevicePushTokenVoIP();
@@ -79,8 +76,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   initSIPUser() async {
     await FirebaseTokenRepository().fetchUserConfig().then((value) => {
-          print(
-              "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
           print("[PRINT VALUE CONFIG]  $value"),
           if (value == null)
             {

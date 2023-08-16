@@ -1,10 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
-
 import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:image_picker/image_picker.dart';
-
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
@@ -51,6 +49,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       (data) {
         idTickett = data[0]['ticket_id'];
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
+        print('RESULT SOCKET ALERT UPDATE + $rs');
+
         idTickett = data[0]['ticket_id'];
         if (idTickett == state.ticket.id) {
           if (idAgent == rs.createby.id) {
@@ -125,6 +125,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     isRegistered = data;
     emit(state.copyWith(
         isRegistrantionSuccess: state.isRegistrantionSuccess = data));
+    print('data from state ==>REGISTE<== ' + data.toString());
   }
 
   closeAlert() {
@@ -299,6 +300,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
     emit(state.copyWith(
         ticketstatus: StatusDetail.loadingImage, images: [], files: []));
+    // await ticketRepo.uploadImage(dataImage, id).whenComplete(() async {
+    print('POST IMAGE');
     return await ticketRepo.uploadFile(value, id).whenComplete(() async {
       emit(state.copyWith(isSendFile: false));
       Ticketdetail data = await ticketRepo.fetchTicketDetail(id.toString());
@@ -344,6 +347,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     if (refresh == true) {
       emit(state.copyWith(ticketstatus: StatusDetail.loading));
     }
+    // emit(state.copyWith(ticketstatus: StatusDetail.loading));
     await ticketRepo
         .fetchTicketDetail(id)
         .then((value) => emit(
@@ -516,8 +520,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             classifys: state.classify,
             category: category ?? state.ticket.category,
             content: content,
-            idAgent: idAgent ?? state.ticket.assignAgent!,
-            idRequester: idRequester ?? state.ticket.requester!,
+            idAgent: idAgent ?? state.ticket.assignAgent,
+            idRequester: idRequester ?? state.ticket.requester,
             idTicket: idTicket,
             priority: priority ?? state.ticket.priority,
             status: status ?? state.ticket.status,

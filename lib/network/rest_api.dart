@@ -46,7 +46,6 @@ class DioHttpProvider {
           }
         },
         onError: (DioError error, handler) async {
-          print('error from Dioerror ' + error.response.toString());
           if (error.response?.statusCode == 401) {
             SharedPreferences storage = await SharedPreferences.getInstance();
             await refreshToken(); // {1 }

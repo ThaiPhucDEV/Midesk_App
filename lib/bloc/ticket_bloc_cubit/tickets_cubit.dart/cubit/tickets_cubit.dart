@@ -18,7 +18,7 @@ import '../../../../utils/preference_utils.dart';
 part 'tickets_state.dart';
 
 class TicketsCubit extends Cubit<TicketsState> {
-  final SocketChat socket;
+  //final SocketChat socket;
   final TicketRepository repository;
   String? time;
 
@@ -357,7 +357,6 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   Future<void> fetchTickets(
-      //initValue
       {bool refresh = false,
       TicketsFilter? filter,
       int? id,
