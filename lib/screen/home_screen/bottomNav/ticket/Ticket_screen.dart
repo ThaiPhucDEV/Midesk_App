@@ -762,7 +762,7 @@ class _TicketScreenState extends State<TicketScreen> {
                 children: [
                   _dialog(
                     color: Colors.grey[100],
-                    height: 0.8,
+                    height: 0.6,
                     width: 0.85,
                     widget: Align(
                       alignment: Alignment.center,
@@ -1379,7 +1379,7 @@ class _TicketScreenState extends State<TicketScreen> {
         builder: (contextDialog) {
           return _dialog(
               color: Colors.white,
-              height: 0.5,
+              height: 0.6,
               width: 0.85,
               widget: SizedBox(
                 height: 360,
@@ -1711,7 +1711,7 @@ class _TicketScreenState extends State<TicketScreen> {
         insetPadding:
             const EdgeInsets.only(top: 10, bottom: 10, left: 10, right: 10),
         child: Container(
-          // height: MediaQuery.of(context).size.height * height,
+          height: MediaQuery.of(context).size.height * height,
           width: MediaQuery.of(context).size.width * width,
           decoration: const BoxDecoration(
               borderRadius: BorderRadius.all(Radius.circular(15))),

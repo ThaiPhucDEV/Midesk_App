@@ -207,9 +207,11 @@ class TicketAPI {
           'filed': 'tag,createby',
           'order_by': 'id:desc,groupid:desc',
           'search': 'assign_agent<like>$id',
-          'search_or': (isLoadMore)
-              ? valueSearchOrLoadMore
-              : 'status<like>pending,status<like>open,status<like>new,createby<=>$id'
+          'search_or':
+              // (isLoadMore)
+              //     ? valueSearchOrLoadMore
+              //     :
+              'status<like>pending,status<like>open,status<like>new,createby<=>$id'
         };
         url = 'v2/getall/ticket';
         if (!isFilterAdvance) params.addAll(params2);
@@ -274,9 +276,7 @@ class TicketAPI {
     try {
       var res = await _apiDioHttpProvider.dioGetRequest(url, params: params);
       return res;
-    } on TimeOutException catch (e) {
-      return Future.error(e);
-    } on AppException catch (e) {
+    } catch (e) {
       print('this is bug change ticket: $e');
       return Future.error(e);
     }

@@ -48,6 +48,8 @@ class _HomeScreenState extends State<HomeScreen> {
     // TODO: implement dispose
     super.dispose();
     scrollController.dispose();
+    scrollController;
+
   }
 
   init() async {
@@ -138,7 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
     //getEnv();
     scrollController = ScrollController();
     //logout();
-    init();
+    // init();
     cubitDetail = context.read<TicketDetailCubit>();
 
     super.initState();

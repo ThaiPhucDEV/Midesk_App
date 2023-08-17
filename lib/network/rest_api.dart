@@ -24,8 +24,8 @@ class DioHttpProvider {
         'Content-Type': 'application/json'
       },
       receiveDataWhenStatusError: true,
-      connectTimeout: const Duration(milliseconds: 60 * 1000),
-      receiveTimeout: const Duration(milliseconds: 60 * 1000),
+      // connectTimeout: const Duration(seconds: 60 * 1000),
+      // receiveTimeout: const Duration(milliseconds: 60 * 1000),
       baseUrl: url,
     ));
     dio!.interceptors.clear();
@@ -38,6 +38,7 @@ class DioHttpProvider {
             SharedPreferences storage = await SharedPreferences.getInstance();
             token = storage.getString('token') ?? '';
             if (token!.isNotEmpty) {
+              print('shared preferences token : $token');
               options.headers['Authorization'] = 'Bearer $token';
             }
             return handler.next(options);
@@ -47,9 +48,10 @@ class DioHttpProvider {
         },
         onError: (DioError error, handler) async {
           print('error from Dioerror ' + error.response.toString());
-          if (error.response?.statusCode == 401) {
+          if (error.response.toString().contains("Unauthenticated")) {
+            // showMyDialog();
             SharedPreferences storage = await SharedPreferences.getInstance();
-            await refreshToken(); // {1 }
+            await refreshToken();
             token = storage.getString('token') ?? '';
             if (token!.isNotEmpty) {
               error.requestOptions.headers['Authorization'] = 'Bearer $token';
@@ -168,12 +170,12 @@ class DioHttpProvider {
       }
       responseJson = _returnResponse(e.response);
       print('try catch Api::: $responseJson');
+      responseJson = e.response!.data;
       print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
       // print(e.response?.statusCode.toString());
       // print('try catch Api:::');
       // print(e.response?.data.toString());
-      // responseJson = _returnResponse(e.response);
       // responseJson = e.response!.data;
     }
     return responseJson;
@@ -337,8 +339,7 @@ class DioHttpProvider {
               errorCode: 429, message: response.data.toString());
         case 409:
           throw ExistsException(
-              errorCode: 409,
-              message: "data failder" + response.data.toString());
+              errorCode: 409, message: "data fail " + response.data.toString());
 
         case 500:
           print('ERROR SERVER 500');
@@ -348,7 +349,8 @@ class DioHttpProvider {
         default:
           print("status code: ${response.statusCode}");
           throw FetchDataException(
-              message: 'Eror occured while Communication with Server');
+              message:
+                  'Error occured while Communication with Server #FetchDataException');
       }
     }
   }
@@ -375,15 +377,16 @@ class DioHttpProvider {
 
   Future<bool> refreshToken() async {
     try {
+      SharedPreferences _sharedPre = await SharedPreferences.getInstance();
       Map<String, dynamic>? userMap =
           jsonDecode(PreferenceUtils.getString("profile")!);
       var user = User.fromJson(userMap!);
       var id = user.data_user.agent_id;
-      Response response = await dio!.post('${url}v3/auth/refresh/' + '$id');
+      Response response = await dio!.post('${url}v3/auth/refresh/$id');
+      print('respone refreshToken : $response');
       var jsonInput = jsonDecode(response.toString());
-      if (response.statusCode == 200) {
-        SharedPreferences storage = await SharedPreferences.getInstance();
-        await storage.setString(
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        await _sharedPre.setString(
             'token', jsonInput['data']['original']['access_token']);
         return true;
       } else {
