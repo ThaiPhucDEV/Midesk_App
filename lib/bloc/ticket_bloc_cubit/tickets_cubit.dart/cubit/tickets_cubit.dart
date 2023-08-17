@@ -294,9 +294,8 @@ class TicketsCubit extends Cubit<TicketsState> {
       notAssignCount = dataCount[2]['ticketUnassinged'] as int;
       pendingCount = dataCount[3]['PendingTickets'] as int;
       solvedCount = dataCount[4]['ticketSolved'] as int;
-      emit(state.copyWith(
-          status: StateStatus.success, dataTotal: value['data']['data2']));
-      dataTotal = value['data']['data2'];
+      emit(state.copyWith(status: StateStatus.success, dataTotal: dataCount));
+      dataTotal = dataCount;
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });

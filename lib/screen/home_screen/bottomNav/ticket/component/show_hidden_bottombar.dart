@@ -65,10 +65,9 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
     return BlocBuilder<ShowhidebottomCubit, ShowHidebottomState>(
         builder: (context, state) {
       return AnimatedContainer(
-        duration: widget.duration,
-        height: state.isHide ? widget.height : 0,
-        child: Wrap(children: [widget.child]),
-      );
+          duration: widget.duration,
+          height: state.isHide ? widget.height : 0,
+          child: Wrap(children: [widget.child]));
     });
   }
 }
