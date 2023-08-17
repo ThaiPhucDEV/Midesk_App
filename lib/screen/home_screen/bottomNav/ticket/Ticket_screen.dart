@@ -350,6 +350,7 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   buildBody() {
+    var size = MediaQuery.of(context).size;
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     return Column(
@@ -364,7 +365,9 @@ class _TicketScreenState extends State<TicketScreen> {
                     scrollController: widget.scrollController!,
                     height: Platform.isIOS
                         ? (SizeExtension.safeBlockVertical! * 15)
-                        : (SizeExtension.safeBlockVertical! * 12),
+                        : (authorize.IsViewDepartment('type'))
+                            ? size.height * 0.12
+                            : size.height * 0.078,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,

@@ -284,15 +284,16 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future getTotalTicketcubit() async {
     await repository.getTotalTicketRepo().then((value) async {
-      print('===GET COUNT TICKET');
+      print('===GET COUNT TICKET===');
       List<dynamic> dataCount = value['data']['data2'];
       unsolvedCount = dataCount[0]['MyUnsolved'] as int;
-      solvedCount = (await repository.getTicketFilter(
-              null, null, null, ['solved'], null, null, null))
-          .length;
+      // solvedCount = (await repository.getTicketFilter(
+      //         null, null, null, ['solved'], null, null, null))
+      //     .length;
       unsolvedDepartment = dataCount[1]['UnsolvedTeam'] as int;
       notAssignCount = dataCount[2]['ticketUnassinged'] as int;
       pendingCount = dataCount[3]['PendingTickets'] as int;
+      solvedCount = dataCount[4]['ticketSolved'] as int;
       emit(state.copyWith(
           status: StateStatus.success, dataTotal: value['data']['data2']));
       dataTotal = value['data']['data2'];

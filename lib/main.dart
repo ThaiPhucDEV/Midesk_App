@@ -219,8 +219,8 @@ void showMyDialog({String message = ''}) {
             );
           });
           return AlertDialog(
-            title: const Text('Failed'),
-            content: Text(message),
+            title: const Text('Expired Token'),
+            content: Text('Please log in again'),
           );
         });
   }
