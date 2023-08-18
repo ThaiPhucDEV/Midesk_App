@@ -174,8 +174,8 @@ class TicketsCubit extends Cubit<TicketsState> {
           "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
       endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
     }
-    final data2 = await repository.getTicketFilter(startDate, endDate, priority,
-        status, requesterId, assignAgents, departmentId);
+    final data2 = await repository.getTicketFilter(filter, startDate, endDate,
+        priority, status, requesterId, assignAgents, departmentId);
     print("Data::: $data2");
     emit(state.copyWith(
         tickets: data2,

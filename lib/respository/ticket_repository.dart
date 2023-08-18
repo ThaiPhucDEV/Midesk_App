@@ -34,6 +34,7 @@ class TicketRepository {
   }
 
   Future<List<Tickets>> getTicketFilter(
+      TicketsFilter? filter,
       String? startDate,
       String? endDate,
       String? priority,
