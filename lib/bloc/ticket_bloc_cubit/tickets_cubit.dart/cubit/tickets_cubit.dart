@@ -456,10 +456,12 @@ class TicketsCubit extends Cubit<TicketsState> {
     String? time,
   }) async {
     emit(state.copyWith(page: 1));
+
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
       limit = 10;
     }
+
     TicketsCubit.valueFilterSelected = filter ?? TicketsFilter.yourUnresolved;
     String? startDate;
     String? endDate;
