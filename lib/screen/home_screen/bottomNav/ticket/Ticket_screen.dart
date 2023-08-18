@@ -13,6 +13,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/user/User.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
@@ -350,6 +351,7 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   buildBody() {
+    var size = MediaQuery.of(context).size;
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     return Column(
@@ -364,7 +366,9 @@ class _TicketScreenState extends State<TicketScreen> {
                     scrollController: widget.scrollController!,
                     height: Platform.isIOS
                         ? (SizeExtension.safeBlockVertical! * 15)
-                        : (SizeExtension.safeBlockVertical! * 12),
+                        : (authorize.IsViewDepartment('type'))
+                            ? size.height * 0.12
+                            : size.height * 0.078,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1524,18 +1528,27 @@ class _TicketScreenState extends State<TicketScreen> {
                                                       agents[index]
                                                               ['picture'] !=
                                                           "")
-                                                  ? Container(
-                                                      margin:
+                                                  ? Padding(
+                                                      padding:
                                                           const EdgeInsets.only(
                                                               right: 8),
-                                                      height: 30,
-                                                      width: 30,
-                                                      child: CircleAvatar(
-                                                        backgroundImage:
-                                                            NetworkImage(
-                                                                "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}"),
-                                                      ),
-                                                    )
+                                                      child: CustomizeAvatar(
+                                                          image:
+                                                              "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}",
+                                                          heigth: 30.0,
+                                                          width: 30.0))
+                                                  // ? Container(
+                                                  //     margin:
+                                                  //         const EdgeInsets.only(
+                                                  //             right: 8),
+                                                  //     height: 30,
+                                                  //     width: 30,
+                                                  //     child: CircleAvatar(
+                                                  //       backgroundImage:
+                                                  //           NetworkImage(
+                                                  //               "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}"),
+                                                  //     ),
+                                                  //   )
                                                   : Container(
                                                       margin:
                                                           const EdgeInsets.only(

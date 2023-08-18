@@ -24,8 +24,8 @@ class DioHttpProvider {
         'Content-Type': 'application/json'
       },
       receiveDataWhenStatusError: true,
-      // connectTimeout: const Duration(seconds: 60 * 1000),
-      // receiveTimeout: const Duration(milliseconds: 60 * 1000),
+      connectTimeout: const Duration(seconds: 8),
+      receiveTimeout: const Duration(seconds: 8),
       baseUrl: url,
     ));
     dio!.interceptors.clear();
@@ -48,7 +48,8 @@ class DioHttpProvider {
         },
         onError: (DioError error, handler) async {
           print('error from Dioerror ' + error.response.toString());
-          if (error.response.toString().contains("Unauthenticated")) {
+          if (error.response.toString().contains("Unauthenticated") ||
+              error.response?.statusCode == 401) {
             // showMyDialog();
             SharedPreferences storage = await SharedPreferences.getInstance();
             await refreshToken();

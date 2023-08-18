@@ -49,7 +49,6 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
     scrollController.dispose();
     scrollController;
-
   }
 
   init() async {
