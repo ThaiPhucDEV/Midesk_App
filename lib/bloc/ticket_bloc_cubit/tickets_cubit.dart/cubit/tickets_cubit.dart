@@ -287,9 +287,9 @@ class TicketsCubit extends Cubit<TicketsState> {
       print('===GET COUNT TICKET');
       List<dynamic> dataCount = value['data']['data2'];
       unsolvedCount = dataCount[0]['MyUnsolved'] as int;
-      solvedCount = (await repository.getTicketFilter(
-              null, null, null, ['solved'], null, null, null))
-          .length;
+      // solvedCount = (await repository.getTicketFilter(
+      //         null, null, null, ['solved'], null, null, null))
+      //     .length;
       unsolvedDepartment = dataCount[1]['UnsolvedTeam'] as int;
       notAssignCount = dataCount[2]['ticketUnassinged'] as int;
       pendingCount = dataCount[3]['PendingTickets'] as int;
