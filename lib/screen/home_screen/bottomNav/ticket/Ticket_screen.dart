@@ -200,6 +200,7 @@ class _TicketScreenState extends State<TicketScreen> {
           var user = User.fromJson(userMap);
           var id = user.data_user.agent_id;
           clearFilterTime();
+          resetFilter();
           BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
               filters: TicketsCubit.valueFilterSelected,
               id: id,
@@ -223,6 +224,7 @@ class _TicketScreenState extends State<TicketScreen> {
             var user = User.fromJson(userMap);
             var id = user.data_user.agent_id;
             clearFilterTime();
+            resetFilter();
             BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
                 filters: TicketsCubit.valueFilterSelected,
                 id: id,
@@ -281,6 +283,7 @@ class _TicketScreenState extends State<TicketScreen> {
             break;
         }
         clearFilterTime();
+        resetFilter();
         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
             filters: filters,
             time: _valueTime,
@@ -1296,6 +1299,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                 ElevatedButton(
                                   onPressed: () {
                                     _cubit.filter(
+                                      filter: TicketsCubit.valueFilterSelected,
                                       time: _valueTime,
                                       priority: _valuepriority,
                                       status: statusList.toList(),

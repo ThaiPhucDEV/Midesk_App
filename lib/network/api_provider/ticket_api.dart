@@ -126,6 +126,7 @@ class TicketAPI {
     Map<String, dynamic> params = {
       'page': page,
       'limit': limit,
+      'order_by': "id:desc",
       'sub_field': 'field:detail,field:contact,field:assign'
     };
 
@@ -274,7 +275,9 @@ class TicketAPI {
     }
     print('filter curr: $filter');
     try {
-      var res = await _apiDioHttpProvider.dioGetRequest(url, params: params);
+      var res = await _apiDioHttpProvider.dioGetRequest(
+          (isFilterAdvance) ? ConstantBase.filterTicketAPI : url,
+          params: params);
       return res;
     } catch (e) {
       print('this is bug change ticket: $e');
