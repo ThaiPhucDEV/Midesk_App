@@ -366,16 +366,14 @@ class _TicketScreenState extends State<TicketScreen> {
                     scrollController: widget.scrollController!,
                     height: Platform.isIOS
                         ? (SizeExtension.safeBlockVertical! * 15)
-                        : (authorize.IsViewDepartment('type'))
-                            ? size.height * 0.12
-                            : size.height * 0.078,
+                        : size.height * 0.12,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
                             width: MediaQuery.of(context).size.width,
-                            height: 60,
+                            // height: 60,
                             padding: const EdgeInsets.only(left: 8, right: 8),
                             color: kF4F4F4,
                             child: Row(
@@ -419,93 +417,91 @@ class _TicketScreenState extends State<TicketScreen> {
                                         TicketsFilter.pending),
                               ],
                             )),
-                        if (authorize.IsViewDepartment('type'))
-                          Container(
-                            width: 300,
-                            height: 30,
-                            margin: const EdgeInsets.only(left: 12),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                const Icon(
-                                  Icons.calendar_month,
-                                  color: Colors.grey,
+                        // if (authorize.IsViewDepartment('type'))
+                        Container(
+                          width: 300,
+                          // height: 30,
+                          margin: const EdgeInsets.only(left: 12),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.calendar_month,
+                                color: Colors.grey,
+                              ),
+                              DropdownButtonHideUnderline(
+                                child: DropdownButton2(
+                                  hint: const Text(
+                                    "Time",
+                                    style: TextStyle(
+                                        fontSize: 12, color: Colors.grey),
+                                  ),
+                                  dropdownDecoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  onChanged: (newValue) {
+                                    setState(() {
+                                      _valueTime = newValue.toString();
+                                      _cubit.time = _valueTime;
+                                      // _cubit.fetchTickets(
+                                      //     // id: id,
+                                      //     refresh: true,
+                                      //     time: valueTime,
+                                      //     filter: TicketsCubit.valueFilterSelected);
+                                      _cubit.filter(
+                                          assignAgents: _idAssigneeSelected,
+                                          departmentId:
+                                              (_valueDepartmentSelected != null)
+                                                  ? _valueDepartmentSelected[
+                                                          'team_id']
+                                                      .toString()
+                                                  : null,
+                                          filter:
+                                              TicketsCubit.valueFilterSelected,
+                                          priority: _valuepriority,
+                                          requesterId: _idRequesterSelected,
+                                          status: statusList.toList(),
+                                          time: _valueTime);
+                                      // _cubit.filter(
+                                      //     time: valueTime,
+                                      //     filter: TicketsCubit.valueFilterSelected);
+                                    });
+                                  },
+                                  value: _valueTime,
+                                  items: listTimePicker
+                                      .map<DropdownMenuItem<String>>((value) {
+                                    return DropdownMenuItem(
+                                      value: value,
+                                      child: Text(
+                                        value,
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    );
+                                  }).toList(),
                                 ),
-                                DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    hint: const Text(
-                                      "Time",
-                                      style: TextStyle(
-                                          fontSize: 12, color: Colors.grey),
-                                    ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valueTime = newValue.toString();
-                                        _cubit.time = _valueTime;
-                                        // _cubit.fetchTickets(
-                                        //     // id: id,
-                                        //     refresh: true,
-                                        //     time: valueTime,
-                                        //     filter: TicketsCubit.valueFilterSelected);
-                                        _cubit.filter(
-                                            assignAgents: _idAssigneeSelected,
-                                            departmentId:
-                                                (_valueDepartmentSelected !=
-                                                        null)
-                                                    ? _valueDepartmentSelected[
-                                                            'team_id']
-                                                        .toString()
-                                                    : null,
-                                            filter: TicketsCubit
-                                                .valueFilterSelected,
-                                            priority: _valuepriority,
-                                            requesterId: _idRequesterSelected,
-                                            status: statusList.toList(),
-                                            time: _valueTime);
-                                        // _cubit.filter(
-                                        //     time: valueTime,
-                                        //     filter: TicketsCubit.valueFilterSelected);
-                                      });
-                                    },
-                                    value: _valueTime,
-                                    items: listTimePicker
-                                        .map<DropdownMenuItem<String>>((value) {
-                                      return DropdownMenuItem(
-                                        value: value,
-                                        child: Text(
-                                          value,
-                                          style: const TextStyle(fontSize: 12),
-                                        ),
-                                      );
-                                    }).toList(),
+                              ),
+                              const Padding(padding: EdgeInsets.only(right: 8)),
+                              Visibility(
+                                visible: _valueTime != null,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      _valueTime = null;
+                                      _cubit.changeTicketFilter(
+                                          filters:
+                                              TicketsCubit.valueFilterSelected,
+                                          id: id);
+                                    });
+                                  },
+                                  child: const Icon(
+                                    Icons.highlight_remove_outlined,
+                                    color: Colors.grey,
                                   ),
                                 ),
-                                const Padding(
-                                    padding: EdgeInsets.only(right: 8)),
-                                Visibility(
-                                  visible: _valueTime != null,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        _valueTime = null;
-                                        _cubit.changeTicketFilter(
-                                            filters: TicketsCubit
-                                                .valueFilterSelected,
-                                            id: id);
-                                      });
-                                    },
-                                    child: const Icon(
-                                      Icons.highlight_remove_outlined,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
+                              )
+                            ],
                           ),
+                        ),
                       ],
                     ),
                   ),

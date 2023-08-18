@@ -448,28 +448,25 @@ class _ScreenInformationState extends State<ScreenInformation> {
                                       borderRadius: BorderRadius.circular(14),
                                     ),
                                     items: FilterTicketStatus.values
-                                        .map((FilterTicketStatus itemm) =>
-                                            DropdownMenuItem<
+                                        .map((FilterTicketStatus itemm) => DropdownMenuItem<
                                                 FilterTicketStatus>(
-                                              value: itemm,
-                                              child: SizedBox(
+                                            value: itemm,
+                                            child: SizedBox(
                                                 // width:
                                                 //     MediaQuery.of(context).size.width * 0.3,
                                                 child: Padding(
-                                                  padding:
-                                                      const EdgeInsets.only(
-                                                          left: 10.0),
-                                                  child: Text(
-                                                    '${itemm.nameStatusTicketContact}',
-                                                    maxLines: 3,
-                                                    style: const TextStyle(
-                                                        fontSize: 13.0,
-                                                        fontWeight:
-                                                            FontWeight.w500),
-                                                  ),
-                                                ),
-                                              ),
-                                            ))
+                                                    padding:
+                                                        const EdgeInsets.only(
+                                                            left: 10.0),
+                                                    child: Text(
+                                                        itemm
+                                                            .nameStatusTicketContact,
+                                                        maxLines: 1,
+                                                        style: const TextStyle(
+                                                            fontSize: 13.0,
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .w500))))))
                                         .toList(),
                                     value: state.filterTicketStatus,
                                     onChanged: (value) {

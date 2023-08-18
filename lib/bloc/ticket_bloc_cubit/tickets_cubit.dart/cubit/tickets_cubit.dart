@@ -177,6 +177,16 @@ class TicketsCubit extends Cubit<TicketsState> {
     final data2 = await repository.getTicketFilter(startDate, endDate, priority,
         status, requesterId, assignAgents, departmentId);
     print("Data::: $data2");
+
+    // int lengthTotal = data2['total'] as int;
+    // int lengthTo = (data2['to'] as int) != null
+    //     ? data2['to'] as int
+    //     : data2['total'] as int;
+    // if (lengthTo == lengthTotal) {
+    //   emit(state.copyWith(canLoadmore: false));
+    // } else {
+    //   emit(state.copyWith(canLoadmore: true));
+    // }
     emit(state.copyWith(
         tickets: data2,
         status: StateStatus.success,
@@ -196,68 +206,77 @@ class TicketsCubit extends Cubit<TicketsState> {
     String? assignAgents,
     String? departmentId,
   }) async {
-    emit(state.copyWith(canLoadmore: true));
-    if (state.canLoadmore == false) return;
+    bool isLoadmored = false;
+    if (isLoadmored == false) {
+      try {
+        emit(state.copyWith(canLoadmore: true));
+        if (state.canLoadmore == false) return;
+        emit(state.copyWith(page: state.page + 1));
+        String? startDate;
+        String? endDate;
+        if (time != null) {
+          DateTime endDateObj = DateTime.now();
+          DateTime? startDateObj;
+          switch (time) {
+            case "Today":
+              startDateObj = endDateObj;
+              break;
+            case "1 week":
+              startDateObj = endDateObj.subtract(const Duration(days: 6));
+              break;
+            case "1 month":
+              startDateObj = endDateObj.subtract(const Duration(days: 29));
+              break;
+          }
+          startDate =
+              "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
+          endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
+        }
+        int idAgent = 0;
+        if (assignAgents != null) {
+          idAgent = int.parse(assignAgents);
+        } else {
+          var data = User.fromJson(userMap);
+          idAgent = data.data_user.agent_id;
+        }
+        var data = await repository.fetchTicketsRepo(
+            isLoadMore: true,
+            departmentId: departmentId,
+            priority: priority,
+            requesterId: requesterId,
+            status: status,
+            idAssign: idAgent,
+            filter: state.filter,
+            page: state.page,
+            date: (startDate != null) ? "$startDate<=>$endDate" : null);
+        isLoadmored = true;
+        print('====isLoadmored====1 $isLoadmored');
+        var dataNew = data['data']['data'] != null
+            ? (data['data']['data'] as List)
+                .map((e) => Tickets.fromRawJson(e))
+                .toList()
+            : [];
 
-    emit(state.copyWith(page: state.page + 1));
-    String? startDate;
-    String? endDate;
-    if (time != null) {
-      DateTime endDateObj = DateTime.now();
-      DateTime? startDateObj;
-      switch (time) {
-        case "Today":
-          startDateObj = endDateObj;
-          break;
-        case "1 week":
-          startDateObj = endDateObj.subtract(const Duration(days: 6));
-          break;
-        case "1 month":
-          startDateObj = endDateObj.subtract(const Duration(days: 29));
-          break;
+        int lengthTotal = data['data']['total'];
+        int lengthTo = (data['data']['to']) != null
+            ? data['data']['to']
+            : data['data']['total'];
+
+        emit(state.copyWith(
+            canLoadmore: true,
+            page: state.page,
+            tickets: [...state.tickets, ...dataNew],
+            status: StateStatus.success,
+            filter: state.filter));
+        if (lengthTo == lengthTotal) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
+      } finally {
+        isLoadmored = false;
+        print('====isLoadmored==== finally $isLoadmored');
       }
-      startDate =
-          "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
-      endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
-    }
-    int idAgent = 0;
-    if (assignAgents != null) {
-      idAgent = int.parse(assignAgents);
-    } else {
-      var data = User.fromJson(userMap);
-      idAgent = data.data_user.agent_id;
-    }
-    var data = await repository.fetchTicketsRepo(
-        isLoadMore: true,
-        departmentId: departmentId,
-        priority: priority,
-        requesterId: requesterId,
-        status: status,
-        idAssign: idAgent,
-        filter: state.filter,
-        page: state.page,
-        date: (startDate != null) ? "$startDate<=>$endDate" : null);
-    var dataNew = data['data']['data'] != null
-        ? (data['data']['data'] as List)
-            .map((e) => Tickets.fromRawJson(e))
-            .toList()
-        : [];
-
-    int lengthTotal = data['data']['total'];
-    int lengthTo = (data['data']['to']) != null
-        ? data['data']['to']
-        : data['data']['total'];
-
-    emit(state.copyWith(
-        canLoadmore: true,
-        page: state.page,
-        tickets: [...state.tickets, ...dataNew],
-        status: StateStatus.success,
-        filter: state.filter));
-    if (lengthTo == lengthTotal) {
-      emit(state.copyWith(canLoadmore: false));
-    } else {
-      emit(state.copyWith(canLoadmore: true));
     }
   }
 

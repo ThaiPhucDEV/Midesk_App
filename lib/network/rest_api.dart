@@ -24,8 +24,8 @@ class DioHttpProvider {
         'Content-Type': 'application/json'
       },
       receiveDataWhenStatusError: true,
-      connectTimeout: const Duration(seconds: 8),
-      receiveTimeout: const Duration(seconds: 8),
+      // connectTimeout: const Duration(seconds: 8),
+      // receiveTimeout: const Duration(seconds: 8),
       baseUrl: url,
     ));
     dio!.interceptors.clear();
