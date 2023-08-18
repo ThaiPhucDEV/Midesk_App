@@ -767,7 +767,7 @@ class _TicketScreenState extends State<TicketScreen> {
                 children: [
                   _dialog(
                     color: Colors.grey[100],
-                    height: 0.6,
+                    height: 0.55,
                     width: 0.85,
                     widget: Align(
                       alignment: Alignment.center,
@@ -1385,7 +1385,7 @@ class _TicketScreenState extends State<TicketScreen> {
         builder: (contextDialog) {
           return _dialog(
               color: Colors.white,
-              height: 0.6,
+              height: 0.55,
               width: 0.85,
               widget: SizedBox(
                 height: 360,
