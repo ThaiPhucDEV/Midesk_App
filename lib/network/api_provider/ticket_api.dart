@@ -41,14 +41,14 @@ class TicketAPI {
     }
   }
 
-  Future<List<dynamic>> filterTickets(Map<String, dynamic> params) async {
+  Future<dynamic> filterTickets(Map<String, dynamic> params) async {
     try {
-      final List res = (await _apiDioHttpProvider.dioGetRequest(
-          ConstantBase.filterTicketAPI,
-          params: params))['data']['data'];
+      dynamic res = (await _apiDioHttpProvider
+          .dioGetRequest(ConstantBase.filterTicketAPI, params: params))['data'];
       print('api called: $res');
       return res;
     } catch (e) {
+      print("errororroro: $e");
       return [];
     }
   }

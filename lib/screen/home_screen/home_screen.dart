@@ -7,8 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
-import 'package:midesk/bloc/showhide_cubit/showhidebottom_state.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
@@ -17,7 +15,6 @@ import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart'
 import 'package:midesk/screen/home_screen/bottomNav/setting/screen/Setting_screen.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../libs/src/sip_ua_helper.dart';
 import '../../model/user/User.dart';
@@ -125,15 +122,6 @@ class _HomeScreenState extends State<HomeScreen> {
         domain, deviceName!, platform, appId, token, false);
   }
 
-  // void logout() {
-  //   // BlocProvider.of<AuthenticationBloc>(context).add(LoggedOut());
-  //   PreferenceUtils.remove("profile");
-  // }
-
-  // getEnv() async {
-  //   final env = await AppEnvironment(version: 'v3').parseStringToMap(assetsFileName: '.env');
-  //   print("Day la gia tri version khi chia ENV:  ${env}");
-  // }
   @override
   void initState() {
     //getEnv();

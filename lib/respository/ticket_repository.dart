@@ -33,7 +33,8 @@ class TicketRepository {
     }
   }
 
-  Future<List<Tickets>> getTicketFilter(
+  Future<dynamic> getTicketFilter(
+      TicketsFilter? filter,
       String? startDate,
       String? endDate,
       String? priority,
@@ -106,13 +107,8 @@ class TicketRepository {
       params['search'] = stringSearch;
     }
     final res = (await api.filterTickets(params));
-    final List<Tickets> resFilter = [];
-    res.forEach((element) {
-      resFilter.add(Tickets.fromRawJson(element));
-    });
-    print('repo called');
-
-    return resFilter;
+    print('resoosososos: $res');
+    return res;
   }
 
 //create ticket

@@ -174,24 +174,28 @@ class TicketsCubit extends Cubit<TicketsState> {
           "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
       endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
     }
-    final data2 = await repository.getTicketFilter(startDate, endDate, priority,
-        status, requesterId, assignAgents, departmentId);
+    final data2 = await repository.getTicketFilter(filter, startDate, endDate,
+        priority, status, requesterId, assignAgents, departmentId);
+    int lengthTotal = data2['total'] as int;
+    int lengthTo = (data2['to'] as int) != null
+        ? data2['to'] as int
+        : data2['total'] as int;
     print("Data::: $data2");
-
-    // int lengthTotal = data2['total'] as int;
-    // int lengthTo = (data2['to'] as int) != null
-    //     ? data2['to'] as int
-    //     : data2['total'] as int;
-    // if (lengthTo == lengthTotal) {
-    //   emit(state.copyWith(canLoadmore: false));
-    // } else {
-    //   emit(state.copyWith(canLoadmore: true));
-    // }
+    List<dynamic> ticketsRaw = data2['data'];
+    List<Tickets> tickets = [];
+    ticketsRaw.forEach((element) {
+      tickets.add(Tickets.fromRawJson(element));
+    });
     emit(state.copyWith(
-        tickets: data2,
+        tickets: tickets,
         status: StateStatus.success,
         filter: state.filter,
         dataTotal: dataTotal));
+    if (lengthTo == lengthTotal) {
+      emit(state.copyWith(canLoadmore: false));
+    } else {
+      emit(state.copyWith(canLoadmore: true));
+    }
   }
 
   List departments = [];
@@ -306,9 +310,6 @@ class TicketsCubit extends Cubit<TicketsState> {
       print('===GET COUNT TICKET===');
       List<dynamic> dataCount = value['data']['data2'];
       unsolvedCount = dataCount[0]['MyUnsolved'] as int;
-      // solvedCount = (await repository.getTicketFilter(
-      //         null, null, null, ['solved'], null, null, null))
-      //     .length;
       unsolvedDepartment = dataCount[1]['UnsolvedTeam'] as int;
       notAssignCount = dataCount[2]['ticketUnassinged'] as int;
       pendingCount = dataCount[3]['PendingTickets'] as int;
@@ -495,7 +496,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             priority: priority,
             requesterId: requesterId,
             status: status,
-            idAssign: id ?? 0,
+            idAssign: (assigneeId != null) ? int.parse(assigneeId) : 0,
             filter: filter ?? TicketsFilter.yourUnresolved,
             page: 1,
             date: (startDate != null) ? "$startDate<=>$endDate" : null)

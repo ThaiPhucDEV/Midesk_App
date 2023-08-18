@@ -283,10 +283,11 @@ class _TicketScreenState extends State<TicketScreen> {
         clearFilterTime();
         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
             filters: filters,
-            id: id,
             time: _valueTime,
             status: _valuestatus,
-            assigneeId: _idAssigneeSelected,
+            assigneeId: (filters == TicketsFilter.yourUnresolved)
+                ? id.toString()
+                : _idAssigneeSelected,
             departmentId: (_valueDepartmentSelected != null)
                 ? _valueDepartmentSelected['team_id'].toString()
                 : null,
