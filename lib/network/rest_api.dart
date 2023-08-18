@@ -2,14 +2,16 @@
 
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../main.dart';
 import '../utils/app_env.dart';
 import 'app_exception.dart';
-import '../main.dart';
 
 class DioHttpProvider {
   String url = AppEnvironment().getApiURL();
@@ -24,8 +26,8 @@ class DioHttpProvider {
         'Content-Type': 'application/json'
       },
       receiveDataWhenStatusError: true,
-      connectTimeout: const Duration(seconds: 8),
-      receiveTimeout: const Duration(seconds: 8),
+      // connectTimeout: const Duration(seconds: 8),
+      // receiveTimeout: const Duration(seconds: 8),
       baseUrl: url,
     ));
     dio!.interceptors.clear();

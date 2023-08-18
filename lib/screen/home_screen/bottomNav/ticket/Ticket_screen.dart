@@ -283,10 +283,11 @@ class _TicketScreenState extends State<TicketScreen> {
         clearFilterTime();
         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
             filters: filters,
-            id: id,
             time: _valueTime,
             status: _valuestatus,
-            assigneeId: _idAssigneeSelected,
+            assigneeId: (filters == TicketsFilter.yourUnresolved)
+                ? id.toString()
+                : _idAssigneeSelected,
             departmentId: (_valueDepartmentSelected != null)
                 ? _valueDepartmentSelected['team_id'].toString()
                 : null,
@@ -445,13 +446,15 @@ class _TicketScreenState extends State<TicketScreen> {
                                       setState(() {
                                         _valueTime = newValue.toString();
                                         _cubit.time = _valueTime;
-                                        // _cubit.fetchTickets(
-                                        //     // id: id,
-                                        //     refresh: true,
-                                        //     time: valueTime,
-                                        //     filter: TicketsCubit.valueFilterSelected);
-                                        _cubit.filter(
-                                            assignAgents: _idAssigneeSelected,
+                                        var data = User.fromJson(userMap);
+                                        var id = data.data_user.agent_id;
+                                        _cubit.fetchTickets(
+                                            assigneeId: (TicketsCubit
+                                                        .valueFilterSelected ==
+                                                    TicketsFilter
+                                                        .yourUnresolved)
+                                                ? id.toString()
+                                                : _idAssigneeSelected,
                                             departmentId:
                                                 (_valueDepartmentSelected !=
                                                         null)
@@ -463,11 +466,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                                 .valueFilterSelected,
                                             priority: _valuepriority,
                                             requesterId: _idRequesterSelected,
-                                            status: statusList.toList(),
+                                            status: _valuestatus,
                                             time: _valueTime);
-                                        // _cubit.filter(
-                                        //     time: valueTime,
-                                        //     filter: TicketsCubit.valueFilterSelected);
                                       });
                                     },
                                     value: _valueTime,
