@@ -12,9 +12,14 @@ import '../../../../../utils/preference_utils.dart';
 // GlobalKey ticketDropdownKey = GlobalKey();
 
 class Item_DropDown extends StatefulWidget {
-  Item_DropDown({Key? key, required this.value, required this.value2})
+  Item_DropDown(
+      {Key? key,
+      required this.value,
+      required this.value2,
+      required this.onChangeCallback})
       : super(key: key);
   final TicketsFilter value;
+  final Function onChangeCallback;
   final List<dynamic> value2;
 
   @override
@@ -85,12 +90,14 @@ class _Item_DropDownState extends State<Item_DropDown> {
           if (value != null) {
             // context.read<TicketsCubit>().changeTicketFilter(value, id);
             setState(() {
-              context.read<TicketsCubit>().state.filter = value;
-              context.read<TicketsCubit>().fetchTickets(
-                  refresh: true,
-                  filter: value,
-                  id: id,
-                  time: context.read<TicketsCubit>().time);
+              TicketsCubit.valueFilterSelected = value;
+              widget.onChangeCallback();
+              // context.read<TicketsCubit>().state.filter = value;
+              // context.read<TicketsCubit>().fetchTickets(
+              //     refresh: true,
+              //     filter: value,
+              //     id: id,
+              //     time: context.read<TicketsCubit>().time);
             });
           }
         },

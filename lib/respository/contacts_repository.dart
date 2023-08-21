@@ -15,9 +15,9 @@ class ContactsRepo {
   final DioHttpProvider _apiDioHttpProvider = DioHttpProvider();
 
 // list contacts
-  Future fetchContacts({int page = 1}) async {
+  Future fetchContacts({int page = 1, String search = ''}) async {
     try {
-      var rs = await api.getRawFetchcontacts(page: page);
+      var rs = await api.getRawFetchcontacts(page: page, search: search);
       return rs;
     } on TimeOutException {
       return Future.error(AppString.textInternetFail);

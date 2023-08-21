@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/src/widgets/framework.dart';
-import 'package:flutter/src/widgets/placeholder.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/showhide_cubit/showhidebottom_state.dart';
-
 import '../../../../../bloc/showhide_cubit/showhidebottom_cubit.dart';
-import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
 class ShowHideBottomBar extends StatefulWidget {
   ShowHideBottomBar(
       {super.key,
       required this.child,
       required this.height,
-      this.duration = const Duration(milliseconds: 300),
+      this.duration = const Duration(milliseconds: 500),
       required this.scrollController});
   final Widget child;
   final Duration duration;
@@ -63,13 +60,12 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ShowhidebottomCubit, ShowHidebottomState>(
-      builder: (context, state) {
-        return AnimatedContainer(
-          duration: widget.duration,
-          height: state.isHide ? widget.height : 0,
-          child: Wrap(children: [widget.child]),
-        );
-      },
-    );
+        builder: (context, state) {
+      return AnimatedContainer(
+        duration: widget.duration,
+        height: state.isHide ? widget.height : 0,
+        child: Wrap(children: [widget.child]),
+      );
+    });
   }
 }

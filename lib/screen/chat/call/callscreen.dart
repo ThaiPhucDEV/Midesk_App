@@ -250,9 +250,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     setState(() {
       _speakerOn = !_speakerOn;
     });
-    //String toggle = _speakerOn ? "Enable Speaker" : "Disable Speaker";
     MifoneSdkFlutter.instance.handleSpeaker(_speakerOn);
-    //ToastDialog().showLoaderDialog(context, toggle);
   }
 
   void _toggleMute() {

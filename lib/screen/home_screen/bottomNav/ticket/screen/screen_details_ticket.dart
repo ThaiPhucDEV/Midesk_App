@@ -526,6 +526,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                   label: Text("Phone"),
                                                                                   border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
                                                                                 ),
+                                                                                
                                                                               ),
                                                                               Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                                                                                 TextButton(

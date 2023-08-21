@@ -286,7 +286,7 @@ class buildBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(top: 30.0),
+      padding: const EdgeInsets.only(top: 40.0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

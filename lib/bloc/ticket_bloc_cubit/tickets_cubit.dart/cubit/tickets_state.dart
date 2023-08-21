@@ -9,6 +9,7 @@ enum StateStatus {
   searchLoading,
   searchSuccess,
   onChooseAgent,
+  onRemoveAgent
 }
 
 enum FilterTimeTicketContact {

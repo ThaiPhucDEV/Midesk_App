@@ -83,7 +83,7 @@ android {
         applicationId "mitek.midesk.omi.build"
         minSdkVersion 24
         targetSdkVersion 32
-        versionCode 189
+        versionCode 190
         versionName "1.03.31"
         // PRD 1.0.0
         multiDexEnabled true

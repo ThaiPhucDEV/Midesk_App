@@ -11,6 +11,7 @@ import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import 'package:midesk/helper/db/database_helper.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
@@ -54,6 +55,7 @@ class _HomeScreenState extends State<HomeScreen> {
     init();
     // getDevicePushTokenVoIP();
     // CallService().getCurrentCall();
+    TestDatabase();
     super.initState();
   }
 
@@ -310,9 +312,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
-          return TicketScreen(
-            scrollController: scrollController,
-          );
+          return TicketScreen(scrollController: scrollController);
+          break;
         case 1:
           return ContactScreen(scrollController: scrollController);
         case 2:
@@ -344,3 +345,5 @@ class _HomeScreenState extends State<HomeScreen> {
     print("didChangeAppLifecycleState:  $state");
   }
 }
+
+void TestDatabase() async {}

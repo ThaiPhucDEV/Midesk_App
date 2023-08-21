@@ -7,12 +7,14 @@ import '../rest_api.dart';
 
 class ContactAPI {
   final _apiDioHttpProvider = DioHttpProvider();
-  Future<Map<dynamic, dynamic>> getRawFetchcontacts({int page = 1}) async {
+  Future<Map<dynamic, dynamic>> getRawFetchcontacts(
+      {int page = 1, String search = ''}) async {
     try {
       var params = {
         'order_by': 'id:asc,contact_id:desc',
         'page': page,
-        'limit': 15
+        'limit': 15,
+        "search_all": search
       };
       // var res = await _apiDioHttpProvider.dioGetRequestWithV2('contact',
       //     params: params);
