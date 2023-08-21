@@ -711,6 +711,8 @@ class TicketRepository {
           'Character length error! Characters must be more than 6');
     } on PageNotFoundException {
       return Future.error('Please check again');
+    } on NoPermissionException {
+      return Future.error('You don\'t have this permission');
     }
   }
 }

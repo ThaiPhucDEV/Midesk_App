@@ -56,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
     String platformDevice = await getPlatform();
     String? deviceId = await _getId();
     String? deviceName = await _getDeviceName();
+    //add DEVICE to firebase
     await FirebaseTokenRepository()
         .insertToken(deviceToken, platformDevice, deviceId!, deviceName!,
             data.data_user.agent_id)
@@ -68,29 +69,36 @@ class _HomeScreenState extends State<HomeScreen> {
     await initSIPUser();
   }
 
-  initSIPUser() async {
-    await FirebaseTokenRepository().fetchUserConfig().then((value) => {
-          print(
-              "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
-          print(value['data']['encrypted']),
-          getSIP(value['data']['encrypted']),
-          PreferenceUtils.setString("key-sip", value['data']['encrypted']),
-          print(
-              "############################# [FirebaseTokenRepository] ###############################"),
-          MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
-            print('STATE FROM REGISTER IS : ${event.state}');
-            if (event.state == RegistrationStateEnum.NONE ||
-                event.state == RegistrationStateEnum.UNREGISTERED) {
-              // isHaveData = true;
-              BlocProvider.of<TicketDetailCubit>(context)
-                  .changeisRegistrantionSuccess(false);
-              // emit(state.copyWith(isRegistrantionSuccess: true));
-            } else {
-              BlocProvider.of<TicketDetailCubit>(context)
-                  .changeisRegistrantionSuccess(true);
-            }
-          })
-        });
+  Future<void> initSIPUser() async {
+    await FirebaseTokenRepository().fetchUserConfig().then((value) {
+      print("value['data']['encrypted'] $value");
+      print(value['data']['encrypted']);
+      getSIP(value['data']['encrypted']);
+      PreferenceUtils.setString("key-sip", value['data']['encrypted']);
+      MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
+        // ignore: unrelated_type_equality_checks
+
+        print('STATE FROM REGISTER IS : ${event.state}');
+        // MifoneSdkFlutter.instance.set((event) {
+        if (event.state
+            .toString()
+            .contains('RegistrationStateEnum.REGISTERED')) {
+          print('STATE FROM REGISTER ISs : ${event.state}');
+          BlocProvider.of<TicketDetailCubit>(context).isRegisterToServer(true);
+        } else {
+          BlocProvider.of<TicketDetailCubit>(context).isRegisterToServer(false);
+        }
+        // });
+        // if (event.state) {
+        //   // isHaveData = true;
+        //   // emit(state.copyWith(isRegistrantionSuccess: true));
+        // } else {}
+      });
+    }).onError((error, stackTrace) {
+      PreferenceUtils.setBool('isTurnOn', false);
+      var data = PreferenceUtils.getBool("isTurnOn");
+      print('PreferenceUtils.setBool $data');
+    });
   }
 
   // String _deviceTokenVOIP = '';
@@ -127,7 +135,8 @@ class _HomeScreenState extends State<HomeScreen> {
     //getEnv();
     scrollController = ScrollController();
     //logout();
-    // init();
+    init();
+    PreferenceUtils.init();
     cubitDetail = context.read<TicketDetailCubit>();
 
     super.initState();

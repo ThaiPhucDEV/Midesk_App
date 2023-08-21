@@ -40,7 +40,7 @@ class DioHttpProvider {
             SharedPreferences storage = await SharedPreferences.getInstance();
             token = storage.getString('token') ?? '';
             if (token!.isNotEmpty) {
-              print('shared preferences token : $token');
+              // print('shared preferences token api result : $token');
               options.headers['Authorization'] = 'Bearer $token';
             }
             return handler.next(options);

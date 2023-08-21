@@ -41,14 +41,13 @@ class _SettingScreenState extends State<SettingScreen> {
   late String version;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
 
-  bool checkRegister = false;
-
+  bool checkRegister = true;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     _initPackageInfo();
-
+    PreferenceUtils.init();
     _authBloc = context.read<AuthenticationBloc>();
     checkStatus();
   }
@@ -68,31 +67,27 @@ class _SettingScreenState extends State<SettingScreen> {
 
   void removeToken() async {
     var data = User.fromJson(userMap);
-    String? deviceId = await _getId();
+    String deviceId = await _getId();
     FirebaseTokenRepository()
-        .deleteToken(deviceId!, data.data_user.agent_id)
-        .then((value) => {
-              print("###### PRINT SUCCSESSFULLY DELETE TOKEN TO SERVER ######"),
-              print(value),
-              BlocProvider.of<AuthenticationBloc>(context)
-                  .add(AuthenticationLoggedOut()),
-              print("#########################################"),
-            });
-    _authBloc.add(AuthenticationLoggedOut());
+        .deleteToken(deviceId, data.data_user.agent_id)
+        .then((value) {
+      print("UnRegister Device to Server Success! $value");
+      _authBloc.add(AuthenticationLoggedOut());
+    });
   }
 
   // get UniqueDevice
-  Future<String?> _getId() async {
+  Future<String> _getId() async {
     var deviceInfo = DeviceInfoPlugin();
     if (Platform.isIOS) {
       // import 'dart:io'
       IosDeviceInfo iosDeviceInfo = await deviceInfo.iosInfo;
-      return iosDeviceInfo.identifierForVendor; // unique ID on iOS
+      return iosDeviceInfo.identifierForVendor ?? ""; // unique ID on iOS
     } else if (Platform.isAndroid) {
       AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
       return androidDeviceInfo.id; // unique ID on Android
     }
-    return null;
+    return "";
   }
 
   @override
@@ -130,7 +125,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   checkStatus() async {
-    SharedPreferences _share = await SharedPreferences.getInstance();
     // print(
     //     "[STATUS] ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
     // if (MifoneSdkFlutter.instance.setRegistrationStateEventListener ) {
@@ -144,33 +138,27 @@ class _SettingScreenState extends State<SettingScreen> {
     //   });
     // }
 
-    bool isTurnOn = _share.getBool('isTurnOn') ?? false;
+    bool isTurnOn = PreferenceUtils.getBool('isTurnOn') ?? false;
     print('isTurnOn state: $isTurnOn');
-    checkRegister = isTurnOn ?? false;
+    checkRegister = isTurnOn;
+    print('checkRegister state: $isTurnOn');
     // }
   }
 
-  void handleEvent() async {
-    SharedPreferences _share = await SharedPreferences.getInstance();
-
-    if (!checkRegister) {
+  Future<void> handleEvent(bool valueChange) async {
+    if (valueChange == false) {
       MifoneSdkFlutter.instance.handleUnregistered();
-
-      setState(() {
-        checkRegister = false;
-        _share.setBool('isTurnOn', false);
-        var data = PreferenceUtils.getBool('isTurnOn');
-        print('data isTurnOn handle1 $data');
-        setState(() {
-          checkRegister = data!;
-        });
-      });
+      PreferenceUtils.setBool('isTurnOn', false);
+      bool data = PreferenceUtils.getBool('isTurnOn') ?? true;
+      print('data isTurnOn valueChangeisFalse $data');
+      // setState(() {
+      //   checkRegister = false;
+      // });
     } else {
-      print('String? value = PreferenceUtils.getString');
-      _share.setBool('isTurnOn', true);
-      bool data = _share.getBool('isTurnOn') ?? false;
-      print('data isTurnOn handle2 $data');
-      String value = _share.getString('key-sip') ?? "x1";
+      PreferenceUtils.setBool('isTurnOn', true);
+      bool data = PreferenceUtils.getBool('isTurnOn') ?? false;
+      print('data isTurnOn valueChangeisTrue $data');
+      String value = PreferenceUtils.getString('key-sip') ?? "x1";
       print('=string valuee' + value.toString());
       // String tokenPushing =
       //     PreferenceUtils.getString('key-tokenFirebase') ?? "11";
@@ -179,11 +167,8 @@ class _SettingScreenState extends State<SettingScreen> {
       // Timer.periodic(duration, (timer) {
       // });
       // checkStatus();
-      setState(() {
-        checkRegister = data;
-      });
-      print('Sự kiện không được xử lý.');
     }
+    print('Sự kiện không được xử lý.');
   }
 
   Future<String> getDeviceToken() async {
@@ -358,11 +343,11 @@ class _SettingScreenState extends State<SettingScreen> {
                           children: [
                             Switch(
                               value: checkRegister,
-                              onChanged: (value) {
+                              onChanged: (value) async {
                                 setState(() {
                                   checkRegister = value;
                                 });
-                                handleEvent();
+                                handleEvent(checkRegister);
                               },
                               inactiveTrackColor:
                                   checkRegister ? Colors.green : Colors.grey,

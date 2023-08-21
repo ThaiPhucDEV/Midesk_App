@@ -127,7 +127,7 @@ class TicketAPI {
       'page': page,
       'limit': limit,
       'order_by': "id:desc",
-      'sub_field': 'field:detail,field:contact,field:assign'
+      // 'sub_field': 'field:detail,field:contact,field:assign'
     };
 
     bool isFilterAdvance = false;
@@ -144,6 +144,9 @@ class TicketAPI {
     if (requesterId != null) {
       isFilterAdvance = true;
       params['search'] += 'requester<=>$requesterId,';
+    }
+    if (id != 0) {
+      params['search'] += 'assign_agent<=>$id,';
     }
     if (priority != null) {
       isFilterAdvance = true;
@@ -196,8 +199,8 @@ class TicketAPI {
         break;
       case TicketsFilter.unresolvedDepartment:
         params2 = {
-          'sub_field': 'field:detail,field:contact,field:assign',
-          'order_by': 'id:desc,groupid:desc',
+          // 'sub_field': 'field:detail,field:contact,field:assign',
+          'order_by': 'id:desc',
           'search_or': 'status<like>pending,status<like>open,status<like>new'
         };
         url;
@@ -232,7 +235,7 @@ class TicketAPI {
           'search_or':
               (isLoadMore) ? valueSearchOrLoadMore : 'status<like>solved'
         };
-        url;
+        url = 'v2/solved/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.follow:
@@ -953,7 +956,7 @@ class TicketAPI {
       print('this is data from updateNewPhone ' + rs.toString());
       return rs;
     } catch (e) {
-      print('bug createPhoneContact' + e.toString());
+      print('bug createPhoneContact ' + e.toString());
       return Future.error(e);
     }
   }

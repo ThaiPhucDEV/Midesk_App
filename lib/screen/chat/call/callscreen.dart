@@ -29,7 +29,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   bool _showNumPad = false;
 
   bool checkMute = false;
-  bool checkSpeaker = false;
+  bool checkSpeaker = true;
   bool checkKeyboard = false;
   bool checkHold = true;
 
@@ -66,7 +66,8 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
         setState(() {
           check = event.state.toString();
         });
-        print('MifoneSdkFlutter.instance.setEventListener ===================\n');
+        print(
+            'MifoneSdkFlutter.instance.setEventListener ===================\n');
         print(check);
         if (check == 'CallStateEnum.PROGRESS') {
           setState(() {
@@ -137,7 +138,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   String callId = '';
   var check = '';
   checkConfirm() {
-
     MifoneSdkFlutter.instance.setEventListener(
       (event) {
         setState(() {
@@ -214,7 +214,10 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                 child: Center(
                     child: Text(
                   widget.remoteCall.isEmpty ? "U" : widget.remoteCall[0],
-                  style: const TextStyle(fontSize: 20, color: Color.fromARGB(255, 241, 92, 46), fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                      fontSize: 20,
+                      color: Color.fromARGB(255, 241, 92, 46),
+                      fontWeight: FontWeight.w600),
                 )),
               ),
               const SizedBox(
@@ -232,7 +235,10 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                 builder: (context, value, child) {
                   return Text(
                     checkConfir ? timeText : 'Calling$value',
-                    style: const TextStyle(fontSize: 20, color: Colors.white,),
+                    style: const TextStyle(
+                      fontSize: 20,
+                      color: Colors.white,
+                    ),
                   );
                 },
               )
@@ -247,7 +253,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                   optionCall(
                       icon: Icon(
                         checkMute ? Icons.mic_off_outlined : Icons.mic,
-                        color: checkMute?  Colors.white : Colors.grey[350],
+                        color: checkMute ? Colors.white : Colors.grey[350],
                       ),
                       onPressed: () {
                         MifoneSdkFlutter.instance.handleMute(checkMute);
@@ -306,15 +312,21 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                 children: [
                   optionCall(
                       icon: Icon(
-                         checkSpeaker ? Icons.volume_up_outlined : Icons.volume_down,
-                        color: checkSpeaker ? Colors.white : Colors.grey[350],
+                        checkSpeaker
+                            ? Icons.volume_down
+                            : Icons.volume_up_outlined,
+                        color: checkSpeaker ? Colors.grey[350] : Colors.white,
                       ),
                       onPressed: () {
-                        checkSpeaker = !checkSpeaker;
-                        MifoneSdkFlutter.instance.handleSpeaker(!checkSpeaker);
+                        MifoneSdkFlutter.instance.handleSpeaker(checkSpeaker);
                         setState(() {
                           checkSpeaker = !checkSpeaker;
                         });
+                        // checkSpeaker = !checkSpeaker;
+                        // MifoneSdkFlutter.instance.handleSpeaker(!checkSpeaker);
+                        // setState(() {
+                        //   checkSpeaker = !checkSpeaker;
+                        // });
                       },
                       text: 'Speaker'),
                   const SizedBox(

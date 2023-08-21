@@ -125,11 +125,14 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     });
   }
 
-  changeisRegistrantionSuccess(bool data) async {
+  isRegisterToServer(bool data) async {
+    SharedPreferences share = await SharedPreferences.getInstance();
     isRegistered = data;
     emit(state.copyWith(
         isRegistrantionSuccess: state.isRegistrantionSuccess = data));
-    print('data from state ==>REGISTE<== ' + data.toString());
+    share.setBool('isTurnOn', data);
+    bool oldData = share.getBool('isTurnOn') ?? false;
+    print('data from state ==>Server<== SharePreferences $oldData');
   }
 
   closeAlert() {
@@ -345,6 +348,15 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   Future fetchAgentByDepartmentsCubit({required int id}) async {
     var data = await ticketRepo.fetchAgentByDepartmentRepo(id: id);
     emit(state.copyWith(ticketstatus: StatusDetail.success, agents: data));
+  }
+
+  // late bool dataSharedCall;
+  initSharedPreferences() async {
+    final share = await SharedPreferences.getInstance();
+    bool oldData = share.getBool('isTurnOn') ?? false;
+    print('old data SharedPreferences ' + oldData.toString());
+    // dataSharedCall = oldData;
+    return oldData;
   }
 
   Future fetchTicket({required String id, bool refresh = false}) async {
