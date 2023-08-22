@@ -49,7 +49,7 @@ class DioHttpProvider {
           }
         },
         onError: (DioError error, handler) async {
-          print('error from Dioerror ' + error.response.toString());
+          print('error from Dioerror ${error.response}');
           if (error.response.toString().contains("Unauthenticated") ||
               error.response?.statusCode == 401) {
             // showMyDialog();

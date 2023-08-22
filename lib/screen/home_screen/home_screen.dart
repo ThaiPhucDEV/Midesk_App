@@ -73,7 +73,11 @@ class _HomeScreenState extends State<HomeScreen> {
     await FirebaseTokenRepository().fetchUserConfig().then((value) {
       print("value['data']['encrypted'] $value");
       print(value['data']['encrypted']);
-      getSIP(value['data']['encrypted']);
+      getSIP(value['data']['encrypted']).onError((error, stackTrace) {
+        PreferenceUtils.setBool('isTurnOn', false);
+        var data = PreferenceUtils.getBool("isTurnOn");
+        print('PreferenceUtils.setBool $data');
+      });
       PreferenceUtils.setString("key-sip", value['data']['encrypted']);
       MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
         // ignore: unrelated_type_equality_checks
@@ -108,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
   //   print("[Device Token Push VoIP:  $_deviceTokenVOIP]");
   // }
 
-  getSIP(String value) async {
+  Future getSIP(String value) async {
     print('\n=================================================\n');
     print(value);
     String parseData = DecryptionUtil.DecryptAES(value);

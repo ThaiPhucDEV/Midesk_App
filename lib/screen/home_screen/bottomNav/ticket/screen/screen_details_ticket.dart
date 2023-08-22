@@ -595,7 +595,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                         await launch(
                                                                             url);
                                                                       } else {
-                                                                        throw 'Không thể gọi số điện thoại $url';
+                                                                        throw 'Can\'t call this phone $url';
                                                                       }
                                                                     }),
                                                                 BottomSheetAction(
@@ -610,45 +610,16 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                     ),
                                                                     onPressed:
                                                                         (context) {
-                                                                      Navigator.of(
-                                                                              context)
-                                                                          .pop();
-                                                                      if (state
-                                                                              .isRegistrantionSuccess ==
-                                                                          false) {
-                                                                        Fluttertoast
-                                                                            .showToast(
-                                                                          msg:
-                                                                              "User is not logged in connection!",
-                                                                          toastLength:
-                                                                              Toast.LENGTH_SHORT,
-                                                                          gravity:
-                                                                              ToastGravity.BOTTOM,
-                                                                          timeInSecForIosWeb:
-                                                                              1,
-                                                                          backgroundColor: const Color.fromARGB(
-                                                                              255,
-                                                                              109,
-                                                                              109,
-                                                                              109),
-                                                                          textColor:
-                                                                              Colors.white,
-                                                                          fontSize:
-                                                                              16.0,
-                                                                        );
-                                                                      } else if (state
-                                                                              .isRegistrantionSuccess ==
-                                                                          true) {
-                                                                        MifoneSdkFlutter.instance.makeCall(state
-                                                                            .ticket
-                                                                            .requesterInfo
-                                                                            .phone); // 0768673001 // 0938790617
-                                                                        Navigator.push(
-                                                                            context,
-                                                                            CupertinoPageRoute(
-                                                                              builder: (context) => CallScreenWidget(state.ticket.requesterInfo.phone),
-                                                                            ));
-                                                                      }
+                                                                      MifoneSdkFlutter.instance.makeCall(state
+                                                                          .ticket
+                                                                          .requesterInfo
+                                                                          .phone); // 0768673001 // 0938790617
+                                                                      Navigator.push(
+                                                                          context,
+                                                                          CupertinoPageRoute(
+                                                                            builder: (context) =>
+                                                                                CallScreenWidget(state.ticket.requesterInfo.phone),
+                                                                          ));
                                                                       // else if (MifoneSdkFlutter
                                                                       //     .instance
                                                                       //     .getRegisteredState()
@@ -671,11 +642,19 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                           'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
                                                             );
                                                           }
-                                                        } else { 
-                                                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                                                              content: Text('Please check connect to server when Register'),
-                                                              behavior: SnackBarBehavior.floating,
-                                                              backgroundColor: Colors.red));
+                                                        } else {
+                                                          ScaffoldMessenger.of(
+                                                                  context)
+                                                              .showSnackBar(const SnackBar(
+                                                                  content: Text(
+                                                                      AppString
+                                                                          .checkCallRegisterFailed),
+                                                                  behavior:
+                                                                      SnackBarBehavior
+                                                                          .floating,
+                                                                  backgroundColor:
+                                                                      Colors
+                                                                          .red));
                                                         }
                                                       },
                                                       child: Container(

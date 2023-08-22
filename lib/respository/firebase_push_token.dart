@@ -41,7 +41,7 @@ class FirebaseTokenRepository {
       print(response);
       return response;
     } catch (e) {
-      print(e);
+      print('fetchUserConfig ' + e.toString());
     }
     // try {
     //   final apiDioHttpProvider = DioHttpProvider();

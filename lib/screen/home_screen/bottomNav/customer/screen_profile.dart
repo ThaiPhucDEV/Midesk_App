@@ -17,6 +17,7 @@ import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTicket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/utils/date_common.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
@@ -74,6 +75,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
   void initState() {
     // TODO: implement initState
     super.initState();
+    PreferenceUtils.init();
 
     // ContextService.init(context);
     //helper!.addSipUaHelperListener(this);
@@ -657,7 +659,15 @@ class _ScreenProfileState extends State<ScreenProfile> {
                           ]);
                     });
               } else {
-                customSnackBar(context, number);
+                bool dataCall = PreferenceUtils.getBool('isTurnOn') ?? false;
+                if (dataCall == true) {
+                  customSnackBar(context, number);
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text(AppString.checkCallRegisterFailed),
+                      behavior: SnackBarBehavior.floating,
+                      backgroundColor: Colors.red));
+                }
               }
               // customSnackBar(context,number);
             },

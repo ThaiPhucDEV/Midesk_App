@@ -373,9 +373,7 @@ class _TicketScreenState extends State<TicketScreen> {
                     scrollController: widget.scrollController!,
                     height: Platform.isIOS
                         ? (SizeExtension.safeBlockVertical! * 15)
-                        : (authorize.IsViewDepartment('type'))
-                            ? size.height * 0.12
-                            : size.height * 0.08,
+                        : 90,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,

@@ -74,6 +74,8 @@ class _SettingScreenState extends State<SettingScreen> {
       print("UnRegister Device to Server Success! $value");
       _authBloc.add(AuthenticationLoggedOut());
     });
+    PreferenceUtils.remove('isTurnOn')
+        .then((value) => print("Remove token isTurnOn success"));
   }
 
   // get UniqueDevice
@@ -138,7 +140,7 @@ class _SettingScreenState extends State<SettingScreen> {
     //   });
     // }
 
-    bool isTurnOn = PreferenceUtils.getBool('isTurnOn') ?? false;
+    bool isTurnOn = PreferenceUtils.getBool('isTurnOn') ?? true;
     print('isTurnOn state: $isTurnOn');
     checkRegister = isTurnOn;
     print('checkRegister state: $isTurnOn');
@@ -148,17 +150,21 @@ class _SettingScreenState extends State<SettingScreen> {
   Future<void> handleEvent(bool valueChange) async {
     if (valueChange == false) {
       MifoneSdkFlutter.instance.handleUnregistered();
-      PreferenceUtils.setBool('isTurnOn', false);
-      bool data = PreferenceUtils.getBool('isTurnOn') ?? true;
-      print('data isTurnOn valueChangeisFalse $data');
-      // setState(() {
-      //   checkRegister = false;
-      // });
+      MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
+        print('event.state' + event.state.toString());
+        if (event.state
+            .toString()
+            .contains('RegistrationStateEnum.UNREGISTERED')) {
+          PreferenceUtils.setBool('isTurnOn', false);
+          bool data = PreferenceUtils.getBool('isTurnOn') ?? true;
+          print('data isTurnOn valueChangeisFalse $data');
+        }
+      });
     } else {
       PreferenceUtils.setBool('isTurnOn', true);
       bool data = PreferenceUtils.getBool('isTurnOn') ?? false;
       print('data isTurnOn valueChangeisTrue $data');
-      String value = PreferenceUtils.getString('key-sip') ?? "x1";
+      String value = PreferenceUtils.getString('key-sip') ?? "fail";
       print('=string valuee' + value.toString());
       // String tokenPushing =
       //     PreferenceUtils.getString('key-tokenFirebase') ?? "11";
@@ -333,7 +339,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               height: 5,
                             ),
                             Text(
-                              checkRegister ? "Connected" : "Connected Failed",
+                              checkRegister ? "Connected" : "Failed",
                               style: const TextStyle(
                                   fontSize: 12, color: Colors.grey),
                             ),
@@ -344,10 +350,28 @@ class _SettingScreenState extends State<SettingScreen> {
                             Switch(
                               value: checkRegister,
                               onChanged: (value) async {
-                                setState(() {
-                                  checkRegister = value;
-                                });
-                                handleEvent(checkRegister);
+                                if (userData.extension.isEmpty) {
+                                  setState(() {
+                                    checkRegister = true;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(
+                                            content: Text(AppString
+                                                .checkCallRegisterFailed),
+                                            behavior: SnackBarBehavior.floating,
+                                            backgroundColor: Colors.red));
+                                  });
+                                  Future.delayed(const Duration(seconds: 1),
+                                      () {
+                                    setState(() {
+                                      checkRegister = false;
+                                    });
+                                  });
+                                } else {
+                                  setState(() {
+                                    checkRegister = value;
+                                  });
+                                  handleEvent(checkRegister);
+                                }
                               },
                               inactiveTrackColor:
                                   checkRegister ? Colors.green : Colors.grey,
