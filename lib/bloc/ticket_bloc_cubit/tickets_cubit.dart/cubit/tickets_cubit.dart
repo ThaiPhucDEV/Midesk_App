@@ -318,7 +318,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   initial(int id) async {
-    await fetchTickets(assigneeId: id.toString());
+    await changeTicketFilter(
+        assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
     await getTotalTicketcubit();
     await fetchDepartmentsCubit();
   }
