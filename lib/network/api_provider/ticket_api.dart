@@ -119,7 +119,7 @@ class TicketAPI {
       String? status,
       String? requesterId,
       String? departmentId,
-      required int id,
+      String? assigneeId,
       String? date}) async {
     String? valueSearchOrLoadMore;
 
@@ -144,14 +144,13 @@ class TicketAPI {
       isFilterAdvance = true;
       params['search'] += 'requester<=>$requesterId,';
     }
-    if (id != 0) {
-      var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
-      var user = User.fromJson(userMap);
-      var idSelf = user.data_user.agent_id;
-      if (id != idSelf) {
-        isFilterAdvance = true;
-      }
-      params['search'] += 'assign_agent<=>$id,';
+    if (assigneeId != null) {
+      isFilterAdvance = true;
+      params['search'] += 'assign_agent<=>$assigneeId,';
+    } else {
+      var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+      var data = User.fromJson(userMap);
+      assigneeId = data.data_user.agent_id.toString();
     }
     if (priority != null) {
       isFilterAdvance = true;
@@ -215,9 +214,9 @@ class TicketAPI {
         params2 = {
           'filed': 'tag,createby',
           'order_by': 'id:desc,groupid:desc',
-          'search': 'assign_agent<=>$id',
+          'search': 'assign_agent<=>$assigneeId',
           'search_or':
-              'status<like>pending,status<like>open,status<like>new,createby<=>$id'
+              'status<like>pending,status<like>open,status<like>new,createby<=>$assigneeId'
         };
         url = 'v2/getall/ticket';
         if (!isFilterAdvance) params.addAll(params2);
@@ -242,13 +241,13 @@ class TicketAPI {
         break;
       case TicketsFilter.follow:
         params2 = {};
-        url = 'v2/ticket/ticketFollow/$id';
+        url = 'v2/ticket/ticketFollow/$assigneeId';
         if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.created:
         params2 = {
           'order_by': 'id:DESC',
-          'search': 'createby<=>$id',
+          'search': 'createby<=>$assigneeId',
         };
         url = 'v2/getall/ticket';
         if (!isFilterAdvance) params.addAll(params2);
