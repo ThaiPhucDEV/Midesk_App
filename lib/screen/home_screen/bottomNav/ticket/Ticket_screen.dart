@@ -493,7 +493,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                           departmentId:
                                               (_valueDepartmentSelected != null)
                                                   ? _valueDepartmentSelected[
-                                                      'team_id']
+                                                          'team_id']
+                                                      .toString()
                                                   : null,
                                           priority: _valuepriority,
                                           refresh: true,
