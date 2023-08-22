@@ -486,13 +486,27 @@ class TicketsCubit extends Cubit<TicketsState> {
           "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
       endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
     }
+    int idAssign = 0;
+    switch (filter) {
+      case TicketsFilter.yourUnresolved:
+      case TicketsFilter.created:
+      case TicketsFilter.follow:
+        var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+        var user = User.fromJson(userMap);
+        var id = user.data_user.agent_id;
+        idAssign = id;
+        break;
+      default:
+        idAssign = int.parse(assigneeId ?? 0.toString());
+        break;
+    }
     await repository
         .fetchTicketsRepo(
             departmentId: departmentId,
             priority: priority,
             requesterId: requesterId,
             status: status,
-            idAssign: (assigneeId != null) ? int.parse(assigneeId) : 0,
+            idAssign: idAssign,
             filter: filter ?? TicketsFilter.yourUnresolved,
             page: 1,
             date: (startDate != null) ? "$startDate<=>$endDate" : null)

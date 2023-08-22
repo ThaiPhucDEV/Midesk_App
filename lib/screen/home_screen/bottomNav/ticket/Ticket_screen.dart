@@ -10,7 +10,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/user/User.dart';
@@ -1730,7 +1729,9 @@ class _TicketScreenState extends State<TicketScreen> {
                 ),
               ));
         });
-    if (_cubit.agents.isEmpty) _cubit.fetchAgentByName("");
+    if (_valueDepartmentSelected == null) {
+      _cubit.fetchAgentByName("");
+    }
   }
 
   _dialog({required color, required height, required width, required widget}) {
