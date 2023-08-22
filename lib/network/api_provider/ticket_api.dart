@@ -119,7 +119,7 @@ class TicketAPI {
       String? status,
       String? requesterId,
       String? departmentId,
-      required int id,
+      String? assigneeId,
       String? date}) async {
     String? valueSearchOrLoadMore;
 
@@ -127,7 +127,6 @@ class TicketAPI {
       'page': page,
       'limit': limit,
       'order_by': "id:desc",
-      // 'sub_field': 'field:detail,field:contact,field:assign'
     };
 
     bool isFilterAdvance = false;
@@ -145,8 +144,13 @@ class TicketAPI {
       isFilterAdvance = true;
       params['search'] += 'requester<=>$requesterId,';
     }
-    if (id != 0) {
-      params['search'] += 'assign_agent<=>$id,';
+    if (assigneeId != null) {
+      isFilterAdvance = true;
+      params['search'] += 'assign_agent<=>$assigneeId,';
+    } else {
+      var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+      var data = User.fromJson(userMap);
+      assigneeId = data.data_user.agent_id.toString();
     }
     if (priority != null) {
       isFilterAdvance = true;
@@ -187,6 +191,7 @@ class TicketAPI {
     Map<String, dynamic> params2 = {};
     url = 'v2/ticket';
     print('is filter advance: $isFilterAdvance');
+    print("Filter curr: $filter");
     switch (filter) {
       case TicketsFilter.unassigned:
         params2 = {
@@ -199,7 +204,6 @@ class TicketAPI {
         break;
       case TicketsFilter.unresolvedDepartment:
         params2 = {
-          // 'sub_field': 'field:detail,field:contact,field:assign',
           'order_by': 'id:desc',
           'search_or': 'status<like>pending,status<like>open,status<like>new'
         };
@@ -210,12 +214,9 @@ class TicketAPI {
         params2 = {
           'filed': 'tag,createby',
           'order_by': 'id:desc,groupid:desc',
-          'search': 'assign_agent<like>$id',
+          'search': 'assign_agent<=>$assigneeId',
           'search_or':
-              // (isLoadMore)
-              //     ? valueSearchOrLoadMore
-              //     :
-              'status<like>pending,status<like>open,status<like>new,createby<=>$id'
+              'status<like>pending,status<like>open,status<like>new,createby<=>$assigneeId'
         };
         url = 'v2/getall/ticket';
         if (!isFilterAdvance) params.addAll(params2);
@@ -240,29 +241,25 @@ class TicketAPI {
         break;
       case TicketsFilter.follow:
         params2 = {};
-        url = 'v2/ticket/ticketFollow/$id';
+        url = 'v2/ticket/ticketFollow/$assigneeId';
         if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.created:
         params2 = {
           'order_by': 'id:DESC',
-          'search': 'createby<like>$id',
-          // "search_or": (isLoadMore) ? valueSearchOrLoadMore : null
-          "search_or": null
+          'search': 'createby<=>$assigneeId',
         };
-        url;
+        url = 'v2/getall/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.closed:
         params2 = {
-          //{{url}}api/v2/getall/ticket?page=1&limit=5&order_by=id:desc,groupid:desc&field=tag,createby&search_or=status<like>closed
           'order_by': 'id:DESC',
-          // 'search': 'assign_agent<=>$id,status<like>closed',
           'search_or':
               (isLoadMore) ? valueSearchOrLoadMore : 'status<like>closed',
           'groupid': 'desc&field=tag,createby'
         };
-        url;
+        url = 'v2/closed/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.deleted:

@@ -234,20 +234,13 @@ class TicketsCubit extends Cubit<TicketsState> {
               "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
           endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
         }
-        int idAgent = 0;
-        if (assignAgents != null) {
-          idAgent = int.parse(assignAgents);
-        } else {
-          var data = User.fromJson(userMap);
-          idAgent = data.data_user.agent_id;
-        }
         var data = await repository.fetchTicketsRepo(
             isLoadMore: true,
             departmentId: departmentId,
             priority: priority,
             requesterId: requesterId,
             status: status,
-            idAssign: idAgent,
+            idAssign: assignAgents,
             filter: state.filter,
             page: state.page,
             date: (startDate != null) ? "$startDate<=>$endDate" : null);
@@ -387,7 +380,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 //no loading
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     var resultTickets = await repository.fetchTicketsRepo(
-        page: state.page, idAssign: id, filter: state.filter);
+        page: state.page, idAssign: id.toString(), filter: state.filter);
     var resultTotal = await repository.getTotalTicketRepo();
     if (resultTickets != null && resultTotal != null) {
       var data = (resultTickets['data']['data'] as List)
@@ -493,7 +486,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             priority: priority,
             requesterId: requesterId,
             status: status,
-            idAssign: (assigneeId != null) ? int.parse(assigneeId) : 0,
+            idAssign: assigneeId,
             filter: filter ?? TicketsFilter.yourUnresolved,
             page: 1,
             date: (startDate != null) ? "$startDate<=>$endDate" : null)

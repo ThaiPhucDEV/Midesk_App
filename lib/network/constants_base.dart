@@ -51,7 +51,7 @@ class ConstantBase {
   static String updateTicketAPI = "v2/ticket/updateWithFile/";
   static String deleteTicketApi = "v2/ticket"; // Future deleteTicketApi
   static String deleteTicketNewApi = "v2/ticket/"; // Future deleteTicketApi
-  static String filterTicketAPI = "v2/ticket"; // Future filterTicketAPI
+  static String filterTicketAPI = "v2/getall/ticket"; // Future filterTicketAPI
   static String getTicketDetail = "v2/ticket/"; // Future getTicketDetail
   static String getTicketByDepartment =
       "v2/getall/ticket"; // Future getTicketByDepartment

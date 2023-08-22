@@ -10,7 +10,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
-import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/libs/src/auths/authorize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/user/User.dart';
@@ -291,9 +290,8 @@ class _TicketScreenState extends State<TicketScreen> {
             filters: filters,
             time: _valueTime,
             status: _valuestatus,
-            assigneeId: (filters == TicketsFilter.yourUnresolved)
-                ? id.toString()
-                : _idAssigneeSelected,
+            id: id,
+            assigneeId: _idAssigneeSelected,
             departmentId: (_valueDepartmentSelected != null)
                 ? _valueDepartmentSelected['team_id'].toString()
                 : null,
@@ -454,11 +452,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                       var id = data.data_user.agent_id;
                                       _cubit.fetchTickets(
                                           refresh: true,
-                                          assigneeId: (TicketsCubit
-                                                      .valueFilterSelected ==
-                                                  TicketsFilter.yourUnresolved)
-                                              ? id.toString()
-                                              : _idAssigneeSelected,
+                                          id: id,
+                                          assigneeId: _idAssigneeSelected,
                                           departmentId:
                                               (_valueDepartmentSelected != null)
                                                   ? _valueDepartmentSelected[
@@ -1021,9 +1016,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                                   null)
                                                               ? Colors.black
                                                               : Colors.grey,
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w500),
+                                                      fontSize: 12),
                                                 ),
                                                 const Spacer(),
                                                 Visibility(
@@ -1060,9 +1053,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                                 null)
                                                             ? Colors.black
                                                             : Colors.grey,
-                                                    fontSize: 12,
-                                                    fontWeight:
-                                                        FontWeight.w500),
+                                                    fontSize: 12),
                                               ),
                                               const Spacer(),
                                               Visibility(
@@ -1124,14 +1115,13 @@ class _TicketScreenState extends State<TicketScreen> {
                                                   _nameAssigneeSelected ??
                                                       'Assignee',
                                                   style: TextStyle(
-                                                      color:
-                                                          (_nameAssigneeSelected !=
-                                                                  null)
-                                                              ? Colors.black
-                                                              : Colors.grey,
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w500),
+                                                    color:
+                                                        (_nameAssigneeSelected !=
+                                                                null)
+                                                            ? Colors.black
+                                                            : Colors.grey,
+                                                    fontSize: 12,
+                                                  ),
                                                 ),
                                                 const Spacer(),
                                                 Visibility(
@@ -1168,9 +1158,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                                 null)
                                                             ? Colors.black
                                                             : Colors.grey,
-                                                    fontSize: 12,
-                                                    fontWeight:
-                                                        FontWeight.w500),
+                                                    fontSize: 12),
                                               ),
                                               const Spacer(),
                                               Visibility(
@@ -1728,7 +1716,9 @@ class _TicketScreenState extends State<TicketScreen> {
                 ),
               ));
         });
-    if (_cubit.agents.isEmpty) _cubit.fetchAgentByName("");
+    if (_valueDepartmentSelected == null) {
+      _cubit.fetchAgentByName("");
+    }
   }
 
   _dialog({required color, required height, required width, required widget}) {
