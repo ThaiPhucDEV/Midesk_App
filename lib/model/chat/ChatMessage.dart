@@ -4,6 +4,7 @@ import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 
 import '../home/ticket/ticket/tags.dart';
+part 'ChatMessage.g.dart';
 
 class DataMessage {
   final int current_page;

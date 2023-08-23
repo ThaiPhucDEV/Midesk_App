@@ -4,9 +4,11 @@ import 'package:midesk/model/user/User.dart';
 // import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'isar_services.dart';
+
 // import '../../model/home/ticket/ticket/category.dart';
 
-class IsarService {
+class IsarService extends IsarServices {
   // late Future<Isar> db;
   // IsarService() {
   //   db = openDB();
