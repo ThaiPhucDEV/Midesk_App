@@ -512,6 +512,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                               Text('Add Phone Number', style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
                                                                               const SizedBox(height: 20),
                                                                               TextFormField(
+                                                                                keyboardType: TextInputType.number,
                                                                                 validator: (value) {
                                                                                   bool hasNonNumeric = containsNonNumeric(value ?? "");
                                                                                   if (hasNonNumeric == true) {
@@ -526,7 +527,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                                   label: Text("Phone"),
                                                                                   border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
                                                                                 ),
-                                                                                
                                                                               ),
                                                                               Row(mainAxisAlignment: MainAxisAlignment.end, children: [
                                                                                 TextButton(

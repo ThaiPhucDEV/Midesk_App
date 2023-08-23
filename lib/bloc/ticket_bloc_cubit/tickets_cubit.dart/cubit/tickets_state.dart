@@ -36,13 +36,13 @@ enum FilterTimeTicketContact {
   String get nameTimeTicketContact {
     switch (this) {
       case FilterTimeTicketContact.home:
-        return 'Lọc theo thời gian';
+        return 'Filter by time';
       case FilterTimeTicketContact.week:
-        return '1 tuần qua';
+        return 'Last week';
       case FilterTimeTicketContact.month:
-        return '1 tháng qua';
+        return 'Last month';
       case FilterTimeTicketContact.year:
-        return '1 năm qua';
+        return 'Last year';
       default:
         return 'Lỗi filter!';
     }
@@ -65,7 +65,7 @@ enum FilterTicketStatus {
   String get nameStatusTicketContact {
     switch (this) {
       case FilterTicketStatus.statusDefault:
-        return 'Lọc theo trạng thái';
+        return 'Filter by ticket status';
       case FilterTicketStatus.statusNew:
         return 'New';
       case FilterTicketStatus.statusOpen:

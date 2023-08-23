@@ -47,6 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     super.dispose();
     scrollController.dispose();
+    scrollController;
   }
 
   @override

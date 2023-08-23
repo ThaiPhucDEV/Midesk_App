@@ -44,7 +44,9 @@ class NotificationAPI {
        var result = await _apiDioHttpProvider
           .dioPatchRequest('${ConstantBase.maskRead}$idUser/$idNoti');
       if (result != null) {
+
         return result;
+
       }
       return;
     } on AppException catch (e) {

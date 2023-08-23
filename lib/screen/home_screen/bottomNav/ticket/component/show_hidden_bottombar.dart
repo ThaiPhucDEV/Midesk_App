@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/src/widgets/framework.dart';
+import 'package:flutter/src/widgets/placeholder.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/showhide_cubit/showhidebottom_state.dart';
+
 import '../../../../../bloc/showhide_cubit/showhidebottom_cubit.dart';
+import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 
 class ShowHideBottomBar extends StatefulWidget {
   ShowHideBottomBar(
@@ -62,10 +65,9 @@ class _ShowHideBottomBarState extends State<ShowHideBottomBar> {
     return BlocBuilder<ShowhidebottomCubit, ShowHidebottomState>(
         builder: (context, state) {
       return AnimatedContainer(
-        duration: widget.duration,
-        height: state.isHide ? widget.height : 0,
-        child: Wrap(children: [widget.child]),
-      );
+          duration: widget.duration,
+          height: state.isHide ? widget.height : 0,
+          child: Wrap(children: [widget.child]));
     });
   }
 }

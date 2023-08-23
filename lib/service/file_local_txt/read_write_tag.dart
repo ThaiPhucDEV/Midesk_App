@@ -10,13 +10,13 @@ class TagService implements ReadWriteService<Tags> {
   static final TagService instance =
       TagService.internal(); //tạo biến instance->quyền private
 
+  TagService.internal();
   factory TagService() {
     //return biến instance ở trên, thay vì tạo mới khi call TagService
     //chỉ có một thể hiện (instance) duy nhất và trong đó
     //cung cấp một cổng giao tiếp chung nhất để truy cập vào lớp đó.
     return instance;
-  }
-  TagService.internal(); //constructor quyền private
+  } //constructor quyền private
 
   @override
   Future<File> get _localFile async {

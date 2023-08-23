@@ -13,6 +13,7 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/widgets/widget_emptydata.dart';
 import 'package:midesk/model/user/User.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/component/avatar_widget.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden_bottombar.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
@@ -102,22 +103,22 @@ class _TicketScreenState extends State<TicketScreen> {
           centerTitle: true,
           title: buildAppBar(state),
           backgroundColor: kAppBar,
-          actions: [
-            Visibility(
-              visible: _cubit.departments.isNotEmpty,
-              child: IconButton(
-                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
-                  icon: const Icon(Icons.filter_alt),
-                  onPressed: () {
-                    // _valuestatus = null;
-                    // statusList = {};
-                    // _nameAssigneeSelected = null;
-                    // _nameRequesterSelected = null;
-                    // _valuepriority = null;
-                    showDialogFilter();
-                  }),
-            )
-          ],
+          // actions: [
+          //   Visibility(
+          //     visible: _cubit.departments.isNotEmpty,
+          //     child: IconButton(
+          //         padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
+          //         icon: const Icon(Icons.filter_alt),
+          //         onPressed: () {
+          //           // _valuestatus = null;
+          //           // statusList = {};
+          //           // _nameAssigneeSelected = null;
+          //           // _nameRequesterSelected = null;
+          //           // _valuepriority = null;
+          //           showDialogFilter();
+          //         }),
+          //   )
+          // ],
         ),
         floatingActionButton: (authPermission.IsAdd('timeline'))
             ? FloatingActionButton(
@@ -199,6 +200,7 @@ class _TicketScreenState extends State<TicketScreen> {
           var user = User.fromJson(userMap);
           var id = user.data_user.agent_id;
           clearFilterTime();
+          resetFilter();
           BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
               filters: TicketsCubit.valueFilterSelected,
               id: id,
@@ -222,6 +224,7 @@ class _TicketScreenState extends State<TicketScreen> {
             var user = User.fromJson(userMap);
             var id = user.data_user.agent_id;
             clearFilterTime();
+            resetFilter();
             BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
                 filters: TicketsCubit.valueFilterSelected,
                 id: id,
@@ -280,12 +283,14 @@ class _TicketScreenState extends State<TicketScreen> {
             break;
         }
         clearFilterTime();
+        resetFilter();
         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
             filters: filters,
-            id: id,
             time: _valueTime,
             status: _valuestatus,
-            assigneeId: _idAssigneeSelected,
+            assigneeId: (filters == TicketsFilter.yourUnresolved)
+                ? id.toString()
+                : _idAssigneeSelected,
             departmentId: (_valueDepartmentSelected != null)
                 ? _valueDepartmentSelected['team_id'].toString()
                 : null,
@@ -368,8 +373,8 @@ class _TicketScreenState extends State<TicketScreen> {
                             ? SizeExtension.safeBlockVertical! * 14
                             : SizeExtension.safeBlockVertical! * 8
                         : (authorize.IsViewDepartment('type'))
-                            ? size.height * 0.12
-                            : size.height * 0.078,
+                        ? (SizeExtension.safeBlockVertical! * 15)
+                        : size.height * 0.12,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -448,13 +453,15 @@ class _TicketScreenState extends State<TicketScreen> {
                                       setState(() {
                                         _valueTime = newValue.toString();
                                         _cubit.time = _valueTime;
-                                        // _cubit.fetchTickets(
-                                        //     // id: id,
-                                        //     refresh: true,
-                                        //     time: valueTime,
-                                        //     filter: TicketsCubit.valueFilterSelected);
-                                        _cubit.filter(
-                                            assignAgents: _idAssigneeSelected,
+                                        var data = User.fromJson(userMap);
+                                        var id = data.data_user.agent_id;
+                                        _cubit.fetchTickets(
+                                            assigneeId: (TicketsCubit
+                                                        .valueFilterSelected ==
+                                                    TicketsFilter
+                                                        .yourUnresolved)
+                                                ? id.toString()
+                                                : _idAssigneeSelected,
                                             departmentId:
                                                 (_valueDepartmentSelected !=
                                                         null)
@@ -466,11 +473,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                                 .valueFilterSelected,
                                             priority: _valuepriority,
                                             requesterId: _idRequesterSelected,
-                                            status: statusList.toList(),
+                                            status: _valuestatus,
                                             time: _valueTime);
-                                        // _cubit.filter(
-                                        //     time: valueTime,
-                                        //     filter: TicketsCubit.valueFilterSelected);
                                       });
                                     },
                                     value: _valueTime,
@@ -769,7 +773,7 @@ class _TicketScreenState extends State<TicketScreen> {
                 children: [
                   _dialog(
                     color: Colors.grey[100],
-                    height: 0.6,
+                    height: 0.55,
                     width: 0.85,
                     widget: Align(
                       alignment: Alignment.center,
@@ -1302,6 +1306,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                 ElevatedButton(
                                   onPressed: () {
                                     _cubit.filter(
+                                      filter: TicketsCubit.valueFilterSelected,
                                       time: _valueTime,
                                       priority: _valuepriority,
                                       status: statusList.toList(),
@@ -1386,7 +1391,7 @@ class _TicketScreenState extends State<TicketScreen> {
         builder: (contextDialog) {
           return _dialog(
               color: Colors.white,
-              height: 0.6,
+              height: 0.55,
               width: 0.85,
               widget: SizedBox(
                 height: 360,
@@ -1531,18 +1536,27 @@ class _TicketScreenState extends State<TicketScreen> {
                                                       agents[index]
                                                               ['picture'] !=
                                                           "")
-                                                  ? Container(
-                                                      margin:
+                                                  ? Padding(
+                                                      padding:
                                                           const EdgeInsets.only(
                                                               right: 8),
-                                                      height: 30,
-                                                      width: 30,
-                                                      child: CircleAvatar(
-                                                        backgroundImage:
-                                                            NetworkImage(
-                                                                "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}"),
-                                                      ),
-                                                    )
+                                                      child: CustomizeAvatar(
+                                                          image:
+                                                              "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}",
+                                                          heigth: 30.0,
+                                                          width: 30.0))
+                                                  // ? Container(
+                                                  //     margin:
+                                                  //         const EdgeInsets.only(
+                                                  //             right: 8),
+                                                  //     height: 30,
+                                                  //     width: 30,
+                                                  //     child: CircleAvatar(
+                                                  //       backgroundImage:
+                                                  //           NetworkImage(
+                                                  //               "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}"),
+                                                  //     ),
+                                                  //   )
                                                   : Container(
                                                       margin:
                                                           const EdgeInsets.only(

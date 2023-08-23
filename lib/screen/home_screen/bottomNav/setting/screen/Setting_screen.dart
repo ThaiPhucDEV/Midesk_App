@@ -331,9 +331,9 @@ class _SettingScreenState extends State<SettingScreen> {
                                       // checkRegister
                                       //     ? '${userData.extension}'
                                       //     : "Unkown",
-                                      userData.extension.isEmpty
+                                      userExtension!.isEmpty
                                           ? "Unknown"
-                                          : "${userData.extension}",
+                                          : "${userExtension}",
                                       style: const TextStyle(fontSize: 15),
                                     ),
                                     flex: 2,
