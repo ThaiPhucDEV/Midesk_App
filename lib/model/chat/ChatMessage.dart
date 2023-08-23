@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 
 import '../home/ticket/ticket/tags.dart';
 part 'ChatMessage.g.dart';
@@ -52,12 +53,14 @@ class DataMessage {
 class ChatMessage {
   final bool seen;
   final Id id;
+  // final List<Tags> tag;
   final int groupid;
   final String name;
   final String message;
   final int datecreate;
   final String phone;
-  final List<Tags> tag;
+  // final List<Tags> tag;
+  final tag = IsarLinks<Tags>();
   final String type;
   final String email;
   final String channel;
@@ -67,7 +70,7 @@ class ChatMessage {
   final String avatar;
   final String assign_name;
   final int flag;
-  const ChatMessage.empty(
+  ChatMessage.empty(
       {this.id = -1,
       this.seen = false,
       this.flag = -1,
@@ -76,7 +79,6 @@ class ChatMessage {
       this.message = '',
       this.datecreate = 0,
       this.phone = '',
-      this.tag = const [],
       this.type = '',
       this.email = '',
       this.channel = '',
@@ -86,26 +88,25 @@ class ChatMessage {
       this.avatar = '',
       this.assign_name = ''});
   ChatMessage(
-      {required this.id,
-      required this.seen,
-      required this.groupid,
-      required this.name,
-      required this.flag,
-      required this.message,
-      required this.datecreate,
-      required this.phone,
-      required this.tag,
-      required this.type,
-      required this.email,
-      required this.channel,
-      required this.id_channel,
-      required this.id_page,
+      {this.id = -1,
+      this.seen = false,
+      this.flag = -1,
+      this.groupid = 0,
+      this.name = '',
+      this.message = '',
+      this.datecreate = 0,
+      this.phone = '',
+      this.type = '',
+      this.email = '',
+      this.channel = '',
+      this.id_channel = '',
+      this.id_page = '',
       this.id_key = '',
-      required this.avatar,
-      required this.assign_name});
+      this.avatar = '',
+      this.assign_name = ''});
 
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
-    return ChatMessage(
+    final chatMessage = ChatMessage(
         id: jsonData['id'] ?? 0,
         seen: jsonData['seen'] ?? false,
         groupid: jsonData['groupid'] ?? 0,
@@ -114,11 +115,12 @@ class ChatMessage {
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
         phone: jsonData['phone'] ?? "",
-        tag: (jsonData['get_all_tag'] == null)
-            ? []
-            : (jsonData['get_all_tag'] as List)
-                .map((e) => Tags.fromJson(e))
-                .toList(),
+
+        // tag: (jsonData['get_all_tag'] == null)
+        //     ? []
+        //     : (jsonData['get_all_tag'] as List)
+        //         .map((e) => Tags.fromJson(e))
+        //         .toList(),
         type: jsonData['type'] == null ? "" : (jsonData['type']),
         email: jsonData['email'] ?? "",
         channel: jsonData['channel'] ?? "",
@@ -128,6 +130,25 @@ class ChatMessage {
         avatar: jsonData['link'] ?? "assets/images/userunknow.png",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
+
+    final tags = (jsonData['get_all_tag'] == null)
+        ? <Tags>[]
+        : (jsonData['get_all_tag'] as List)
+            .map((e) => Tags.fromJson(e))
+            .toList();
+    chatMessage.tag.addAll(tags);
+    IsarService().saveAllChatMessage(tags, chatMessage);
+    // IsarService().openDB().then((value) {
+    //   value.writeTxnSync(() {
+    //     value.tags.putAllSync(tags);
+    //     value.chatMessages.putSync(message);
+    //     // message.tag.saveSync();
+    //   });
+    // });
+
+    print(tags);
+
+    return chatMessage;
   }
   Map<String, dynamic> toJson() {
     return {

@@ -74,14 +74,14 @@ class _TicketScreenState extends State<TicketScreen> {
           widget.scrollController!.position.maxScrollExtent) {
         var data = User.fromJson(userMap);
         var id = data.data_user.agent_id;
-        // _cubit.loadmoreTicket(
-        //     assignAgents: _idAssigneeSelected,
-        //     time: _valueTime,
-        //     requesterId: _idRequesterSelected,
-        //     priority: _valuepriority,
-        //     departmentId: _valueDepartmentSelected,
-        //     status: _valuestatus,
-        //     filter: TicketsCubit.valueFilterSelected);
+        _cubit.loadmoreTicket(
+            assignAgents: _idAssigneeSelected,
+            time: _valueTime,
+            requesterId: _idRequesterSelected,
+            priority: _valuepriority,
+            departmentId: _valueDepartmentSelected,
+            status: _valuestatus,
+            filter: TicketsCubit.valueFilterSelected);
       }
     }
   }
@@ -201,6 +201,7 @@ class _TicketScreenState extends State<TicketScreen> {
               filters: TicketsCubit.valueFilterSelected,
               id: id,
               time: _valueTime,
+              refresh: true,
               status: _valuestatus,
               assigneeId: _idAssigneeSelected,
               departmentId: (_valueDepartmentSelected != null)
@@ -283,6 +284,7 @@ class _TicketScreenState extends State<TicketScreen> {
         clearFilterTime();
         resetFilter();
         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
+            refresh: true,
             filters: filters,
             time: _valueTime,
             status: _valuestatus,
@@ -524,6 +526,7 @@ class _TicketScreenState extends State<TicketScreen> {
                         clearFilterTime();
                         BlocProvider.of<TicketsCubit>(context)
                             .changeTicketFilter(
+                                refresh: true,
                                 filters: TicketsCubit.valueFilterSelected,
                                 id: id,
                                 time: _valueTime,

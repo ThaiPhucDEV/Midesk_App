@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import 'chat_state.dart';
@@ -38,12 +39,13 @@ class ChatCubit extends Cubit<ChatState> {
       page: state.page,
       index: state.index,
     )
-        .then((value) {
-      var data = value['data']['data'] != null
+        .then((value) async {
+      List<ChatMessage> data = value['data']['data'] != null
           ? (value['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))
               .toList()
           : [];
+
       int lengthTotal = value['data']['total'];
       int lengthTo = (value['data']['to']) != null
           ? value['data']['to']
@@ -69,6 +71,13 @@ class ChatCubit extends Cubit<ChatState> {
     print('index ${state.index}');
   }
 
+  Future fetchChat2() async {
+    IsarService isars = IsarService<List<ChatMessage>>();
+    await isars.openDB();
+    var newData = await isars.getAllChat();
+    emit(state.copyWith(chats: newData, status: StateStatus.loaded));
+  }
+
   Future fetchChats(
       {bool refresh = false, int index = 0, bool shadow = false}) async {
     int page = 1;
@@ -81,7 +90,7 @@ class ChatCubit extends Cubit<ChatState> {
     if (shadow == true) {
       emit(state.copyWith(status: StateStatus.loadingShadow));
     }
-    ChatRepository().fetchChat(page: page, index: index).then((response) {
+    ChatRepository().fetchChat(page: page, index: index).then((response) async {
       // emit(state.copyWith(status: StateStatus.loadingShadow));
       var newData = response['data']['data'] != null
           ? (response['data']['data'] as List)

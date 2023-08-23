@@ -363,7 +363,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     state.page = 1;
     await fetchTickets(
-        refresh: refresh ?? true,
+        refresh: refresh ?? false,
         filter: filters,
         id: id,
         time: time,
