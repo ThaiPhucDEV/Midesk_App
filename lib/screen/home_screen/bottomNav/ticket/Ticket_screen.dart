@@ -103,22 +103,22 @@ class _TicketScreenState extends State<TicketScreen> {
           centerTitle: true,
           title: buildAppBar(state),
           backgroundColor: kAppBar,
-          // actions: [
-          //   Visibility(
-          //     visible: _cubit.departments.isNotEmpty,
-          //     child: IconButton(
-          //         padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
-          //         icon: const Icon(Icons.filter_alt),
-          //         onPressed: () {
-          //           // _valuestatus = null;
-          //           // statusList = {};
-          //           // _nameAssigneeSelected = null;
-          //           // _nameRequesterSelected = null;
-          //           // _valuepriority = null;
-          //           showDialogFilter();
-          //         }),
-          //   )
-          // ],
+          actions: [
+            Visibility(
+              visible: _cubit.departments.isNotEmpty,
+              child: IconButton(
+                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
+                  icon: const Icon(Icons.filter_alt),
+                  onPressed: () {
+                    // _valuestatus = null;
+                    // statusList = {};
+                    // _nameAssigneeSelected = null;
+                    // _nameRequesterSelected = null;
+                    // _valuepriority = null;
+                    showDialogFilter();
+                  }),
+            )
+          ],
         ),
         floatingActionButton: (authPermission.IsAdd('timeline'))
             ? FloatingActionButton(
@@ -253,6 +253,8 @@ class _TicketScreenState extends State<TicketScreen> {
     _nameAssigneeSelected = null;
     _nameRequesterSelected = null;
     _valueDepartmentSelected = null;
+    _idRequesterSelected = null;
+    _idAssigneeSelected = null;
     _valuepriority = null;
     _cubit.agents = [];
   }
@@ -288,9 +290,8 @@ class _TicketScreenState extends State<TicketScreen> {
             filters: filters,
             time: _valueTime,
             status: _valuestatus,
-            assigneeId: (filters == TicketsFilter.yourUnresolved)
-                ? id.toString()
-                : _idAssigneeSelected,
+            id: id,
+            assigneeId: _idAssigneeSelected,
             departmentId: (_valueDepartmentSelected != null)
                 ? _valueDepartmentSelected['team_id'].toString()
                 : null,
@@ -370,11 +371,11 @@ class _TicketScreenState extends State<TicketScreen> {
                     scrollController: widget.scrollController!,
                     height: Platform.isIOS
                         ? (authorize.IsViewDepartment('type'))
-                            ? SizeExtension.safeBlockVertical! * 14
+                            ? SizeExtension.safeBlockVertical! * 12
                             : SizeExtension.safeBlockVertical! * 8
                         : (authorize.IsViewDepartment('type'))
                         ? (SizeExtension.safeBlockVertical! * 15)
-                        : size.height * 0.12,
+                        : 90,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -427,92 +428,100 @@ class _TicketScreenState extends State<TicketScreen> {
                                         TicketsFilter.pending),
                               ],
                             )),
-                        if (authorize.IsViewDepartment('type'))
-                          Container(
-                            width: 300,
-                            height: SizeExtension.sizeBox(30),
-                            margin: const EdgeInsets.only(left: 12, top: 10),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                const Icon(
-                                  Icons.calendar_month,
-                                  color: Colors.grey,
+                        // if (authorize.IsViewDepartment('type'))
+                        Container(
+                          width: 300,
+                          height: 30,
+                          margin: const EdgeInsets.only(left: 12, top: 5),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              const Icon(
+                                Icons.calendar_month,
+                                color: Colors.grey,
+                              ),
+                              DropdownButtonHideUnderline(
+                                child: DropdownButton2(
+                                  hint: const Text(
+                                    "Time",
+                                    style: TextStyle(
+                                        fontSize: 12, color: Colors.grey),
+                                  ),
+                                  dropdownDecoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  onChanged: (newValue) {
+                                    setState(() {
+                                      _valueTime = newValue.toString();
+                                      _cubit.time = _valueTime;
+                                      var data = User.fromJson(userMap);
+                                      var id = data.data_user.agent_id;
+                                      _cubit.fetchTickets(
+                                          refresh: true,
+                                          id: id,
+                                          assigneeId: _idAssigneeSelected,
+                                          departmentId:
+                                              (_valueDepartmentSelected != null)
+                                                  ? _valueDepartmentSelected[
+                                                          'team_id']
+                                                      .toString()
+                                                  : null,
+                                          filter:
+                                              TicketsCubit.valueFilterSelected,
+                                          priority: _valuepriority,
+                                          requesterId: _idRequesterSelected,
+                                          status: _valuestatus,
+                                          time: _valueTime);
+                                    });
+                                  },
+                                  value: _valueTime,
+                                  items: listTimePicker
+                                      .map<DropdownMenuItem<String>>((value) {
+                                    return DropdownMenuItem(
+                                      value: value,
+                                      child: Text(
+                                        value,
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    );
+                                  }).toList(),
                                 ),
-                                DropdownButtonHideUnderline(
-                                  child: DropdownButton2(
-                                    hint: const Text(
-                                      "Time",
-                                      style: TextStyle(
-                                          fontSize: 12, color: Colors.grey),
-                                    ),
-                                    dropdownDecoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(5),
-                                    ),
-                                    onChanged: (newValue) {
-                                      setState(() {
-                                        _valueTime = newValue.toString();
-                                        _cubit.time = _valueTime;
-                                        var data = User.fromJson(userMap);
-                                        var id = data.data_user.agent_id;
-                                        _cubit.fetchTickets(
-                                            assigneeId: (TicketsCubit
-                                                        .valueFilterSelected ==
-                                                    TicketsFilter
-                                                        .yourUnresolved)
-                                                ? id.toString()
-                                                : _idAssigneeSelected,
-                                            departmentId:
-                                                (_valueDepartmentSelected !=
-                                                        null)
-                                                    ? _valueDepartmentSelected[
-                                                            'team_id']
-                                                        .toString()
-                                                    : null,
-                                            filter: TicketsCubit
-                                                .valueFilterSelected,
-                                            priority: _valuepriority,
-                                            requesterId: _idRequesterSelected,
-                                            status: _valuestatus,
-                                            time: _valueTime);
-                                      });
-                                    },
-                                    value: _valueTime,
-                                    items: listTimePicker
-                                        .map<DropdownMenuItem<String>>((value) {
-                                      return DropdownMenuItem(
-                                        value: value,
-                                        child: Text(
-                                          value,
-                                          style: const TextStyle(fontSize: 12),
-                                        ),
-                                      );
-                                    }).toList(),
+                              ),
+                              const Padding(padding: EdgeInsets.only(right: 8)),
+                              Visibility(
+                                visible: _valueTime != null,
+                                child: GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      _valueTime = null;
+                                      _cubit.changeTicketFilter(
+                                          assigneeId: _idAssigneeSelected,
+                                          departmentId:
+                                              (_valueDepartmentSelected != null)
+                                                  ? _valueDepartmentSelected[
+                                                          'team_id']
+                                                      .toString()
+                                                  : null,
+                                          priority: _valuepriority,
+                                          refresh: true,
+                                          requesterId: _idRequesterSelected,
+                                          status: _valuestatus,
+                                          time: _valueTime,
+                                          filters:
+                                              TicketsCubit.valueFilterSelected,
+                                          id: id);
+                                    });
+                                  },
+                                  child: const Icon(
+                                    Icons.highlight_remove_outlined,
+                                    color: Colors.grey,
+                                    size: 22,
                                   ),
                                 ),
-                                const Padding(
-                                    padding: EdgeInsets.only(right: 8)),
-                                Visibility(
-                                  visible: _valueTime != null,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        _valueTime = null;
-                                        _cubit.changeTicketFilter(
-                                            filters: TicketsCubit
-                                                .valueFilterSelected,
-                                            id: id);
-                                      });
-                                    },
-                                    child: const Icon(
-                                      Icons.highlight_remove_outlined,
-                                      color: Colors.grey,
-                                    ),
-                                  ),
-                                )
-                              ],
-                            ),
+                              )
+                            ],
                           ),
+                        ),
                       ],
                     ),
                   ),
@@ -619,6 +628,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                               }
 
                                               var item = state.tickets[index];
+                                              //print('[TICKET]     ${item.toString()}');
                                               return ItemTicket(
                                                   isDeleted: item.isDeleted,
                                                   indexx: index,
@@ -1014,9 +1024,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                                   null)
                                                               ? Colors.black
                                                               : Colors.grey,
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w500),
+                                                      fontSize: 12),
                                                 ),
                                                 const Spacer(),
                                                 Visibility(
@@ -1053,9 +1061,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                                 null)
                                                             ? Colors.black
                                                             : Colors.grey,
-                                                    fontSize: 12,
-                                                    fontWeight:
-                                                        FontWeight.w500),
+                                                    fontSize: 12),
                                               ),
                                               const Spacer(),
                                               Visibility(
@@ -1117,14 +1123,13 @@ class _TicketScreenState extends State<TicketScreen> {
                                                   _nameAssigneeSelected ??
                                                       'Assignee',
                                                   style: TextStyle(
-                                                      color:
-                                                          (_nameAssigneeSelected !=
-                                                                  null)
-                                                              ? Colors.black
-                                                              : Colors.grey,
-                                                      fontSize: 12,
-                                                      fontWeight:
-                                                          FontWeight.w500),
+                                                    color:
+                                                        (_nameAssigneeSelected !=
+                                                                null)
+                                                            ? Colors.black
+                                                            : Colors.grey,
+                                                    fontSize: 12,
+                                                  ),
                                                 ),
                                                 const Spacer(),
                                                 Visibility(
@@ -1161,9 +1166,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                                 null)
                                                             ? Colors.black
                                                             : Colors.grey,
-                                                    fontSize: 12,
-                                                    fontWeight:
-                                                        FontWeight.w500),
+                                                    fontSize: 12),
                                               ),
                                               const Spacer(),
                                               Visibility(
@@ -1721,7 +1724,9 @@ class _TicketScreenState extends State<TicketScreen> {
                 ),
               ));
         });
-    if (_cubit.agents.isEmpty) _cubit.fetchAgentByName("");
+    if (_valueDepartmentSelected == null) {
+      _cubit.fetchAgentByName("");
+    }
   }
 
   _dialog({required color, required height, required width, required widget}) {
@@ -1740,7 +1745,7 @@ class _TicketScreenState extends State<TicketScreen> {
         ));
   }
 
-  _canceldatetime() {
+  _cancelDatetime() {
     ticketbegin = null;
     ticketend = null;
   }

@@ -25,6 +25,8 @@ class AppString {
   static const String textIntroOmnicannel =
       'Omni-channel connects all channels into one system"\n Optimize support work, customer equipment on a single system.';
   static const String checkboxRename = 'Remember';
+  static const String checkCallRegisterFailed =
+      'Please check the connection to the server when registering';
   static const String textForgotpassword = 'Forgot Password';
   static const String textQrcode = 'I have an account via QR Code';
   static const String textLoginbyQR = 'Login by QR Code';

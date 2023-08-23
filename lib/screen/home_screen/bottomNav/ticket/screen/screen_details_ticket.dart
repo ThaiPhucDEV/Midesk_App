@@ -34,6 +34,7 @@ import 'package:midesk/utils/date_common.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:open_file/open_file.dart';
 import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_ripple_animation/simple_ripple_animation.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../../action/actionStatus.dart';
@@ -135,7 +136,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void initState() {
     super.initState();
-
+    PreferenceUtils.init();
     auth.init(userMap);
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();
@@ -147,6 +148,7 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         _cubit.changeStateIsShowOption(false);
       }
     });
+    //_cubit.initSharedPreferences();
     _cubit.initSocketTicket(widget.id);
     _cubit.initSocketChat();
   }
@@ -480,161 +482,139 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                           ])),
                                                     ),
                                                     GestureDetector(
-                                                      onTap: () {
-                                                        if (state
-                                                            .ticket
-                                                            .requesterInfo
-                                                            .phone
-                                                            .isEmpty) {
-                                                          showDialog(
-                                                              builder:
-                                                                  (context) {
-                                                                txtSewPhoneController
-                                                                    .text = '';
-                                                                return Dialog(
-                                                                  shape: const RoundedRectangleBorder(
-                                                                      borderRadius:
-                                                                          BorderRadius.all(
-                                                                              Radius.circular(10.0))),
-                                                                  child:
-                                                                      Container(
-                                                                          padding: const EdgeInsets.fromLTRB(
-                                                                              25,
-                                                                              20,
-                                                                              25,
-                                                                              10),
-                                                                          child:
-                                                                              Form(
-                                                                            key:
-                                                                                _formKey2,
-                                                                            child:
-                                                                                Column(mainAxisSize: MainAxisSize.min, children: [
-                                                                              Text('Add Phone Number', style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
-                                                                              const SizedBox(height: 20),
-                                                                              TextFormField(
-                                                                                keyboardType: TextInputType.number,
-                                                                                validator: (value) {
-                                                                                  bool hasNonNumeric = containsNonNumeric(value ?? "");
-                                                                                  if (hasNonNumeric == true) {
-                                                                                    return 'Phone number cannot contain \ncharacters';
-                                                                                  } else if (value!.length < 8 || value.length > 15) {
-                                                                                    return 'Phone must be more than 8 characters \nand less than 15 characters';
-                                                                                  }
-                                                                                },
-                                                                                controller: txtSewPhoneController,
-                                                                                decoration: const InputDecoration(
-                                                                                  isDense: true,
-                                                                                  label: Text("Phone"),
-                                                                                  border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
-                                                                                ),
-                                                                              ),
-                                                                              Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                                                                                TextButton(
-                                                                                  child: const Text('OK'),
-                                                                                  onPressed: () {
-                                                                                    if (_formKey2.currentState!.validate()) {
-                                                                                      _cubit.createPhoneContact(txtSewPhoneController.text, state.ticket.requester).then((value) {
-                                                                                        // _cubit.changeStatePhone(txtSewPhoneController.text);
-                                                                                        Navigator.pop(context);
-                                                                                        // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
-                                                                                      });
-                                                                                      // Navigator.pop(context);
-                                                                                      // Navigator.pop(context);
+                                                      onTap: () async {
+                                                        if (!(MifoneSdkFlutter.instance.getRegisteredState().contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+                                                            MifoneSdkFlutter
+                                                                .instance
+                                                                .getRegisteredState()
+                                                                .contains(
+                                                                    "RegistrationStateEnum.NONE") ||
+                                                            MifoneSdkFlutter
+                                                                .instance
+                                                                .getRegisteredState()
+                                                                .contains(
+                                                                    "RegistrationStateEnum.UNREGISTERED"))) {
+                                                          if (state
+                                                              .ticket
+                                                              .requesterInfo
+                                                              .phone
+                                                              .isEmpty) {
+                                                            // ignore: use_build_context_synchronously
+                                                            showDialog(
+                                                                builder:
+                                                                    (context) {
+                                                                  txtSewPhoneController
+                                                                      .text = '';
+                                                                  return Dialog(
+                                                                    shape: const RoundedRectangleBorder(
+                                                                        borderRadius:
+                                                                            BorderRadius.all(Radius.circular(10.0))),
+                                                                    child: Container(
+                                                                        padding: const EdgeInsets.fromLTRB(25, 20, 25, 10),
+                                                                        child: Form(
+                                                                          key:
+                                                                              _formKey2,
+                                                                          child: Column(
+                                                                              mainAxisSize: MainAxisSize.min,
+                                                                              children: [
+                                                                                Text('Add Phone Number', style: TextStyleCustom.dynamicBoldTextStyle(fontSize: 16)),
+                                                                                const SizedBox(height: 20),
+                                                                                TextFormField(
+                                                                                  keyboardType: TextInputType.number,
+                                                                                  validator: (value) {
+                                                                                    bool hasNonNumeric = containsNonNumeric(value ?? "");
+                                                                                    if (hasNonNumeric == true) {
+                                                                                      return 'Phone number cannot contain \ncharacters';
+                                                                                    } else if (value!.length < 8 || value.length > 15) {
+                                                                                      return 'Phone must be more than 8 characters \nand less than 15 characters';
                                                                                     }
                                                                                   },
+                                                                                  controller: txtSewPhoneController,
+                                                                                  decoration: const InputDecoration(
+                                                                                    isDense: true,
+                                                                                    label: Text("Phone"),
+                                                                                    border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(15))),
+                                                                                  ),
                                                                                 ),
-                                                                                TextButton(
-                                                                                  child: const Text('CANCEL'),
-                                                                                  onPressed: () {
-                                                                                    Navigator.pop(context);
-                                                                                  },
-                                                                                )
-                                                                              ])
-                                                                            ]),
-                                                                          )),
-                                                                );
-                                                              },
-                                                              context: context);
-                                                        } else {
-                                                          showAdaptiveActionSheet(
-                                                            context: context,
-                                                            title: Text(
-                                                              'Would you like to call the number  (${state.ticket.requesterInfo.phone})',
-                                                              textAlign:
-                                                                  TextAlign
-                                                                      .center,
-                                                              style: const TextStyle(
-                                                                  fontSize:
-                                                                      16.0,
-                                                                  color: Colors
-                                                                      .black),
-                                                            ),
-                                                            androidBorderRadius:
-                                                                30,
-                                                            actions: <BottomSheetAction>[
-                                                              BottomSheetAction(
-                                                                  title:
-                                                                      const Text(
-                                                                    'Call by phone',
-                                                                    style: TextStyle(
-                                                                        color: Colors
-                                                                            .blue,
-                                                                        fontSize:
-                                                                            18),
-                                                                  ),
-                                                                  onPressed:
-                                                                      (context) async {
-                                                                    final url =
-                                                                        'tel:${state.ticket.requesterInfo.phone}';
-                                                                    if (await canLaunch(
-                                                                        url)) {
-                                                                      await launch(
-                                                                          url);
-                                                                    } else {
-                                                                      throw 'Không thể gọi số điện thoại $url';
-                                                                    }
-                                                                  }),
-                                                              BottomSheetAction(
-                                                                  title: Text(
-                                                                    state
-                                                                        .ticket
-                                                                        .requesterInfo
-                                                                        .phone,
-                                                                    style: const TextStyle(
-                                                                        color: Colors
-                                                                            .blue),
-                                                                  ),
-                                                                  onPressed:
-                                                                      (context) {
-                                                                    Navigator.of(
-                                                                            context)
-                                                                        .pop();
-                                                                    if (state
-                                                                            .isRegistrantionSuccess ==
-                                                                        false) {
-                                                                      Fluttertoast
-                                                                          .showToast(
-                                                                        msg:
-                                                                            "User is not logged in connection!",
-                                                                        toastLength:
-                                                                            Toast.LENGTH_SHORT,
-                                                                        gravity:
-                                                                            ToastGravity.BOTTOM,
-                                                                        timeInSecForIosWeb:
-                                                                            1,
-                                                                        backgroundColor: const Color.fromARGB(
-                                                                            255,
-                                                                            109,
-                                                                            109,
-                                                                            109),
-                                                                        textColor:
-                                                                            Colors.white,
-                                                                        fontSize:
-                                                                            16.0,
-                                                                      );
-                                                                    } else if (state
-                                                                            .isRegistrantionSuccess ==
-                                                                        true) {
+                                                                                Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+                                                                                  TextButton(
+                                                                                    child: const Text('OK'),
+                                                                                    onPressed: () {
+                                                                                      if (_formKey2.currentState!.validate()) {
+                                                                                        _cubit.createPhoneContact(txtSewPhoneController.text, state.ticket.requester).then((value) {
+                                                                                          // _cubit.changeStatePhone(txtSewPhoneController.text);
+                                                                                          Navigator.pop(context);
+                                                                                          // ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Create phone successfully'), behavior: SnackBarBehavior.floating, backgroundColor: Colors.green));
+                                                                                        });
+                                                                                        // Navigator.pop(context);
+                                                                                        // Navigator.pop(context);
+                                                                                      }
+                                                                                    },
+                                                                                  ),
+                                                                                  TextButton(
+                                                                                    child: const Text('CANCEL'),
+                                                                                    onPressed: () {
+                                                                                      Navigator.pop(context);
+                                                                                    },
+                                                                                  )
+                                                                                ])
+                                                                              ]),
+                                                                        )),
+                                                                  );
+                                                                },
+                                                                context:
+                                                                    context);
+                                                          } else {
+                                                            showAdaptiveActionSheet(
+                                                              context: context,
+                                                              title: Text(
+                                                                'Would you like to call the number  (${state.ticket.requesterInfo.phone})',
+                                                                textAlign:
+                                                                    TextAlign
+                                                                        .center,
+                                                                style: const TextStyle(
+                                                                    fontSize:
+                                                                        16.0,
+                                                                    color: Colors
+                                                                        .black),
+                                                              ),
+                                                              androidBorderRadius:
+                                                                  30,
+                                                              actions: <BottomSheetAction>[
+                                                                BottomSheetAction(
+                                                                    title:
+                                                                        const Text(
+                                                                      'Call by phone',
+                                                                      style: TextStyle(
+                                                                          color: Colors
+                                                                              .blue,
+                                                                          fontSize:
+                                                                              18),
+                                                                    ),
+                                                                    onPressed:
+                                                                        (context) async {
+                                                                      final url =
+                                                                          'tel:${state.ticket.requesterInfo.phone}';
+                                                                      if (await canLaunch(
+                                                                          url)) {
+                                                                        await launch(
+                                                                            url);
+                                                                      } else {
+                                                                        throw 'Can\'t call this phone $url';
+                                                                      }
+                                                                    }),
+                                                                BottomSheetAction(
+                                                                    title: Text(
+                                                                      state
+                                                                          .ticket
+                                                                          .requesterInfo
+                                                                          .phone,
+                                                                      style: const TextStyle(
+                                                                          color:
+                                                                              Colors.blue),
+                                                                    ),
+                                                                    onPressed:
+                                                                        (context) {
                                                                       MifoneSdkFlutter.instance.makeCall(state
                                                                           .ticket
                                                                           .requesterInfo
@@ -645,27 +625,41 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                             builder: (context) =>
                                                                                 CallScreenWidget(state.ticket.requesterInfo.phone),
                                                                           ));
-                                                                    }
-                                                                    // else if (MifoneSdkFlutter
-                                                                    //     .instance
-                                                                    //     .getRegisteredState()
-                                                                    //     .contains(
-                                                                    //         "RegistrationStateEnum.REGISTERED")) {
+                                                                      // else if (MifoneSdkFlutter
+                                                                      //     .instance
+                                                                      //     .getRegisteredState()
+                                                                      //     .contains(
+                                                                      //         "RegistrationStateEnum.REGISTERED")) {
 
-                                                                    // }
-                                                                    // MifoneSdkFlutter.instance
-                                                                    //     .makeCall("0938790617"); // 0768673001 // 0938790617
-                                                                    // Navigator.push(
-                                                                    //     context,
-                                                                    //     CupertinoPageRoute(
-                                                                    //       builder: (context) => CallScreenWidget("0938790617"),
-                                                                    //     ));
-                                                                  }),
-                                                            ],
-                                                            cancelAction: CancelAction(
-                                                                title: const Text(
-                                                                    'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
-                                                          );
+                                                                      // }
+                                                                      // MifoneSdkFlutter.instance
+                                                                      //     .makeCall("0938790617"); // 0768673001 // 0938790617
+                                                                      // Navigator.push(
+                                                                      //     context,
+                                                                      //     CupertinoPageRoute(
+                                                                      //       builder: (context) => CallScreenWidget("0938790617"),
+                                                                      //     ));
+                                                                    }),
+                                                              ],
+                                                              cancelAction:
+                                                                  CancelAction(
+                                                                      title: const Text(
+                                                                          'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+                                                            );
+                                                          }
+                                                        } else {
+                                                          ScaffoldMessenger.of(
+                                                                  context)
+                                                              .showSnackBar(const SnackBar(
+                                                                  content: Text(
+                                                                      AppString
+                                                                          .checkCallRegisterFailed),
+                                                                  behavior:
+                                                                      SnackBarBehavior
+                                                                          .floating,
+                                                                  backgroundColor:
+                                                                      Colors
+                                                                          .red));
                                                         }
                                                       },
                                                       child: Container(

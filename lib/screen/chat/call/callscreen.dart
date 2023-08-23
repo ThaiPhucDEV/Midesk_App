@@ -43,7 +43,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   bool _showNumPad = false;
 
   bool checkMute = false;
-  bool checkSpeaker = false;
+  bool checkSpeaker = true;
   bool checkKeyboard = false;
   bool checkHold = true;
   bool _speakerOn = false;

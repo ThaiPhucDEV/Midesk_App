@@ -20,6 +20,7 @@ import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/app_string.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
@@ -333,12 +334,12 @@ class ChatPageChild extends State<ChatPage> {
                     Align(
                         alignment: Alignment.bottomCenter,
                         child: Container(
-                          margin: EdgeInsets.only(bottom: 6.0),
-                          decoration: BoxDecoration(
+                          margin: const EdgeInsets.only(bottom: 6.0),
+                          decoration: const BoxDecoration(
                               color: Colors.black45,
                               borderRadius:
                                   BorderRadius.all(Radius.circular(20))),
-                          child: Padding(
+                          child: const Padding(
                             padding: EdgeInsets.symmetric(
                                 vertical: 2.0, horizontal: 6.0),
                             child: Text(
@@ -418,7 +419,6 @@ class ChatPageChild extends State<ChatPage> {
                     ? CircleAvatar(
                         backgroundImage:
                             CachedNetworkImageProvider(widget.chats.avatar),
-                        // backgroundColor: Theme.of(context).cardColor,
                       )
                     : const CircleAvatar(
                         backgroundImage:
@@ -451,7 +451,7 @@ class ChatPageChild extends State<ChatPage> {
                 //icon: const Icon(null),
                 icon: const Icon(Icons.local_phone),
                 onPressed: () {
-                  customSnackBar(context);
+                  customSnackBar(context, widget.chats.phone);
                 },
               ),
         (state.status == Status.loading)
@@ -618,44 +618,71 @@ class ChatPageChild extends State<ChatPage> {
     return data;
   }
 
-  customSnackBar(BuildContext context) {
-    showAdaptiveActionSheet(
-      context: context,
-      title: const Text(
-        'Would you like to call the number',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16.0, color: Colors.black),
-      ),
-      androidBorderRadius: 30,
-      actions: <BottomSheetAction>[
-        BottomSheetAction(
-            title: Text(
-              widget.chats.phone,
-              style: const TextStyle(color: Colors.blue),
-            ),
-            onPressed: (context) {
-              Navigator.of(context).pop();
-              if (MifoneSdkFlutter.instance
-                      .getRegisteredState()
-                      .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-                  MifoneSdkFlutter.instance
-                      .getRegisteredState()
-                      .contains("RegistrationStateEnum.NONE") ||
-                  MifoneSdkFlutter.instance
-                      .getRegisteredState()
-                      .contains("RegistrationStateEnum.UNREGISTERED")) {
-                Fluttertoast.showToast(
-                  msg: "User is not logged in connection!",
-                  toastLength: Toast.LENGTH_SHORT,
-                  gravity: ToastGravity.BOTTOM,
-                  timeInSecForIosWeb: 1,
-                  backgroundColor: const Color.fromARGB(255, 109, 109, 109),
-                  textColor: Colors.white,
-                  fontSize: 16.0,
-                );
-              } else if (MifoneSdkFlutter.instance
-                  .getRegisteredState()
-                  .contains("RegistrationStateEnum.REGISTERED")) {
+  customSnackBar(BuildContext context, String phone) {
+    if (MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED")) {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          'Would you like to call the ($phone)',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: const Text(
+                'Call by phone',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+        ],
+        cancelAction: CancelAction(title: const Text('Cancel')),
+      );
+    } else {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          'Would you like to call the ($phone)',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: const Text(
+                'Call by phone',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+          BottomSheetAction(
+              title: const Text(
+                'Call by MiDesk',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) {
+                Navigator.of(context).pop();
                 MifoneSdkFlutter.instance
                     .makeCall(widget.chats.phone); // 0768673001 // 0938790617
                 Navigator.push(
@@ -664,21 +691,74 @@ class ChatPageChild extends State<ChatPage> {
                       builder: (context) =>
                           CallScreenWidget(widget.chats.phone),
                     ));
-              }
-              // MifoneSdkFlutter.instance
-              //     .makeCall("0938790617"); // 0768673001 // 0938790617
-              // Navigator.push(
-              //     context,
-              //     CupertinoPageRoute(
-              //       builder: (context) => CallScreenWidget("0938790617"),
-              //     ));
-            }),
-      ],
-      cancelAction: CancelAction(
-          title: const Text(
-              'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
-    );
+              }),
+        ],
+        cancelAction: CancelAction(title: const Text('Cancel')),
+      );
+    }
   }
+
+  // customSnackBar(BuildContext context) {
+  //   showAdaptiveActionSheet(
+  //     context: context,
+  //     title: const Text(
+  //       'Would you like to call the number',
+  //       textAlign: TextAlign.center,
+  //       style: TextStyle(fontSize: 16.0, color: Colors.black),
+  //     ),
+  //     androidBorderRadius: 30,
+  //     actions: <BottomSheetAction>[
+  //       BottomSheetAction(
+  //           title: Text(
+  //             widget.chats.phone,
+  //             style: const TextStyle(color: Colors.blue),
+  //           ),
+  //           onPressed: (context) {
+  //             Navigator.of(context).pop();
+  //             if (MifoneSdkFlutter.instance
+  //                     .getRegisteredState()
+  //                     .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+  //                 MifoneSdkFlutter.instance
+  //                     .getRegisteredState()
+  //                     .contains("RegistrationStateEnum.NONE") ||
+  //                 MifoneSdkFlutter.instance
+  //                     .getRegisteredState()
+  //                     .contains("RegistrationStateEnum.UNREGISTERED")) {
+  //               Fluttertoast.showToast(
+  //                 msg: "User is not logged in connection!",
+  //                 toastLength: Toast.LENGTH_SHORT,
+  //                 gravity: ToastGravity.BOTTOM,
+  //                 timeInSecForIosWeb: 1,
+  //                 backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+  //                 textColor: Colors.white,
+  //                 fontSize: 16.0,
+  //               );
+  //             } else if (MifoneSdkFlutter.instance
+  //                 .getRegisteredState()
+  //                 .contains("RegistrationStateEnum.REGISTERED")) {
+  //               MifoneSdkFlutter.instance
+  //                   .makeCall(widget.chats.phone); // 0768673001 // 0938790617
+  //               Navigator.push(
+  //                   context,
+  //                   CupertinoPageRoute(
+  //                     builder: (context) =>
+  //                         CallScreenWidget(widget.chats.phone),
+  //                   ));
+  //             }
+  //             // MifoneSdkFlutter.instance
+  //             //     .makeCall("0938790617"); // 0768673001 // 0938790617
+  //             // Navigator.push(
+  //             //     context,
+  //             //     CupertinoPageRoute(
+  //             //       builder: (context) => CallScreenWidget("0938790617"),
+  //             //     ));
+  //           }),
+  //     ],
+  //     cancelAction: CancelAction(
+  //         title: const Text(
+  //             'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+  //   );
+  // }
 
   _buildActionPriority(BuildContext context, dynamic txt, Widget widget) {
     return showGeneralDialog(

@@ -65,7 +65,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
   void removeToken() async {
     var data = User.fromJson(userMap);
-    String? deviceId = await _getId();
+    String deviceId = await _getId();
     FirebaseTokenRepository()
         .deleteToken(deviceId!, data.data_user.agent_id)
         .then((value) => {
@@ -77,17 +77,17 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   // get UniqueDevice
-  Future<String?> _getId() async {
+  Future<String> _getId() async {
     var deviceInfo = DeviceInfoPlugin();
     if (Platform.isIOS) {
       // import 'dart:io'
       IosDeviceInfo iosDeviceInfo = await deviceInfo.iosInfo;
-      return iosDeviceInfo.identifierForVendor; // unique ID on iOS
+      return iosDeviceInfo.identifierForVendor ?? ""; // unique ID on iOS
     } else if (Platform.isAndroid) {
       AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
       return androidDeviceInfo.id; // unique ID on Android
     }
-    return null;
+    return "";
   }
 
   @override
@@ -184,6 +184,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
       print('Sự kiện không được xử lý.');
     }
+    print('Sự kiện không được xử lý.');
   }
 
   Future<String> getDeviceToken() async {
@@ -345,7 +346,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               height: 5,
                             ),
                             Text(
-                              checkRegister ? "Connected" : "Connected Failed",
+                              checkRegister ? "Connected" : "Failed",
                               style: const TextStyle(
                                   fontSize: 12, color: Colors.grey),
                             ),

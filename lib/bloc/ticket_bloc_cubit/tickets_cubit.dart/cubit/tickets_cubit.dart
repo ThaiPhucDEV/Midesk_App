@@ -176,10 +176,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     final data2 = await repository.getTicketFilter(filter, startDate, endDate,
         priority, status, requesterId, assignAgents, departmentId);
-    int lengthTotal = data2['total'] as int;
-    int lengthTo = (data2['to'] as int) != null
-        ? data2['to'] as int
-        : data2['total'] as int;
+    int lengthTotal = data2['total'] ?? 0;
+    int lengthTo = (data2['to'] ?? lengthTotal);
     print("Data::: $data2");
     List<dynamic> ticketsRaw = data2['data'];
     List<Tickets> tickets = [];
@@ -236,20 +234,13 @@ class TicketsCubit extends Cubit<TicketsState> {
               "${startDateObj!.day}/${startDateObj.month}/${startDateObj.year}";
           endDate = "${endDateObj.day}/${endDateObj.month}/${endDateObj.year}";
         }
-        int idAgent = 0;
-        if (assignAgents != null) {
-          idAgent = int.parse(assignAgents);
-        } else {
-          var data = User.fromJson(userMap);
-          idAgent = data.data_user.agent_id;
-        }
         var data = await repository.fetchTicketsRepo(
             isLoadMore: true,
             departmentId: departmentId,
             priority: priority,
             requesterId: requesterId,
             status: status,
-            idAssign: idAgent,
+            idAssign: assignAgents,
             filter: state.filter,
             page: state.page,
             date: (startDate != null) ? "$startDate<=>$endDate" : null);
@@ -261,10 +252,8 @@ class TicketsCubit extends Cubit<TicketsState> {
                 .toList()
             : [];
 
-        int lengthTotal = data['data']['total'];
-        int lengthTo = (data['data']['to']) != null
-            ? data['data']['to']
-            : data['data']['total'];
+        int lengthTotal = data['data']['total'] ?? 0;
+        int lengthTo = data['data']['to'] ?? lengthTotal;
 
         emit(state.copyWith(
             canLoadmore: true,
@@ -322,7 +311,8 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   initial(int id) async {
-    await fetchTickets(id: id);
+    await changeTicketFilter(
+        assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
     await getTotalTicketcubit();
     await fetchDepartmentsCubit();
   }
@@ -390,7 +380,7 @@ class TicketsCubit extends Cubit<TicketsState> {
 //no loading
   Future loadTicketBack({required int id, TicketsFilter? filters}) async {
     var resultTickets = await repository.fetchTicketsRepo(
-        page: state.page, idAssign: id, filter: state.filter);
+        page: state.page, idAssign: id.toString(), filter: state.filter);
     var resultTotal = await repository.getTotalTicketRepo();
     if (resultTickets != null && resultTotal != null) {
       var data = (resultTickets['data']['data'] as List)
@@ -453,24 +443,22 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
-  Future<void> fetchTickets({
-    bool refresh = false,
-    TicketsFilter? filter,
-    int? id,
-    String? status,
-    String? requesterId,
-    String? assigneeId,
-    String? departmentId,
-    String? priority,
-    String? time,
-  }) async {
+  Future<void> fetchTickets(
+      {bool refresh = false,
+      TicketsFilter? filter,
+      int? id,
+      String? status,
+      String? requesterId,
+      String? assigneeId,
+      String? departmentId,
+      String? priority,
+      String? time,
+      bool isLoadingTime = false}) async {
     emit(state.copyWith(page: 1));
-
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
       limit = 10;
     }
-
     TicketsCubit.valueFilterSelected = filter ?? TicketsFilter.yourUnresolved;
     String? startDate;
     String? endDate;
@@ -498,7 +486,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             priority: priority,
             requesterId: requesterId,
             status: status,
-            idAssign: (assigneeId != null) ? int.parse(assigneeId) : 0,
+            idAssign: assigneeId,
             filter: filter ?? TicketsFilter.yourUnresolved,
             page: 1,
             date: (startDate != null) ? "$startDate<=>$endDate" : null)
@@ -591,7 +579,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             filterTicketStatus: filterTicketStatus)
         .then((value) {
       int lengthTotal = value.total;
-      int lengthTo = value.to;
+      int? lengthTo = value.to ?? value.total;
       print('lengthTotal ${lengthTotal}lengthTo$lengthTo');
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
@@ -622,7 +610,7 @@ class TicketsCubit extends Cubit<TicketsState> {
             filterTicketStatus: state.filterTicketStatus)
         .then((value) {
       int lengthTotal = value.total;
-      int lengthTo = value.to;
+      int? lengthTo = value.to ?? value.total as int;
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {

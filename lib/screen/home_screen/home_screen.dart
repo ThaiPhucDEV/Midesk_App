@@ -67,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
     String platformDevice = await getPlatform();
     String? deviceId = await _getId();
     String? deviceName = await _getDeviceName();
+    //add DEVICE to firebase
     await FirebaseTokenRepository()
         .insertToken(deviceToken, platformDevice, deviceId!, deviceName!,
             data.data_user.agent_id)

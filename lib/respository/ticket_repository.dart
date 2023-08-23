@@ -332,7 +332,7 @@ class TicketRepository {
       {required TicketsFilter filter,
       bool isLoadMore = false,
       required int page,
-      required int idAssign,
+      String? idAssign,
       String? priority,
       String? status,
       String? requesterId,
@@ -342,7 +342,7 @@ class TicketRepository {
       var result = await api.filterTicket(
           filter: filter,
           isLoadMore: isLoadMore,
-          id: idAssign,
+          assigneeId: idAssign,
           page: page,
           date: date,
           status: status,
@@ -713,6 +713,8 @@ class TicketRepository {
           'Character length error! Characters must be more than 6');
     } on PageNotFoundException {
       return Future.error('Please check again');
+    } on NoPermissionException {
+      return Future.error('You don\'t have this permission');
     }
   }
 }
