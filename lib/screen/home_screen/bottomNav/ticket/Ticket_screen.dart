@@ -18,6 +18,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
+
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
@@ -43,19 +44,14 @@ class _TicketScreenState extends State<TicketScreen> {
   @override
   void initState() {
     super.initState();
-    // valueTime = "Thời gian";
     var data = User.fromJson(userMap);
-    print('data of Shared');
-    print(data.toString());
     var id = data.data_user.agent_id;
     authPermission.init(userMap);
     _cubit = BlocProvider.of<TicketsCubit>(context);
     authorize.init(userMap);
     _cubit.initial(id);
     _cubit.initSocket();
-    // _cubit.initLabelTag();
     FirebaseMessaging.onMessage.listen(handleFirebase);
-    // _bloc.fetchTickets(id: id);
     widget.scrollController!.addListener(_scrollListener);
   }
 
@@ -78,14 +74,14 @@ class _TicketScreenState extends State<TicketScreen> {
           widget.scrollController!.position.maxScrollExtent) {
         var data = User.fromJson(userMap);
         var id = data.data_user.agent_id;
-        _cubit.loadmoreTicket(
-            assignAgents: _idAssigneeSelected,
-            time: _valueTime,
-            requesterId: _idRequesterSelected,
-            priority: _valuepriority,
-            departmentId: _valueDepartmentSelected,
-            status: _valuestatus,
-            filter: TicketsCubit.valueFilterSelected);
+        // _cubit.loadmoreTicket(
+        //     assignAgents: _idAssigneeSelected,
+        //     time: _valueTime,
+        //     requesterId: _idRequesterSelected,
+        //     priority: _valuepriority,
+        //     departmentId: _valueDepartmentSelected,
+        //     status: _valuestatus,
+        //     filter: TicketsCubit.valueFilterSelected);
       }
     }
   }
@@ -356,7 +352,6 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   buildBody() {
-    var size = MediaQuery.of(context).size;
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     return Column(

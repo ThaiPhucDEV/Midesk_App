@@ -41,6 +41,7 @@ class AuthenticationBloc
       AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     prefs.remove('token');
+    print('logout success');
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 

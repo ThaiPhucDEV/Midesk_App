@@ -1,6 +1,9 @@
 // ignore_for_file: unnecessary_this, unnecessary_null_comparison, non_constant_identifier_names
 
+import 'package:isar/isar.dart';
+
 import 'tags.dart';
+import 'tickets.dart';
 
 class TicketDetails {
   final String message;
@@ -245,38 +248,6 @@ class Ticketdetail {
   }
 }
 
-class RequesterInfo {
-  final String fullname;
-  final String phone;
-
-  RequesterInfo({required this.fullname, required this.phone});
-  const RequesterInfo.empty({this.fullname = "Unknow", this.phone = ""});
-  factory RequesterInfo.fromJson(Map<String, dynamic> json) {
-    return RequesterInfo(
-        fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
-  }
-
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = <String, dynamic>{};
-    data['fullname'] = this.fullname;
-    data['phone'] = this.phone;
-    return data;
-  }
-
-  RequesterInfo copyWith({
-    String? fullname,
-    String? phone,
-  }) {
-    return RequesterInfo(
-      fullname: fullname ?? this.fullname,
-      phone: phone ?? this.phone,
-    );
-  }
-
-  @override
-  String toString() => 'RequesterInfo(fullname: $fullname, phone: $phone)';
-}
-
 class GetTicketCategory {
   final ChildrenLevel childrenLevel1;
   final ChildrenLevel childrenLevel2;
@@ -515,7 +486,7 @@ class GetTicketAssign {
   final int id;
   final String fullname;
   const GetTicketAssign.empty({this.id = -1, this.fullname = 'Unknow'});
-  GetTicketAssign({required this.id, required this.fullname});
+  GetTicketAssign({this.id = -1, this.fullname = ''});
 
   factory GetTicketAssign.fromJson(Map<String, dynamic> json) {
     return GetTicketAssign(

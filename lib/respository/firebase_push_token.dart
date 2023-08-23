@@ -1,5 +1,7 @@
 import 'package:midesk/network/constants_base.dart';
+import 'package:midesk/utils/preference_utils.dart';
 
+import '../network/app_exception.dart';
 import '../network/rest_api.dart';
 
 class FirebaseTokenRepository {
@@ -40,16 +42,13 @@ class FirebaseTokenRepository {
           await apiDioHttpProvider.dioGetRequest(ConstantBase.getUserConfigSIP);
       print(response);
       return response;
-    } catch (e) {
+    } on AppException catch (e) {
+      // if (e.errorCode == 403 || e.errorCode == '403') {
+      PreferenceUtils.setBool('isTurnOn', false);
+      PreferenceUtils.setBool('RegisterFailed', false);
+      //   print('fetchUserConfig ' + e.toString());
+      // }
       print('fetchUserConfig ' + e.toString());
     }
-    // try {
-    //   final apiDioHttpProvider = DioHttpProvider();
-    //   final response = await apiDioHttpProvider
-    //       .dioGetRequest(ConstantBase.getAllChat, params: params);
-    //   return response;
-    // }catch (Error e){
-
-    // }
   }
 }

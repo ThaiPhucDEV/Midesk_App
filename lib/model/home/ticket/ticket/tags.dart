@@ -1,12 +1,16 @@
 // @Collection()
+import 'package:isar/isar.dart';
+part 'tags.g.dart';
+
+@embedded
 class Tags {
   // final Id id = Isar.autoIncrement;
   final int idTag;
   final String name;
   final String color;
-  get data => this.name;
+   
   const Tags.empty({this.idTag = -1, this.name = "", this.color = '#FF0000'});
-  Tags({required this.idTag, required this.name, required this.color});
+  Tags({this.idTag = -1, this.name = "", this.color = '#FF0000'});
 
   factory Tags.fromJson(Map<String, dynamic> json) {
     return Tags(

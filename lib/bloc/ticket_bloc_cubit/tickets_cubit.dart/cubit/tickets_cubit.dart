@@ -6,6 +6,7 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:tiengviet/tiengviet.dart';
 
 import '../../../../model/home/ticket/ticket/tags.dart';
@@ -246,11 +247,12 @@ class TicketsCubit extends Cubit<TicketsState> {
             date: (startDate != null) ? "$startDate<=>$endDate" : null);
         isLoadmored = true;
         print('====isLoadmored====1 $isLoadmored');
-        var dataNew = data['data']['data'] != null
+        List<Tickets> dataNew = data['data']['data'] != null
             ? (data['data']['data'] as List)
                 .map((e) => Tickets.fromRawJson(e))
                 .toList()
             : [];
+        IsarService().saveAllTickets(dataNew);
 
         int lengthTotal = data['data']['total'] ?? 0;
         int lengthTo = data['data']['to'] ?? lengthTotal;
@@ -293,6 +295,21 @@ class TicketsCubit extends Cubit<TicketsState> {
   int unsolvedDepartment = 0;
   int notAssignCount = 0;
   int pendingCount = 0;
+  Future getDataFromLocal() async {
+    bool check = false;
+    List<Tickets> data = await IsarService().getAllTickets();
+    emit(state.copyWith(status: StateStatus.success, tickets: data));
+    // for (var i in data) {
+    //   if (state.tickets.any((e) => e.ticketId == i.ticketId)) {
+    //     check = true;
+    //   }
+    // }
+    // if (check == true) {
+    //   emit(state.copyWith(status: StateStatus.success, tickets: data));
+    // } else {
+    //   print("diogetss");
+    // }
+  }
 
   Future getTotalTicketcubit() async {
     await repository.getTotalTicketRepo().then((value) async {
@@ -310,7 +327,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
-  initial(int id) async {
+  Future initial(int id) async {
+    // await getDataFromLocal();
     await changeTicketFilter(
         assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
     await getTotalTicketcubit();
@@ -344,7 +362,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     this.priority = priority;
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     state.page = 1;
-    emit(state.copyWith(filter: filters, status: StateStatus.success));
     await fetchTickets(
         refresh: refresh ?? true,
         filter: filters,
@@ -355,6 +372,7 @@ class TicketsCubit extends Cubit<TicketsState> {
         departmentId: departmentId,
         priority: priority,
         requesterId: requesterId);
+    emit(state.copyWith(filter: filters, status: StateStatus.success));
   }
 
   realoadData(int depart) {
@@ -496,6 +514,7 @@ class TicketsCubit extends Cubit<TicketsState> {
               .map((e) => Tickets.fromRawJson(e))
               .toList()
           : [];
+      IsarService().saveAllTickets(data2);
       int lengthTo = value['data']['to'] ?? value['data']['total'];
       int lengthTotal = value['data']['total'];
       if (lengthTo == lengthTotal) {

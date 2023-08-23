@@ -1,4 +1,5 @@
 import '../ticket/ticket/ticket_model.dart';
+import '../ticket/ticket/tickets.dart';
 
 class Datas1 {
   final List<Datas2> data;

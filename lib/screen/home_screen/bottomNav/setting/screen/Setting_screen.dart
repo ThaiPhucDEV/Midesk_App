@@ -13,8 +13,6 @@ import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/respository/setting_repository.dart';
@@ -27,7 +25,6 @@ import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -68,12 +65,13 @@ class _SettingScreenState extends State<SettingScreen> {
   void removeToken() async {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
-    FirebaseTokenRepository()
+    await FirebaseTokenRepository()
         .deleteToken(deviceId, data.data_user.agent_id)
-        .then((value) {
-      print("UnRegister Device to Server Success! $value");
-      _authBloc.add(AuthenticationLoggedOut());
+        .whenComplete(() {
+      print("UnRegister Device to Server Success! ");
     });
+    _authBloc.add(AuthenticationLoggedOut());
+    PreferenceUtils.remove('RegisterFailed');
     PreferenceUtils.remove('isTurnOn')
         .then((value) => print("Remove token isTurnOn success"));
   }
@@ -350,7 +348,11 @@ class _SettingScreenState extends State<SettingScreen> {
                             Switch(
                               value: checkRegister,
                               onChanged: (value) async {
-                                if (userData.extension.isEmpty) {
+                                bool data =
+                                    PreferenceUtils.getBool('RegisterFailed') ??
+                                        true;
+                                if (userData.extension.isEmpty ||
+                                    data == false) {
                                   setState(() {
                                     checkRegister = true;
                                     ScaffoldMessenger.of(context).showSnackBar(
