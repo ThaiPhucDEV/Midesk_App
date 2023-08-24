@@ -32,10 +32,10 @@ class TicketScreen extends StatefulWidget {
   TicketScreen({Key? key, this.scrollController}) : super(key: key);
   ScrollController? scrollController;
   @override
-  State<TicketScreen> createState() => _TicketScreenState();
+  State<TicketScreen> createState() => TicketScreenState();
 }
 
-class _TicketScreenState extends State<TicketScreen> {
+class TicketScreenState extends State<TicketScreen> {
   final authorize = Authorize();
   late TicketsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
@@ -64,7 +64,7 @@ class _TicketScreenState extends State<TicketScreen> {
   }
 
   void handleFirebase(RemoteMessage event) {
-    Future.wait([_cubit.getTotalTicketcubit()]);
+    _cubit.getTotalTicketcubit();
   }
 
   void _scrollListener() {
@@ -75,9 +75,9 @@ class _TicketScreenState extends State<TicketScreen> {
         var data = User.fromJson(userMap);
         var id = data.data_user.agent_id;
         _cubit.loadmoreTicket(
-            assignAgents: _idAssigneeSelected,
+            assignAgents: idAssigneeSelected,
             time: _valueTime,
-            requesterId: _idRequesterSelected,
+            requesterId: idRequesterSelected,
             priority: _valuepriority,
             departmentId: _valueDepartmentSelected,
             status: _valuestatus,
@@ -188,7 +188,7 @@ class _TicketScreenState extends State<TicketScreen> {
       );
     }
     if (state.status == StateStatus.success) {
-      return Item_DropDown(
+      return ItemDropDown(
         value: state.filter,
         value2: state.dataTotal,
         onChangeCallback: () {
@@ -203,17 +203,17 @@ class _TicketScreenState extends State<TicketScreen> {
               time: _valueTime,
               refresh: true,
               status: _valuestatus,
-              assigneeId: _idAssigneeSelected,
+              assigneeId: idAssigneeSelected,
               departmentId: (_valueDepartmentSelected != null)
                   ? _valueDepartmentSelected['team_id'].toString()
                   : null,
               priority: _valuepriority,
-              requesterId: _idRequesterSelected);
+              requesterId: idRequesterSelected);
         },
       );
     }
     if (state.status == StateStatus.failure) {
-      return Item_DropDown(
+      return ItemDropDown(
           value: state.filter,
           value2: state.dataTotal,
           onChangeCallback: () {
@@ -227,12 +227,12 @@ class _TicketScreenState extends State<TicketScreen> {
                 id: id,
                 time: _valueTime,
                 status: _valuestatus,
-                assigneeId: _idAssigneeSelected,
+                assigneeId: idAssigneeSelected,
                 departmentId: (_valueDepartmentSelected != null)
                     ? _valueDepartmentSelected['team_id'].toString()
                     : null,
                 priority: _valuepriority,
-                requesterId: _idRequesterSelected);
+                requesterId: idRequesterSelected);
           });
     }
   }
@@ -250,8 +250,8 @@ class _TicketScreenState extends State<TicketScreen> {
     _nameAssigneeSelected = null;
     _nameRequesterSelected = null;
     _valueDepartmentSelected = null;
-    _idRequesterSelected = null;
-    _idAssigneeSelected = null;
+    idRequesterSelected = null;
+    idAssigneeSelected = null;
     _valuepriority = null;
     _cubit.agents = [];
   }
@@ -289,12 +289,12 @@ class _TicketScreenState extends State<TicketScreen> {
             time: _valueTime,
             status: _valuestatus,
             id: id,
-            assigneeId: _idAssigneeSelected,
+            assigneeId: idAssigneeSelected,
             departmentId: (_valueDepartmentSelected != null)
                 ? _valueDepartmentSelected['team_id'].toString()
                 : null,
             priority: _valuepriority,
-            requesterId: _idRequesterSelected);
+            requesterId: idRequesterSelected);
       },
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -450,7 +450,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                       _cubit.fetchTickets(
                                           refresh: true,
                                           id: id,
-                                          assigneeId: _idAssigneeSelected,
+                                          assigneeId: idAssigneeSelected,
                                           departmentId:
                                               (_valueDepartmentSelected != null)
                                                   ? _valueDepartmentSelected[
@@ -460,7 +460,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                           filter:
                                               TicketsCubit.valueFilterSelected,
                                           priority: _valuepriority,
-                                          requesterId: _idRequesterSelected,
+                                          requesterId: idRequesterSelected,
                                           status: _valuestatus,
                                           time: _valueTime);
                                     });
@@ -486,7 +486,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                     setState(() {
                                       _valueTime = null;
                                       _cubit.changeTicketFilter(
-                                          assigneeId: _idAssigneeSelected,
+                                          assigneeId: idAssigneeSelected,
                                           departmentId:
                                               (_valueDepartmentSelected != null)
                                                   ? _valueDepartmentSelected[
@@ -495,7 +495,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                   : null,
                                           priority: _valuepriority,
                                           refresh: true,
-                                          requesterId: _idRequesterSelected,
+                                          requesterId: idRequesterSelected,
                                           status: _valuestatus,
                                           time: _valueTime,
                                           filters:
@@ -531,13 +531,13 @@ class _TicketScreenState extends State<TicketScreen> {
                                 id: id,
                                 time: _valueTime,
                                 status: _valuestatus,
-                                assigneeId: _idAssigneeSelected,
+                                assigneeId: idAssigneeSelected,
                                 departmentId: (_valueDepartmentSelected != null)
                                     ? _valueDepartmentSelected['team_id']
                                         .toString()
                                     : null,
                                 priority: _valuepriority,
-                                requesterId: _idRequesterSelected)
+                                requesterId: idRequesterSelected)
                             // BlocProvider.of<TicketsCubit>(context)
                             //     .fetchTickets(
                             //       refresh: true,
@@ -816,6 +816,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                             statusList.clear();
                                             statusList.add(newValue.toString());
                                             _valuestatus = newValue.toString();
+                                            _cubit.status = _valuestatus;
                                           });
                                         },
                                         value: _valuestatus,
@@ -911,6 +912,8 @@ class _TicketScreenState extends State<TicketScreen> {
                                           int teamId = _valueDepartmentSelected[
                                               'team_id'];
                                           print('IDIDID: $teamId');
+                                          _cubit.departmentId =
+                                              teamId.toString();
                                           await _cubit
                                               .fetchAgentByDepartmentsCubit(
                                                   id: teamId);
@@ -1020,13 +1023,13 @@ class _TicketScreenState extends State<TicketScreen> {
                                                 const Spacer(),
                                                 Visibility(
                                                   visible:
-                                                      _idRequesterSelected !=
+                                                      idRequesterSelected !=
                                                           null,
                                                   child: GestureDetector(
                                                     onTap: () {
                                                       _nameRequesterSelected =
                                                           null;
-                                                      _idRequesterSelected =
+                                                      idRequesterSelected =
                                                           null;
                                                       _cubit.removeAgent();
                                                     },
@@ -1063,7 +1066,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                   onTap: () {
                                                     _nameRequesterSelected =
                                                         null;
-                                                    _idRequesterSelected = null;
+                                                    idRequesterSelected = null;
                                                     _cubit.removeAgent();
                                                   },
                                                   child: const Icon(Icons
@@ -1129,8 +1132,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                           null,
                                                   child: GestureDetector(
                                                     onTap: () {
-                                                      _idAssigneeSelected =
-                                                          null;
+                                                      idAssigneeSelected = null;
                                                       _nameAssigneeSelected =
                                                           null;
                                                       _cubit.removeAgent();
@@ -1168,7 +1170,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                                   onTap: () {
                                                     _nameAssigneeSelected =
                                                         null;
-                                                    _idAssigneeSelected = null;
+                                                    idAssigneeSelected = null;
                                                     _cubit.removeAgent();
                                                   },
                                                   child: const Icon(Icons
@@ -1208,6 +1210,7 @@ class _TicketScreenState extends State<TicketScreen> {
                                           setState(() {
                                             _valuepriority =
                                                 newValue.toString();
+                                            _cubit.priority = _valuepriority;
                                           });
                                         },
                                         items: listdouutien
@@ -1304,14 +1307,12 @@ class _TicketScreenState extends State<TicketScreen> {
                                       time: _valueTime,
                                       priority: _valuepriority,
                                       status: statusList.toList(),
-                                      requesterId:
-                                          (_idRequesterSelected != null)
-                                              ? _idRequesterSelected
-                                              : null,
-                                      assignAgents:
-                                          (_idAssigneeSelected != null)
-                                              ? _idAssigneeSelected.toString()
-                                              : _valueassignee,
+                                      requesterId: (idRequesterSelected != null)
+                                          ? idRequesterSelected
+                                          : null,
+                                      assignAgents: (idAssigneeSelected != null)
+                                          ? idAssigneeSelected.toString()
+                                          : _valueassignee,
                                       departmentId: (_valueDepartmentSelected !=
                                               null)
                                           ? _valueDepartmentSelected['team_id']
@@ -1491,20 +1492,25 @@ class _TicketScreenState extends State<TicketScreen> {
                                     children: [
                                       InkWell(
                                         onTap: () async {
+                                          print("TAPPED CHOOSEN AGENTTTTT");
                                           if (type == AGENT_ASSIGNEE) {
-                                            _idAssigneeSelected = (agents[index]
+                                            idAssigneeSelected = (agents[index]
                                                     ['id'])
                                                 .toString();
+                                            _cubit.assigneeId =
+                                                idAssigneeSelected;
                                             print(
-                                                'id assignee: $_idAssigneeSelected');
+                                                'id assignee: $idAssigneeSelected');
                                             _nameAssigneeSelected =
                                                 agents[index]['fullname'];
                                           } else {
-                                            _idRequesterSelected =
-                                                (agents[index]['id'])
-                                                    .toString();
+                                            idRequesterSelected = (agents[index]
+                                                    ['id'])
+                                                .toString();
+                                            _cubit.requesterId =
+                                                idRequesterSelected;
                                             print(
-                                                'id requester: $_idRequesterSelected');
+                                                'id requester: $idRequesterSelected');
 
                                             _nameRequesterSelected =
                                                 agents[index]['fullname'];
@@ -1616,13 +1622,13 @@ class _TicketScreenState extends State<TicketScreen> {
                                       InkWell(
                                         onTap: () async {
                                           if (type == AGENT_ASSIGNEE) {
-                                            _idAssigneeSelected =
+                                            idAssigneeSelected =
                                                 (_cubit.agents[index]['id'])
                                                     .toString();
                                             _nameAssigneeSelected = _cubit
                                                 .agents[index]['fullname'];
                                           } else {
-                                            _idRequesterSelected =
+                                            idRequesterSelected =
                                                 (_cubit.agents[index]['id'])
                                                     .toString();
                                             _nameRequesterSelected = _cubit
@@ -1849,9 +1855,9 @@ class _TicketScreenState extends State<TicketScreen> {
   String? _valuedepartselect;
   String? _valuestatus;
   String? _valuerequester;
-  String? _idRequesterSelected;
+  static String? idRequesterSelected;
   String? _nameRequesterSelected;
-  String? _idAssigneeSelected;
+  static String? idAssigneeSelected;
   String? _nameAssigneeSelected;
   String? _valuedepartment;
   String? _valueassignee;

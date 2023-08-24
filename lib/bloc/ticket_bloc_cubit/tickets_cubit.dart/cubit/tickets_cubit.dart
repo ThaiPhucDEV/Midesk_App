@@ -6,6 +6,7 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:tiengviet/tiengviet.dart';
 
@@ -125,13 +126,13 @@ class TicketsCubit extends Cubit<TicketsState> {
           await changeTicketFilter(
               refresh: false,
               filters: valueFilterSelected,
-              assigneeId: this.assigneeId,
-              departmentId: this.departmentId,
+              assigneeId: TicketScreenState.idAssigneeSelected,
+              departmentId: departmentId,
               id: this.id,
-              priority: this.priority,
-              requesterId: this.requesterId,
-              status: this.status,
-              time: this.timer);
+              priority: priority,
+              requesterId: TicketScreenState.idRequesterSelected,
+              status: status,
+              time: time);
         }
       },
     );
@@ -154,6 +155,7 @@ class TicketsCubit extends Cubit<TicketsState> {
       String? departmentId,
       TicketsFilter? filter}) async {
     emit(state.copyWith(status: StateStatus.loading));
+    TicketsCubit.valueFilterSelected = TicketsFilter.closed;
     String? startDate;
     String? endDate;
     state.page = 1;

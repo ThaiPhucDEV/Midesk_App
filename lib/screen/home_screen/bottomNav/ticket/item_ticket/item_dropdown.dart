@@ -11,8 +11,8 @@ import '../../../../../utils/preference_utils.dart';
 
 // GlobalKey ticketDropdownKey = GlobalKey();
 
-class Item_DropDown extends StatefulWidget {
-  Item_DropDown(
+class ItemDropDown extends StatefulWidget {
+  ItemDropDown(
       {Key? key,
       required this.value,
       required this.value2,
@@ -23,10 +23,10 @@ class Item_DropDown extends StatefulWidget {
   final List<dynamic> value2;
 
   @override
-  State<Item_DropDown> createState() => _Item_DropDownState();
+  State<ItemDropDown> createState() => _ItemDropDownState();
 }
 
-class _Item_DropDownState extends State<Item_DropDown> {
+class _ItemDropDownState extends State<ItemDropDown> {
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   late TicketsCubit cubit;
   @override

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html/parser.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -66,9 +67,9 @@ class _ItemTicketState extends State<ItemTicket>
     super.initState();
   }
 
+  var delete = "Your browser does not support the audio element";
   String _parseHtmlString(String htmlString) {
-    var document = parse(htmlString);
-
+    var document = parse(htmlString.replaceAll(delete, ""));
     String parsedString =
         parse(document.body?.text ?? "null").documentElement?.text ?? "null2";
 
