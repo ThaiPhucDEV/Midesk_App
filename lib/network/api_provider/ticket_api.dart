@@ -43,6 +43,8 @@ class TicketAPI {
 
   Future<dynamic> filterTickets(Map<String, dynamic> params) async {
     try {
+      var params2 = {"sub_field": "field:contact,field:creator,field:assign"};
+      params.addAll(params2);
       dynamic res = (await _apiDioHttpProvider
           .dioGetRequest(ConstantBase.filterTicketAPI, params: params))['data'];
       print('api called: $res');
