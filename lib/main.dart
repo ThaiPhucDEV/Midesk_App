@@ -29,6 +29,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
@@ -57,7 +58,10 @@ Future main() async {
   await dotenv.load(fileName: ".env");
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
-  print("[BACKGROUND] Handle Pushkit");
+  IsarService().openDB();
+  //handle event when in open,in use
+  //FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+  //handle event when have listen
   FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
 
   runApp(

@@ -46,6 +46,7 @@ class TicketRepository {
       String? departmentId) async {
     Map<String, dynamic> params = {};
     params['page'] = 1;
+    params['limit'] = 10;
     params['order_by'] = 'id:desc';
 
     if (startDate != null && endDate != null) {

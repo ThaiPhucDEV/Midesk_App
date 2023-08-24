@@ -1,35 +1,57 @@
-// import 'package:isar/isar.dart';
+import 'package:isar/isar.dart';
+import 'package:midesk/model/home/ticket/ticket/tickets.dart';
+import 'package:midesk/model/user/User.dart';
 // import 'package:midesk/model/home/ticket/ticket/tags.dart';
-// import 'package:path_provider/path_provider.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'isar_services.dart';
 
 // import '../../model/home/ticket/ticket/category.dart';
 
-// class IsarService {
-//   late final Isar isar;
+class IsarService extends IsarServices {
+  // late Future<Isar> db;
+  // IsarService() {
+  //   db = openDB();
+  // }
+  // late final Isar isar;
 
-//   //singleton
-//   static final IsarService _instance = IsarService._internal();
+  //singleton
+  static final IsarService _isarService = IsarService._internal();
 
-//   IsarService._internal();
+  IsarService._internal();
 
-//   factory IsarService() {
-//     return _instance;
-//   }
+  factory IsarService() {
+    return _isarService;
+  }
 
-//   Future<void> openDB() async {
-//     final dir = await getApplicationDocumentsDirectory();
-//     this.isar = await Isar.open(
-//       [TagsSchema],
-//       inspector: true,
-//       directory: dir.path,
-//     );
-//     // return Future.value(Isar.getInstance());
-//   }
+  Future<Isar> openDB() async {
+    if (Isar.instanceNames.isEmpty) {
+      final dir = await getApplicationDocumentsDirectory();
+      await Isar.open([TicketsSchema],
+          // inspector: true,
+          directory: dir.path);
+    }
+    return Future.value(Isar.getInstance());
+  }
 
-//   Future<List<Tags>> getAllTag() async {
-//     var data = isar.collection<Tags>();
-//     return await data.where().findAll();
-//   }
+  // Future<List<Tickets>> saveTickets(List<Tickets> tickets) async {
+  //   final isar = await db;
+  //   isar.tickets
+  //   return;
+  // }
+  Future getAllTickets() async {
+    final isar = await openDB();
+    var data = isar.tickets;
+    return await data.where().sortByTicketIdDesc().findAll();
+  }
+
+  Future saveAllTickets(List<Tickets> data) async {
+    final isar = await openDB();
+    isar.writeTxn(() async {
+      await isar.tickets.putAll(data);
+    });
+  }
+}
 
 //   Future<void> saveTagToLocal(List<Tags> datas) async {
 //     //check tags isNotempty?

@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:isar/isar.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 
 import '../home/ticket/ticket/tags.dart';
+part 'ChatMessage.g.dart';
 
 class DataMessage {
   final int current_page;
@@ -46,9 +48,10 @@ class DataMessage {
   }
 }
 
+@collection
 class ChatMessage {
   final bool seen;
-  final int id;
+  final Id id;
   final int groupid;
   final String name;
   final String message;

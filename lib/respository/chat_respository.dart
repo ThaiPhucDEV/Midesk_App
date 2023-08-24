@@ -19,10 +19,12 @@ class ChatRepository {
       if (index == 0) {
         var params = {
           "page": page,
+          "limit": 10,
           "search": "name<like>$dataSearch",
           "order_by": "datecreate:desc,id:asc",
           // {{url}}api/v3/chat?page=1&limit=10&GetAll=1
           "message_handle": 1,
+
           // "GetAll": 1
         };
         paramss = params;
@@ -31,6 +33,7 @@ class ChatRepository {
 
         var params = {
           "page": page,
+          "limit": 10,
           "order_by": "id:desc",
           "search": "name<like>$dataSearch"
         };
@@ -39,13 +42,18 @@ class ChatRepository {
         //}api/v3/chat?page=1&limit=10&search=channel<=>chat,name<like>Tran
         var params = {
           "page": page,
+          "limit": 10,
           "search": "channel<=>chat,name<like>$dataSearch",
           "message_handle": 1
         };
         paramss = params;
       } else if (index == 3) {
         //api/v3/chat?page=1&limit=&search=name<like>Nguyễn Hằng
-        var params = {"page": page, "search": "flag<=>1,name<like>$dataSearch"};
+        var params = {
+          "page": page,
+          "limit": 10,
+          "search": "flag<=>1,name<like>$dataSearch"
+        };
         paramss = params;
       }
       final response = await apiDioHttpProvider.dioGetRequest(
@@ -70,7 +78,8 @@ class ChatRepository {
 
     try {
       Map<String, dynamic>? params = {
-        "page": '$page'
+        "page": '$page',
+        "limit": 10,
         // "limit": '30',
       };
       print(params);

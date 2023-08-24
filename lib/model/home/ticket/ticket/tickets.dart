@@ -1,4 +1,6 @@
+import 'package:isar/isar.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+part 'tickets.g.dart';
 
 class Total {
   final List<DataTotal> data;
@@ -129,10 +131,11 @@ class ListTicket {
   String toString() => 'ListTicket(data: $data)';
 }
 
+@collection
 class Tickets {
-  final int id;
+  final Id id;
   final String type;
-  final ticketId;
+  final String ticketId;
   final String title;
   final int priority;
   final String status;
@@ -142,33 +145,32 @@ class Tickets {
   final int datecreate;
   final int dateupdate;
   final int isDeleted;
-
   final RequesterInfo requesterInfo;
   final GetTicketsAssign getTicketsAssign;
   final GetTicketsComment getTicketsComment;
   final GetTicketContact getTicketContact;
   Tickets(
-      {required this.id,
-      required this.type,
-      required this.ticketId,
-      required this.title,
-      required this.priority,
-      required this.status,
-      required this.assignAgent,
-      required this.assignTeam,
-      required this.channel,
-      required this.datecreate,
-      required this.requesterInfo,
-      required this.dateupdate,
-      required this.isDeleted,
-      required this.getTicketsAssign,
-      required this.getTicketsComment,
-      required this.getTicketContact});
-  const Tickets.empty(
+      {this.id = -1,
+      this.type = '',
+      this.ticketId = '',
+      this.title = '',
+      this.priority = -1,
+      this.status = '',
+      this.assignAgent = -1,
+      this.assignTeam = -1,
+      this.channel = '',
+      this.datecreate = -1,
+      this.requesterInfo = const RequesterInfo.empty(),
+      this.dateupdate = -1,
+      this.isDeleted = -1,
+      this.getTicketsAssign = const GetTicketsAssign.empty(),
+      this.getTicketsComment = const GetTicketsComment.empty(),
+      this.getTicketContact = const GetTicketContact.empty()});
+  Tickets.empty(
       {this.id = 1,
       this.type = '',
       this.isDeleted = 0,
-      this.ticketId = 1,
+      this.ticketId = '',
       this.title = '',
       this.priority = 0,
       this.status = '',
@@ -239,12 +241,46 @@ class Tickets {
   }
 }
 
+@embedded
+class RequesterInfo {
+  final String fullname;
+  final String phone;
+
+  RequesterInfo({this.fullname = '', this.phone = ''});
+  const RequesterInfo.empty({this.fullname = "Unknow", this.phone = ""});
+  factory RequesterInfo.fromJson(Map<String, dynamic> json) {
+    return RequesterInfo(
+        fullname: json['fullname'] ?? "Unknow", phone: json['phone'] ?? "");
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['fullname'] = this.fullname;
+    data['phone'] = this.phone;
+    return data;
+  }
+
+  RequesterInfo copyWith({
+    String? fullname,
+    String? phone,
+  }) {
+    return RequesterInfo(
+      fullname: fullname ?? this.fullname,
+      phone: phone ?? this.phone,
+    );
+  }
+
+  @override
+  String toString() => 'RequesterInfo(fullname: $fullname, phone: $phone)';
+}
+
+@embedded
 class GetTicketsAssign {
   final int id;
   final String fullname;
   GetTicketsAssign({
-    required this.id,
-    required this.fullname,
+    this.id = -1,
+    this.fullname = '',
   });
   const GetTicketsAssign.empty({this.id = 0, this.fullname = "Unknow"});
   Map<String, dynamic> toJson() {
@@ -260,6 +296,7 @@ class GetTicketsAssign {
   }
 }
 
+@embedded
 class GetTicketsComment {
   final int id;
   final int ticketId;
@@ -276,19 +313,19 @@ class GetTicketsComment {
   final String createby;
 
   GetTicketsComment(
-      {required this.id,
-      required this.ticketId,
-      required this.title,
-      required this.content,
-      required this.contentSystem,
-      required this.type,
-      required this.fileSize,
-      required this.fileExtension,
-      required this.fileName,
-      required this.fileOriginal,
-      required this.fileMultiple,
-      required this.datecreate,
-      required this.createby});
+      {this.id = -1,
+      this.ticketId = -1,
+      this.title = "",
+      this.content = "",
+      this.contentSystem = "",
+      this.type = "",
+      this.fileSize = "",
+      this.fileExtension = "",
+      this.fileName = "",
+      this.fileOriginal = "",
+      this.fileMultiple = "",
+      this.datecreate = -1,
+      this.createby = ""});
   const GetTicketsComment.empty(
       {this.id = -1,
       this.ticketId = -1,
@@ -344,6 +381,7 @@ class GetTicketsComment {
   }
 }
 
+@embedded
 class GetTicketContact {
   final int id;
   final String contactId;
@@ -355,14 +393,14 @@ class GetTicketContact {
   final String email;
 
   GetTicketContact(
-      {required this.id,
-      required this.contactId,
-      required this.groupid,
-      required this.firstname,
-      required this.lastname,
-      required this.fullname,
-      required this.phone,
-      required this.email});
+      {this.id = -1,
+      this.contactId = '',
+      this.groupid = -1,
+      this.firstname = '',
+      this.lastname = '',
+      this.fullname = '',
+      this.phone = '',
+      this.email = ''});
   const GetTicketContact.empty(
       {this.id = -1,
       this.contactId = "",

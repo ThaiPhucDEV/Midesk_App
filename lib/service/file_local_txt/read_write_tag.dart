@@ -7,15 +7,16 @@ import 'package:universal_io/io.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 
 class TagService implements ReadWriteService<Tags> {
-  static final TagService instance =
-      TagService.internal(); //tạo biến instance->quyền private
-
+  //1//tạo biến instance->quyền private
+  static final TagService tagService = TagService.internal();
+  //2 //constructor quyền private
   TagService.internal();
+  //3
   factory TagService() {
     //return biến instance ở trên, thay vì tạo mới khi call TagService
     //chỉ có một thể hiện (instance) duy nhất và trong đó
     //cung cấp một cổng giao tiếp chung nhất để truy cập vào lớp đó.
-    return instance;
+    return tagService;
   } //constructor quyền private
 
   @override

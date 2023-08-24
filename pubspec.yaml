@@ -120,11 +120,12 @@ dependencies:
   audioplayers: ^1.1.1
   just_audio: ^0.9.34
   ffmpeg_kit_flutter: ^4.5.1
-  #Floor
-  floor: ^1.4.2
-  ## ISar
   isar: ^3.1.0+1
   isar_flutter_libs: ^3.1.0+1
+  isar_generator: ^3.1.0+1
+  # isar: ^3.0.0
+  # isar_flutter_libs: ^3.1.0+1
+  # package_info_plus: ^1.0.6
 
 dev_dependencies:
   flutter_test:

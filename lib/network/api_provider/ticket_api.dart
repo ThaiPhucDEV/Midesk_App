@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print
+
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -43,6 +45,8 @@ class TicketAPI {
 
   Future<dynamic> filterTickets(Map<String, dynamic> params) async {
     try {
+      var params2 = {"sub_field": "field:contact,field:creator,field:assign"};
+      params.addAll(params2);
       dynamic res = (await _apiDioHttpProvider
           .dioGetRequest(ConstantBase.filterTicketAPI, params: params))['data'];
       print('api called: $res');
@@ -127,6 +131,7 @@ class TicketAPI {
       'page': page,
       'limit': limit,
       'order_by': "id:desc",
+      'sub_field': 'field:detail,field:contact,field:creator,field:assign'
     };
 
     bool isFilterAdvance = false;
@@ -190,23 +195,26 @@ class TicketAPI {
 
     Map<String, dynamic> params2 = {};
     url = 'v2/ticket';
-    print('is filter advance: $isFilterAdvance');
-    print("Filter curr: $filter");
     switch (filter) {
       case TicketsFilter.unassigned:
         params2 = {
           'order_by': 'id:DESC',
+          "sub_field": "field:contact,field:creator,field:assign",
           'search': 'assign_agent<=>0,assign_team<=>0',
-          'search_or': (isLoadMore) ? valueSearchOrLoadMore : null
+          'search_or': (isLoadMore) ? valueSearchOrLoadMore : null,
         };
+        params2.addAll(subfield); // == params2[subfield]
         url;
-        if (!isFilterAdvance) params.addAll(params2);
+        //if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.unresolvedDepartment:
         params2 = {
+          "sub_field": "field:contact,field:creator,field:assign",
           'order_by': 'id:desc',
           'search_or': 'status<like>pending,status<like>open,status<like>new'
+          ,
         };
+        //params2.addAll(subfield); // == params2[subfield]
         url;
         if (!isFilterAdvance) params.addAll(params2);
         break;
@@ -214,18 +222,21 @@ class TicketAPI {
         params2 = {
           'filed': 'tag,createby',
           'order_by': 'id:desc,groupid:desc',
-          'search': 'assign_agent<=>$assigneeId',
+          'search': 'assign_agent<=>$assigneeId',"sub_field": "field:contact,field:creator,field:assign",
           'search_or':
               'status<like>pending,status<like>open,status<like>new,createby<=>$assigneeId'
         };
+        params2.addAll(subfield); // == params2[subfield]
         url = 'v2/getall/ticket';
-        if (!isFilterAdvance) params.addAll(params2);
+        params.addAll(params2);
+        //if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.pending: //{{url}}api/v2/pending/ticket?page=2&limit=1
         params2 = {
           'order_by': 'id:desc',
           "search_or": (isLoadMore) ? valueSearchOrLoadMore : null
         };
+        params2.addAll(subfield);
         url = 'v2/pending/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
@@ -236,13 +247,17 @@ class TicketAPI {
           'search_or':
               (isLoadMore) ? valueSearchOrLoadMore : 'status<like>solved'
         };
+        params2.addAll(subfield);
         url = 'v2/solved/ticket';
         if (!isFilterAdvance) params.addAll(params2);
         break;
       case TicketsFilter.follow:
-        params2 = {};
         url = 'v2/ticket/ticketFollow/$assigneeId';
-        if (!isFilterAdvance) params.addAll(params2);
+        params2.addAll(subfield);
+        if (!isFilterAdvance) {
+          params.addAll(params2);
+        }
+
         break;
       case TicketsFilter.created:
         params2 = {
@@ -250,7 +265,10 @@ class TicketAPI {
           'search': 'createby<=>$assigneeId',
         };
         url = 'v2/getall/ticket';
-        if (!isFilterAdvance) params.addAll(params2);
+        params2.addAll(subfield);
+        if (!isFilterAdvance) {
+          params.addAll(params2);
+        }
         break;
       case TicketsFilter.closed:
         params2 = {
@@ -260,7 +278,10 @@ class TicketAPI {
           'groupid': 'desc&field=tag,createby'
         };
         url = 'v2/closed/ticket';
-        if (!isFilterAdvance) params.addAll(params2);
+        params2.addAll(subfield);
+        if (!isFilterAdvance) {
+          params.addAll(params2);
+        }
         break;
       case TicketsFilter.deleted:
         params2 = {
@@ -268,19 +289,22 @@ class TicketAPI {
           'search_or': (isLoadMore) ? valueSearchOrLoadMore : null
         };
         url = 'v2/deleteList/ticket';
-        if (!isFilterAdvance) params.addAll(params2);
+        params2.addAll(subfield);
+        if (!isFilterAdvance) {
+          params.addAll(params2);
+        }
         break;
       default:
         break;
     }
-    print('filter curr: $filter');
+    print('[PARAM]: $params');
     try {
       var res = await _apiDioHttpProvider.dioGetRequest(
           (isFilterAdvance) ? ConstantBase.filterTicketAPI : url,
           params: params);
       return res;
     } catch (e) {
-      print('this is bug change ticket: $e');
+      print('this is bug change ticket & ticket filter: $e');
       return Future.error(e);
     }
   }
