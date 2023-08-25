@@ -137,13 +137,13 @@ class ChatMessage {
             .map((e) => Tags.fromJson(e))
             .toList();
     chatMessage.tag.addAll(tags);
-    // IsarService().saveAllChatMessage(tags, chatMessage);
-    IsarService().openDB().then((value) {
-      value.writeTxnSync(() {
-        value.tags.putAllSync(tags);
-        value.chatMessages.putSync(chatMessage);
-      });
-    });
+    IsarService().saveAllChatMessage(tags, chatMessage);
+    // IsarService().openDB().then((value) {
+    //   value.writeTxnSync(() {
+    //     value.tags.putAllSync(tags);
+    //     value.chatMessages.putSync(chatMessage);
+    //   });
+    // });
 
     print(tags);
 

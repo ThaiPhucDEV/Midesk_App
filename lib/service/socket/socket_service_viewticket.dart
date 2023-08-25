@@ -4,8 +4,11 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+import '../../utils/app_env.dart';
+
 class SocketTicket {
-  final io.Socket _socket = io.io(serverUrlTicket, {
+  String url = AppEnvironment().getSocketURL('');
+  final io.Socket _socket = io.io(AppEnvironment().getSocketURL(''), {
     "transports": ['websocket'],
     "autoConnect": false
   });

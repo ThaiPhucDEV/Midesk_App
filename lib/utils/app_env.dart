@@ -8,7 +8,8 @@ import 'package:midesk/utils/preference_utils.dart';
 class AppEnvironment {
   // PRD
   String url = dotenv.get('PRD_URL', fallback: '');
-
+  String url_view_base_prd = dotenv.get('SOCKET_URL_PRD', fallback: '');
+  String url_chat_base_prd = dotenv.get('SOCKET_URL_VIEW_PRD', fallback: '');
   //DEV
   String url_dev = dotenv.get('DEV_URL', fallback: '');
   String url_chat_base = dotenv.get('SOCKET_URL', fallback: '');
@@ -19,17 +20,25 @@ class AppEnvironment {
       return PreferenceUtils.getString("customDomain")!;
     }
     if (kReleaseMode) {
-      return url_dev;
+      return url;
     } else {
       return url_dev;
     }
   }
 
   String getSocketURL(String type) {
-    if (type.contains('chat')) {
-      return url_chat_base;
+    if (kReleaseMode) {
+      if (type.contains('chat')) {
+        return url_chat_base_prd;
+      } else {
+        return url_view_base_prd;
+      }
     } else {
-      return url_view_base;
+      if (type.contains('chat')) {
+        return url_chat_base;
+      } else {
+        return url_view_base;
+      }
     }
   }
 

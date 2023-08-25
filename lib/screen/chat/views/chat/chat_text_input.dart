@@ -69,6 +69,7 @@ class _InputMessage extends State<ChatTextInput> {
   @override
   void initState() {
     super.initState();
+    cubit = BlocProvider.of<ChatPageCubit>(context);
     focusNode.addListener(
       () {
         if (focusNode.hasFocus) {
@@ -278,6 +279,9 @@ class _InputMessage extends State<ChatTextInput> {
                       ),
                       Flexible(
                         child: TextField(
+                          onTap: () {
+                            cubit.changeStateNewMess(false);
+                          },
                           maxLines: 6,
                           minLines: 1,
                           decoration: InputDecoration(

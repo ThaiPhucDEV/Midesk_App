@@ -10,9 +10,10 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../network/rest_api.dart';
+import '../../utils/app_env.dart';
 
 class SocketChat {
-  io.Socket _socket = io.io(serverUrlChat, {
+  io.Socket _socket = io.io(AppEnvironment().getSocketURL('chat'), {
     "transports": ['websocket'],
     "autoConnect": true
   });

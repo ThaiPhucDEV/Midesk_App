@@ -297,6 +297,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   int unsolvedDepartment = 0;
   int notAssignCount = 0;
   int pendingCount = 0;
+
   Future getDataFromLocal() async {
     bool check = false;
     List<Tickets> data = await IsarService().getAllTickets();

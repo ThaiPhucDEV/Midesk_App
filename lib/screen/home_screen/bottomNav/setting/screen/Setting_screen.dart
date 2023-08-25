@@ -62,7 +62,7 @@ class _SettingScreenState extends State<SettingScreen> {
     });
   }
 
-  void removeToken() async {
+  Future<void> removeToken() async {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
     await FirebaseTokenRepository()
@@ -419,8 +419,8 @@ class _SettingScreenState extends State<SettingScreen> {
                             shape: const StadiumBorder(),
                             primary: kGreenColor,
                           ),
-                          onPressed: () {
-                            removeToken();
+                          onPressed: () async {
+                            await removeToken();
                           },
                           child: const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 5),
