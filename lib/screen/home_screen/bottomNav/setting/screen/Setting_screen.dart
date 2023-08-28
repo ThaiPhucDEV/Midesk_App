@@ -183,6 +183,8 @@ class _SettingScreenState extends State<SettingScreen> {
     return (deviceToken == null) ? "" : deviceToken;
   }
 
+  String? data;
+
   getSIP(String value, String tokenFirebase) async {
     print('\n=================================================\n');
     print(value);
@@ -192,6 +194,9 @@ class _SettingScreenState extends State<SettingScreen> {
     String sipProxy = decodedData['pr'];
     String port = '${decodedData['wss']}';
     String ext = decodedData['u'];
+    setState(() {
+      data = ext;
+    });
     String password = decodedData['p'];
     String domain = decodedData['d'];
     String platform = platformDevice;
@@ -326,7 +331,9 @@ class _SettingScreenState extends State<SettingScreen> {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      '${userData.extension.isEmpty ? 'Unkown' : userData.extension}',
+                                      userData.extension == ""
+                                          ? "Unknow"
+                                          : userData.extension,
                                       style: const TextStyle(fontSize: 15),
                                     ),
                                   ),

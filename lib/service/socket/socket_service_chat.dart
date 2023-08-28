@@ -13,9 +13,10 @@ import '../../network/rest_api.dart';
 import '../../utils/app_env.dart';
 
 class SocketChat {
-  io.Socket _socket = io.io(AppEnvironment().getSocketURL('chat'), {
+  late String url = AppEnvironment().getApiURL();
+  io.Socket _socket = io.io(serverUrlChatPrd, {
     "transports": ['websocket'],
-    "autoConnect": true
+    "autoConnect": false
   });
   String _userName = '';
 

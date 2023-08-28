@@ -215,6 +215,7 @@ class DioHttpProvider {
       'Accept': 'application/json',
     };
     try {
+      print('dioPost $url $constantBase');
       Response res = await dio!.post(
         constantBase!,
         data: body,

@@ -8,10 +8,11 @@ import '../../utils/app_env.dart';
 
 class SocketTicket {
   String url = AppEnvironment().getSocketURL('');
-  final io.Socket _socket = io.io(AppEnvironment().getSocketURL(''), {
+  final io.Socket _socket = io.io(serverUrlTicketPrd, {
     "transports": ['websocket'],
     "autoConnect": false
   });
+  String name = AppEnvironment().getSocketURL('');
 
   connect() async {
     try {

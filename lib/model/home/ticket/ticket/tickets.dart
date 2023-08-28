@@ -185,15 +185,17 @@ class Tickets {
       this.getTicketContact = const GetTicketContact.empty()});
 
   factory Tickets.fromRawJson(Map<String, dynamic> json) {
+    print('json tickett $json');
     return Tickets(
         id: json['id'] ?? 0,
         isDeleted: json['is_delete'] ?? 0,
         ticketId: json['ticket_id'] ?? "",
         type: json['type'] ?? "",
         title: json['title'] ?? "",
-        requesterInfo: (json['requester_info'] != null)
-            ? RequesterInfo.fromJson(json['requester_info'])
-            : RequesterInfo.empty(),
+        requesterInfo:
+            (json['requester_info'] != null && json['requester_info'] != '')
+                ? RequesterInfo.fromJson(json['requester_info'])
+                : RequesterInfo.empty(),
         priority: json['priority'] ?? 0,
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,

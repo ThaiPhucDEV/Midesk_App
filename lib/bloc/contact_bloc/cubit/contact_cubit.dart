@@ -284,6 +284,11 @@ class ContactsCubit extends Cubit<ContactsState> {
     });
   }
 
+  initStateContact() {
+    emit(state.copyWith(status: StateStatusContact.success, contacts: dataOld));
+  }
+
+  List<DataContacts> dataOld = [];
   Future fetchContacts({int page = 1, bool refresh = false}) async {
     emit(state.copyWith(page: 1));
     if (refresh == true) {
@@ -298,6 +303,7 @@ class ContactsCubit extends Cubit<ContactsState> {
               .map((e) => DataContacts.fromJson(e))
               .toList()
           : [];
+      dataOld = data;
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {

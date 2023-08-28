@@ -179,8 +179,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     final data2 = await repository.getTicketFilter(filter, startDate, endDate,
         priority, status, requesterId, assignAgents, departmentId);
-    int lengthTotal = data2['total'] ?? 0;
-    int lengthTo = (data2['to'] ?? lengthTotal);
+    var lengthTotal = data2['total'] ?? 0;
+    var lengthTo = (data2['to'] ?? lengthTotal);
     print("Data::: $data2");
     List<dynamic> ticketsRaw = data2['data'];
     List<Tickets> tickets = [];

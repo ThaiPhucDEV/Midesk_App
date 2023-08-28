@@ -368,14 +368,14 @@ class TicketScreenState extends State<TicketScreen> {
                     scrollController: widget.scrollController!,
                     height: Platform.isIOS
                         ? (SizeExtension.safeBlockVertical! * 15)
-                        : 90,
+                        : 110,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
                             width: MediaQuery.of(context).size.width,
-                            height: 60,
+                            height: 80,
                             padding: const EdgeInsets.only(left: 8, right: 8),
                             color: kF4F4F4,
                             child: Row(
@@ -427,12 +427,14 @@ class TicketScreenState extends State<TicketScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
-                              const Icon(
-                                Icons.calendar_month,
-                                color: Colors.grey,
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 8.0),
+                                child: Icon(Icons.calendar_month,
+                                    color: Colors.grey, size: 20),
                               ),
                               DropdownButtonHideUnderline(
                                 child: DropdownButton2(
+                                  itemPadding: EdgeInsets.zero,
                                   hint: const Text(
                                     "Time",
                                     style: TextStyle(
@@ -470,10 +472,12 @@ class TicketScreenState extends State<TicketScreen> {
                                       .map<DropdownMenuItem<String>>((value) {
                                     return DropdownMenuItem(
                                       value: value,
-                                      child: Text(
-                                        value,
-                                        style: const TextStyle(fontSize: 12),
-                                      ),
+                                      child: Row(children: [
+                                        const SizedBox(width: 8.0),
+                                        Text(value,
+                                            style:
+                                                const TextStyle(fontSize: 12)),
+                                      ]),
                                     );
                                   }).toList(),
                                 ),
@@ -1246,7 +1250,7 @@ class TicketScreenState extends State<TicketScreen> {
                                                           : (value == "High")
                                                               ? colorPriority[1]
                                                               : (value ==
-                                                                      "Medium")
+                                                                      "Normal")
                                                                   ? colorPriority[
                                                                       2]
                                                                   : colorPriority[
@@ -1287,15 +1291,15 @@ class TicketScreenState extends State<TicketScreen> {
                                     child: _button(
                                         text: 'Cancel',
                                         onpressed: () {
-                                          var data = User.fromJson(userMap);
-                                          var id = data.data_user.agent_id;
-                                          _cubit.changeTicketFilter(
-                                              refresh: false,
-                                              id: id,
-                                              time: _valueTime,
-                                              filters: TicketsCubit
-                                                  .valueFilterSelected);
-                                          resetFilter();
+                                          // var data = User.fromJson(userMap);
+                                          // var id = data.data_user.agent_id;
+                                          // _cubit.changeTicketFilter(
+                                          //     refresh: false,
+                                          //     id: id,
+                                          //     time: _valueTime,
+                                          //     filters:
+                                          //         TicketsFilter.yourUnresolved);
+                                          //   resetFilter();
                                           Navigator.pop(context);
                                         },
                                         colortext: kBlackColor,
@@ -1909,7 +1913,7 @@ class TicketScreenState extends State<TicketScreen> {
       'email': 'agent5@gmail.com'
     },
   ];
-  List<String> listdouutien = ['Urgent', 'High', 'Medium', 'Low'];
+  List<String> listdouutien = ['Urgent', 'High', 'Normal', 'Low'];
   List<String> listchude = [
     'Giao dịch chuyển tiền (CITAD, SWIFT)',
     'Giao dịch thẻ (POS, CDM)',
