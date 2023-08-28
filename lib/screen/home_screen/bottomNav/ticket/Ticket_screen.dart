@@ -18,7 +18,6 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/component/show_hidden
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_dropdown.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/item_ticket/item_ticket.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
-
 import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 
@@ -1291,15 +1290,15 @@ class TicketScreenState extends State<TicketScreen> {
                                     child: _button(
                                         text: 'Cancel',
                                         onpressed: () {
-                                          // var data = User.fromJson(userMap);
-                                          // var id = data.data_user.agent_id;
-                                          // _cubit.changeTicketFilter(
-                                          //     refresh: false,
-                                          //     id: id,
-                                          //     time: _valueTime,
-                                          //     filters:
-                                          //         TicketsFilter.yourUnresolved);
-                                          //   resetFilter();
+                                          var data = User.fromJson(userMap);
+                                          var id = data.data_user.agent_id;
+                                          _cubit.changeTicketFilter(
+                                              refresh: false,
+                                              id: id,
+                                              time: _valueTime,
+                                              filters:
+                                                  TicketsFilter.yourUnresolved);
+                                          resetFilter();
                                           Navigator.pop(context);
                                         },
                                         colortext: kBlackColor,
