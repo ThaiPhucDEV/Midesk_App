@@ -120,7 +120,6 @@ class _ContactScreenState extends State<ContactScreen> {
                     widget.scrollController?.animateTo(0,
                         duration: const Duration(milliseconds: 1000),
                         curve: Curves.easeInOut);
-                    // _cubit.initStateContact();
                   }
                 });
               })

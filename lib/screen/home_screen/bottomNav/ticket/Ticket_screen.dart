@@ -282,6 +282,7 @@ class TicketScreenState extends State<TicketScreen> {
         }
         clearFilterTime();
         resetFilter();
+        _cubit.hideTime(false);
         BlocProvider.of<TicketsCubit>(context).changeTicketFilter(
             refresh: true,
             filters: filters,
@@ -367,7 +368,9 @@ class TicketScreenState extends State<TicketScreen> {
                     scrollController: widget.scrollController!,
                     height: Platform.isIOS
                         ? (SizeExtension.safeBlockVertical! * 15)
-                        : 110,
+                        : state.hideTime == true
+                            ? 70
+                            : 110,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1322,6 +1325,7 @@ class TicketScreenState extends State<TicketScreen> {
                                               .toString()
                                           : null,
                                     );
+                                    _cubit.hideTime(true);
                                     Navigator.pop(context);
                                   },
                                   style: ElevatedButton.styleFrom(

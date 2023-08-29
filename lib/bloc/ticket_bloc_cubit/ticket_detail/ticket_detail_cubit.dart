@@ -33,8 +33,8 @@ import '../../../utils/preference_utils.dart';
 part 'ticket_detail_state.dart';
 
 class TicketDetailCubit extends Cubit<TicketDetailState> {
-  final SocketTicket socketTicket;
-  final SocketChat socketChat;
+  late SocketTicket socketTicket;
+  late SocketChat socketChat;
   final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
   static bool isRegistered = false;
@@ -150,7 +150,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap);
-    socketTicket.connect();
+    // socketTicket.connect();
     socketTicket.hanldeViewAdd({
       "user_id": user.data_user.agent_id.toString(),
       "fullname": user.data_user.fullname.toString(),

@@ -37,17 +37,16 @@ class ContactsRepo {
     try {
       var data = await api.createContactAPI(contact: contact);
       return data;
-    } on TimeOutException catch (e) {
+    } on TimeOutException {
       return Future.error(AppString.textInternetFail);
-    } on BadRequestException catch (e) {
+    } on BadRequestException {
       return Future.error('Data already exists!');
-    } on ManyRequestException catch (e) {
+    } on ManyRequestException {
       return Future.error('Many requester to server');
-    } on PageNotFoundException catch (e) {
+    } on PageNotFoundException {
       return Future.error("Page not found");
-    } on SyntaxRequestException catch (e) {
-      return Future.error(
-          'Character length error! Characters must be more than 2');
+    } on SyntaxRequestException {
+      return Future.error('Phone number can\'t contain characters! ');
     }
   }
 

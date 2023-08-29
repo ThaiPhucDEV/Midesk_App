@@ -156,6 +156,7 @@ class LoadingState extends SearchState {}
 class TicketsState {
   //--ticket--//
   final StateStatus status;
+  bool? hideTime = false;
   final String message;
   final List<Tickets> tickets;
   final List<dynamic> agents;
@@ -185,6 +186,7 @@ class TicketsState {
       this.department,
       this.canLoadmore = false,
       this.isHideBottom = true,
+      this.hideTime = false,
       this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
@@ -210,6 +212,7 @@ class TicketsState {
       List<dynamic>? departments,
       String? agent,
       int? idAgent,
+      bool? hideTime,
       bool? isHideBottom,
       bool? canLoadmore,
       int? page,
@@ -228,6 +231,7 @@ class TicketsState {
           filterTimeTicketContact ?? this.filterTimeTicketContact,
       status: status ?? this.status,
       isHideBottom: isHideBottom ?? this.isHideBottom,
+      hideTime: hideTime ?? this.hideTime,
       idcontact: idcontact ?? this.idcontact,
       page: page ?? this.page,
       idAgent: idAgent ?? this.idAgent,

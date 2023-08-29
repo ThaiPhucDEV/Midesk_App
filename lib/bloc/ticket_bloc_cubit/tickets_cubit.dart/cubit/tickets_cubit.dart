@@ -146,6 +146,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     // socket.dispose();
   }
   List dataTotal = [];
+  void hideTime(bool data) {
+    emit(state.copyWith(hideTime: data));
+  }
+
   Future<void> filter(
       {String? time,
       String? priority,

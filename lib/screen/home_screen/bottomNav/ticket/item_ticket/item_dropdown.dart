@@ -92,6 +92,8 @@ class _ItemDropDownState extends State<ItemDropDown> {
             setState(() {
               TicketsCubit.valueFilterSelected = value;
               widget.onChangeCallback();
+              BlocProvider.of<TicketsCubit>(context).hideTime(false);
+
               // context.read<TicketsCubit>().state.filter = value;
               // context.read<TicketsCubit>().fetchTickets(
               //     refresh: true,

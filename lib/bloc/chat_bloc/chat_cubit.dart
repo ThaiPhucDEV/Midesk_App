@@ -7,7 +7,7 @@ import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
-  final SocketChat socket;
+  late SocketChat socket = SocketChat();
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
     socket.listenMessages((messages) {
