@@ -170,6 +170,7 @@ class TicketsState {
   int? selectedDepartment;
   int isCount = 0;
   bool isHideBottom;
+  bool isPin = false;
 
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
@@ -187,6 +188,7 @@ class TicketsState {
       this.canLoadmore = false,
       this.isHideBottom = true,
       this.hideTime = false,
+      this.isPin = false,
       this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
@@ -215,6 +217,7 @@ class TicketsState {
       bool? hideTime,
       bool? isHideBottom,
       bool? canLoadmore,
+      bool? isPin,
       int? page,
       int? idcontact,
       int? selectedDepartment,
@@ -248,6 +251,7 @@ class TicketsState {
       filterTicketStatus: filterTicketStatus ?? this.filterTicketStatus,
       message: message ?? this.message,
       dataTotal: dataTotal ?? this.dataTotal,
+      isPin: isPin ?? this.isPin,
       tickets: tickets ?? this.tickets,
     );
   }

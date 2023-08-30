@@ -63,11 +63,6 @@ Future main() async {
   //FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
   //handle event when have listen
   FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
-  DateTime now = DateTime.now();
-  int millisecondsSinceEpoch = now.millisecondsSinceEpoch;
-
-  print("Current time: $now");
-  print("Milliseconds since epoch: $millisecondsSinceEpoch");
 
   runApp(
     MultiRepositoryProvider(

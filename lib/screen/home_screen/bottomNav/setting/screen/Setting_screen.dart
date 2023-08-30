@@ -108,6 +108,7 @@ class _SettingScreenState extends State<SettingScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Text(
@@ -115,10 +116,7 @@ class _SettingScreenState extends State<SettingScreen> {
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
-          Expanded(
-            child: widget,
-            flex: 2,
-          )
+          Expanded(child: widget, flex: 2)
         ],
       ),
     );

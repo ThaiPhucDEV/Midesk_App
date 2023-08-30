@@ -201,11 +201,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     ),
                     if (DefaultTabController.of(context).index == 1)
                       IconButton(
-                        icon: SvgPicture.asset(
-                          "assets/icon/filter.svg",
-                          height: 20.0,
-                          color: kWhiteColor,
-                        ),
+                        icon: const Icon(Icons.filter_alt, color: kWhiteColor),
                         onPressed: () {
                           _filterdialogticket();
                         },

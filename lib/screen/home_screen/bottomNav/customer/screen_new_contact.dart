@@ -239,7 +239,7 @@ _buildTextFormFieldPhone({required controller, required TextInputType type}) {
         controller: controller,
         style: const TextStyle(fontWeight: FontWeight.bold),
         validator: (value) {
-          if (value == null) {
+          if (value == null || value.isEmpty) {
             return 'Please enter value';
           } else if (value.length < 10 || value.length > 15) {
             return 'Phone must be more than 10 characters and less than 15';
@@ -247,7 +247,7 @@ _buildTextFormFieldPhone({required controller, required TextInputType type}) {
           if (type == TextInputType.text &&
               !value.contains("@") &&
               value.isNotEmpty) {
-            return "Email should contains @";
+            return "Email must contain @";
           }
         },
         onChanged: (_) {},

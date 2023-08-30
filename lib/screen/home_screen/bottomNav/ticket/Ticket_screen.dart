@@ -102,7 +102,7 @@ class TicketScreenState extends State<TicketScreen> {
             Visibility(
               visible: _cubit.departments.isNotEmpty,
               child: IconButton(
-                  padding: const EdgeInsets.fromLTRB(8.0, 8.0, 8.0, 8.0),
+                  padding: const EdgeInsets.all(8.0),
                   icon: const Icon(Icons.filter_alt),
                   onPressed: () {
                     // _valuestatus = null;
@@ -510,10 +510,9 @@ class TicketScreenState extends State<TicketScreen> {
                                     });
                                   },
                                   child: const Icon(
-                                    Icons.highlight_remove_outlined,
-                                    color: Colors.grey,
-                                    size: 22,
-                                  ),
+                                      Icons.highlight_remove_outlined,
+                                      color: Colors.grey,
+                                      size: 22.0),
                                 ),
                               )
                             ],
@@ -626,29 +625,118 @@ class TicketScreenState extends State<TicketScreen> {
                                               }
 
                                               var item = state.tickets[index];
-                                              return ItemTicket(
-                                                  isDeleted: item.isDeleted,
-                                                  indexx: index,
-                                                  ticket: item.title,
-                                                  channel: item.channel,
-                                                  status: item.status,
-                                                  fullnameAssign: item
-                                                      .getTicketsAssign
-                                                      .fullname,
-                                                  fullnameContact: item
-                                                      .requesterInfo.fullname,
-                                                  type: item.type,
-                                                  priority: item.priority,
-                                                  title: item.title,
-                                                  id: item.id,
-                                                  ticketId: item.ticketId,
-                                                  content: item
-                                                      .getTicketsComment
-                                                      .content,
-                                                  contentSystem: item
-                                                      .getTicketsComment
-                                                      .contentSystem,
-                                                  datecreate: item.datecreate);
+                                              return Dismissible(
+                                                key: UniqueKey(),
+                                                direction:
+                                                    DismissDirection.horizontal,
+                                                onDismissed: (DismissDirection
+                                                    direction) {
+                                                  print(
+                                                      'Dismissed with direction $direction');
+                                                },
+                                                confirmDismiss:
+                                                    (DismissDirection
+                                                        direction) async {
+                                                  final confirmed =
+                                                      await showDialog<bool>(
+                                                    context: context,
+                                                    builder: (context) {
+                                                      return AlertDialog(
+                                                        title: const Text(
+                                                            'Do you want to pin this ticket to the top?'),
+                                                        actions: [
+                                                          TextButton(
+                                                            onPressed: () {
+                                                              _cubit
+                                                                  .addItemToPin(
+                                                                      item,
+                                                                      index);
+                                                              // widget.scrollController
+                                                              //     .jumpTo();
+                                                              Navigator.pop(
+                                                                  context);
+                                                              // // widget.scrollController?.animateTo(0,
+                                                              // //     duration: const Duration(
+                                                              // //         milliseconds:
+                                                              // //             1000),
+                                                              //     curve: Curves
+                                                              //         .easeInOut);
+                                                              ScaffoldMessenger
+                                                                      .of(
+                                                                          context)
+                                                                  .showSnackBar(SnackBar(
+                                                                      behavior:
+                                                                          SnackBarBehavior
+                                                                              .floating,
+                                                                      content: Text(
+                                                                          'You\'ve pinned ticket ${item.ticketId} to the top')));
+
+                                                              // Navigator.pop(
+                                                              //       context,
+                                                              //       true);
+                                                            },
+                                                            child: const Text(
+                                                                'Yes'),
+                                                          ),
+                                                          TextButton(
+                                                            onPressed: () =>
+                                                                Navigator.pop(
+                                                                    context,
+                                                                    false),
+                                                            child: const Text(
+                                                                'No'),
+                                                          )
+                                                        ],
+                                                      );
+                                                    },
+                                                  );
+                                                  print(
+                                                      'Deletion confirmed: $confirmed');
+                                                  return confirmed;
+                                                },
+                                                background: const ColoredBox(
+                                                  color: Colors.red,
+                                                  child: Align(
+                                                    alignment:
+                                                        Alignment.centerRight,
+                                                    child: Padding(
+                                                      padding:
+                                                          EdgeInsets.all(16.0),
+                                                      child: Icon(
+                                                          Icons
+                                                              .push_pin_rounded,
+                                                          color: Colors.white),
+                                                    ),
+                                                  ),
+                                                ),
+                                                child: ItemTicket(
+                                                    isDeleted: item.isDeleted,
+                                                    indexx: index,
+                                                    ticket: item.title,
+                                                    channel: item.channel,
+                                                    status: item.status,
+                                                    fullnameAssign: item
+                                                        .getTicketsAssign
+                                                        .fullname,
+                                                    fullnameContact: item
+                                                        .requesterInfo.fullname,
+                                                    type: item.type,
+                                                    priority: item.priority,
+                                                    title: item.title,
+                                                    id: item.id,
+                                                    ticketId: item.ticketId,
+                                                    content: item
+                                                        .getTicketsComment
+                                                        .content,
+                                                    contentSystem: item
+                                                        .getTicketsComment
+                                                        .contentSystem,
+                                                    datecreate: item.datecreate,
+                                                    longPress: () {
+                                                      print(
+                                                          'long press ticket  ');
+                                                    }),
+                                              );
                                             },
                                             shrinkWrap: true,
                                             itemCount: state.tickets.length + 1,

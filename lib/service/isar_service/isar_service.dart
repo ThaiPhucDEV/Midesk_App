@@ -29,7 +29,8 @@ class IsarService<T> {
   Future<Isar> openDB() async {
     if (Isar.instanceNames.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
-      await Isar.open([TicketsSchema, ChatMessageSchema, TagsSchema],
+      await Isar.open(
+          [TicketsSchema, ChatMessageSchema, TagsSchema, TimeStampChatSchema],
           // inspector: true,
           directory: dir.path);
     }
@@ -50,10 +51,25 @@ class IsarService<T> {
   //   isar.tickets
   //   return;
   // }
+
   Future<List<ChatMessage>> getAllChat() async {
     final isar = await openDB();
     var data = isar.chatMessages;
     return await data.where().sortByDatecreate().findAll();
+  }
+
+  saveTimeStampChat(TimeStampChat data) async {
+    await openDB().then((isar) {
+      isar.writeTxnSync(() {
+        isar.timeStampChats.putSync(data);
+      });
+    });
+  }
+
+  Future<TimeStampChat?> getTimeStampChat() async {
+    final isar = await openDB();
+    var data = isar.timeStampChats;
+    return await data.where().findFirst();
   }
 
   Future<List<Tickets>> getAllTickets() async {

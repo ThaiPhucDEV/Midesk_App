@@ -1,10 +1,12 @@
 import 'dart:convert';
 
 import 'package:isar/isar.dart';
+
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 
 import '../home/ticket/ticket/tags.dart';
+
 part 'ChatMessage.g.dart';
 
 class DataMessage {
@@ -47,6 +49,21 @@ class DataMessage {
       "data": data,
     };
   }
+}
+
+@collection
+class TimeStampChat {
+  int timestamp;
+  final Id id;
+  TimeStampChat({this.timestamp = 0, this.id = -1});
+  TimeStampChat.empty({this.timestamp = 0, this.id = -1});
+
+  factory TimeStampChat.fromRawJson(Map<String, dynamic> jsonData) {
+    return TimeStampChat(timestamp: jsonData['lasted_timestamp'] ?? 0);
+  }
+
+  @override
+  String toString() => 'TimeStampChat(timestamp: $timestamp, id: $id)';
 }
 
 @collection
@@ -115,7 +132,6 @@ class ChatMessage {
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
         phone: jsonData['phone'] ?? "",
-
         // tag: (jsonData['get_all_tag'] == null)
         //     ? []
         //     : (jsonData['get_all_tag'] as List)

@@ -334,6 +334,21 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
+  int indexx = 0;
+  addItemToPin(Tickets ticket, int index) {
+    indexx = index;
+    state.tickets.remove(ticket);
+    var data = state.tickets.toList();
+    data.insert(0, ticket);
+    state.isPin = true;
+    Future.delayed(Duration(seconds: 2), () {
+      state.isPin = false;
+      emit(state.copyWith(isPin: false));
+    });
+    emit(state.copyWith(
+        tickets: data, status: StateStatus.success, isPin: state.isPin));
+  }
+
   Future initial(int id) async {
     // await getDataFromLocal();
     await changeTicketFilter(

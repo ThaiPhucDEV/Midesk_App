@@ -897,7 +897,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
             }
           }
           if (title == "Email" && !value.contains("@") && value.isNotEmpty) {
-            return "Email should contains @";
+            return "Email must contain @";
           }
           if (title == "Email" &&
               isValidEmail(value) == false &&
@@ -1117,7 +1117,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     if (value!.isEmpty || value == '') {
                       return "Please enter value!";
                     } else if (title == "Email" && !value.contains("@")) {
-                      return "Email should contains @";
+                      return "Email must contain @";
                     } else if (title == "Phone" && value.length < 8 ||
                         title == "Phone" && value.length > 15) {
                       return 'Phone must be more than 8 characters \nand less than 15 characters';

@@ -259,12 +259,12 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                   Align(
                       alignment: Alignment.bottomCenter,
                       child: Container(
-                        margin: EdgeInsets.only(bottom: 6.0),
-                        decoration: BoxDecoration(
+                        margin: const EdgeInsets.only(bottom: 6.0),
+                        decoration: const BoxDecoration(
                             color: Colors.black45,
                             borderRadius:
                                 BorderRadius.all(Radius.circular(20))),
-                        child: Padding(
+                        child: const Padding(
                           padding: EdgeInsets.symmetric(
                               vertical: 2.0, horizontal: 6.0),
                           child: Text(
