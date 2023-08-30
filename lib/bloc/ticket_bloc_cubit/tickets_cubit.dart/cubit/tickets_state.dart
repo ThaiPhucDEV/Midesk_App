@@ -171,6 +171,7 @@ class TicketsState {
   int isCount = 0;
   bool isHideBottom;
   bool isPin = false;
+  Tickets isPinTicket;
 
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
@@ -194,6 +195,7 @@ class TicketsState {
       this.idDepartment = -1,
       this.idcontact = -1,
       this.selectedDepartment = -1,
+      this.isPinTicket = const Tickets.empty(),
       this.idAgent = -1,
       this.page = 1,
       this.agent = "Agent",
@@ -220,6 +222,7 @@ class TicketsState {
       bool? isPin,
       int? page,
       int? idcontact,
+      Tickets? isPinTicket,
       int? selectedDepartment,
       int? idDepartment,
       List<dynamic>? agents,
@@ -240,6 +243,7 @@ class TicketsState {
       idAgent: idAgent ?? this.idAgent,
       departments: departments ?? this.departments,
       canLoadmore: canLoadmore ?? this.canLoadmore,
+      isPinTicket: isPinTicket ?? this.isPinTicket,
       contacts: contacts ?? this.contacts,
       isCount: isCount ?? this.isCount,
       agent: agent ?? this.agent,

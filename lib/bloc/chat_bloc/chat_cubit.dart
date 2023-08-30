@@ -79,44 +79,6 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(chats: newData, status: StateStatus.loaded));
   }
 
-  Future checkTimestamp() async {
-    fetchChats();
-    IsarService isars = IsarService();
-    await isars.openDB();
-    var dataOld = await isars.getTimeStampChat();
-    late var aa = dataOld?.timestamp;
-
-    int dataNew = state.timestamp;
-    print("1 va 2 ${dataOld}${dataNew}");
-
-    DateTime dateTime1 = DateTime.fromMillisecondsSinceEpoch(aa! * 1000);
-    DateTime dateTime2 = DateTime.fromMillisecondsSinceEpoch(dataNew * 1000);
-    if (dateTime1.isAfter(dateTime2)) {
-      print("Ngày mới nhất là1: ${dateTime1.toLocal()}");
-      // return dateTime1.toLocal();
-      return false;
-    } else if (dateTime2.isAfter(dateTime1)) {
-      print("Ngày mới nhất là2: ${dateTime2.toLocal()} ${dateTime1.toLocal()}");
-      // return dateTime2.toLocal();
-      return true;
-    } else {
-      print('2 ngay bang nhau');
-      return false;
-    }
-  }
-
-  initChat() async {
-    // if (await checkTimestamp() == true) {
-    fetchChats();
-    // } else {
-    //   fetchChat2();
-    // }
-  }
-
-  checkValue() async {
-    var data = IsarService().getAllChat();
-  }
-
   Future fetchChats(
       {bool refresh = false, int index = 0, bool shadow = false}) async {
     int page = 1;
@@ -133,7 +95,7 @@ class ChatCubit extends Cubit<ChatState> {
       // emit(state.copyWith(status: StateStatus.loadingShadow));
 
       state.timestamp = response['lasted_timestamp'];
-      print('this is timestamp===? > ${state.timestamp}');
+      print('this is timestamp===> ${state.timestamp}');
       var newData = response['data']['data'] != null
           ? (response['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))
@@ -156,9 +118,8 @@ class ChatCubit extends Cubit<ChatState> {
           print("OLD DATA NULL");
           IsarService().saveTimeStampChat(data2);
           print('data2 $data2');
+          emit(state.copyWith(chats: newData, status: StateStatus.loaded));
         } else {
-          var isars = IsarService();
-          await isars.openDB();
           var dataOld = await isars.getTimeStampChat();
           int dataNew = state.timestamp;
           if (dataOld != null && dataOld.timestamp == dataNew) {
@@ -174,8 +135,7 @@ class ChatCubit extends Cubit<ChatState> {
             var data2 = TimeStampChat.fromRawJson(response);
             IsarService().saveTimeStampChat(data2);
             var data = IsarService().getTimeStampChat();
-            print(" dataOld.timestamp != dataNew ${data}  ");
-            print("loaded");
+            print(" dataOld.timestamp != dataNew ${data}");
             emit(state.copyWith(chats: newData, status: StateStatus.loaded));
           }
         }

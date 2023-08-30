@@ -40,6 +40,11 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
   }
 
+  resetPin() {
+    state.copyWith(
+        isPinTicket: const Tickets.empty(), status: StateStatus.success);
+  }
+
   Future<void> searchLocalAgent(String name) async {
     emit(state.copyWith(status: StateStatus.searchLoading));
     List<dynamic> tmp = [];
@@ -337,14 +342,15 @@ class TicketsCubit extends Cubit<TicketsState> {
   int indexx = 0;
   addItemToPin(Tickets ticket, int index) {
     indexx = index;
-    state.tickets.remove(ticket);
     var data = state.tickets.toList();
+    data.remove(ticket);
     data.insert(0, ticket);
     state.isPin = true;
     Future.delayed(Duration(seconds: 2), () {
       state.isPin = false;
       emit(state.copyWith(isPin: false));
     });
+    state.isPinTicket = ticket;
     emit(state.copyWith(
         tickets: data, status: StateStatus.success, isPin: state.isPin));
   }

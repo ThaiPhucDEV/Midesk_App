@@ -79,7 +79,7 @@ class _ChatsScreenState extends State<ChatsScreen>
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.initChat();
+    _cubit.fetchChats();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
     _tabbarController = TabController(

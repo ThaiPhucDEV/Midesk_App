@@ -58,11 +58,11 @@ import '../component/shimmer.dart';
 class DetailTicketScreen extends StatefulWidget {
   DetailTicketScreen({
     Key? key,
-    this.indexx,
+    // this.indexx,
     required this.id,
     required this.isDeleted,
   }) : super(key: key);
-  int? indexx;
+  // int? indexx;
   int id;
   int isDeleted;
 

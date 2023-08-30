@@ -1,5 +1,7 @@
 import 'package:isar/isar.dart';
+
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+
 part 'tickets.g.dart';
 
 class Total {
@@ -166,7 +168,7 @@ class Tickets {
       this.getTicketsAssign = const GetTicketsAssign.empty(),
       this.getTicketsComment = const GetTicketsComment.empty(),
       this.getTicketContact = const GetTicketContact.empty()});
-  Tickets.empty(
+  const Tickets.empty(
       {this.id = 1,
       this.type = '',
       this.isDeleted = 0,
@@ -240,6 +242,44 @@ class Tickets {
   @override
   String toString() {
     return 'Tickets(id: $id,requester: $requesterInfo, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
+  }
+
+  Tickets copyWith({
+    Id? id,
+    String? type,
+    String? ticketId,
+    String? title,
+    int? priority,
+    String? status,
+    int? assignAgent,
+    int? assignTeam,
+    String? channel,
+    int? datecreate,
+    int? dateupdate,
+    int? isDeleted,
+    RequesterInfo? requesterInfo,
+    GetTicketsAssign? getTicketsAssign,
+    GetTicketsComment? getTicketsComment,
+    GetTicketContact? getTicketContact,
+  }) {
+    return Tickets(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      ticketId: ticketId ?? this.ticketId,
+      title: title ?? this.title,
+      priority: priority ?? this.priority,
+      status: status ?? this.status,
+      assignAgent: assignAgent ?? this.assignAgent,
+      assignTeam: assignTeam ?? this.assignTeam,
+      channel: channel ?? this.channel,
+      datecreate: datecreate ?? this.datecreate,
+      dateupdate: dateupdate ?? this.dateupdate,
+      isDeleted: isDeleted ?? this.isDeleted,
+      requesterInfo: requesterInfo ?? this.requesterInfo,
+      getTicketsAssign: getTicketsAssign ?? this.getTicketsAssign,
+      getTicketsComment: getTicketsComment ?? this.getTicketsComment,
+      getTicketContact: getTicketContact ?? this.getTicketContact,
+    );
   }
 }
 

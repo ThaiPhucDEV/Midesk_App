@@ -48,7 +48,9 @@ class AppRoute {
               create: (context) => TicketDetailCubit(
                   ticketRepo, seemoreRepo, socketTicket, socketChat),
               child: DetailTicketScreen(
-                  id: arg.id, indexx: arg.index, isDeleted: arg.isDeleted),
+                  id: arg.id,
+                  //  indexx: arg.index,
+                  isDeleted: arg.isDeleted),
             );
           },
         );
