@@ -41,8 +41,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   resetPin() {
-    state.copyWith(
-        isPinTicket: const Tickets.empty(), status: StateStatus.success);
+    state.copyWith(status: StateStatus.success, hidePin: false);
   }
 
   Future<void> searchLocalAgent(String name) async {
@@ -352,7 +351,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     });
     state.isPinTicket = ticket;
     emit(state.copyWith(
-        tickets: data, status: StateStatus.success, isPin: state.isPin));
+        tickets: data,
+        status: StateStatus.success,
+        isPin: state.isPin,
+        hidePin: true));
   }
 
   Future initial(int id) async {

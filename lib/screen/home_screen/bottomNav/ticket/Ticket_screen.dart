@@ -66,6 +66,7 @@ class TicketScreenState extends State<TicketScreen> {
     _cubit.getTotalTicketcubit();
   }
 
+  bool hidePin = false;
   void _scrollListener() {
     if (mounted) {
       print(widget.scrollController!.position.extentAfter);
@@ -423,7 +424,7 @@ class TicketScreenState extends State<TicketScreen> {
                             )),
                         // if (authorize.IsViewDepartment('type'))
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             Container(
                               width: 150,
@@ -526,8 +527,22 @@ class TicketScreenState extends State<TicketScreen> {
                                 ],
                               ),
                             ),
-                            if (state.isPinTicket.title != '')
-                              Row(
+                            Flexible(
+                              child: Visibility(
+                                visible: !hidePin,
+                                child: const Row(
+                                  children: [
+                                    Expanded(
+                                      child: SizedBox(),
+                                    ),
+                                    Expanded(child: SizedBox())
+                                  ],
+                                ),
+                              ),
+                            ),
+                            Visibility(
+                              visible: hidePin,
+                              child: Row(
                                 children: [
                                   GestureDetector(
                                     onTap: () {
@@ -541,13 +556,13 @@ class TicketScreenState extends State<TicketScreen> {
                                     },
                                     child: Row(
                                       children: [
-                                        RotationTransition(
+                                        const RotationTransition(
                                           turns:
                                               AlwaysStoppedAnimation(45 / 360),
                                           child: Icon(Icons.push_pin,
                                               color: Colors.red, size: 22.0),
                                         ),
-                                        SizedBox(width: 2.0),
+                                        const SizedBox(width: 2.0),
                                         Container(
                                           width: 150,
                                           child: Text(
@@ -565,15 +580,19 @@ class TicketScreenState extends State<TicketScreen> {
                                   ),
                                   InkWell(
                                       onTap: () {
-                                        _cubit.resetPin();
+                                        // _cubit.resetPin();
+                                        setState(() {
+                                          hidePin = false;
+                                        });
                                         print('ssss');
                                       },
-                                      child: Icon(
+                                      child: const Icon(
                                           Icons.highlight_remove_outlined,
                                           color: Colors.grey,
                                           size: 22.0))
                                 ],
-                              )
+                              ),
+                            )
                           ],
                         ),
                       ],
@@ -709,6 +728,7 @@ class TicketScreenState extends State<TicketScreen> {
                                                                   .addItemToPin(
                                                                       item,
                                                                       index);
+                                                              hidePin = true;
                                                               // widget.scrollController
                                                               //     .jumpTo();
                                                               Navigator.pop(
@@ -753,7 +773,7 @@ class TicketScreenState extends State<TicketScreen> {
                                                   return confirmed;
                                                 },
                                                 background: const ColoredBox(
-                                                  color: Colors.red,
+                                                  color: Colors.redAccent,
                                                   child: Align(
                                                     alignment:
                                                         Alignment.centerRight,
@@ -1120,7 +1140,8 @@ class TicketScreenState extends State<TicketScreen> {
                                           });
                                         },
                                         child: Container(
-                                          margin: EdgeInsets.only(right: 8),
+                                          margin:
+                                              const EdgeInsets.only(right: 8),
                                           child: const Icon(
                                               Icons.highlight_remove_outlined),
                                         ),
@@ -1420,7 +1441,8 @@ class TicketScreenState extends State<TicketScreen> {
                                           });
                                         },
                                         child: Container(
-                                          margin: EdgeInsets.only(right: 8),
+                                          margin:
+                                              const EdgeInsets.only(right: 8),
                                           child: const Icon(
                                               Icons.highlight_remove_outlined),
                                         ),
