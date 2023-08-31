@@ -35,9 +35,9 @@ class AppEnvironment {
       }
     } else {
       if (type.contains('chat')) {
-        return url_chat_base;
+        return url_chat_base_prd;
       } else {
-        return url_view_base;
+        return url_view_base_prd;
       }
     }
   }

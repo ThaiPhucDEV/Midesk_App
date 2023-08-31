@@ -1543,15 +1543,23 @@ class TicketScreenState extends State<TicketScreen> {
                                                       agents[index]
                                                               ['picture'] !=
                                                           "")
-                                                  ? Padding(
-                                                      padding:
+                                                  ? Container(
+                                                      margin:
                                                           const EdgeInsets.only(
                                                               right: 8),
-                                                      child: CustomizeAvatar(
-                                                          image:
-                                                              "https://dev2022.midesk.vn/upload/images/userthumb/${agents[index]['picture']}",
-                                                          heigth: 30.0,
-                                                          width: 30.0))
+                                                      height: 30,
+                                                      width: 30,
+                                                      child: const Icon(
+                                                          Icons.person))
+                                                  // Padding(
+                                                  //     padding:
+                                                  //         const EdgeInsets.only(
+                                                  //             right: 8),
+                                                  //     child: CustomizeAvatar(
+                                                  //         image:
+                                                  //             "https://portal.midesk.vn/upload/images/userthumb/${agents[index]['picture']}",
+                                                  //         heigth: 30.0,
+                                                  //         width: 30.0))//
                                                   // ? Container(
                                                   //     margin:
                                                   //         const EdgeInsets.only(
@@ -1669,12 +1677,20 @@ class TicketScreenState extends State<TicketScreen> {
                                                               right: 8),
                                                       height: 30,
                                                       width: 30,
-                                                      child: CircleAvatar(
-                                                        backgroundImage:
-                                                            NetworkImage(
-                                                                "https://dev2022.midesk.vn/upload/images/userthumb/${_cubit.agents[index]['picture']}"),
-                                                      ),
-                                                    )
+                                                      child: const Icon(
+                                                          Icons.person))
+                                                  // Container(
+                                                  //     margin:
+                                                  //         const EdgeInsets.only(
+                                                  //             right: 8),
+                                                  //     height: 30,
+                                                  //     width: 30,
+                                                  //     child: CircleAvatar(
+                                                  //       backgroundImage:
+                                                  //           NetworkImage(
+                                                  //               "https://dev2022.midesk.vn/upload/images/userthumb/${_cubit.agents[index]['picture']}"),
+                                                  //     ),
+                                                  //   )
                                                   : Container(
                                                       margin:
                                                           const EdgeInsets.only(

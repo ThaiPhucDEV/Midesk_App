@@ -239,7 +239,7 @@ _buildTextFormFieldPhone({required controller, required TextInputType type}) {
         controller: controller,
         style: const TextStyle(fontWeight: FontWeight.bold),
         validator: (value) {
-          if (value == null) {
+          if (value!.isEmpty) {
             return 'Please enter value';
           } else if (value.length < 10 || value.length > 15) {
             return 'Phone must be more than 10 characters and less than 15';
