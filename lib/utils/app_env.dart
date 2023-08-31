@@ -22,7 +22,7 @@ class AppEnvironment {
     if (kReleaseMode) {
       return url;
     } else {
-      return url;
+      return url_dev;
     }
   }
 
@@ -35,9 +35,9 @@ class AppEnvironment {
       }
     } else {
       if (type.contains('chat')) {
-        return url_chat_base_prd;
+        return url_chat_base;
       } else {
-        return url_view_base_prd;
+        return url_view_base;
       }
     }
   }

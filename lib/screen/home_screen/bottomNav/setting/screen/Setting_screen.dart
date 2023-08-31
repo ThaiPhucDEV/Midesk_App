@@ -66,14 +66,12 @@ class _SettingScreenState extends State<SettingScreen> {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
     await FirebaseTokenRepository()
-        .deleteToken(deviceId, data.data_user.agent_id)
-        .whenComplete(() {
-      print("UnRegister Device to Server Success! ");
-    });
+        .deleteToken(deviceId, data.data_user.agent_id);
     _authBloc.add(AuthenticationLoggedOut());
     PreferenceUtils.remove('RegisterFailed');
-    PreferenceUtils.remove('isTurnOn')
-        .then((value) => print("Remove token isTurnOn success"));
+    PreferenceUtils.remove('isTurnOn');
+    PreferenceUtils.remove('token');
+    print("delete token,isturnon,registerfailed");
   }
 
   // get UniqueDevice

@@ -156,7 +156,7 @@ class LoadingState extends SearchState {}
 class TicketsState {
   //--ticket--//
   final StateStatus status;
-  bool hidePin;
+  bool hidePin = false;
   bool? hideTime = false;
   final String message;
   final List<Tickets> tickets;
