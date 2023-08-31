@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -571,18 +572,22 @@ class TicketScreenState extends State<TicketScreen> {
                                             ],
                                           ),
                                         ),
-                                        InkWell(
-                                            onTap: () {
-                                              _cubit.resetPin();
-                                              // setState(() {
-                                              //   // hidePin = false;
-                                              // });
-                                              print('ssss');
-                                            },
-                                            child: const Icon(
-                                                Icons.highlight_remove_outlined,
-                                                color: Colors.grey,
-                                                size: 22.0))
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(left: 6.0),
+                                          child: GestureDetector(
+                                              onTap: () {
+                                                _cubit.resetPin();
+                                                // setState(() {
+                                                //   // hidePin = false;
+                                                // });
+                                              },
+                                              child: const Icon(
+                                                  Icons
+                                                      .highlight_remove_outlined,
+                                                  color: Colors.grey,
+                                                  size: 22.0)),
+                                        )
                                       ],
                                     ),
                                   )
@@ -728,9 +733,10 @@ class TicketScreenState extends State<TicketScreen> {
                                                     builder: (context) {
                                                       return BlocProvider.value(
                                                         value: _cubit,
-                                                        child: AlertDialog(
+                                                        child:
+                                                            CupertinoAlertDialog(
                                                           title: const Text(
-                                                              'Do you want to pin this ticket to the top?'),
+                                                              'Would you like to pin this ticket to the top?'),
                                                           actions: [
                                                             TextButton(
                                                               onPressed: () {
@@ -749,6 +755,9 @@ class TicketScreenState extends State<TicketScreen> {
                                                                   behavior:
                                                                       SnackBarBehavior
                                                                           .floating,
+                                                                  duration: const Duration(
+                                                                      milliseconds:
+                                                                          2800),
                                                                   content: Text(
                                                                       'You\'ve pinned ticket ${item.ticketId} to the top'),
                                                                   // action:
@@ -795,7 +804,7 @@ class TicketScreenState extends State<TicketScreen> {
                                                             Radius.circular(
                                                                 12.0)),
                                                     color: Color.fromARGB(
-                                                        255, 85, 85, 85),
+                                                        255, 145, 145, 145),
                                                   ),
                                                   child: const Align(
                                                     alignment:

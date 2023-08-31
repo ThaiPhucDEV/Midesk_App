@@ -328,22 +328,22 @@ class _LoginFormState extends State<LoginForm> {
                       ),
                     ],
                   ),
-                  // Row(
-                  //   crossAxisAlignment: CrossAxisAlignment.center,
-                  //   children: [
-                  //     Checkbox(
-                  //       checkColor: Colors.white,
-                  //       value: isCustomDomain,
-                  //       shape: const CircleBorder(),
-                  //       onChanged: (value) {
-                  //         setState(() {
-                  //           isCustomDomain = value!;
-                  //         });
-                  //       },
-                  //     ),
-                  //     const Text("Use custom domain"),
-                  //   ],
-                  // )
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Checkbox(
+                        checkColor: Colors.white,
+                        value: isCustomDomain,
+                        shape: const CircleBorder(),
+                        onChanged: (value) {
+                          setState(() {
+                            isCustomDomain = value!;
+                          });
+                        },
+                      ),
+                      const Text("Use custom domain"),
+                    ],
+                  )
                   // BlocBuilder<LoginBloc, LoginState>(
                   //   buildWhen: (prev, curr) {
                   //     return curr is ToggleCustomDomainState;

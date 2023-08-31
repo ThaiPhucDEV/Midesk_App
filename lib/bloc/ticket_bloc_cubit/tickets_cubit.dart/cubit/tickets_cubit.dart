@@ -344,7 +344,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     data.remove(ticket);
     data.insert(0, ticket);
     state.isPin = true;
-    Future.delayed(const Duration(seconds: 2), () {
+    Future.delayed(const Duration(seconds: 3), () {
       emit(state.copyWith(isPin: false));
     });
     emit(state.copyWith(
