@@ -67,6 +67,7 @@ class _SettingScreenState extends State<SettingScreen> {
     _authBloc.add(AuthenticationLoggedOut());
     await FirebaseTokenRepository()
         .deleteToken(deviceId, data.data_user.agent_id);
+    PreferenceUtils.remove('token');
     PreferenceUtils.remove('RegisterFailed');
     PreferenceUtils.remove('isTurnOn');
 

@@ -50,6 +50,7 @@ class TicketScreenState extends State<TicketScreen> {
     _cubit = BlocProvider.of<TicketsCubit>(context);
     authorize.init(userMap);
     _cubit.initial(id);
+    _cubit.hideTime(false);
     _cubit.initSocket();
     FirebaseMessaging.onMessage.listen(handleFirebase);
     widget.scrollController!.addListener(_scrollListener);
@@ -617,7 +618,7 @@ class TicketScreenState extends State<TicketScreen> {
                         var user = User.fromJson(userMap);
                         var id = user.data_user.agent_id;
                         clearFilterTime();
-                        BlocProvider.of<TicketsCubit>(context)
+                        _cubit
                             .changeTicketFilter(
                                 refresh: true,
                                 filters: TicketsCubit.valueFilterSelected,

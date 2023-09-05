@@ -42,68 +42,75 @@ class _ItemDropDownState extends State<ItemDropDown> {
     var id = user.data_user.agent_id;
     var valuess = widget.value2.map((e) => e).toList();
 
-    return DropdownButtonHideUnderline(
-      child: DropdownButton2<TicketsFilter>(
-        iconEnabledColor: kWhiteColor,
-        scrollbarRadius: const Radius.circular(40),
-        scrollbarThickness: 6.0,
-        buttonElevation: 2, itemHeight: 45.0,
-        itemPadding: const EdgeInsets.only(left: 14.0, right: 14.0, top: 8.0),
-        // dropdownMaxHeight: 300,
-        // dropdownWidth: 250,
-        dropdownDecoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          color: kThemeApp,
-        ),
-        scrollbarAlwaysShow: true,
-        alignment: AlignmentDirectional.center,
-        offset: const Offset(0.0, 0.0),
-        // key: ticketDropdownKey,
-        iconSize: 25.0,
-        value: widget.value,
-        items: [
-          for (int i = 0; i < TicketsFilter.values.length; i++)
-            DropdownMenuItem(
-                value: TicketsFilter.values[i],
-                child: Row(
-                  children: [
-                    Text(
-                      TicketsFilter.values[i].name,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 15.0,
-                          fontWeight: FontWeight.w500,
-                          color: kWhiteColor),
-                    ),
-                    valuess.isEmpty
-                        ? const Text("\t\t\t\t\t\t")
-                        : Text("\t" + valuess[i].values.toString(),
-                            style: const TextStyle(
-                                fontSize: 15.0,
-                                fontWeight: FontWeight.w500,
-                                color: kWhiteColor))
+    return BlocBuilder<TicketsCubit, TicketsState>(
+      builder: (context, state) {
+        return state.hideTime == true
+            ? const Text("Advanced Filtering", style: TextStyle(fontSize: 18.0))
+            : DropdownButtonHideUnderline(
+                child: DropdownButton2<TicketsFilter>(
+                  iconEnabledColor: kWhiteColor,
+                  scrollbarRadius: const Radius.circular(40),
+                  scrollbarThickness: 6.0,
+                  buttonElevation: 2, itemHeight: 45.0,
+                  itemPadding:
+                      const EdgeInsets.only(left: 14.0, right: 14.0, top: 8.0),
+                  // dropdownMaxHeight: 300,
+                  // dropdownWidth: 250,
+                  dropdownDecoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: kThemeApp,
+                  ),
+                  scrollbarAlwaysShow: true,
+                  alignment: AlignmentDirectional.center,
+                  offset: const Offset(0.0, 0.0),
+                  // key: ticketDropdownKey,
+                  iconSize: 25.0,
+                  value: widget.value,
+                  items: [
+                    for (int i = 0; i < TicketsFilter.values.length; i++)
+                      DropdownMenuItem(
+                          value: TicketsFilter.values[i],
+                          child: Row(
+                            children: [
+                              Text(
+                                TicketsFilter.values[i].name,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 15.0,
+                                    fontWeight: FontWeight.w500,
+                                    color: kWhiteColor),
+                              ),
+                              valuess.isEmpty
+                                  ? const Text("\t\t\t\t\t\t")
+                                  : Text("\t" + valuess[i].values.toString(),
+                                      style: const TextStyle(
+                                          fontSize: 15.0,
+                                          fontWeight: FontWeight.w500,
+                                          color: kWhiteColor))
+                            ],
+                          ))
                   ],
-                ))
-        ],
-        onChanged: (value) {
-          if (value != null) {
-            // context.read<TicketsCubit>().changeTicketFilter(value, id);
-            setState(() {
-              TicketsCubit.valueFilterSelected = value;
-              widget.onChangeCallback();
-              BlocProvider.of<TicketsCubit>(context).hideTime(false);
+                  onChanged: (value) {
+                    if (value != null) {
+                      // context.read<TicketsCubit>().changeTicketFilter(value, id);
+                      setState(() {
+                        TicketsCubit.valueFilterSelected = value;
+                        widget.onChangeCallback();
+                        BlocProvider.of<TicketsCubit>(context).hideTime(false);
 
-              // context.read<TicketsCubit>().state.filter = value;
-              // context.read<TicketsCubit>().fetchTickets(
-              //     refresh: true,
-              //     filter: value,
-              //     id: id,
-              //     time: context.read<TicketsCubit>().time);
-            });
-          }
-        },
-      ),
+                        // context.read<TicketsCubit>().state.filter = value;
+                        // context.read<TicketsCubit>().fetchTickets(
+                        //     refresh: true,
+                        //     filter: value,
+                        //     id: id,
+                        //     time: context.read<TicketsCubit>().time);
+                      });
+                    }
+                  },
+                ),
+              );
+      },
     );
   }
 }

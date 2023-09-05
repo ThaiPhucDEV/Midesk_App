@@ -88,11 +88,13 @@ class _ItemTicketState extends State<ItemTicket>
                       index: widget.indexx,
                       id: widget.id,
                       isDeleted: widget.isDeleted))
-              .then((e) => setState(() {
-                    isCount = isCount + 1;
-                    _cubit.getTotalTicketcubit();
-                    // _cubit.loadTicketBack(id: id);
-                  }));
+              .then((e) {
+            setState(() {
+              isCount = isCount + 1;
+              // _cubit.loadTicketBack(id: id);
+            });
+            // _cubit.getTotalTicketcubit();
+          });
         },
         onLongPress: widget.longPress,
         child: _buildBody(context));

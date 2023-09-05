@@ -157,7 +157,7 @@ class TicketsState {
   //--ticket--//
   final StateStatus status;
   bool hidePin = false;
-  bool? hideTime = false;
+  bool hideTime = false;
   final String message;
   final List<Tickets> tickets;
   final List<dynamic> agents;

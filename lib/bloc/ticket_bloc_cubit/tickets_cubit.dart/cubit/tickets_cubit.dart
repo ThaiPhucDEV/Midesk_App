@@ -23,14 +23,11 @@ class TicketsCubit extends Cubit<TicketsState> {
   final SocketChat socket;
   final TicketRepository repository;
   String? time;
-
   static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
   TicketsCubit(this.repository, this.socket) : super(TicketsState());
-  int limit = 10;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   int? idSelectedDepartment;
   int? idSelectedAgent;
-
   Future initLabelTag() async {
     await TagService().deleteFile();
     await repository.getTagsRepo().then((value) async {
@@ -89,55 +86,67 @@ class TicketsCubit extends Cubit<TicketsState> {
       (newData) async {
         var id = newData.first.content.assignAgent.id;
         var idTicket = newData.first.ticketId;
+        await changeTicketFilter(
+            refresh: false,
+            filters: valueFilterSelected,
+            assigneeId: TicketScreenState.idAssigneeSelected,
+            departmentId: departmentId,
+            id: this.id,
+            priority: priority,
+            requesterId: TicketScreenState.idRequesterSelected,
+            status: status,
+            time: time);
 
-        if (int.tryParse(id) == idUser &&
-            valueFilterSelected == TicketsFilter.yourUnresolved) {
-          Ticketdetail dbTicket = await fetchTicketsDetail(idTicket.toString());
-          // content: item.getTicketsComment.content,
-          // contentSystem: item.getTicketsComment.contentSystem,
-          var channel = dbTicket.channel;
-          var title = dbTicket.title;
-          var nameRequest = dbTicket.requesterInfo.fullname;
-          var ticketId = dbTicket.ticketId;
-          int dateupdate = dbTicket.dateupdate;
-          var idticket = dbTicket.id;
-          var priority = dbTicket.priority;
-          var status = dbTicket.status;
-          String nameAssign = dbTicket.getTicketAssign.fullname;
-          String content = dbTicket.getTicketsDetail.last.content;
-          // String contentSymstem = dbTicket.getTicketsComment.contentSystem;
-          Tickets msgNew = Tickets.empty(
-              channel: channel,
-              id: idticket,
-              title: title,
-              ticketId: ticketId,
-              getTicketsComment: GetTicketsComment.empty(content: content),
-              requesterInfo: RequesterInfo.empty(fullname: nameRequest),
-              priority: priority,
-              dateupdate: dateupdate,
-              getTicketsAssign: GetTicketsAssign.empty(fullname: nameAssign),
-              status: status);
+        // if (int.tryParse(id) == idUser &&
+        //     valueFilterSelected == TicketsFilter.yourUnresolved) {
+        //   await changeTicketFilter(
+        //       refresh: false,
+        //       filters: valueFilterSelected,
+        //       assigneeId: TicketScreenState.idAssigneeSelected,
+        //       departmentId: departmentId,
+        //       id: this.id,
+        //       priority: priority,
+        //       requesterId: TicketScreenState.idRequesterSelected,
+        //       status: status,
+        //       time: time);
+        //   // Ticketdetail dbTicket = await fetchTicketsDetail(idTicket.toString());
+        //   // // content: item.getTicketsComment.content,
+        //   // // contentSystem: item.getTicketsComment.contentSystem,
+        //   // var channel = dbTicket.channel;
+        //   // var title = dbTicket.title;
+        //   // var nameRequest = dbTicket.requesterInfo.fullname;
+        //   // var ticketId = dbTicket.ticketId;
+        //   // int dateupdate = dbTicket.dateupdate;
+        //   // var idticket = dbTicket.id;
+        //   // var priority = dbTicket.priority;
+        //   // var status = dbTicket.status;
+        //   // String nameAssign = dbTicket.getTicketAssign.fullname;
+        //   // String content = dbTicket.getTicketsDetail.last.content;
+        //   // // String contentSymstem = dbTicket.getTicketsComment.contentSystem;
+        //   // Tickets msgNew = Tickets.empty(
+        //   //     channel: channel,
+        //   //     id: idticket,
+        //   //     title: title,
+        //   //     ticketId: ticketId,
+        //   //     getTicketsComment: GetTicketsComment.empty(content: content),
+        //   //     requesterInfo: RequesterInfo.empty(fullname: nameRequest),
+        //   //     priority: priority,
+        //   //     dateupdate: dateupdate,
+        //   //     getTicketsAssign: GetTicketsAssign.empty(fullname: nameAssign),
+        //   //     status: status);
 
-          var msg = state.tickets.toList();
+        //   // var msg = state.tickets.toList();
 
-          msg.removeWhere((element) {
-            return element.title == newData.first.content.title;
-          });
-          msg.insert(0, msgNew);
-          emit(state.copyWith(status: StateStatus.success, tickets: msg));
-        } else {
-          // await fetchTickets(id: idTicket, filter: state.filter);
-          await changeTicketFilter(
-              refresh: false,
-              filters: valueFilterSelected,
-              assigneeId: TicketScreenState.idAssigneeSelected,
-              departmentId: departmentId,
-              id: this.id,
-              priority: priority,
-              requesterId: TicketScreenState.idRequesterSelected,
-              status: status,
-              time: time);
-        }
+        //   // msg.removeWhere((element) {
+        //   //   return element.title == newData.first.content.title;
+        //   // });
+        //   // msg.insert(0, msgNew);
+        //   // emit(state.copyWith(status: StateStatus.success, tickets: msg));
+        // } else {
+        //   // await fetchTickets(id: idTicket, filter: state.filter);
+
+        // }
+        getTotalTicketcubit();
       },
     );
   }
@@ -503,7 +512,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(page: 1));
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
-      limit = 10;
     }
     TicketsCubit.valueFilterSelected = filter ?? TicketsFilter.yourUnresolved;
     String? startDate;
@@ -552,6 +560,13 @@ class TicketsCubit extends Cubit<TicketsState> {
       }
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
+      for (Tickets item in data2) {
+        if (item.ticketId.contains(state.isPinTicket.ticketId)) {
+          state.isPinTicket = item;
+          emit(state.copyWith(isPinTicket: item));
+        }
+      }
+      emit(state.copyWith(isPinTicket: state.isPinTicket));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     }).onError((UnauthorisedException error, stackTrace) {
