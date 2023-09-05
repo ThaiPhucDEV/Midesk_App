@@ -44,7 +44,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   void initState() {
     _cubit = context.read<ContactsCubit>();
     _ticketsCubit = context.read<TicketsCubit>();
-    // _cubit.fetchDetailContacts(id: widget.id);
+    _cubit.fetchDetailContacts(id: widget.id);
     super.initState();
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     authorize.init(userMap);

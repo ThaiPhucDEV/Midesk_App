@@ -136,7 +136,6 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
   @override
   void initState() {
     super.initState();
-    PreferenceUtils.init();
     auth.init(userMap);
     editRequesterController = TextEditingController();
     _cubit = context.read<TicketDetailCubit>();

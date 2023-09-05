@@ -75,8 +75,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    PreferenceUtils.init();
-
     // ContextService.init(context);
     //helper!.addSipUaHelperListener(this);
     //initialSIPVoip();

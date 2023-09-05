@@ -29,7 +29,6 @@ class FirebaseTokenRepository {
       "deviceId": deviceId,
       "userId": userId,
     };
-
     final response = await apiDioHttpProvider
         .dioDeleteRequest(ConstantBase.deleteTokenFirebase, params: params);
     return response;

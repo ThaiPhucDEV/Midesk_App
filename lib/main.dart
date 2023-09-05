@@ -110,12 +110,11 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     _firebase.init();
     super.initState();
+    PreferenceUtils.init();
   }
 
   @override
   Widget build(BuildContext context) {
-    PreferenceUtils.init();
-
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketsCubit>(

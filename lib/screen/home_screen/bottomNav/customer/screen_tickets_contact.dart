@@ -39,6 +39,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
       filter: FilterTimeTicketContact.home,
       filterTicketStatus: FilterTicketStatus.statusDefault,
     );
+    cubit.changeIdcontact(widget.contact.id);
     super.initState();
     scrollController.addListener(_scrollListener);
   }

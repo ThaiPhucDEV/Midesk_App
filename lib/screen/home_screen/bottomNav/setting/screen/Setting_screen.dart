@@ -44,7 +44,6 @@ class _SettingScreenState extends State<SettingScreen> {
     // TODO: implement initState
     super.initState();
     _initPackageInfo();
-    PreferenceUtils.init();
     _authBloc = context.read<AuthenticationBloc>();
     checkStatus();
   }
@@ -65,12 +64,12 @@ class _SettingScreenState extends State<SettingScreen> {
   Future<void> removeToken() async {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
+    _authBloc.add(AuthenticationLoggedOut());
     await FirebaseTokenRepository()
         .deleteToken(deviceId, data.data_user.agent_id);
-    _authBloc.add(AuthenticationLoggedOut());
     PreferenceUtils.remove('RegisterFailed');
     PreferenceUtils.remove('isTurnOn');
-    PreferenceUtils.remove('token');
+
     print("delete token,isturnon,registerfailed");
   }
 
@@ -226,7 +225,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
-    PreferenceUtils.init();
     var user = User.fromJson(userMap);
 
     String value = '-';

@@ -94,8 +94,8 @@ class ChatCubit extends Cubit<ChatState> {
     ChatRepository().fetchChat(page: page, index: index).then((response) async {
       // emit(state.copyWith(status: StateStatus.loadingShadow));
 
-      state.timestamp = response['lasted_timestamp'];
-      print('this is timestamp===> ${state.timestamp}');
+      // state.timestamp = response['lasted_timestamp'];
+      // print('this is timestamp===> ${state.timestamp}');
       var newData = response['data']['data'] != null
           ? (response['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))
@@ -110,36 +110,37 @@ class ChatCubit extends Cubit<ChatState> {
       } else {
         emit(state.copyWith(canLoadmore: true));
       }
-      var isars = IsarService();
-      await isars.openDB().then((value) async {
-        final old = await value.timeStampChats.where().findFirst();
-        if (old == null) {
-          var data2 = TimeStampChat.fromRawJson(response);
-          print("OLD DATA NULL");
-          IsarService().saveTimeStampChat(data2);
-          print('data2 $data2');
-          emit(state.copyWith(chats: newData, status: StateStatus.loaded));
-        } else {
-          var dataOld = await isars.getTimeStampChat();
-          int dataNew = state.timestamp;
-          if (dataOld != null && dataOld.timestamp == dataNew) {
-            print(" dataOld.timestamp == dataNew ${dataOld}  ");
-            fetchChatLocal();
-            // var aa = dataOld.timestamp;
-            // int dataNew = state.timestamp;
-            // if (aa == dataNew) {
-            //   // var data2 = TimeStampChat.fromRawJson(response);
-            //   // IsarService().saveTimeStampChat(data2);
-            //   print("11 va 22 ${dataOld}${dataNew}");
-          } else if (dataOld?.timestamp != dataNew) {
-            var data2 = TimeStampChat.fromRawJson(response);
-            IsarService().saveTimeStampChat(data2);
-            var data = IsarService().getTimeStampChat();
-            print(" dataOld.timestamp != dataNew ${data}");
-            emit(state.copyWith(chats: newData, status: StateStatus.loaded));
-          }
-        }
-      });
+      emit(state.copyWith(chats: newData, status: StateStatus.loaded));
+      // var isars = IsarService();
+      // await isars.openDB().then((value) async {
+      //   final old = await value.timeStampChats.where().findFirst();
+      //   if (old == null) {
+      //     var data2 = TimeStampChat.fromRawJson(response);
+      //     print("OLD DATA NULL");
+      //     IsarService().saveTimeStampChat(data2);
+      //     print('data2 $data2');
+      //     emit(state.copyWith(chats: newData, status: StateStatus.loaded));
+      //   } else {
+      //     var dataOld = await isars.getTimeStampChat();
+      //     int dataNew = state.timestamp;
+      //     if (dataOld != null && dataOld.timestamp == dataNew) {
+      //       print(" dataOld.timestamp == dataNew ${dataOld}  ");
+      //       fetchChatLocal();
+      //       // var aa = dataOld.timestamp;
+      //       // int dataNew = state.timestamp;
+      //       // if (aa == dataNew) {
+      //       //   // var data2 = TimeStampChat.fromRawJson(response);
+      //       //   // IsarService().saveTimeStampChat(data2);
+      //       //   print("11 va 22 ${dataOld}${dataNew}");
+      //     } else if (dataOld?.timestamp != dataNew) {
+      //       var data2 = TimeStampChat.fromRawJson(response);
+      //       IsarService().saveTimeStampChat(data2);
+      //       var data = IsarService().getTimeStampChat();
+      //       print(" dataOld.timestamp != dataNew ${data}");
+      //       emit(state.copyWith(chats: newData, status: StateStatus.loaded));
+      //     }
+      //   }
+      // });
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, mess: error));
     });
@@ -147,6 +148,7 @@ class ChatCubit extends Cubit<ChatState> {
 
   Future searchContactsCubit({required String data}) async {
     emit(state.copyWith(status: StateStatus.loading));
+
     ChatRepository()
         .fetchChat(dataSearch: data, index: state.index)
         .then((newsChat) {
