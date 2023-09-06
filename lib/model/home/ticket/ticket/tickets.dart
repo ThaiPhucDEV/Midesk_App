@@ -133,6 +133,39 @@ class ListTicket {
   String toString() => 'ListTicket(data: $data)';
 }
 
+class FirstNotify {
+  final int id;
+  final int ticketId;
+  final String view;
+  final bool hasView;
+  FirstNotify(
+      {this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
+  const FirstNotify.empty(
+      {this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'ticketId': ticketId,
+      'view': view,
+      'hasView': hasView,
+    };
+  }
+
+  factory FirstNotify.fromMap(Map<String, dynamic> map) {
+    return FirstNotify(
+      id: map['id'] ?? 0,
+      ticketId: map['ticketId'] ?? 0,
+      view: map['view'] ?? 'null',
+      hasView: map['HasView'] ?? false,
+    );
+  }
+  @override
+  String toString() {
+    return 'FirstNotify(id: $id, ticketId: $ticketId, view: $view, hasView: $hasView)';
+  }
+}
+
 @collection
 class Tickets {
   final Id id;
@@ -151,11 +184,13 @@ class Tickets {
   final GetTicketsAssign getTicketsAssign;
   final GetTicketsComment getTicketsComment;
   final GetTicketContact getTicketContact;
+  final FirstNotify firstNotify;
   Tickets(
       {this.id = -1,
       this.type = '',
       this.ticketId = '',
       this.title = '',
+      this.firstNotify = const FirstNotify.empty(),
       this.priority = -1,
       this.status = '',
       this.assignAgent = -1,
@@ -179,6 +214,7 @@ class Tickets {
       this.assignAgent = 0,
       this.assignTeam = 0,
       this.channel = '',
+      this.firstNotify = const FirstNotify.empty(),
       this.datecreate = 0,
       this.dateupdate = 0,
       this.getTicketsAssign = const GetTicketsAssign.empty(),
@@ -189,6 +225,9 @@ class Tickets {
   factory Tickets.fromRawJson(Map<String, dynamic> json) {
     print('json tickett $json');
     return Tickets(
+        firstNotify: json['first_notify'] != null
+            ? FirstNotify.fromMap(json['first_notify'])
+            : const FirstNotify.empty(),
         id: json['id'] ?? 0,
         isDeleted: json['is_delete'] ?? 0,
         ticketId: json['ticket_id'] ?? "",
@@ -197,7 +236,7 @@ class Tickets {
         requesterInfo:
             (json['requester_info'] != null && json['requester_info'] != '')
                 ? RequesterInfo.fromJson(json['requester_info'])
-                : RequesterInfo.empty(),
+                : const RequesterInfo.empty(),
         priority: json['priority'] ?? 0,
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
@@ -207,13 +246,13 @@ class Tickets {
         dateupdate: json['dateupdate'] ?? 0,
         getTicketsAssign: (json['get_ticket_assign'] != null)
             ? GetTicketsAssign.fromJson(json['get_ticket_assign'])
-            : GetTicketsAssign.empty(),
+            : const GetTicketsAssign.empty(),
         getTicketsComment: (json['get_tickets_comment']) != null
             ? GetTicketsComment.fromJson(json['get_tickets_comment'])
-            : GetTicketsComment.empty(),
+            : const GetTicketsComment.empty(),
         getTicketContact: (json['get_ticket_contact']) != null
             ? GetTicketContact.fromJson(json['get_ticket_contact'])
-            : GetTicketContact.empty());
+            : const GetTicketContact.empty());
   }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();

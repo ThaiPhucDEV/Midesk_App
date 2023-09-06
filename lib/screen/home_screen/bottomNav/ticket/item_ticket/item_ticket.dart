@@ -33,6 +33,7 @@ class ItemTicket extends StatefulWidget {
       required this.isDeleted,
       required this.title,
       required this.id,
+      required this.hasView,
       required this.fullnameAssign,
       required this.ticketId,
       required this.content,
@@ -46,6 +47,7 @@ class ItemTicket extends StatefulWidget {
   int datecreate;
   int isDeleted;
   int? idcontact;
+  bool hasView;
   VoidCallback? longPress;
   var ticketId;
   int indexx;
@@ -58,7 +60,6 @@ class _ItemTicketState extends State<ItemTicket>
   @override
   bool get wantKeepAlive => true;
   bool isvalueColor = false;
-  int isCount = 0;
   late TicketsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
@@ -89,10 +90,10 @@ class _ItemTicketState extends State<ItemTicket>
                       id: widget.id,
                       isDeleted: widget.isDeleted))
               .then((e) {
-            setState(() {
-              isCount = isCount + 1;
-              // _cubit.loadTicketBack(id: id);
-            });
+            // setState(() {
+            //   widget.hasview = isCount + 1;
+            //   // _cubit.loadTicketBack(id: id);
+            // });
             // _cubit.getTotalTicketcubit();
           });
         },
@@ -165,7 +166,7 @@ class _ItemTicketState extends State<ItemTicket>
                                               CrossAxisAlignment.start,
                                           children: [
                                             Expanded(
-                                                child: isCount == 0
+                                                child: widget.hasView == false
                                                     ? Text(
                                                         "${[
                                                           widget.ticketId
@@ -209,7 +210,7 @@ class _ItemTicketState extends State<ItemTicket>
                                                 vertical: 3.0),
                                             width: SizeExtension.screenWidth! /
                                                 1.5,
-                                            child: isCount == 0
+                                            child: widget.hasView == false
                                                 ? RichText(
                                                     text: TextSpan(
                                                       style:

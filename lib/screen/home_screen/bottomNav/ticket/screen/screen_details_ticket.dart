@@ -1329,14 +1329,42 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                 audio: state.ticket.getTicketsDetail.last.audio,
                                                 tag_content: state.ticket.getTicketsDetail.last.tag_content),
                                       ),
+                                    ),
+                                  if (state.isVisible)
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
+                                      children: [
+                                        InkWell(
+                                          onTap: () {
+                                            print(
+                                                'data visible ${state.isVisible}');
+                                            _cubit.changeVisible(
+                                                payload: !state.isVisible);
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.only(
+                                                bottom: 8.0, right: 12.0),
+                                            child: const Row(
+                                              children: [
+                                                Text("Collapse",
+                                                    style: TextStyle(
+                                                        fontWeight:
+                                                            FontWeight.bold)),
+                                                Icon(Icons
+                                                    .keyboard_double_arrow_up)
+                                              ],
+                                            )
+                                          )
+                                        )
+                                      ]
                                     )
-                                ],
+                                ]
                               );
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
+                            }
+                          )
+                        ]
+                      )
+                    )
                   ),
                   buildBottom(context, state)
                 ],

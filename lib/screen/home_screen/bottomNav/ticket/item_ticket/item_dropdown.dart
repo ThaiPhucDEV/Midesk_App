@@ -45,7 +45,7 @@ class _ItemDropDownState extends State<ItemDropDown> {
     return BlocBuilder<TicketsCubit, TicketsState>(
       builder: (context, state) {
         return state.hideTime == true
-            ? const Text("Advanced Filtering", style: TextStyle(fontSize: 18.0))
+            ? const Text("Advanced Filters", style: TextStyle(fontSize: 18.0))
             : DropdownButtonHideUnderline(
                 child: DropdownButton2<TicketsFilter>(
                   iconEnabledColor: kWhiteColor,

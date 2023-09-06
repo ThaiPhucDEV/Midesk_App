@@ -41,6 +41,10 @@ class TicketScreenState extends State<TicketScreen> {
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   var authPermission = Authorize();
   List<String> listTimePicker = ["Today", "1 week", "1 month"];
+  String titleTicketPrefe = '';
+  int deleteTicketPrefe = -1;
+  String ticketIdPrefe = "-1";
+  bool showPin = false;
   @override
   void initState() {
     super.initState();
@@ -52,16 +56,21 @@ class TicketScreenState extends State<TicketScreen> {
     _cubit.initial(id);
     _cubit.hideTime(false);
     _cubit.initSocket();
+    titleTicketPrefe = PreferenceUtils.getString('titleTicketPin') ?? "";
+    ticketIdPrefe = PreferenceUtils.getString('ticketId') ?? "";
+    deleteTicketPrefe = PreferenceUtils.getInt('deleteTicket') ?? -1;
     FirebaseMessaging.onMessage.listen(handleFirebase);
     widget.scrollController!.addListener(_scrollListener);
   }
 
   @override
-  void dispose() {
-    // TODO: implement dispose
-    super.dispose();
-    // _cubit.dispose();
-    widget.scrollController!.removeListener(_scrollListener);
+  void didChangeDependencies() {
+    // TODO: implement didChangeDependencies
+
+    showPin = PreferenceUtils.getBool('showPin') ?? false;
+    print('okk');
+
+    super.didChangeDependencies();
   }
 
   void handleFirebase(RemoteMessage event) {
@@ -89,6 +98,7 @@ class TicketScreenState extends State<TicketScreen> {
 
   @override
   Widget build(BuildContext context) {
+    showPin = PreferenceUtils.getBool('showPin') ?? false;
     var data = User.fromJson(userMap);
     var id = data.data_user.agent_id;
     return BlocBuilder<TicketsCubit, TicketsState>(buildWhen: (prev, curr) {
@@ -532,20 +542,49 @@ class TicketScreenState extends State<TicketScreen> {
                                 ),
                               ),
                             ),
-                            (state.hidePin == true)
-                                ? Padding(
+                            (state.showPin == true || showPin == true)
+                                ?
+                                // state.isPinTicket.ticketId == ''
+                                //     ? Text('')
+                                //     :
+                                Padding(
                                     padding: const EdgeInsets.only(left: 8.0),
                                     child: Row(
                                       children: [
                                         GestureDetector(
                                           onTap: () {
-                                            Navigator.pushNamed(context,
-                                                RoutePaths.screen_ticketDetail,
-                                                arguments: ArgDetailTicket(
-                                                    // index: widget.indexx,
-                                                    id: state.isPinTicket.id,
-                                                    isDeleted: state.isPinTicket
-                                                        .isDeleted));
+                                            if (state.isPinTicket.ticketId !=
+                                                '') {
+                                              Navigator.pushNamed(
+                                                  context,
+                                                  RoutePaths
+                                                      .screen_ticketDetail,
+                                                  arguments: ArgDetailTicket(
+                                                      // index: widget.indexx,
+                                                      id: state.isPinTicket.id,
+                                                      isDeleted: state
+                                                          .isPinTicket
+                                                          .isDeleted));
+                                            } else if (state
+                                                .isPinTicket.ticketId
+                                                .contains('')) {
+                                              int id = PreferenceUtils.getInt(
+                                                      'idTicketPin') ??
+                                                  -1;
+                                              String payload = id.toString();
+                                              String newId =
+                                                  payload.replaceAll('#', "");
+                                              deleteTicketPrefe;
+                                              Navigator.pushNamed(
+                                                  context,
+                                                  RoutePaths
+                                                      .screen_ticketDetail,
+                                                  arguments: ArgDetailTicket(
+                                                      // index: widget.indexx,
+                                                      id: int.parse(newId),
+                                                      isDeleted:
+                                                          deleteTicketPrefe));
+                                            }
                                           },
                                           child: Row(
                                             children: [
@@ -558,18 +597,33 @@ class TicketScreenState extends State<TicketScreen> {
                                               ),
                                               const SizedBox(width: 2.0),
                                               Container(
-                                                width: 150,
-                                                child: Text(
-                                                  '[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
-                                                  maxLines: 1,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                  style: TextStyle(
-                                                    fontSize: textSmall,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                              ),
+                                                  width: 150,
+                                                  child: state.isPinTicket
+                                                              .ticketId ==
+                                                          ''
+                                                      ? Text(
+                                                          "[$ticketIdPrefe] $titleTicketPrefe",
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style:
+                                                              TextStyle(
+                                                                  fontSize:
+                                                                      textSmall,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold))
+                                                      : Text(
+                                                          '[${state.isPinTicket.ticketId}] ${state.isPinTicket.title}',
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: TextStyle(
+                                                              fontSize:
+                                                                  textSmall,
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold))),
                                             ],
                                           ),
                                         ),
@@ -579,6 +633,7 @@ class TicketScreenState extends State<TicketScreen> {
                                           child: GestureDetector(
                                               onTap: () {
                                                 _cubit.resetPin();
+                                                setState(() {});
                                                 // setState(() {
                                                 //   // hidePin = false;
                                                 // });
@@ -594,7 +649,7 @@ class TicketScreenState extends State<TicketScreen> {
                                   )
                                 : Flexible(
                                     child: Visibility(
-                                      visible: state.hidePin,
+                                      visible: state.showPin,
                                       child: const Row(
                                         children: [
                                           Expanded(
@@ -761,24 +816,11 @@ class TicketScreenState extends State<TicketScreen> {
                                                                           2800),
                                                                   content: Text(
                                                                       'You\'ve pinned ticket ${item.ticketId} to the top'),
-                                                                  // action:
-                                                                  //     SnackBarAction(
-                                                                  //         label:
-                                                                  //             'View ticket',
-                                                                  //         onPressed:
-                                                                  //             () {
-                                                                  //           widget.scrollController?.animateTo(0,
-                                                                  //               duration: const Duration(milliseconds: 1000),
-                                                                  //               curve: Curves.easeInOut);
-                                                                  //         }),
                                                                 ));
-
-                                                                // Navigator.pop(
-                                                                //       context,
-                                                                //       true);
                                                               },
                                                               child: const Text(
-                                                                  'Yes'),
+                                                                  AppString
+                                                                      .txtYes),
                                                             ),
                                                             TextButton(
                                                               onPressed: () =>
@@ -786,7 +828,8 @@ class TicketScreenState extends State<TicketScreen> {
                                                                       context,
                                                                       false),
                                                               child: const Text(
-                                                                  'No'),
+                                                                  AppString
+                                                                      .txtNo),
                                                             )
                                                           ],
                                                         ),
@@ -829,6 +872,8 @@ class TicketScreenState extends State<TicketScreen> {
                                                     isDeleted: item.isDeleted,
                                                     indexx: index,
                                                     ticket: item.title,
+                                                    hasView: item
+                                                        .firstNotify.hasView,
                                                     channel: item.channel,
                                                     status: item.status,
                                                     fullnameAssign: item

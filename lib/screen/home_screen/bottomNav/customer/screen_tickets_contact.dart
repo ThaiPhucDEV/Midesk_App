@@ -108,6 +108,7 @@ class _ScreenTicketsContactState extends State<ScreenTicketsContact> {
                         return ItemTicket(
                             isDeleted: item.isDeleted,
                             indexx: index,
+                            hasView: false,
                             fullnameAssign:
                                 item.getTicketAssigncontact.fullname,
                             contentSystem:

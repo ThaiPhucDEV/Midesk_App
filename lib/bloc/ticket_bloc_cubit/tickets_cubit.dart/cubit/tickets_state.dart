@@ -156,7 +156,7 @@ class LoadingState extends SearchState {}
 class TicketsState {
   //--ticket--//
   final StateStatus status;
-  bool hidePin = false;
+  bool showPin = false;
   bool hideTime = false;
   final String message;
   final List<Tickets> tickets;
@@ -188,7 +188,7 @@ class TicketsState {
       this.searchedAgents = const [],
       this.department,
       this.canLoadmore = false,
-      this.hidePin = false,
+      this.showPin = false,
       this.isHideBottom = true,
       this.hideTime = false,
       this.isPin = false,
@@ -222,7 +222,7 @@ class TicketsState {
       bool? isHideBottom,
       bool? canLoadmore,
       bool? isPin,
-      bool? hidePin,
+      bool? showPin,
       int? page,
       int? idcontact,
       Tickets? isPinTicket,
@@ -244,7 +244,7 @@ class TicketsState {
       idcontact: idcontact ?? this.idcontact,
       page: page ?? this.page,
       idAgent: idAgent ?? this.idAgent,
-      hidePin: hidePin ?? this.hidePin,
+      showPin: showPin ?? this.showPin,
       departments: departments ?? this.departments,
       canLoadmore: canLoadmore ?? this.canLoadmore,
       isPinTicket: isPinTicket ?? this.isPinTicket,

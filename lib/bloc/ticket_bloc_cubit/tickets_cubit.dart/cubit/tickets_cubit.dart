@@ -38,7 +38,12 @@ class TicketsCubit extends Cubit<TicketsState> {
   }
 
   resetPin() {
-    emit(state.copyWith(hidePin: false, status: StateStatus.success));
+    var data = PreferenceUtils.setBool('showPin', false);
+    print('showPinn $data');
+    PreferenceUtils.remove('idTicketPin');
+    PreferenceUtils.remove('ticketId');
+    PreferenceUtils.remove('titleTicketPin');
+    emit(state.copyWith(showPin: false, status: StateStatus.success));
   }
 
   Future<void> searchLocalAgent(String name) async {
@@ -360,8 +365,13 @@ class TicketsCubit extends Cubit<TicketsState> {
         tickets: data,
         // isPin: state.isPin,
         isPinTicket: ticket,
-        hidePin: state.hidePin = true,
+        showPin: state.showPin = true,
         status: StateStatus.success));
+    PreferenceUtils.setInt('deleteTicket', ticket.isDeleted);
+    PreferenceUtils.setString('titleTicketPin', ticket.title);
+    PreferenceUtils.setInt('idTicketPin', ticket.id);
+    PreferenceUtils.setString('ticketId', ticket.ticketId);
+    PreferenceUtils.setBool('showPin', true);
   }
 
   Future initial(int id) async {
@@ -560,13 +570,13 @@ class TicketsCubit extends Cubit<TicketsState> {
       }
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
-      for (Tickets item in data2) {
-        if (item.ticketId.contains(state.isPinTicket.ticketId)) {
-          state.isPinTicket = item;
-          emit(state.copyWith(isPinTicket: item));
-        }
-      }
-      emit(state.copyWith(isPinTicket: state.isPinTicket));
+      // for (Tickets item in data2) {
+      //   if (item.ticketId.contains(state.isPinTicket.ticketId)) {
+      //     state.isPinTicket = item;
+      //     emit(state.copyWith(isPinTicket: item));
+      //   }
+      // }
+      // emit(state.copyWith(isPinTicket: state.isPinTicket));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     }).onError((UnauthorisedException error, stackTrace) {
