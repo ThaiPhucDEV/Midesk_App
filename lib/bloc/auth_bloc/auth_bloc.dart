@@ -44,29 +44,6 @@ class AuthenticationBloc
     }
   }
 
-  void registerVOIP() {
-    String? value = PreferenceUtils.getString("key-sip");
-    getSIP(value!);
-  }
-
-  getSIP(String value) async {
-    // print('\n=================================================\n');
-    // print(value);
-    String parseData = DecryptionUtil.DecryptAES(value);
-    Map<String, dynamic> decodedData = jsonDecode(parseData);
-    String sipProxy = decodedData['pr'];
-    String port = '${decodedData['wss']}';
-    String ext = decodedData['u'];
-    String password = decodedData['p'];
-    String domain = decodedData['d'];
-    String platform = 'android';
-    String appId = '12312312312312';
-    String token = 'StringTokenFCM';
-    String? deviceName = await _getDeviceName();
-    MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName!, platform, appId, token, false);
-  }
-
   Future<String?> _getDeviceName() async {
     var deviceInfo = DeviceInfoPlugin();
     if (Platform.isIOS) {

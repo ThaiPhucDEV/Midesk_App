@@ -32,10 +32,10 @@ class TicketScreen extends StatefulWidget {
   TicketScreen({Key? key, this.scrollController}) : super(key: key);
   ScrollController? scrollController;
   @override
-  State<TicketScreen> createState() => _TicketScreenState();
+  State<TicketScreen> createState() => TicketScreenState();
 }
 
-class _TicketScreenState extends State<TicketScreen> {
+class TicketScreenState  extends State<TicketScreen> {
   final authorize = Authorize();
   late TicketsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
@@ -367,10 +367,10 @@ class _TicketScreenState extends State<TicketScreen> {
                     height: Platform.isIOS
                         ? (authorize.IsViewDepartment('type'))
                             ? SizeExtension.safeBlockVertical! * 12
-                            : SizeExtension.safeBlockVertical! * 8
+                            : SizeExtension.safeBlockVertical! * 13
                         : (authorize.IsViewDepartment('type'))
-                        ? (SizeExtension.safeBlockVertical! * 15)
-                        : 90,
+                        ? (SizeExtension.safeBlockVertical! * 18)
+                        : SizeExtension.safeBlockVertical! * 13,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -1288,14 +1288,23 @@ class _TicketScreenState extends State<TicketScreen> {
                                     child: _button(
                                         text: 'Cancel',
                                         onpressed: () {
+                                          // var data = User.fromJson(userMap);
+                                          // var id = data.data_user.agent_id;
+                                          // _cubit.changeTicketFilter(
+                                          //     refresh: false,
+                                          //     id: id,
+                                          //     time: _valueTime,
+                                          //     filters: TicketsCubit
+                                          //         .valueFilterSelected);
+                                          // resetFilter();
                                           var data = User.fromJson(userMap);
                                           var id = data.data_user.agent_id;
                                           _cubit.changeTicketFilter(
                                               refresh: false,
                                               id: id,
                                               time: _valueTime,
-                                              filters: TicketsCubit
-                                                  .valueFilterSelected);
+                                              filters:
+                                                  TicketsFilter.yourUnresolved);
                                           resetFilter();
                                           Navigator.pop(context);
                                         },

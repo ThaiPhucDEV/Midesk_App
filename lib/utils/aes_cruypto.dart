@@ -42,7 +42,7 @@ class DecryptionUtil {
       // Xử lý lỗi giải mã không thành công
       return 'KEY_INVALID_:((';
     }
-    print(utf8.decode(decrypted));
+    print('[DEBUG]  ${utf8.decode(decrypted)}');
     return utf8.decode(decrypted);
   }
 

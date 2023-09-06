@@ -10,7 +10,7 @@ import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/date_common.dart';
-
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import '../../../../../bloc/ticket_bloc_cubit/tickets_cubit.dart/cubit/tickets_cubit.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/preference_utils.dart';
@@ -65,9 +65,10 @@ class _ItemTicketState extends State<ItemTicket>
   void initState() {
     super.initState();
   }
-
+  var delete = "Your browser does not support the audio element";
   String _parseHtmlString(String htmlString) {
-    var document = parse(htmlString);
+    var document = parse(htmlString.replaceAll(delete, ""));
+    //var document = parse(htmlString);
 
     String parsedString =
         parse(document.body?.text ?? "null").documentElement?.text ?? "null2";

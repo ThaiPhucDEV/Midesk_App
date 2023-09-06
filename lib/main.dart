@@ -59,10 +59,7 @@ Future main() async {
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
   IsarService().openDB();
-  //handle event when in open,in use
-  //FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  //handle event when have listen
-  FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(
     MultiRepositoryProvider(

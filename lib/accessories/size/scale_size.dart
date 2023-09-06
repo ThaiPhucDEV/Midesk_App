@@ -14,6 +14,7 @@ class SizeExtension {
   static double? scale;
   static double maxWidth = mediaQueryData!.size.width;
   static double maxHeight = mediaQueryData!.size.height;
+  
 
   static int? scaleSize;
   void init(BuildContext context) {
@@ -39,6 +40,12 @@ class SizeExtension {
     // print('size scale');
     // print(scale);
     return scale;
+  }
+
+  static int? topTimeSize(int size) {
+    const guidelineBaseWidth = 350.0;
+    int scales = (screenWidth! / screenWidth! * size) as int;
+    return scales;
   }
 
   static double? sizeBox(double size) {

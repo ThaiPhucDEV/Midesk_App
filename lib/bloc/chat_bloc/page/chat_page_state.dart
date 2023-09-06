@@ -21,7 +21,7 @@ class ChatsPageState {
   bool newMess;
   ChatsPageState(
       {this.chatData = const [],
-      this.canLoadmore = true,
+      this.canLoadmore = false,
       this.imageList = const [],
       this.newListen = const [],
       this.typing = false,

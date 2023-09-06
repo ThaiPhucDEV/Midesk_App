@@ -1,13 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
-
-import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:midesk/service/service_location.dart';
-import 'package:midesk/utils/preference_utils.dart';
 
 import '../screen/navigation/Argument/agrument.dart';
-import '../utils/aes_cruypto.dart';
 import 'local_notification_service.dart';
 
 class ServiceFireBase {
@@ -15,7 +9,6 @@ class ServiceFireBase {
   init() async {
     //run when kill
     await LocalNotificationService().intialize();
-
     FirebaseMessaging.instance.getInitialMessage().then((message) {
       if (message != null) {
         var route = message.data['screen'];
@@ -37,20 +30,19 @@ class ServiceFireBase {
     //get token
     var token = await FirebaseMessaging.instance.getToken();
     print('getToken Device:' + token.toString());
-    // foreground
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      var data = message.notification!;
-      LocalNotificationService().showNotification(
-          id: data.hashCode,
-          title: data.title ?? "",
-          body: data.body ?? "",
-          payload: message.data['payload']);
-    });
 
-    // String? value = PreferenceUtils.getString("key-sip");
-    // if (value != null) {
-    //   getSIP(value);
-    // }
+
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      print("Message nhận được:  ${message.data}");
+      if (message.notification != null) {
+        print('Message also contained a notification: ${message.notification}');
+        LocalNotificationService().showNotification(
+          id: message.notification.hashCode,
+          title: message.notification?.title ?? "",
+          body: message.notification?.body ?? "",
+          payload: message.data['payload']);
+      }
+    });
 
     ///When the app is in background but opened and user taps
     ///on the notification
@@ -73,8 +65,6 @@ class ServiceFireBase {
       }
       print('Background Tapped Notification  ${message}');
     });
-
-    //FirebaseMessaging.onBackgroundMessage(backgroundHandler);
   }
 
   void listenToNotification() => LocalNotificationService()
@@ -87,25 +77,4 @@ class ServiceFireBase {
       print('String Payload:::: $payload');
     }
   }
-
-  Future<String?> _getDeviceName() async {
-    var deviceInfo = DeviceInfoPlugin();
-    if (Platform.isIOS) {
-      var iosDeviceInfo = await deviceInfo.iosInfo;
-      return iosDeviceInfo.name;
-    } else if (Platform.isAndroid) {
-      var androidDeviceInfo = await deviceInfo.androidInfo;
-      return androidDeviceInfo.device;
-    }
-    return null;
-  }
-
-  // Future<void> backgroundHandler(RemoteMessage message) async {
-  //   String? value = PreferenceUtils.getString("key-sip");
-  //   if (value != null) {
-  //     getSIP(value);
-  //   } else {
-  //     return;
-  //   }
-  // }
 }

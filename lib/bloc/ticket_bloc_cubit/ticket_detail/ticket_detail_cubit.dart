@@ -1,14 +1,16 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:image_picker/image_picker.dart';
+
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
-import 'package:mifone_sdk_flutter/mifone_sdk.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';
 import '../../../model/home/contacts/contacts.dart';
@@ -29,8 +31,8 @@ import '../../../utils/preference_utils.dart';
 part 'ticket_detail_state.dart';
 
 class TicketDetailCubit extends Cubit<TicketDetailState> {
-  final SocketTicket socketTicket;
-  final SocketChat socketChat;
+  late SocketTicket socketTicket;
+  late SocketChat socketChat;
   final TicketRepository ticketRepo;
   final SeemoreRepository seemoreRepo;
   static bool isRegistered = false;
@@ -42,6 +44,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   initSocketChat() {
+    print("[DEBUG] RESULT Init Socket Chat");
     var data = User.fromJson(userMap);
     dynamic idAgent = data.data_user.agent_id;
     socketChat.connect();
@@ -49,14 +52,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       (data) {
         idTickett = data[0]['ticket_id'];
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
-        print('RESULT SOCKET ALERT UPDATE + $rs');
+        print('[DEBUG] RESULT SOCKET ALERT UPDATE + $rs');
 
         idTickett = data[0]['ticket_id'];
         if (idTickett == state.ticket.id) {
           if (idAgent == rs.createby.id) {
+             print('[DEBUG] RESULT SOCKET ALERT UPDATE false');
             emit(state.copyWith(checkLoad: false));
           } else {
             emit(state.copyWith(checkLoad: true));
+             print('[DEBUG] RESULT SOCKET ALERT UPDATE true');
           }
         }
       },
@@ -98,38 +103,38 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     return null;
   }
 
-  initSIPUser() async {
-    await FirebaseTokenRepository().fetchUserConfig().then((value) => {
-          print(
-              "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
-          print(value['data']['encrypted']),
-          getSIP(value['data']['encrypted']),
-          print(
-              "############################# [FirebaseTokenRepository] ###############################"),
-        });
-    MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
-      print('STATE FROM REGISTER IS : ${event.state}');
-      if (event.state == RegistrationStateEnum.NONE ||
-          event.state == RegistrationStateEnum.UNREGISTERED) {
-        // isHaveData = true;
-        emit(state.copyWith(isRegistrantionSuccess: false));
-      } else {
-        emit(state.copyWith(isRegistrantionSuccess: true));
-      }
-      print(
-          'isRegistrantionSuccess ' + state.isRegistrantionSuccess.toString());
-    });
-  }
-
-  // isRegisterToServer(bool data) async {
-  //   SharedPreferences share = await SharedPreferences.getInstance();
-  //   isRegistered = data;
-  //   emit(state.copyWith(
-  //       isRegistrantionSuccess: state.isRegistrantionSuccess = data));
-  //   share.setBool('isTurnOn', data);
-  //   bool oldData = share.getBool('isTurnOn') ?? false;
-  //   print('data from state ==>Server<== SharePreferences $oldData');
+  // initSIPUser() async {
+  //   await FirebaseTokenRepository().fetchUserConfig().then((value) => {
+  //         print(
+  //             "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
+  //         print(value['data']['encrypted']),
+  //         getSIP(value['data']['encrypted']),
+  //         print(
+  //             "############################# [FirebaseTokenRepository] ###############################"),
+  //       });
+  //   MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
+  //     print('STATE FROM REGISTER IS : ${event.state}');
+  //     if (event.state == RegistrationStateEnum.NONE ||
+  //         event.state == RegistrationStateEnum.UNREGISTERED) {
+  //       // isHaveData = true;
+  //       emit(state.copyWith(isRegistrantionSuccess: false));
+  //     } else {
+  //       emit(state.copyWith(isRegistrantionSuccess: true));
+  //     }
+  //     print(
+  //         'isRegistrantionSuccess ' + state.isRegistrantionSuccess.toString());
+  //   });
   // }
+
+  isRegisterToServer(bool data) async {
+    SharedPreferences share = await SharedPreferences.getInstance();
+    isRegistered = data;
+    emit(state.copyWith(
+        isRegistrantionSuccess: state.isRegistrantionSuccess = data));
+    share.setBool('isTurnOn', data);
+    bool oldData = share.getBool('isTurnOn') ?? false;
+    print('data from state ==>Server<== SharePreferences $oldData');
+  }
 
   closeAlert() {
     emit(state.copyWith(ticketstatus: StatusDetail.success, checkLoad: false));
@@ -146,7 +151,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
 
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     var user = User.fromJson(userMap);
-    socketTicket.connect();
+    // socketTicket.connect();
     socketTicket.hanldeViewAdd({
       "user_id": user.data_user.agent_id.toString(),
       "fullname": user.data_user.fullname.toString(),
@@ -347,13 +352,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   }
 
   // late bool dataSharedCall;
-  // initSharedPreferences() async {
-  //   final share = await SharedPreferences.getInstance();
-  //   bool oldData = share.getBool('isTurnOn') ?? false;
-  //   print('old data SharedPreferences ' + oldData.toString());
-  //   // dataSharedCall = oldData;
-  //   return oldData;
-  // }
+  initSharedPreferences() async {
+    final share = await SharedPreferences.getInstance();
+    bool oldData = share.getBool('isTurnOn') ?? false;
+    print('old data SharedPreferences ' + oldData.toString());
+    // dataSharedCall = oldData;
+    return oldData;
+  }
 
   Future fetchTicket({required String id, bool refresh = false}) async {
     if (refresh == true) {
@@ -532,8 +537,8 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
             classifys: state.classify,
             category: category ?? state.ticket.category,
             content: content,
-            idAgent: idAgent ?? state.ticket.assignAgent,
-            idRequester: idRequester ?? state.ticket.requester,
+            idAgent: idAgent ?? state.ticket.assignAgent!,
+            idRequester: idRequester ?? state.ticket.requester!,
             idTicket: idTicket,
             priority: priority ?? state.ticket.priority,
             status: status ?? state.ticket.status,

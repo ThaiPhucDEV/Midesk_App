@@ -41,6 +41,7 @@ class _SettingScreenState extends State<SettingScreen> {
   String? valueSip = '';
   String? userExtension = '';
   bool checkRegister = false;
+  Timer? _timer;
 
   @override
   void initState() {
@@ -48,6 +49,13 @@ class _SettingScreenState extends State<SettingScreen> {
     super.initState();
     _initPackageInfo();
     checkStatus();
+  }
+
+  @override
+  void dispose() {
+    // Cancel the timer
+    _timer?.cancel();
+    super.dispose();
   }
 
   Future<void> _initPackageInfo() async {
@@ -140,15 +148,15 @@ class _SettingScreenState extends State<SettingScreen> {
           MifoneSdkFlutter.instance
               .getRegisteredState()
               .contains("RegistrationStateEnum.UNREGISTERED"))) {
-        setState(() {
-          checkRegister = true;
-        });
+        if (mounted) {
+          setState(() {
+            checkRegister = true;
+          });
+        }
       }
     } else {
-      setState(() {
-        checkRegister = false;
-        valueSip = null;
-      });
+      checkRegister = false;
+      valueSip = null;
     }
   }
 
@@ -176,15 +184,12 @@ class _SettingScreenState extends State<SettingScreen> {
         });
       } else {
         getSIP(valueSip!, "");
+        const duration = Duration(seconds: 1);
+        _timer = Timer.periodic(duration, (timer) {
+          checkStatus();
+        });
       }
-      const duration = Duration(seconds: 1);
-      Timer.periodic(duration, (timer) {
-        checkStatus();
-      });
-
-      print('Sự kiện không được xử lý.');
     }
-    print('Sự kiện không được xử lý.');
   }
 
   Future<String> getDeviceToken() async {
@@ -196,8 +201,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   getSIP(String value, String tokenFirebase) async {
-    print('\n=================================================\n');
-    print(value);
     String platformDevice = await getPlatform();
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
@@ -290,7 +293,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               heigth: 80,
                               width: 80,
                               image:
-                                  'https://i.pinimg.com/originals/60/ae/41/60ae41481bb13170e574f6016c4980bd.jpg',
+                                  'https://cdn-icons-png.flaticon.com/512/3607/3607444.png',
                             ),
                           ),
                     info(
@@ -346,7 +349,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               height: 5,
                             ),
                             Text(
-                              checkRegister ? "Connected" : "Failed",
+                              checkRegister ? "Online" : "Offline",
                               style: const TextStyle(
                                   fontSize: 12, color: Colors.grey),
                             ),

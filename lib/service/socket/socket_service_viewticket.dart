@@ -4,11 +4,22 @@ import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+import '../../utils/app_env.dart';
+
 class SocketTicket {
-  final io.Socket _socket = io.io(serverUrlTicket, {
-    "transports": ['websocket'],
-    "autoConnect": false
-  });
+  late io.Socket _socket;
+  late String url = AppEnvironment().getSocketURL('');
+  SocketTicket() {
+    _socket = openSocket(url);
+  }
+
+  openSocket(String urls) {
+    print('success initSocketTicket $urls');
+    return _socket = io.io(serverUrlTicketPrd, {
+      "transports": ['websocket'],
+      "autoConnect": false
+    });
+  }
 
   connect() async {
     try {
