@@ -42,13 +42,21 @@ class TicketNewState {
   final List<dynamic> agents;
   final List<Tags> tags;
   final String department;
+  String title;
   bool checkKindSend;
   List<XFile> images;
   List<XFile> files;
   List<String> onTapCategory;
   int tabLevel = 1;
   List<dynamic> searchedCategories;
+  String dataMic;
 
+  List<String> micros = [
+    "Báo giá",
+    "CSKH",
+    "Gọi điện",
+    "Thông báo",
+  ];
   TicketNewState(
       {this.state = StateStatus.init,
       this.searchedCategories = const [],
@@ -66,6 +74,8 @@ class TicketNewState {
       this.departments = const [],
       this.phone = "",
       this.email = "",
+      this.title = "1",
+      this.dataMic = "Báo giá",
       this.colorTag = "",
       this.request = "Requester",
       this.dbPriority = "",
@@ -95,10 +105,12 @@ class TicketNewState {
       bool? checkKindSend,
       bool? loadingCategory,
       Contacts? contacts,
+      String? dataMic,
       String? message,
       String? dbPriority,
       int? dbPriorityNumber,
       String? department,
+      String? title,
       String? label,
       List<NestedMenuItem>? labels,
       String? tag,
@@ -125,7 +137,9 @@ class TicketNewState {
         searchedCategories: searchedCategories ?? this.searchedCategories,
         loadingCategory: loadingCategory ?? this.loadingCategory,
         files: files ?? this.files,
+        title: title ?? this.title,
         tabLevel: tabLevel ?? this.tabLevel,
+        dataMic: dataMic ?? this.dataMic,
         isSend: isSend ?? this.isSend,
         onTapCategory: onTapCategory ?? this.onTapCategory,
         checkKindSend: checkKindSend ?? this.checkKindSend,

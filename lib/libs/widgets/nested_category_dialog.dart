@@ -81,8 +81,6 @@ class _NestedCategoryPageState extends State<NestedCategoryPage> {
                 return GestureDetector(
                   onTap: () {
                     var item = menuItems[index];
-                    bool next_arrow =
-                        menuItems[index].children.isNotEmpty ? false : true;
                     if (item.children.isNotEmpty) {
                       bloc is TicketNewCubit || bloc is CloseChatCubit
                           ? bloc.onTapCategoryCubit(

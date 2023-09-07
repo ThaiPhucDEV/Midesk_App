@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -30,6 +31,98 @@ class TicketNewCubit extends Cubit<TicketNewState> {
   Future fetchDepartmentsCubit() async {
     var data = await ticketRepo.fetchDepartmentsRepo();
     emit(state.copyWith(state: StateStatus.success, departments: data));
+  }
+
+  Map<String, dynamic> dataGiaDV = {
+    "title": "Báo giá dịch vụ ",
+    "priority": "New",
+    "category": {
+      "id": 46090,
+      "titlecate": ["Yêu cầu 01", "Yêu cầu 02", "Yêu cầu 03"]
+    },
+    "answer": "Báo giá cho sản phẩm là 500.000VND",
+    "assignee": {"id": 13, "nameAssignee": "Tiến cọo"},
+    "tag": {"id": 370, "color": "#bcf2c5", "name": "Midesk"},
+    "label": {"id": 313, "name": "Tư vấn"}
+  };
+  Map<String, dynamic> dataCSSK = {
+    "title": "Chăm sóc sức khỏe là dịch vụ hot",
+    "priority": "Urgent",
+    "category": {
+      "id": 46090,
+      "titlecate": ["CHSK1", "CHSK2", "CHSK3"]
+    },
+    "assignee": {"id": 13, "nameAssignee": "Chế anh"},
+    "answer": "Phí chăm sóc sức khỏe ",
+    "tag": {"id": 370, "color": "#69BC86", "name": "MiCXM"},
+    "label": {"id": 313, "name": "hỗ trợ"}
+  };
+  changeTitle(String data) {
+    switch (data) {
+      case "Báo giá":
+        return data = dataGiaDV['title'];
+      case "CSKH":
+        return data = dataCSSK['title'];
+    }
+  }
+
+  changeEdittingAnswer(String data) {
+    switch (data) {
+      case "Báo giá":
+        return data = dataGiaDV['answer'];
+      case "CSKH":
+        return data = dataCSSK['answer'];
+    }
+  }
+
+  changeDataMic(String data) async {
+    // emit(state.copyWith(state: StateStatus.success, categorys: readData));
+    // return readData;
+    List<String> onData = (dataGiaDV['category']['titlecate'] as List)
+        .map((e) => e.toString())
+        .toList();
+    List<String> onData2 = (dataCSSK['category']['titlecate'] as List)
+        .map((e) => e.toString())
+        .toList();
+    int idcates = dataGiaDV['category']['id'];
+    switch (data) {
+      case "Báo giá":
+        emit(state.copyWith(
+            state: StateStatus.success,
+            dataMic: data,
+            title: dataGiaDV['title'],
+            dbPriority: dataGiaDV['priority'],
+            onTapCategory: onData2,
+            tag: dataGiaDV['tag']['name'],
+            colorTag: dataGiaDV['tag']['color'],
+            idTag: dataGiaDV['tag']['id'].toString(),
+            department: dataCSSK['assignee']['nameAssignee'],
+            idAgent: dataGiaDV['assignee']['id'],
+            idLabel: dataGiaDV['label']['id'].toString(),
+            label: dataGiaDV['label']['name'],
+            idCategory: '$idcates'));
+        break;
+      case "CSKH":
+        emit(state.copyWith(
+            state: StateStatus.success,
+            dataMic: data,
+            title: dataCSSK['title'],
+            dbPriority: dataCSSK['priority'],
+            onTapCategory: onData2,
+            tag: dataCSSK['tag']['name'],
+            colorTag: dataCSSK['tag']['color'],
+            idTag: dataCSSK['tag']['id'].toString(),
+            department: dataCSSK['assignee']['nameAssignee'],
+            idAgent: dataCSSK['assignee']['id'],
+            idLabel: dataCSSK['label']['id'].toString(),
+            label: dataCSSK['label']['name'],
+            idCategory: '$idcates'));
+        break;
+    }
+  }
+
+  inits(String data) {
+    emit(state.copyWith(state: StateStatus.success, title: data));
   }
 
   sendFileToServe(int id) async {

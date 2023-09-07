@@ -25,6 +25,98 @@ import 'package:midesk/utils/app_string.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class TestDrop extends StatefulWidget {
+  TestDrop({super.key});
+
+  @override
+  State<TestDrop> createState() => _TestDropState();
+}
+
+class _TestDropState extends State<TestDrop> {
+  List<String> listitems = ["Xehi", "Xe4bnh", "XeBMW", "XeHonda", "XeMay"];
+  String selectval = "Xehi";
+  Map<String, dynamic> data1 = {"0": "Xe do1"};
+  Map<String, dynamic> data2 = {"2": "Xe do2"};
+  Map<String, dynamic> data3 = {"3": "Xe do3"};
+  Map<String, dynamic> data4 = {"4": "Xe do4"};
+  Map<String, dynamic> data5 = {"5": "Xe do5"};
+  Map<String, dynamic> data6 = {"6": "Xe do6"};
+  String data = 'ss';
+
+  // String selectval = "United States of America";
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text("Dropdown Button in Flutter"),
+          backgroundColor: Colors.deepOrange,
+        ),
+        body: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              margin: EdgeInsets.only(top: 80),
+              alignment: Alignment.topCenter,
+              child: DropdownButton<String>(
+                value: selectval,
+                onChanged: (value) {
+                  setState(() {
+                    selectval = value.toString();
+                    data = value.toString();
+                  });
+                },
+                items: listitems.map((itemone) {
+                  return DropdownMenuItem(value: itemone, child: Text(itemone));
+                }).toList(),
+              ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Column(
+                  children: [
+                    Text(data1.values.toString()),
+                    Text(data2.values.toString()),
+                    Text(data3.values.toString()),
+                  ],
+                ),
+                Column(
+                  children: [
+                    Text(data4.values.toString()),
+                    Text(data5.values.toString()),
+                    Text(data6.values.toString()),
+                  ],
+                )
+              ],
+            ),
+            buildData(selectval)
+          ],
+        ));
+  }
+
+  buildData(String data) {
+    switch (data) {
+      case "Xehi":
+        data = data1.values.toString();
+        break;
+      case "XeBMW":
+        data = data2.values.toString();
+        break;
+      case "XeHonda":
+        data = data3.values.toString();
+        break;
+      case "XeMay":
+        data = data4.values.toString();
+        break;
+      case "Xe4bnh":
+        data = data5.values.toString();
+        break;
+    }
+    return Text(data);
+  }
+}
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({Key? key}) : super(key: key);
@@ -75,6 +167,7 @@ class _SettingScreenState extends State<SettingScreen> {
     PreferenceUtils.remove('ticketId');
     PreferenceUtils.remove('showPin');
     PreferenceUtils.remove('deleteTicket');
+    // PreferenceUtils.clear();
 
     print("delete token,isturnon,registerfailed");
   }
@@ -438,6 +531,16 @@ class _SettingScreenState extends State<SettingScreen> {
                                   fontWeight: FontWeight.w500),
                             ),
                           )),
+                      // TextButton(
+                      //   onPressed: () {
+                      //     Navigator.push(context, MaterialPageRoute(
+                      //       builder: (context) {
+                      //         return TestDrop();
+                      //       },
+                      //     ));
+                      //   },
+                      //   child: Text('DropDown'),
+                      // )
                     ],
                   ),
                 ),
