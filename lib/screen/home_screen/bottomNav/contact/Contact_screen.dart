@@ -116,6 +116,9 @@ class _ContactScreenState extends State<ContactScreen> {
                     appBarTitle = const Text(AppString.textContact);
                     _controller.text = "";
                     _cubit.fetchContacts();
+                    widget.scrollController?.animateTo(0,
+                        duration: const Duration(milliseconds: 1000),
+                        curve: Curves.easeInOut);
                   }
                 });
               })

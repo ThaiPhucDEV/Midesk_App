@@ -45,6 +45,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
   void initState() {
     _cubit = context.read<ContactsCubit>();
     _ticketsCubit = context.read<TicketsCubit>();
+    _cubit.fetchDetailContacts(id: widget.id);
     super.initState();
     var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
     authorize.init(userMap);
@@ -201,11 +202,7 @@ class _ScreenInformationState extends State<ScreenInformation> {
                     ),
                     if (DefaultTabController.of(context).index == 1)
                       IconButton(
-                        icon: SvgPicture.asset(
-                          "assets/icon/filter.svg",
-                          height: 20.0,
-                          color: kWhiteColor,
-                        ),
+                        icon: const Icon(Icons.filter_alt, color: kWhiteColor),
                         onPressed: () {
                           _filterdialogticket();
                         },

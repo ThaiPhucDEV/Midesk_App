@@ -35,7 +35,7 @@ class TicketScreen extends StatefulWidget {
   State<TicketScreen> createState() => TicketScreenState();
 }
 
-class TicketScreenState  extends State<TicketScreen> {
+class TicketScreenState extends State<TicketScreen> {
   final authorize = Authorize();
   late TicketsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
@@ -188,7 +188,7 @@ class TicketScreenState  extends State<TicketScreen> {
       );
     }
     if (state.status == StateStatus.success) {
-      return Item_DropDown(
+      return ItemDropDown(
         value: state.filter,
         value2: state.dataTotal,
         onChangeCallback: () {
@@ -212,7 +212,7 @@ class TicketScreenState  extends State<TicketScreen> {
       );
     }
     if (state.status == StateStatus.failure) {
-      return Item_DropDown(
+      return ItemDropDown(
           value: state.filter,
           value2: state.dataTotal,
           onChangeCallback: () {
@@ -369,8 +369,8 @@ class TicketScreenState  extends State<TicketScreen> {
                             ? SizeExtension.safeBlockVertical! * 12
                             : SizeExtension.safeBlockVertical! * 13
                         : (authorize.IsViewDepartment('type'))
-                        ? (SizeExtension.safeBlockVertical! * 18)
-                        : SizeExtension.safeBlockVertical! * 13,
+                            ? (SizeExtension.safeBlockVertical! * 18)
+                            : SizeExtension.safeBlockVertical! * 13,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -628,6 +628,8 @@ class TicketScreenState  extends State<TicketScreen> {
                                                   isDeleted: item.isDeleted,
                                                   indexx: index,
                                                   ticket: item.title,
+                                                  hasView:
+                                                      item.firstNotify.hasView,
                                                   channel: item.channel,
                                                   status: item.status,
                                                   fullnameAssign: item
@@ -646,7 +648,11 @@ class TicketScreenState  extends State<TicketScreen> {
                                                   contentSystem: item
                                                       .getTicketsComment
                                                       .contentSystem,
-                                                  datecreate: item.datecreate);
+                                                  datecreate: item.datecreate,
+                                                  longPress: () {
+                                                    print(
+                                                        'long press ticket  ');
+                                                  });
                                             },
                                             shrinkWrap: true,
                                             itemCount: state.tickets.length + 1,
@@ -704,66 +710,7 @@ class TicketScreenState  extends State<TicketScreen> {
       ),
     );
   }
-
-  // _buildTicketsLoaded(TicketsState state) {
-  //   return Container(
-  //     color: kWhiteColor,
-  //     child: Column(
-  //       children: [
-  //         Expanded(
-  //           child: ListView.builder(
-  //             // physics: BouncingScrollPhysics(),
-  //             padding: const EdgeInsets.only(top: 10.0),
-  //             controller: widget.scrollController,
-  //             itemBuilder: (context, index) {
-  //               if (index == state.tickets.length) {
-  //                 if (state.canLoadmore) {
-  //                   return const Padding(
-  //                     padding: EdgeInsets.symmetric(vertical: 8.0),
-  //                     child: Align(
-  //                         alignment: Alignment.center,
-  //                         child: CircularProgressIndicator(
-  //                           color: kThemeApp,
-  //                         )),
-  //                   );
-  //                 } else {
-  //                   return Container(
-  //                       padding: const EdgeInsets.all(10.0),
-  //                       alignment: Alignment.center,
-  //                       child: const Text(
-  //                         'No more ticket to load!',
-  //                         style:
-  //                             TextStyle(fontSize: 14.0, color: Colors.black54),
-  //                       ));
-  //                 }
-  //               }
-  //               var item = state.tickets[index];
-  //               return ItemTicket(
-  //                   isDeleted: item.isDeleted,
-  //                   indexx: index,
-  //                   ticket: item.title,
-  //                   channel: item.channel,
-  //                   status: item.status,
-  //                   fullnameAssign: item.getTicketsAssign.fullname,
-  //                   fullnameContact: item.requesterInfo.fullname,
-  //                   type: item.type,
-  //                   priority: item.priority,
-  //                   title: item.title,
-  //                   id: item.id,
-  //                   ticketId: item.ticketId,
-  //                   content: item.getTicketsComment.content,
-  //                   contentSystem: item.getTicketsComment.contentSystem,
-  //                   datecreate: item.getTicketsComment.datecreate);
-  //             },
-  //             shrinkWrap: true,
-  //             itemCount: state.tickets.length + 1,
-  //           ),
-  //         )
-  //       ],
-  //     ),
-  //   );
-  // }
-
+  
   dynamic _valueDepartmentSelected;
   String? _valuepriority;
 

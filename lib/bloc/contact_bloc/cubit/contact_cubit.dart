@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:bloc/bloc.dart';
 import 'package:midesk/model/home/contacts/contacts.dart';
-import 'package:midesk/network/app_exception.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/contacts/contact.dart';

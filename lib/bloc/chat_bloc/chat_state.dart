@@ -16,10 +16,12 @@ class ChatState {
   bool canLoadmore;
   int page;
   int index;
+  int timestamp;
   ChatState({
     this.chats = const [],
     this.page = 1,
     this.index = 0,
+    this.timestamp = 0,
     this.mess = '',
     this.canLoadmore = false,
     this.status = StateStatus.init,
@@ -29,10 +31,12 @@ class ChatState {
       String? mess,
       int? page,
       int? index,
+      int? timestamp,
       StateStatus? status,
       bool? canLoadmore}) {
     return ChatState(
       page: page ?? this.page,
+      timestamp: timestamp ?? this.timestamp,
       chats: chats ?? this.chats,
       canLoadmore: canLoadmore ?? this.canLoadmore,
       status: status ?? this.status,

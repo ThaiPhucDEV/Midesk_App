@@ -93,7 +93,7 @@ class TicketRepository {
         case "High":
           idPri = "2";
           break;
-        case "Medium":
+        case "Normal":
           idPri = "3";
           break;
         case "Low":

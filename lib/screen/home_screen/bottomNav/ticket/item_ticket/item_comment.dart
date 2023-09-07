@@ -337,7 +337,7 @@ class _ItemCommentState extends State<ItemComment> {
     // print("[DEBUG TICKET DETAILS]  ${widget.tag_content}");
     return InkWell(
       onTap: () {
-        cubit.changeVisible(payload: true);
+        // cubit.changeVisible(payload: true);
       },
       child: Container(
         decoration: BoxDecoration(

@@ -1,5 +1,7 @@
 import 'package:isar/isar.dart';
+
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
+
 part 'tickets.g.dart';
 
 class Total {
@@ -131,6 +133,39 @@ class ListTicket {
   String toString() => 'ListTicket(data: $data)';
 }
 
+class FirstNotify {
+  final int id;
+  final int ticketId;
+  final String view;
+  final bool hasView;
+  FirstNotify(
+      {this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
+  const FirstNotify.empty(
+      {this.id = -1, this.ticketId = -1, this.view = '', this.hasView = false});
+
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'ticketId': ticketId,
+      'view': view,
+      'hasView': hasView,
+    };
+  }
+
+  factory FirstNotify.fromMap(Map<String, dynamic> map) {
+    return FirstNotify(
+      id: map['id'] ?? 0,
+      ticketId: map['ticketId'] ?? 0,
+      view: map['view'] ?? 'null',
+      hasView: map['HasView'] ?? false,
+    );
+  }
+  @override
+  String toString() {
+    return 'FirstNotify(id: $id, ticketId: $ticketId, view: $view, hasView: $hasView)';
+  }
+}
+
 @collection
 class Tickets {
   final Id id;
@@ -149,11 +184,13 @@ class Tickets {
   final GetTicketsAssign getTicketsAssign;
   final GetTicketsComment getTicketsComment;
   final GetTicketContact getTicketContact;
+  final FirstNotify firstNotify;
   Tickets(
       {this.id = -1,
       this.type = '',
       this.ticketId = '',
       this.title = '',
+      this.firstNotify = const FirstNotify.empty(),
       this.priority = -1,
       this.status = '',
       this.assignAgent = -1,
@@ -166,7 +203,7 @@ class Tickets {
       this.getTicketsAssign = const GetTicketsAssign.empty(),
       this.getTicketsComment = const GetTicketsComment.empty(),
       this.getTicketContact = const GetTicketContact.empty()});
-  Tickets.empty(
+  const Tickets.empty(
       {this.id = 1,
       this.type = '',
       this.isDeleted = 0,
@@ -177,6 +214,7 @@ class Tickets {
       this.assignAgent = 0,
       this.assignTeam = 0,
       this.channel = '',
+      this.firstNotify = const FirstNotify.empty(),
       this.datecreate = 0,
       this.dateupdate = 0,
       this.getTicketsAssign = const GetTicketsAssign.empty(),
@@ -185,15 +223,20 @@ class Tickets {
       this.getTicketContact = const GetTicketContact.empty()});
 
   factory Tickets.fromRawJson(Map<String, dynamic> json) {
+    print('json tickett $json');
     return Tickets(
+        firstNotify: json['first_notify'] != null
+            ? FirstNotify.fromMap(json['first_notify'])
+            : const FirstNotify.empty(),
         id: json['id'] ?? 0,
         isDeleted: json['is_delete'] ?? 0,
         ticketId: json['ticket_id'] ?? "",
         type: json['type'] ?? "",
         title: json['title'] ?? "",
-        requesterInfo: (json['requester_info'] != null)
-            ? RequesterInfo.fromJson(json['requester_info'])
-            : RequesterInfo.empty(),
+        requesterInfo:
+            (json['requester_info'] != null && json['requester_info'] != '')
+                ? RequesterInfo.fromJson(json['requester_info'])
+                : const RequesterInfo.empty(),
         priority: json['priority'] ?? 0,
         status: json['status'] ?? "",
         assignAgent: json['assign_agent'] ?? 0,
@@ -203,13 +246,13 @@ class Tickets {
         dateupdate: json['dateupdate'] ?? 0,
         getTicketsAssign: (json['get_ticket_assign'] != null)
             ? GetTicketsAssign.fromJson(json['get_ticket_assign'])
-            : GetTicketsAssign.empty(),
+            : const GetTicketsAssign.empty(),
         getTicketsComment: (json['get_tickets_comment']) != null
             ? GetTicketsComment.fromJson(json['get_tickets_comment'])
-            : GetTicketsComment.empty(),
+            : const GetTicketsComment.empty(),
         getTicketContact: (json['get_ticket_contact']) != null
             ? GetTicketContact.fromJson(json['get_ticket_contact'])
-            : GetTicketContact.empty());
+            : const GetTicketContact.empty());
   }
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = Map<String, dynamic>();
@@ -238,6 +281,44 @@ class Tickets {
   @override
   String toString() {
     return 'Tickets(id: $id,requester: $requesterInfo, ticketId: $ticketId, title: $title, priority: $priority, status: $status, assignAgent: $assignAgent, assignTeam: $assignTeam, channel: $channel, datecreate: $datecreate, dateupdate: $dateupdate, getTicketsComment: $getTicketsComment, getTicketContact: $getTicketContact)';
+  }
+
+  Tickets copyWith({
+    Id? id,
+    String? type,
+    String? ticketId,
+    String? title,
+    int? priority,
+    String? status,
+    int? assignAgent,
+    int? assignTeam,
+    String? channel,
+    int? datecreate,
+    int? dateupdate,
+    int? isDeleted,
+    RequesterInfo? requesterInfo,
+    GetTicketsAssign? getTicketsAssign,
+    GetTicketsComment? getTicketsComment,
+    GetTicketContact? getTicketContact,
+  }) {
+    return Tickets(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      ticketId: ticketId ?? this.ticketId,
+      title: title ?? this.title,
+      priority: priority ?? this.priority,
+      status: status ?? this.status,
+      assignAgent: assignAgent ?? this.assignAgent,
+      assignTeam: assignTeam ?? this.assignTeam,
+      channel: channel ?? this.channel,
+      datecreate: datecreate ?? this.datecreate,
+      dateupdate: dateupdate ?? this.dateupdate,
+      isDeleted: isDeleted ?? this.isDeleted,
+      requesterInfo: requesterInfo ?? this.requesterInfo,
+      getTicketsAssign: getTicketsAssign ?? this.getTicketsAssign,
+      getTicketsComment: getTicketsComment ?? this.getTicketsComment,
+      getTicketContact: getTicketContact ?? this.getTicketContact,
+    );
   }
 }
 

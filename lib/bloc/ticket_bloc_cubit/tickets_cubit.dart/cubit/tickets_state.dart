@@ -156,6 +156,8 @@ class LoadingState extends SearchState {}
 class TicketsState {
   //--ticket--//
   final StateStatus status;
+  bool showPin = false;
+  bool hideTime = false;
   final String message;
   final List<Tickets> tickets;
   final List<dynamic> agents;
@@ -169,6 +171,8 @@ class TicketsState {
   int? selectedDepartment;
   int isCount = 0;
   bool isHideBottom;
+  bool isPin = false;
+  Tickets isPinTicket;
 
 //--- ticket contact---//
   final FilterTimeTicketContact filterTimeTicketContact;
@@ -184,12 +188,16 @@ class TicketsState {
       this.searchedAgents = const [],
       this.department,
       this.canLoadmore = false,
+      this.showPin = false,
       this.isHideBottom = true,
+      this.hideTime = false,
+      this.isPin = false,
       this.isCount = 0,
       this.departments = const [],
       this.idDepartment = -1,
       this.idcontact = -1,
       this.selectedDepartment = -1,
+      this.isPinTicket = const Tickets.empty(),
       this.idAgent = -1,
       this.page = 1,
       this.agent = "Agent",
@@ -210,10 +218,14 @@ class TicketsState {
       List<dynamic>? departments,
       String? agent,
       int? idAgent,
+      bool? hideTime,
       bool? isHideBottom,
       bool? canLoadmore,
+      bool? isPin,
+      bool? showPin,
       int? page,
       int? idcontact,
+      Tickets? isPinTicket,
       int? selectedDepartment,
       int? idDepartment,
       List<dynamic>? agents,
@@ -228,11 +240,14 @@ class TicketsState {
           filterTimeTicketContact ?? this.filterTimeTicketContact,
       status: status ?? this.status,
       isHideBottom: isHideBottom ?? this.isHideBottom,
+      hideTime: hideTime ?? this.hideTime,
       idcontact: idcontact ?? this.idcontact,
       page: page ?? this.page,
       idAgent: idAgent ?? this.idAgent,
+      showPin: showPin ?? this.showPin,
       departments: departments ?? this.departments,
       canLoadmore: canLoadmore ?? this.canLoadmore,
+      isPinTicket: isPinTicket ?? this.isPinTicket,
       contacts: contacts ?? this.contacts,
       isCount: isCount ?? this.isCount,
       agent: agent ?? this.agent,
@@ -244,6 +259,7 @@ class TicketsState {
       filterTicketStatus: filterTicketStatus ?? this.filterTicketStatus,
       message: message ?? this.message,
       dataTotal: dataTotal ?? this.dataTotal,
+      isPin: isPin ?? this.isPin,
       tickets: tickets ?? this.tickets,
     );
   }

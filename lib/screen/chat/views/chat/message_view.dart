@@ -38,7 +38,6 @@ class MessageView extends StatelessWidget {
         ),
       ));
     }
-    PreferenceUtils.init();
     bool isSendByUser = _isSenderMe(chat.reply);
 
     return GestureDetector(

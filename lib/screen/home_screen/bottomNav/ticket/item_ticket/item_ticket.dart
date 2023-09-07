@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:html/parser.dart';
 
 import 'package:midesk/accessories/size/scale_size.dart';
@@ -19,24 +20,26 @@ import '../../../../navigation/Argument/agrument.dart';
 Color colors = const Color.fromARGB(255, 167, 167, 167);
 
 class ItemTicket extends StatefulWidget {
-  ItemTicket({
-    Key? key,
-    required this.indexx,
-    required this.ticket,
-    required this.contentSystem,
-    required this.channel,
-    required this.status,
-    required this.fullnameContact,
-    required this.type,
-    required this.priority,
-    required this.isDeleted,
-    required this.title,
-    required this.id,
-    required this.fullnameAssign,
-    required this.ticketId,
-    required this.content,
-    required this.datecreate,
-  }) : super(key: key);
+  ItemTicket(
+      {Key? key,
+      required this.indexx,
+      required this.ticket,
+      required this.contentSystem,
+      required this.channel,
+      required this.status,
+      required this.fullnameContact,
+      required this.type,
+      required this.priority,
+      required this.isDeleted,
+      required this.title,
+      required this.id,
+      required this.hasView,
+      required this.fullnameAssign,
+      required this.ticketId,
+      required this.content,
+      required this.datecreate,
+      this.longPress})
+      : super(key: key);
   String ticket;
   String fullnameContact, title, content, contentSystem, type;
   String status, channel, fullnameAssign;
@@ -44,7 +47,8 @@ class ItemTicket extends StatefulWidget {
   int datecreate;
   int isDeleted;
   int? idcontact;
-
+  bool hasView;
+  VoidCallback? longPress;
   var ticketId;
   int indexx;
   @override
@@ -55,10 +59,8 @@ class _ItemTicketState extends State<ItemTicket>
     with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
-  ValueNotifier<bool> isVisible = ValueNotifier(false);
   bool isvalueColor = false;
-  int isCount = 0;
-  late TicketsCubit cubits;
+  late TicketsCubit _cubit;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   @override
@@ -78,25 +80,26 @@ class _ItemTicketState extends State<ItemTicket>
 
   @override
   Widget build(BuildContext context) {
-    var data = User.fromJson(userMap);
-    var id = data.data_user.agent_id;
-    var _cubit = context.read<TicketsCubit>();
-    return ValueListenableBuilder<bool>(
-        valueListenable: isVisible,
-        builder: (_, value, child) => InkWell(
-            onTap: () {
-              Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
-                      arguments: ArgDetailTicket(
-                          index: widget.indexx,
-                          id: widget.id,
-                          isDeleted: widget.isDeleted))
-                  .then((e) => setState(() {
-                        isCount = isCount + 1;
-                        _cubit.getTotalTicketcubit();
-                        // _cubit.loadTicketBack(id: id);
-                      }));
-            },
-            child: _buildBody(context)));
+    // var data = User.fromJson(userMap);
+    // var id = data.data_user.agent_id;
+    _cubit = context.read<TicketsCubit>();
+    return InkWell(
+        onTap: () {
+          Navigator.pushNamed(context, RoutePaths.screen_ticketDetail,
+                  arguments: ArgDetailTicket(
+                      index: widget.indexx,
+                      id: widget.id,
+                      isDeleted: widget.isDeleted))
+              .then((e) {
+            // setState(() {
+            //   widget.hasview = isCount + 1;
+            //   // _cubit.loadTicketBack(id: id);
+            // });
+            // _cubit.getTotalTicketcubit();
+          });
+        },
+        onLongPress: widget.longPress,
+        child: _buildBody(context));
   }
 
   splitString(String text) {
@@ -110,256 +113,320 @@ class _ItemTicketState extends State<ItemTicket>
   }
 
   _buildBody(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      padding: const EdgeInsets.only(right: 10.0, left: 10.0),
-
-      child: Column(
-        children: [
-          Container(
-            // padding: const EdgeInsets.fromLTRB(6.0, 7.0, 10.0, 12.0),
-            padding: const EdgeInsets.only(right: 10.0),
-            child: Column(
-              // mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Expanded(
-                    flex: 1,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8.0),
-                      child: CircleAvatar(
-                          radius: 18.0,
-                          backgroundColor: Colors.blue,
-                          child: Text(
-                            splitString(widget.fullnameContact),
-                            style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white),
-                          )),
-                    ),
-                  ),
-                  Expanded(
-                    flex: 8,
-                    child: Container(
-                      //   width: MediaQuery.of(context).size.width * 0.75,
-                      padding: const EdgeInsets.only(
-                          top: 8.0, left: 8.0, bottom: 8.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                      child: isCount == 0
-                                          ? Text(
-                                              "${[
-                                                widget.ticketId
-                                              ]} ${widget.title}",
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                fontSize: textSmall,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            )
-                                          : Text(
-                                              [widget.ticketId].toString() +
-                                                  widget.title.toString(),
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                  fontSize: textMedium),
-                                            )),
-                                  Padding(
-                                    padding: const EdgeInsets.only(left: 3.0),
+    return BlocBuilder<TicketsCubit, TicketsState>(builder: (context, state) {
+      return Container(
+          color: Colors.white,
+          padding: const EdgeInsets.only(right: 10.0, left: 10.0),
+          child: Column(
+            children: [
+              Container(
+                // padding: const EdgeInsets.fromLTRB(6.0, 7.0, 10.0, 12.0),
+                padding: const EdgeInsets.only(right: 10.0),
+                child: Column(
+                  // mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                          color: state.isPin && widget.indexx == 0
+                              ? Colors.grey[350]
+                              : Colors.white,
+                          borderRadius: BorderRadius.all(Radius.circular(10))),
+                      child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              flex: 1,
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 8.0),
+                                child: CircleAvatar(
+                                    radius: 18.0,
+                                    backgroundColor: Colors.blue,
                                     child: Text(
-                                      DateCommon.readTimestamp(
-                                          widget.datecreate.toInt()),
-                                      style: TextStyle(
-                                          color: colors, fontSize: textTime),
-                                    ),
-                                  ),
-                                ],
+                                      splitString(widget.fullnameContact),
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.white),
+                                    )),
                               ),
-                              Container(
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 3.0),
-                                  width: SizeExtension.screenWidth! / 1.5,
-                                  child: isCount == 0
-                                      ? RichText(
-                                          text: TextSpan(
-                                            style: DefaultTextStyle.of(context)
-                                                .style,
-                                            children: <TextSpan>[
-                                              const TextSpan(
-                                                  text: 'by ',
-                                                  style: TextStyle(
-                                                      // fontWeight:
-                                                      //     FontWeight.bold,
-                                                      fontSize: 12.0)),
-                                              TextSpan(
-                                                  text:
-                                                      '${widget.fullnameContact}',
-                                                  style: const TextStyle(
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontSize: 12.0)),
-                                              const TextSpan(
-                                                  text: ' assign to ',
-                                                  style: TextStyle(
-                                                      fontSize: 11.0)),
-                                              TextSpan(
-                                                  text:
-                                                      ' ${widget.fullnameAssign}',
-                                                  style: const TextStyle(
-                                                      color: Colors.black,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontSize: 12.0)),
+                            ),
+                            Expanded(
+                              flex: 8,
+                              child: Container(
+                                //   width: MediaQuery.of(context).size.width * 0.75,
+                                padding: const EdgeInsets.only(
+                                    top: 8.0, left: 8.0, bottom: 8.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Expanded(
+                                                child: widget.hasView == false
+                                                    ? Text(
+                                                        "${[
+                                                          widget.ticketId
+                                                        ]} ${widget.title}",
+                                                        maxLines: 2,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: TextStyle(
+                                                          fontSize: textSmall,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                        ),
+                                                      )
+                                                    : Text(
+                                                        [widget.ticketId]
+                                                                .toString() +
+                                                            widget.title
+                                                                .toString(),
+                                                        maxLines: 2,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: TextStyle(
+                                                            fontSize:
+                                                                textMedium),
+                                                      )),
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  left: 3.0),
+                                              child: Text(
+                                                DateCommon.readTimestamp(
+                                                    widget.datecreate.toInt()),
+                                                style: TextStyle(
+                                                    color: colors,
+                                                    fontSize: textTime),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 3.0),
+                                            width: SizeExtension.screenWidth! /
+                                                1.5,
+                                            child: widget.hasView == false
+                                                ? RichText(
+                                                    text: TextSpan(
+                                                      style:
+                                                          DefaultTextStyle.of(
+                                                                  context)
+                                                              .style,
+                                                      children: <TextSpan>[
+                                                        const TextSpan(
+                                                            text: 'by ',
+                                                            style: TextStyle(
+                                                                // fontWeight:
+                                                                //     FontWeight.bold,
+                                                                fontSize:
+                                                                    12.0)),
+                                                        TextSpan(
+                                                            text:
+                                                                '${widget.fullnameContact}',
+                                                            style: const TextStyle(
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                                fontSize:
+                                                                    12.0)),
+                                                        const TextSpan(
+                                                            text: ' assign to ',
+                                                            style: TextStyle(
+                                                                fontSize:
+                                                                    11.0)),
+                                                        TextSpan(
+                                                            text:
+                                                                ' ${widget.fullnameAssign}',
+                                                            style: const TextStyle(
+                                                                color: Colors
+                                                                    .black,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                                fontSize:
+                                                                    12.0)),
+                                                      ],
+                                                    ),
+                                                  )
+                                                : RichText(
+                                                    text: TextSpan(
+                                                      style:
+                                                          DefaultTextStyle.of(
+                                                                  context)
+                                                              .style,
+                                                      children: <TextSpan>[
+                                                        const TextSpan(
+                                                            text: 'by ',
+                                                            style: TextStyle(
+                                                                // fontWeight:
+                                                                //     FontWeight.bold,
+                                                                fontSize:
+                                                                    12.0)),
+                                                        TextSpan(
+                                                            text:
+                                                                '${widget.fullnameContact}',
+                                                            style: const TextStyle(
+                                                                color:
+                                                                    Colors.grey,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                                fontSize:
+                                                                    12.0)),
+                                                        const TextSpan(
+                                                            text: ' assign to ',
+                                                            style: TextStyle(
+                                                                fontSize:
+                                                                    11.0)),
+                                                        TextSpan(
+                                                            text:
+                                                                '${widget.fullnameAssign}',
+                                                            style: const TextStyle(
+                                                                color:
+                                                                    Colors.grey,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                                fontSize:
+                                                                    12.0)),
+                                                      ],
+                                                    ),
+                                                  )),
+                                        Padding(
+                                          padding:
+                                              const EdgeInsets.only(top: 4.0),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                  flex: 6,
+                                                  child: (widget.content ==
+                                                              null ||
+                                                          widget.content == "")
+                                                      ? Text(
+                                                          _parseHtmlString(widget
+                                                              .contentSystem),
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: TextStyle(
+                                                              color: colors,
+                                                              fontSize:
+                                                                  textMini))
+                                                      : Text(
+                                                          _parseHtmlString(
+                                                              widget.content),
+                                                          maxLines: 1,
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                          style: TextStyle(
+                                                              color: colors,
+                                                              fontSize:
+                                                                  textMini))),
+                                              const Expanded(child: Text(''))
                                             ],
                                           ),
                                         )
-                                      : RichText(
-                                          text: TextSpan(
-                                            style: DefaultTextStyle.of(context)
-                                                .style,
-                                            children: <TextSpan>[
-                                              const TextSpan(
-                                                  text: 'by ',
-                                                  style: TextStyle(
-                                                      // fontWeight:
-                                                      //     FontWeight.bold,
-                                                      fontSize: 12.0)),
-                                              TextSpan(
-                                                  text:
-                                                      '${widget.fullnameContact}',
-                                                  style: const TextStyle(
-                                                      color: Colors.grey,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontSize: 12.0)),
-                                              const TextSpan(
-                                                  text: ' assign to ',
-                                                  style: TextStyle(
-                                                      fontSize: 11.0)),
-                                              TextSpan(
-                                                  text:
-                                                      '${widget.fullnameAssign}',
-                                                  style: const TextStyle(
-                                                      color: Colors.grey,
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                      fontSize: 12.0)),
-                                            ],
-                                          ),
-                                        )),
-                              Padding(
-                                padding: const EdgeInsets.only(top: 4.0),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                        flex: 6,
-                                        child: (widget.content == null ||
-                                                widget.content == "")
-                                            ? Text(
-                                                _parseHtmlString(
-                                                    widget.contentSystem),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                    color: colors,
-                                                    fontSize: textMini))
-                                            : Text(
-                                                _parseHtmlString(
-                                                    widget.content),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                    color: colors,
-                                                    fontSize: textMini))),
-                                    const Expanded(child: Text(''))
+                                      ],
+                                    ),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          vertical: 3.0),
+                                      child: Row(
+                                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(children: [
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  right: 5.0),
+                                              child: Container(
+                                                  decoration: BoxDecoration(
+                                                      color: buildColor(),
+                                                      border: Border.all(
+                                                          width: 0.5,
+                                                          color:
+                                                              Colors.black26),
+                                                      borderRadius:
+                                                          const BorderRadius.all(
+                                                              Radius.circular(
+                                                                  8.0))),
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                          vertical: 3.0,
+                                                          horizontal: 6.0),
+                                                  child: Text(
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      widget.status
+                                                          .toUpperCase(),
+                                                      style: const TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 10.0))),
+                                            ),
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  right: 5.0),
+                                              child: Container(
+                                                  decoration: BoxDecoration(
+                                                      border: Border.all(
+                                                          color:
+                                                              Colors.black26),
+                                                      borderRadius:
+                                                          const BorderRadius
+                                                                  .all(
+                                                              Radius.circular(
+                                                                  8.0))),
+                                                  padding: const EdgeInsets
+                                                          .symmetric(
+                                                      vertical: 0.0,
+                                                      horizontal: 1.0),
+                                                  child: colorPriotiry()),
+                                            ),
+                                            Container(
+                                                decoration: BoxDecoration(
+                                                    borderRadius:
+                                                        const BorderRadius.all(
+                                                            Radius.circular(
+                                                                8.0)),
+                                                    border: Border.all(
+                                                        color: Colors.black26,
+                                                        width: 1.0)),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 3.0,
+                                                        horizontal: 6.0),
+                                                child: Text(
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    "${widget.channel}",
+                                                    style: const TextStyle(
+                                                        color: Colors.black26,
+                                                        fontSize: 10.0))),
+                                          ]),
+                                          widget.type == ""
+                                              ? const SizedBox()
+                                              : _buildItem(
+                                                  widget.type.toString()),
+                                        ],
+                                      ),
+                                    ),
                                   ],
                                 ),
-                              )
-                            ],
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 3.0),
-                            child: Row(
-                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 5.0),
-                                    child: Container(
-                                        decoration: BoxDecoration(
-                                            color: buildColor(),
-                                            border: Border.all(
-                                                width: 0.5,
-                                                color: Colors.black26),
-                                            borderRadius:
-                                                const BorderRadius.all(
-                                                    Radius.circular(8.0))),
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 3.0, horizontal: 6.0),
-                                        child: Text(
-                                            overflow: TextOverflow.ellipsis,
-                                            widget.status.toUpperCase(),
-                                            style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 10.0))),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 5.0),
-                                    child: Container(
-                                        decoration: BoxDecoration(
-                                            border: Border.all(
-                                                color: Colors.black26),
-                                            borderRadius:
-                                                const BorderRadius.all(
-                                                    Radius.circular(8.0))),
-                                        padding: const EdgeInsets.symmetric(
-                                            vertical: 0.0, horizontal: 1.0),
-                                        child: colorPriotiry()),
-                                  ),
-                                  Container(
-                                      decoration: BoxDecoration(
-                                          borderRadius: const BorderRadius.all(
-                                              Radius.circular(8.0)),
-                                          border: Border.all(
-                                              color: Colors.black26,
-                                              width: 1.0)),
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 3.0, horizontal: 6.0),
-                                      child: Text(
-                                          overflow: TextOverflow.ellipsis,
-                                          "${widget.channel}",
-                                          style: const TextStyle(
-                                              color: Colors.black26,
-                                              fontSize: 10.0))),
-                                ]),
-                                widget.type == ""
-                                    ? const SizedBox()
-                                    : _buildItem(widget.type.toString()),
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
+                          ]),
                     ),
-                  ),
-                ]),
-              ],
-            ),
-          ),
-        ],
-      ),
-      // ),
-    );
+                  ],
+                ),
+              ),
+            ],
+          ));
+    });
   }
 
   _buildItemChaCon(String type) {

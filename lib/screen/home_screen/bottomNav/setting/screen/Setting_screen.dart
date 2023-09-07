@@ -71,7 +71,7 @@ class _SettingScreenState extends State<SettingScreen> {
     });
   }
 
-  void removeToken() async {
+  Future<void> removeToken() async {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
     FirebaseTokenRepository()
@@ -117,6 +117,7 @@ class _SettingScreenState extends State<SettingScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Text(
@@ -124,10 +125,7 @@ class _SettingScreenState extends State<SettingScreen> {
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
-          Expanded(
-            child: widget,
-            flex: 2,
-          )
+          Expanded(child: widget, flex: 2)
         ],
       ),
     );
@@ -200,6 +198,8 @@ class _SettingScreenState extends State<SettingScreen> {
     return (deviceToken == null) ? "" : deviceToken;
   }
 
+  String? data;
+
   getSIP(String value, String tokenFirebase) async {
     String platformDevice = await getPlatform();
     String parseData = DecryptionUtil.DecryptAES(value);
@@ -207,6 +207,9 @@ class _SettingScreenState extends State<SettingScreen> {
     String sipProxy = decodedData['pr'];
     String port = '${decodedData['wss']}';
     String ext = decodedData['u'];
+    setState(() {
+      data = ext;
+    });
     String password = decodedData['p'];
     String domain = decodedData['d'];
     String platform = platformDevice;
@@ -240,7 +243,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
-    PreferenceUtils.init();
     var user = User.fromJson(userMap);
 
     String value = '-';
@@ -407,8 +409,8 @@ class _SettingScreenState extends State<SettingScreen> {
                             shape: const StadiumBorder(),
                             primary: kGreenColor,
                           ),
-                          onPressed: () {
-                            removeToken();
+                          onPressed: () async {
+                            await removeToken();
                           },
                           child: const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 5),

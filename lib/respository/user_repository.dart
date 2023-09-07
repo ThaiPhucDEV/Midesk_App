@@ -36,7 +36,6 @@ class UserRepository {
   }
 
   Future<String> login(String username, String password) async {
-    PreferenceUtils.init();
     print(loginUrl);
     Response response = await _dio.post(loginUrl, data: {
       "email": username,
@@ -50,5 +49,4 @@ class UserRepository {
     // print(user.toString());
     return jsonInput['data']['access_token'];
   }
-  
 }

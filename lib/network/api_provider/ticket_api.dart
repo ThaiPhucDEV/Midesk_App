@@ -167,7 +167,7 @@ class TicketAPI {
         case "High":
           idPri = "2";
           break;
-        case "Medium":
+        case "Normal":
           idPri = "3";
           break;
         case "Low":
@@ -222,8 +222,7 @@ class TicketAPI {
           'filed': 'tag,createby',
           'order_by': 'id:desc,groupid:desc',
           'search': 'assign_agent<=>$assigneeId',
-          'search_or':
-              'status<like>pending,status<like>open,status<like>new,createby<=>$assigneeId'
+          'search_or': 'status<like>pending,status<like>open,status<like>new'
         };
         // == params2[subfield]
         url = 'v2/getall/ticket';
@@ -297,6 +296,7 @@ class TicketAPI {
     }
     print('[PARAM]: $params');
     try {
+      params.addAll(subfield);
       var res = await _apiDioHttpProvider.dioGetRequest(
           (isFilterAdvance) ? ConstantBase.filterTicketAPI : url,
           params: params);

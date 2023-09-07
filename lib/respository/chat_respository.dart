@@ -30,7 +30,6 @@ class ChatRepository {
         paramss = params;
       } else if (index == 1) {
         //:{{url}}api/v3/comment?page=1&limit=10&search=name<like>facebook&order by =id:desc
-
         var params = {
           "page": page,
           "limit": 10,

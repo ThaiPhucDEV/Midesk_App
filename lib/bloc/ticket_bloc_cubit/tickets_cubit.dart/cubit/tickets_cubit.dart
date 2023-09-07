@@ -6,6 +6,7 @@ import 'package:midesk/model/home/contacts/ticket_contact.dart';
 import 'package:midesk/model/home/ticket/ticket/ticket_model.dart';
 import 'package:midesk/model/home/ticket/ticket/tickets.dart';
 import 'package:midesk/respository/ticket_repository.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:tiengviet/tiengviet.dart';
 
@@ -22,14 +23,11 @@ class TicketsCubit extends Cubit<TicketsState> {
   final SocketChat socket;
   final TicketRepository repository;
   String? time;
-
   static TicketsFilter valueFilterSelected = TicketsFilter.yourUnresolved;
   TicketsCubit(this.repository, this.socket) : super(TicketsState());
-  int limit = 10;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
   int? idSelectedDepartment;
   int? idSelectedAgent;
-
   Future initLabelTag() async {
     await TagService().deleteFile();
     await repository.getTagsRepo().then((value) async {
@@ -37,6 +35,15 @@ class TicketsCubit extends Cubit<TicketsState> {
       await TagService().writeFile(data);
       // return readData;
     });
+  }
+
+  resetPin() {
+    var data = PreferenceUtils.setBool('showPin', false);
+    print('showPinn $data');
+    PreferenceUtils.remove('idTicketPin');
+    PreferenceUtils.remove('ticketId');
+    PreferenceUtils.remove('titleTicketPin');
+    emit(state.copyWith(showPin: false, status: StateStatus.success));
   }
 
   Future<void> searchLocalAgent(String name) async {
@@ -145,6 +152,10 @@ class TicketsCubit extends Cubit<TicketsState> {
     // socket.dispose();
   }
   List dataTotal = [];
+  void hideTime(bool data) {
+    emit(state.copyWith(hideTime: data));
+  }
+
   Future<void> filter(
       {String? time,
       String? priority,
@@ -178,8 +189,8 @@ class TicketsCubit extends Cubit<TicketsState> {
     }
     final data2 = await repository.getTicketFilter(filter, startDate, endDate,
         priority, status, requesterId, assignAgents, departmentId);
-    int lengthTotal = data2['total'] ?? 0;
-    int lengthTo = (data2['to'] ?? lengthTotal);
+    var lengthTotal = data2['total'] ?? 0;
+    var lengthTo = (data2['to'] ?? lengthTotal);
     print("Data::: $data2");
     List<dynamic> ticketsRaw = data2['data'];
     List<Tickets> tickets = [];
@@ -296,6 +307,7 @@ class TicketsCubit extends Cubit<TicketsState> {
   int unsolvedDepartment = 0;
   int notAssignCount = 0;
   int pendingCount = 0;
+
   Future getDataFromLocal() async {
     bool check = false;
     List<Tickets> data = await IsarService().getAllTickets();
@@ -326,6 +338,28 @@ class TicketsCubit extends Cubit<TicketsState> {
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     });
+  }
+
+  int indexx = 0;
+  addItemToPin(Tickets ticket) {
+    var data = state.tickets.toList();
+    data.remove(ticket);
+    data.insert(0, ticket);
+    state.isPin = true;
+    Future.delayed(const Duration(seconds: 3), () {
+      emit(state.copyWith(isPin: false));
+    });
+    emit(state.copyWith(
+        tickets: data,
+        // isPin: state.isPin,
+        isPinTicket: ticket,
+        showPin: state.showPin = true,
+        status: StateStatus.success));
+    PreferenceUtils.setInt('deleteTicket', ticket.isDeleted);
+    PreferenceUtils.setString('titleTicketPin', ticket.title);
+    PreferenceUtils.setInt('idTicketPin', ticket.id);
+    PreferenceUtils.setString('ticketId', ticket.ticketId);
+    PreferenceUtils.setBool('showPin', true);
   }
 
   Future initial(int id) async {
@@ -364,7 +398,7 @@ class TicketsCubit extends Cubit<TicketsState> {
     TicketsCubit.valueFilterSelected = filters ?? TicketsFilter.yourUnresolved;
     state.page = 1;
     await fetchTickets(
-        refresh: refresh ?? true,
+        refresh: refresh ?? false,
         filter: filters,
         id: id,
         time: time,
@@ -476,7 +510,6 @@ class TicketsCubit extends Cubit<TicketsState> {
     emit(state.copyWith(page: 1));
     if (refresh == true) {
       emit(state.copyWith(status: StateStatus.loading, page: 1));
-      limit = 10;
     }
     TicketsCubit.valueFilterSelected = filter ?? TicketsFilter.yourUnresolved;
     String? startDate;
@@ -525,6 +558,13 @@ class TicketsCubit extends Cubit<TicketsState> {
       }
       emit(state.copyWith(
           tickets: data2, status: StateStatus.success, filter: state.filter));
+      // for (Tickets item in data2) {
+      //   if (item.ticketId.contains(state.isPinTicket.ticketId)) {
+      //     state.isPinTicket = item;
+      //     emit(state.copyWith(isPinTicket: item));
+      //   }
+      // }
+      // emit(state.copyWith(isPinTicket: state.isPinTicket));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(status: StateStatus.failure, message: error));
     }).onError((UnauthorisedException error, stackTrace) {

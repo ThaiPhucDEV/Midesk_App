@@ -9,6 +9,361 @@ part of 'ChatMessage.dart';
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
 
+extension GetTimeStampChatCollection on Isar {
+  IsarCollection<TimeStampChat> get timeStampChats => this.collection();
+}
+
+const TimeStampChatSchema = CollectionSchema(
+  name: r'TimeStampChat',
+  id: -5653614247342632321,
+  properties: {
+    r'timestamp': PropertySchema(
+      id: 0,
+      name: r'timestamp',
+      type: IsarType.long,
+    )
+  },
+  estimateSize: _timeStampChatEstimateSize,
+  serialize: _timeStampChatSerialize,
+  deserialize: _timeStampChatDeserialize,
+  deserializeProp: _timeStampChatDeserializeProp,
+  idName: r'id',
+  indexes: {},
+  links: {},
+  embeddedSchemas: {},
+  getId: _timeStampChatGetId,
+  getLinks: _timeStampChatGetLinks,
+  attach: _timeStampChatAttach,
+  version: '3.1.0+1',
+);
+
+int _timeStampChatEstimateSize(
+  TimeStampChat object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  return bytesCount;
+}
+
+void _timeStampChatSerialize(
+  TimeStampChat object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeLong(offsets[0], object.timestamp);
+}
+
+TimeStampChat _timeStampChatDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = TimeStampChat(
+    id: id,
+    timestamp: reader.readLongOrNull(offsets[0]) ?? 0,
+  );
+  return object;
+}
+
+P _timeStampChatDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readLongOrNull(offset) ?? 0) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+Id _timeStampChatGetId(TimeStampChat object) {
+  return object.id;
+}
+
+List<IsarLinkBase<dynamic>> _timeStampChatGetLinks(TimeStampChat object) {
+  return [];
+}
+
+void _timeStampChatAttach(
+    IsarCollection<dynamic> col, Id id, TimeStampChat object) {}
+
+extension TimeStampChatQueryWhereSort
+    on QueryBuilder<TimeStampChat, TimeStampChat, QWhere> {
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterWhere> anyId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+}
+
+extension TimeStampChatQueryWhere
+    on QueryBuilder<TimeStampChat, TimeStampChat, QWhereClause> {
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterWhereClause> idEqualTo(
+      Id id) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: id,
+        upper: id,
+      ));
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterWhereClause> idNotEqualTo(
+      Id id) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            )
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            )
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterWhereClause> idGreaterThan(
+      Id id,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.greaterThan(lower: id, includeLower: include),
+      );
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterWhereClause> idLessThan(
+      Id id,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.lessThan(upper: id, includeUpper: include),
+      );
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterWhereClause> idBetween(
+    Id lowerId,
+    Id upperId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerId,
+        includeLower: includeLower,
+        upper: upperId,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+}
+
+extension TimeStampChatQueryFilter
+    on QueryBuilder<TimeStampChat, TimeStampChat, QFilterCondition> {
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterFilterCondition> idEqualTo(
+      Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterFilterCondition>
+      idGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterFilterCondition> idLessThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterFilterCondition> idBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterFilterCondition>
+      timestampEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'timestamp',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterFilterCondition>
+      timestampGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'timestamp',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterFilterCondition>
+      timestampLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'timestamp',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterFilterCondition>
+      timestampBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'timestamp',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+}
+
+extension TimeStampChatQueryObject
+    on QueryBuilder<TimeStampChat, TimeStampChat, QFilterCondition> {}
+
+extension TimeStampChatQueryLinks
+    on QueryBuilder<TimeStampChat, TimeStampChat, QFilterCondition> {}
+
+extension TimeStampChatQuerySortBy
+    on QueryBuilder<TimeStampChat, TimeStampChat, QSortBy> {
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterSortBy> sortByTimestamp() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'timestamp', Sort.asc);
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterSortBy>
+      sortByTimestampDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'timestamp', Sort.desc);
+    });
+  }
+}
+
+extension TimeStampChatQuerySortThenBy
+    on QueryBuilder<TimeStampChat, TimeStampChat, QSortThenBy> {
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterSortBy> thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterSortBy> thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterSortBy> thenByTimestamp() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'timestamp', Sort.asc);
+    });
+  }
+
+  QueryBuilder<TimeStampChat, TimeStampChat, QAfterSortBy>
+      thenByTimestampDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'timestamp', Sort.desc);
+    });
+  }
+}
+
+extension TimeStampChatQueryWhereDistinct
+    on QueryBuilder<TimeStampChat, TimeStampChat, QDistinct> {
+  QueryBuilder<TimeStampChat, TimeStampChat, QDistinct> distinctByTimestamp() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'timestamp');
+    });
+  }
+}
+
+extension TimeStampChatQueryProperty
+    on QueryBuilder<TimeStampChat, TimeStampChat, QQueryProperty> {
+  QueryBuilder<TimeStampChat, int, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<TimeStampChat, int, QQueryOperations> timestampProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'timestamp');
+    });
+  }
+}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
 extension GetChatMessageCollection on Isar {
   IsarCollection<ChatMessage> get chatMessages => this.collection();
 }
@@ -87,14 +442,8 @@ const ChatMessageSchema = CollectionSchema(
       name: r'seen',
       type: IsarType.bool,
     ),
-    r'tag': PropertySchema(
-      id: 14,
-      name: r'tag',
-      type: IsarType.objectList,
-      target: r'Tags',
-    ),
     r'type': PropertySchema(
-      id: 15,
+      id: 14,
       name: r'type',
       type: IsarType.string,
     )
@@ -105,8 +454,15 @@ const ChatMessageSchema = CollectionSchema(
   deserializeProp: _chatMessageDeserializeProp,
   idName: r'id',
   indexes: {},
-  links: {},
-  embeddedSchemas: {r'Tags': TagsSchema},
+  links: {
+    r'tag': LinkSchema(
+      id: 7111550669979967257,
+      name: r'tag',
+      target: r'Tags',
+      single: false,
+    )
+  },
+  embeddedSchemas: {},
   getId: _chatMessageGetId,
   getLinks: _chatMessageGetLinks,
   attach: _chatMessageAttach,
@@ -129,14 +485,6 @@ int _chatMessageEstimateSize(
   bytesCount += 3 + object.message.length * 3;
   bytesCount += 3 + object.name.length * 3;
   bytesCount += 3 + object.phone.length * 3;
-  bytesCount += 3 + object.tag.length * 3;
-  {
-    final offsets = allOffsets[Tags]!;
-    for (var i = 0; i < object.tag.length; i++) {
-      final value = object.tag[i];
-      bytesCount += TagsSchema.estimateSize(value, offsets, allOffsets);
-    }
-  }
   bytesCount += 3 + object.type.length * 3;
   return bytesCount;
 }
@@ -161,13 +509,7 @@ void _chatMessageSerialize(
   writer.writeString(offsets[11], object.name);
   writer.writeString(offsets[12], object.phone);
   writer.writeBool(offsets[13], object.seen);
-  writer.writeObjectList<Tags>(
-    offsets[14],
-    allOffsets,
-    TagsSchema.serialize,
-    object.tag,
-  );
-  writer.writeString(offsets[15], object.type);
+  writer.writeString(offsets[14], object.type);
 }
 
 ChatMessage _chatMessageDeserialize(
@@ -177,29 +519,22 @@ ChatMessage _chatMessageDeserialize(
   Map<Type, List<int>> allOffsets,
 ) {
   final object = ChatMessage(
-    assign_name: reader.readString(offsets[0]),
-    avatar: reader.readString(offsets[1]),
-    channel: reader.readString(offsets[2]),
-    datecreate: reader.readLong(offsets[3]),
-    email: reader.readString(offsets[4]),
-    flag: reader.readLong(offsets[5]),
-    groupid: reader.readLong(offsets[6]),
+    assign_name: reader.readStringOrNull(offsets[0]) ?? '',
+    avatar: reader.readStringOrNull(offsets[1]) ?? '',
+    channel: reader.readStringOrNull(offsets[2]) ?? '',
+    datecreate: reader.readLongOrNull(offsets[3]) ?? 0,
+    email: reader.readStringOrNull(offsets[4]) ?? '',
+    flag: reader.readLongOrNull(offsets[5]) ?? -1,
+    groupid: reader.readLongOrNull(offsets[6]) ?? 0,
     id: id,
-    id_channel: reader.readString(offsets[7]),
+    id_channel: reader.readStringOrNull(offsets[7]) ?? '',
     id_key: reader.readStringOrNull(offsets[8]) ?? '',
-    id_page: reader.readString(offsets[9]),
-    message: reader.readString(offsets[10]),
-    name: reader.readString(offsets[11]),
-    phone: reader.readString(offsets[12]),
-    seen: reader.readBool(offsets[13]),
-    tag: reader.readObjectList<Tags>(
-          offsets[14],
-          TagsSchema.deserialize,
-          allOffsets,
-          Tags(),
-        ) ??
-        [],
-    type: reader.readString(offsets[15]),
+    id_page: reader.readStringOrNull(offsets[9]) ?? '',
+    message: reader.readStringOrNull(offsets[10]) ?? '',
+    name: reader.readStringOrNull(offsets[11]) ?? '',
+    phone: reader.readStringOrNull(offsets[12]) ?? '',
+    seen: reader.readBoolOrNull(offsets[13]) ?? false,
+    type: reader.readStringOrNull(offsets[14]) ?? '',
   );
   return object;
 }
@@ -212,43 +547,35 @@ P _chatMessageDeserializeProp<P>(
 ) {
   switch (propertyId) {
     case 0:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 1:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 2:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 3:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 4:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 5:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? -1) as P;
     case 6:
-      return (reader.readLong(offset)) as P;
+      return (reader.readLongOrNull(offset) ?? 0) as P;
     case 7:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 8:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 9:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 10:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 11:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 12:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 13:
-      return (reader.readBool(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 14:
-      return (reader.readObjectList<Tags>(
-            offset,
-            TagsSchema.deserialize,
-            allOffsets,
-            Tags(),
-          ) ??
-          []) as P;
-    case 15:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -259,11 +586,13 @@ Id _chatMessageGetId(ChatMessage object) {
 }
 
 List<IsarLinkBase<dynamic>> _chatMessageGetLinks(ChatMessage object) {
-  return [];
+  return [object.tag];
 }
 
 void _chatMessageAttach(
-    IsarCollection<dynamic> col, Id id, ChatMessage object) {}
+    IsarCollection<dynamic> col, Id id, ChatMessage object) {
+  object.tag.attach(col, col.isar.collection<Tags>(), r'tag', id);
+}
 
 extension ChatMessageQueryWhereSort
     on QueryBuilder<ChatMessage, ChatMessage, QWhere> {
@@ -1908,94 +2237,6 @@ extension ChatMessageQueryFilter
     });
   }
 
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagLengthEqualTo(int length) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'tag',
-        length,
-        true,
-        length,
-        true,
-      );
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> tagIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'tag',
-        0,
-        true,
-        0,
-        true,
-      );
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'tag',
-        0,
-        false,
-        999999,
-        true,
-      );
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagLengthLessThan(
-    int length, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'tag',
-        0,
-        true,
-        length,
-        include,
-      );
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagLengthGreaterThan(
-    int length, {
-    bool include = false,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'tag',
-        length,
-        include,
-        999999,
-        true,
-      );
-    });
-  }
-
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
-      tagLengthBetween(
-    int lower,
-    int upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.listLength(
-        r'tag',
-        lower,
-        includeLower,
-        upper,
-        includeUpper,
-      );
-    });
-  }
-
   QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> typeEqualTo(
     String value, {
     bool caseSensitive = true,
@@ -2129,17 +2370,69 @@ extension ChatMessageQueryFilter
 }
 
 extension ChatMessageQueryObject
+    on QueryBuilder<ChatMessage, ChatMessage, QFilterCondition> {}
+
+extension ChatMessageQueryLinks
     on QueryBuilder<ChatMessage, ChatMessage, QFilterCondition> {
-  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> tagElement(
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> tag(
       FilterQuery<Tags> q) {
     return QueryBuilder.apply(this, (query) {
-      return query.object(q, r'tag');
+      return query.link(q, r'tag');
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagLengthEqualTo(int length) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'tag', length, true, length, true);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> tagIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'tag', 0, true, 0, true);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'tag', 0, false, 999999, true);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagLengthLessThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'tag', 0, true, length, include);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagLengthGreaterThan(
+    int length, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'tag', length, include, 999999, true);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      tagLengthBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.linkLength(r'tag', lower, includeLower, upper, includeUpper);
     });
   }
 }
-
-extension ChatMessageQueryLinks
-    on QueryBuilder<ChatMessage, ChatMessage, QFilterCondition> {}
 
 extension ChatMessageQuerySortBy
     on QueryBuilder<ChatMessage, ChatMessage, QSortBy> {
@@ -2712,12 +3005,6 @@ extension ChatMessageQueryProperty
   QueryBuilder<ChatMessage, bool, QQueryOperations> seenProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'seen');
-    });
-  }
-
-  QueryBuilder<ChatMessage, List<Tags>, QQueryOperations> tagProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'tag');
     });
   }
 

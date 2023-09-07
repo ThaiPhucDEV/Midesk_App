@@ -10,7 +10,6 @@ class AppEnvironment {
   String url = dotenv.get('PRD_URL', fallback: '');
   String url_chat_base_prd = dotenv.get('SOCKET_URL_PRD', fallback: '');
   String url_view_base_prd = dotenv.get('SOCKET_URL_VIEW_PRD', fallback: '');
-
   //DEV
   String url_dev = dotenv.get('DEV_URL', fallback: '');
   String url_chat_base = dotenv.get('SOCKET_URL', fallback: '');
@@ -23,7 +22,7 @@ class AppEnvironment {
     if (kReleaseMode) {
       return url;
     } else {
-      return url_dev;
+      return url;
     }
   }
 

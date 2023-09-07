@@ -15,7 +15,7 @@ class SocketTicket {
 
   openSocket(String urls) {
     print('success initSocketTicket $urls');
-    return _socket = io.io(serverUrlTicketPrd, {
+    return _socket = io.io(urls, {
       "transports": ['websocket'],
       "autoConnect": false
     });
