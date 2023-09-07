@@ -167,7 +167,6 @@ class _SettingScreenState extends State<SettingScreen> {
     PreferenceUtils.remove('ticketId');
     PreferenceUtils.remove('showPin');
     PreferenceUtils.remove('deleteTicket');
-    // PreferenceUtils.clear();
 
     print("delete token,isturnon,registerfailed");
   }

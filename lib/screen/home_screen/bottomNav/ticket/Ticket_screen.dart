@@ -568,13 +568,13 @@ class TicketScreenState extends State<TicketScreen> {
                                             } else if (state
                                                 .isPinTicket.ticketId
                                                 .contains('')) {
+                                              print('doing PreferenceUtils');
                                               int id = PreferenceUtils.getInt(
                                                       'idTicketPin') ??
                                                   -1;
                                               String payload = id.toString();
                                               String newId =
                                                   payload.replaceAll('#', "");
-                                              deleteTicketPrefe;
                                               Navigator.pushNamed(
                                                   context,
                                                   RoutePaths
