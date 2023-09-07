@@ -44,7 +44,6 @@ class _SettingScreenState extends State<SettingScreen> {
     // TODO: implement initState
     super.initState();
     _initPackageInfo();
-    PreferenceUtils.init();
     _authBloc = context.read<AuthenticationBloc>();
     checkStatus();
   }
@@ -62,18 +61,22 @@ class _SettingScreenState extends State<SettingScreen> {
     });
   }
 
-  void removeToken() async {
+  Future<void> removeToken() async {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
-    await FirebaseTokenRepository()
-        .deleteToken(deviceId, data.data_user.agent_id)
-        .whenComplete(() {
-      print("UnRegister Device to Server Success! ");
-    });
     _authBloc.add(AuthenticationLoggedOut());
+    await FirebaseTokenRepository()
+        .deleteToken(deviceId, data.data_user.agent_id);
+    PreferenceUtils.remove('token');
     PreferenceUtils.remove('RegisterFailed');
-    PreferenceUtils.remove('isTurnOn')
-        .then((value) => print("Remove token isTurnOn success"));
+    PreferenceUtils.remove('isTurnOn');
+    PreferenceUtils.remove('titleTicketPin');
+    PreferenceUtils.remove('idTicketPin');
+    PreferenceUtils.remove('ticketId');
+    PreferenceUtils.remove('showPin');
+    PreferenceUtils.remove('deleteTicket');
+
+    print("delete token,isturnon,registerfailed");
   }
 
   // get UniqueDevice
@@ -108,6 +111,7 @@ class _SettingScreenState extends State<SettingScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(
             child: Text(
@@ -115,10 +119,7 @@ class _SettingScreenState extends State<SettingScreen> {
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
-          Expanded(
-            child: widget,
-            flex: 2,
-          )
+          Expanded(child: widget, flex: 2)
         ],
       ),
     );
@@ -183,6 +184,8 @@ class _SettingScreenState extends State<SettingScreen> {
     return (deviceToken == null) ? "" : deviceToken;
   }
 
+  String? data;
+
   getSIP(String value, String tokenFirebase) async {
     print('\n=================================================\n');
     print(value);
@@ -192,6 +195,9 @@ class _SettingScreenState extends State<SettingScreen> {
     String sipProxy = decodedData['pr'];
     String port = '${decodedData['wss']}';
     String ext = decodedData['u'];
+    setState(() {
+      data = ext;
+    });
     String password = decodedData['p'];
     String domain = decodedData['d'];
     String platform = platformDevice;
@@ -225,7 +231,6 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   Widget _buildBody(BuildContext context) {
-    PreferenceUtils.init();
     var user = User.fromJson(userMap);
 
     String value = '-';
@@ -326,7 +331,9 @@ class _SettingScreenState extends State<SettingScreen> {
                                   ),
                                   Expanded(
                                     child: Text(
-                                      '${userData.extension.isEmpty ? 'Unkown' : userData.extension}',
+                                      userData.extension == ""
+                                          ? "Unknow"
+                                          : userData.extension,
                                       style: const TextStyle(fontSize: 15),
                                     ),
                                   ),
@@ -419,8 +426,8 @@ class _SettingScreenState extends State<SettingScreen> {
                             shape: const StadiumBorder(),
                             primary: kGreenColor,
                           ),
-                          onPressed: () {
-                            removeToken();
+                          onPressed: () async {
+                            await removeToken();
                           },
                           child: const Padding(
                             padding: EdgeInsets.symmetric(horizontal: 5),

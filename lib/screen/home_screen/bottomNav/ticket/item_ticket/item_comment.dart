@@ -305,10 +305,9 @@ class _ItemCommentState extends State<ItemComment> {
 
   @override
   Widget build(BuildContext context) {
-    print("[DEBUG TICKET DETAIL]  ${widget.title}");
     return InkWell(
       onTap: () {
-        cubit.changeVisible(payload: true);
+        // cubit.changeVisible(payload: true);
       },
       child: Container(
         decoration: BoxDecoration(

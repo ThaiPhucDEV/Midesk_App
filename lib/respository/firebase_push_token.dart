@@ -6,19 +6,20 @@ import '../network/rest_api.dart';
 
 class FirebaseTokenRepository {
   Future insertToken(String token, String platform, String deviceId,
-      String deviceName, int? userId) async {
+      String deviceName, int? userId, String? extension) async {
     final apiDioHttpProvider = DioHttpProvider();
     Map<String, dynamic>? params = {
       "deviceId": deviceId,
       "userId": userId,
       "deviceName": deviceName,
       "token": token,
-      "extension": 3000,
+      "extension": extension,
       "platform": platform
     };
     print('dioPost Method insertToken');
     final response = await apiDioHttpProvider
         .dioPostRequest(ConstantBase.addTokenFirebase, params: params);
+    print('response insert Token $response');
     return response;
   }
 
@@ -28,7 +29,6 @@ class FirebaseTokenRepository {
       "deviceId": deviceId,
       "userId": userId,
     };
-
     final response = await apiDioHttpProvider
         .dioDeleteRequest(ConstantBase.deleteTokenFirebase, params: params);
     return response;
@@ -40,7 +40,7 @@ class FirebaseTokenRepository {
       final apiDioHttpProvider = DioHttpProvider();
       final response =
           await apiDioHttpProvider.dioGetRequest(ConstantBase.getUserConfigSIP);
-      print(response);
+      print('fetchUserConfig success: ' + response.toString());
       return response;
     } on AppException catch (e) {
       // if (e.errorCode == 403 || e.errorCode == '403') {

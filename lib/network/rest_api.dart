@@ -208,7 +208,7 @@ class DioHttpProvider {
 
   Future<dynamic> dioPostRequest(String? constantBase,
       {body, Map<String, dynamic>? params}) async {
-    print("dioPostRequest $url");
+    print("dioPostRequest $url + $constantBase + $params");
     var responseJson;
     Map<String, String> headers = {
       'Content-Type': 'application/json',
@@ -267,7 +267,7 @@ class DioHttpProvider {
   Future<dynamic> dioDeleteRequest(String constantBase,
       {body, Map<String, dynamic>? params}) async {
     var responseJson;
-    print('dioPostRequest $url' + constantBase.toString() + params.toString());
+    print("dioDeleteRequest $url + $constantBase + $params");
     try {
       Response res = await dio!.delete(
         constantBase,

@@ -85,38 +85,37 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
   }
 
   _buildAvatar(BuildContext context) {
-    return Align(
-      child: Container(
-        width: 100.0,
-        height: 100.0,
-        margin: EdgeInsets.only(top: 10.0),
-        child: Stack(children: [
-          ClipOval(
-            child: Image.asset('assets/images/kh1.png'),
-            // maxRadius: 70.0,
-          ),
-          // Positioned(
-          //   top: 65.0,
-          //   left: 60.0,
-          //   child: Container(
-          //     width: 35.0,
-          //     height: 35.0,
-          //     decoration: BoxDecoration(
-          //         color: Color.fromARGB(255, 223, 219, 219),
-          //         borderRadius: BorderRadius.all(Radius.circular(15.0))),
-          //     child: IconButton(
-          //       icon: Icon(Icons.camera_alt_rounded, size: 20),
-          //       onPressed: () {
-          //         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          //           content: Text('Upload image!'),
-          //           behavior: SnackBarBehavior.floating,
-          //         ));
-          //       },
-          //     ),
-          //   ),
-          // )
-        ]),
-      ),
+    return Container(
+      alignment: Alignment.center,
+      width: 100.0,
+      height: 100.0,
+      margin: const EdgeInsets.only(top: 50.0, bottom: 20.0),
+      child: Stack(children: [
+        ClipOval(
+          child: Image.asset('assets/images/kh1.png'),
+          // maxRadius: 70.0,
+        ),
+        // Positioned(
+        //   top: 65.0,
+        //   left: 60.0,
+        //   child: Container(
+        //     width: 35.0,
+        //     height: 35.0,
+        //     decoration: BoxDecoration(
+        //         color: Color.fromARGB(255, 223, 219, 219),
+        //         borderRadius: BorderRadius.all(Radius.circular(15.0))),
+        //     child: IconButton(
+        //       icon: Icon(Icons.camera_alt_rounded, size: 20),
+        //       onPressed: () {
+        //         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        //           content: Text('Upload image!'),
+        //           behavior: SnackBarBehavior.floating,
+        //         ));
+        //       },
+        //     ),
+        //   ),
+        // )
+      ]),
     );
   }
 
@@ -191,6 +190,11 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
 
   _buildStyleTitle(String title) => Text(title,
       style: const TextStyle(fontWeight: FontWeight.bold, color: k9E9E9E));
+  bool isValidEmail(String email) {
+    String emailPattern = r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$';
+    RegExp regExp = RegExp(emailPattern);
+    return regExp.hasMatch(email);
+  }
 
   _buildTextFormField({required controller, required TextInputType type}) {
     return Padding(
@@ -207,9 +211,9 @@ class _ScreenNewContactState extends State<ScreenNewContact> {
               return 'Phone must be more than 9 characters';
             }
             if (type == TextInputType.text &&
-                !value.contains("@") &&
+                isValidEmail(value) == false &&
                 value.isNotEmpty) {
-              return "Email should contains @";
+              return "Email format is wrong, Please check again !";
             }
           },
           onChanged: (_) {},
@@ -235,7 +239,7 @@ _buildTextFormFieldPhone({required controller, required TextInputType type}) {
         controller: controller,
         style: const TextStyle(fontWeight: FontWeight.bold),
         validator: (value) {
-          if (value == null) {
+          if (value == null || value.isEmpty) {
             return 'Please enter value';
           } else if (value.length < 10 || value.length > 15) {
             return 'Phone must be more than 10 characters and less than 15';
@@ -243,7 +247,7 @@ _buildTextFormFieldPhone({required controller, required TextInputType type}) {
           if (type == TextInputType.text &&
               !value.contains("@") &&
               value.isNotEmpty) {
-            return "Email should contains @";
+            return "Email must contain @";
           }
         },
         onChanged: (_) {},

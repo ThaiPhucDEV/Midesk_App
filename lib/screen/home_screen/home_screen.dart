@@ -57,9 +57,10 @@ class _HomeScreenState extends State<HomeScreen> {
     String? deviceId = await _getId();
     String? deviceName = await _getDeviceName();
     //add DEVICE to firebase
+
     await FirebaseTokenRepository()
         .insertToken(deviceToken, platformDevice, deviceId!, deviceName!,
-            data.data_user.agent_id)
+            data.data_user.agent_id, data.data_user.extension)
         .then((value) => {
               print("###### PRINT SUCCSESSFULLY PUSH TOKEN TO SERVER ######"),
               print(value),
@@ -72,7 +73,6 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> initSIPUser() async {
     await FirebaseTokenRepository().fetchUserConfig().then((value) {
       print("value['data']['encrypted'] $value");
-      print(value['data']['encrypted']);
       getSIP(value['data']['encrypted']).onError((error, stackTrace) {
         PreferenceUtils.setBool('isTurnOn', false);
         var data = PreferenceUtils.getBool("isTurnOn");
@@ -119,7 +119,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Map<String, dynamic> decodedData = jsonDecode(parseData);
     print('\n=================================================\n');
 
-    print(parseData);
+    print('parseData $parseData');
     print(decodedData['d']);
     String sipProxy = decodedData['pr'];
     String port = decodedData['wss'];
@@ -140,7 +140,6 @@ class _HomeScreenState extends State<HomeScreen> {
     scrollController = ScrollController();
     //logout();
     init();
-    PreferenceUtils.init();
     cubitDetail = context.read<TicketDetailCubit>();
 
     super.initState();

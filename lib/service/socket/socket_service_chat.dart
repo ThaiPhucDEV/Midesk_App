@@ -10,12 +10,19 @@ import 'package:midesk/utils/preference_utils.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../network/rest_api.dart';
+import '../../utils/app_env.dart';
 
 class SocketChat {
-  io.Socket _socket = io.io(serverUrlChat, {
-    "transports": ['websocket'],
-    "autoConnect": true
-  });
+  // static final SocketChat _socket = SocketChat._internal();
+  // factory SocketChat() {
+  //   return _socket;
+  // }
+  // SocketChat._internal();
+  late String url = AppEnvironment().getSocketURL('chat');
+  late io.Socket _socket;
+  SocketChat() {
+    _socket = openSocket(url);
+  }
   String _userName = '';
 
   String? get userId => _socket.id;
@@ -154,6 +161,7 @@ class SocketChat {
 
       print("=============== sendMessage =================== + $formData");
       _socket.emit('SEND_MESSAGE_SOCIAL', formData);
+      print('url socket chat $url');
     } catch (e) {
       print("=============== sendMessage Error =================== + $e");
     }
@@ -243,5 +251,13 @@ class SocketChat {
   void dispose() {
     print('===dispore/disconnect socket====');
     _socket.dispose();
+  }
+
+  openSocket(String urls) {
+    print('success initSocketChat $urls');
+    return _socket = io.io(urls, {
+      "transports": ['websocket'],
+      "autoConnect": false
+    });
   }
 }

@@ -172,6 +172,8 @@ class AppString {
   static const String textLastUpdate = 'Last update date';
   static const String textToday = 'Today';
   static const String textYesterday = 'Yesterday';
+  static const String txtYes = 'Yes';
+  static const String txtNo = 'No';
   static const String text3daysago = '3 days ago';
   static const String text7daysago = '7 days ago';
   static const String textLastMonth = 'Last month';

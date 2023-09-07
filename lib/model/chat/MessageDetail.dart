@@ -87,7 +87,7 @@ class BaseMessenger {
 
   @override
   String toString() {
-    return 'BaseMessenger(channel: $channel, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, userId: $userId, createdBy: $createdBy)';
+    return 'BaseMessenger(channel: $channel, avatar: $avatar, message: $message, groupid: $groupid, pageId: $pageId, keyId: $keyId, idKey: $idKey, userId: $userId, createdBy: $createdBy, id: $id, reply: $reply, replyby: $replyby, name: $name, item: $item, datecreate: $datecreate, sender: $sender)';
   }
 }
 
@@ -120,8 +120,9 @@ class ZaloMessenger extends BaseMessenger {
         item: json['item'] ?? 'text',
         sender: json['sender'] ?? '',
         // avatar: json['avatar'] ??
-        avatar: json['zalo_avatar'] ??
-            json['avatar'] ??
+        avatar: json['avatar'] ??
+            json['zalo_avatar'] ??
+            "" ??
             'https://dev2022.midesk.vn/upload/images/userthumb/no_user_photo-v1.jpg',
         channel: json['channel'] ?? '',
         message: json['message'] ?? '',
@@ -648,7 +649,9 @@ class Content {
 
     return Content(
       title: json["title"] ?? "",
-      assignAgent: AssignAgent.fromJson(json["assign_agent"]),
+      assignAgent: json["assign_agent"] != null
+          ? AssignAgent.fromJson(json["assign_agent"])
+          : AssignAgent.empty(),
       status: json["status"],
       createby: AssignAgent.fromJson(json["createby"]),
       priority: Priority.fromJson(json["priority"]),
@@ -675,7 +678,7 @@ class AssignAgent {
     required this.id,
     required this.name,
   });
-
+  AssignAgent.empty({this.id = '', this.name = ''});
   String id;
   String name;
 
@@ -690,6 +693,7 @@ class AssignTeam {
     required this.id,
     required this.name,
   });
+  AssignTeam.empty({this.id = -1, this.name = ''});
 
   int id;
   String name;

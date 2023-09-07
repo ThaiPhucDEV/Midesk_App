@@ -256,9 +256,9 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                         color: checkMute ? Colors.white : Colors.grey[350],
                       ),
                       onPressed: () {
-                        MifoneSdkFlutter.instance.handleMute(checkMute);
                         setState(() {
                           checkMute = !checkMute;
+                          MifoneSdkFlutter.instance.handleMute(checkMute);
                         });
                       },
                       text: 'Micro'),

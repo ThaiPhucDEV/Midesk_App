@@ -2,13 +2,14 @@
 import 'package:isar/isar.dart';
 part 'tags.g.dart';
 
-@embedded
+// @embedded
+@collection
 class Tags {
   // final Id id = Isar.autoIncrement;
-  final int idTag;
+  final Id idTag;
   final String name;
   final String color;
-   
+
   const Tags.empty({this.idTag = -1, this.name = "", this.color = '#FF0000'});
   Tags({this.idTag = -1, this.name = "", this.color = '#FF0000'});
 

@@ -103,22 +103,22 @@ class _MyAppState extends State<MyApp> {
   final customersRepo = ContactsRepo();
   final seemoreRepo = SeemoreRepository();
   final notifiRepo = NotificationRepo();
-  final socket = SocketChat();
+  final socketChat = SocketChat();
+  final socketTicket = SocketTicket();
   ScrollController scrollController = ScrollController();
   @override
   void initState() {
     _firebase.init();
     super.initState();
+    PreferenceUtils.init();
   }
 
   @override
   Widget build(BuildContext context) {
-    PreferenceUtils.init();
-
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketsCubit>(
-            create: (context) => TicketsCubit(ticketRepo, socket),
+            create: (context) => TicketsCubit(ticketRepo, socketChat),
             // lazy: false,
             child: TicketScreen(scrollController: scrollController)),
         BlocProvider<ShowhidebottomCubit>(
@@ -127,11 +127,11 @@ class _MyAppState extends State<MyApp> {
             child: TicketScreen(scrollController: scrollController)),
         BlocProvider<TicketDetailCubit>(
             create: (context) => TicketDetailCubit(
-                ticketRepo, seemoreRepo, SocketTicket(), socket),
+                ticketRepo, seemoreRepo, socketTicket, socketChat),
             // lazy: false,
             child: TicketScreen(scrollController: scrollController)),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(SocketChat()),
+            create: (context) => ChatCubit(socketChat),
             child: ChatsScreen(
               SIPUAHelper(),
             )),
@@ -142,7 +142,7 @@ class _MyAppState extends State<MyApp> {
             create: (context) => SettingCubit(SettingRepo()),
             child: ContactScreen()),
         BlocProvider<NotificationCubit>(
-            create: (context) => NotificationCubit(notifiRepo, socket)),
+            create: (context) => NotificationCubit(notifiRepo, socketChat)),
         BlocProvider<TicketNewCubit>(
           create: (context) => TicketNewCubit(
             ticketRepo: ticketRepo,
@@ -164,7 +164,7 @@ class _MyAppState extends State<MyApp> {
           child: const ScreenNewContact(),
         ),
         BlocProvider<NotificationCubit>(
-          create: (context) => NotificationCubit(notifiRepo, socket),
+          create: (context) => NotificationCubit(notifiRepo, socketChat),
           child: const HomeScreen(),
         )
       ],

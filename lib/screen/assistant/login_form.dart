@@ -7,6 +7,7 @@ import 'package:midesk/bloc/login_bloc/login_bloc.dart';
 import 'package:midesk/bloc/login_bloc/login_event.dart';
 import 'package:midesk/bloc/login_bloc/login_state.dart';
 import 'package:midesk/respository/user_repository.dart';
+import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../theme/image.dart';
@@ -213,6 +214,9 @@ class _LoginFormState extends State<LoginForm> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10, 0, 10, 0),
                     child: TextField(
+                      onChanged: (data) {
+                        PreferenceUtils.setString("email", data);
+                      },
                       controller: Urtext,
                       decoration: InputDecoration(
                         errorText: _isUserError! ? _userError : null,
@@ -226,6 +230,16 @@ class _LoginFormState extends State<LoginForm> {
                       alignment: AlignmentDirectional.centerEnd,
                       children: <Widget>[
                         TextField(
+                          onChanged: (value) {
+                            PreferenceUtils.setString("password", value);
+                            // var _remeberMe =
+                            //     PreferenceUtils.getBool("remember_me") ?? false;
+                            // if (_remeberMe) {
+                            //   setState(() {
+                            //     _isChecked = true;
+                            //   });
+                            // }
+                          },
                           controller: Passkeys,
                           obscureText: showpassword,
                           decoration: InputDecoration(
@@ -328,22 +342,22 @@ class _LoginFormState extends State<LoginForm> {
                       ),
                     ],
                   ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Checkbox(
-                        checkColor: Colors.white,
-                        value: isCustomDomain,
-                        shape: const CircleBorder(),
-                        onChanged: (value) {
-                          setState(() {
-                            isCustomDomain = value!;
-                          });
-                        },
-                      ),
-                      const Text("Use custom domain"),
-                    ],
-                  )
+                  // Row(
+                  //   crossAxisAlignment: CrossAxisAlignment.center,
+                  //   children: [
+                  //     Checkbox(
+                  //       checkColor: Colors.white,
+                  //       value: isCustomDomain,
+                  //       shape: const CircleBorder(),
+                  //       onChanged: (value) {
+                  //         setState(() {
+                  //           isCustomDomain = value!;
+                  //         });
+                  //       },
+                  //     ),
+                  //     const Text("Use custom domain"),
+                  //   ],
+                  // )
                   // BlocBuilder<LoginBloc, LoginState>(
                   //   buildWhen: (prev, curr) {
                   //     return curr is ToggleCustomDomainState;
