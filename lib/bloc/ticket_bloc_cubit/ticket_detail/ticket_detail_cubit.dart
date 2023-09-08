@@ -18,7 +18,6 @@ import '../../../model/home/ticket/ticket/category.dart';
 import '../../../model/home/ticket/ticket/tags.dart';
 import '../../../model/home/ticket/ticket/ticket_socket.dart';
 import '../../../model/user/User.dart';
-import '../../../respository/firebase_push_token.dart';
 import '../../../service/file_local_txt/read_write_category.dart';
 import '../../../service/file_local_txt/read_write_label.dart';
 import '../../../service/file_local_txt/read_write_tag.dart';
@@ -44,7 +43,6 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   initSocketChat() {
-    print("[DEBUG] RESULT Init Socket Chat");
     var data = User.fromJson(userMap);
     dynamic idAgent = data.data_user.agent_id;
     socketChat.connect();
@@ -52,16 +50,13 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       (data) {
         idTickett = data[0]['ticket_id'];
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
-        print('[DEBUG] RESULT SOCKET ALERT UPDATE + $rs');
 
         idTickett = data[0]['ticket_id'];
         if (idTickett == state.ticket.id) {
           if (idAgent == rs.createby.id) {
-             print('[DEBUG] RESULT SOCKET ALERT UPDATE false');
             emit(state.copyWith(checkLoad: false));
           } else {
             emit(state.copyWith(checkLoad: true));
-             print('[DEBUG] RESULT SOCKET ALERT UPDATE true');
           }
         }
       },

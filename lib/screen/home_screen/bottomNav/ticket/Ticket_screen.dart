@@ -380,7 +380,7 @@ class TicketScreenState extends State<TicketScreen> {
                   ShowHideBottomBar(
                     scrollController: widget.scrollController!,
                     height: Platform.isIOS
-                        ? (SizeExtension.safeBlockVertical! * 15)
+                        ? (SizeExtension.safeBlockVertical! * 12)
                         : state.hideTime == true
                             ? 70
                             : 110,

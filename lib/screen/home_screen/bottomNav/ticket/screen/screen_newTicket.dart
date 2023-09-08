@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/libs/item_loading.dart';
 import 'package:midesk/action/actionStatus.dart';
@@ -26,6 +28,7 @@ import '../../../../../model/home/ticket/ticket/category.dart';
 import '../../../../../model/user/User.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
+import '../../setting/screen/Setting_screen.dart';
 
 enum NewScreen { newticket, ticketprofile }
 
@@ -2050,43 +2053,44 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               buttonHeight: 30,
               itemHeight: 30,
             ),
-            // BlocBuilder<TicketNewCubit, TicketNewState>(
-            //   builder: (context, state) {
-            //     return Container(
-            //       padding: EdgeInsets.only(left: 8.0),
-            //       // width: 150,
-            //       child: DropdownButton2(
-            //         dropdownMaxHeight: 100,
-            //         offset: const Offset(0.0, 10.0),
-            //         // icon: SvgPicture.asset('assets/icon/thunder-icon.svg',
-            //         //     width: 18),
-            //         value: state.dataMic,
-            //         items: <DropdownMenuItem>[
-            //           for (var i in state.micros)
-            //             DropdownMenuItem<String>(
-            //               child: Container(
-            //                 child: Text(
-            //                   i,
-            //                   maxLines: 2,
-            //                   overflow: TextOverflow.ellipsis,
-            //                 ),
-            //                 width: 80,
-            //               ),
-            //               value: i,
-            //             )
-            //         ],
-            //         onChanged: (data) {
-            //           cubit.changeDataMic(data);
-            //           edittingTitle.text = cubit.changeTitle(data);
-            //           edittingAnswer.text = cubit.changeEdittingAnswer(data);
-            //         },
-            //       ),
-            //     );
-            //   },
-            // )
+            BlocBuilder<TicketNewCubit, TicketNewState>(
+              builder: (context, state) {
+                return Container(
+                  padding: EdgeInsets.only(left: 8.0),
+                  // width: 150,
+                  child: DropdownButton2(
+                    dropdownMaxHeight: 100,
+                    offset: const Offset(0.0, 10.0),
+                    // icon: SvgPicture.asset('assets/icon/thunder-icon.svg',
+                    //     width: 18),
+                    value: state.dataMic,
+                    items: <DropdownMenuItem>[
+                      for (var i in state.micros)
+                        DropdownMenuItem<String>(
+                          child: Container(
+                            child: Text(
+                              i,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            width: 80,
+                          ),
+                          value: i,
+                        )
+                    ],
+                    onChanged: (data) {
+                      cubit.changeDataMic(data);
+                      edittingTitle.text = cubit.changeTitle(data);
+                      edittingAnswer.text = cubit.changeEdittingAnswer(data);
+                    },
+                  ),
+                );
+              },
+            )
           ],
         ),
       );
+  final HtmlEditorController controller = HtmlEditorController();
   _buildBottom(BuildContext context, TicketNewState state) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2104,32 +2108,200 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               children: [
                 _offsetPopup(),
                 Container(
-                  color: kWhiteColor,
-                  child: TextFormField(
-                    onChanged: (value) {
-                      if (value.isEmpty) {
-                        cubit.isSend(false);
-                      } else {
-                        cubit.isSend(true);
-                      }
-                    },
-                    controller: edittingAnswer,
-                    maxLines: 3,
-                    minLines: 1,
-                    decoration: InputDecoration(
-                      focusedBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey[350]!)),
-                      enabledBorder: UnderlineInputBorder(
-                          borderSide: BorderSide(color: Colors.grey[350]!)),
-                      contentPadding:
-                          const EdgeInsets.symmetric(horizontal: 10),
-                      hintText: AppString.textEnteradescription,
-                      hintStyle:
-                          const TextStyle(fontSize: 13.0, color: kD9D9D9),
-                      border: InputBorder.none,
-                    ),
-                  ),
-                ),
+                    color: kWhiteColor,
+                    child: state.dataMic == "Báo giá"
+                        ? TextFormField(
+                            onChanged: (value) {
+                              if (value.isEmpty) {
+                                cubit.isSend(false);
+                              } else {
+                                cubit.isSend(true);
+                              }
+                            },
+                            controller: edittingAnswer,
+                            maxLines: 3,
+                            minLines: 1,
+                            decoration: InputDecoration(
+                              focusedBorder: UnderlineInputBorder(
+                                  borderSide:
+                                      BorderSide(color: Colors.grey[350]!)),
+                              enabledBorder: UnderlineInputBorder(
+                                  borderSide:
+                                      BorderSide(color: Colors.grey[350]!)),
+                              contentPadding:
+                                  const EdgeInsets.symmetric(horizontal: 10),
+                              hintText: AppString.textEnteradescription,
+                              hintStyle: const TextStyle(
+                                  fontSize: 13.0, color: kD9D9D9),
+                              border: InputBorder.none,
+                            ),
+                          )
+                        : GestureDetector(
+                            onTap: () {
+                              if (!kIsWeb) {
+                                controller.clearFocus();
+                              }
+                            },
+                            child: Container(
+                              height: 200,
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: <Widget>[
+                                    HtmlEditor(
+                                      controller: controller,
+                                      htmlEditorOptions: HtmlEditorOptions(
+                                        hint: 'Your text here...',
+                                        shouldEnsureVisible: true,
+                                        initialText:
+                                            HtmlEditorExampleState.dataFake,
+                                      ),
+                                      htmlToolbarOptions: HtmlToolbarOptions(
+                                        toolbarItemHeight: 20,
+                                        toolbarPosition: ToolbarPosition
+                                            .aboveEditor, //by default
+                                        toolbarType: ToolbarType
+                                            .nativeScrollable, //by default
+                                        onButtonPressed: (ButtonType type,
+                                            bool? status,
+                                            Function? updateStatus) {
+                                          print(
+                                              "button '${describeEnum(type)}' pressed, the current selected status is $status");
+                                          return true;
+                                        },
+                                        onDropdownChanged: (DropdownType type,
+                                            dynamic changed,
+                                            Function(dynamic)?
+                                                updateSelectedItem) {
+                                          print(
+                                              "dropdown '${describeEnum(type)}' changed to $changed");
+                                          return true;
+                                        },
+                                        mediaLinkInsertInterceptor:
+                                            (String url, InsertFileType type) {
+                                          print(url);
+                                          return true;
+                                        },
+                                        mediaUploadInterceptor:
+                                            (PlatformFile file,
+                                                InsertFileType type) async {
+                                          print(file.name); //filename
+                                          print(file.size); //size in bytes
+                                          print(file
+                                              .extension); //file extension (eg jpeg or mp4)
+                                          return true;
+                                        },
+                                      ),
+                                      otherOptions: OtherOptions(height: 350),
+                                      callbacks: Callbacks(onBeforeCommand:
+                                              (String? currentHtml) {
+                                        print(
+                                            'html before change is $currentHtml');
+                                      }, onChangeContent: (String? changed) {
+                                        print('content changed to $changed');
+                                      }, onChangeCodeview: (String? changed) {
+                                        print('code changed to $changed');
+                                      }, onChangeSelection:
+                                              (EditorSettings settings) {
+                                        print(
+                                            'parent element is ${settings.parentElement}');
+                                        print(
+                                            'font name is ${settings.fontName}');
+                                      }, onDialogShown: () {
+                                        print('dialog shown');
+                                      }, onEnter: () {
+                                        print('enter/return pressed');
+                                      }, onFocus: () {
+                                        print('editor focused');
+                                      }, onBlur: () {
+                                        print('editor unfocused');
+                                      }, onBlurCodeview: () {
+                                        print(
+                                            'codeview either focused or unfocused');
+                                      }, onInit: () {
+                                        print('init');
+                                      },
+                                          //this is commented because it overrides the default Summernote handlers
+                                          /*onImageLinkInsert: (String? url) {
+                                                    print(url ?? "unknown url");
+                                                  },
+                                                  onImageUpload: (FileUpload file) async {
+                                                    print(file.name);
+                                                    print(file.size);
+                                                    print(file.type);
+                                                    print(file.base64);
+                                                  },*/
+                                          onImageUploadError: (FileUpload? file,
+                                              String? base64Str,
+                                              UploadError error) {
+                                        print(describeEnum(error));
+                                        print(base64Str ?? '');
+                                        if (file != null) {
+                                          print(file.name);
+                                          print(file.size);
+                                          print(file.type);
+                                        }
+                                      }, onKeyDown: (int? keyCode) {
+                                        print('$keyCode key downed');
+                                        print(
+                                            'current character count: ${controller.characterCount}');
+                                      }, onKeyUp: (int? keyCode) {
+                                        print('$keyCode key released');
+                                      }, onMouseDown: () {
+                                        print('mouse downed');
+                                      }, onMouseUp: () {
+                                        print('mouse released');
+                                      }, onNavigationRequestMobile:
+                                              (String url) {
+                                        print(url);
+                                        return NavigationActionPolicy.ALLOW;
+                                      }, onPaste: () {
+                                        print('pasted into editor');
+                                      }, onScroll: () {
+                                        print('editor scrolled');
+                                      }),
+                                      plugins: [
+                                        SummernoteAtMention(
+                                            getSuggestionsMobile:
+                                                (String value) {
+                                              var mentions = <String>[
+                                                'test1',
+                                                'test2',
+                                                'test3'
+                                              ];
+                                              return mentions
+                                                  .where((element) =>
+                                                      element.contains(value))
+                                                  .toList();
+                                            },
+                                            mentionsWeb: [
+                                              'test1',
+                                              'test2',
+                                              'test3'
+                                            ],
+                                            onSelect: (String value) {
+                                              print(value);
+                                            }),
+                                      ],
+                                    ),
+                                    // TextButton(
+                                    //   style: TextButton.styleFrom(
+                                    //       backgroundColor: Theme.of(context)
+                                    //           .colorScheme
+                                    //           .secondary),
+                                    //   onPressed: () {
+                                    //     controller.insertHtml(
+                                    //         HtmlEditorExampleState.dataFake);
+                                    //   },
+                                    //   child: Text('Insert HTML',
+                                    //       style:
+                                    //           TextStyle(color: Colors.white)),
+                                    // ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          )),
               ],
             )),
         if (state.images.isNotEmpty) //&& _files.isEmpty
