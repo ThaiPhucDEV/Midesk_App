@@ -19,10 +19,11 @@ class _ScreenWebViewState extends State<ScreenWebView> {
       Completer<WebViewController>();
   @override
   Widget build(BuildContext context) {
+    print("[WEB_VIEW]");
     return Scaffold(
       appBar: AppBar(
           leading: IconButton(
-            icon: Icon(Icons.keyboard_backspace_rounded),
+            icon: const Icon(Icons.keyboard_backspace_rounded),
             onPressed: () {
               Navigator.pop(context);
             },

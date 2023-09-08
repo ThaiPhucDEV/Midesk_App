@@ -30,7 +30,7 @@ class ConstantBase {
   static String getQuickChat = 'v3/quickchat?'; // Future getQuickChat
   static String closeChat = 'v3/chat/close/';
   // Contact
-  static String getContacts = 'v3/contact';
+  static String getContacts = 'v2/contact';
 
   // Notification
   static String maskReadAll = 'v2/notification/ViewAll/';

@@ -9,7 +9,7 @@ class NotificationAPI {
   final _apiDioHttpProvider = DioHttpProvider();
 
   Future<dynamic> fetchNotificationsAPI({required int id, int page = 1}) async {
-    var param = {'order_by': 'id:desc', 'page': page};
+    var param = {'order_by': 'id:desc', 'page': page, 'limit': 10};
     try {
       // return _apiDioHttpProvider.dioGetRequestWithV2('notification/$id',
       //     params: param);

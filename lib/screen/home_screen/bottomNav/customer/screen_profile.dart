@@ -7,6 +7,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -75,12 +76,8 @@ class _ScreenProfileState extends State<ScreenProfile> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    // ContextService.init(context);
-    //helper!.addSipUaHelperListener(this);
-    //initialSIPVoip();
     cubit = context.read<ContactsCubit>();
     cubit.getRelationships();
-    // cubit.assignNewData(state.contact);
     cubit.getOwners();
     cubit.getTags();
     cubit.getGroup();
@@ -106,6 +103,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
 
   @override
   Widget build(BuildContext context) {
+    print("[CHECK REGISTER] ${MifoneSdkFlutter.instance.getRegisteredState()}");
     return BlocConsumer<ContactsCubit, ContactsState>(
       listener: (context, state) {
         if (state.status == StateStatusContact.actionSuccess) {
@@ -657,15 +655,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                           ]);
                     });
               } else {
-                bool dataCall = PreferenceUtils.getBool('isTurnOn') ?? false;
-                if (dataCall == true) {
-                  customSnackBar(context, number);
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text(AppString.checkCallRegisterFailed),
-                      behavior: SnackBarBehavior.floating,
-                      backgroundColor: Colors.red));
-                }
+                customSnackBar(context, number);
               }
               // customSnackBar(context,number);
             },
@@ -1518,11 +1508,6 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                   color: Colors.grey[300],
                                 ),
                                 child: Row(children: [
-                                  // Container(
-                                  //   width: 30,
-                                  //   height: 30,
-                                  //   color: item.color.HextoColor(),
-                                  // ),
                                   Expanded(
                                     child: Container(
                                       padding: const EdgeInsets.all(10.0),
@@ -1577,54 +1562,135 @@ class _ScreenProfileState extends State<ScreenProfile> {
   }
 
   customSnackBar(BuildContext context, String phone) {
-    print('\n==============================================\n');
-    print(phone);
-    showAdaptiveActionSheet(
-      context: context,
-      title: Text(
-        'Would you like to call the ($phone)',
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 16.0, color: Colors.black),
-      ),
-      androidBorderRadius: 30,
-      actions: <BottomSheetAction>[
-        BottomSheetAction(
-            title: const Text(
-              'Call by phone',
-              style: TextStyle(color: Colors.blue, fontSize: 18),
-            ),
-            onPressed: (context) async {
-              final url = 'tel:$phone';
-              if (await canLaunch(url)) {
-                await launch(url);
-              } else {
-                throw 'Không thể gọi số điện thoại $url';
-              }
-            }),
-        BottomSheetAction(
-            title: const Text(
-              'Call by MiDesk',
-              style: TextStyle(color: Colors.blue, fontSize: 18),
-            ),
-            onPressed: (context) {
-              Navigator.of(context).pop();
-              _handleCall(phone);
-            }),
-      ],
-      cancelAction: CancelAction(title: const Text('Cancel')),
-    );
+    if (MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED")) {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          'Would you like to call the ($phone)',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: const Text(
+                'Call by phone',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+        ],
+        cancelAction: CancelAction(title: const Text('Cancel')),
+      );
+    } else {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          'Would you like to call the ($phone)',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: const Text(
+                'Call by phone',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+          BottomSheetAction(
+              title: const Text(
+                'Call by MiDesk',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) {
+                Navigator.of(context).pop();
+                _handleCall(phone);
+              }),
+        ],
+        cancelAction: CancelAction(title: const Text('Cancel')),
+      );
+    }
   }
 
   _handleCall(String phone) {
-    MifoneSdkFlutter.instance.makeCall(phone);
-    Navigator.push(
-        context,
-        CupertinoPageRoute(
-          builder: (context) => CallScreenWidget(phone),
-        ));
+    if (MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED")) {
+      Fluttertoast.showToast(
+        msg: "User is not logged in connection!",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 1,
+        backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } else if (MifoneSdkFlutter.instance
+        .getRegisteredState()
+        .contains("RegistrationStateEnum.REGISTERED")) {
+      MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
+      Navigator.push(
+          context,
+          CupertinoPageRoute(
+            builder: (context) => CallScreenWidget(phone),
+          ));
+    }
   }
 
   bool isValidPhoneNumber(String phoneNumber) {
     return RegExp(r'^\d{10,11}$').hasMatch(phoneNumber);
   }
+}
+
+BottomSheetAction buildActionBottom(String phone, String title, bool isHiden) {
+  if (MifoneSdkFlutter.instance
+          .getRegisteredState()
+          .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+      MifoneSdkFlutter.instance
+          .getRegisteredState()
+          .contains("RegistrationStateEnum.NONE") ||
+      MifoneSdkFlutter.instance
+          .getRegisteredState()
+          .contains("RegistrationStateEnum.UNREGISTERED")) {}
+  return BottomSheetAction(
+      title: Text(
+        title,
+        style: const TextStyle(color: Colors.blue, fontSize: 18),
+      ),
+      onPressed: (context) async {
+        final url = 'tel:$phone';
+        if (await canLaunch(url)) {
+          await launch(url);
+        } else {
+          throw 'Không thể gọi số điện thoại $url';
+        }
+      });
 }

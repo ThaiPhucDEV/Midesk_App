@@ -135,7 +135,7 @@ class DataUser {
         lastname: jsonData['lastname'] ?? "",
         fullname: jsonData['fullname'] ?? "",
         level: jsonData['level'] ?? "",
-        extension: jsonData['extension'] ?? "");
+        extension: jsonData['extension'] ?? "Empty Extension");
   }
   Map<String, dynamic> toJson() {
     return {

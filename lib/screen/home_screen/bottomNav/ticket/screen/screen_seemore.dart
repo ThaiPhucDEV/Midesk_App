@@ -7,18 +7,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/components/text_customize.dart';
 import 'package:midesk/constants.dart';
 import 'package:midesk/libs/debounce.dart';
 import 'package:midesk/libs/item_loading.dart';
-import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/component/shimmer.dart';
 import '../../../../../accessories/size/scale_size.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../utils/app_string.dart';
 import '../../../../../utils/preference_utils.dart';
-import '../../../../navigation/router.dart';
 import '../item_ticket/item_tag.dart';
 
 class SeemoreScreen extends StatefulWidget {

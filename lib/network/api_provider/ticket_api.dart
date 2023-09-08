@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_interpolation_to_compose_strings, avoid_print
+
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
@@ -129,6 +131,7 @@ class TicketAPI {
       'page': page,
       'limit': limit,
       'order_by': "id:desc",
+      'sub_field': 'field:detail,field:contact,field:creator,field:assign'
     };
 
     bool isFilterAdvance = false;
@@ -192,8 +195,6 @@ class TicketAPI {
 
     Map<String, dynamic> params2 = {};
     url = 'v2/ticket';
-    print('is filter advance: $isFilterAdvance');
-    print("Filter curr: $filter");
     switch (filter) {
       case TicketsFilter.unassigned:
         params2 = {
@@ -293,7 +294,7 @@ class TicketAPI {
       default:
         break;
     }
-    print('filter current: $filter');
+    print('[PARAM]: $params');
     try {
       params.addAll(subfield);
       var res = await _apiDioHttpProvider.dioGetRequest(

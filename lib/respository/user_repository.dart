@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'dart:convert' show jsonDecode, jsonEncode;
-import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/model/user/User.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -45,8 +45,8 @@ class UserRepository {
     Map<String, dynamic> jsonInput = jsonDecode(response.toString());
     String user = jsonEncode(User.fromJson(jsonInput['data']));
     PreferenceUtils.setString("profile", user);
-    print('------USER-------');
-    print(user.toString());
+    // print('------USER-------');
+    // print(user.toString());
     return jsonInput['data']['access_token'];
   }
 }

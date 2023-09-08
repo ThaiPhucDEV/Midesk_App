@@ -17,17 +17,14 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
 
 import '../../components/text_customize.dart';
-import '../../libs/src/sip_ua_helper.dart';
 import '../../libs/widgets/empty_data_widget.dart';
 import '../../service/socket/socket_service_chat.dart';
 import '../../utils/app_string.dart';
 import '../home_screen/bottomNav/ticket/component/shimmer.dart';
 
 class ChatsScreen extends StatefulWidget {
-  final SIPUAHelper? _helper;
   ScrollController? scrollController;
-  ChatsScreen(
-    this._helper, {
+  ChatsScreen({
     this.scrollController,
     Key? key,
   }) : super(key: key);
@@ -36,16 +33,13 @@ class ChatsScreen extends StatefulWidget {
 }
 
 class _ChatsScreenState extends State<ChatsScreen>
-    with TickerProviderStateMixin
-    implements SipUaHelperListener {
+    with TickerProviderStateMixin {
   late TabController _tabbarController;
   final int _selectedIndex = 1;
   bool extend = false;
   bool tokenExpired = false;
   bool rmIcons = false;
   Color colors = const Color.fromARGB(255, 223, 221, 221);
-  SIPUAHelper? get helper => widget._helper;
-  late RegistrationState registerState;
   final NavigationService navigationService = locator<NavigationService>();
   Timer? timer;
   late ChatCubit _cubit;
@@ -65,14 +59,6 @@ class _ChatsScreenState extends State<ChatsScreen>
         _cubit.loadMoreChats();
       }
     }
-  }
-
-  @override
-  void registrationStateChanged(RegistrationState state) {
-    print("[TAG] + $state");
-    setState(() {
-      registerState = state;
-    });
   }
 
   @override
@@ -107,7 +93,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   @override
   deactivate() {
     super.deactivate();
-    helper!.removeSipUaHelperListener(this);
   }
 
   @override
@@ -244,20 +229,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   Widget _buildBody(BuildContext ctt) {
-    // void onTap(ChatMessage chats) {
-    //   Navigator.push(
-    //     context,
-    //     CupertinoPageRoute(
-    //       builder: (context) => BlocProvider(
-    //         create: (context) => ChatPageCubit(
-    //             SocketChat(), ChatRepository(), TicketRepository()),
-    //         child: ChatPage(chats: chats, idKey: chats.id_key),
-    //       ),
-    //     ),
-    //   ).then((value) {
-    //     _cubit.fetchChats(refresh: false);
-    //   });
-    // }
 
     return RefreshIndicator(onRefresh: () async {
       _cubit.fetchChats(refresh: true);
@@ -319,7 +290,6 @@ class _ChatsScreenState extends State<ChatsScreen>
       }
 
       if (state.status == StateStatus.loaded) {
-        print('SUCCESSSSS Chat');
         return Container(
           color: Colors.white,
           child: Column(
@@ -520,23 +490,5 @@ class _ChatsScreenState extends State<ChatsScreen>
         ],
       ),
     );
-  }
-
-  @override
-  void callStateChanged(Call call, CallState state) {
-    //NO OP
-  }
-
-  @override
-  void transportStateChanged(TransportState state) {}
-
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    // NO OP
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // NO OP
   }
 }

@@ -40,15 +40,10 @@ class FirebaseTokenRepository {
       final apiDioHttpProvider = DioHttpProvider();
       final response =
           await apiDioHttpProvider.dioGetRequest(ConstantBase.getUserConfigSIP);
-      print('fetchUserConfig success: ' + response.toString());
+      print("[DEBUG SIP CONFIG] ${response.toString()}");
       return response;
-    } on AppException catch (e) {
-      // if (e.errorCode == 403 || e.errorCode == '403') {
-      PreferenceUtils.setBool('isTurnOn', false);
-      PreferenceUtils.setBool('RegisterFailed', false);
-      //   print('fetchUserConfig ' + e.toString());
-      // }
-      print('fetchUserConfig ' + e.toString());
+    } catch (e) {
+      print("[DEBUG SIP CONFIG] ${e.toString()}");
     }
   }
 }

@@ -254,7 +254,8 @@ class SocketChat {
   }
 
   openSocket(String urls) {
-    print('success initSocketChat $urls');
+    print('success initSocketChat 1 ${serverUrlTicketPrd}');
+    print('success initSocketChat 2 $urls');
     return _socket = io.io(urls, {
       "transports": ['websocket'],
       "autoConnect": false

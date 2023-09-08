@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
-import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
 import 'package:midesk/screen/home_screen/home_screen.dart';
@@ -24,12 +23,8 @@ class _SplashScreenState extends State<SplashScreen> {
   final UserRepository userRepository;
   _SplashScreenState(this.userRepository);
 
-  final SIPUAHelper helper = SIPUAHelper();
-
   void startTimer() {
-    // Timer(const Duration(seconds: 3), () {
-    navigateUser(); //It will redirect  after 3 seconds
-    // });
+    navigateUser();
   }
 
   @override

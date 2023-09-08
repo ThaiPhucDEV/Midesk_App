@@ -28,7 +28,7 @@ class NotifiScreen extends StatefulWidget {
 class _NotifiScreenState extends State<NotifiScreen> {
   late NotificationCubit cubit;
 
-  final _firebase = ServiceFireBase();
+  //final _firebase = ServiceFireBase();
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   int id = 0;
 
@@ -36,7 +36,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
   void initState() {
     super.initState();
     cubit = context.read<NotificationCubit>();
-    _firebase.init();
+    //_firebase.init();
     // await Firebase.initializeApp();
     FirebaseMessaging.onMessage.listen(firebaseMessagingBackgroundHandler);
     initUser();
@@ -52,7 +52,7 @@ class _NotifiScreenState extends State<NotifiScreen> {
   }
 
   Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-    print("Handling a background message call API NOTIFI: ${message}");
+    print("[FCM] Handling a background message call API NOTIFI: ${message}");
     cubit.fetchNotifications(id: id);
   }
 

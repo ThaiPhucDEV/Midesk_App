@@ -11,8 +11,6 @@ import 'package:midesk/respository/seemore_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../../libs/src/sip_ua_helper.dart';
 import '../../../libs/widgets/advanced_search.dart';
 import '../../../libs/widgets/nested_menu_dialog.dart';
 import '../../../model/home/contacts/contacts.dart';
@@ -46,6 +44,7 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   initSocketChat() {
+    print("[DEBUG] RESULT Init Socket Chat");
     var data = User.fromJson(userMap);
     dynamic idAgent = data.data_user.agent_id;
     socketChat.connect();
@@ -53,14 +52,16 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
       (data) {
         idTickett = data[0]['ticket_id'];
         var rs = Content.fromJson(jsonDecode(data[0]['content']));
-        print('RESULT SOCKET ALERT UPDATE + $rs');
+        print('[DEBUG] RESULT SOCKET ALERT UPDATE + $rs');
 
         idTickett = data[0]['ticket_id'];
         if (idTickett == state.ticket.id) {
           if (idAgent == rs.createby.id) {
+             print('[DEBUG] RESULT SOCKET ALERT UPDATE false');
             emit(state.copyWith(checkLoad: false));
           } else {
             emit(state.copyWith(checkLoad: true));
+             print('[DEBUG] RESULT SOCKET ALERT UPDATE true');
           }
         }
       },
@@ -102,28 +103,28 @@ class TicketDetailCubit extends Cubit<TicketDetailState> {
     return null;
   }
 
-  initSIPUser() async {
-    await FirebaseTokenRepository().fetchUserConfig().then((value) => {
-          print(
-              "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
-          print(value['data']['encrypted']),
-          getSIP(value['data']['encrypted']),
-          print(
-              "############################# [FirebaseTokenRepository] ###############################"),
-        });
-    MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
-      print('STATE FROM REGISTER IS : ${event.state}');
-      if (event.state == RegistrationStateEnum.NONE ||
-          event.state == RegistrationStateEnum.UNREGISTERED) {
-        // isHaveData = true;
-        emit(state.copyWith(isRegistrantionSuccess: false));
-      } else {
-        emit(state.copyWith(isRegistrantionSuccess: true));
-      }
-      print(
-          'isRegistrantionSuccess ' + state.isRegistrantionSuccess.toString());
-    });
-  }
+  // initSIPUser() async {
+  //   await FirebaseTokenRepository().fetchUserConfig().then((value) => {
+  //         print(
+  //             "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
+  //         print(value['data']['encrypted']),
+  //         getSIP(value['data']['encrypted']),
+  //         print(
+  //             "############################# [FirebaseTokenRepository] ###############################"),
+  //       });
+  //   MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
+  //     print('STATE FROM REGISTER IS : ${event.state}');
+  //     if (event.state == RegistrationStateEnum.NONE ||
+  //         event.state == RegistrationStateEnum.UNREGISTERED) {
+  //       // isHaveData = true;
+  //       emit(state.copyWith(isRegistrantionSuccess: false));
+  //     } else {
+  //       emit(state.copyWith(isRegistrantionSuccess: true));
+  //     }
+  //     print(
+  //         'isRegistrantionSuccess ' + state.isRegistrantionSuccess.toString());
+  //   });
+  // }
 
   isRegisterToServer(bool data) async {
     SharedPreferences share = await SharedPreferences.getInstance();

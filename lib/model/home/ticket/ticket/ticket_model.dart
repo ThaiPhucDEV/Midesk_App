@@ -375,7 +375,7 @@ class GetTicketsDetail {
         private: json['private'] ?? -1,
         id: json['id'] ?? 0,
         content: json['content'] ?? "",
-        audio: json['audio'] ?? "null",
+        audio: json['audio'] != null ? json['audio'] : "null",
         tag_content: json['tag_content'] ?? [],
         type: json['type'] ?? "",
         dateCreate: json['datecreate'] ?? -1,
@@ -467,9 +467,9 @@ class GetTicketsCreator {
   factory GetTicketsCreator.fromJson(Map<String, dynamic> json) {
     return GetTicketsCreator(
         id: json['id'] ?? 0,
-        fullname: json['fullname'] ?? "",
-        path: json['path'] ?? "",
-        level: json['level'] ?? "");
+        fullname: json['fullname'] ?? '',
+        path: json['path'] ?? '',
+        level: json['level'] ?? '');
   }
 
   Map<String, dynamic> toJson() {

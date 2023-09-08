@@ -1,3 +1,5 @@
+// ignore_for_file: unused_catch_clause
+
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
@@ -44,6 +46,7 @@ class TicketRepository {
       String? departmentId) async {
     Map<String, dynamic> params = {};
     params['page'] = 1;
+    params['limit'] = 10;
     params['order_by'] = 'id:desc';
 
     if (startDate != null && endDate != null) {

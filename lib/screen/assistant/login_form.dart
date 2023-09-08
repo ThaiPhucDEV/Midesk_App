@@ -265,25 +265,25 @@ class _LoginFormState extends State<LoginForm> {
                   ),
 
                   /////////////AUTHEN FIELD
-                  Visibility(
-                    visible: isCustomDomain,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
-                      child: Stack(
-                        alignment: AlignmentDirectional.centerEnd,
-                        children: <Widget>[
-                          TextField(
-                            controller: customDomainController,
-                            decoration: const InputDecoration(
-                              labelText: "Key",
-                              hintText: "Key",
-                              // suffixIcon: Icon(Icons.key)
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                  // Visibility(
+                  //   visible: isCustomDomain,
+                  //   child: Padding(
+                  //     padding: const EdgeInsets.fromLTRB(10.0, 10.0, 10.0, 0),
+                  //     child: Stack(
+                  //       alignment: AlignmentDirectional.centerEnd,
+                  //       children: <Widget>[
+                  //         TextField(
+                  //           controller: customDomainController,
+                  //           decoration: const InputDecoration(
+                  //             labelText: "Key",
+                  //             hintText: "Key",
+                  //             // suffixIcon: Icon(Icons.key)
+                  //           ),
+                  //         ),
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
 
                   Padding(
                     padding: const EdgeInsets.fromLTRB(10.0, 40.0, 10.0, 10.0),

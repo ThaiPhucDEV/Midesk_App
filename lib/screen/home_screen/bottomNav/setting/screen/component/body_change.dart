@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -74,6 +74,87 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
           },
           builder: (context, state) {
             return Stack(children: [
+              // Container(
+              //   padding: const EdgeInsets.only(top: 30.0),
+              //   child: Column(
+              //     mainAxisSize: MainAxisSize.min,
+              //     children: [
+              //       Platform.isIOS
+              //           ? const Icon(
+              //               Icons.lock_reset,
+              //               size: 60,
+              //               color: Colors.green,
+              //             )
+              //           : SvgPicture.asset(
+              //               'assets/icon/unlockuser.svg',
+              //               width: 80,
+              //               height: 80,
+              //             ),
+              //       const SizedBox(height: 12.0),
+              //       const Text(
+              //         'Change Password',
+              //         style: TextStyle(
+              //             color: Color.fromARGB(255, 82, 82, 82),
+              //             fontSize: 18.0,
+              //             fontWeight: FontWeight.bold),
+              //       ),
+              //       const Padding(
+              //         padding: EdgeInsets.only(top: 12.0),
+              //         child: Text('Enter your new password to reset the old'),
+              //       ),
+              //       const Text('password'),
+              //       Padding(
+              //         padding: const EdgeInsets.symmetric(
+              //             vertical: 12.0, horizontal: 24),
+              //         child: Form(
+              //           key: formkey,
+              //           child: Column(
+              //             mainAxisSize: MainAxisSize.min,
+              //             children: [
+              //               BuildTextField(
+              //                   title: 'Current Password',
+              //                   controller: oldPassCtroller),
+              //               BuildTextField(
+              //                   title: 'New Password',
+              //                   controller: newPassCtroller),
+              //               BuildTextFieldConfirm(
+              //                   title: 'Confirm Password',
+              //                   controller: confirmPassCtroller,
+              //                   controller2: newPassCtroller),
+              //               // BuildTextField(
+              //               //     title: 'Confirm Password',
+              //               //     controller: confirmPassCtroller),
+              //               Container(
+              //                 margin: const EdgeInsets.only(top: 24.0),
+              //                 width: 200,
+              //                 height: 35,
+              //                 child: ElevatedButton(
+              //                     style: ButtonStyle(
+              //                         backgroundColor:
+              //                             MaterialStateProperty.all(kThemeApp),
+              //                         shape: MaterialStateProperty.all<
+              //                                 RoundedRectangleBorder>(
+              //                             RoundedRectangleBorder(
+              //                           borderRadius:
+              //                               BorderRadius.circular(18.0),
+              //                         ))),
+              //                     onPressed: () async {
+              //                       if (formkey.currentState!.validate()) {
+              //                         // cubit.init();
+              //                         await cubit.updatePassword(
+              //                             oldPassCtroller.text,
+              //                             newPassCtroller.text);
+              //                       }
+              //                     },
+              //                     child: const Text('UPDATE PASSWORD')),
+              //               )
+              //             ],
+              //           ),
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
               (state.status == StatusSetting.loading)
                   ? AbsorbPointer(
                       absorbing: true,
@@ -112,7 +193,7 @@ class _BodyChangePasswordState extends State<BodyChangePassword> {
           'Congratulations !',
           style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
-        SizedBox(
+        const SizedBox(
           height: 20,
         ),
         const Text(

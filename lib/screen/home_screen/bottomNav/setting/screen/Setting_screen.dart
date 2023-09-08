@@ -7,6 +7,7 @@ import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/size/size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
@@ -126,18 +127,27 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  late AuthenticationBloc _authBloc;
+  //late AuthenticationBloc _authBloc;
   late String version;
   var userMap = jsonDecode(PreferenceUtils.getString('profile')!);
+  String? valueSip = '';
+  String? userExtension = '';
+  bool checkRegister = false;
+  Timer? _timer;
 
-  bool checkRegister = true;
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
     _initPackageInfo();
-    _authBloc = context.read<AuthenticationBloc>();
     checkStatus();
+  }
+
+  @override
+  void dispose() {
+    // Cancel the timer
+    _timer?.cancel();
+    super.dispose();
   }
 
   Future<void> _initPackageInfo() async {
@@ -156,19 +166,14 @@ class _SettingScreenState extends State<SettingScreen> {
   Future<void> removeToken() async {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
-    _authBloc.add(AuthenticationLoggedOut());
-    await FirebaseTokenRepository()
-        .deleteToken(deviceId, data.data_user.agent_id);
-    PreferenceUtils.remove('token');
-    PreferenceUtils.remove('RegisterFailed');
-    PreferenceUtils.remove('isTurnOn');
-    PreferenceUtils.remove('titleTicketPin');
-    PreferenceUtils.remove('idTicketPin');
-    PreferenceUtils.remove('ticketId');
-    PreferenceUtils.remove('showPin');
-    PreferenceUtils.remove('deleteTicket');
-
-    print("delete token,isturnon,registerfailed");
+    FirebaseTokenRepository()
+        .deleteToken(deviceId!, data.data_user.agent_id)
+        .then((value) => {
+              print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
+              BlocProvider.of<AuthenticationBloc>(context)
+                  .add(AuthenticationLoggedOut()),
+              print("#########################################"),
+            });
   }
 
   // get UniqueDevice
@@ -188,6 +193,7 @@ class _SettingScreenState extends State<SettingScreen> {
   @override
   Widget build(BuildContext context) {
     SizeExtension().init(context);
+
     return Scaffold(
         appBar: AppBar(
             elevation: 0,
@@ -199,7 +205,7 @@ class _SettingScreenState extends State<SettingScreen> {
         body: _buildBody(context));
   }
 
-  Widget info({required String value, required dynamic widget}) {
+  Widget info({required String value1, required dynamic widget}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10.0),
       child: Row(
@@ -207,7 +213,7 @@ class _SettingScreenState extends State<SettingScreen> {
         children: [
           Expanded(
             child: Text(
-              value,
+              value1,
               style: const TextStyle(fontWeight: FontWeight.w500),
             ),
           ),
@@ -218,54 +224,62 @@ class _SettingScreenState extends State<SettingScreen> {
   }
 
   checkStatus() async {
-    // print(
-    //     "[STATUS] ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
-    // if (MifoneSdkFlutter.instance.setRegistrationStateEventListener ) {
-    //  if (TicketDetailCubit.isRegistered) {
-    //   setState(() {
-    //     checkRegister = true;
-    //   });
-    // } else {
-    //   setState(() {
-    //     checkRegister = false;
-    //   });
-    // }
-
-    bool isTurnOn = PreferenceUtils.getBool('isTurnOn') ?? true;
-    print('isTurnOn state: $isTurnOn');
-    checkRegister = isTurnOn;
-    print('checkRegister state: $isTurnOn');
-    // }
+    valueSip = PreferenceUtils.getString('key-sip');
+    if (valueSip != null) {
+      String parseData = DecryptionUtil.DecryptAES(valueSip!);
+      Map<String, dynamic> decodedData = jsonDecode(parseData);
+      userExtension = decodedData['u'] ?? 'Unknown';
+      if (!(MifoneSdkFlutter.instance
+              .getRegisteredState()
+              .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+          MifoneSdkFlutter.instance
+              .getRegisteredState()
+              .contains("RegistrationStateEnum.NONE") ||
+          MifoneSdkFlutter.instance
+              .getRegisteredState()
+              .contains("RegistrationStateEnum.UNREGISTERED"))) {
+        if (mounted) {
+          setState(() {
+            checkRegister = true;
+          });
+        }
+      }
+    } else {
+      checkRegister = false;
+      valueSip = null;
+    }
   }
 
-  Future<void> handleEvent(bool valueChange) async {
-    if (valueChange == false) {
+  void handleEvent() {
+    if (!checkRegister) {
       MifoneSdkFlutter.instance.handleUnregistered();
-      MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
-        print('event.state' + event.state.toString());
-        if (event.state
-            .toString()
-            .contains('RegistrationStateEnum.UNREGISTERED')) {
-          PreferenceUtils.setBool('isTurnOn', false);
-          bool data = PreferenceUtils.getBool('isTurnOn') ?? true;
-          print('data isTurnOn valueChangeisFalse $data');
-        }
+
+      setState(() {
+        checkRegister = false;
       });
     } else {
-      PreferenceUtils.setBool('isTurnOn', true);
-      bool data = PreferenceUtils.getBool('isTurnOn') ?? false;
-      print('data isTurnOn valueChangeisTrue $data');
-      String value = PreferenceUtils.getString('key-sip') ?? "fail";
-      print('=string valuee' + value.toString());
-      // String tokenPushing =
-      //     PreferenceUtils.getString('key-tokenFirebase') ?? "11";
-      getSIP(value, await getDeviceToken());
-      const duration = Duration(seconds: 2);
-      // Timer.periodic(duration, (timer) {
-      // });
-      // checkStatus();
+      String? tokenPushing = PreferenceUtils.getString('key-tokenDevice');
+      if (valueSip == null) {
+        Fluttertoast.showToast(
+          msg: "User has no credentials to connect! Please check again!",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          timeInSecForIosWeb: 1,
+          backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
+        setState(() {
+          checkRegister = false;
+        });
+      } else {
+        getSIP(valueSip!, "");
+        const duration = Duration(seconds: 1);
+        _timer = Timer.periodic(duration, (timer) {
+          checkStatus();
+        });
+      }
     }
-    print('Sự kiện không được xử lý.');
   }
 
   Future<String> getDeviceToken() async {
@@ -279,8 +293,6 @@ class _SettingScreenState extends State<SettingScreen> {
   String? data;
 
   getSIP(String value, String tokenFirebase) async {
-    print('\n=================================================\n');
-    print(value);
     String platformDevice = await getPlatform();
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
@@ -294,10 +306,10 @@ class _SettingScreenState extends State<SettingScreen> {
     String domain = decodedData['d'];
     String platform = platformDevice;
     String appId = 'mitek.midesk.omi.build';
-    String token = tokenFirebase;
+    String token = "null";
     String? deviceName = await _getDeviceName();
     MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-        domain, deviceName!, platform, appId, token, true);
+        domain, deviceName!, platform, appId, token, false);
   }
 
   Future<String?> _getDeviceName() async {
@@ -344,7 +356,7 @@ class _SettingScreenState extends State<SettingScreen> {
     } else {
       name = userData.level;
     }
-    Size size = Size(80, 80);
+
     var checkimg = userData.avatar.isNotEmpty ? true : false;
     return Padding(
       padding: const EdgeInsets.all(8.0),
@@ -364,42 +376,32 @@ class _SettingScreenState extends State<SettingScreen> {
                             padding:
                                 const EdgeInsets.only(top: 8.0, bottom: 15.0),
                             child: CustomizeAvatar(
-                              heigth: size.height,
-                              width: size.width,
+                              heigth: 80,
+                              width: 80,
                               image: userData.avatar,
                             ))
                         : Padding(
                             padding:
                                 const EdgeInsets.only(top: 8.0, bottom: 15.0),
-                            child: Container(
-                              width: size.width,
-                              height: size.height,
-                              decoration: const BoxDecoration(
-                                shape: BoxShape.circle,
-                                image: DecorationImage(
-                                    image: AssetImage(
-                                        'assets/images/userunknow.png'),
-                                    fit: BoxFit.fill),
-                              ),
-                            )
-// ; Image.asset(assets/images/userunknow.png
-                            // 'assets/images/.png',
-                            // height: 80,
-                            // width: 80,
-                            // ),
+                            child: CustomizeAvatar(
+                              heigth: 80,
+                              width: 80,
+                              image:
+                                  'https://cdn-icons-png.flaticon.com/512/3607/3607444.png',
                             ),
+                          ),
                     info(
-                        value: AppString.textName,
+                        value1: AppString.textName,
                         widget: Text(
                           userData.fullname,
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         )),
                     info(
-                        value: AppString.textDepartment,
+                        value1: AppString.textDepartment,
                         widget: Wrap(children: [Text(value)])),
-                    info(value: AppString.textAccountType, widget: Text(name)),
+                    info(value1: AppString.textAccountType, widget: Text(name)),
                     info(
-                        value: AppString.textRoles,
+                        value1: AppString.textRoles,
                         widget: Text('${user.roles.nameRoles.name}')),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -420,15 +422,20 @@ class _SettingScreenState extends State<SettingScreen> {
                                       style: TextStyle(
                                           fontWeight: FontWeight.w500),
                                     ),
+                                    flex: 2,
                                   ),
                                   Expanded(
                                     child: Text(
-                                      userData.extension == ""
-                                          ? "Unknow"
-                                          : userData.extension,
+                                      // checkRegister
+                                      //     ? '${userData.extension}'
+                                      //     : "Unkown",
+                                      userExtension!.isEmpty
+                                          ? "Unknown"
+                                          : "${userExtension}",
                                       style: const TextStyle(fontSize: 15),
                                     ),
-                                  ),
+                                    flex: 2,
+                                  )
                                 ],
                               ),
                             ),
@@ -436,7 +443,7 @@ class _SettingScreenState extends State<SettingScreen> {
                               height: 5,
                             ),
                             Text(
-                              checkRegister ? "Connected" : "Failed",
+                              checkRegister ? "Online" : "Offline",
                               style: const TextStyle(
                                   fontSize: 12, color: Colors.grey),
                             ),
@@ -446,33 +453,9 @@ class _SettingScreenState extends State<SettingScreen> {
                           children: [
                             Switch(
                               value: checkRegister,
-                              onChanged: (value) async {
-                                bool data =
-                                    PreferenceUtils.getBool('RegisterFailed') ??
-                                        true;
-                                if (userData.extension.isEmpty ||
-                                    data == false) {
-                                  setState(() {
-                                    checkRegister = true;
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
-                                            content: Text(AppString
-                                                .checkCallRegisterFailed),
-                                            behavior: SnackBarBehavior.floating,
-                                            backgroundColor: Colors.red));
-                                  });
-                                  Future.delayed(const Duration(seconds: 1),
-                                      () {
-                                    setState(() {
-                                      checkRegister = false;
-                                    });
-                                  });
-                                } else {
-                                  setState(() {
-                                    checkRegister = value;
-                                  });
-                                  handleEvent(checkRegister);
-                                }
+                              onChanged: (value) {
+                                checkRegister = value;
+                                handleEvent();
                               },
                               inactiveTrackColor:
                                   checkRegister ? Colors.green : Colors.grey,
@@ -508,7 +491,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                 builder: (context) => BlocProvider(
                                   create: (context) =>
                                       SettingCubit(SettingRepo()),
-                                  child: ChangePasswordScreen(),
+                                  child: const ChangePasswordScreen(),
                                 ),
                               ));
                         },

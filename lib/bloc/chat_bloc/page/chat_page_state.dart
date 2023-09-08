@@ -56,7 +56,6 @@ class ChatsPageState {
       Status? status}) {
     return ChatsPageState(
         isVisible: isVisible ?? this.isVisible,
-        isButton: isButton ?? this.isButton,
         chatData: chatData ?? this.chatData,
         idTicket: idTicket ?? this.idTicket,
         canLoadmore: canLoadmore ?? this.canLoadmore,

@@ -10,12 +10,10 @@ class ServiceFireBase {
     //run when kill
     await LocalNotificationService().intialize();
     FirebaseMessaging.instance.getInitialMessage().then((message) {
-      // print('[FCM] Tab in run when kill:  ${message!.data}');
       if (message != null) {
         var route = message.data['screen'];
         var dataId = message.data["code"];
         var datatitle = message.data["title"];
-        print('123123' + dataId.toString());
         if (route != null) {
           locator<NavigationService>()
               .navigatorKey
@@ -32,14 +30,18 @@ class ServiceFireBase {
     //get token
     var token = await FirebaseMessaging.instance.getToken();
     print('getToken Device:' + token.toString());
-    // foreground
+
+
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      var data = message.notification!;
-      LocalNotificationService().showNotification(
-          id: data.hashCode,
-          title: data.title ?? "",
-          body: data.body ?? "",
+      print("Message nhận được:  ${message.data}");
+      if (message.notification != null) {
+        print('Message also contained a notification: ${message.notification}');
+        LocalNotificationService().showNotification(
+          id: message.notification.hashCode,
+          title: message.notification?.title ?? "",
+          body: message.notification?.body ?? "",
           payload: message.data['payload']);
+      }
     });
 
     ///When the app is in background but opened and user taps

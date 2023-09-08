@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/close_chat/close_chat_cubit.dart';
 import 'package:midesk/libs/item_loading.dart';
@@ -13,11 +15,13 @@ import 'package:midesk/model/home/contacts/contact.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/constants.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/navigation/Argument/agrument.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/utils/app_string.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../bloc/chat_bloc/page/chat_page_cubit.dart';
-import '../../../../libs/src/sip_ua_helper.dart';
 import 'package:flutter/cupertino.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
@@ -47,7 +51,7 @@ class ChatPage extends StatefulWidget {
   ChatPageChild createState() => ChatPageChild();
 }
 
-class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
+class ChatPageChild extends State<ChatPage> {
   late ChatPageCubit _cubit;
   List<List<BaseMessenger>> messageChat = [];
   String? receivedMsg;
@@ -55,6 +59,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
   List<DataQuick> dataQuickChat = [];
   //
   bool typing = false;
+  bool onScrollController = false;
+
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
   @override
   void initState() {
@@ -80,14 +86,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         scrollController.position.maxScrollExtent) {
       _cubit.fetchDataLoadMore(id: widget.chats.id);
     }
-    if (scrollController.position.pixels != 0) {
-      var value = _cubit.getStateButton();
-      if (value == false) _cubit.showButton(true);
-    }
-    if (scrollController.position.pixels == 0) {
-      _cubit.showButton(false);
-      _cubit.changeStateNewMess(false);
-    }
   }
 
   // ignore: unused_field
@@ -102,6 +100,14 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
             children: [Expanded(child: _buildBody(context))])
       ]),
     );
+  }
+
+  _onScrollHiden() {
+    setState(() {
+      onScrollController = !onScrollController;
+    });
+    scrollController.animateTo(0,
+        duration: const Duration(milliseconds: 1000), curve: Curves.easeInOut);
   }
 
   _buildBody(BuildContext ctt) {
@@ -139,161 +145,231 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
       }
 
       return Scaffold(
-        floatingActionButton: Padding(
-          padding: const EdgeInsets.only(bottom: 60.0),
-          child: state.isButton == true
-              ? SizedBox(
-                  width: 40,
-                  child: FloatingActionButton(
-                      backgroundColor: Colors.grey,
-                      onPressed: () {
-                        // _cubit.showButton(false);
-                        // Future.delayed(Duration.zero, () {
-                        //   _cubit.showButton(false);
-                        // // });
-                        scrollController.animateTo(0,
-                            duration: const Duration(milliseconds: 1000),
-                            curve: Curves.easeInOut);
-                      },
-                      child: const Icon(
-                        Icons.arrow_downward,
-                        size: 16,
-                      )).animate(
-                    effects: [
-                      FadeEffect(duration: 1.0.seconds),
-                      // ScaleEffect(begin: Offset.zero,end:Offset(1,1),),
-                    ],
-                  ),
-                )
-              : const Text(''),
-        ),
+        floatingActionButton: onScrollController
+            ? Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: FloatingActionButton(
+                    backgroundColor: Colors.grey,
+                    onPressed: () {
+                      _onScrollHiden();
+                    },
+                    child: const Icon(
+                      Icons.arrow_downward,
+                      size: 16,
+                    )).animate(
+                  effects: [
+                    FadeEffect(duration: 1.0.seconds),
+                  ],
+                ),
+              )
+            : null,
         backgroundColor: 'E2E9F1'.HextoColor(),
         appBar: buildAppBar(context, state),
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-                child: Stack(
-              children: [
-                ListView(
-                    reverse: true,
-                    physics: const BouncingScrollPhysics(),
-                    controller: scrollController,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.only(
-                          left: 10.0,
-                        ),
-                        child: state.typing == false
-                            ? null
-                            : Stack(
-                                children: [
-                                  const TypingIndicator(showIndicator: true),
-                                  Positioned(
-                                    top: 30.0,
-                                    left: 15.0,
-                                    child: Text(
-                                      '${state.fullname} is typing...',
-                                      style: const TextStyle(
-                                          fontSize: 9.0,
-                                          color: Colors.green,
-                                          fontStyle: FontStyle.italic),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+        body: NotificationListener<UserScrollNotification>(
+          onNotification: (notification) {
+            if (notification.direction == ScrollDirection.forward) {
+              setState(() {
+                onScrollController = false;
+              });
+            } else if (notification.direction == ScrollDirection.reverse) {
+              setState(() {
+                onScrollController = true;
+              });
+            }
+            return true;
+          },
+          child:
+              // Column(
+              //   crossAxisAlignment: CrossAxisAlignment.start,
+              //   children: [
+              //     Expanded(
+              //         child: ListView(
+              //             reverse: true,
+              //             physics: const BouncingScrollPhysics(),
+              //             controller: scrollController,
+              //             children: [
+              //           for (var data in state.newListen)
+              //             MessageView(
+              //               chat: data,
+              //               id: state.chatContact.id,
+              //             ),
+              //           for (var item in messageChat) ...[
+              //             for (var chatView in item)
+              //               MessageView(chat: chatView, id: state.chatContact.id),
+              //             Align(
+              //               alignment: Alignment.center,
+              //               child: Text(
+              //                 DateCommon.dateTime(item.first.datecreate).toString(),
+              //                 style: const TextStyle(fontSize: 10),
+              //               ),
+              //             ),
+              //           ],
+              //           (state.canLoadmore == true)
+              //               ? Center(
+              //                   child: Container(
+              //                   margin: const EdgeInsets.symmetric(vertical: 5.0),
+              //                   width: 20.0,
+              //                   height: 20.0,
+              //                   child: const CircularProgressIndicator(
+              //                     color: kThemeApp,
+              //                   ),
+              //                 ))
+              //               : Container(
+              //                   alignment: Alignment.center,
+              //                   margin: const EdgeInsets.symmetric(vertical: 8.0),
+              //                   child: const Text(
+              //                     'No more chat to load ',
+              //                     style: TextStyle(
+              //                         fontStyle: FontStyle.italic,
+              //                         fontSize: 14.0,
+              //                         color: Colors.black54),
+              //                   ),
+              //                 )
+              //         ])),
+              //     BlocProvider.value(
+              //       value: _cubit,
+              //       child: ChatTextInput(
+              //         onChatSubmitted: (value) {
+              //           print('submit on chat page');
+              //           print(value);
+              //           if (value != null && value.isNotEmpty) {
+              //             _cubit.sendMessage(widget.chats, value);
+              //           }
+              //         },
+              //         chats: widget.chats,
+              //       ),
+              //     ),
+              //   ],
+              // ),
+              Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                  child: Stack(
+                children: [
+                  ListView(
+                      reverse: true,
+                      physics: const BouncingScrollPhysics(),
+                      controller: scrollController,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.only(
+                            left: 10.0,
+                          ),
+                          child: state.typing == false
+                              ? null
+                              : Stack(
+                                  children: [
+                                    const TypingIndicator(showIndicator: true),
+                                    Positioned(
+                                      top: 30.0,
+                                      left: 15.0,
+                                      child: Text(
+                                        '${state.fullname} is typing...',
+                                        style: const TextStyle(
+                                            fontSize: 9.0,
+                                            color: Colors.green,
+                                            fontStyle: FontStyle.italic),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                      for (var data in state.newListen)
-                        MessageView(
-                          chat: data,
-                          id: state.chatContact.id,
+                                  ],
+                                ),
                         ),
-                      for (var item in messageChat) ...[
-                        for (var chatView in item)
-                          MessageView(chat: chatView, id: state.chatContact.id),
-                        // Container(
-                        //   margin: const EdgeInsets.only(right: 12),
-                        //   alignment: Alignment.centerRight,
-                        //   child: Text(
-                        //     (item.first.name ?? ''),
-                        //     style: const TextStyle(
-                        //         fontSize: 13, fontWeight: FontWeight.bold),
-                        //   ),
-                        // ),
-                        Align(
-                          alignment: Alignment.center,
-                          child: Text(
-                            DateCommon.dateTime(item.first.datecreate)
-                                .toString(),
-                            style: const TextStyle(fontSize: 10),
+                        for (var data in state.newListen)
+                          MessageView(
+                            chat: data,
+                            id: state.chatContact.id,
                           ),
-                        ),
-                      ],
-                      (state.canLoadmore == true)
-                          ? Center(
-                              child: Container(
-                              margin: const EdgeInsets.symmetric(vertical: 5.0),
-                              width: 20.0,
-                              height: 20.0,
-                              child: const CircularProgressIndicator(
-                                color: kThemeApp,
-                              ),
-                            ))
-                          : Container(
-                              alignment: Alignment.center,
-                              margin: const EdgeInsets.symmetric(vertical: 8.0),
-                              child: const Text(
-                                'No more chat to load ',
-                                style: TextStyle(
-                                    fontStyle: FontStyle.italic,
-                                    fontSize: 14.0,
-                                    color: Colors.black54),
-                              ),
-                            )
-                    ]),
-                if (state.newMess == true &&
-                    (state.newListen.first.replyby !=
-                        dataUser.data_user.agent_id))
-                  Align(
-                      alignment: Alignment.bottomCenter,
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 6.0),
-                        decoration: const BoxDecoration(
-                            color: Colors.black45,
-                            borderRadius:
-                                BorderRadius.all(Radius.circular(20))),
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 2.0, horizontal: 6.0),
-                          child: Text(
-                            'New message',
-                            style: TextStyle(
-                                fontSize: 15.0,
-                                color: Colors.white,
-                                fontStyle: FontStyle.italic),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                        for (var item in messageChat) ...[
+                          for (var chatView in item)
+                            MessageView(
+                                chat: chatView, id: state.chatContact.id),
+                          // Container(
+                          //   margin: const EdgeInsets.only(right: 12),
+                          //   alignment: Alignment.centerRight,
+                          //   child: Text(
+                          //     (item.first.name ?? ''),
+                          //     style: const TextStyle(
+                          //         fontSize: 13, fontWeight: FontWeight.bold),
+                          //   ),
+                          // ),
+                          Align(
+                            alignment: Alignment.center,
+                            child: Text(
+                              DateCommon.dateTime(item.first.datecreate)
+                                  .toString(),
+                              style: const TextStyle(fontSize: 10),
+                            ),
                           ),
-                        ),
-                      ))
-              ],
-            )),
-            BlocProvider.value(
-              value: _cubit,
-              child: ChatTextInput(
-                onChatSubmitted: (value) {
-                  print('submit on chat page');
-                  print(value);
-                  if (value != null && value.isNotEmpty) {
-                    _cubit.sendMessage(widget.chats, value);
-                  }
-                },
-                chats: widget.chats,
+                        ],
+                        (state.canLoadmore == true)
+                            ? Center(
+                                child: Container(
+                                margin:
+                                    const EdgeInsets.symmetric(vertical: 5.0),
+                                width: 20.0,
+                                height: 20.0,
+                                child: const CircularProgressIndicator(
+                                  color: kThemeApp,
+                                ),
+                              ))
+                            : Container(
+                                alignment: Alignment.center,
+                                margin:
+                                    const EdgeInsets.symmetric(vertical: 8.0),
+                                child: const Text(
+                                  'No more chat to load ',
+                                  style: TextStyle(
+                                      fontStyle: FontStyle.italic,
+                                      fontSize: 14.0,
+                                      color: Colors.black54),
+                                ),
+                              )
+                      ]),
+                  if (state.newMess == true &&
+                      (state.newListen.first.replyby !=
+                          dataUser.data_user.agent_id))
+                    Align(
+                        alignment: Alignment.bottomCenter,
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 6.0),
+                          decoration: const BoxDecoration(
+                              color: Colors.black45,
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(20))),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 2.0, horizontal: 6.0),
+                            child: Text(
+                              'New message',
+                              style: TextStyle(
+                                  fontSize: 15.0,
+                                  color: Colors.white,
+                                  fontStyle: FontStyle.italic),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ))
+                ],
+              )),
+              BlocProvider.value(
+                value: _cubit,
+                child: ChatTextInput(
+                  onChatSubmitted: (value) {
+                    print('submit on chat page');
+                    print(value);
+                    if (value != null && value.isNotEmpty) {
+                      _cubit.sendMessage(widget.chats, value);
+                    }
+                  },
+                  chats: widget.chats,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     });
@@ -315,52 +391,8 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     return currentScroll >= (maxScroll * 0.9);
   }
 
-  Future<Widget?> _handleCall(BuildContext context, String? phoneNumber,
-      [bool voiceonly = false]) async {
-    if (phoneNumber == null || phoneNumber.isEmpty) {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            title: const Text('Target is empty.'),
-            content: const Text('Please enter a SIP URI or username!'),
-            actions: <Widget>[
-              TextButton(
-                child: const Text('Ok'),
-                onPressed: () {
-                  Navigator.of(context).pop();
-                },
-              ),
-            ],
-          );
-        },
-      );
-      return null;
-    }
-
-    final mediaConstraints = <String, dynamic>{'audio': true, 'video': true};
-
-    MediaStream mediaStream;
-
-    if (kIsWeb && !voiceonly) {
-      mediaStream =
-          await navigator.mediaDevices.getDisplayMedia(mediaConstraints);
-      mediaConstraints['video'] = false;
-      MediaStream userStream =
-          await navigator.mediaDevices.getUserMedia(mediaConstraints);
-      mediaStream.addTrack(userStream.getAudioTracks()[0], addToNative: true);
-    } else {
-      mediaConstraints['video'] = !voiceonly;
-      mediaStream = await navigator.mediaDevices.getUserMedia(mediaConstraints);
-    }
-
-    // widget._helper!
-    //     .call(phoneNumber, voiceonly: voiceonly, mediaStream: mediaStream);
-    return null;
-  }
-
   AppBar buildAppBar(BuildContext context, ChatsPageState state) {
+    print('[CHAT PAGE]  ${widget.chats.toString()}');
     return AppBar(
       elevation: 0,
       backgroundColor: kThemeApp,
@@ -387,7 +419,6 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
                     ? CircleAvatar(
                         backgroundImage:
                             CachedNetworkImageProvider(widget.chats.avatar),
-                        // backgroundColor: Theme.of(context).cardColor,
                       )
                     : const CircleAvatar(
                         backgroundImage:
@@ -408,27 +439,21 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
         ),
       ),
       actions: [
-        // IconButton(
-        //   icon: const Icon(null),
-        //   // icon: const Icon(Icons.local_phone),
-        //   onPressed: () {
-        //     customSnackBar(context);
-        //   },
-        // ),
-        // IconButton(
-        //   icon: const Icon(Icons.videocam),
-        //   onPressed: () {},
-        // ),
-        // if (state.chatContact.phone.isNotEmpty)
-        //   SizedBox(
-        //     width: 25,
-        //     child: Align(child: Icon(Icons.call)
-        //         //      Image.asset(
-        //         //   'assets/images/cam-recorder.png',
-        //         //   color: Colors.white,
-        //         // )
-        //         ),
-        //   ),
+        widget.chats.phone.isEmpty
+            ? IconButton(
+                //icon: const Icon(null),
+                icon: const Icon(null),
+                onPressed: () {
+                  //customSnackBar(context);
+                },
+              )
+            : IconButton(
+                //icon: const Icon(null),
+                icon: const Icon(Icons.local_phone),
+                onPressed: () {
+                  customSnackBar(context, widget.chats.phone);
+                },
+              ),
         (state.status == Status.loading)
             ? PopupMenuButton(
                 padding: EdgeInsets.zero,
@@ -593,62 +618,147 @@ class ChatPageChild extends State<ChatPage> implements SipUaHelperListener {
     return data;
   }
 
-  @override
-  void registrationStateChanged(RegistrationState state) {}
-
-  @override
-  void transportStateChanged(TransportState state) {}
-
-  @override
-  void callStateChanged(Call call, CallState callState) {
-    if (callState.state == CallStateEnum.CALL_INITIATION) {
-      // Navigator.push(
-      //   context,
-      //   CupertinoPageRoute(
-      //     builder: (context) => CallScreenWidget(helper, call),
-      //   ),
-      // );
+  customSnackBar(BuildContext context, String phone) {
+    if (MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED")) {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          'Would you like to call the ($phone)',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: const Text(
+                'Call by phone',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+        ],
+        cancelAction: CancelAction(title: const Text('Cancel')),
+      );
+    } else {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          'Would you like to call the ($phone)',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: const Text(
+                'Call by phone',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+          BottomSheetAction(
+              title: const Text(
+                'Call by MiDesk',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) {
+                Navigator.of(context).pop();
+                MifoneSdkFlutter.instance
+                    .makeCall(widget.chats.phone); // 0768673001 // 0938790617
+                Navigator.push(
+                    context,
+                    CupertinoPageRoute(
+                      builder: (context) =>
+                          CallScreenWidget(widget.chats.phone),
+                    ));
+              }),
+        ],
+        cancelAction: CancelAction(title: const Text('Cancel')),
+      );
     }
   }
 
-  @override
-  void onNewMessage(SIPMessageRequest msg) {
-    //Save the incoming message to DB
-    String? msgBody = msg.request.body as String?;
-  }
-
-  @override
-  void onNewNotify(Notify ntf) {
-    // TODO: implement onNewNotify
-  }
-
-  customSnackBar(BuildContext context) {
-    showAdaptiveActionSheet(
-      context: context,
-      title: const Text(
-        'Would you like to call the number',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 16.0, color: Colors.black),
-      ),
-      androidBorderRadius: 30,
-      actions: <BottomSheetAction>[
-        BottomSheetAction(
-            title: widget.chats.phone.isEmpty
-                ? const Text('Null Phone')
-                : Text(
-                    widget.chats.phone,
-                    style: const TextStyle(color: Colors.blue),
-                  ),
-            onPressed: (context) {
-              _handleCall(context, '8007');
-              // Navigator.of(context).pop();
-            }),
-      ],
-      cancelAction: CancelAction(
-          title: const Text(
-              'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
-    );
-  }
+  // customSnackBar(BuildContext context) {
+  //   showAdaptiveActionSheet(
+  //     context: context,
+  //     title: const Text(
+  //       'Would you like to call the number',
+  //       textAlign: TextAlign.center,
+  //       style: TextStyle(fontSize: 16.0, color: Colors.black),
+  //     ),
+  //     androidBorderRadius: 30,
+  //     actions: <BottomSheetAction>[
+  //       BottomSheetAction(
+  //           title: Text(
+  //             widget.chats.phone,
+  //             style: const TextStyle(color: Colors.blue),
+  //           ),
+  //           onPressed: (context) {
+  //             Navigator.of(context).pop();
+  //             if (MifoneSdkFlutter.instance
+  //                     .getRegisteredState()
+  //                     .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+  //                 MifoneSdkFlutter.instance
+  //                     .getRegisteredState()
+  //                     .contains("RegistrationStateEnum.NONE") ||
+  //                 MifoneSdkFlutter.instance
+  //                     .getRegisteredState()
+  //                     .contains("RegistrationStateEnum.UNREGISTERED")) {
+  //               Fluttertoast.showToast(
+  //                 msg: "User is not logged in connection!",
+  //                 toastLength: Toast.LENGTH_SHORT,
+  //                 gravity: ToastGravity.BOTTOM,
+  //                 timeInSecForIosWeb: 1,
+  //                 backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+  //                 textColor: Colors.white,
+  //                 fontSize: 16.0,
+  //               );
+  //             } else if (MifoneSdkFlutter.instance
+  //                 .getRegisteredState()
+  //                 .contains("RegistrationStateEnum.REGISTERED")) {
+  //               MifoneSdkFlutter.instance
+  //                   .makeCall(widget.chats.phone); // 0768673001 // 0938790617
+  //               Navigator.push(
+  //                   context,
+  //                   CupertinoPageRoute(
+  //                     builder: (context) =>
+  //                         CallScreenWidget(widget.chats.phone),
+  //                   ));
+  //             }
+  //             // MifoneSdkFlutter.instance
+  //             //     .makeCall("0938790617"); // 0768673001 // 0938790617
+  //             // Navigator.push(
+  //             //     context,
+  //             //     CupertinoPageRoute(
+  //             //       builder: (context) => CallScreenWidget("0938790617"),
+  //             //     ));
+  //           }),
+  //     ],
+  //     cancelAction: CancelAction(
+  //         title: const Text(
+  //             'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+  //   );
+  // }
 
   _buildActionPriority(BuildContext context, dynamic txt, Widget widget) {
     return showGeneralDialog(

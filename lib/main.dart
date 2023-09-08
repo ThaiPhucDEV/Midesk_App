@@ -13,7 +13,6 @@ import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
 import 'package:midesk/bloc/showhide_cubit/showhidebottom_cubit.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/core/observe.dart';
-import 'package:midesk/libs/sip_ua.dart';
 import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/contacts_repository.dart';
 import 'package:midesk/respository/nofitication_repository.dart';
@@ -52,6 +51,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 Future main() async {
+
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   NavigationService().setupLocator();
@@ -59,10 +59,7 @@ Future main() async {
   Bloc.observer = MyBlocObserver();
   await Firebase.initializeApp();
   IsarService().openDB();
-  //handle event when in open,in use
-  //FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  //handle event when have listen
-  FirebaseMessaging.onMessage.listen(_firebaseMessagingBackgroundHandler);
+  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
   runApp(
     MultiRepositoryProvider(
@@ -131,10 +128,7 @@ class _MyAppState extends State<MyApp> {
             // lazy: false,
             child: TicketScreen(scrollController: scrollController)),
         BlocProvider<ChatCubit>(
-            create: (context) => ChatCubit(socketChat),
-            child: ChatsScreen(
-              SIPUAHelper(),
-            )),
+            create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
         BlocProvider<ContactsCubit>(
             create: (context) => ContactsCubit(customersRepo),
             child: ContactScreen()),
@@ -173,7 +167,6 @@ class _MyAppState extends State<MyApp> {
         debugShowCheckedModeBanner: false,
         locale: const Locale('mn', 'MN'),
         navigatorKey: locator<NavigationService>().navigatorKey,
-        //onGenerateRoute: generateRoute,
         theme: ThemeData(
           fontFamily: 'Rubik',
           primarySwatch: Colors.blueGrey,

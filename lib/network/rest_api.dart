@@ -49,10 +49,7 @@ class DioHttpProvider {
           }
         },
         onError: (DioError error, handler) async {
-          print('error from Dioerror ${error.response}');
-          if (error.response.toString().contains("Unauthenticated") ||
-              error.response?.statusCode == 401) {
-            // showMyDialog();
+          if (error.response?.statusCode == 401) {
             SharedPreferences storage = await SharedPreferences.getInstance();
             await refreshToken();
             token = storage.getString('token') ?? '';
@@ -109,7 +106,6 @@ class DioHttpProvider {
     body,
     Map<String, dynamic>? params,
   }) async {
-    // var responseJson;
     var responseJson;
     try {
       Response res =
@@ -122,36 +118,6 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  /*Future<dynamic> dioGetRequestWithV2(String? constantBase,
-      {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
-    var responseJson;
-    try {
-      var res = await dio!.get(
-        constantBase!,
-        options: Options(
-          followRedirects: false,
-          validateStatus: (status) {
-            return status! < 500;
-          },
-        ),
-        queryParameters: params,
-      );
-      if (res != null) {
-        responseJson = _returnResponse(res);
-      }
-      return responseJson;
-    } on DioError catch (e) {
-      print(e.error);
-      if (e.type == DioErrorType.receiveTimeout ||
-          e.type == DioErrorType.connectionTimeout) {
-        print('Exception connecttimout or timeout');
-        throw TimeOutException(
-            message: "No internet!!! connectimeout or timeout");
-      }
-      responseJson = _returnResponse(e.response);
-    }
-  }*/
-
   Future<dynamic> dioGetRequest(String? constantBase,
       {Map<String, dynamic>? params, Function(dynamic)? onError}) async {
     print("dioGetRequest $url + $constantBase + $params");
@@ -162,7 +128,6 @@ class DioHttpProvider {
         queryParameters: params,
       );
       responseJson = _returnResponse(res);
-      print(responseJson.toString());
     } on DioError catch (e) {
       print(e.error);
       if (e.type == DioErrorType.receiveTimeout ||
@@ -176,35 +141,9 @@ class DioHttpProvider {
       responseJson = e.response!.data;
       print('status code ${e.response!.statusCode}');
       throw FetchDataException(message: e.message);
-      // print(e.response?.statusCode.toString());
-      // print('try catch Api:::');
-      // print(e.response?.data.toString());
-      // responseJson = e.response!.data;
     }
     return responseJson;
   }
-
-  /*Future<dynamic> dioPostRequestWithV2(String? constantBase,
-      {body, Map<String, dynamic>? params}) async {
-    print("dioPostRequest");
-    var responseJson;
-    try {
-      Response res = await dio!.post(constantBase!,
-          data: body, //json , object
-          queryParameters: params); //);
-
-      print("POST RESPONSE ${res.statusCode}");
-
-      responseJson = _returnResponse(res);
-    } on DioError catch (e) {
-      print(e.response?.data.toString());
-      responseJson = e.response!.data;
-      print('status code' + e.response!.statusCode.toString());
-
-      throw FetchDataException(message: 'No Internet connection');
-    }
-    return responseJson;
-  } */
 
   Future<dynamic> dioPostRequest(String? constantBase,
       {body, Map<String, dynamic>? params}) async {
@@ -296,21 +235,8 @@ class DioHttpProvider {
     return responseJson;
   }
 
-  /*Future<dynamic> dioDeleteRequestWithV2(String constantBase,
-      {body, Map<String, dynamic>? params}) async {
-    var responseJson;
-    Response res = await dio!.delete(
-      constantBase,
-      data: body,
-      queryParameters: params,
-    );
-    responseJson = _returnResponse(res);
-    return responseJson;
-  }*/
-
   dynamic _returnResponse(Response? response) {
     if (response == null) {
-      //throw FetchDataException(message: "FETCH DATA TIME OUT");
       throw TimeOutException(
           errorCode: 0, message: "Cannot communication to server");
     } else {

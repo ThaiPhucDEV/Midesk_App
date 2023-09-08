@@ -575,7 +575,7 @@ class _InputMessage extends State<ChatTextInput> {
             iconColor: Colors.grey,
             iconColorSelected: Colors.blue,
             //progressIndicatorColor: Colors.blue,
-            showRecentsTab: true,
+            //showRecentsTab: true,
             recentsLimit: 28,
             noRecents: Text("No Recents",
                 style: TextStyle(fontSize: 20, color: Colors.black26)),

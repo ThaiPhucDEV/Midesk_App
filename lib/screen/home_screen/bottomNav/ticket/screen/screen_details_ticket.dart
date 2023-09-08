@@ -39,8 +39,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../../action/actionStatus.dart';
 import '../../../../../bloc/contact_bloc/cubit/contact_cubit.dart';
 import '../../../../../bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
+import '../../../../../libs/auths/authorize.dart';
 import '../../../../../libs/item_loading.dart';
-import '../../../../../libs/src/auths/authorize.dart';
 import '../../../../../libs/src_action_sheets/bottom_sheet_action.dart';
 import '../../../../../libs/src_action_sheets/bottom_sheet_alert.dart';
 import '../../../../../libs/src_action_sheets/cancel_action.dart';
@@ -147,57 +147,10 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         _cubit.changeStateIsShowOption(false);
       }
     });
-    _cubit.initSharedPreferences();
     _cubit.initSocketTicket(widget.id);
     _cubit.initSocketChat();
     // _cubit.initSIPUser();
   }
-
-  // initSIPUser() async {
-  //   await FirebaseTokenRepository().fetchUserConfig().then((value) => {
-  //         print(
-  //             "###### PRINT FirebaseTokenRepository PUSH TOKEN TO SERVER ######"),
-  //         print(value['data']['encrypted']),
-  //         getSIP(value['data']['encrypted']),
-  //         print(
-  //             "############################# [FirebaseTokenRepository] ###############################"),
-  //       });
-  // }
-
-  // Future<String?> _getDeviceName() async {
-  //   var deviceInfo = DeviceInfoPlugin();
-  //   if (Platform.isIOS) {
-  //     // import 'dart:io'
-  //     var iosDeviceInfo = await deviceInfo.iosInfo;
-  //     return iosDeviceInfo.name;
-  //   } else if (Platform.isAndroid) {
-  //     var androidDeviceInfo = await deviceInfo.androidInfo;
-  //     return androidDeviceInfo.device;
-  //   }
-  //   return null;
-  // }
-
-  // getSIP(String value) async {
-  //   print('\n=================================================\n');
-  //   print(value);
-  //   String parseData = DecryptionUtil.DecryptAES(value);
-  //   Map<String, dynamic> decodedData = jsonDecode(parseData);
-  //   print('\n=================================================\n');
-
-  //   print(parseData);
-  //   print(decodedData['d']);
-  //   String sipProxy = decodedData['pr'];
-  //   String port = decodedData['wss'];
-  //   String ext = decodedData['u'];
-  //   String password = decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
-  //   String domain = decodedData['d'];
-  //   String platform = 'android';
-  //   String appId = '12312312312312';
-  //   String token = 'StringTokenFCM';
-  //   String? deviceName = await _getDeviceName();
-  //   MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
-  //       domain, deviceName!, platform, appId, token, false);
-  // }
 
   @override
   Widget buildAppBar({required String title, required Widget body}) {
@@ -483,11 +436,21 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                     ),
                                                     GestureDetector(
                                                       onTap: () async {
-                                                        var data =
-                                                            PreferenceUtils
-                                                                .getBool(
-                                                                    'isTurnOn');
-                                                        if (data == true) {
+                                                        if (!(MifoneSdkFlutter
+                                                                .instance
+                                                                .getRegisteredState()
+                                                                .contains(
+                                                                    "RegistrationStateEnum.REGISTRATION_FAILED") ||
+                                                            MifoneSdkFlutter
+                                                                .instance
+                                                                .getRegisteredState()
+                                                                .contains(
+                                                                    "RegistrationStateEnum.NONE") ||
+                                                            MifoneSdkFlutter
+                                                                .instance
+                                                                .getRegisteredState()
+                                                                .contains(
+                                                                    "RegistrationStateEnum.UNREGISTERED"))) {
                                                           if (state
                                                               .ticket
                                                               .requesterInfo
@@ -559,87 +522,71 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
                                                                 context:
                                                                     context);
                                                           } else {
-                                                            showAdaptiveActionSheet(
-                                                              context: context,
-                                                              title: Text(
-                                                                'Would you like to call the number  (${state.ticket.requesterInfo.phone})',
-                                                                textAlign:
-                                                                    TextAlign
-                                                                        .center,
-                                                                style: const TextStyle(
-                                                                    fontSize:
-                                                                        16.0,
-                                                                    color: Colors
-                                                                        .black),
-                                                              ),
-                                                              androidBorderRadius:
-                                                                  30,
-                                                              actions: <BottomSheetAction>[
-                                                                BottomSheetAction(
-                                                                    title:
-                                                                        const Text(
-                                                                      'Call by phone',
-                                                                      style: TextStyle(
-                                                                          color: Colors
-                                                                              .blue,
-                                                                          fontSize:
-                                                                              18),
-                                                                    ),
-                                                                    onPressed:
-                                                                        (context) async {
-                                                                      final url =
-                                                                          'tel:${state.ticket.requesterInfo.phone}';
-                                                                      if (await canLaunch(
-                                                                          url)) {
-                                                                        await launch(
-                                                                            url);
-                                                                      } else {
-                                                                        throw 'Can\'t call this phone $url';
-                                                                      }
-                                                                    }),
-                                                                BottomSheetAction(
-                                                                    title: Text(
-                                                                      state
-                                                                          .ticket
-                                                                          .requesterInfo
-                                                                          .phone,
-                                                                      style: const TextStyle(
-                                                                          color:
-                                                                              Colors.blue),
-                                                                    ),
-                                                                    onPressed:
-                                                                        (context) {
-                                                                      MifoneSdkFlutter.instance.makeCall(state
-                                                                          .ticket
-                                                                          .requesterInfo
-                                                                          .phone); // 0768673001 // 0938790617
-                                                                      Navigator.push(
-                                                                          context,
-                                                                          CupertinoPageRoute(
-                                                                            builder: (context) =>
-                                                                                CallScreenWidget(state.ticket.requesterInfo.phone),
-                                                                          ));
-                                                                      // else if (MifoneSdkFlutter
-                                                                      //     .instance
-                                                                      //     .getRegisteredState()
-                                                                      //     .contains(
-                                                                      //         "RegistrationStateEnum.REGISTERED")) {
-
-                                                                      // }
-                                                                      // MifoneSdkFlutter.instance
-                                                                      //     .makeCall("0938790617"); // 0768673001 // 0938790617
-                                                                      // Navigator.push(
-                                                                      //     context,
-                                                                      //     CupertinoPageRoute(
-                                                                      //       builder: (context) => CallScreenWidget("0938790617"),
-                                                                      //     ));
-                                                                    }),
-                                                              ],
-                                                              cancelAction:
-                                                                  CancelAction(
-                                                                      title: const Text(
-                                                                          'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
-                                                            );
+                                                            customSnackBar(context, state.ticket.requesterInfo.phone);
+                                                            // showAdaptiveActionSheet(
+                                                            //   context: context,
+                                                            //   title: Text(
+                                                            //     'Would you like to call the number  (${state.ticket.requesterInfo.phone})',
+                                                            //     textAlign:
+                                                            //         TextAlign
+                                                            //             .center,
+                                                            //     style: const TextStyle(
+                                                            //         fontSize:
+                                                            //             16.0,
+                                                            //         color: Colors
+                                                            //             .black),
+                                                            //   ),
+                                                            //   androidBorderRadius:
+                                                            //       30,
+                                                            //   actions: <BottomSheetAction>[
+                                                            //     BottomSheetAction(
+                                                            //         title:
+                                                            //             const Text(
+                                                            //           'Call by phone',
+                                                            //           style: TextStyle(
+                                                            //               color: Colors
+                                                            //                   .blue,
+                                                            //               fontSize:
+                                                            //                   18),
+                                                            //         ),
+                                                            //         onPressed:
+                                                            //             (context) async {
+                                                            //           final url =
+                                                            //               'tel:${state.ticket.requesterInfo.phone}';
+                                                            //           if (await canLaunch(
+                                                            //               url)) {
+                                                            //             await launch(
+                                                            //                 url);
+                                                            //           } else {
+                                                            //             throw 'Can\'t call this phone $url';
+                                                            //           }
+                                                            //         }),
+                                                            //     BottomSheetAction(
+                                                            //         title: const Text(
+                                                            //           'Call by MiDesk',
+                                                            //           style: TextStyle(
+                                                            //               color:
+                                                            //                   Colors.blue),
+                                                            //         ),
+                                                            //         onPressed:
+                                                            //             (context) {
+                                                            //           MifoneSdkFlutter.instance.makeCall(state
+                                                            //               .ticket
+                                                            //               .requesterInfo
+                                                            //               .phone); 
+                                                            //           Navigator.push(
+                                                            //               context,
+                                                            //               CupertinoPageRoute(
+                                                            //                 builder: (context) =>
+                                                            //                     CallScreenWidget(state.ticket.requesterInfo.phone),
+                                                            //               ));
+                                                            //         }),
+                                                            //   ],
+                                                            //   cancelAction:
+                                                            //       CancelAction(
+                                                            //           title: const Text(
+                                                            //               'Cancel')), // onPressed parameter is optional by default will dismiss the ActionSheet
+                                                            // );
                                                           }
                                                         } else {
                                                           ScaffoldMessenger.of(
@@ -2705,6 +2652,110 @@ class _DetailTicketScreenState extends State<DetailTicketScreen> {
         ],
       ),
     );
+  }
+
+  customSnackBar(BuildContext context, String phone) {
+    if (MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED")) {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          'Would you like to call the ($phone)',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: const Text(
+                'Call by phone',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+        ],
+        cancelAction: CancelAction(title: const Text('Cancel')),
+      );
+    } else {
+      showAdaptiveActionSheet(
+        context: context,
+        title: Text(
+          'Would you like to call the ($phone)',
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 16.0, color: Colors.black),
+        ),
+        androidBorderRadius: 30,
+        actions: <BottomSheetAction>[
+          BottomSheetAction(
+              title: const Text(
+                'Call by phone',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) async {
+                final url = 'tel:$phone';
+                if (await canLaunch(url)) {
+                  await launch(url);
+                } else {
+                  throw 'Không thể gọi số điện thoại $url';
+                }
+              }),
+          BottomSheetAction(
+              title: const Text(
+                'Call by MiDesk',
+                style: TextStyle(color: Colors.blue, fontSize: 18),
+              ),
+              onPressed: (context) {
+                Navigator.of(context).pop();
+                _handleCall(phone);
+              }),
+        ],
+        cancelAction: CancelAction(title: const Text('Cancel')),
+      );
+    }
+  }
+
+  _handleCall(String phone) {
+    if (MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED")) {
+      Fluttertoast.showToast(
+        msg: "User is not logged in connection!",
+        toastLength: Toast.LENGTH_SHORT,
+        gravity: ToastGravity.BOTTOM,
+        timeInSecForIosWeb: 1,
+        backgroundColor: const Color.fromARGB(255, 109, 109, 109),
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } else if (MifoneSdkFlutter.instance
+        .getRegisteredState()
+        .contains("RegistrationStateEnum.REGISTERED")) {
+      MifoneSdkFlutter.instance.makeCall(phone); // 0768673001 // 0938790617
+      Navigator.push(
+          context,
+          CupertinoPageRoute(
+            builder: (context) => CallScreenWidget(phone),
+          ));
+    }
   }
 
   void handleSubmited(TicketDetailState state) {

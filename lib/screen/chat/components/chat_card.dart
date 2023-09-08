@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:midesk/accessories/size/scale_size.dart' as sizer;
+import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/theme/image.dart';
@@ -66,13 +67,13 @@ class ChatCard extends StatelessWidget {
                         chats.seen
                             ? Text(
                                 chats.name,
-                                style: const TextStyle(
-                                    fontSize: 14, fontWeight: FontWeight.w400),
+                                style: TextStyle(
+                                    fontSize: SizeExtension.textSize(12.0), fontWeight: FontWeight.w400),
                               )
                             : Text(
                                 chats.name,
-                                style: const TextStyle(
-                                    fontSize: 14, fontWeight: FontWeight.bold),
+                                style: TextStyle(
+                                    fontSize:  SizeExtension.textSize(12.0), fontWeight: FontWeight.bold),
                               ),
                         const SizedBox(height: 5),
                         Opacity(
@@ -81,16 +82,16 @@ class ChatCard extends StatelessWidget {
                               ? Text(
                                   chats.message,
                                   maxLines: 1,
-                                  style: const TextStyle(
-                                    fontSize: 14,
+                                  style: TextStyle(
+                                    fontSize: SizeExtension.textSize(11.0),
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 )
                               : Text(chats.message,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontSize: 14,
+                                  style: TextStyle(
+                                      fontSize: SizeExtension.textSize(11.0),
                                       fontWeight: FontWeight.bold)),
                         ),
                         const SizedBox(

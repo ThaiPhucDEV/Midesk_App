@@ -1,28 +1,29 @@
+// ignore_for_file: use_build_context_synchronously, unused_local_variable, prefer_interpolation_to_compose_strings
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
-import 'package:midesk/libs/src/auths/authorize.dart';
+import 'package:midesk/helper/db/database_helper.dart';
+import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
-import 'package:midesk/screen/home_screen/bottomNav/setting/screen/Setting_screen.dart';
+import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
-
-import '../../libs/src/sip_ua_helper.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
 import '../../utils/preference_utils.dart';
 import '../chat/chat_screen.dart';
 import 'bottomNav/notification/Nofiti_screen.dart';
-import 'bottomNav/ticket/Ticket_screen.dart';
+import 'bottomNav/setting/screen/Setting_screen.dart';
 import 'bottomNav/ticket/component/show_hidden_bottombar.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -35,24 +36,34 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   ScrollController scrollController = ScrollController();
   ScrollController homecontroller = ScrollController();
-  // late NotificationCubit notifications;
   var auth = Authorize();
   late TicketNewCubit cubit;
   late TicketDetailCubit cubitDetail;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
+
+  String deviceTokenVOIP = "";
+
   @override
   void dispose() {
-    // TODO: implement dispose
     super.dispose();
     scrollController.dispose();
     scrollController;
   }
 
+  @override
+  void initState() {
+    scrollController = ScrollController();
+    init();
+    // getDevicePushTokenVoIP();
+    // CallService().getCurrentCall();
+    TestDatabase();
+    super.initState();
+  }
+
   init() async {
     var data = User.fromJson(userMap);
     String deviceToken = await getDeviceToken();
-    print("###### PRINT DEVICE TOKEN TO USE FOR PUSH NOTIFCIATION ######");
-    print(deviceToken);
+    print("TOKEN PUSH NOTIFICATION  [$deviceToken]");
     String platformDevice = await getPlatform();
     String? deviceId = await _getId();
     String? deviceName = await _getDeviceName();
@@ -62,87 +73,54 @@ class _HomeScreenState extends State<HomeScreen> {
         .insertToken(deviceToken, platformDevice, deviceId!, deviceName!,
             data.data_user.agent_id, data.data_user.extension)
         .then((value) => {
-              print("###### PRINT SUCCSESSFULLY PUSH TOKEN TO SERVER ######"),
-              print(value),
-              print(
-                  "############################################################")
+              print("[PUSH TOKEN TO SERVER]  ${value.toString()}"),
             });
     await initSIPUser();
+    await getDevicePushTokenVoIP();
   }
 
-  Future<void> initSIPUser() async {
-    await FirebaseTokenRepository().fetchUserConfig().then((value) {
-      print("value['data']['encrypted'] $value");
-      getSIP(value['data']['encrypted']).onError((error, stackTrace) {
-        PreferenceUtils.setBool('isTurnOn', false);
-        var data = PreferenceUtils.getBool("isTurnOn");
-        print('PreferenceUtils.setBool $data');
-      });
-      PreferenceUtils.setString("key-sip", value['data']['encrypted']);
-      MifoneSdkFlutter.instance.setRegistrationStateEventListener((event) {
-        // ignore: unrelated_type_equality_checks
-
-        print('STATE FROM REGISTER IS : ${event.state}');
-        // MifoneSdkFlutter.instance.set((event) {
-        if (event.state
-            .toString()
-            .contains('RegistrationStateEnum.REGISTERED')) {
-          print('STATE FROM REGISTER ISs : ${event.state}');
-          BlocProvider.of<TicketDetailCubit>(context).isRegisterToServer(true);
-        } else {
-          BlocProvider.of<TicketDetailCubit>(context).isRegisterToServer(false);
-        }
-        // });
-        // if (event.state) {
-        //   // isHaveData = true;
-        //   // emit(state.copyWith(isRegistrantionSuccess: true));
-        // } else {}
-      });
-    }).onError((error, stackTrace) {
-      PreferenceUtils.setBool('isTurnOn', false);
-      var data = PreferenceUtils.getBool("isTurnOn");
-      print('PreferenceUtils.setBool $data');
-    });
+  initSIPUser() async {
+    await FirebaseTokenRepository().fetchUserConfig().then((value) => {
+          print("[PRINT VALUE CONFIG]  $value"),
+          if (value == null)
+            {
+              print("Can't connection with SIP"),
+            }
+          else
+            {
+              getSIP(value['data']['encrypted']),
+              PreferenceUtils.setString("key-sip", value['data']['encrypted']),
+            },
+        });
   }
 
-  // String _deviceTokenVOIP = '';
-  // Future<void> getDevicePushTokenVoIP() async {
-  //   // _deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
-  //   PreferenceUtils.setString("key-tokenFirebase", _deviceTokenVOIP);
-  //   print("[Device Token Push VoIP:  $_deviceTokenVOIP]");
-  // }
+  Future<void> getDevicePushTokenVoIP() async {
+    deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
+    PreferenceUtils.setString("key-tokenFirebase", deviceTokenVOIP);
+    print("[Device Token Push VoIP:  $deviceTokenVOIP]");
+  }
 
-  Future getSIP(String value) async {
-    print('\n=================================================\n');
-    print(value);
+  getSIP(String value) async {
+    String platformDevice = await getPlatform();
     String parseData = DecryptionUtil.DecryptAES(value);
     Map<String, dynamic> decodedData = jsonDecode(parseData);
-    print('\n=================================================\n');
-
-    print('parseData $parseData');
-    print(decodedData['d']);
     String sipProxy = decodedData['pr'];
     String port = decodedData['wss'];
     String ext = decodedData['u'];
-    String password = decodedData['p']; //@dmin123#$2020 dmfsdf3456536in1232020
+    String password = decodedData['p'];
     String domain = decodedData['d'];
-    String platform = 'android';
-    String appId = '12312312312312';
-    String token = 'StringTokenFCM';
+    String platform = platformDevice;
+    String appId = 'mitek.midesk.omi.build';
+    String token = "null";
     String? deviceName = await _getDeviceName();
+    print('\n=================================================\n');
+    print("TOKEN:::   $token");
     MifoneSdkFlutter.instance.setConfigureAccount(sipProxy, port, ext, password,
         domain, deviceName!, platform, appId, token, false);
   }
 
-  @override
-  void initState() {
-    //getEnv();
-    scrollController = ScrollController();
-    //logout();
-    init();
-    cubitDetail = context.read<TicketDetailCubit>();
-
-    super.initState();
+  onEvent(event) {
+    return event;
   }
 
   int selectedIndex = 0;
@@ -152,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     auth.init(userMap);
     SizeExtension().init(context);
+    // incomingCallSIP();
 
     return WillPopScope(
         onWillPop: () async {
@@ -171,14 +150,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 selectedLabelStyle:
                     const TextStyle(fontWeight: FontWeight.bold),
                 unselectedItemColor: Colors.black,
-                // type: BottomNavigationBarType.fixed,
                 selectedItemColor: Colors.blue,
                 backgroundColor: kF4F4F4,
                 items: <BottomNavigationBarItem>[
-                  // user.permissions?.dashboardCskh != ["view"]
-                  // if (user.permissions?.dashboardCskh.contains('view')??'')
-                  // if (user.permissions!.dashboardCskh!.contains("views"))
-
                   BottomNavigationBarItem(
                     activeIcon: Padding(
                       padding: const EdgeInsets.only(bottom: 5.0),
@@ -258,30 +232,6 @@ class _HomeScreenState extends State<HomeScreen> {
                               width: SizeExtension.safeBlockVertical! * 8,
                               height: SizeExtension.safeBlockHorizontal! * 6,
                             ),
-                            // BlocBuilder<NotificationCubit, NotificationState>(
-                            //   builder: (context, state) {
-                            //     return state.total == 0
-                            //         ? SizedBox()
-                            //         : Positioned(
-                            //             left: 28.0,
-                            //             child: Container(
-                            //               decoration: BoxDecoration(
-                            //                   color: Colors.red,
-                            //                   borderRadius:
-                            //                       BorderRadius.circular(24)),
-                            //               height: 12.0,
-                            //               width: 12.0,
-                            //               child: Text(
-                            //                 state.total.toString(),
-                            //                 style: TextStyleCustom
-                            //                     .dynamicLightTextStyle(
-                            //                         fontSize: 9.0,
-                            //                         textColor: kWhiteColor),
-                            //                 textAlign: TextAlign.center,
-                            //               ),
-                            //             ));
-                            //   },
-                            // )
                           ]),
                         )),
                   BottomNavigationBarItem(
@@ -316,49 +266,39 @@ class _HomeScreenState extends State<HomeScreen> {
         ));
   }
 
-  //get device token to use for push notification
   Future getDeviceToken() async {
-    //request user permission for push notification
     FirebaseMessaging.instance.requestPermission();
     FirebaseMessaging firebaseMessage = FirebaseMessaging.instance;
     String? deviceToken = await firebaseMessage.getToken();
     return (deviceToken == null) ? "" : deviceToken;
   }
 
-  //get Platform
   Future getPlatform() async {
     if (Platform.isAndroid) {
-      // Android-specific code
       print("Platform Android");
       return "Android";
     } else if (Platform.isIOS) {
-      // iOS-specific code
       print("Platform IOS");
       return "IOS";
     }
   }
 
-  // get UniqueDevice
   Future<String?> _getId() async {
     var deviceInfo = DeviceInfoPlugin();
     if (Platform.isIOS) {
-      // import 'dart:io'
       IosDeviceInfo iosDeviceInfo = await deviceInfo.iosInfo;
       return iosDeviceInfo.identifierForVendor; // unique ID on iOS
     } else if (Platform.isAndroid) {
       AndroidDeviceInfo androidDeviceInfo = await deviceInfo.androidInfo;
       print('====DEVICE ID===== ' + '${androidDeviceInfo.id}');
-      return androidDeviceInfo.id; // unique ID on Android
+      return androidDeviceInfo.id;
     }
     return null;
   }
 
-  // get device name
-  // get UniqueDevice
   Future<String?> _getDeviceName() async {
     var deviceInfo = DeviceInfoPlugin();
     if (Platform.isIOS) {
-      // import 'dart:io'
       var iosDeviceInfo = await deviceInfo.iosInfo;
       return iosDeviceInfo.name;
     } else if (Platform.isAndroid) {
@@ -379,52 +319,34 @@ class _HomeScreenState extends State<HomeScreen> {
           break;
         case 1:
           return ContactScreen(scrollController: scrollController);
-          break;
         case 2:
           return TicketScreen(scrollController: scrollController);
-          break;
         default:
           return TicketScreen(scrollController: scrollController);
       }
     } else {
-      // switch (selectedIndex) {
-      //   case 0:
-      //     return TicketScreen(scrollController: scrollController);
-      //     break;
-      //   case 1:
-      //     return ContactScreen(controllerScroll: scrollController);
-      //     break;
-      //   case 2:
-      //     return NotifiScreen(controllerScroll: scrollController);
-      //     break;
-      //   case 3:
-      //     return SettingScreen();
-      //     break;
-      //   default:
-      //     return TicketScreen(scrollController: scrollController);
-      // }
       switch (selectedIndex) {
         case 0:
           return TicketScreen(scrollController: scrollController);
-          break;
         case 1:
-          return ChatsScreen(
-            SIPUAHelper(),
-            scrollController: scrollController,
-          );
-          break;
+          return ChatsScreen(scrollController: scrollController);
         case 2:
           return ContactScreen(scrollController: scrollController);
-          break;
         case 3:
           return NotifiScreen(controllerScroll: scrollController);
-          break;
         case 4:
-          return SettingScreen();
-          break;
+          return const SettingScreen();
         default:
           return TicketScreen(scrollController: scrollController);
       }
     }
   }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // TODO: implement didChangeAppLifecycleState
+    print("didChangeAppLifecycleState:  $state");
+  }
 }
+
+void TestDatabase() async {}
