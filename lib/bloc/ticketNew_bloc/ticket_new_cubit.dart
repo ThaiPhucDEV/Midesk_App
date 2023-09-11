@@ -75,17 +75,14 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     }
   }
 
-  changeDataMic(String data) async {
+  changeDataMic(Map<String, dynamic> data) async {
     // emit(state.copyWith(state: StateStatus.success, categorys: readData));
     // return readData;
-    List<String> onData = (dataGiaDV['category']['titlecate'] as List)
-        .map((e) => e.toString())
-        .toList();
     List<String> onData2 = (dataCSSK['category']['titlecate'] as List)
         .map((e) => e.toString())
         .toList();
     int idcates = dataGiaDV['category']['id'];
-    switch (data) {
+    switch (data['action']['value']) {
       case "Báo giá":
         emit(state.copyWith(
             state: StateStatus.success,

@@ -477,267 +477,266 @@ class HtmlEditorExampleState extends State<HtmlEditorExample> {
                   child: Text('Insert HTML',
                       style: TextStyle(color: Colors.white)),
                 ),
-
-                // Padding(
-                //   padding: const EdgeInsets.all(8.0),
-                //   child: Row(
-                //     mainAxisAlignment: MainAxisAlignment.center,
-                //     children: <Widget>[
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor: Colors.blueGrey),
-                //         onPressed: () {
-                //           controller.undo();
-                //         },
-                //         child:
-                //             Text('Undo', style: TextStyle(color: Colors.white)),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor: Colors.blueGrey),
-                //         onPressed: () {
-                //           controller.clear();
-                //         },
-                //         child:
-                //             Text('Reset', style: TextStyle(color: Colors.white)),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor:
-                //                 Theme.of(context).colorScheme.secondary),
-                //         onPressed: () async {
-                //           var txt = await controller.getText();
-                //           if (txt.contains('src=\"data:')) {
-                //             txt =
-                //                 '<text removed due to base-64 data, displaying the text could cause the app to crash>';
-                //           }
-                //           setState(() {
-                //             result = txt;
-                //           });
-                //         },
-                //         child: Text(
-                //           'Submit',
-                //           style: TextStyle(color: Colors.white),
-                //         ),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor:
-                //                 Theme.of(context).colorScheme.secondary),
-                //         onPressed: () {
-                //           controller.redo();
-                //         },
-                //         child: Text(
-                //           'Redo',
-                //           style: TextStyle(color: Colors.white),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
-                // Padding(
-                //   padding: const EdgeInsets.all(8.0),
-                //   child: Text(result),
-                // ),
-                // Padding(
-                //   padding: const EdgeInsets.all(8.0),
-                //   child: Row(
-                //     mainAxisAlignment: MainAxisAlignment.center,
-                //     children: <Widget>[
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor: Colors.blueGrey),
-                //         onPressed: () {
-                //           controller.disable();
-                //         },
-                //         child: Text('Disable',
-                //             style: TextStyle(color: Colors.white)),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor:
-                //                 Theme.of(context).colorScheme.secondary),
-                //         onPressed: () async {
-                //           controller.enable();
-                //         },
-                //         child: Text(
-                //           'Enable',
-                //           style: TextStyle(color: Colors.white),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
-                // SizedBox(height: 16),
-                // Padding(
-                //   padding: const EdgeInsets.all(8.0),
-                //   child: Row(
-                //     mainAxisAlignment: MainAxisAlignment.center,
-                //     children: <Widget>[
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor:
-                //                 Theme.of(context).colorScheme.secondary),
-                //         onPressed: () {
-                //           controller.insertText('Google');
-                //         },
-                //         child: Text('Insert Text',
-                //             style: TextStyle(color: Colors.white)),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //   ],
-                //   ),
-                // ),
-                // Padding(
-                //   padding: const EdgeInsets.all(8.0),
-                //   child: Row(
-                //     mainAxisAlignment: MainAxisAlignment.center,
-                //     children: <Widget>[
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor:
-                //                 Theme.of(context).colorScheme.secondary),
-                //         onPressed: () async {
-                //           controller.insertLink(
-                //               'Google linked', 'https://google.com', true);
-                //         },
-                //         child: Text(
-                //           'Insert Link',
-                //           style: TextStyle(color: Colors.white),
-                //         ),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor:
-                //                 Theme.of(context).colorScheme.secondary),
-                //         onPressed: () {
-                //           controller.insertNetworkImage(
-                //               'https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_92x30dp.png',
-                //               filename: 'Google network image');
-                //         },
-                //         child: Text(
-                //           'Insert network image',
-                //           style: TextStyle(color: Colors.white),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
-                // SizedBox(height: 16),
-                // Padding(
-                //   padding: const EdgeInsets.all(8.0),
-                //   child: Row(
-                //     mainAxisAlignment: MainAxisAlignment.center,
-                //     children: <Widget>[
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor: Colors.blueGrey),
-                //         onPressed: () {
-                //           controller.addNotification(
-                //               'Info notification', NotificationType.info);
-                //         },
-                //         child:
-                //             Text('Info', style: TextStyle(color: Colors.white)),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor: Colors.blueGrey),
-                //         onPressed: () {
-                //           controller.addNotification(
-                //               'Warning notification', NotificationType.warning);
-                //         },
-                //         child: Text('Warning',
-                //             style: TextStyle(color: Colors.white)),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor:
-                //                 Theme.of(context).colorScheme.secondary),
-                //         onPressed: () async {
-                //           controller.addNotification(
-                //               'Success notification', NotificationType.success);
-                //         },
-                //         child: Text(
-                //           'Success',
-                //           style: TextStyle(color: Colors.white),
-                //         ),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor:
-                //                 Theme.of(context).colorScheme.secondary),
-                //         onPressed: () {
-                //           controller.addNotification(
-                //               'Danger notification', NotificationType.danger);
-                //         },
-                //         child: Text(
-                //           'Danger',
-                //           style: TextStyle(color: Colors.white),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
-                // SizedBox(height: 16),
-                // Padding(
-                //   padding: const EdgeInsets.all(8.0),
-                //   child: Row(
-                //     mainAxisAlignment: MainAxisAlignment.center,
-                //     children: <Widget>[
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor: Colors.blueGrey),
-                //         onPressed: () {
-                //           controller.addNotification('Plaintext notification',
-                //               NotificationType.plaintext);
-                //         },
-                //         child: Text('Plaintext',
-                //             style: TextStyle(color: Colors.white)),
-                //       ),
-                //       SizedBox(
-                //         width: 16,
-                //       ),
-                //       TextButton(
-                //         style: TextButton.styleFrom(
-                //             backgroundColor:
-                //                 Theme.of(context).colorScheme.secondary),
-                //         onPressed: () async {
-                //           controller.removeNotification();
-                //         },
-                //         child: Text(
-                //           'Remove',
-                //           style: TextStyle(color: Colors.white),
-                //         ),
-                //       ),
-                //     ],
-                //   ),
-                // ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor: Colors.blueGrey),
+                        onPressed: () {
+                          controller.undo();
+                        },
+                        child:
+                            Text('Undo', style: TextStyle(color: Colors.white)),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor: Colors.blueGrey),
+                        onPressed: () {
+                          controller.clear();
+                        },
+                        child: Text('Reset',
+                            style: TextStyle(color: Colors.white)),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary),
+                        onPressed: () async {
+                          var txt = await controller.getText();
+                          // if (txt.contains('src=\"data:')) {
+                          //   txt =
+                          //       '<text removed due to base-64 data, displaying the text could cause the app to crash>';
+                          // }
+                          setState(() {
+                            result = txt;
+                          });
+                        },
+                        child: Text(
+                          'Submit',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary),
+                        onPressed: () {
+                          controller.redo();
+                        },
+                        child: Text(
+                          'Redo',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Text(result),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor: Colors.blueGrey),
+                        onPressed: () {
+                          controller.disable();
+                        },
+                        child: Text('Disable',
+                            style: TextStyle(color: Colors.white)),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary),
+                        onPressed: () async {
+                          controller.enable();
+                        },
+                        child: Text(
+                          'Enable',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary),
+                        onPressed: () {
+                          controller.insertText('Google');
+                        },
+                        child: Text('Insert Text',
+                            style: TextStyle(color: Colors.white)),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary),
+                        onPressed: () async {
+                          controller.insertLink(
+                              'Google linked', 'https://google.com', true);
+                        },
+                        child: Text(
+                          'Insert Link',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary),
+                        onPressed: () {
+                          controller.insertNetworkImage(
+                              'https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_92x30dp.png',
+                              filename: 'Google network image');
+                        },
+                        child: Text(
+                          'Insert network image',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor: Colors.blueGrey),
+                        onPressed: () {
+                          controller.addNotification(
+                              'Info notification', NotificationType.info);
+                        },
+                        child:
+                            Text('Info', style: TextStyle(color: Colors.white)),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor: Colors.blueGrey),
+                        onPressed: () {
+                          controller.addNotification(
+                              'Warning notification', NotificationType.warning);
+                        },
+                        child: Text('Warning',
+                            style: TextStyle(color: Colors.white)),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary),
+                        onPressed: () async {
+                          controller.addNotification(
+                              'Success notification', NotificationType.success);
+                        },
+                        child: Text(
+                          'Success',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary),
+                        onPressed: () {
+                          controller.addNotification(
+                              'Danger notification', NotificationType.danger);
+                        },
+                        child: Text(
+                          'Danger',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: <Widget>[
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor: Colors.blueGrey),
+                        onPressed: () {
+                          controller.addNotification('Plaintext notification',
+                              NotificationType.plaintext);
+                        },
+                        child: Text('Plaintext',
+                            style: TextStyle(color: Colors.white)),
+                      ),
+                      SizedBox(
+                        width: 16,
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                            backgroundColor:
+                                Theme.of(context).colorScheme.secondary),
+                        onPressed: () async {
+                          controller.removeNotification();
+                        },
+                        child: Text(
+                          'Remove',
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -796,12 +795,21 @@ class _SettingScreenState extends State<SettingScreen> {
     String deviceId = await _getId();
     FirebaseTokenRepository()
         .deleteToken(deviceId!, data.data_user.agent_id)
-        .then((value) => {
-              print("[DELETE TOKEN FIREBASE]  ${value.toString()}"),
-              BlocProvider.of<AuthenticationBloc>(context)
-                  .add(AuthenticationLoggedOut()),
-              print("#########################################"),
-            });
+        .then((value) {
+      print("[DELETE TOKEN FIREBASE]  ${value.toString()}");
+      BlocProvider.of<AuthenticationBloc>(context)
+          .add(AuthenticationLoggedOut());
+      print("#########################################");
+      PreferenceUtils.remove('token');
+      PreferenceUtils.remove('RegisterFailed');
+      PreferenceUtils.remove('isTurnOn');
+      PreferenceUtils.remove('titleTicketPin');
+      PreferenceUtils.remove('idTicketPin');
+      PreferenceUtils.remove('ticketId');
+      PreferenceUtils.remove('showPin');
+      PreferenceUtils.remove('deleteTicket');
+      print('delete shared success');
+    });
   }
 
   // get UniqueDevice

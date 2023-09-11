@@ -984,7 +984,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                           width: 20.0,
                         ),
                 ),
-                onTap: () {
+                onTap: () async {
                   if (edittingAnswer.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text(AppString.textErrorNull)));
@@ -995,9 +995,10 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         email: state.email);
                     if (_formKey2.currentState!.validate()) {
                       if (state.checkKindSend == false) {
+                        var dataa = await controller.getText();
                         cubit.createTicket(
                             contact: newContact,
-                            content: edittingAnswer.text,
+                            content: dataa,
                             idAssign: state.idAgent,
                             idCategory: state.idCategory,
                             idLabel: state.idLabel,
@@ -2063,23 +2064,22 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     offset: const Offset(0.0, 10.0),
                     // icon: SvgPicture.asset('assets/icon/thunder-icon.svg',
                     //     width: 18),
-                    value: state.dataMic,
+                    value: state.dataMic['action']['value'],
                     items: <DropdownMenuItem>[
-                      for (var i in state.micros)
+                      for (var i in state.micros2)
                         DropdownMenuItem<String>(
-                          child: Container(
-                            child: Text(
-                              i,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            width: 80,
+                          child: Text(
+                            i['action']['value'],
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          value: i,
-                        )
+                          value: i['action']['value'],
+                          onTap: () {
+                            cubit.changeDataMic(i);
+                          },
+                        ),
                     ],
                     onChanged: (data) {
-                      cubit.changeDataMic(data);
                       edittingTitle.text = cubit.changeTitle(data);
                       edittingAnswer.text = cubit.changeEdittingAnswer(data);
                     },
@@ -2109,7 +2109,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 _offsetPopup(),
                 Container(
                     color: kWhiteColor,
-                    child: state.dataMic == "Báo giá"
+                    child: state.dataMic['action']['type'] == 'public_reply'
                         ? TextFormField(
                             onChanged: (value) {
                               if (value.isEmpty) {

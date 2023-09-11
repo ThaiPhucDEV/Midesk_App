@@ -49,13 +49,27 @@ class TicketNewState {
   List<String> onTapCategory;
   int tabLevel = 1;
   List<dynamic> searchedCategories;
-  String dataMic;
+  Map<String, dynamic> dataMic;
 
   List<String> micros = [
     "Báo giá",
     "CSKH",
     "Gọi điện",
     "Thông báo",
+  ];
+  List<Map<String, dynamic>> micros2 = [
+    {
+      "action": {"type": "public_reply_template", "value": "Báo giá"}
+    },
+    {
+      "action": {"type": "public_reply", "value": "CSKH"}
+    },
+    {
+      "action": {"type": "public_reply", "value": "Gọi điện"}
+    },
+    {
+      "action": {"type": "public_reply", "value": "Thông báo"}
+    }
   ];
   TicketNewState(
       {this.state = StateStatus.init,
@@ -75,7 +89,9 @@ class TicketNewState {
       this.phone = "",
       this.email = "",
       this.title = "1",
-      this.dataMic = "Báo giá",
+      this.dataMic = const {
+        "action": {"type": "public_reply_template", "value": "Báo giá"}
+      },
       this.colorTag = "",
       this.request = "Requester",
       this.dbPriority = "",
@@ -105,7 +121,7 @@ class TicketNewState {
       bool? checkKindSend,
       bool? loadingCategory,
       Contacts? contacts,
-      String? dataMic,
+      Map<String, dynamic>? dataMic,
       String? message,
       String? dbPriority,
       int? dbPriorityNumber,
