@@ -151,6 +151,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     var id = user.data_user.agent_id;
     cubit = BlocProvider.of<TicketNewCubit>(context);
     cubit.init();
+    cubit.initDropdown();
     if (widget.newScreen == NewScreen.ticketprofile) {
       if (id == widget.newContact.id) {
         cubit.changeRequest(
@@ -995,10 +996,16 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         email: state.email);
                     if (_formKey2.currentState!.validate()) {
                       if (state.checkKindSend == false) {
-                        var dataa = await controller.getText();
+                        String content = '';
+                        if (state.isAnswerText == true) {
+                          content = edittingAnswer.text;
+                        } else {
+                          var dataa = await controller.getText();
+                          content = dataa;
+                        }
                         cubit.createTicket(
                             contact: newContact,
-                            content: dataa,
+                            content: content,
                             idAssign: state.idAgent,
                             idCategory: state.idCategory,
                             idLabel: state.idLabel,
@@ -2016,6 +2023,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     );
   }
 
+  String? isSelected;
   // String initMic = "Báo giá";
   _offsetPopup() => DropdownButtonHideUnderline(
         child: Row(
@@ -2056,34 +2064,42 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
             ),
             BlocBuilder<TicketNewCubit, TicketNewState>(
               builder: (context, state) {
-                return Container(
-                  padding: EdgeInsets.only(left: 8.0),
-                  // width: 150,
-                  child: DropdownButton2(
-                    dropdownMaxHeight: 100,
-                    offset: const Offset(0.0, 10.0),
-                    // icon: SvgPicture.asset('assets/icon/thunder-icon.svg',
-                    //     width: 18),
-                    value: state.dataMic['action']['value'],
-                    items: <DropdownMenuItem>[
-                      for (var i in state.micros2)
-                        DropdownMenuItem<String>(
-                          child: Text(
-                            i['action']['value'],
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          value: i['action']['value'],
-                          onTap: () {
-                            cubit.changeDataMic(i);
-                          },
-                        ),
-                    ],
-                    onChanged: (data) {
-                      edittingTitle.text = cubit.changeTitle(data);
-                      edittingAnswer.text = cubit.changeEdittingAnswer(data);
-                    },
+                return DropdownButton2(
+                  offset: const Offset(0.0, 12.0),
+                  dropdownMaxHeight: 100,
+                  alignment: AlignmentDirectional.center,
+                  itemPadding: EdgeInsets.zero,
+                  hint: const Text(
+                    '--Choose macro--',
+                    style: TextStyle(fontSize: 14, color: Colors.grey),
+                    overflow: TextOverflow.ellipsis,
                   ),
+                  value: isSelected,
+                  items: <DropdownMenuItem>[
+                    for (var i in state.macros)
+                      DropdownMenuItem<String>(
+                          value: i.action.value,
+                          onTap: () {
+                            cubit.changeDataMacro(i);
+                            edittingTitle.text =
+                                cubit.changeTitle(i.action.value);
+                            edittingAnswer.text = cubit.changeEdittingAnswer(
+                                i.action.value, state.macros.first.action.type);
+                          },
+                          child: SizedBox(
+                            width: 100,
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Text(i.action.value,
+                                  maxLines: 2, overflow: TextOverflow.ellipsis),
+                            ),
+                          )),
+                  ],
+                  onChanged: (data) {
+                    setState(() {
+                      isSelected = data;
+                    });
+                  },
                 );
               },
             )
@@ -2109,7 +2125,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 _offsetPopup(),
                 Container(
                     color: kWhiteColor,
-                    child: state.dataMic['action']['type'] == 'public_reply'
+                    child: state.dataMic.action.type == 'public_reply'
                         ? TextFormField(
                             onChanged: (value) {
                               if (value.isEmpty) {
@@ -2151,11 +2167,9 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                     HtmlEditor(
                                       controller: controller,
                                       htmlEditorOptions: HtmlEditorOptions(
-                                        hint: 'Your text here...',
-                                        shouldEnsureVisible: true,
-                                        initialText:
-                                            HtmlEditorExampleState.dataFake,
-                                      ),
+                                          hint: 'Your text here...',
+                                          shouldEnsureVisible: true,
+                                          initialText: state.dataMic.answer),
                                       htmlToolbarOptions: HtmlToolbarOptions(
                                         toolbarItemHeight: 20,
                                         toolbarPosition: ToolbarPosition
@@ -2192,7 +2206,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                                           return true;
                                         },
                                       ),
-                                      otherOptions: OtherOptions(height: 350),
+                                      otherOptions:
+                                          const OtherOptions(height: 350),
                                       callbacks: Callbacks(onBeforeCommand:
                                               (String? currentHtml) {
                                         print(

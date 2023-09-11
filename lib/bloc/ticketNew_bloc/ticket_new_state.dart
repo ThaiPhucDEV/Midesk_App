@@ -16,6 +16,7 @@ enum StateStatus {
 
 class TicketNewState {
   bool isSend;
+  bool isAnswerText;
   int private;
   bool loadingCategory;
   final StateStatus state;
@@ -49,28 +50,60 @@ class TicketNewState {
   List<String> onTapCategory;
   int tabLevel = 1;
   List<dynamic> searchedCategories;
-  Map<String, dynamic> dataMic;
+  Datas dataMic;
 
-  List<String> micros = [
-    "Báo giá",
-    "CSKH",
-    "Gọi điện",
-    "Thông báo",
-  ];
-  List<Map<String, dynamic>> micros2 = [
-    {
-      "action": {"type": "public_reply_template", "value": "Báo giá"}
-    },
-    {
-      "action": {"type": "public_reply", "value": "CSKH"}
-    },
-    {
-      "action": {"type": "public_reply", "value": "Gọi điện"}
-    },
-    {
-      "action": {"type": "public_reply", "value": "Thông báo"}
-    }
-  ];
+  // List<String> micros = [
+  //   "Báo giá",
+  //   "CSKH",
+  //   "Gọi điện",
+  //   "Thông báo",
+  // ];
+
+  Map<String, dynamic> dataGiaDV = {
+    "data": [
+      {
+        "title": "Báo giá sản phẩm #102",
+        "priority": "New",
+        "category": {
+          "id": 46090,
+          "titlecate": ["Yêu cầu 01", "Yêu cầu 02", "Yêu cầu 03"]
+        },
+        "answer": HtmlEditorExampleState.dataFake, //html
+        "assignee": {"id": 13, "nameAssignee": "Tiến cọo"},
+        "tag": {"id": 370, "color": "#bcf2c5", "name": "Midesk"},
+        "label": {"id": 313, "name": "Tư vấn"},
+        "action": {"type": "public_reply_template", "value": "Báo giá"}
+      },
+      {
+        "title": "CSKH mã số 01",
+        "priority": "Urgent",
+        "category": {
+          "id": 46090,
+          "titlecate": ["CHSK1", "CHSK2", "CHSK3"]
+        },
+        "assignee": {"id": 13, "nameAssignee": "Chế anh"},
+        "answer": "Phí chăm sóc sức khỏe ",
+        "tag": {"id": 370, "color": "#69BC86", "name": "MiCXM"},
+        "label": {"id": 313, "name": "hỗ trợ"},
+        "action": {"type": "public_reply", "value": "CSKH"}
+      },
+      {
+        "title": "Tư vấn dịch vụ",
+        "priority": "Urgent",
+        "category": {
+          "id": 46090,
+          "titlecate": ["Dịch vụ 1", "Dịch vụ 2", "Dịch vụ 3"]
+        },
+        "assignee": {"id": 13, "nameAssignee": "Chế anh"},
+        "answer": "Dịch vụ micxm... ",
+        "tag": {"id": 370, "color": "#69BC86", "name": "MiCXM"},
+        "label": {"id": 313, "name": "Tư vấn"},
+        "action": {"type": "public_reply", "value": "Tư vấn nhanh cho user"}
+      },
+    ]
+  };
+
+  List<Datas> macros = [];
   TicketNewState(
       {this.state = StateStatus.init,
       this.searchedCategories = const [],
@@ -80,6 +113,7 @@ class TicketNewState {
       this.checkKindSend = false,
       this.isSend = false,
       this.loadingCategory = false,
+      this.isAnswerText = true,
       this.private = 0,
       this.tabLevel = 1,
       this.files = const [],
@@ -88,10 +122,9 @@ class TicketNewState {
       this.departments = const [],
       this.phone = "",
       this.email = "",
+      this.macros = const [],
       this.title = "1",
-      this.dataMic = const {
-        "action": {"type": "public_reply_template", "value": "Báo giá"}
-      },
+      this.dataMic = const Datas.empty(),
       this.colorTag = "",
       this.request = "Requester",
       this.dbPriority = "",
@@ -116,12 +149,13 @@ class TicketNewState {
       List<XFile>? images,
       List<String>? onTapCategory,
       bool? isSend,
+      bool? isAnswerText,
       int? private,
       int? tabLevel,
       bool? checkKindSend,
       bool? loadingCategory,
       Contacts? contacts,
-      Map<String, dynamic>? dataMic,
+      Datas? dataMic,
       String? message,
       String? dbPriority,
       int? dbPriorityNumber,
@@ -129,6 +163,7 @@ class TicketNewState {
       String? title,
       String? label,
       List<NestedMenuItem>? labels,
+      List<Datas>? micros2,
       String? tag,
       String? colorTag,
       int? idAgent,
@@ -154,8 +189,10 @@ class TicketNewState {
         loadingCategory: loadingCategory ?? this.loadingCategory,
         files: files ?? this.files,
         title: title ?? this.title,
+        macros: micros2 ?? this.macros,
         tabLevel: tabLevel ?? this.tabLevel,
         dataMic: dataMic ?? this.dataMic,
+        isAnswerText: isAnswerText ?? this.isAnswerText,
         isSend: isSend ?? this.isSend,
         onTapCategory: onTapCategory ?? this.onTapCategory,
         checkKindSend: checkKindSend ?? this.checkKindSend,

@@ -3,7 +3,9 @@ import 'dart:convert';
 
 import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
+
 import 'package:midesk/libs/widgets/nested_menu_dialog.dart';
+import 'package:midesk/model/chat/MessageDetail.dart';
 import 'package:midesk/model/home/ticket/ticket/category.dart';
 import 'package:midesk/service/file_local_txt/read_write_label.dart';
 
@@ -12,6 +14,7 @@ import '../../model/home/contacts/contacts.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../network/app_exception.dart';
 import '../../respository/ticket_repository.dart';
+import '../../screen/home_screen/bottomNav/setting/screen/Setting_screen.dart';
 import '../../service/file_local_txt/read_write_category.dart';
 import '../../service/file_local_txt/read_write_tag.dart';
 import '../../utils/app_string.dart';
@@ -33,93 +36,59 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(state: StateStatus.success, departments: data));
   }
 
-  Map<String, dynamic> dataGiaDV = {
-    "title": "Báo giá dịch vụ ",
-    "priority": "New",
-    "category": {
-      "id": 46090,
-      "titlecate": ["Yêu cầu 01", "Yêu cầu 02", "Yêu cầu 03"]
-    },
-    "answer": "Báo giá cho sản phẩm là 500.000VND",
-    "assignee": {"id": 13, "nameAssignee": "Tiến cọo"},
-    "tag": {"id": 370, "color": "#bcf2c5", "name": "Midesk"},
-    "label": {"id": 313, "name": "Tư vấn"}
-  };
-  Map<String, dynamic> dataCSSK = {
-    "title": "Chăm sóc sức khỏe là dịch vụ hot",
-    "priority": "Urgent",
-    "category": {
-      "id": 46090,
-      "titlecate": ["CHSK1", "CHSK2", "CHSK3"]
-    },
-    "assignee": {"id": 13, "nameAssignee": "Chế anh"},
-    "answer": "Phí chăm sóc sức khỏe ",
-    "tag": {"id": 370, "color": "#69BC86", "name": "MiCXM"},
-    "label": {"id": 313, "name": "hỗ trợ"}
-  };
   changeTitle(String data) {
-    switch (data) {
-      case "Báo giá":
-        return data = dataGiaDV['title'];
-      case "CSKH":
-        return data = dataCSSK['title'];
+    for (var i in state.macros) {
+      if (i.action.value == data) {
+        return i.title;
+      }
+    }
+    return;
+  }
+
+  changeEdittingAnswer(String data, String data2) {
+    if (data2.contains('public_reply_template')) {
+      for (var i in state.macros) {
+        if (i.action.value == data) {
+          return i.answer;
+        }
+      }
+    } else {
+      state.isAnswerText = true;
     }
   }
 
-  changeEdittingAnswer(String data) {
-    switch (data) {
-      case "Báo giá":
-        return data = dataGiaDV['answer'];
-      case "CSKH":
-        return data = dataCSSK['answer'];
-    }
-  }
-
-  changeDataMic(Map<String, dynamic> data) async {
+  changeDataMacro(Datas data) async {
     // emit(state.copyWith(state: StateStatus.success, categorys: readData));
     // return readData;
-    List<String> onData2 = (dataCSSK['category']['titlecate'] as List)
-        .map((e) => e.toString())
-        .toList();
-    int idcates = dataGiaDV['category']['id'];
-    switch (data['action']['value']) {
-      case "Báo giá":
+    for (var i in state.macros) {
+      if (i.title == data.title) {
         emit(state.copyWith(
             state: StateStatus.success,
+            title: i.action.value,
+            dbPriority: i.priority,
+            onTapCategory: i.category?.titlecate,
+            tag: i.tag?.name ?? "",
             dataMic: data,
-            title: dataGiaDV['title'],
-            dbPriority: dataGiaDV['priority'],
-            onTapCategory: onData2,
-            tag: dataGiaDV['tag']['name'],
-            colorTag: dataGiaDV['tag']['color'],
-            idTag: dataGiaDV['tag']['id'].toString(),
-            department: dataCSSK['assignee']['nameAssignee'],
-            idAgent: dataGiaDV['assignee']['id'],
-            idLabel: dataGiaDV['label']['id'].toString(),
-            label: dataGiaDV['label']['name'],
-            idCategory: '$idcates'));
-        break;
-      case "CSKH":
-        emit(state.copyWith(
-            state: StateStatus.success,
-            dataMic: data,
-            title: dataCSSK['title'],
-            dbPriority: dataCSSK['priority'],
-            onTapCategory: onData2,
-            tag: dataCSSK['tag']['name'],
-            colorTag: dataCSSK['tag']['color'],
-            idTag: dataCSSK['tag']['id'].toString(),
-            department: dataCSSK['assignee']['nameAssignee'],
-            idAgent: dataCSSK['assignee']['id'],
-            idLabel: dataCSSK['label']['id'].toString(),
-            label: dataCSSK['label']['name'],
-            idCategory: '$idcates'));
-        break;
+            colorTag: i.tag?.color ?? "",
+            idTag: i.tag?.id.toString() ?? "",
+            department: i.assignee?.nameAssignee,
+            idAgent: i.assignee?.id,
+            idLabel: i.label?.id.toString(),
+            label: i.label?.name,
+            idCategory: i.category?.id.toString() ?? ''));
+      }
     }
   }
 
-  inits(String data) {
-    emit(state.copyWith(state: StateStatus.success, title: data));
+  initDropdown() {
+    var newdata = (state.dataGiaDV['data'] as List)
+        .map((e) => Datas.fromJson(e))
+        .toList();
+    Datas data = Datas(
+        action:
+            Action(type: 'public_reply', value: newdata.first.action.value));
+    emit(state.copyWith(
+        state: StateStatus.success, micros2: newdata, dataMic: data));
   }
 
   sendFileToServe(int id) async {
@@ -499,5 +468,175 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     emit(state.copyWith(tabLevel: state.tabLevel + 1));
     print(state.tabLevel.toString());
     print(state.tabLevel.toString());
+  }
+}
+
+class ResultPin {
+  List<Datas>? data;
+
+  ResultPin({this.data});
+
+  ResultPin.fromJson(Map<String, dynamic> json) {
+    if (json['data'] != null) {
+      data = <Datas>[];
+      json['data'].forEach((v) {
+        data!.add(new Datas.fromJson(v));
+      });
+    }
+  }
+}
+
+class Datas {
+  final String? title;
+  final String? priority;
+  final Category? category;
+  final String? answer;
+  final Assignee? assignee;
+  final Tag? tag;
+  final Label? label;
+  final Action action;
+
+  Datas(
+      {this.title,
+      this.priority,
+      this.category,
+      this.answer,
+      this.assignee,
+      this.tag,
+      this.label,
+      this.action = const Action.empty()});
+
+  const Datas.empty(
+      {this.title = '',
+      this.priority = '',
+      this.category = const Category.empty(),
+      this.answer = '',
+      this.assignee,
+      this.tag,
+      this.label,
+      this.action = const Action.empty()});
+  factory Datas.fromJson(Map<String, dynamic> json) {
+    return Datas(
+      title: json['title'],
+      priority: json['priority'],
+      category: json['category'] != null
+          ? new Category.fromJson(json['category'])
+          : null,
+      answer: json['answer'],
+      assignee: json['assignee'] != null
+          ? new Assignee.fromJson(json['assignee'])
+          : null,
+      tag: json['tag'] != null ? new Tag.fromJson(json['tag']) : null,
+      label: json['label'] != null ? new Label.fromJson(json['label']) : null,
+      action: json['action'] != null
+          ? new Action.fromJson(json['action'])
+          : const Action.empty(),
+    );
+  }
+
+  Datas copyWith({
+    String? title,
+    String? priority,
+    Category? category,
+    String? answer,
+    Assignee? assignee,
+    Tag? tag,
+    Label? label,
+    Action? action,
+  }) {
+    return Datas(
+      title: title ?? this.title,
+      priority: priority ?? this.priority,
+      category: category ?? this.category,
+      answer: answer ?? this.answer,
+      assignee: assignee ?? this.assignee,
+      tag: tag ?? this.tag,
+      label: label ?? this.label,
+      action: action ?? this.action,
+    );
+  }
+}
+
+class Category {
+  final int? id;
+  final List<String>? titlecate;
+
+  Category({this.id, this.titlecate});
+  const Category.empty({this.id = 1, this.titlecate = const []});
+
+  factory Category.fromJson(Map<String, dynamic> json) {
+    return Category(
+        id: json['id'], titlecate: json['titlecate'].cast<String>());
+  }
+}
+
+class Assignee {
+  int? id;
+  String? nameAssignee;
+
+  Assignee.empty({this.id = 1, this.nameAssignee = ''});
+
+  Assignee({this.id, this.nameAssignee});
+
+  Assignee.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    nameAssignee = json['nameAssignee'];
+  }
+}
+
+class Tag {
+  int? id;
+  String? color;
+  String? name;
+
+  Tag({this.id, this.color, this.name});
+  Tag.empty({this.id = 1, this.color = '', this.name = ''});
+
+  Tag.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    color = json['color'];
+    name = json['name'];
+  }
+}
+
+class Label {
+  int? id;
+  String? name;
+
+  Label({this.id, this.name});
+  Label.empty({this.id = 0, this.name = ''});
+
+  Label.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    name = json['name'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['id'] = this.id;
+    data['name'] = this.name;
+    return data;
+  }
+}
+
+class Action {
+  final String type;
+  final String value;
+
+  Action({this.type = '', this.value = ''});
+  const Action.empty({this.type = '', this.value = ''});
+
+  factory Action.fromJson(Map<String, dynamic> json) {
+    return Action(type: json['type'], value: json['value']);
+  }
+
+  Action copyWith({
+    String? type,
+    String? value,
+  }) {
+    return Action(
+      type: type ?? this.type,
+      value: value ?? this.value,
+    );
   }
 }
