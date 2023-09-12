@@ -990,19 +990,19 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text(AppString.textErrorNull)));
                   } else {
+                    String content = '';
+                    if (state.isAnswerText == true) {
+                      content = edittingAnswer.text;
+                    } else {
+                      var dataa = await controller.getText();
+                      content = dataa;
+                    }
                     NewContact newContact = NewContact(
                         fullname: state.request,
                         phone: state.phone,
                         email: state.email);
                     if (_formKey2.currentState!.validate()) {
                       if (state.checkKindSend == false) {
-                        String content = '';
-                        if (state.isAnswerText == true) {
-                          content = edittingAnswer.text;
-                        } else {
-                          var dataa = await controller.getText();
-                          content = dataa;
-                        }
                         cubit.createTicket(
                             contact: newContact,
                             content: content,
@@ -1019,7 +1019,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                         cubit.createTicketTakeMe(
                             idAgent: idAgent,
                             private: state.private,
-                            content: edittingAnswer.text,
+                            content: content,
                             idAssign: state.idAgent,
                             idCategory: state.idCategory,
                             idLabel: state.idLabel,
@@ -1029,14 +1029,6 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                       }
                     }
                   }
-
-                  //  else {
-
-                  // }
-
-                  // } else {
-                  //   return;
-                  // }
                 },
               ),
             )
@@ -2084,7 +2076,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             edittingTitle.text =
                                 cubit.changeTitle(i.action.value);
                             edittingAnswer.text = cubit.changeEdittingAnswer(
-                                i.action.value, state.macros.first.action.type);
+                                i.action.value, i.action.type);
                           },
                           child: SizedBox(
                             width: 100,
@@ -2584,7 +2576,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
               child: Stack(
                 children: [
                   InkWell(
-                      onTap: () {
+                      onTap: () async {
                         var user = User.fromJson(userMap);
                         String idAgent = user.data_user.agent_id.toString();
                         if (edittingAnswer.text.isEmpty) {
@@ -2595,13 +2587,20 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                             backgroundColor: kRedColor,
                           ));
                         } else {
+                          String content = '';
+                          if (state.isAnswerText == true) {
+                            content = edittingAnswer.text;
+                          } else {
+                            var dataa = await controller.getText();
+                            content = dataa;
+                          }
                           NewContact newContact = NewContact(
                               fullname: state.request, phone: state.phone);
                           if (_formKey2.currentState!.validate()) {
                             if (state.checkKindSend == false) {
                               cubit.createTicket(
                                   contact: newContact,
-                                  content: edittingAnswer.text,
+                                  content: content,
                                   idAssign: state.idAgent,
                                   idCategory: state.idCategory,
                                   idLabel: state.idLabel,
@@ -2615,7 +2614,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                               cubit.createTicketTakeMe(
                                   idAgent: idAgent,
                                   private: state.private,
-                                  content: edittingAnswer.text,
+                                  content: content,
                                   idAssign: state.idAgent,
                                   idCategory: state.idCategory,
                                   idLabel: state.idLabel,

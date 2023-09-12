@@ -70,17 +70,16 @@ class SocketChat {
   }
 
 //onData name function
-  listenMessages(Function(List<ChatMessage>) onData) {
+  listenMessages(Function(ChatMessage) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      print('json lisenner');
-      print(json);
+      print('json lisenner NEW_MESSAGE ' + json.toString());
       if (json.isEmpty) {
-        onData([]);
+        onData(ChatMessage.empty());
       } else {
         var messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
-        print(messages.toString());
-        onData(messages);
+        print('data from json socket New_message ' + messages.toString());
+        onData(messages.last);
       }
     });
   }

@@ -45,15 +45,16 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     return;
   }
 
-  changeEdittingAnswer(String data, String data2) {
-    if (data2.contains('public_reply_template')) {
-      for (var i in state.macros) {
-        if (i.action.value == data) {
-          return i.answer;
-        }
+  changeEdittingAnswer(String data, String dataType) {
+    for (var i in state.macros) {
+      if (i.action.value == data) {
+        return i.answer;
       }
-    } else {
+    }
+    if (dataType.contains('public_reply')) {
       state.isAnswerText = true;
+    } else {
+      state.isAnswerText = false;
     }
   }
 
@@ -84,9 +85,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     var newdata = (state.dataGiaDV['data'] as List)
         .map((e) => Datas.fromJson(e))
         .toList();
-    Datas data = Datas(
-        action:
-            Action(type: 'public_reply', value: newdata.first.action.value));
+    Datas data = Datas(action: Action(type: 'public_reply', value: "Báo giá"));
     emit(state.copyWith(
         state: StateStatus.success, micros2: newdata, dataMic: data));
   }
