@@ -1149,18 +1149,18 @@ class _SettingScreenState extends State<SettingScreen> {
                                   fontWeight: FontWeight.w500),
                             ),
                           )),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(context, MaterialPageRoute(
-                            builder: (context) {
-                              return HtmlEditorExample(
-                                title: 's',
-                              );
-                            },
-                          ));
-                        },
-                        child: Text('DropDown'),
-                      )
+                      // TextButton(
+                      //   onPressed: () {
+                      //     Navigator.push(context, MaterialPageRoute(
+                      //       builder: (context) {
+                      //         return HtmlEditorExample(
+                      //           title: 's',
+                      //         );
+                      //       },
+                      //     ));
+                      //   },
+                      //   child: Text('DropDown'),
+                      // )
                     ],
                   ),
                 ),
