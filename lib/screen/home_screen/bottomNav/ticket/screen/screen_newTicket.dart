@@ -2062,11 +2062,16 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                   dropdownMaxHeight: 100,
                   alignment: AlignmentDirectional.center,
                   itemPadding: EdgeInsets.zero,
-                  hint: const Text(
-                    '--Choose macro--',
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  hint: state.macros.isEmpty
+                      ? Container(
+                          child: CircularProgressIndicator(),
+                          width: 18.0,
+                          height: 18.0)
+                      : const Text(
+                          '--Choose macro--',
+                          style: TextStyle(fontSize: 14, color: Colors.grey),
+                          overflow: TextOverflow.ellipsis,
+                        ),
                   value: isSelected,
                   items: <DropdownMenuItem>[
                     for (var i in state.macros)

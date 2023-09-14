@@ -67,11 +67,11 @@ class TicketNewCubit extends Cubit<TicketNewState> {
     var newdata = (data['data']['data'] as List)
         .map((e) => Datas.fromJson(e["data"]))
         .toList();
-    // newdata.removeWhere(
-    //     (e) => e.action.type.contains('public_reply_template')); //remove html
-    // print('this is new data 2' + newdata.toString());
+    newdata
+        .removeWhere((e) => e.action.value.contains('che anh')); //remove html
+    print('this is new data 2' + newdata.toString());
     log('==lognewdata===' + newdata.toString());
-    emit(state.copyWith(micros2: newdata, state: StateStatus.success));
+    emit(state.copyWith(macros: newdata, state: StateStatus.success));
     print('==macross===' + state.macros.toString());
   }
 

@@ -135,7 +135,23 @@ class TicketScreenState extends State<TicketScreen> {
                   Navigator.pushNamed<String>(
                           context, RoutePaths.screen_createTicket,
                           arguments: data)
-                      .whenComplete(() => _cubit.loadTicketBack(id: id));
+                      .whenComplete(() {
+                    // return _cubit.loadTicketBack(id: id);
+                    clearFilterTime();
+                    _cubit.changeTicketFilter(
+                        filters: TicketsCubit.valueFilterSelected,
+                        id: id,
+                        time: _valueTime,
+                        status: _valuestatus,
+                        assigneeId: idAssigneeSelected,
+                        departmentId: (_valueDepartmentSelected != null)
+                            ? _valueDepartmentSelected['team_id'].toString()
+                            : null,
+                        priority: _valuepriority,
+                        requesterId: idRequesterSelected);
+
+                    // return _cubit.loadTicketBack(id: id);
+                  });
                 },
                 child: const Icon(
                   Icons.add,
