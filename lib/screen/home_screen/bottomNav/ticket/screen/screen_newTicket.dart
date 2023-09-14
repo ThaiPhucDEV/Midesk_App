@@ -151,6 +151,7 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
     var id = user.data_user.agent_id;
     cubit = BlocProvider.of<TicketNewCubit>(context);
     cubit.init();
+    cubit.getMacros();
     cubit.initDropdown();
     if (widget.newScreen == NewScreen.ticketprofile) {
       if (id == widget.newContact.id) {
@@ -2071,12 +2072,14 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                     for (var i in state.macros)
                       DropdownMenuItem<String>(
                           value: i.action.value,
-                          onTap: () {
-                            cubit.changeDataMacro(i);
+                          onTap: () async {
+                            await cubit.changeDataMacro(i);
                             edittingTitle.text =
                                 cubit.changeTitle(i.action.value);
                             edittingAnswer.text = cubit.changeEdittingAnswer(
                                 i.action.value, i.action.type);
+                            controller.clear();
+                            controller.insertHtml(i.answer);
                           },
                           child: SizedBox(
                             width: 100,
@@ -2117,7 +2120,8 @@ class _ScreenNewTicketState extends State<ScreenNewTicket> {
                 _offsetPopup(),
                 Container(
                     color: kWhiteColor,
-                    child: state.dataMic.action.type == 'public_reply'
+                    child: state.dataMic.action.type == 'public_reply' ||
+                            state.dataMic.action.type == 'private_reply'
                         ? TextFormField(
                             onChanged: (value) {
                               if (value.isEmpty) {
