@@ -191,6 +191,18 @@ class IsarService<T> {
     return await data.where().sortByDatecreateDesc().findAll();
   }
 
+  Future<List<ChatMessage>> getAllChatFromType(String condition) async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data
+          .where()
+          .filter()
+          .typeContains(condition)
+          .sortByDatecreateDesc()
+          .findAll();
+    });
+  }
+
   saveTimeStampChat(TimeStampChat data) async {
     await openDB().then((isar) {
       isar.writeTxnSync(() {
