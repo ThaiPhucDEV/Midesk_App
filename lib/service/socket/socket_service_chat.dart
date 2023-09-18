@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:core';
+import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/constants.dart';
@@ -11,6 +12,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../network/rest_api.dart';
 import '../../utils/app_env.dart';
+import '../../utils/app_string.dart';
 
 class SocketChat {
   // static final SocketChat _socket = SocketChat._internal();
@@ -73,12 +75,19 @@ class SocketChat {
   listenMessages(Function(ChatMessage) onData) {
     _socket.on('NEW_MESSAGE', (value) {
       var json = value as List;
-      print('json lisenner NEW_MESSAGE ' + json.toString());
+      log('json lisenner NEW_MESSAGE ' + json.toString());
       if (json.isEmpty) {
         onData(ChatMessage.empty());
       } else {
+        String failName = '';
         var messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
+        for (var i in messages) {
+          if (i.name != AppString.textMiDesk) {
+            failName = i.name;
+          }
+        }
         print('data from json socket New_message ' + messages.toString());
+        messages.last.name = failName;
         onData(messages.last);
       }
     });

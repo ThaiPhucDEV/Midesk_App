@@ -56,7 +56,6 @@ class _HomeScreenState extends State<HomeScreen> {
     init();
     // getDevicePushTokenVoIP();
     // CallService().getCurrentCall();
-    TestDatabase();
     super.initState();
   }
 
@@ -348,5 +347,3 @@ class _HomeScreenState extends State<HomeScreen> {
     print("didChangeAppLifecycleState:  $state");
   }
 }
-
-void TestDatabase() async {}

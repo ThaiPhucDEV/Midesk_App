@@ -22,10 +22,7 @@ class ChatRepository {
           "limit": 10,
           "search": "name<like>$dataSearch",
           "order_by": "datecreate:desc,id:asc",
-          // {{url}}api/v3/chat?page=1&limit=10&GetAll=1
           "message_handle": 1,
-
-          // "GetAll": 1
         };
         paramss = params;
       } else if (index == 1) {
@@ -72,7 +69,7 @@ class ChatRepository {
     }
   }
 
-  Future<ResponseMessage> fetchingMessage(int page, int? id) async {
+  Future<ResponseMessage> fetchingMessage(int page, String? id) async {
     final apiDioHttpProvider = DioHttpProvider();
 
     try {
@@ -81,6 +78,7 @@ class ChatRepository {
         "limit": 10,
         // "limit": '30',
       };
+      //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
       print(params);
       var response = await apiDioHttpProvider
           .dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
@@ -114,6 +112,31 @@ class ChatRepository {
       return QuickChat.fromRawJson(response['data']);
     } catch (e) {
       return Future.error(e);
+    }
+  }
+
+  Future fetchChatUnRead() async {
+    try {
+      final apiDioHttpProvider = DioHttpProvider();
+      final response = await apiDioHttpProvider
+          .dioGetRequest('v3/chat', params: {
+        "page": 1,
+        "order_by": "datecreate:desc,id:asc",
+        "GetAll": 1,
+        "isSeen": 1
+      }); //{{url}}api/v3/chat?page=1&limit=10&order_by=datecreate:desc,id:asc&GetAll=1&isSeen=1
+      print('data unread $response');
+      return response;
+    } on TimeOutException {
+      return Future.error(AppString.textInternetFail);
+    } on PageNotFoundException {
+      return Future.error('Page not found');
+    } on ManyRequestException {
+      return Future.error('Many requester to Server');
+    } on BadRequestException {
+      return Future.error("Bad Request");
+    } on NoPermissionException {
+      return Future.error("You don't have access");
     }
   }
 }

@@ -68,25 +68,25 @@ class TimeStampChat {
 
 @collection
 class ChatMessage {
-  final bool seen;
-  final Id id;
-  // final List<Tags> tag;
-  final int groupid;
-  final String name;
-  final String message;
-  final int datecreate;
-  final String phone;
-  // final List<Tags> tag;
-  final tag = IsarLinks<Tags>();
-  final String type;
-  final String email;
-  final String channel;
-  final String id_channel;
-  final String id_page;
-  final String id_key;
-  final String avatar;
-  final String assign_name;
-  final int flag;
+  bool seen;
+  Id id;
+  //   List<Tags> tag;
+  int groupid;
+  String name;
+  String message;
+  int datecreate;
+  String phone;
+  //   List<Tags> tag;
+  var tag = IsarLinks<Tags>();
+  String type;
+  String email;
+  String channel;
+  String id_channel;
+  String id_page;
+  String id_key;
+  String avatar;
+  String assign_name;
+  int flag;
   ChatMessage.empty(
       {this.id = -1,
       this.seen = false,
@@ -140,7 +140,7 @@ class ChatMessage {
         type: jsonData['type'] == null ? "" : (jsonData['type']),
         email: jsonData['email'] ?? "",
         channel: jsonData['channel'] ?? "",
-        id_channel: jsonData['id_channel'] ?? "",
+        id_channel: jsonData['id_channel'] ?? jsonData['key_id'] ?? "",
         id_page: jsonData['id_page'] ?? "",
         id_key: jsonData['key_id'] ?? jsonData['id_key'] ?? '',
         avatar: jsonData['link'] ?? "assets/images/userunknow.png",
@@ -153,11 +153,11 @@ class ChatMessage {
             .map((e) => Tags.fromJson(e))
             .toList();
     chatMessage.tag.addAll(tags);
-    IsarService().saveAllChatMessage(tags, chatMessage);
+    IsarService().saveAllChatMessage(tags, data: chatMessage);
     // IsarService().openDB().then((value) {
     //   value.writeTxnSync(() {
     //     value.tags.putAllSync(tags);
-    //     value.chatMessages.putSync(chatMessage);
+    //     // value.chatMessages.putSync(chatMessage);
     //   });
     // });
 

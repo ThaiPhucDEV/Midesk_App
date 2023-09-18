@@ -4,6 +4,7 @@ class AppString {
   static const String urlTextPrivacy = 'https://midesk.vn/chinh-sach-bao-mat';
 
   static const String textMidesk = 'Midesk';
+  static const String textMiDesk = 'MiDesk';
   static const String textMiCXM = 'MiCXM';
   static const String textMiPCX = 'MiPCX';
   static const String textMisscall = 'misscall';

@@ -422,6 +422,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     ).then((value) {
       _cubit.fetchChats(refresh: false, index: state.index);
     });
+    print('idkey ${state.chats[index].id_key}');
   }
 
   Widget _loadingIndicator() {

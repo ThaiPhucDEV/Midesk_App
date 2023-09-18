@@ -133,6 +133,7 @@ class ListTicket {
   String toString() => 'ListTicket(data: $data)';
 }
 
+@embedded
 class FirstNotify {
   final int id;
   final int ticketId;

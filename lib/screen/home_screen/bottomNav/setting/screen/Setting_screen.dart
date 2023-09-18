@@ -794,7 +794,7 @@ class _SettingScreenState extends State<SettingScreen> {
     var data = User.fromJson(userMap);
     String deviceId = await _getId();
     FirebaseTokenRepository()
-        .deleteToken(deviceId!, data.data_user.agent_id)
+        .deleteToken(deviceId, data.data_user.agent_id)
         .then((value) {
       print("[DELETE TOKEN FIREBASE]  ${value.toString()}");
       BlocProvider.of<AuthenticationBloc>(context)
@@ -1175,7 +1175,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 Align(
                   alignment: Alignment.topLeft,
                   child: Text(
-                    'MiDesk',
+                    AppString.textMiDesk,
                     style: TextStyle(
                         fontSize: textHeader,
                         color: kGreenColor,

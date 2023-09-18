@@ -42,57 +42,63 @@ const TicketsSchema = CollectionSchema(
       name: r'dateupdate',
       type: IsarType.long,
     ),
-    r'getTicketContact': PropertySchema(
+    r'firstNotify': PropertySchema(
       id: 5,
+      name: r'firstNotify',
+      type: IsarType.object,
+      target: r'FirstNotify',
+    ),
+    r'getTicketContact': PropertySchema(
+      id: 6,
       name: r'getTicketContact',
       type: IsarType.object,
       target: r'GetTicketContact',
     ),
     r'getTicketsAssign': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'getTicketsAssign',
       type: IsarType.object,
       target: r'GetTicketsAssign',
     ),
     r'getTicketsComment': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'getTicketsComment',
       type: IsarType.object,
       target: r'GetTicketsComment',
     ),
     r'isDeleted': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'isDeleted',
       type: IsarType.long,
     ),
     r'priority': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'priority',
       type: IsarType.long,
     ),
     r'requesterInfo': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'requesterInfo',
       type: IsarType.object,
       target: r'RequesterInfo',
     ),
     r'status': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'status',
       type: IsarType.string,
     ),
     r'ticketId': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'ticketId',
       type: IsarType.string,
     ),
     r'title': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'title',
       type: IsarType.string,
     ),
     r'type': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'type',
       type: IsarType.string,
     )
@@ -108,7 +114,8 @@ const TicketsSchema = CollectionSchema(
     r'RequesterInfo': RequesterInfoSchema,
     r'GetTicketsAssign': GetTicketsAssignSchema,
     r'GetTicketsComment': GetTicketsCommentSchema,
-    r'GetTicketContact': GetTicketContactSchema
+    r'GetTicketContact': GetTicketContactSchema,
+    r'FirstNotify': FirstNotifySchema
   },
   getId: _ticketsGetId,
   getLinks: _ticketsGetLinks,
@@ -123,6 +130,9 @@ int _ticketsEstimateSize(
 ) {
   var bytesCount = offsets.last;
   bytesCount += 3 + object.channel.length * 3;
+  bytesCount += 3 +
+      FirstNotifySchema.estimateSize(
+          object.firstNotify, allOffsets[FirstNotify]!, allOffsets);
   bytesCount += 3 +
       GetTicketContactSchema.estimateSize(
           object.getTicketContact, allOffsets[GetTicketContact]!, allOffsets);
@@ -153,36 +163,42 @@ void _ticketsSerialize(
   writer.writeString(offsets[2], object.channel);
   writer.writeLong(offsets[3], object.datecreate);
   writer.writeLong(offsets[4], object.dateupdate);
-  writer.writeObject<GetTicketContact>(
+  writer.writeObject<FirstNotify>(
     offsets[5],
+    allOffsets,
+    FirstNotifySchema.serialize,
+    object.firstNotify,
+  );
+  writer.writeObject<GetTicketContact>(
+    offsets[6],
     allOffsets,
     GetTicketContactSchema.serialize,
     object.getTicketContact,
   );
   writer.writeObject<GetTicketsAssign>(
-    offsets[6],
+    offsets[7],
     allOffsets,
     GetTicketsAssignSchema.serialize,
     object.getTicketsAssign,
   );
   writer.writeObject<GetTicketsComment>(
-    offsets[7],
+    offsets[8],
     allOffsets,
     GetTicketsCommentSchema.serialize,
     object.getTicketsComment,
   );
-  writer.writeLong(offsets[8], object.isDeleted);
-  writer.writeLong(offsets[9], object.priority);
+  writer.writeLong(offsets[9], object.isDeleted);
+  writer.writeLong(offsets[10], object.priority);
   writer.writeObject<RequesterInfo>(
-    offsets[10],
+    offsets[11],
     allOffsets,
     RequesterInfoSchema.serialize,
     object.requesterInfo,
   );
-  writer.writeString(offsets[11], object.status);
-  writer.writeString(offsets[12], object.ticketId);
-  writer.writeString(offsets[13], object.title);
-  writer.writeString(offsets[14], object.type);
+  writer.writeString(offsets[12], object.status);
+  writer.writeString(offsets[13], object.ticketId);
+  writer.writeString(offsets[14], object.title);
+  writer.writeString(offsets[15], object.type);
 }
 
 Tickets _ticketsDeserialize(
@@ -197,37 +213,43 @@ Tickets _ticketsDeserialize(
     channel: reader.readStringOrNull(offsets[2]) ?? '',
     datecreate: reader.readLongOrNull(offsets[3]) ?? -1,
     dateupdate: reader.readLongOrNull(offsets[4]) ?? -1,
-    getTicketContact: reader.readObjectOrNull<GetTicketContact>(
+    firstNotify: reader.readObjectOrNull<FirstNotify>(
           offsets[5],
+          FirstNotifySchema.deserialize,
+          allOffsets,
+        ) ??
+        const FirstNotify.empty(),
+    getTicketContact: reader.readObjectOrNull<GetTicketContact>(
+          offsets[6],
           GetTicketContactSchema.deserialize,
           allOffsets,
         ) ??
         const GetTicketContact.empty(),
     getTicketsAssign: reader.readObjectOrNull<GetTicketsAssign>(
-          offsets[6],
+          offsets[7],
           GetTicketsAssignSchema.deserialize,
           allOffsets,
         ) ??
         const GetTicketsAssign.empty(),
     getTicketsComment: reader.readObjectOrNull<GetTicketsComment>(
-          offsets[7],
+          offsets[8],
           GetTicketsCommentSchema.deserialize,
           allOffsets,
         ) ??
         const GetTicketsComment.empty(),
     id: id,
-    isDeleted: reader.readLongOrNull(offsets[8]) ?? -1,
-    priority: reader.readLongOrNull(offsets[9]) ?? -1,
+    isDeleted: reader.readLongOrNull(offsets[9]) ?? -1,
+    priority: reader.readLongOrNull(offsets[10]) ?? -1,
     requesterInfo: reader.readObjectOrNull<RequesterInfo>(
-          offsets[10],
+          offsets[11],
           RequesterInfoSchema.deserialize,
           allOffsets,
         ) ??
         const RequesterInfo.empty(),
-    status: reader.readStringOrNull(offsets[11]) ?? '',
-    ticketId: reader.readStringOrNull(offsets[12]) ?? '',
-    title: reader.readStringOrNull(offsets[13]) ?? '',
-    type: reader.readStringOrNull(offsets[14]) ?? '',
+    status: reader.readStringOrNull(offsets[12]) ?? '',
+    ticketId: reader.readStringOrNull(offsets[13]) ?? '',
+    title: reader.readStringOrNull(offsets[14]) ?? '',
+    type: reader.readStringOrNull(offsets[15]) ?? '',
   );
   return object;
 }
@@ -250,44 +272,51 @@ P _ticketsDeserializeProp<P>(
     case 4:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 5:
+      return (reader.readObjectOrNull<FirstNotify>(
+            offset,
+            FirstNotifySchema.deserialize,
+            allOffsets,
+          ) ??
+          const FirstNotify.empty()) as P;
+    case 6:
       return (reader.readObjectOrNull<GetTicketContact>(
             offset,
             GetTicketContactSchema.deserialize,
             allOffsets,
           ) ??
           const GetTicketContact.empty()) as P;
-    case 6:
+    case 7:
       return (reader.readObjectOrNull<GetTicketsAssign>(
             offset,
             GetTicketsAssignSchema.deserialize,
             allOffsets,
           ) ??
           const GetTicketsAssign.empty()) as P;
-    case 7:
+    case 8:
       return (reader.readObjectOrNull<GetTicketsComment>(
             offset,
             GetTicketsCommentSchema.deserialize,
             allOffsets,
           ) ??
           const GetTicketsComment.empty()) as P;
-    case 8:
-      return (reader.readLongOrNull(offset) ?? -1) as P;
     case 9:
       return (reader.readLongOrNull(offset) ?? -1) as P;
     case 10:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 11:
       return (reader.readObjectOrNull<RequesterInfo>(
             offset,
             RequesterInfoSchema.deserialize,
             allOffsets,
           ) ??
           const RequesterInfo.empty()) as P;
-    case 11:
-      return (reader.readStringOrNull(offset) ?? '') as P;
     case 12:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 13:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 14:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 15:
       return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1404,6 +1433,13 @@ extension TicketsQueryFilter
 
 extension TicketsQueryObject
     on QueryBuilder<Tickets, Tickets, QFilterCondition> {
+  QueryBuilder<Tickets, Tickets, QAfterFilterCondition> firstNotify(
+      FilterQuery<FirstNotify> q) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'firstNotify');
+    });
+  }
+
   QueryBuilder<Tickets, Tickets, QAfterFilterCondition> getTicketContact(
       FilterQuery<GetTicketContact> q) {
     return QueryBuilder.apply(this, (query) {
@@ -1829,6 +1865,12 @@ extension TicketsQueryProperty
     });
   }
 
+  QueryBuilder<Tickets, FirstNotify, QQueryOperations> firstNotifyProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'firstNotify');
+    });
+  }
+
   QueryBuilder<Tickets, GetTicketContact, QQueryOperations>
       getTicketContactProperty() {
     return QueryBuilder.apply(this, (query) {
@@ -1897,6 +1939,352 @@ extension TicketsQueryProperty
 // **************************************************************************
 // IsarEmbeddedGenerator
 // **************************************************************************
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+const FirstNotifySchema = Schema(
+  name: r'FirstNotify',
+  id: 505259122259050713,
+  properties: {
+    r'hasView': PropertySchema(
+      id: 0,
+      name: r'hasView',
+      type: IsarType.bool,
+    ),
+    r'id': PropertySchema(
+      id: 1,
+      name: r'id',
+      type: IsarType.long,
+    ),
+    r'ticketId': PropertySchema(
+      id: 2,
+      name: r'ticketId',
+      type: IsarType.long,
+    ),
+    r'view': PropertySchema(
+      id: 3,
+      name: r'view',
+      type: IsarType.string,
+    )
+  },
+  estimateSize: _firstNotifyEstimateSize,
+  serialize: _firstNotifySerialize,
+  deserialize: _firstNotifyDeserialize,
+  deserializeProp: _firstNotifyDeserializeProp,
+);
+
+int _firstNotifyEstimateSize(
+  FirstNotify object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.view.length * 3;
+  return bytesCount;
+}
+
+void _firstNotifySerialize(
+  FirstNotify object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeBool(offsets[0], object.hasView);
+  writer.writeLong(offsets[1], object.id);
+  writer.writeLong(offsets[2], object.ticketId);
+  writer.writeString(offsets[3], object.view);
+}
+
+FirstNotify _firstNotifyDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = FirstNotify(
+    hasView: reader.readBoolOrNull(offsets[0]) ?? false,
+    id: reader.readLongOrNull(offsets[1]) ?? -1,
+    ticketId: reader.readLongOrNull(offsets[2]) ?? -1,
+    view: reader.readStringOrNull(offsets[3]) ?? '',
+  );
+  return object;
+}
+
+P _firstNotifyDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 1:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 2:
+      return (reader.readLongOrNull(offset) ?? -1) as P;
+    case 3:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+extension FirstNotifyQueryFilter
+    on QueryBuilder<FirstNotify, FirstNotify, QFilterCondition> {
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> hasViewEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'hasView',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> idEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> idGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> idLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> idBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> ticketIdEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'ticketId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition>
+      ticketIdGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'ticketId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition>
+      ticketIdLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'ticketId',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> ticketIdBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'ticketId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> viewEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'view',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> viewGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'view',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> viewLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'view',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> viewBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'view',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> viewStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'view',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> viewEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'view',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> viewContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'view',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> viewMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'view',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition> viewIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'view',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<FirstNotify, FirstNotify, QAfterFilterCondition>
+      viewIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'view',
+        value: '',
+      ));
+    });
+  }
+}
+
+extension FirstNotifyQueryObject
+    on QueryBuilder<FirstNotify, FirstNotify, QFilterCondition> {}
 
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types

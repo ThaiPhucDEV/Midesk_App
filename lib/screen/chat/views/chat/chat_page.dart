@@ -68,7 +68,7 @@ class ChatPageChild extends State<ChatPage> {
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
     // _cubit.fetchData(id: widget.chats.id);
-    _cubit.initData(widget.chats.id);
+    _cubit.initData(widget.chats.id_key, '${widget.chats.id}');
     scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
