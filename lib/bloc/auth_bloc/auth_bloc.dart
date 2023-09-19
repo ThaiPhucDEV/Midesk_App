@@ -56,14 +56,41 @@ class AuthenticationBloc
     return null;
   }
 
+  // void loggedOut(
+  //     AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
+  //   SharedPreferences prefs = await SharedPreferences.getInstance();
+  //   SharedPreferences prefsMode = await PreferenceUtils.init();
+  //   prefs.remove('token');
+  //   prefsMode.remove("profile");
+  //   MifoneSdkFlutter.instance.handleUnregistered();
+  //   prefsMode.remove("key-sip");
+  //   emit(state.copyWith(page: AuthenticationPage.login));
+  // }
+
   void loggedOut(
       AuthenticationLoggedOut event, Emitter<AuthenticationState> emit) async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
     SharedPreferences prefsMode = await PreferenceUtils.init();
-    prefs.remove('token');
-    prefsMode.remove("profile");
-    MifoneSdkFlutter.instance.handleUnregistered();
-    prefsMode.remove("key-sip");
+
+    if (!(MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.NONE") ||
+        MifoneSdkFlutter.instance
+            .getRegisteredState()
+            .contains("RegistrationStateEnum.UNREGISTERED"))) {
+      prefs.remove('token');
+      prefsMode.remove("profile");
+      MifoneSdkFlutter.instance.handleUnregistered();
+      prefsMode.remove("key-sip");
+    }else{
+      prefs.remove('token');
+      prefsMode.remove("profile");
+      prefsMode.remove("key-sip");
+    }
+
     emit(state.copyWith(page: AuthenticationPage.login));
   }
 

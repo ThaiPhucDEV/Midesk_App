@@ -29,6 +29,7 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
@@ -51,7 +52,6 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 Future main() async {
-
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   NavigationService().setupLocator();
@@ -112,6 +112,7 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    CallService().incomingCallSIP(context);
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketsCubit>(
