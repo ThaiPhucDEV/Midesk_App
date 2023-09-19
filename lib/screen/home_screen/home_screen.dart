@@ -16,7 +16,9 @@ import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import '../../model/user/User.dart';
 import '../../utils/app_string.dart';
@@ -42,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
 
   String deviceTokenVOIP = "";
+  int count = 1;
 
   @override
   void dispose() {
@@ -54,20 +57,25 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     scrollController = ScrollController();
     init();
-    // getDevicePushTokenVoIP();
-    // CallService().getCurrentCall();
-    TestDatabase();
+    getDevicePushTokenVoIP();
+    CallService().getCurrentCall();
     super.initState();
+  }
+
+  Future<void> getDevicePushTokenVoIP() async {
+    deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
+    PreferenceUtils.setString("key-tokenVOIP", deviceTokenVOIP);
+    print("[Device Token Push VoIP:  $deviceTokenVOIP]");
   }
 
   init() async {
     var data = User.fromJson(userMap);
     String deviceToken = await getDeviceToken();
     print("TOKEN PUSH NOTIFICATION  [$deviceToken]");
+    PreferenceUtils.setString("key-tokenFirebase", deviceTokenVOIP);
     String platformDevice = await getPlatform();
     String? deviceId = await _getId();
     String? deviceName = await _getDeviceName();
-    //add DEVICE to firebase
 
     await FirebaseTokenRepository()
         .insertToken(deviceToken, platformDevice, deviceId!, deviceName!,
@@ -94,12 +102,6 @@ class _HomeScreenState extends State<HomeScreen> {
         });
   }
 
-  Future<void> getDevicePushTokenVoIP() async {
-    deviceTokenVOIP = await CallKeep.instance.getDevicePushTokenVoIP();
-    PreferenceUtils.setString("key-tokenFirebase", deviceTokenVOIP);
-    print("[Device Token Push VoIP:  $deviceTokenVOIP]");
-  }
-
   getSIP(String value) async {
     String platformDevice = await getPlatform();
     String parseData = DecryptionUtil.DecryptAES(value);
@@ -119,9 +121,40 @@ class _HomeScreenState extends State<HomeScreen> {
         domain, deviceName!, platform, appId, token, false);
   }
 
-  onEvent(event) {
-    return event;
-  }
+  // incomingCallSIP() {
+  //   print("LOG INCOMING CALL AFTER START ${count++}");
+  //   MifoneSdkFlutter.instance.setEventListener(
+  //     (event) {
+  //       MifoneSdkFlutter.instance.setEventListener(
+  //         (event) {
+  //           if (event.state.toString() == 'CallStateEnum.PROGRESS') {
+  //             String direct = MifoneSdkFlutter.instance.callDirect();
+  //             if (direct == "INCOMING") {
+  //               String remoteCall =
+  //                   MifoneSdkFlutter.instance.getRemoteIdentity();
+  //               String callId = MifoneSdkFlutter.instance.getCallId();
+  //               CallService().makeFakeCallInComing(
+  //                   callId: callId, name: remoteCall, phone: remoteCall);
+  //               CallService()
+  //                   .listenerEvent(onEvent, context, callId, remoteCall);
+  //             }
+  //           } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
+  //               event.state.toString() == 'CallStateEnum.FAILED') {
+  //             CallService().endAllCalls();
+  //             Navigator.pop(context);
+  //           }
+  //           print(
+  //               '----------------------------------- [TEST] ------------------------------------------');
+  //           print(event.state.toString());
+  //         },
+  //       );
+  //     },
+  //   );
+  // }
+
+  // onEvent(event) {
+  //   return event;
+  // }
 
   int selectedIndex = 0;
 
@@ -130,8 +163,8 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     auth.init(userMap);
     SizeExtension().init(context);
-    // incomingCallSIP();
-
+    //incomingCallSIP();
+    //print("LOG INCOMING CALL AFTER END ${count++}");
     return WillPopScope(
         onWillPop: () async {
           return false;
@@ -312,6 +345,7 @@ class _HomeScreenState extends State<HomeScreen> {
     bool isCheckMess = (auth.IsView('social'));
     bool isCheckContact = (auth.IsView('contact'));
     int index = selectedIndex + 1;
+    //CallService().incomingCallSIP(context);
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
@@ -348,5 +382,3 @@ class _HomeScreenState extends State<HomeScreen> {
     print("didChangeAppLifecycleState:  $state");
   }
 }
-
-void TestDatabase() async {}

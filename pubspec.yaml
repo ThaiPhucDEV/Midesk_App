@@ -123,6 +123,7 @@ dependencies:
   isar: ^3.1.0+1
   isar_flutter_libs: ^3.1.0+1
   isar_generator: ^3.1.0+1
+  html_unescape: ^2.0.0
   # isar: ^3.0.0
   # isar_flutter_libs: ^3.1.0+1
   # package_info_plus: ^1.0.6

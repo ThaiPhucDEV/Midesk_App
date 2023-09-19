@@ -2,6 +2,8 @@
 
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:midesk/screen/home_screen/home_screen.dart';
+import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/context_service.dart';
 import 'package:midesk/theme/toast.dart';
@@ -55,6 +57,8 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
 
   @override
   void dispose() {
+    MifoneSdkFlutter.instance.removeHelperListen();
+    MifoneSdkFlutter.instance.clean();
     timer.cancel();
     _stopTimer();
     super.dispose();
@@ -198,20 +202,27 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
             });
           });
           callId = MifoneSdkFlutter.instance.getCallId();
+        } else if (event.state.toString() == 'CallStateEnum.CONNECTING') {
+          String direct = MifoneSdkFlutter.instance.callDirect();
+          if (direct == "INCOMING") {
+            String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+            String callId = MifoneSdkFlutter.instance.getCallId();
+            CallService().makeFakeCallInComing(
+                callId: callId, name: remoteCall, phone: remoteCall);
+            CallService().listenerEvent(onEvent, context, callId, remoteCall);
+            print("INCOMING CALL 1:  $direct");
+          }
         } else if (check == 'CallStateEnum.ENDED' ||
             check == 'CallStateEnum.FAILED') {
-          // Navigator.pop(context);
-          if (Navigator.of(context).canPop()) {
-            Navigator.pop(context);
-            setState(() {
-              isCheckEnableButton = false;
-            });
-          }
-        } else if (check == 'CallStateEnum.FAILED') {
-          // Navigator.pop(context);
-          if (Navigator.of(context).canPop()) {
-            Navigator.pop(context);
-          }
+          //Navigator.pushReplacementNamed(context, RoutePaths.screen_home);
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const HomeScreen(),
+            ),
+            ModalRoute.withName(RoutePaths.screen_home),
+          );
+          CallService().endAllCalls();
           setState(() {
             isCheckEnableButton = false;
           });
@@ -222,6 +233,10 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
         }
       },
     );
+  }
+
+  onEvent(event) {
+    return event;
   }
 
   void updateCallState(CallStateEnum newState) {
@@ -462,9 +477,14 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                   ),
                   child: IconButton(
                     onPressed: () {
-                      ContextService.instance.goBack();
+                      //CallService().endAllCalls();
+                      setState(() {
+                        isCheckEnableButton = false;
+                      });
                       MifoneSdkFlutter.instance.hangup();
                       CallService().endAllCalls();
+                      //Navigator.pop(context);
+                      // Navigator.of(context, rootNavigator: true).pop(context);
                     },
                     icon: const Icon(
                       Icons.call_end,

@@ -1,8 +1,8 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:midesk/service/service_location.dart';
-
 import '../screen/navigation/Argument/agrument.dart';
 import 'local_notification_service.dart';
+import 'package:html_unescape/html_unescape.dart';
 
 class ServiceFireBase {
   ServiceFireBase();
@@ -31,16 +31,15 @@ class ServiceFireBase {
     var token = await FirebaseMessaging.instance.getToken();
     print('getToken Device:' + token.toString());
 
-
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
       print("Message nhận được:  ${message.data}");
       if (message.notification != null) {
         print('Message also contained a notification: ${message.notification}');
         LocalNotificationService().showNotification(
-          id: message.notification.hashCode,
-          title: message.notification?.title ?? "",
-          body: message.notification?.body ?? "",
-          payload: message.data['payload']);
+            id: message.notification.hashCode,
+            title: message.notification?.title ?? "",
+            body: _parseHtmlString(message.notification!.body ?? ""),
+            payload: message.data['payload']);
       }
     });
 
@@ -76,5 +75,12 @@ class ServiceFireBase {
     if (payload != null && payload.isNotEmpty) {
       print('String Payload:::: $payload');
     }
+  }
+
+  String _parseHtmlString(String htmlString) {
+    var unescape = HtmlUnescape();
+    var text =
+        unescape.convert(htmlString);
+    return text;
   }
 }

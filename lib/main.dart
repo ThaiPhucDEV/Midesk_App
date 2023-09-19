@@ -29,13 +29,13 @@ import 'package:midesk/screen/home_screen/bottomNav/ticket/screen/screen_newTick
 import 'package:midesk/screen/home_screen/home_screen.dart';
 import 'package:midesk/screen/navigation/router.dart';
 import 'package:midesk/screen/splash_screen/intro_page.dart';
+import 'package:midesk/service/call_service.dart';
 import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/service_firebase.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/preference_utils.dart';
-
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -112,20 +112,18 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
+    CallService().incomingCallSIP(context);
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketsCubit>(
             create: (context) => TicketsCubit(ticketRepo, socketChat),
-            // lazy: false,
             child: TicketScreen(scrollController: scrollController)),
         BlocProvider<ShowhidebottomCubit>(
             create: (context) => ShowhidebottomCubit(),
-            // lazy: false,
             child: TicketScreen(scrollController: scrollController)),
         BlocProvider<TicketDetailCubit>(
             create: (context) => TicketDetailCubit(
                 ticketRepo, seemoreRepo, socketTicket, socketChat),
-            // lazy: false,
             child: TicketScreen(scrollController: scrollController)),
         BlocProvider<ChatCubit>(
             create: (context) => ChatCubit(SocketChat()), child: ChatsScreen()),
@@ -212,8 +210,8 @@ void showMyDialog({String message = ''}) {
               ModalRoute.withName(RoutePaths.screen_signIn),
             );
           });
-          return AlertDialog(
-            title: const Text('Expired Token'),
+          return const AlertDialog(
+            title: Text('Expired Token'),
             content: Text('Please log in again'),
           );
         });

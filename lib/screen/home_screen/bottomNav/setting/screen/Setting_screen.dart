@@ -133,6 +133,8 @@ class _SettingScreenState extends State<SettingScreen> {
 
   checkStatus() async {
     valueSip = PreferenceUtils.getString('key-sip');
+    print(
+        "STATUS::  ${MifoneSdkFlutter.instance.getRegisteredState().toString()}");
     if (valueSip != null) {
       String parseData = DecryptionUtil.DecryptAES(valueSip!);
       Map<String, dynamic> decodedData = jsonDecode(parseData);

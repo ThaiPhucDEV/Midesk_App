@@ -364,6 +364,8 @@ class TicketsCubit extends Cubit<TicketsState> {
 
   Future initial(int id) async {
     // await getDataFromLocal();
+    int count = 1;
+    print('Check lan thu ${count++} nhan bik lan quay lai man hinh');
     await changeTicketFilter(
         assigneeId: id.toString(), filters: TicketsFilter.yourUnresolved);
     await getTotalTicketcubit();
