@@ -67,11 +67,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     _cubit.fetchChats();
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
-    _tabbarController = TabController(
-      length: 4,
-      vsync: this,
-      initialIndex: 0,
-    );
+    _tabbarController = TabController(length: 4, vsync: this, initialIndex: 0);
     // _tabbarController.addListener(addListenertabController);
   }
 
@@ -228,7 +224,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   }
 
   Widget _buildBody(BuildContext ctt) {
-
     return RefreshIndicator(onRefresh: () async {
       _cubit.fetchChats(refresh: true);
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {

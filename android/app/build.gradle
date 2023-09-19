@@ -83,8 +83,8 @@ android {
         applicationId "mitek.midesk.omi.build"
         minSdkVersion 24
         targetSdkVersion 32
-        versionCode 188
-        versionName "1.03.33"
+        versionCode 190
+        versionName "1.03.34"
         // PRD 1.0.0
         multiDexEnabled true
 
@@ -105,7 +105,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "midesk-android-${variant.buildType.name}-1.03.33.apk"
+            outputFileName = "midesk-android-${variant.buildType.name}-1.03.34.apk"
         }
 
         /* if (variant.buildType.name == "release") {

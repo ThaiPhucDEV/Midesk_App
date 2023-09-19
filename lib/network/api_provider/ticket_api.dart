@@ -965,6 +965,22 @@ class TicketAPI {
     }
   }
 
+  Future getMacros() async {
+    try {
+      Map<String, dynamic> body = {
+        "page": "1",
+        "order_by": "datecreate:desc,id:asc"
+      };
+      var rs =
+          await _apiDioHttpProvider.dioGetRequest('v3/marco', params: body);
+      print('this is data from getMacros ' + rs.toString());
+      return rs;
+    } catch (e) {
+      print('bug getMacros ' + e.toString());
+      return Future.error(e);
+    }
+  }
+
   Future createPhoneContact(String phone, int id) async {
     try {
       Map<String, dynamic> body = {

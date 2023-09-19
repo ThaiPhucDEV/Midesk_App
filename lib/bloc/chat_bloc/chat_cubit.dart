@@ -8,23 +8,23 @@ import '../../utils/app_string.dart';
 import 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
-  late SocketChat socket = SocketChat();
+  final SocketChat socket;
   ChatCubit(this.socket) : super(ChatState()) {
     socket.connect();
     socket.listenMessages((messages) {
       // fetchChats(refresh: false, index: state.index);
-      // if (state.status == StateStatus.loaded) {
-      //   var msg = state.chats.toList();
+      if (state.status == StateStatus.loaded) {
+        var msg = state.chats.toList();
 
-      //   msg.removeWhere((element) {
-      //     print('key msg' + element.id_key);
-      //     print('key mess' + messages.first.id_key);
-      //     print('---------------------');
-      //     return element.id_key == messages.first.id_key;
-      //   });
-      //   msg.insertAll(0, messages);
-      //   emit(state.copyWith(status: StateStatus.loaded, chats: msg));
-      // } // handle logic refresh id chat
+        msg.removeWhere((element) {
+          print('key msg' + element.id_key);
+          print('key mess' + messages.id_key);
+          print('---------------------');
+          return element.id_key == messages.id_key;
+        });
+        msg.insert(0, messages);
+        emit(state.copyWith(status: StateStatus.loaded, chats: msg));
+      } // handle logic refresh id chat
     });
   }
 
@@ -105,6 +105,7 @@ class ChatCubit extends Cubit<ChatState> {
       int to = (response['data']['to']) != null
           ? response['data']['to']
           : response['data']['total'];
+      print("data from fetch" + response.toString());
       if (to == total) {
         emit(state.copyWith(canLoadmore: false));
       } else {
