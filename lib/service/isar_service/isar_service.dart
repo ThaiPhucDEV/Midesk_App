@@ -161,7 +161,7 @@ class IsarService<T> {
   //   return;
   // }
 
-  Future checkTimeChatGreaterCondition() async {
+  Future checkTimeChatGreaterCondition(String condition) async {
     final isar = await openDB();
     var dataChat = isar.chatMessages;
 
@@ -171,7 +171,12 @@ class IsarService<T> {
           .subtract(const Duration(days: 30))
           .millisecondsSinceEpoch;
       int newTime = (timeInput / 1000).floor(); //convert short time
-      dataChat.where().filter().datecreateLessThan(newTime).deleteAll();
+      dataChat
+          .where()
+          .filter()
+          .typeContains(condition)
+          .datecreateLessThan(newTime)
+          .deleteAll();
     });
     // return dataChat.where().sortByDatecreateDesc().findAll();
   }
@@ -201,6 +206,18 @@ class IsarService<T> {
           .sortByDatecreateDesc()
           .findAll();
     });
+  }
+
+  Future<List<ChatMessage>> getAllChatFromTypes(String condition) async {
+    var isar = await openDB();
+
+    var data = isar.chatMessages;
+    return data
+        .where()
+        .filter()
+        .typeContains('comment')
+        .sortByDatecreateDesc()
+        .findAll();
   }
 
   saveTimeStampChat(TimeStampChat data) async {

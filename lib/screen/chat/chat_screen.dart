@@ -13,6 +13,8 @@ import 'package:midesk/respository/chat_respository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/screen/chat/components/chat_card.dart';
 import 'package:midesk/screen/chat/views/chat/chat_page.dart';
+import 'package:midesk/screen/chat/views/widget/component/screenComment.dart';
+import 'package:midesk/screen/chat/views/widget/component/screenInbox.dart';
 import 'package:midesk/service/service_location.dart';
 import 'package:midesk/theme/image.dart';
 
@@ -50,7 +52,6 @@ class _ChatsScreenState extends State<ChatsScreen>
     style: TextStyle(color: Colors.white),
   );
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
-
   void setupScrollController() {
     if (mounted) {
       print(widget.scrollController?.position.extentAfter);
@@ -65,7 +66,8 @@ class _ChatsScreenState extends State<ChatsScreen>
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChats();
+    // _cubit.deleteAll();
+    _cubit.fetchChats(index: 0);
     _controller = TextEditingController();
     widget.scrollController?.addListener(setupScrollController);
     _tabbarController = TabController(length: 4, vsync: this, initialIndex: 0);
@@ -228,6 +230,7 @@ class _ChatsScreenState extends State<ChatsScreen>
     return RefreshIndicator(onRefresh: () async {
       _cubit.fetchChats(refresh: true);
     }, child: BlocBuilder<ChatCubit, ChatState>(builder: (context, state) {
+      print('STATE ${state.status}');
       bool isLoading = false;
       if (state.status == StateStatus.loading) {
         return LoadingShimmer.loadingShimmer(type: TypeLoading.chat);
@@ -296,14 +299,18 @@ class _ChatsScreenState extends State<ChatsScreen>
                   child: TabBar(
                     onTap: (index) {
                       switch (index) {
-                        case 0:
-                          _cubit.fetchChats(index: 0, shadow: true);
-                        case 1:
-                          _cubit.fetchChats(index: 1, shadow: true);
-                        case 2:
-                          _cubit.fetchChats(index: 2, shadow: true);
-                        case 3:
-                          _cubit.fetchChats(index: 3, shadow: true);
+                        // case 0:
+                        //   _cubit.fetchChats(
+                        //       index: 0, shadow: true, refresh: true);
+                        // case 1:
+                        // _cubit.fetchChats(
+                        //     index: 1, shadow: true, refresh: true);
+                        // case 2:
+                        //   _cubit.fetchChats(
+                        //       index: 2, shadow: true, refresh: true);
+                        // case 3:
+                        //   _cubit.fetchChats(
+                        //       index: 3, shadow: true, refresh: true);
                       }
                       _cubit.changeIndex(index);
                     },
@@ -326,10 +333,14 @@ class _ChatsScreenState extends State<ChatsScreen>
                         physics: const NeverScrollableScrollPhysics(),
                         controller: _tabbarController,
                         children: [
-                          buildSuccess(state, index: state.index),
-                          buildSuccess(state, index: state.index),
-                          buildSuccess(state, index: state.index),
-                          buildSuccess(state, index: state.index),
+                          ScreenInbox(
+                              scrollController: widget.scrollController!),
+                          ScreenComment(
+                              scrollController: widget.scrollController!),
+                          ScreenInbox(
+                              scrollController: widget.scrollController!),
+                          ScreenComment(
+                              scrollController: widget.scrollController!),
                         ],
                       ),
               ),

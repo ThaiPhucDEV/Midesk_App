@@ -1569,6 +1569,7 @@ class TicketScreenState extends State<TicketScreen> {
                                               filters:
                                                   TicketsFilter.yourUnresolved);
                                           resetFilter();
+                                          _cubit.hideTime(false);
                                           Navigator.pop(context);
                                         },
                                         colortext: kBlackColor,

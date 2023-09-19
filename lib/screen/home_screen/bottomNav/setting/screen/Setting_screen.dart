@@ -36,6 +36,8 @@ import 'package:flutter/material.dart';
 import 'package:html_editor_enhanced/html_editor.dart';
 import 'package:file_picker/file_picker.dart';
 
+import '../../../../chat/views/widget/component/chat_processed.dart';
+
 class HtmlEditorExample extends StatefulWidget {
   HtmlEditorExample({Key? key, required this.title}) : super(key: key);
 
@@ -1149,17 +1151,27 @@ class _SettingScreenState extends State<SettingScreen> {
                                   fontWeight: FontWeight.w500),
                             ),
                           )),
+                      // TextButton(
+                      //   onPressed: () {
+                      //     Navigator.push(context, MaterialPageRoute(
+                      //       builder: (context) {
+                      //         return HtmlEditorExample(
+                      //           title: 's',
+                      //         );
+                      //       },
+                      //     ));
+                      //   },
+                      //   child: Text('DropDown'),
+                      // ),
                       TextButton(
                         onPressed: () {
                           Navigator.push(context, MaterialPageRoute(
                             builder: (context) {
-                              return HtmlEditorExample(
-                                title: 's',
-                              );
+                              return Pageviews();
                             },
                           ));
                         },
-                        child: Text('DropDown'),
+                        child: Text('PageView'),
                       )
                     ],
                   ),
