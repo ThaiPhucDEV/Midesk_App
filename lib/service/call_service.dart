@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:uuid/uuid.dart';
 
@@ -69,7 +70,7 @@ class CallService {
             print('call answered: ${data.toMap()}');
             MifoneSdkFlutter.instance.answer();
             Navigator.push(
-                context,
+                locator<NavigationService>().navigatorKey.currentContext!,
                 CupertinoPageRoute(
                   builder: (context) => CallScreenWidget(number),
                 ));
@@ -172,36 +173,48 @@ class CallService {
   }
 
   incomingCallSIP(BuildContext context) {
+    // if (!(MifoneSdkFlutter.instance
+    //         .getRegisteredState()
+    //         .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
+    //     MifoneSdkFlutter.instance
+    //         .getRegisteredState()
+    //         .contains("RegistrationStateEnum.NONE") ||
+    //     MifoneSdkFlutter.instance
+    //         .getRegisteredState()
+    //         .contains("RegistrationStateEnum.UNREGISTERED"))) {
+      
+    // }
     MifoneSdkFlutter.instance.setEventListener(
-      (event) {
-        print("[DEBUG] State Call " + event.state.toString());
-        if (event.state.toString() == 'CallStateEnum.CONNECTING') {
-          String direct = MifoneSdkFlutter.instance.callDirect();
-          if (direct == "INCOMING") {
-            String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-            String callId = MifoneSdkFlutter.instance.getCallId();
-            CallService().makeFakeCallInComing(
-                callId: callId, name: remoteCall, phone: remoteCall);
-            CallService().listenerEvent(onEvent, context, callId, remoteCall);
-            print("INCOMING CALL 1:  $direct");
+        (event) {
+          print("[DEBUG] State Call " + event.state.toString());
+          if (event.state.toString() == 'CallStateEnum.CONNECTING') {
+            String direct = MifoneSdkFlutter.instance.callDirect();
+            if (direct == "INCOMING") {
+              String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+              String callId = MifoneSdkFlutter.instance.getCallId();
+              CallService().makeFakeCallInComing(
+                  callId: callId, name: remoteCall, phone: remoteCall);
+              CallService().listenerEvent(onEvent, context, callId, remoteCall);
+              print("INCOMING CALL 1:  $direct");
+            }
+          } else if (event.state.toString() ==
+              'CallStateEnum.CALL_INITIATION') {
+            String direct = MifoneSdkFlutter.instance.callDirect();
+            if (direct == "INCOMING") {
+              String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+              String callId = MifoneSdkFlutter.instance.getCallId();
+              CallService().makeFakeCallInComing(
+                  callId: callId, name: remoteCall, phone: remoteCall);
+              CallService().listenerEvent(onEvent, context, callId, remoteCall);
+              print("INCOMING CALL 2:  $direct");
+            }
+          } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
+              event.state.toString() == 'CallStateEnum.FAILED') {
+            CallService().endAllCalls();
+            Navigator.pop(context);
           }
-        } else if (event.state.toString() == 'CallStateEnum.CALL_INITIATION') {
-          String direct = MifoneSdkFlutter.instance.callDirect();
-          if (direct == "INCOMING") {
-            String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-            String callId = MifoneSdkFlutter.instance.getCallId();
-            CallService().makeFakeCallInComing(
-                callId: callId, name: remoteCall, phone: remoteCall);
-            CallService().listenerEvent(onEvent, context, callId, remoteCall);
-            print("INCOMING CALL 2:  $direct");
-          }
-        } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
-            event.state.toString() == 'CallStateEnum.FAILED') {
-          CallService().endAllCalls();
-          Navigator.pop(context);
-        }
-      },
-    );
+        },
+      );
   }
 
   onEvent(event) {

@@ -55,7 +55,12 @@ import flutter_callkeep
         print("didReceiveIncomingPushWith")
         guard type == .voIP else { return }
         print(payload.dictionaryPayload)
-        let payloadApns : [AnyHashable : Any] = payload.dictionaryPayload["aps"] as? [AnyHashable : Any] ?? [:]
+        let payloadApns : [AnyHashable : Any] = payload.dictionaryPayload["payload"] as? [AnyHashable : Any] ?? [:]
+        let payloadApnsAlert : [AnyHashable : Any] = payload.dictionaryPayload["payload"] as? [AnyHashable : Any] ?? [:]
+        let idd = payloadApnsAlert["uuid"] as? String ?? ""
+        print(idd)
+        
+        
         let id = payloadApns["uuid"] as? String ?? ""
         let callerName = payloadApns["caller_name"] as? String ?? ""
         let userId = payloadApns["caller_id"] as? String ?? ""
