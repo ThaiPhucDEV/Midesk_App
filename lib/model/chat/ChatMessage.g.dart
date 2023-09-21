@@ -407,44 +407,54 @@ const ChatMessageSchema = CollectionSchema(
       name: r'groupid',
       type: IsarType.long,
     ),
-    r'id_channel': PropertySchema(
+    r'id': PropertySchema(
       id: 7,
+      name: r'id',
+      type: IsarType.long,
+    ),
+    r'id_channel': PropertySchema(
+      id: 8,
       name: r'id_channel',
       type: IsarType.string,
     ),
     r'id_key': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'id_key',
       type: IsarType.string,
     ),
     r'id_page': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'id_page',
       type: IsarType.string,
     ),
     r'message': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'message',
       type: IsarType.string,
     ),
     r'name': PropertySchema(
-      id: 11,
+      id: 12,
       name: r'name',
       type: IsarType.string,
     ),
     r'phone': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'phone',
       type: IsarType.string,
     ),
     r'seen': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'seen',
       type: IsarType.bool,
     ),
     r'type': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'type',
+      type: IsarType.string,
+    ),
+    r'typeChat': PropertySchema(
+      id: 16,
+      name: r'typeChat',
       type: IsarType.string,
     )
   },
@@ -452,7 +462,7 @@ const ChatMessageSchema = CollectionSchema(
   serialize: _chatMessageSerialize,
   deserialize: _chatMessageDeserialize,
   deserializeProp: _chatMessageDeserializeProp,
-  idName: r'id',
+  idName: r'hashedKey',
   indexes: {},
   links: {
     r'tag': LinkSchema(
@@ -486,6 +496,7 @@ int _chatMessageEstimateSize(
   bytesCount += 3 + object.name.length * 3;
   bytesCount += 3 + object.phone.length * 3;
   bytesCount += 3 + object.type.length * 3;
+  bytesCount += 3 + object.typeChat.length * 3;
   return bytesCount;
 }
 
@@ -502,14 +513,16 @@ void _chatMessageSerialize(
   writer.writeString(offsets[4], object.email);
   writer.writeLong(offsets[5], object.flag);
   writer.writeLong(offsets[6], object.groupid);
-  writer.writeString(offsets[7], object.id_channel);
-  writer.writeString(offsets[8], object.id_key);
-  writer.writeString(offsets[9], object.id_page);
-  writer.writeString(offsets[10], object.message);
-  writer.writeString(offsets[11], object.name);
-  writer.writeString(offsets[12], object.phone);
-  writer.writeBool(offsets[13], object.seen);
-  writer.writeString(offsets[14], object.type);
+  writer.writeLong(offsets[7], object.id);
+  writer.writeString(offsets[8], object.id_channel);
+  writer.writeString(offsets[9], object.id_key);
+  writer.writeString(offsets[10], object.id_page);
+  writer.writeString(offsets[11], object.message);
+  writer.writeString(offsets[12], object.name);
+  writer.writeString(offsets[13], object.phone);
+  writer.writeBool(offsets[14], object.seen);
+  writer.writeString(offsets[15], object.type);
+  writer.writeString(offsets[16], object.typeChat);
 }
 
 ChatMessage _chatMessageDeserialize(
@@ -526,15 +539,16 @@ ChatMessage _chatMessageDeserialize(
     email: reader.readStringOrNull(offsets[4]) ?? '',
     flag: reader.readLongOrNull(offsets[5]) ?? -1,
     groupid: reader.readLongOrNull(offsets[6]) ?? 0,
-    id: id,
-    id_channel: reader.readStringOrNull(offsets[7]) ?? '',
-    id_key: reader.readStringOrNull(offsets[8]) ?? '',
-    id_page: reader.readStringOrNull(offsets[9]) ?? '',
-    message: reader.readStringOrNull(offsets[10]) ?? '',
-    name: reader.readStringOrNull(offsets[11]) ?? '',
-    phone: reader.readStringOrNull(offsets[12]) ?? '',
-    seen: reader.readBoolOrNull(offsets[13]) ?? false,
-    type: reader.readStringOrNull(offsets[14]) ?? '',
+    id: reader.readLongOrNull(offsets[7]) ?? -1,
+    id_channel: reader.readStringOrNull(offsets[8]) ?? '',
+    id_key: reader.readStringOrNull(offsets[9]) ?? '',
+    id_page: reader.readStringOrNull(offsets[10]) ?? '',
+    message: reader.readStringOrNull(offsets[11]) ?? '',
+    name: reader.readStringOrNull(offsets[12]) ?? '',
+    phone: reader.readStringOrNull(offsets[13]) ?? '',
+    seen: reader.readBoolOrNull(offsets[14]) ?? false,
+    type: reader.readStringOrNull(offsets[15]) ?? '',
+    typeChat: reader.readStringOrNull(offsets[16]) ?? '',
   );
   return object;
 }
@@ -561,7 +575,7 @@ P _chatMessageDeserializeProp<P>(
     case 6:
       return (reader.readLongOrNull(offset) ?? 0) as P;
     case 7:
-      return (reader.readStringOrNull(offset) ?? '') as P;
+      return (reader.readLongOrNull(offset) ?? -1) as P;
     case 8:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 9:
@@ -573,8 +587,12 @@ P _chatMessageDeserializeProp<P>(
     case 12:
       return (reader.readStringOrNull(offset) ?? '') as P;
     case 13:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readStringOrNull(offset) ?? '') as P;
     case 14:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 15:
+      return (reader.readStringOrNull(offset) ?? '') as P;
+    case 16:
       return (reader.readStringOrNull(offset) ?? '') as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -582,7 +600,7 @@ P _chatMessageDeserializeProp<P>(
 }
 
 Id _chatMessageGetId(ChatMessage object) {
-  return object.id;
+  return object.hashedKey;
 }
 
 List<IsarLinkBase<dynamic>> _chatMessageGetLinks(ChatMessage object) {
@@ -596,7 +614,7 @@ void _chatMessageAttach(
 
 extension ChatMessageQueryWhereSort
     on QueryBuilder<ChatMessage, ChatMessage, QWhere> {
-  QueryBuilder<ChatMessage, ChatMessage, QAfterWhere> anyId() {
+  QueryBuilder<ChatMessage, ChatMessage, QAfterWhere> anyHashedKey() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
     });
@@ -605,67 +623,69 @@ extension ChatMessageQueryWhereSort
 
 extension ChatMessageQueryWhere
     on QueryBuilder<ChatMessage, ChatMessage, QWhereClause> {
-  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause> idEqualTo(Id id) {
+  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause> hashedKeyEqualTo(
+      Id hashedKey) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(IdWhereClause.between(
-        lower: id,
-        upper: id,
+        lower: hashedKey,
+        upper: hashedKey,
       ));
     });
   }
 
-  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause> idNotEqualTo(
-      Id id) {
+  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause> hashedKeyNotEqualTo(
+      Id hashedKey) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
             .addWhereClause(
-              IdWhereClause.lessThan(upper: id, includeUpper: false),
+              IdWhereClause.lessThan(upper: hashedKey, includeUpper: false),
             )
             .addWhereClause(
-              IdWhereClause.greaterThan(lower: id, includeLower: false),
+              IdWhereClause.greaterThan(lower: hashedKey, includeLower: false),
             );
       } else {
         return query
             .addWhereClause(
-              IdWhereClause.greaterThan(lower: id, includeLower: false),
+              IdWhereClause.greaterThan(lower: hashedKey, includeLower: false),
             )
             .addWhereClause(
-              IdWhereClause.lessThan(upper: id, includeUpper: false),
+              IdWhereClause.lessThan(upper: hashedKey, includeUpper: false),
             );
       }
     });
   }
 
-  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause> idGreaterThan(Id id,
-      {bool include = false}) {
+  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause>
+      hashedKeyGreaterThan(Id hashedKey, {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
-        IdWhereClause.greaterThan(lower: id, includeLower: include),
+        IdWhereClause.greaterThan(lower: hashedKey, includeLower: include),
       );
     });
   }
 
-  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause> idLessThan(Id id,
+  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause> hashedKeyLessThan(
+      Id hashedKey,
       {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
-        IdWhereClause.lessThan(upper: id, includeUpper: include),
+        IdWhereClause.lessThan(upper: hashedKey, includeUpper: include),
       );
     });
   }
 
-  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause> idBetween(
-    Id lowerId,
-    Id upperId, {
+  QueryBuilder<ChatMessage, ChatMessage, QAfterWhereClause> hashedKeyBetween(
+    Id lowerHashedKey,
+    Id upperHashedKey, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(IdWhereClause.between(
-        lower: lowerId,
+        lower: lowerHashedKey,
         includeLower: includeLower,
-        upper: upperId,
+        upper: upperHashedKey,
         includeUpper: includeUpper,
       ));
     });
@@ -1373,8 +1393,64 @@ extension ChatMessageQueryFilter
     });
   }
 
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      hashedKeyEqualTo(Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'hashedKey',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      hashedKeyGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'hashedKey',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      hashedKeyLessThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'hashedKey',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      hashedKeyBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'hashedKey',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> idEqualTo(
-      Id value) {
+      int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'id',
@@ -1384,7 +1460,7 @@ extension ChatMessageQueryFilter
   }
 
   QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> idGreaterThan(
-    Id value, {
+    int value, {
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
@@ -1397,7 +1473,7 @@ extension ChatMessageQueryFilter
   }
 
   QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> idLessThan(
-    Id value, {
+    int value, {
     bool include = false,
   }) {
     return QueryBuilder.apply(this, (query) {
@@ -1410,8 +1486,8 @@ extension ChatMessageQueryFilter
   }
 
   QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> idBetween(
-    Id lower,
-    Id upper, {
+    int lower,
+    int upper, {
     bool includeLower = true,
     bool includeUpper = true,
   }) {
@@ -2367,6 +2443,141 @@ extension ChatMessageQueryFilter
       ));
     });
   }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> typeChatEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'typeChat',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      typeChatGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'typeChat',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      typeChatLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'typeChat',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> typeChatBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'typeChat',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      typeChatStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'typeChat',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      typeChatEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'typeChat',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      typeChatContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'typeChat',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition> typeChatMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'typeChat',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      typeChatIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'typeChat',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterFilterCondition>
+      typeChatIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'typeChat',
+        value: '',
+      ));
+    });
+  }
 }
 
 extension ChatMessageQueryObject
@@ -2520,6 +2731,18 @@ extension ChatMessageQuerySortBy
     });
   }
 
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> sortById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> sortByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
   QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> sortById_channel() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id_channel', Sort.asc);
@@ -2615,6 +2838,18 @@ extension ChatMessageQuerySortBy
       return query.addSortBy(r'type', Sort.desc);
     });
   }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> sortByTypeChat() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'typeChat', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> sortByTypeChatDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'typeChat', Sort.desc);
+    });
+  }
 }
 
 extension ChatMessageQuerySortThenBy
@@ -2700,6 +2935,18 @@ extension ChatMessageQuerySortThenBy
   QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> thenByGroupidDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'groupid', Sort.desc);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> thenByHashedKey() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hashedKey', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> thenByHashedKeyDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'hashedKey', Sort.desc);
     });
   }
 
@@ -2810,6 +3057,18 @@ extension ChatMessageQuerySortThenBy
       return query.addSortBy(r'type', Sort.desc);
     });
   }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> thenByTypeChat() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'typeChat', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QAfterSortBy> thenByTypeChatDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'typeChat', Sort.desc);
+    });
+  }
 }
 
 extension ChatMessageQueryWhereDistinct
@@ -2857,6 +3116,12 @@ extension ChatMessageQueryWhereDistinct
   QueryBuilder<ChatMessage, ChatMessage, QDistinct> distinctByGroupid() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'groupid');
+    });
+  }
+
+  QueryBuilder<ChatMessage, ChatMessage, QDistinct> distinctById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'id');
     });
   }
 
@@ -2914,13 +3179,20 @@ extension ChatMessageQueryWhereDistinct
       return query.addDistinctBy(r'type', caseSensitive: caseSensitive);
     });
   }
+
+  QueryBuilder<ChatMessage, ChatMessage, QDistinct> distinctByTypeChat(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'typeChat', caseSensitive: caseSensitive);
+    });
+  }
 }
 
 extension ChatMessageQueryProperty
     on QueryBuilder<ChatMessage, ChatMessage, QQueryProperty> {
-  QueryBuilder<ChatMessage, int, QQueryOperations> idProperty() {
+  QueryBuilder<ChatMessage, int, QQueryOperations> hashedKeyProperty() {
     return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'id');
+      return query.addPropertyName(r'hashedKey');
     });
   }
 
@@ -2963,6 +3235,12 @@ extension ChatMessageQueryProperty
   QueryBuilder<ChatMessage, int, QQueryOperations> groupidProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'groupid');
+    });
+  }
+
+  QueryBuilder<ChatMessage, int, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
     });
   }
 
@@ -3011,6 +3289,12 @@ extension ChatMessageQueryProperty
   QueryBuilder<ChatMessage, String, QQueryOperations> typeProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'type');
+    });
+  }
+
+  QueryBuilder<ChatMessage, String, QQueryOperations> typeChatProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'typeChat');
     });
   }
 }

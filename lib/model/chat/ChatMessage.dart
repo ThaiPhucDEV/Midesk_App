@@ -69,7 +69,7 @@ class TimeStampChat {
 @collection
 class ChatMessage {
   bool seen;
-  Id id;
+  int id;
   //   List<Tags> tag;
   int groupid;
   String name;
@@ -79,11 +79,13 @@ class ChatMessage {
   //   List<Tags> tag;
   var tag = IsarLinks<Tags>();
   String type;
+  String typeChat;
   String email;
   String channel;
   String id_channel;
   String id_page;
   String id_key;
+  Id get hashedKey => fastHash(id_key);
   String avatar;
   String assign_name;
   int flag;
@@ -98,6 +100,7 @@ class ChatMessage {
       this.phone = '',
       this.type = '',
       this.email = '',
+      this.typeChat = '',
       this.channel = '',
       this.id_channel = '',
       this.id_page = '',
@@ -110,6 +113,7 @@ class ChatMessage {
       this.flag = -1,
       this.groupid = 0,
       this.name = '',
+      this.typeChat = '',
       this.message = '',
       this.datecreate = 0,
       this.phone = '',
@@ -121,6 +125,20 @@ class ChatMessage {
       this.id_key = '',
       this.avatar = '',
       this.assign_name = ''});
+  int fastHash(String string) {
+    var hash = 0xcbf29ce484222325;
+
+    var i = 0;
+    while (i < string.length) {
+      final codeUnit = string.codeUnitAt(i++);
+      hash ^= codeUnit >> 8;
+      hash *= 0x100000001b3;
+      hash ^= codeUnit & 0xFF;
+      hash *= 0x100000001b3;
+    }
+
+    return hash;
+  }
 
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     final chatMessage = ChatMessage(
@@ -129,6 +147,7 @@ class ChatMessage {
         groupid: jsonData['groupid'] ?? 0,
         name: jsonData['name'] ?? "",
         flag: jsonData['flag'] ?? -1,
+        typeChat: jsonData['type_chat'] ?? '',
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
         phone: jsonData['phone'] ?? "",
@@ -188,6 +207,6 @@ class ChatMessage {
 
   @override
   String toString() {
-    return 'ChatMessage(id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, tag: $tag, type: $type, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name)';
+    return 'ChatMessage(id: $id, groupid: $groupid,typechat:$typeChat name: $name, message: $message, datecreate: $datecreate, phone: $phone, tag: $tag, type: $type, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name)';
   }
 }

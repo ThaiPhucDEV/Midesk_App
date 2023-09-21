@@ -43,13 +43,13 @@ class _ScreenCommentState extends State<ScreenComment> {
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChatComment();
+    _cubit.fetchChats(index: 1);
   }
 
   buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
       onRefresh: () async {
-        _cubit.fetchChats(refresh: true, index: 0);
+        _cubit.fetchChats(index: 0);
       },
       child: ListView.builder(
         padding: const EdgeInsets.only(top: 16.0),
@@ -100,11 +100,11 @@ class _ScreenCommentState extends State<ScreenComment> {
           child: ChatPage(
               flag: state.chats[index].flag,
               chats: state.chats[index],
-              idKey: state.chats[index].id_key),
+              idKey: state.chats[index].id_key.toString()),
         ),
       ),
     ).then((value) {
-      _cubit.fetchChats(refresh: false, index: 1);
+      _cubit.fetchChats(index: 1);
     });
     print('idkey ${state.chats[index].id_key}');
   }

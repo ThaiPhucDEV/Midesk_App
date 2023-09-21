@@ -38,12 +38,42 @@ class IsarService<T> {
     return Future.value(Isar.getInstance());
   }
 
-  checkDataExists(ChatMessage data) async {
+  Future checkDataExists(ChatMessage data) async {
+    await openDB().then((value) async {
+      // var existsChat =
+      //     value.chatMessages.filter().id_keyEqualTo(data.id_key).findAllSync();
+      // if (existsChat.isNotEmpty) {
+      //   value.writeTxnSync(() {
+      //     // for (var i in existsChat) {
+      //     //   value.chatMessages.putSync(i);
+      //     //   // value.chatMessages.putSync(data);
+      //     // }
+      //     value.chatMessages.putSync(data);
+      //     // value.chatMessages.deleteSync(existsChat.id);)
+      //   });
+      // } else {
+      //   value.writeTxnSync(() {
+      //     value.chatMessages.putSync(data);
+      //   });
+      // }
+
+      await value.writeTxn(() => value.chatMessages.put(data));
+    });
+
+    // await openDB().then((isar) {
+    //   isar.writeTxnSync(() {
+    //     isar.tags.putAllSync(newTags);
+    //     isar.chatMessages.putSync(data);
+    //   });
+    // });
+  }
+
+  checkDataExistsComment(ChatMessage data) async {
     await openDB().then((value) async {
       var existsChat = value.chatMessages
           .where()
           .filter()
-          .id_channelEqualTo(data.id_key)
+          .id_channelEqualTo(data.id_channel)
           .findAllSync();
       if (existsChat.isNotEmpty) {
         value.writeTxnSync(() {
@@ -59,13 +89,6 @@ class IsarService<T> {
         });
       }
     });
-
-    // await openDB().then((isar) {
-    //   isar.writeTxnSync(() {
-    //     isar.tags.putAllSync(newTags);
-    //     isar.chatMessages.putSync(data);
-    //   });
-    // });
   }
 
   saveTags(var newTags) async {
@@ -139,10 +162,11 @@ class IsarService<T> {
             });
           }
         }
-        // } else {
-        value.writeTxnSync(() {
-          value.chatMessages.putSync(data);
-        });
+        checkDataExists(data);
+        // // } else {
+        //   value.writeTxnSync(() {
+        //     value.chatMessages.putSync(data);
+        //   });
       }
       // }
     });
@@ -202,22 +226,10 @@ class IsarService<T> {
       return data
           .where()
           .filter()
-          .typeContains(condition)
+          .typeChatContains(condition)
           .sortByDatecreateDesc()
           .findAll();
     });
-  }
-
-  Future<List<ChatMessage>> getAllChatFromTypes(String condition) async {
-    var isar = await openDB();
-
-    var data = isar.chatMessages;
-    return data
-        .where()
-        .filter()
-        .typeContains('comment')
-        .sortByDatecreateDesc()
-        .findAll();
   }
 
   saveTimeStampChat(TimeStampChat data) async {

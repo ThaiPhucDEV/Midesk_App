@@ -43,13 +43,18 @@ class _ScreenInboxState extends State<ScreenInbox> {
   void initState() {
     super.initState();
     _cubit = context.read<ChatCubit>();
-    _cubit.fetchChatInbox();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _cubit.fetchChats(index: 0);
   }
 
   buildSuccess(ChatState state, {int? index = -1}) {
     return RefreshIndicator(
       onRefresh: () async {
-        _cubit.fetchChats(refresh: true, index: 0);
+        _cubit.fetchChats(index: 0, first: true);
       },
       child: ListView.builder(
         padding: const EdgeInsets.only(top: 16.0),
@@ -100,11 +105,11 @@ class _ScreenInboxState extends State<ScreenInbox> {
           child: ChatPage(
               flag: state.chats[index].flag,
               chats: state.chats[index],
-              idKey: state.chats[index].id_key),
+              idKey: state.chats[index].id_key.toString()),
         ),
       ),
     ).then((value) {
-      _cubit.fetchChats(refresh: false, index: 0);
+      _cubit.fetchChats(index: 0, first: false);
     });
     print('idkey ${state.chats[index].id_key}');
   }
