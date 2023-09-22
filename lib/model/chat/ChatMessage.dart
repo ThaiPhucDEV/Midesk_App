@@ -127,7 +127,6 @@ class ChatMessage {
       this.assign_name = ''});
   int fastHash(String string) {
     var hash = 0xcbf29ce484222325;
-
     var i = 0;
     while (i < string.length) {
       final codeUnit = string.codeUnitAt(i++);
@@ -161,7 +160,10 @@ class ChatMessage {
         channel: jsonData['channel'] ?? "",
         id_channel: jsonData['id_channel'] ?? jsonData['key_id'] ?? "",
         id_page: jsonData['id_page'] ?? "",
-        id_key: jsonData['key_id'] ?? jsonData['id_key'] ?? '',
+        id_key: jsonData['key_id'] ??
+            jsonData['id_key'] ??
+            jsonData['id_channel'] ??
+            "",
         avatar: jsonData['link'] ?? "assets/images/userunknow.png",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));

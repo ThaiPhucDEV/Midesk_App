@@ -113,7 +113,10 @@ class _ChatsScreenState extends State<ChatsScreen>
             onPressed: () {
               _cubit.deleteAll();
             },
-            child: Text('sss'),
+            child: Text(
+              'Delete Data',
+              textAlign: TextAlign.center,
+            ),
           ),
           appBar: AppBar(
             elevation: 0,
@@ -305,18 +308,14 @@ class _ChatsScreenState extends State<ChatsScreen>
                   child: TabBar(
                     onTap: (index) {
                       switch (index) {
-                        // case 0:
-                        //   _cubit.fetchChats(
-                        //       index: 0, shadow: true, refresh: true);
-                        // case 1:
-                        // _cubit.fetchChats(
-                        //     index: 1, shadow: true, refresh: true);
-                        // case 2:
-                        //   _cubit.fetchChats(
-                        //       index: 2, shadow: true, refresh: true);
-                        // case 3:
-                        //   _cubit.fetchChats(
-                        //       index: 3, shadow: true, refresh: true);
+                        case 0:
+                          _cubit.fetchChats(index: 0);
+                        case 1:
+                          _cubit.fetchChats(index: 1);
+                        case 2:
+                          _cubit.fetchChats(index: 2);
+                        case 3:
+                          _cubit.fetchChats(index: 3);
                       }
                       _cubit.changeIndex(index);
                     },

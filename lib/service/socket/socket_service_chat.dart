@@ -79,15 +79,13 @@ class SocketChat {
       if (json.isEmpty) {
         onData(ChatMessage.empty());
       } else {
-        String failName = '';
         var messages = json.map((e) => ChatMessage.fromRawJson(e)).toList();
         for (var i in messages) {
           if (i.name != AppString.textMiDesk) {
-            failName = i.name;
+            messages.last.name = i.name;
           }
         }
         print('data from json socket New_message ' + messages.toString());
-        messages.last.name = failName;
         onData(messages.last);
       }
     });

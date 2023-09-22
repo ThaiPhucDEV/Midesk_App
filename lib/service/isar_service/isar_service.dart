@@ -58,6 +58,7 @@ class IsarService<T> {
       // }
 
       await value.writeTxn(() => value.chatMessages.put(data));
+      print('DATA DUOC SAVE ==>' + data.toString());
     });
 
     // await openDB().then((isar) {
@@ -68,8 +69,9 @@ class IsarService<T> {
     // });
   }
 
-  checkDataExistsComment(ChatMessage data) async {
+  Future checkDataExistsComment(ChatMessage data) async {
     await openDB().then((value) async {
+      // await value.writeTxn(() => value.chatMessages.put(data));
       var existsChat = value.chatMessages
           .where()
           .filter()
@@ -79,13 +81,14 @@ class IsarService<T> {
         value.writeTxnSync(() {
           for (var i in existsChat) {
             value.chatMessages.deleteSync(i.id);
-            value.chatMessages.putSync(data);
           }
+          value.chatMessages.putSync(data);
           // value.chatMessages.deleteSync(existsChat.id);)
         });
       } else {
         value.writeTxnSync(() {
           value.chatMessages.putSync(data);
+          print('DATA DUOC SAVE ==>' + data.toString());
         });
       }
     });
@@ -162,11 +165,12 @@ class IsarService<T> {
             });
           }
         }
+        // checkDataExists(data);
+      } else {
+        // value.writeTxnSync(() {
+        //   value.chatMessages.putSync(data);
+        // });
         checkDataExists(data);
-        // // } else {
-        //   value.writeTxnSync(() {
-        //     value.chatMessages.putSync(data);
-        //   });
       }
       // }
     });
@@ -220,30 +224,52 @@ class IsarService<T> {
     return await data.where().sortByDatecreateDesc().findAll();
   }
 
-  Future<List<ChatMessage>> getAllChatFromType(String condition) async {
+  Future<List<ChatMessage>> getAllChatFromComment(String condition) async {
     return await openDB().then((isar) {
       var data = isar.chatMessages;
       return data
           .where()
           .filter()
-          .typeChatContains(condition)
+          .typeContains('comment')
           .sortByDatecreateDesc()
           .findAll();
     });
   }
 
-  saveTimeStampChat(TimeStampChat data) async {
-    await openDB().then((isar) {
-      isar.writeTxnSync(() {
-        isar.timeStampChats.putSync(data);
-      });
+  Future<List<ChatMessage>> getAllChatFromType(String condition) async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data
+          .filter()
+          .typeContains(condition)
+          .sortByDatecreateDesc()
+          .findAll();
     });
   }
 
-  Future<TimeStampChat?> getTimeStampChat() async {
-    final isar = await openDB();
-    var data = isar.timeStampChats;
-    return await data.where().findFirst();
+  Future<List<ChatMessage>> getAllChatFromChannel(String condition) async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data
+          .filter()
+          .channelEqualTo('chat')
+          .sortByDatecreateDesc()
+          .findAll();
+    });
+  }
+
+  Future<List<ChatMessage>> getChatFlag() async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data
+          .where()
+          .filter()
+          .flagEqualTo(1)
+          .and()
+          .groupidEqualTo(2)
+          .sortByDatecreateDesc()
+          .findAll();
+    });
   }
 
   Future<List<Tickets>> getAllTickets() async {

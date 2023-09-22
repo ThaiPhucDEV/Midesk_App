@@ -48,7 +48,7 @@ class _ScreenInboxState extends State<ScreenInbox> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _cubit.fetchChats(index: 0);
+    _cubit.fetchChats(index: 0, first: true);
   }
 
   buildSuccess(ChatState state, {int? index = -1}) {

@@ -16,18 +16,21 @@ class ChatState {
   bool canLoadmore;
   int page;
   int index;
+  String type;
   int timestamp;
   ChatState({
     this.chats = const [],
     this.page = 1,
     this.index = 0,
     this.timestamp = 0,
+    this.type = 'inbox',
     this.mess = '',
     this.canLoadmore = false,
     this.status = StateStatus.init,
   });
   ChatState copyWith(
       {List<ChatMessage>? chats,
+      String? type,
       String? mess,
       int? page,
       int? index,
@@ -42,6 +45,7 @@ class ChatState {
       status: status ?? this.status,
       mess: mess ?? this.mess,
       index: index ?? this.index,
+      type: type ?? this.type,
     );
   }
 }
