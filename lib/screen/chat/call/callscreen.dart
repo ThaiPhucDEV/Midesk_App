@@ -214,18 +214,21 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
           }
         } else if (check == 'CallStateEnum.ENDED' ||
             check == 'CallStateEnum.FAILED') {
-          //Navigator.pushReplacementNamed(context, RoutePaths.screen_home);
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const HomeScreen(),
-            ),
-            ModalRoute.withName(RoutePaths.screen_home),
+          Navigator.pop(
+              context,
+              {"from":"call_screen"}
           );
           CallService().endAllCalls();
           setState(() {
             isCheckEnableButton = false;
           });
+          // Navigator.pushAndRemoveUntil(
+          //   context,
+          //   MaterialPageRoute(
+          //     builder: (context) => const HomeScreen(),
+          //   ),
+          //   ModalRoute.withName(RoutePaths.screen_home),
+          // );
         } else if (check == "CallStateEnum.STREAM") {
           updateCallState(CallStateEnum.STREAM);
         } else if (check == "CallStateEnum.PROGRESS") {
@@ -477,14 +480,18 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                   ),
                   child: IconButton(
                     onPressed: () {
-                      //CallService().endAllCalls();
-                      setState(() {
-                        isCheckEnableButton = false;
-                      });
-                      MifoneSdkFlutter.instance.hangup();
-                      CallService().endAllCalls();
-                      //Navigator.pop(context);
-                      // Navigator.of(context, rootNavigator: true).pop(context);
+                       MifoneSdkFlutter.instance.hangup();
+                      // Navigator.push(
+                      //     context,
+                      //     MaterialPageRoute(
+                      //       builder: (context) => const HomeScreen(),
+                      //     )).then((value) => {
+                      //       MifoneSdkFlutter.instance.hangup(),
+                      //       CallService().endAllCalls(),
+                      //       setState(() {
+                      //         isCheckEnableButton = false;
+                      //       })
+                      //     });
                     },
                     icon: const Icon(
                       Icons.call_end,

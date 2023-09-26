@@ -5,8 +5,10 @@ import 'dart:io';
 
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_callkeep/flutter_callkeep.dart';
+import 'package:get/get.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
@@ -14,9 +16,11 @@ import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.
 import 'package:midesk/helper/db/database_helper.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
 import 'package:midesk/service/call_service.dart';
+import 'package:midesk/service/service_location.dart';
 import 'package:midesk/utils/aes_cruypto.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
@@ -42,7 +46,6 @@ class _HomeScreenState extends State<HomeScreen> {
   late TicketNewCubit cubit;
   late TicketDetailCubit cubitDetail;
   var userMap = jsonDecode(PreferenceUtils.getString("profile")!);
-
   String deviceTokenVOIP = "";
   int count = 1;
 
@@ -50,7 +53,6 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     super.dispose();
     scrollController.dispose();
-    scrollController;
   }
 
   @override
@@ -102,6 +104,9 @@ class _HomeScreenState extends State<HomeScreen> {
         });
   }
 
+  onEvent(){
+  }
+
   getSIP(String value) async {
     String platformDevice = await getPlatform();
     String parseData = DecryptionUtil.DecryptAES(value);
@@ -121,50 +126,28 @@ class _HomeScreenState extends State<HomeScreen> {
         domain, deviceName!, platform, appId, token, false);
   }
 
-  // incomingCallSIP() {
-  //   print("LOG INCOMING CALL AFTER START ${count++}");
-  //   MifoneSdkFlutter.instance.setEventListener(
-  //     (event) {
-  //       MifoneSdkFlutter.instance.setEventListener(
-  //         (event) {
-  //           if (event.state.toString() == 'CallStateEnum.PROGRESS') {
-  //             String direct = MifoneSdkFlutter.instance.callDirect();
-  //             if (direct == "INCOMING") {
-  //               String remoteCall =
-  //                   MifoneSdkFlutter.instance.getRemoteIdentity();
-  //               String callId = MifoneSdkFlutter.instance.getCallId();
-  //               CallService().makeFakeCallInComing(
-  //                   callId: callId, name: remoteCall, phone: remoteCall);
-  //               CallService()
-  //                   .listenerEvent(onEvent, context, callId, remoteCall);
-  //             }
-  //           } else if (event.state.toString() == 'CallStateEnum.ENDED' ||
-  //               event.state.toString() == 'CallStateEnum.FAILED') {
-  //             CallService().endAllCalls();
-  //             Navigator.pop(context);
-  //           }
-  //           print(
-  //               '----------------------------------- [TEST] ------------------------------------------');
-  //           print(event.state.toString());
-  //         },
-  //       );
-  //     },
-  //   );
-  // }
-
-  // onEvent(event) {
-  //   return event;
-  // }
-
   int selectedIndex = 0;
 
   int bottomSelectedIndex = 0;
   @override
   Widget build(BuildContext context) {
     auth.init(userMap);
+    MifoneSdkFlutter.instance.setEventListener((event) {
+      if (event.state.toString() ==
+              'CallStateEnum.CALL_INITIATION') {
+            String direct = MifoneSdkFlutter.instance.callDirect();
+            if (direct == "INCOMING") {
+              String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+              String callId = MifoneSdkFlutter.instance.getCallId();
+              CallService().makeFakeCallInComing(
+                  callId: callId, name: remoteCall, phone: remoteCall);
+              listenerEvent(onEvent, context, callId, remoteCall);
+              print("INCOMING CALL 2:  $direct");
+            }
+          }
+    });
     SizeExtension().init(context);
-    //incomingCallSIP();
-    //print("LOG INCOMING CALL AFTER END ${count++}");
+    // CallService().incomingCallSIP(context);
     return WillPopScope(
         onWillPop: () async {
           return false;
@@ -296,7 +279,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 }),
           ),
           body: _buildBody(),
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerFloat,
+          floatingActionButton: Container(
+            width: 320,
+            padding: EdgeInsets.only(bottom: 24.0),
+            child: _buildActionButtons(),
+          ),
         ));
+  }
+
+  Widget _buildActionButtons() {
+    try {
+      String direct = MifoneSdkFlutter.instance.callDirect();
+      print("Action Call:  $direct");
+    } catch (e) {
+      print("Loi exception:  ${e.toString()}");
+    }
+    
+    return SizedBox();
   }
 
   Future getDeviceToken() async {
@@ -345,12 +346,10 @@ class _HomeScreenState extends State<HomeScreen> {
     bool isCheckMess = (auth.IsView('social'));
     bool isCheckContact = (auth.IsView('contact'));
     int index = selectedIndex + 1;
-    //CallService().incomingCallSIP(context);
     if (isCheckMess == false) {
       switch (selectedIndex) {
         case 0:
           return TicketScreen(scrollController: scrollController);
-          break;
         case 1:
           return ContactScreen(scrollController: scrollController);
         case 2:
@@ -376,9 +375,54 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    // TODO: implement didChangeAppLifecycleState
-    print("didChangeAppLifecycleState:  $state");
+  Future<void> listenerEvent(Function? callback, BuildContext context,
+      String callId, String number) async {
+    try {
+      CallKeep.instance.onEvent.listen((event) async {
+        if (event == null) return;
+        switch (event.type) {
+          case CallKeepEventType.callAccept:
+            final data = event.data as CallKeepCallData;
+            print('call answered: ${data.toMap()}');
+            MifoneSdkFlutter.instance.answer();
+            Navigator.push(
+                locator<NavigationService>().navigatorKey.currentContext!,
+                CupertinoPageRoute(
+                  builder: (context) => CallScreenWidget(number),
+                ))
+                .then((value) {
+                  print(
+                    value
+                  );
+                  MifoneSdkFlutter.instance.setEventListener((event) {
+                    if (event.state.toString() ==
+                            'CallStateEnum.CALL_INITIATION') {
+                          String direct = MifoneSdkFlutter.instance.callDirect();
+                          if (direct == "INCOMING") {
+                            String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
+                            String callId = MifoneSdkFlutter.instance.getCallId();
+                            CallService().makeFakeCallInComing(
+                                callId: callId, name: remoteCall, phone: remoteCall);
+                            listenerEvent(onEvent, context, callId, remoteCall);
+                            print("INCOMING CALL 2:  $direct");
+                          }
+                        }
+                  });
+                });
+
+            if (callback != null) callback.call(event);
+            break;
+          case CallKeepEventType.callDecline:
+            final data = event.data as CallKeepCallData;
+            print('call declined: ${data.toMap()}');
+            MifoneSdkFlutter.instance.hangup();
+            // endAllCalls();
+            if (callback != null) callback.call(data);
+            break;
+          default:
+            break;
+        }
+      });
+    } on Exception {}
   }
 }

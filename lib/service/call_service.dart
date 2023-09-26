@@ -12,13 +12,6 @@ import 'package:uuid/uuid.dart';
 
 import '../screen/navigation/router.dart';
 
-class Call {
-  Call(this.number);
-  String number;
-  bool held = false;
-  bool muted = false;
-}
-
 class CallService {
   late String _currentUuid;
   late final Uuid _uuid;
@@ -73,7 +66,12 @@ class CallService {
                 locator<NavigationService>().navigatorKey.currentContext!,
                 CupertinoPageRoute(
                   builder: (context) => CallScreenWidget(number),
-                ));
+                )).then((value) {
+                  print(
+                    value
+                  );
+                  CallService().incomingCallSIP(context);
+                });
 
             if (callback != null) callback.call(event);
             break;
@@ -133,11 +131,11 @@ class CallService {
     var currentCall = await getCurrentCall();
     print('not answered call ${currentCall?.toMap()}');
     if (currentCall != null) {
-      // Navigator.push(
-      //     context,
-      //     CupertinoPageRoute(
-      //       builder: (context) => CallScreenWidget(currentCall.callerName!),
-      //     ));
+      Navigator.push(
+          context,
+          CupertinoPageRoute(
+            builder: (context) => CallScreenWidget(currentCall.callerName!),
+          ));
     }
   }
 
@@ -173,17 +171,6 @@ class CallService {
   }
 
   incomingCallSIP(BuildContext context) {
-    // if (!(MifoneSdkFlutter.instance
-    //         .getRegisteredState()
-    //         .contains("RegistrationStateEnum.REGISTRATION_FAILED") ||
-    //     MifoneSdkFlutter.instance
-    //         .getRegisteredState()
-    //         .contains("RegistrationStateEnum.NONE") ||
-    //     MifoneSdkFlutter.instance
-    //         .getRegisteredState()
-    //         .contains("RegistrationStateEnum.UNREGISTERED"))) {
-      
-    // }
     MifoneSdkFlutter.instance.setEventListener(
         (event) {
           print("[DEBUG] State Call " + event.state.toString());

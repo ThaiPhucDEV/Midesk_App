@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:midesk/AppLifecycleObserver.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
@@ -36,6 +37,7 @@ import 'package:midesk/service/service_location.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/preference_utils.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -51,6 +53,7 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 Future main() async {
+
   debugPaintSizeEnabled = false;
   WidgetsFlutterBinding.ensureInitialized();
   NavigationService().setupLocator();
@@ -102,6 +105,7 @@ class _MyAppState extends State<MyApp> {
   final socketChat = SocketChat();
   final socketTicket = SocketTicket();
   ScrollController scrollController = ScrollController();
+ 
   @override
   void initState() {
     _firebase.init();
@@ -111,7 +115,9 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    CallService().incomingCallSIP(context);
+    // final myAppLifecycleObserver = AppLifecycleObserver(locator<NavigationService>().navigatorKey.currentContext);
+    // WidgetsBinding.instance.addObserver(myAppLifecycleObserver);
+    
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketsCubit>(
