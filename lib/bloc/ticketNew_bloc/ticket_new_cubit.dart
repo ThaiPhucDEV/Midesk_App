@@ -663,7 +663,7 @@ class Action {
   const Action.empty({this.type = '', this.value = ''});
 
   factory Action.fromJson(Map<String, dynamic> json) {
-    return Action(type: json['type'] ?? "", value: json['value'] ?? "");
+    return Action(type: json['type'] ?? "", value: json['title'] ?? "");
   }
 
   Action copyWith({

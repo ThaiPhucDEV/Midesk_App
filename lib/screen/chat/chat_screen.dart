@@ -109,15 +109,15 @@ class _ChatsScreenState extends State<ChatsScreen>
     return BlocBuilder<ChatCubit, ChatState>(
       builder: (context, state) {
         return Scaffold(
-          floatingActionButton: FloatingActionButton(
-            onPressed: () {
-              _cubit.deleteAll();
-            },
-            child: Text(
-              'Delete Data',
-              textAlign: TextAlign.center,
-            ),
-          ),
+          // floatingActionButton: FloatingActionButton(
+          //   onPressed: () {
+          //     _cubit.deleteAll();
+          //   },
+          //   child: Text(
+          //     'Delete Data',
+          //     textAlign: TextAlign.center,
+          //   ),
+          // ),
           appBar: AppBar(
             elevation: 0,
             backgroundColor: kAppBar,

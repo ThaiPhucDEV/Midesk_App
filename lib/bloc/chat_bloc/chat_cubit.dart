@@ -112,20 +112,20 @@ class ChatCubit extends Cubit<ChatState> {
     if (index == 0) {
       IsarService().getAllChatFromType('inbox').then((value) async {
         if (value.isNotEmpty) {
-          // if (first == true) {
-          //   fetchChatUnRead().then((data) async {
-          //     emit(state.copyWith(chats: value, status: StateStatus.loaded));
-          //     log('check data when chats NotEmptys fetchChatUnRead $value');
-          //   }).onError((String error, stackTrace) {
-          //     emit(state.copyWith(status: StateStatus.failure, mess: error));
-          //   });
-          // } else if (first == false) {
-          //   resultApiFromIndex(page, index).then((data) async {
-          //     log('check data when chats NotEmptys first=false $value');
-          //   }).onError((String error, stackTrace) {
-          //     emit(state.copyWith(status: StateStatus.failure, mess: error));
-          //   });
-          // }
+          if (first == true) {
+            fetchChatUnRead().then((data) async {
+              emit(state.copyWith(chats: value, status: StateStatus.loaded));
+              log('check data when chats NotEmptys fetchChatUnRead $value');
+            }).onError((String error, stackTrace) {
+              emit(state.copyWith(status: StateStatus.failure, mess: error));
+            });
+          } else if (first == false) {
+            resultFromIndex(page, index, 'inbox').then((data) async {
+              log('check data when chats NotEmptys first=false $value');
+            }).onError((String error, stackTrace) {
+              emit(state.copyWith(status: StateStatus.failure, mess: error));
+            });
+          }
           print('when not first $value');
           emit(state.copyWith(chats: value, status: StateStatus.loaded));
         } else if (value.isEmpty) {
@@ -164,7 +164,8 @@ class ChatCubit extends Cubit<ChatState> {
         if (value.isNotEmpty) {
           emit(state.copyWith(status: StateStatus.loadingShadow));
           log('when not first $value');
-          emit(state.copyWith(chats: value, status: StateStatus.loaded));
+          emit(state.copyWith(
+              chats: value, status: StateStatus.loaded, canLoadmore: false));
         } else if (value.isEmpty) {
           emit(state.copyWith(status: StateStatus.loadingShadow));
           // emit(state.copyWith(status: StateStatus.loadingShadow));
@@ -192,7 +193,8 @@ class ChatCubit extends Cubit<ChatState> {
             }
           });
           log('check data when chats Empty resultApiFromIndex $value');
-          emit(state.copyWith(chats: value, status: StateStatus.loaded));
+          emit(state.copyWith(
+              chats: value, status: StateStatus.loaded, canLoadmore: false));
         }
         changeType('comment');
       });
@@ -200,7 +202,8 @@ class ChatCubit extends Cubit<ChatState> {
       IsarService().getAllChatFromChannel('chat').then((value) async {
         if (value.isNotEmpty) {
           log('when not first $value');
-          emit(state.copyWith(chats: value, status: StateStatus.loaded));
+          emit(state.copyWith(
+              chats: value, status: StateStatus.loaded, canLoadmore: false));
         } else if (value.isEmpty) {
           // emit(state.copyWith(status: StateStatus.loadingShadow));
           // await IsarService().checkTimeChatGreaterCondition('inbox');
@@ -226,7 +229,8 @@ class ChatCubit extends Cubit<ChatState> {
               await IsarService().checkDataExistsComment(item);
             }
             log('check data when chats Empty resultApiFromIndex $value');
-            emit(state.copyWith(chats: value, status: StateStatus.loaded));
+            emit(state.copyWith(
+                chats: value, status: StateStatus.loaded, canLoadmore: false));
           });
         }
         changeType('chat');
@@ -279,9 +283,9 @@ class ChatCubit extends Cubit<ChatState> {
     });
   }
 
-  void resultFromIndex(int page, int index, String condition,
+  Future resultFromIndex(int page, int index, String condition,
       {bool isComment = false}) {
-    IsarService().getAllChatFromType(condition).then((data) async {
+    return IsarService().getAllChatFromType(condition).then((data) async {
       if (data.isNotEmpty) {
         emit(state.copyWith(
             chats: data, status: StateStatus.loaded, canLoadmore: false));

@@ -1163,16 +1163,6 @@ class _SettingScreenState extends State<SettingScreen> {
                       //   },
                       //   child: Text('DropDown'),
                       // ),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.push(context, MaterialPageRoute(
-                            builder: (context) {
-                              return Pageviews();
-                            },
-                          ));
-                        },
-                        child: Text('PageView'),
-                      )
                     ],
                   ),
                 ),
