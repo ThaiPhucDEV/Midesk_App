@@ -2,4 +2,6 @@ abstract class CallBlocState {}
 
 class InitState extends CallBlocState {}
 
-class IncomCallState extends CallBlocState {}
+class IncomingCallState extends CallBlocState {}
+
+class OutgoingCallState extends CallBlocState {}
