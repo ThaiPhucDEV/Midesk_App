@@ -85,7 +85,7 @@ class SocketChat {
             messages.last.name = i.name;
           }
         }
-        print('data from json socket New_message ' + messages.toString());
+        print('data from json socket New_message ' + messages.last.toString());
         onData(messages.last);
       }
     });

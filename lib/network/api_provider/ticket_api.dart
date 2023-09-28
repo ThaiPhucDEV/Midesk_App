@@ -877,8 +877,7 @@ class TicketAPI {
       'contact[facebook_id]': '',
       'contact[zalo_id]': '',
       'contact[email]': '',
-      'file[]': dataImage,
-      // 'file[]': dataImage,
+      'file[]': dataImage
     });
 
     try {

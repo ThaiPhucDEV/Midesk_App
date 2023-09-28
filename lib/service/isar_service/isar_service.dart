@@ -258,6 +258,8 @@ class IsarService<T> {
       return data
           .filter()
           .typeContains(condition)
+          .and()
+          .groupidEqualTo(2)
           .sortByDatecreateDesc()
           .findAll();
     });
