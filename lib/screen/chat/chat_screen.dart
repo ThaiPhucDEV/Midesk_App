@@ -309,7 +309,7 @@ class _ChatsScreenState extends State<ChatsScreen>
                     onTap: (index) {
                       switch (index) {
                         case 0:
-                          _cubit.fetchChats(index: 0);
+                          _cubit.fetchChats(index: 0, first: true);
                         case 1:
                           _cubit.fetchChats(index: 1);
                         case 2:

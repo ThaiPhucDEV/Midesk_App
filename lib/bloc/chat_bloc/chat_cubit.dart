@@ -31,18 +31,29 @@ class ChatCubit extends Cubit<ChatState> {
               msg.remove(i);
               msg.insert(0, messages);
             }
+            emit(state.copyWith(chats: msg, status: StateStatus.loaded));
           }
-          IsarService().checkDataExists(messages);
-          // emit(state.copyWith(chats: msg, status: StateStatus.loaded));
         } // handle logic refresh id chat
       }
     });
-    IsarService().openDB().then((value) {
-      value.chatMessages.watchLazy(fireImmediately: true).listen((event) async {
-        final chats = await IsarService().getAllChatFromType('inbox');
-        emit(state.copyWith(chats: chats, status: StateStatus.loaded));
-      });
-    });
+    // IsarService().openDB().then((value) {
+    //   value.chatMessages.watchLazy(fireImmediately: true).listen((event) async {
+    //     switch (state.type) {
+    //       case 'inbox':
+    //         final chats = await IsarService().getAllChatFromInbox('inbox');
+    //         emit(state.copyWith(chats: chats, status: StateStatus.loaded));
+    //       case 'comment':
+    //         final chats = await IsarService().getAllChatFromComment('comment');
+    //         emit(state.copyWith(chats: chats, status: StateStatus.loaded));
+    //       case 'chat':
+    //         final chats = await IsarService().getAllChatFromChannel('chat');
+    //         emit(state.copyWith(chats: chats, status: StateStatus.loaded));
+    //       default:
+    //         final chats = await IsarService().getChatFlag();
+    //         emit(state.copyWith(chats: chats, status: StateStatus.loaded));
+    //     }
+    //   });
+    // });
   }
   void loadMoreChats() async {
     emit(state.copyWith(canLoadmore: true));
@@ -85,14 +96,6 @@ class ChatCubit extends Cubit<ChatState> {
     print('index ${state.index}');
   }
 
-  Future fetchChatLocal() async {
-    IsarService isars = IsarService<List<ChatMessage>>();
-    await isars.openDB();
-    var newData = await isars.getAllChatFromType('comment');
-    log('data local ' + newData.toString());
-    emit(state.copyWith(chats: newData, status: StateStatus.loaded));
-  }
-
   Future fetchChatUnRead() async {
     ChatRepository().fetchChatUnRead().then((response) async {
       var newData = response['data']['data'] != null
@@ -110,7 +113,7 @@ class ChatCubit extends Cubit<ChatState> {
     int page = 1;
     emit(state.copyWith(page: 1));
     if (index == 0) {
-      IsarService().getAllChatFromType('inbox').then((value) async {
+      IsarService().getAllChatFromInbox('inbox').then((value) async {
         if (value.isNotEmpty) {
           if (first == true) {
             fetchChatUnRead().then((data) async {
@@ -154,8 +157,6 @@ class ChatCubit extends Cubit<ChatState> {
               await IsarService().checkDataExists(item);
             }
           });
-          log('check data when chats Empty resultApiFromIndex $value');
-          emit(state.copyWith(chats: value, status: StateStatus.loaded));
         }
         changeType('inbox');
       });
@@ -163,7 +164,8 @@ class ChatCubit extends Cubit<ChatState> {
       IsarService().getAllChatFromComment('comment').then((value) async {
         if (value.isNotEmpty) {
           emit(state.copyWith(status: StateStatus.loadingShadow));
-          log('when not first $value');
+          // await IsarService().checkTimeChatGreaterCondition('comment');
+          log('when not first comment $value');
           emit(state.copyWith(
               chats: value, status: StateStatus.loaded, canLoadmore: false));
         } else if (value.isEmpty) {
@@ -192,9 +194,6 @@ class ChatCubit extends Cubit<ChatState> {
               await IsarService().checkDataExistsComment(item);
             }
           });
-          log('check data when chats Empty resultApiFromIndex $value');
-          emit(state.copyWith(
-              chats: value, status: StateStatus.loaded, canLoadmore: false));
         }
         changeType('comment');
       });
@@ -228,9 +227,6 @@ class ChatCubit extends Cubit<ChatState> {
             for (var item in newData) {
               await IsarService().checkDataExistsComment(item);
             }
-            log('check data when chats Empty resultApiFromIndex $value');
-            emit(state.copyWith(
-                chats: value, status: StateStatus.loaded, canLoadmore: false));
           });
         }
         changeType('chat');
@@ -274,10 +270,8 @@ class ChatCubit extends Cubit<ChatState> {
             emit(state.copyWith(canLoadmore: true));
           }
           for (var item in newData) {
-            await IsarService().checkDataExists(item);
+            await IsarService().checkDataExistsComment(item);
           }
-          emit(state.copyWith(chats: values, status: StateStatus.loaded));
-          log('check data when chats Empty resultApiFromIndex $values');
         });
       }
     });

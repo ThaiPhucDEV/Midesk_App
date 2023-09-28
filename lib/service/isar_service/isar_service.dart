@@ -57,7 +57,7 @@ class IsarService<T> {
       //   });
       // }
 
-      await value.writeTxn(() => value.chatMessages.put(data));
+      value.writeTxnSync(() => value.chatMessages.putSync(data));
       print('DATA DUOC SAVE ==>' + data.toString());
     });
 
@@ -88,7 +88,7 @@ class IsarService<T> {
       } else {
         value.writeTxnSync(() {
           value.chatMessages.putSync(data);
-          print('DATA DUOC SAVE ==>' + data.toString());
+          print('DATA DUOC SAVEs ==>' + data.toString());
         });
       }
     });
@@ -165,13 +165,14 @@ class IsarService<T> {
             });
           }
         }
-        // checkDataExists(data);
-      } else {
-        // value.writeTxnSync(() {
-        //   value.chatMessages.putSync(data);
-        // });
         checkDataExists(data);
       }
+      // else {
+      //   // value.writeTxnSync(() {
+      //   //   value.chatMessages.putSync(data);
+      //   // });
+
+      // }
       // }
     });
 
@@ -231,6 +232,21 @@ class IsarService<T> {
           .where()
           .filter()
           .typeContains('comment')
+          .sortByDatecreateDesc()
+          .findAll();
+    });
+  }
+
+  Future<List<ChatMessage>> getAllChatFromInbox(String condition) async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data
+          .filter()
+          .typeContains(condition)
+          .and()
+          .flagEqualTo(0)
+          .and()
+          .groupidEqualTo(2)
           .sortByDatecreateDesc()
           .findAll();
     });
