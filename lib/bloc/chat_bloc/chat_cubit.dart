@@ -164,8 +164,6 @@ class ChatCubit extends Cubit<ChatState> {
           emit(state.copyWith(chats: value, status: StateStatus.loaded));
         } else if (value.isEmpty) {
           emit(state.copyWith(status: StateStatus.loadingShadow));
-          // emit(state.copyWith(status: StateStatus.loadingShadow));
-          // await IsarService().checkTimeChatGreaterCondition('inbox');
           ChatRepository()
               .fetchChat(page: page, index: 0)
               .then((response) async {
@@ -184,7 +182,7 @@ class ChatCubit extends Cubit<ChatState> {
             } else {
               emit(state.copyWith(canLoadmore: true));
             }
-            emit(state.copyWith(chats: newData, status: StateStatus.loaded));
+            emit(state.copyWith(status: StateStatus.loaded));
           });
         }
       });
@@ -198,12 +196,10 @@ class ChatCubit extends Cubit<ChatState> {
               chats: value, status: StateStatus.loaded, canLoadmore: false));
         } else if (value.isEmpty) {
           emit(state.copyWith(status: StateStatus.loadingShadow));
-          // emit(state.copyWith(status: StateStatus.loadingShadow));
-          // await IsarService().checkTimeChatGreaterCondition('inbox');
           ChatRepository()
               .fetchChat(page: page, index: 1)
               .then((response) async {
-            var newData = response['data']['data'] != null
+            response['data']['data'] != null
                 ? (response['data']['data'] as List)
                     .map((e) => ChatMessage.fromRawJson(e))
                     .toList()
@@ -218,14 +214,31 @@ class ChatCubit extends Cubit<ChatState> {
             } else {
               emit(state.copyWith(canLoadmore: true));
             }
-            emit(state.copyWith(
-                chats: newData,
-                status: StateStatus.loaded,
-                canLoadmore: false));
+            emit(
+                state.copyWith(status: StateStatus.loaded, canLoadmore: false));
           });
         }
       });
     } else if (index == 2) {
+      ChatRepository().fetchChat(page: page, index: 2).then((response) async {
+        var datas = response['data']['data'] != null
+            ? (response['data']['data'] as List)
+                .map((e) => ChatMessage.fromRawJson(e))
+                .toList()
+            : (response['data']['data']);
+        int total = response['data']['total'];
+        int to = (response['data']['to']) != null
+            ? response['data']['to']
+            : response['data']['total'];
+        print("data from fetch $response");
+        if (to == total) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
+        emit(state.copyWith(
+            status: StateStatus.loaded, canLoadmore: false, chats: datas));
+      });
       IsarService().getAllChatFromChannel('chat').then((value) async {
         if (value.isNotEmpty) {
           log('when not first $value');
@@ -237,7 +250,7 @@ class ChatCubit extends Cubit<ChatState> {
           ChatRepository()
               .fetchChat(page: page, index: 2)
               .then((response) async {
-            var newData = response['data']['data'] != null
+            response['data']['data'] != null
                 ? (response['data']['data'] as List)
                     .map((e) => ChatMessage.fromRawJson(e))
                     .toList()
@@ -291,8 +304,7 @@ class ChatCubit extends Cubit<ChatState> {
           } else {
             emit(state.copyWith(canLoadmore: true));
           }
-          emit(state.copyWith(
-              chats: newData, status: StateStatus.loaded, canLoadmore: false));
+          emit(state.copyWith(status: StateStatus.loaded, canLoadmore: false));
         });
       }
     });
