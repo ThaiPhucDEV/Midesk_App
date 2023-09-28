@@ -70,7 +70,7 @@ class TicketNewCubit extends Cubit<TicketNewState> {
         .toList();
     newdata
         .removeWhere((e) => e.action.value.contains('che anh')); //remove html
-    print('this is new data 2' + newdata.toString());
+
     log('==lognewdata===' + newdata.toString());
     emit(state.copyWith(macros: newdata, state: StateStatus.success));
     print('==macross===' + state.macros.toString());
@@ -664,7 +664,7 @@ class Action {
   const Action.empty({this.type = '', this.value = ''});
 
   factory Action.fromJson(Map<String, dynamic> json) {
-    return Action(type: json['type'], value: json['value']);
+    return Action(type: json['type'] ?? "", value: json['title'] ?? "");
   }
 
   Action copyWith({

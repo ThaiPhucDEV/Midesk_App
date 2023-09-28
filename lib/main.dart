@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +9,7 @@ import 'package:midesk/AppLifecycleObserver.dart';
 import 'package:midesk/bloc/auth_bloc/auth_bloc.dart';
 import 'package:midesk/bloc/auth_bloc/auth_event.dart';
 import 'package:midesk/bloc/auth_bloc/auth_state.dart';
+import 'package:midesk/bloc/call/call_bloc.dart';
 import 'package:midesk/bloc/contact_bloc/contact_new/contact_new_cubit.dart';
 import 'package:midesk/bloc/notification_cubit/notification_cubit.dart';
 import 'package:midesk/bloc/setting_bloc/cubit/setting_cubit.dart';
@@ -22,6 +24,7 @@ import 'package:midesk/respository/setting_repository.dart';
 import 'package:midesk/respository/ticket_repository.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:midesk/screen/assistant/login_screen.dart';
+import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/chat/views/chat/close_chat/screen_close_chat.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/customer/screen_new_contact.dart';
@@ -38,6 +41,7 @@ import 'package:midesk/service/socket/socket_service_chat.dart';
 import 'package:midesk/service/socket/socket_service_viewticket.dart';
 import 'package:midesk/utils/preference_utils.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk.dart';
+import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'bloc/chat_bloc/chat_cubit.dart';
 import 'bloc/close_chat/close_chat_cubit.dart';
 import 'bloc/contact_bloc/cubit/contact_cubit.dart';
@@ -115,9 +119,6 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    // final myAppLifecycleObserver = AppLifecycleObserver(locator<NavigationService>().navigatorKey.currentContext);
-    // WidgetsBinding.instance.addObserver(myAppLifecycleObserver);
-    
     return MultiBlocProvider(
       providers: [
         BlocProvider<TicketsCubit>(
@@ -163,7 +164,11 @@ class _MyAppState extends State<MyApp> {
         BlocProvider<NotificationCubit>(
           create: (context) => NotificationCubit(notifiRepo, socketChat),
           child: const HomeScreen(),
-        )
+        ), 
+        BlocProvider<CallDartBloc>(
+          create: (context) => CallDartBloc(),
+          child:  CallScreenWidget(''),
+        ), 
       ],
       child: MaterialApp(
         onGenerateRoute: AppRoute().generateRoute,

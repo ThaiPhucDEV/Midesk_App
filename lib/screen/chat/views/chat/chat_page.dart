@@ -68,7 +68,7 @@ class ChatPageChild extends State<ChatPage> {
     _cubit = context.read<ChatPageCubit>();
     _cubit.chatId = widget.chats.id;
     // _cubit.fetchData(id: widget.chats.id);
-    _cubit.initData(widget.chats.id);
+    _cubit.initData(widget.chats.id_key.toString(), '${widget.chats.id}');
     scrollController.addListener(setupScrollController);
     _cubit.changeIdKey(widget.idKey);
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
@@ -147,19 +147,23 @@ class ChatPageChild extends State<ChatPage> {
       return Scaffold(
         floatingActionButton: onScrollController
             ? Padding(
-                padding: const EdgeInsets.only(bottom: 20),
-                child: FloatingActionButton(
-                    backgroundColor: Colors.grey,
-                    onPressed: () {
-                      _onScrollHiden();
-                    },
-                    child: const Icon(
-                      Icons.arrow_downward,
-                      size: 16,
-                    )).animate(
-                  effects: [
-                    FadeEffect(duration: 1.0.seconds),
-                  ],
+                padding: const EdgeInsets.only(bottom: 50),
+                child: SizedBox(
+                  height: 50,
+                  width: 50,
+                  child: FloatingActionButton(
+                      backgroundColor: Colors.grey,
+                      onPressed: () {
+                        _onScrollHiden();
+                      },
+                      child: const Icon(
+                        Icons.arrow_downward,
+                        size: 16,
+                      )).animate(
+                    effects: [
+                      FadeEffect(duration: 1.0.seconds),
+                    ],
+                  ),
                 ),
               )
             : null,

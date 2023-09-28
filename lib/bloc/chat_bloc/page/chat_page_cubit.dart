@@ -39,7 +39,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     );
 
     _socket.handleTyping(
-      (dataListen) {  
+      (dataListen) {
         String idKey = state.idKey;
         if (idKey == dataListen['id'].toString()) {
           String data = dataListen['action'];
@@ -105,11 +105,11 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 
-  Future initData(id) async {
-    Future.wait([fetchData(id: id), fetchTicketClose(id: '$id')]);
+  Future initData(String id, String id2) async {
+    Future.wait([fetchData(id: id), fetchTicketClose(id: id2)]);
   }
 
-  Future fetchData({required int id, bool refresh = false}) async {
+  Future fetchData({required String id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
     await _chatPageRepository.fetchingMessage(1, id).then((value) {
       var newData = value.data;
@@ -128,7 +128,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchDataLoadMore({required int id, bool refresh = false}) async {
     emit(state.copyWith(page: state.page + 1));
-    await _chatPageRepository.fetchingMessage(state.page, id).then((value) {
+    await _chatPageRepository.fetchingMessage(state.page, '$id').then((value) {
       var newData = value.data.chatData.data;
       var oldData = state.chatData;
       oldData.addAll(newData);
@@ -140,7 +140,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
       } else {
         emit(state.copyWith(canLoadmore: true));
       }
-
     }).onError((String error, stackTrace) {
       print(stackTrace);
       emit(state.copyWith(status: Status.failure, mess: error));

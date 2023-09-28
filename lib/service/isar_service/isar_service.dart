@@ -6,6 +6,7 @@ import 'package:midesk/model/user/User.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../model/home/ticket/ticket/tags.dart';
+import '../../utils/app_string.dart';
 
 // import '../../model/home/ticket/ticket/category.dart';
 
@@ -39,13 +40,149 @@ class IsarService<T> {
     return Future.value(Isar.getInstance());
   }
 
-  Future saveAllChatMessage(List<Tags> tags, ChatMessage data) async {
-    await openDB().then((isar) {
-      isar.writeTxnSync(() {
-        isar.tags.putAllSync(tags);
-        isar.chatMessages.putSync(data);
-      });
+  Future checkDataExists(ChatMessage data) async {
+    await openDB().then((value) async {
+      // var existsChat =
+      //     value.chatMessages.filter().id_keyEqualTo(data.id_key).findAllSync();
+      // if (existsChat.isNotEmpty) {
+      //   value.writeTxnSync(() {
+      //     // for (var i in existsChat) {
+      //     //   value.chatMessages.putSync(i);
+      //     //   // value.chatMessages.putSync(data);
+      //     // }
+      //     value.chatMessages.putSync(data);
+      //     // value.chatMessages.deleteSync(existsChat.id);)
+      //   });
+      // } else {
+      //   value.writeTxnSync(() {
+      //     value.chatMessages.putSync(data);
+      //   });
+      // }
+
+      await value.writeTxn(() => value.chatMessages.put(data));
+      print('DATA DUOC SAVE ==>' + data.toString());
     });
+
+    // await openDB().then((isar) {
+    //   isar.writeTxnSync(() {
+    //     isar.tags.putAllSync(newTags);
+    //     isar.chatMessages.putSync(data);
+    //   });
+    // });
+  }
+
+  Future checkDataExistsComment(ChatMessage data) async {
+    await openDB().then((value) async {
+      // await value.writeTxn(() => value.chatMessages.put(data));
+      var existsChat = value.chatMessages
+          .where()
+          .filter()
+          .id_channelEqualTo(data.id_channel)
+          .findAllSync();
+      if (existsChat.isNotEmpty) {
+        value.writeTxnSync(() {
+          for (var i in existsChat) {
+            value.chatMessages.deleteSync(i.id);
+          }
+          value.chatMessages.putSync(data);
+          // value.chatMessages.deleteSync(existsChat.id);)
+        });
+      } else {
+        value.writeTxnSync(() {
+          value.chatMessages.putSync(data);
+          print('DATA DUOC SAVE ==>' + data.toString());
+        });
+      }
+    });
+  }
+
+  saveTags(var newTags) async {
+    await openDB().then((value) {
+      for (final item in newTags) {
+        // Kiểm tra xem tag có tồn tại trong cơ sở dữ liệu không
+        final existingTag =
+            value.tags.where().filter().idTagEqualTo(item.idTag).findAllSync();
+
+        if (existingTag.isNotEmpty) {
+          print("existingTag.isNotEmpty");
+          // Nếu tag đã tồn tại, cập nhật thông tin tag
+          for (var item1 in existingTag) {
+            for (var item2 in newTags) {
+              if (item1.idTag == item2.idTag) {
+                print('data dc update ' + item2.toString());
+                value.writeTxnSync(() {
+                  value.tags.putSync(item2);
+                });
+                // Có ít nhất một phần tử chung
+              }
+            }
+          }
+        } else {
+          print(' Nếu TAG chưa tồn tại, thêm mới tag');
+          value.writeTxnSync(() {
+            value.tags.putSync(item);
+          });
+        }
+      }
+    });
+  }
+
+  Future saveAllChatMessage(List<Tags> newTags,
+      {required ChatMessage data}) async {
+    await openDB().then((value) async {
+      // if (existsChat.isNotEmpty) {
+      //   value.writeTxnSync(() {
+      //     for (var i in existsChat) {
+      //       value.chatMessages.deleteSync(i.id);
+      //     }
+      //     value.chatMessages.putSync(data);
+      //     // value.chatMessages.deleteSync(existsChat.id);)
+      //   });
+      if (!data.name.contains(AppString.textMiDesk)) {
+        for (final item in newTags) {
+          // Kiểm tra xem tag có tồn tại trong cơ sở dữ liệu không
+          final existingTag = value.tags
+              .where()
+              .filter()
+              .idTagEqualTo(item.idTag)
+              .findAllSync();
+          if (existingTag.isNotEmpty) {
+            print("existingTag.isNotEmpty");
+            // Nếu tag đã tồn tại, cập nhật thông tin tag
+            for (var item1 in existingTag) {
+              for (var item2 in newTags) {
+                if (item1.idTag == item2.idTag) {
+                  print('data dc update ' + item2.toString());
+                  value.writeTxnSync(() {
+                    value.tags.putSync(item2);
+                  });
+                  // Có ít nhất một phần tử chung
+                }
+              }
+            }
+          } else {
+            print(' Nếu TAG chưa tồn tại, thêm mới tag');
+            value.writeTxnSync(() {
+              value.tags.putSync(item);
+            });
+          }
+        }
+        // checkDataExists(data);
+      } else {
+        // value.writeTxnSync(() {
+        //   value.chatMessages.putSync(data);
+        // });
+        checkDataExists(data);
+      }
+      // }
+    });
+
+    // await openDB().then((isar) {
+    //   isar.writeTxnSync(() {
+    //     isar.tags.putAllSync(newTags);
+    //     isar.chatMessages.putSync(data);
+    //   });
+    // });
   }
 
   // Future<List<Tickets>> saveTickets(List<Tickets> tickets) async {
@@ -54,24 +191,87 @@ class IsarService<T> {
   //   return;
   // }
 
+  Future checkTimeChatGreaterCondition(String condition) async {
+    final isar = await openDB();
+    var dataChat = isar.chatMessages;
+
+    // isar.chatMessages.where().deleteAll();
+    isar.writeTxn(() async {
+      int timeInput = DateTime.now()
+          .subtract(const Duration(days: 30))
+          .millisecondsSinceEpoch;
+      int newTime = (timeInput / 1000).floor(); //convert short time
+      dataChat
+          .where()
+          .filter()
+          .typeContains(condition)
+          .datecreateLessThan(newTime)
+          .deleteAll();
+    });
+    // return dataChat.where().sortByDatecreateDesc().findAll();
+  }
+
+  deleteAll() async {
+    final isar = await openDB();
+    isar.writeTxnSync(() {
+      isar.tags.clearSync();
+      isar.chatMessages.clearSync();
+    });
+    return isar.chatMessages.where().findAll();
+  }
+
   Future<List<ChatMessage>> getAllChat() async {
     final isar = await openDB();
     var data = isar.chatMessages;
-    return await data.where().sortByDatecreate().findAll();
+    return await data.where().sortByDatecreateDesc().findAll();
   }
 
-  saveTimeStampChat(TimeStampChat data) async {
-    await openDB().then((isar) {
-      isar.writeTxnSync(() {
-        isar.timeStampChats.putSync(data);
-      });
+  Future<List<ChatMessage>> getAllChatFromComment(String condition) async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data
+          .where()
+          .filter()
+          .typeContains('comment')
+          .sortByDatecreateDesc()
+          .findAll();
     });
   }
 
-  Future<TimeStampChat?> getTimeStampChat() async {
-    final isar = await openDB();
-    var data = isar.timeStampChats;
-    return await data.where().findFirst();
+  Future<List<ChatMessage>> getAllChatFromType(String condition) async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data
+          .filter()
+          .typeContains(condition)
+          .sortByDatecreateDesc()
+          .findAll();
+    });
+  }
+
+  Future<List<ChatMessage>> getAllChatFromChannel(String condition) async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data
+          .filter()
+          .channelEqualTo('chat')
+          .sortByDatecreateDesc()
+          .findAll();
+    });
+  }
+
+  Future<List<ChatMessage>> getChatFlag() async {
+    return await openDB().then((isar) {
+      var data = isar.chatMessages;
+      return data
+          .where()
+          .filter()
+          .flagEqualTo(1)
+          .and()
+          .groupidEqualTo(2)
+          .sortByDatecreateDesc()
+          .findAll();
+    });
   }
 
   Future<List<Tickets>> getAllTickets() async {
@@ -86,6 +286,7 @@ class IsarService<T> {
     isar.writeTxn(() async {
       if (T is List<ChatMessage>)
         await isar.chatMessages.putAll(data as List<ChatMessage>);
+      isar.chatMessages.where().deleteAll();
 
       if (T is List<Tags>) {
         print('data is tags');

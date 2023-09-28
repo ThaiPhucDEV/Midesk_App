@@ -221,21 +221,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
           }
         } else if (check == 'CallStateEnum.ENDED' ||
             check == 'CallStateEnum.FAILED') {
-          Navigator.pop(
-              context,
-              {"from":"call_screen"}
-          );
-          CallService().endAllCalls();
-          setState(() {
-            isCheckEnableButton = false;
-          });
-          // Navigator.pushAndRemoveUntil(
-          //   context,
-          //   MaterialPageRoute(
-          //     builder: (context) => const HomeScreen(),
-          //   ),
-          //   ModalRoute.withName(RoutePaths.screen_home),
-          // );
+          _backToDialPad();
         } else if (check == "CallStateEnum.STREAM") {
           updateCallState(CallStateEnum.STREAM);
         } else if (check == "CallStateEnum.PROGRESS") {
@@ -243,6 +229,16 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
         }
       },
     );
+  }
+
+  void _backToDialPad() {
+    CallService().endAllCalls();
+    setState(() {
+      isCheckEnableButton = false;
+    });
+    timer.cancel();
+    Navigator.of(context).pop();
+    MifoneSdkFlutter.instance.clean();
   }
 
   onEvent(event) {
@@ -487,18 +483,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                   ),
                   child: IconButton(
                     onPressed: () {
-                       MifoneSdkFlutter.instance.hangup();
-                      // Navigator.push(
-                      //     context,
-                      //     MaterialPageRoute(
-                      //       builder: (context) => const HomeScreen(),
-                      //     )).then((value) => {
-                      //       MifoneSdkFlutter.instance.hangup(),
-                      //       CallService().endAllCalls(),
-                      //       setState(() {
-                      //         isCheckEnableButton = false;
-                      //       })
-                      //     });
+                      MifoneSdkFlutter.instance.hangup();
                     },
                     icon: const Icon(
                       Icons.call_end,

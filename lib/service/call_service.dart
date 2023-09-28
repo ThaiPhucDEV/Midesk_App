@@ -10,8 +10,6 @@ import 'package:midesk/service/service_location.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:uuid/uuid.dart';
 
-import '../screen/navigation/router.dart';
-
 class CallService {
   late String _currentUuid;
   late final Uuid _uuid;
@@ -63,17 +61,12 @@ class CallService {
             print('call answered: ${data.toMap()}');
             MifoneSdkFlutter.instance.answer();
             Navigator.push(
-                locator<NavigationService>().navigatorKey.currentContext!,
-                CupertinoPageRoute(
+                context,
+                MaterialPageRoute(
                   builder: (context) => CallScreenWidget(number),
-                )).then((value) {
-                  print(
-                    value
-                  );
-                  CallService().incomingCallSIP(context);
-                });
+                ));
 
-            if (callback != null) callback.call(event);
+            if (callback != null) callback.call(data);
             break;
           case CallKeepEventType.callDecline:
             final data = event.data as CallKeepCallData;

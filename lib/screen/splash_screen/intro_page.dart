@@ -43,7 +43,7 @@ class _IntroPageState extends State<IntroPage> {
       titleWidget: Column(
         children: <Widget>[
           const Text(
-            'MiDesk',
+            AppString.textMiDesk,
             style: TextStyle(fontSize: 25.0, fontWeight: FontWeight.w600),
           ),
           const SizedBox(

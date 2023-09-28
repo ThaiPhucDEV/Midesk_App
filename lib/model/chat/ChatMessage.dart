@@ -68,25 +68,27 @@ class TimeStampChat {
 
 @collection
 class ChatMessage {
-  final bool seen;
-  final Id id;
-  // final List<Tags> tag;
-  final int groupid;
-  final String name;
-  final String message;
-  final int datecreate;
-  final String phone;
-  // final List<Tags> tag;
-  final tag = IsarLinks<Tags>();
-  final String type;
-  final String email;
-  final String channel;
-  final String id_channel;
-  final String id_page;
-  final String id_key;
-  final String avatar;
-  final String assign_name;
-  final int flag;
+  bool seen;
+  int id;
+  //   List<Tags> tag;
+  int groupid;
+  String name;
+  String message;
+  int datecreate;
+  String phone;
+  //   List<Tags> tag;
+  var tag = IsarLinks<Tags>();
+  String type;
+  String typeChat;
+  String email;
+  String channel;
+  String id_channel;
+  String id_page;
+  String id_key;
+  Id get hashedKey => fastHash(id_key);
+  String avatar;
+  String assign_name;
+  int flag;
   ChatMessage.empty(
       {this.id = -1,
       this.seen = false,
@@ -98,6 +100,7 @@ class ChatMessage {
       this.phone = '',
       this.type = '',
       this.email = '',
+      this.typeChat = '',
       this.channel = '',
       this.id_channel = '',
       this.id_page = '',
@@ -110,6 +113,7 @@ class ChatMessage {
       this.flag = -1,
       this.groupid = 0,
       this.name = '',
+      this.typeChat = '',
       this.message = '',
       this.datecreate = 0,
       this.phone = '',
@@ -121,6 +125,19 @@ class ChatMessage {
       this.id_key = '',
       this.avatar = '',
       this.assign_name = ''});
+  int fastHash(String string) {
+    var hash = 0xcbf29ce484222325;
+    var i = 0;
+    while (i < string.length) {
+      final codeUnit = string.codeUnitAt(i++);
+      hash ^= codeUnit >> 8;
+      hash *= 0x100000001b3;
+      hash ^= codeUnit & 0xFF;
+      hash *= 0x100000001b3;
+    }
+
+    return hash;
+  }
 
   factory ChatMessage.fromRawJson(Map<String, dynamic> jsonData) {
     final chatMessage = ChatMessage(
@@ -129,6 +146,7 @@ class ChatMessage {
         groupid: jsonData['groupid'] ?? 0,
         name: jsonData['name'] ?? "",
         flag: jsonData['flag'] ?? -1,
+        typeChat: jsonData['type_chat'] ?? '',
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,
         phone: jsonData['phone'] ?? "",
@@ -140,9 +158,12 @@ class ChatMessage {
         type: jsonData['type'] == null ? "" : (jsonData['type']),
         email: jsonData['email'] ?? "",
         channel: jsonData['channel'] ?? "",
-        id_channel: jsonData['id_channel'] ?? "",
+        id_channel: jsonData['id_channel'] ?? jsonData['key_id'] ?? "",
         id_page: jsonData['id_page'] ?? "",
-        id_key: jsonData['key_id'] ?? jsonData['id_key'] ?? '',
+        id_key: jsonData['key_id'] ??
+            jsonData['id_key'] ??
+            jsonData['id_channel'] ??
+            "",
         avatar: jsonData['link'] ?? "assets/images/userunknow.png",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));
@@ -153,11 +174,11 @@ class ChatMessage {
             .map((e) => Tags.fromJson(e))
             .toList();
     chatMessage.tag.addAll(tags);
-    IsarService().saveAllChatMessage(tags, chatMessage);
+    IsarService().saveAllChatMessage(tags, data: chatMessage);
     // IsarService().openDB().then((value) {
     //   value.writeTxnSync(() {
     //     value.tags.putAllSync(tags);
-    //     value.chatMessages.putSync(chatMessage);
+    //     // value.chatMessages.putSync(chatMessage);
     //   });
     // });
 
@@ -188,6 +209,6 @@ class ChatMessage {
 
   @override
   String toString() {
-    return 'ChatMessage(id: $id, groupid: $groupid, name: $name, message: $message, datecreate: $datecreate, phone: $phone, tag: $tag, type: $type, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name)';
+    return 'ChatMessage(id: $id, groupid: $groupid,typechat:$typeChat name: $name, message: $message, datecreate: $datecreate, phone: $phone, tag: $tag, type: $type, email: $email, channel: $channel, id_channel: $id_channel, id_page: $id_page, id_key: $id_key, avatar: $avatar, assign_name: $assign_name)';
   }
 }

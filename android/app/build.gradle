@@ -84,16 +84,16 @@ android {
         minSdkVersion 24
         targetSdkVersion 32
         versionCode 190
-        versionName "1.03.34"
+        versionName "1.03.36"
         // PRD 1.0.0
         multiDexEnabled true
 
 
         ndk {
+
             abiFilters 'x86', 'x86_64', 'armeabi', 'armeabi-v7a', 'mips', 'mips64', 'arm64-v8a','x64`'
         }
     }
-
     signingConfigs {
         release {
             storeFile file("midesk_key")
@@ -105,7 +105,7 @@ android {
 
     applicationVariants.all { variant ->
         variant.outputs.all {
-            outputFileName = "midesk-android-${variant.buildType.name}-1.03.34.apk"
+            outputFileName = "midesk-android-${variant.buildType.name}-1.03.36.apk"
         }
 
         /* if (variant.buildType.name == "release") {

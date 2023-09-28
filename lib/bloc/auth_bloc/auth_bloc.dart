@@ -1,9 +1,7 @@
 // ignore_for_file: no_leading_underscores_for_local_identifiers
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
-
 import 'package:bloc/bloc.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,8 +10,6 @@ import 'package:midesk/bloc/auth_bloc/auth_state.dart';
 import 'package:midesk/respository/user_repository.dart';
 import 'package:mifone_sdk_flutter/mifone_sdk_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../utils/aes_cruypto.dart';
 import '../../utils/preference_utils.dart';
 
 class AuthenticationBloc
@@ -85,13 +81,24 @@ class AuthenticationBloc
       prefsMode.remove("profile");
       MifoneSdkFlutter.instance.handleUnregistered();
       prefsMode.remove("key-sip");
-    }else{
+    } else {
       prefs.remove('token');
       prefsMode.remove("profile");
       prefsMode.remove("key-sip");
     }
-
+    removeAllKey();
     emit(state.copyWith(page: AuthenticationPage.login));
+  }
+
+  void removeAllKey() async {
+    SharedPreferences prefsMode = await PreferenceUtils.init();
+    prefsMode.remove('RegisterFailed');
+    prefsMode.remove('isTurnOn');
+    prefsMode.remove('titleTicketPin');
+    prefsMode.remove('idTicketPin');
+    prefsMode.remove('ticketId');
+    prefsMode.remove('showPin');
+    prefsMode.remove('deleteTicket');
   }
 
   void saveToken(
