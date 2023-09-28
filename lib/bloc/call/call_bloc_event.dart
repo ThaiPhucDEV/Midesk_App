@@ -14,3 +14,11 @@ class CallIncoming extends CallBlocEvent {
 }
 
 class CallOutgoing extends CallBlocEvent {}
+
+class RemoveListenerSipEvent extends CallBlocEvent {}
+
+class AcceptCallEvent extends CallBlocEvent {}
+
+class DeclineCallEvent extends CallBlocEvent {}
+
+class CancelCallEvent extends CallBlocEvent {}

@@ -59,7 +59,8 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     scrollController = ScrollController();
     init();
-    listenerEvent(onEvent());
+    MifoneSdkFlutter.instance.addListenHelper();
+    //listenerEvent(onEvent());
     getDevicePushTokenVoIP();
     CallService().getCurrentCall();
     super.initState();
@@ -142,7 +143,7 @@ class _HomeScreenState extends State<HomeScreen> {
               String callId = MifoneSdkFlutter.instance.getCallId();
               CallService().makeFakeCallInComing(
                   callId: callId, name: remoteCall, phone: remoteCall);
-              listenerEvent(onEvent);
+              CallService().listenerEvent(onEvent, context, remoteCall, remoteCall);
               print("INCOMING CALL 2:  $direct");
             }
           }

@@ -65,6 +65,13 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   }
 
   @override
+  deactivate() {
+    super.deactivate();
+    MifoneSdkFlutter.instance.removeHelperListen();
+    MifoneSdkFlutter.instance.clean();
+  }
+
+  @override
   void initState() {
     super.initState();
     _startTimer();
