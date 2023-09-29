@@ -69,7 +69,7 @@ class ChatRepository {
     }
   }
 
-  Future<ResponseMessage> fetchingMessage(int page, String? id) async {
+  Future fetchingMessage(int page, String? id) async {
     final apiDioHttpProvider = DioHttpProvider();
 
     try {
@@ -82,7 +82,7 @@ class ChatRepository {
       print(params);
       var response = await apiDioHttpProvider
           .dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
-      return ResponseMessage.fromJson(response);
+      return response;
     } on TimeoutException {
       return Future.error(AppString.textInternetFail);
     } on BadRequestException {

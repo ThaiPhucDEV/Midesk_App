@@ -92,7 +92,7 @@ class ChatMessage {
   ChatMessage.empty(
       {this.id = -1,
       this.seen = false,
-      this.flag = -1,
+      this.flag = 0,
       this.groupid = 0,
       this.name = '',
       this.message = '',
@@ -110,7 +110,7 @@ class ChatMessage {
   ChatMessage(
       {this.id = -1,
       this.seen = false,
-      this.flag = -1,
+      this.flag = 0,
       this.groupid = 0,
       this.name = '',
       this.typeChat = '',
@@ -145,7 +145,7 @@ class ChatMessage {
         seen: jsonData['seen'] ?? false,
         groupid: jsonData['groupid'] ?? 0,
         name: jsonData['name'] ?? "",
-        flag: jsonData['flag'] ?? -1,
+        flag: jsonData['flag'] ?? 0,
         typeChat: jsonData['type_chat'] ?? '',
         message: jsonData['message'] ?? "",
         datecreate: jsonData['datecreate'] ?? 0,

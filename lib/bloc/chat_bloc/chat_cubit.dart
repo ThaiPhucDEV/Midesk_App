@@ -40,7 +40,6 @@ class ChatCubit extends Cubit<ChatState> {
     //   value.chatMessages.watchLazy(fireImmediately: true).listen((event) async {
     //         final chats = await IsarService().getAllChatFromInbox('inbox');
     //         emit(state.copyWith(chats: chats, status: StateStatus.loaded));
-
     //   });
     // });
   }
@@ -59,7 +58,6 @@ class ChatCubit extends Cubit<ChatState> {
               .map((e) => ChatMessage.fromRawJson(e))
               .toList()
           : [];
-
       int lengthTotal = value['data']['total'];
       int lengthTo = (value['data']['to']) != null
           ? value['data']['to']
@@ -69,7 +67,6 @@ class ChatCubit extends Cubit<ChatState> {
           chats: [...state.chats, ...data],
           canLoadmore: true,
           page: state.page));
-
       if (lengthTo == lengthTotal) {
         emit(state.copyWith(canLoadmore: false));
       } else {
@@ -92,17 +89,6 @@ class ChatCubit extends Cubit<ChatState> {
               .map((e) => ChatMessage.fromRawJson(e))
               .toList()
           : (response['data']['data']);
-    });
-  }
-
-  fetchChatss() {
-    IsarService().getAllChatFromInbox('inbox').then((value) async {
-      if (value.isNotEmpty) {
-        // await IsarService().checkTimeChatGreaterCondition('comment');
-        log('when not first comment $value');
-        emit(state.copyWith(
-            chats: value, status: StateStatus.loaded, canLoadmore: false));
-      }
     });
   }
 

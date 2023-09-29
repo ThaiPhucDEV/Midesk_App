@@ -17,7 +17,7 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   bool data = false;
 
   final ChatRepository _chatPageRepository;
-  TicketRepository? ticketRepo;
+  final TicketRepository ticketRepo;
   ChatPageCubit(this._socket, this._chatPageRepository, this.ticketRepo)
       : super(ChatsPageState()) {
     //initSocket
@@ -98,28 +98,33 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
   }
 
   Future fetchTicketClose({required String id}) async {
-    await ticketRepo?.fetchTicketDetailCloseChat(id).then((value) {
-      emit(state.copyWith(ticket: value));
+    await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
+      emit(state.copyWith(ticket: value, status: Status.success));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(idTicket: false));
     });
   }
 
-  Future initData(String id, String id2) async {
-    Future.wait([fetchData(id: id), fetchTicketClose(id: id2)]);
+  Future initData(String id) async {
+    Future.wait([fetchData(id: id)]);
   }
 
   Future fetchData({required String id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
     await _chatPageRepository.fetchingMessage(1, id).then((value) {
-      var newData = value.data;
-      if (newData.to < 10 || newData.total <= 10) {
+      var newData = ResponseMessage.fromJson(value);
+      if (newData.data.to < 10 || newData.data.total <= 10) {
         emit(state.copyWith(canLoadmore: false));
       }
+      value['data']['id_chat'] is int
+          ? state.idChat = '${value['data']['id_chat']}'
+          : '';
+      fetchTicketClose(id: state.idChat);
+      print('this is idchat ${state.idChat}');
       emit(state.copyWith(
           status: Status.success,
-          chatContact: newData.chatContact,
-          chatData: newData.chatData.data));
+          chatContact: newData.data.chatContact,
+          chatData: newData.data.chatData.data));
     }).onError((String error, stackTrace) {
       print(stackTrace);
       emit(state.copyWith(status: Status.failure, mess: error));

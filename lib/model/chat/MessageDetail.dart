@@ -523,7 +523,7 @@ class Company {
 
   factory Company.fromRawJson(Map<dynamic, dynamic> jsonData) {
     return Company(
-        fullname: jsonData['fullname'],
+        fullname: jsonData['fullname'] ?? "",
         phone: jsonData['phone'] ?? "",
         email: jsonData['email'] ?? "");
   }

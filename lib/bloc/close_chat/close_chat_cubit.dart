@@ -177,7 +177,6 @@ class CloseChatCubit extends Cubit<CloseChatState> {
 
   Future fetchTicketClose({required Ticketdetail ticket}) async {
     emit(state.copyWith(stateStatus: StatusClose.loading));
-
     emit(state.copyWith(
         ticket: ticket,
         stateStatus: StatusClose.success,

@@ -111,6 +111,6 @@ class _ScreenInboxState extends State<ScreenInbox> {
     ).then((value) {
       _cubit.fetchChats(index: 0, first: false);
     });
-    print('idkey ${state.chats[index].id_key}');
+    print('idkeys ${state.chats[index].id_key}');
   }
 }
