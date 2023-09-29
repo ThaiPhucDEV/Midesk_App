@@ -14,7 +14,9 @@ class ChatState {
   final String mess;
   final StateStatus status;
   bool canLoadmore;
-  bool first;
+  bool firstLChat;
+  bool firstSolved;
+  bool firstComment;
   int page;
   int index;
   String type;
@@ -27,7 +29,9 @@ class ChatState {
     this.type = 'inbox',
     this.mess = '',
     this.canLoadmore = false,
-    this.first = false,
+    this.firstComment = false,
+    this.firstSolved = false,
+    this.firstLChat = false,
     this.status = StateStatus.init,
   });
   ChatState copyWith(
@@ -37,17 +41,21 @@ class ChatState {
       int? page,
       int? index,
       int? timestamp,
-      bool? first,
+      bool? firstLChat,
+      bool? firstComment,
+      bool? firstSolved,
       StateStatus? status,
       bool? canLoadmore}) {
     return ChatState(
       page: page ?? this.page,
       timestamp: timestamp ?? this.timestamp,
+      firstComment: firstComment ?? this.firstComment,
       chats: chats ?? this.chats,
       canLoadmore: canLoadmore ?? this.canLoadmore,
       status: status ?? this.status,
-      first: first ?? this.first,
+      firstLChat: firstLChat ?? this.firstLChat,
       mess: mess ?? this.mess,
+      firstSolved: firstSolved ?? this.firstSolved,
       index: index ?? this.index,
       type: type ?? this.type,
     );

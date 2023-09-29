@@ -46,10 +46,10 @@ class SocketChat {
           'array_team': "",
           'exten': 888888
         });
-        print('=========XXX=======socket connected=========XXX=======');
+        print('====socket chat connected===');
       });
     } catch (e) {
-      print('CANNOT CONNECT WITH SOCKET ' + e.toString());
+      print('CANNOT CONNECT WITH SOCKET $e');
     }
   }
 

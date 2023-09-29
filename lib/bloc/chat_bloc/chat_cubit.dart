@@ -24,7 +24,6 @@ class ChatCubit extends Cubit<ChatState> {
         //   return element.id_key == messages.id_key;
         // });
         // await IsarService().checkDataExists(messages);
-        print('DATA SOCKET MESSS $messages');
         if (!messages.name.contains(AppString.textMiDesk)) {
           // emit(state.copyWith(status: StateStatus.loaded, chats: msg));
           for (var i in msg) {
@@ -99,7 +98,7 @@ class ChatCubit extends Cubit<ChatState> {
 
   Future fetchChatUnRead() async {
     ChatRepository().fetchChatUnRead().then((response) async {
-      var newData = response['data']['data'] != null
+      return response['data']['data'] != null
           ? (response['data']['data'] as List)
               .map((e) => ChatMessage.fromRawJson(e))
               .toList()
@@ -122,34 +121,13 @@ class ChatCubit extends Cubit<ChatState> {
     int page = 1;
     emit(state.copyWith(page: 1));
     if (index == 0) {
-      if (state.first == false) {
-        ChatRepository().fetchChat(page: page, index: 0).then((response) async {
-          var newData = response['data']['data'] != null
-              ? (response['data']['data'] as List)
-                  .map((e) => ChatMessage.fromRawJson(e))
-                  .toList()
-              : (response['data']['data']);
-          int total = response['data']['total'];
-          int to = (response['data']['to']) != null
-              ? response['data']['to']
-              : response['data']['total'];
-          print("data from fetch $response");
-          if (to == total) {
-            emit(state.copyWith(canLoadmore: false));
-          } else {
-            emit(state.copyWith(canLoadmore: true));
-          }
-          emit(state.copyWith(
-              chats: newData, status: StateStatus.loaded, first: true));
-          print("FIRST ${state.first}");
-        });
-      }
       IsarService().getAllChatFromInbox('inbox').then((value) async {
         if (value.isNotEmpty) {
           if (first == true) {
-            fetchChatUnRead()
-                .then((data) async {})
-                .onError((String error, stackTrace) {
+            fetchChatUnRead().then((data) async {
+              resultFromIndex(page, index, 'inbox');
+              // emit(state.copyWith(chats: value, status: StateStatus.loaded));
+            }).onError((String error, stackTrace) {
               emit(state.copyWith(status: StateStatus.failure, mess: error));
             });
             emit(state.copyWith(chats: value, status: StateStatus.loaded));
@@ -182,24 +160,174 @@ class ChatCubit extends Cubit<ChatState> {
             } else {
               emit(state.copyWith(canLoadmore: true));
             }
-            emit(state.copyWith(status: StateStatus.loaded));
+            emit(state.copyWith(status: StateStatus.loaded, chats: newData));
           });
         }
       });
     } else if (index == 1) {
-      IsarService().getAllChatFromComment('comment').then((value) async {
-        if (value.isNotEmpty) {
-          emit(state.copyWith(status: StateStatus.loadingShadow));
-          // await IsarService().checkTimeChatGreaterCondition('comment');
-          log('when not first comment $value');
+      if (state.firstComment == false) {
+        emit(state.copyWith(status: StateStatus.loadingShadow));
+        ChatRepository().fetchChat(page: page, index: 1).then((response) async {
+          var newData = response['data']['data'] != null
+              ? (response['data']['data'] as List)
+                  .map((e) => ChatMessage.fromRawJson(e))
+                  .toList()
+              : (response['data']['data']);
+          int total = response['data']['total'];
+          int to = (response['data']['to']) != null
+              ? response['data']['to']
+              : response['data']['total'];
+          print("data from fetch $response");
+          if (to == total) {
+            emit(state.copyWith(canLoadmore: false));
+          } else {
+            emit(state.copyWith(canLoadmore: true));
+          }
           emit(state.copyWith(
-              chats: value, status: StateStatus.loaded, canLoadmore: false));
-        } else if (value.isEmpty) {
+              status: StateStatus.loaded,
+              canLoadmore: false,
+              firstComment: true,
+              chats: newData));
+        });
+      } else {
+        IsarService().getAllChatFromComment('comment').then((value) async {
+          if (value.isNotEmpty) {
+            emit(state.copyWith(status: StateStatus.loadingShadow));
+            // await IsarService().checkTimeChatGreaterCondition('comment');
+            log('when not first comment $value');
+            emit(state.copyWith(
+                chats: value, status: StateStatus.loaded, canLoadmore: false));
+          } else if (value.isEmpty) {
+            emit(state.copyWith(status: StateStatus.loadingShadow));
+            ChatRepository()
+                .fetchChat(page: page, index: 1)
+                .then((response) async {
+              response['data']['data'] != null
+                  ? (response['data']['data'] as List)
+                      .map((e) => ChatMessage.fromRawJson(e))
+                      .toList()
+                  : (response['data']['data']);
+              int total = response['data']['total'];
+              int to = (response['data']['to']) != null
+                  ? response['data']['to']
+                  : response['data']['total'];
+              print("data from fetch $response");
+              if (to == total) {
+                emit(state.copyWith(canLoadmore: false));
+              } else {
+                emit(state.copyWith(canLoadmore: true));
+              }
+              emit(state.copyWith(
+                  status: StateStatus.loaded, canLoadmore: false));
+            });
+          }
+        });
+      }
+    } else if (index == 2) {
+      if (state.firstLChat == false) {
+        emit(state.copyWith(status: StateStatus.loadingShadow));
+        ChatRepository().fetchChat(page: page, index: 2).then((response) async {
+          var datas = response['data']['data'] != null
+              ? (response['data']['data'] as List)
+                  .map((e) => ChatMessage.fromRawJson(e))
+                  .toList()
+              : (response['data']['data']);
+          int total = response['data']['total'];
+          int to = (response['data']['to']) != null
+              ? response['data']['to']
+              : response['data']['total'];
+          print("data from fetch $response");
+          if (to == total) {
+            emit(state.copyWith(canLoadmore: false));
+          } else {
+            emit(state.copyWith(canLoadmore: true));
+          }
+          emit(state.copyWith(
+              status: StateStatus.loaded,
+              canLoadmore: false,
+              chats: datas,
+              firstLChat: true));
+        });
+      } else {
+        IsarService().getAllChatFromChannel('chat').then((value) async {
+          if (value.isNotEmpty) {
+            log('when not first chat $value');
+            emit(state.copyWith(
+                chats: value, status: StateStatus.loaded, canLoadmore: false));
+          } else if (value.isEmpty) {
+            // emit(state.copyWith(status: StateStatus.loadingShadow));
+            // await IsarService().checkTimeChatGreaterCondition('inbox');
+            ChatRepository()
+                .fetchChat(page: page, index: 2)
+                .then((response) async {
+              response['data']['data'] != null
+                  ? (response['data']['data'] as List)
+                      .map((e) => ChatMessage.fromRawJson(e))
+                      .toList()
+                  : (response['data']['data']);
+              int total = response['data']['total'];
+              int to = (response['data']['to']) != null
+                  ? response['data']['to']
+                  : response['data']['total'];
+              print("data from fetch $response");
+              if (to == total) {
+                emit(state.copyWith(canLoadmore: false));
+              } else {
+                emit(state.copyWith(canLoadmore: true));
+              }
+            });
+          }
+        });
+      }
+    } else if (index == 3) {
+      getChatsSolved(page, index, first: true);
+    }
+    // var nww = await IsarService().getAllChat();
+    // log('dada check ' + nww.toString());
+    // emit(state.copyWith(status: StateStatus.loaded, chats: nww));
+    // call api update
+    // await IsarService().checkTimeChatGreaterCondition();
+  }
+
+  void getChatsSolved(int page, int index, {bool first = false}) {
+    if (state.firstSolved == false) {
+      emit(state.copyWith(status: StateStatus.loadingShadow));
+      ChatRepository()
+          .fetchChat(page: page, index: index)
+          .then((response) async {
+        var newData = response['data']['data'] != null
+            ? (response['data']['data'] as List)
+                .map((e) => ChatMessage.fromRawJson(e))
+                .toList()
+            : (response['data']['data']);
+        int total = response['data']['total'];
+        int to = (response['data']['to']) != null
+            ? response['data']['to']
+            : response['data']['total'];
+        print("data from fetch $response");
+        if (to == total) {
+          emit(state.copyWith(canLoadmore: false));
+        } else {
+          emit(state.copyWith(canLoadmore: true));
+        }
+        emit(state.copyWith(
+            status: StateStatus.loaded,
+            canLoadmore: false,
+            firstSolved: true,
+            chats: newData));
+      });
+    } else {
+      IsarService().getChatFlag().then((values) async {
+        if (values.isNotEmpty) {
+          emit(state.copyWith(
+              chats: values, status: StateStatus.loaded, canLoadmore: false));
+          log('1check data when chats NotEmptys $values');
+        } else if (values.isEmpty) {
           emit(state.copyWith(status: StateStatus.loadingShadow));
           ChatRepository()
-              .fetchChat(page: page, index: 1)
+              .fetchChat(page: page, index: index)
               .then((response) async {
-            response['data']['data'] != null
+            var newData = response['data']['data'] != null
                 ? (response['data']['data'] as List)
                     .map((e) => ChatMessage.fromRawJson(e))
                     .toList()
@@ -219,95 +347,7 @@ class ChatCubit extends Cubit<ChatState> {
           });
         }
       });
-    } else if (index == 2) {
-      ChatRepository().fetchChat(page: page, index: 2).then((response) async {
-        var datas = response['data']['data'] != null
-            ? (response['data']['data'] as List)
-                .map((e) => ChatMessage.fromRawJson(e))
-                .toList()
-            : (response['data']['data']);
-        int total = response['data']['total'];
-        int to = (response['data']['to']) != null
-            ? response['data']['to']
-            : response['data']['total'];
-        print("data from fetch $response");
-        if (to == total) {
-          emit(state.copyWith(canLoadmore: false));
-        } else {
-          emit(state.copyWith(canLoadmore: true));
-        }
-        emit(state.copyWith(
-            status: StateStatus.loaded, canLoadmore: false, chats: datas));
-      });
-      IsarService().getAllChatFromChannel('chat').then((value) async {
-        if (value.isNotEmpty) {
-          log('when not first $value');
-          emit(state.copyWith(
-              chats: value, status: StateStatus.loaded, canLoadmore: false));
-        } else if (value.isEmpty) {
-          // emit(state.copyWith(status: StateStatus.loadingShadow));
-          // await IsarService().checkTimeChatGreaterCondition('inbox');
-          ChatRepository()
-              .fetchChat(page: page, index: 2)
-              .then((response) async {
-            response['data']['data'] != null
-                ? (response['data']['data'] as List)
-                    .map((e) => ChatMessage.fromRawJson(e))
-                    .toList()
-                : (response['data']['data']);
-            int total = response['data']['total'];
-            int to = (response['data']['to']) != null
-                ? response['data']['to']
-                : response['data']['total'];
-            print("data from fetch $response");
-            if (to == total) {
-              emit(state.copyWith(canLoadmore: false));
-            } else {
-              emit(state.copyWith(canLoadmore: true));
-            }
-          });
-        }
-      });
-    } else if (index == 3) {
-      getChatsSolved(page, index, first: true);
     }
-    // var nww = await IsarService().getAllChat();
-    // log('dada check ' + nww.toString());
-    // emit(state.copyWith(status: StateStatus.loaded, chats: nww));
-    // call api update
-    // await IsarService().checkTimeChatGreaterCondition();
-  }
-
-  void getChatsSolved(int page, int index, {bool first = false}) {
-    IsarService().getChatFlag().then((values) async {
-      if (values.isNotEmpty) {
-        emit(state.copyWith(
-            chats: values, status: StateStatus.loaded, canLoadmore: false));
-        log('1check data when chats NotEmptys $values');
-      } else if (values.isEmpty) {
-        emit(state.copyWith(status: StateStatus.loadingShadow));
-        ChatRepository()
-            .fetchChat(page: page, index: index)
-            .then((response) async {
-          var newData = response['data']['data'] != null
-              ? (response['data']['data'] as List)
-                  .map((e) => ChatMessage.fromRawJson(e))
-                  .toList()
-              : (response['data']['data']);
-          int total = response['data']['total'];
-          int to = (response['data']['to']) != null
-              ? response['data']['to']
-              : response['data']['total'];
-          print("data from fetch $response");
-          if (to == total) {
-            emit(state.copyWith(canLoadmore: false));
-          } else {
-            emit(state.copyWith(canLoadmore: true));
-          }
-          emit(state.copyWith(status: StateStatus.loaded, canLoadmore: false));
-        });
-      }
-    });
   }
 
   Future resultFromIndex(int page, int index, String condition,

@@ -271,6 +271,8 @@ class IsarService<T> {
       return data
           .filter()
           .channelEqualTo('chat')
+          .and()
+          .flagEqualTo(0)
           .sortByDatecreateDesc()
           .findAll();
     });
