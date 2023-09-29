@@ -38,20 +38,9 @@ class ChatCubit extends Cubit<ChatState> {
     });
     // IsarService().openDB().then((value) {
     //   value.chatMessages.watchLazy(fireImmediately: true).listen((event) async {
-    //     switch (state.type) {
-    //       case 'inbox':
     //         final chats = await IsarService().getAllChatFromInbox('inbox');
     //         emit(state.copyWith(chats: chats, status: StateStatus.loaded));
-    //       case 'comment':
-    //         final chats = await IsarService().getAllChatFromComment('comment');
-    //         emit(state.copyWith(chats: chats, status: StateStatus.loaded));
-    //       case 'chat':
-    //         final chats = await IsarService().getAllChatFromChannel('chat');
-    //         emit(state.copyWith(chats: chats, status: StateStatus.loaded));
-    //       default:
-    //         final chats = await IsarService().getChatFlag();
-    //         emit(state.copyWith(chats: chats, status: StateStatus.loaded));
-    //     }
+
     //   });
     // });
   }
