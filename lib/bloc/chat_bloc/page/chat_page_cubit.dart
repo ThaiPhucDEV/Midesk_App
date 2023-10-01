@@ -120,7 +120,6 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
           ? state.idChat = '${value['data']['id_chat']}'
           : '';
       fetchTicketClose(id: state.idChat);
-      print('this is idchat ${state.idChat}');
       emit(state.copyWith(
           status: Status.success,
           chatContact: newData.data.chatContact,
@@ -133,12 +132,12 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchDataLoadMore({required int id, bool refresh = false}) async {
     emit(state.copyWith(page: state.page + 1));
-    await _chatPageRepository.fetchingMessage(state.page, '$id').then((value) {
-      var newData = value.data.chatData.data;
+    await _chatPageRepository.fetchingMessage2(state.page, '$id').then((value) {
+      var newData = ResponseMessage.fromJson(value);
       var oldData = state.chatData;
-      oldData.addAll(newData);
-      int to = value.data.to;
-      int total = value.data.total;
+      oldData.addAll(newData.data.chatData.data);
+      int to = newData.data.to;
+      int total = newData.data.total;
       emit(state.copyWith(status: Status.success, chatData: oldData));
       if (to == total) {
         emit(state.copyWith(canLoadmore: false));
@@ -151,45 +150,3 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 }
-
-/** 
- int page = 1;
-  var oldChats = <ChatMessage>[];
-  void loadPosts({bool refresh = false}) async {
-    if (state is ChatLoading) return;
-
-    final currentState = state;
-
-    if (currentState is ChatLoaded) {
-      oldChats = currentState.chats;
-    }
-
-    if (refresh == true) {
-      page = 1;
-      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
-      try {
-        ChatRepository().fetchingChat(page).then((newPosts) {
-          page++;
-          emit(ChatLoaded(newPosts.data));
-        });
-      } catch (e) {
-        print("Loading Failure + $e");
-        emit(ChatFailure([]));
-      }
-    } else {
-      emit(ChatLoading(oldChats, isFirstFetch: page == 1));
-      try {
-        ChatRepository().fetchingChat(page).then((newPosts) {
-          page++;
-          final chats = (state as ChatLoading).oldChat;
-          chats.addAll(newPosts.data);
-          emit(ChatLoaded(chats));
-        });
-      } catch (e) {
-        print("Loading Failure + $e");
-        emit(ChatFailure([]));
-      }
-    }
-  }
-
-*/

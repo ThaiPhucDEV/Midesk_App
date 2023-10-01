@@ -96,6 +96,34 @@ class ChatRepository {
     }
   }
 
+  Future fetchingMessage2(int page, String? id) async {
+    final apiDioHttpProvider = DioHttpProvider();
+
+    try {
+      Map<String, dynamic>? params = {
+        "page": '$page',
+        "limit": 10,
+        // "limit": '30',
+      };
+      //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
+      print(params);
+      var response = await apiDioHttpProvider.dioGetRequest(
+          '${ConstantBase.getMessageDetail2}$id',
+          params: params);
+      return response;
+    } on TimeoutException {
+      return Future.error(AppString.textInternetFail);
+    } on BadRequestException {
+      return Future.error('Page not found');
+    } on PageNotFoundException {
+      return Future.error(AppString.textSearchFailNameContact);
+    } on SyntaxRequestException {
+      return Future.error('Check character!');
+    } on UnauthorisedException catch (e) {
+      return Future.error(e.toString());
+    }
+  }
+
   Future<QuickChat>? fetchQuickChat(int? page, int? limit) async {
     final _apiDioHttpProvider = DioHttpProvider();
 
