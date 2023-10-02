@@ -99,7 +99,8 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchTicketClose({required String id}) async {
     await ticketRepo.fetchTicketDetailCloseChat(id).then((value) {
-      emit(state.copyWith(ticket: value, status: Status.success));
+      emit(state.copyWith(
+          ticket: value, status: Status.success, idTicket: true));
     }).onError((String error, stackTrace) {
       emit(state.copyWith(idTicket: false));
     });
@@ -130,9 +131,9 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
     });
   }
 
-  Future fetchDataLoadMore({required int id, bool refresh = false}) async {
+  Future fetchDetailLoadMore({required int id, bool refresh = false}) async {
     emit(state.copyWith(page: state.page + 1));
-    await _chatPageRepository.fetchingMessage2(state.page, '$id').then((value) {
+    await _chatPageRepository.fetchingMessage(state.page, '$id').then((value) {
       var newData = ResponseMessage.fromJson(value);
       var oldData = state.chatData;
       oldData.addAll(newData.data.chatData.data);

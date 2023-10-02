@@ -197,7 +197,7 @@ class ChatCard extends StatelessWidget {
                                 padding: const EdgeInsets.symmetric(
                                     horizontal: 4.0, vertical: 2.0),
                                 decoration: BoxDecoration(
-                                    color: e.color.HextoColor(),
+                                    color: e.color.HexToColor(),
                                     borderRadius: const BorderRadius.all(
                                         Radius.circular(4.0))),
                                 margin: const EdgeInsets.only(right: 2.0),

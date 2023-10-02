@@ -8,8 +8,7 @@ import 'package:midesk/network/rest_api.dart';
 import '../utils/app_string.dart';
 
 class ChatRepository {
-  Future fetchChat(
-      {int page = 1, String? dataSearch = "", int index = 0}) async {
+  Future fetchChat({int page = 1, String? value = "", int index = 0}) async {
     try {
       final apiDioHttpProvider = DioHttpProvider();
       Map<String, dynamic>? paramss = {};
@@ -20,7 +19,7 @@ class ChatRepository {
         var params = {
           "page": page,
           "limit": 10,
-          "search": "name<like>$dataSearch",
+          "search": "name<like>$value",
           "order_by": "datecreate:desc,id:asc",
           "message_handle": 1,
         };
@@ -31,7 +30,7 @@ class ChatRepository {
           "page": page,
           "limit": 10,
           "order_by": "id:desc",
-          "search": "name<like>$dataSearch"
+          "search": "name<like>$value"
         };
         paramss = params;
       } else if (index == 2) {
@@ -39,7 +38,7 @@ class ChatRepository {
         var params = {
           "page": page,
           "limit": 10,
-          "search": "channel<=>chat,name<like>$dataSearch",
+          "search": "channel<=>chat,name<like>$value",
           "message_handle": 1
         };
         paramss = params;
@@ -48,7 +47,7 @@ class ChatRepository {
         var params = {
           "page": page,
           "limit": 10,
-          "search": "flag<=>1,name<like>$dataSearch"
+          "search": "flag<=>1,name<like>$value"
         };
         paramss = params;
       }
@@ -82,34 +81,6 @@ class ChatRepository {
       print(params);
       var response = await apiDioHttpProvider
           .dioGetRequest('${ConstantBase.getMessageDetail}$id', params: params);
-      return response;
-    } on TimeoutException {
-      return Future.error(AppString.textInternetFail);
-    } on BadRequestException {
-      return Future.error('Page not found');
-    } on PageNotFoundException {
-      return Future.error(AppString.textSearchFailNameContact);
-    } on SyntaxRequestException {
-      return Future.error('Check character!');
-    } on UnauthorisedException catch (e) {
-      return Future.error(e.toString());
-    }
-  }
-
-  Future fetchingMessage2(int page, String? id) async {
-    final apiDioHttpProvider = DioHttpProvider();
-
-    try {
-      Map<String, dynamic>? params = {
-        "page": '$page',
-        "limit": 10,
-        // "limit": '30',
-      };
-      //{{url}}api/v3/chat/chatdetail-key/3905531048227821508_2724886159161384491?limit=15&order_by=id:desc&page=1
-      print(params);
-      var response = await apiDioHttpProvider.dioGetRequest(
-          '${ConstantBase.getMessageDetail2}$id',
-          params: params);
       return response;
     } on TimeoutException {
       return Future.error(AppString.textInternetFail);

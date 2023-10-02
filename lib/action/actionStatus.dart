@@ -324,7 +324,7 @@ class actionChangeStatus {
                   children: [
                     Text(state.tags[index].name.toString()),
                     Container(
-                      color: state.tags[index].color.toString().HextoColor(),
+                      color: state.tags[index].color.toString().HexToColor(),
                       height: 20.0,
                       width: 20.0,
                     )

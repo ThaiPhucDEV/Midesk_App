@@ -30,8 +30,7 @@ class IsarService<T> {
   Future<Isar> openDB() async {
     if (Isar.instanceNames.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
-      await Isar.open(
-          [TicketsSchema, ChatMessageSchema, TagsSchema, TimeStampChatSchema],
+      await Isar.open([TicketsSchema, ChatMessageSchema, TagsSchema],
           // inspector: true,
           directory: dir.path);
     }
@@ -69,30 +68,30 @@ class IsarService<T> {
     // });
   }
 
-  Future checkDataExistsComment(ChatMessage data) async {
-    await openDB().then((value) async {
-      // await value.writeTxn(() => value.chatMessages.put(data));
-      var existsChat = value.chatMessages
-          .where()
-          .filter()
-          .id_channelEqualTo(data.id_channel)
-          .findAllSync();
-      if (existsChat.isNotEmpty) {
-        value.writeTxnSync(() {
-          for (var i in existsChat) {
-            value.chatMessages.deleteSync(i.id);
-          }
-          value.chatMessages.putSync(data);
-          // value.chatMessages.deleteSync(existsChat.id);)
-        });
-      } else {
-        value.writeTxnSync(() {
-          value.chatMessages.putSync(data);
-          print('DATA DUOC SAVEs ==>' + data.toString());
-        });
-      }
-    });
-  }
+  // Future checkDataExistsComment(ChatMessage data) async {
+  //   await openDB().then((value) async {
+  //     // await value.writeTxn(() => value.chatMessages.put(data));
+  //     var existsChat = value.chatMessages
+  //         .where()
+  //         .filter()
+  //         .id_channelEqualTo(data.id_channel)
+  //         .findAllSync();
+  //     if (existsChat.isNotEmpty) {
+  //       value.writeTxnSync(() {
+  //         for (var i in existsChat) {
+  //           value.chatMessages.deleteSync(i.id);
+  //         }
+  //         value.chatMessages.putSync(data);
+  //         // value.chatMessages.deleteSync(existsChat.id);)
+  //       });
+  //     } else {
+  //       value.writeTxnSync(() {
+  //         value.chatMessages.putSync(data);
+  //         print('DATA DUOC SAVEs ==>' + data.toString());
+  //       });
+  //     }
+  //   });
+  // }
 
   saveTags(var newTags) async {
     await openDB().then((value) {
@@ -231,6 +230,7 @@ class IsarService<T> {
       return data
           .where()
           .filter()
+          // .flagEqualTo(0)
           .typeContains('comment')
           .sortByDatecreateDesc()
           .findAll();

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 extension ColorExtension on String {
-  HextoColor() {
+  HexToColor() {
     var hexString = this;
     final buffer = StringBuffer();
     if (hexString.length == 6 || hexString.length == 7) buffer.write('ff');
@@ -25,6 +25,7 @@ class ColorHex {
   static const String kPriority = '#FF3C3C';
   static const String kComment = '#100F0F';
   static const String kColorBorderLine = '#E4E4E4';
+  static const String kBackgroundChat = '#E2E9F1';
 }
 
 // import 'package:flutter/material.dart';

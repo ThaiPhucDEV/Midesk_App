@@ -293,7 +293,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
               padding:
                   const EdgeInsets.symmetric(vertical: 2.0, horizontal: 3.0),
               child: itemTags(
-                  e.name, e.color.toString().HextoColor(), state, "Tag",
+                  e.name, e.color.toString().HexToColor(), state, "Tag",
                   id: e.idTag),
             ))
         .toList();
@@ -478,7 +478,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 Wrap(children: [
                   itemTags(
                       '${state.contact.relationTitle} ',
-                      state.contact.relationColor.HextoColor(),
+                      state.contact.relationColor.HexToColor(),
                       state,
                       "Relationship")
                 ]),
@@ -504,7 +504,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                 '${AppString.textGroup} :',
                 Wrap(children: [
                   _buildItemGroup('${state.contact.groupTitle} ',
-                      state.contact.groupColor.HextoColor(), state)
+                      state.contact.groupColor.HexToColor(), state)
                 ]),
                 dialogChip(
                   context,
@@ -1329,7 +1329,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     children: [
                       Text(item.name),
                       Container(
-                          color: item.color.toString().HextoColor(),
+                          color: item.color.toString().HexToColor(),
                           height: 20.0,
                           width: 20.0)
                     ],
@@ -1367,7 +1367,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                     children: [
                       Text(item.group_name),
                       Container(
-                          color: item.color.toString().HextoColor(),
+                          color: item.color.toString().HexToColor(),
                           height: 20.0,
                           width: 20.0)
                     ],
@@ -1428,7 +1428,7 @@ class _ScreenProfileState extends State<ScreenProfile> {
                                   Container(
                                       width: 30,
                                       height: 30,
-                                      color: item.color.HextoColor()),
+                                      color: item.color.HexToColor()),
                                   Expanded(
                                     child: Container(
                                         padding:

@@ -43,15 +43,38 @@ class ChatCubit extends Cubit<ChatState> {
     //   });
     // });
   }
+  int numPage = 0;
   void loadMoreChats() async {
     emit(state.copyWith(canLoadmore: true));
     if (state.canLoadmore == false) {
       return;
     }
-    emit(state.copyWith(page: state.page + 1));
-    print('pageToInt ${state.page}');
+    switch (state.index) {
+      case 0:
+        emit(state.copyWith(pageInbox: state.pageInbox + 1));
+        print('pageToInt pageInbox ${state.pageInbox}');
+        numPage = state.pageInbox;
+        break;
+      case 1:
+        emit(state.copyWith(pageComment: state.pageComment + 1));
+        print('pageToInt pageComment ${state.pageComment}');
+        numPage = state.pageComment;
+        break;
+      case 2:
+        emit(state.copyWith(pageLiveChat: state.pageLiveChat + 1));
+        print('pageToInt pageLiveChat ${state.pageLiveChat}');
+        numPage = state.pageLiveChat;
+        break;
+      case 3:
+        emit(state.copyWith(pageSolved: state.pageSolved + 1));
+        print('pageToInt pageSolved ${state.pageSolved}');
+        numPage = state.pageSolved;
+        break;
+    }
+    // emit(state.copyWith(page: state.page + 1));
+    // print('pageToInt ${state.page}');
     await ChatRepository()
-        .fetchChat(page: state.page, index: state.index)
+        .fetchChat(page: numPage, index: state.index)
         .then((value) async {
       List<ChatMessage> data = value['data']['data'] != null
           ? (value['data']['data'] as List)
@@ -97,6 +120,7 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(page: 1));
     if (index == 0) {
       IsarService().getAllChatFromInbox('inbox').then((value) async {
+        print('lengthh ' + value.length.toString());
         if (value.isNotEmpty) {
           if (first == true) {
             fetchChatUnRead().then((data) async {
@@ -366,7 +390,7 @@ class ChatCubit extends Cubit<ChatState> {
     emit(state.copyWith(status: StateStatus.loading));
 
     ChatRepository()
-        .fetchChat(dataSearch: data, index: state.index)
+        .fetchChat(value: data, index: state.index)
         .then((newsChat) {
       List<ChatMessage> data = newsChat['data']['data'] != null
           ? (newsChat['data']['data'] as List)

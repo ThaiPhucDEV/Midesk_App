@@ -18,12 +18,20 @@ class ChatState {
   bool firstSolved;
   bool firstComment;
   int page;
+  int pageInbox;
+  int pageComment;
+  int pageLiveChat;
+  int pageSolved;
   int index;
   String type;
   int timestamp;
   ChatState({
     this.chats = const [],
     this.page = 1,
+    this.pageInbox = 1,
+    this.pageComment = 1,
+    this.pageLiveChat = 1,
+    this.pageSolved = 1,
     this.index = 0,
     this.timestamp = 0,
     this.type = 'inbox',
@@ -40,6 +48,10 @@ class ChatState {
       String? mess,
       int? page,
       int? index,
+      int? pageInbox,
+      int? pageComment,
+      int? pageLiveChat,
+      int? pageSolved,
       int? timestamp,
       bool? firstLChat,
       bool? firstComment,
@@ -55,6 +67,10 @@ class ChatState {
       status: status ?? this.status,
       firstLChat: firstLChat ?? this.firstLChat,
       mess: mess ?? this.mess,
+      pageLiveChat: pageLiveChat ?? this.pageLiveChat,
+      pageSolved: pageSolved ?? this.pageSolved,
+      pageInbox: pageInbox ?? this.pageInbox,
+      pageComment: pageComment ?? this.pageComment,
       firstSolved: firstSolved ?? this.firstSolved,
       index: index ?? this.index,
       type: type ?? this.type,

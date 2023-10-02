@@ -52,21 +52,6 @@ class DataMessage {
 }
 
 @collection
-class TimeStampChat {
-  int timestamp;
-  final Id id;
-  TimeStampChat({this.timestamp = 0, this.id = -1});
-  TimeStampChat.empty({this.timestamp = 0, this.id = -1});
-
-  factory TimeStampChat.fromRawJson(Map<String, dynamic> jsonData) {
-    return TimeStampChat(timestamp: jsonData['lasted_timestamp'] ?? 0);
-  }
-
-  @override
-  String toString() => 'TimeStampChat(timestamp: $timestamp, id: $id)';
-}
-
-@collection
 class ChatMessage {
   bool seen;
   int id;
@@ -160,10 +145,12 @@ class ChatMessage {
         channel: jsonData['channel'] ?? "",
         id_channel: jsonData['id_channel'] ?? jsonData['key_id'] ?? "",
         id_page: jsonData['id_page'] ?? "",
-        id_key: jsonData['key_id'] ??
-            jsonData['id_key'] ??
-            jsonData['id_channel'] ??
-            "",
+        id_key: jsonData['type'] != 'comment'
+            ? jsonData['key_id'] ??
+                jsonData['id_key'] ??
+                jsonData['id_channel'] ??
+                ""
+            : jsonData['id'].toString(),
         avatar: jsonData['link'] ?? "assets/images/userunknow.png",
         assign_name:
             jsonData['assign_name'] == null ? "" : (jsonData['assign_name']));

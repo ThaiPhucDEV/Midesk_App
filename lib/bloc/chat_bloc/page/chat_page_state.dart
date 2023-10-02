@@ -35,7 +35,7 @@ class ChatsPageState {
       this.idChat = '',
       this.chatContact = const ChatContact.empty(),
       this.page = 1,
-      this.idTicket = true,
+      this.idTicket = false,
       this.status = Status.init,
       this.mess = ''});
 

@@ -567,7 +567,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                 margin: const EdgeInsets.only(
                                     left: 2.0, bottom: 2.0),
                                 decoration: BoxDecoration(
-                                    color: i.color.HextoColor(),
+                                    color: i.color.HexToColor(),
                                     borderRadius: const BorderRadius.all(
                                         Radius.circular(20.0))),
                                 padding: const EdgeInsets.symmetric(
@@ -790,7 +790,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.all(Radius.circular(15.0)),
-                  color: '#F4F4F4'.HextoColor(),
+                  color: '#F4F4F4'.HexToColor(),
                 ),
 
                 //  padding: EdgeInsets.all(15.0),   padding: EdgeInsets.fromLTRB(20.0, 20.0, 20.0, 0.0),
@@ -854,7 +854,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                           data[index]['fullname'] ??
                                               "null name",
                                           style: TextStyle(
-                                            color: '#69BC86'.HextoColor(),
+                                            color: '#69BC86'.HexToColor(),
                                             fontSize: 16.0,
                                           ),
                                           maxLines: 2,
@@ -1180,7 +1180,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                   children: [
                     Text(item.name.toString()),
                     Container(
-                      color: item.color.toString().HextoColor(),
+                      color: item.color.toString().HexToColor(),
                       height: 20.0,
                       width: 20.0,
                     )

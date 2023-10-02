@@ -56,7 +56,6 @@ class _ChatsScreenState extends State<ChatsScreen>
   Icon actionIcon = const Icon(Icons.search, color: Colors.white);
   void setupScrollController() {
     if (mounted) {
-      print(widget.scrollController?.position.extentAfter);
       if (widget.scrollController?.position.pixels ==
           widget.scrollController?.position.maxScrollExtent) {
         _cubit.loadMoreChats();

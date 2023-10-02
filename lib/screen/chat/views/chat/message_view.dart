@@ -212,7 +212,7 @@ class TextMessage extends StatelessWidget {
                   topRight: Radius.circular(12.0),
                   topLeft: Radius.circular(15.0),
                   bottomRight: Radius.circular(12.0)),
-          color: isSender ? 'D5F1FF'.HextoColor() : Colors.white),
+          color: isSender ? 'D5F1FF'.HexToColor() : Colors.white),
       child: message!.message.isEmpty
           ? (const Text(
               "Unknown",
