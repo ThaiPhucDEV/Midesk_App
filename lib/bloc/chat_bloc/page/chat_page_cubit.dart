@@ -4,6 +4,7 @@ import 'package:bloc/bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:midesk/model/chat/ChatMessage.dart';
 import 'package:midesk/respository/chat_respository.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 import 'package:midesk/service/socket/socket_service_chat.dart';
 import '../../../model/chat/MessageDetail.dart';
 import '../../../model/home/ticket/ticket/ticket_model.dart';
@@ -112,6 +113,13 @@ class ChatPageCubit extends Cubit<ChatsPageState> {
 
   Future fetchData({required String id, bool refresh = false}) async {
     emit(state.copyWith(status: Status.loading));
+    // IsarService().getDetailChat().then((value) {
+    //   // var newData = ResponseMessage.fromJson(value);
+    //   emit(state.copyWith(
+    //       status: Status.success,
+    //       // chatContact: newData.data.chatContact,
+    //       chatData: [value]));
+    // });
     await _chatPageRepository.fetchingMessage(1, id).then((value) {
       var newData = ResponseMessage.fromJson(value);
       if (newData.data.to < 10 || newData.data.total <= 10) {

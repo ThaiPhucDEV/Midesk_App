@@ -5,6 +5,7 @@ import 'package:midesk/model/user/User.dart';
 // import 'package:midesk/model/home/ticket/ticket/tags.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../model/chat/MessageDetail.dart';
 import '../../model/home/ticket/ticket/tags.dart';
 import '../../utils/app_string.dart';
 
@@ -30,7 +31,8 @@ class IsarService<T> {
   Future<Isar> openDB() async {
     if (Isar.instanceNames.isEmpty) {
       final dir = await getApplicationDocumentsDirectory();
-      await Isar.open([TicketsSchema, ChatMessageSchema, TagsSchema],
+      await Isar.open(
+          [TicketsSchema, ChatMessageSchema, TagsSchema, BaseMessengerSchema],
           // inspector: true,
           directory: dir.path);
     }
@@ -55,7 +57,6 @@ class IsarService<T> {
       //     value.chatMessages.putSync(data);
       //   });
       // }
-
       value.writeTxnSync(() => value.chatMessages.putSync(data));
       print('DATA DUOC SAVE ==>' + data.toString());
     });
@@ -189,7 +190,21 @@ class IsarService<T> {
   //   return;
   // }
 
-  Future checkTimeChatGreaterCondition(String condition) async {
+  Future saveDetailChats(ZaloMessenger data) async {
+    await openDB().then((value) async {
+      value.writeTxnSync(() {
+        value.baseMessengers.putSync(data);
+      });
+    });
+  }
+
+  Future<List<BaseMessenger>> getDetailChat() async {
+    return await openDB().then((isar) {
+      return isar.baseMessengers.where().findAll();
+    });
+  }
+
+  Future checkTime(String condition) async {
     final isar = await openDB();
     var dataChat = isar.chatMessages;
 

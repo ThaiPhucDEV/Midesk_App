@@ -2,10 +2,12 @@
 
 import 'dart:convert';
 
+import 'package:isar/isar.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
 
 import '../home/contacts/contact.dart';
 import '../home/ticket/ticket/tags.dart';
+part 'MessageDetail.g.dart';
 
 class ResponseMessage {
   final Data data;
@@ -23,6 +25,7 @@ class ResponseMessage {
   }
 }
 
+@Collection()
 class BaseMessenger {
   String channel;
   String message;
@@ -32,10 +35,10 @@ class BaseMessenger {
   String idKey;
   int userId;
   String createdBy;
-  int id;
+  Id id;
   int reply;
   int replyby;
-  dynamic name;
+  String name;
   String item;
   int datecreate;
   String avatar;
@@ -51,7 +54,7 @@ class BaseMessenger {
       this.reply = 0,
       this.replyby = 0,
       this.id = 0,
-      this.name = 0,
+      this.name = '',
       this.pageId = '',
       this.sender = '',
       this.keyId = '',

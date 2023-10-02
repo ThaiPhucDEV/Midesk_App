@@ -16,11 +16,8 @@ import '../../../navigation/router.dart';
 class MessageView extends StatelessWidget {
   BaseMessenger chat;
   int id;
-  MessageView({
-    Key? key,
-    required this.id,
-    required this.chat,
-  }) : super(key: key);
+  MessageView({Key? key, required this.id, required this.chat})
+      : super(key: key);
   final f = DateFormat('hh:mm a');
 
   @override
