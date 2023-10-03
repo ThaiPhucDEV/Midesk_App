@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:isar/isar.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/service/isar_service/isar_service.dart';
 
 import '../home/contacts/contact.dart';
 import '../home/ticket/ticket/tags.dart';
@@ -114,7 +115,7 @@ class ZaloMessenger extends BaseMessenger {
     required super.createdBy,
   });
   factory ZaloMessenger.fromJson(Map<String, dynamic> json) {
-    return ZaloMessenger(
+    var data = ZaloMessenger(
         datecreate: json['datecreate'] is int
             ? json['datecreate']
             : DateTime.tryParse(json['datecreate'])?.millisecondsSinceEpoch ??
@@ -138,6 +139,8 @@ class ZaloMessenger extends BaseMessenger {
         keyId: json['key_id'] ?? "",
         userId: int.tryParse(json['user_id']) ?? 0, //??
         createdBy: json['created_by'] ?? "");
+    IsarService().saveDetailChats(data);
+    return data;
   }
 }
 
@@ -218,14 +221,17 @@ class Data {
   final ChatData chatData;
   final int to;
   final int total;
+  final int idChat;
   const Data.empty(
       {this.chatContact = const ChatContact.empty(),
       this.to = -1,
       this.total = -1,
+      this.idChat = -1,
       this.chatData = const ChatData.empty()});
   Data(
       {required this.chatData,
       required this.chatContact,
+      required this.idChat,
       required this.to,
       required this.total}); ////this.chatContact
 
@@ -233,6 +239,7 @@ class Data {
     return Data(
         to: jsonData['to'] ?? jsonData['total'],
         total: jsonData['total'],
+        idChat: jsonData['id_chat'] ?? -1,
         chatContact: jsonData['chat_contact'] == null ||
                 jsonData['chat_contact'] == [] ||
                 jsonData['chat_contact'].isEmpty

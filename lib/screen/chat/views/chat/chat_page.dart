@@ -73,12 +73,12 @@ class ChatPageChild extends State<ChatPage> {
     // _cubit.fetchTicketClose(id: widget.chats.id.toString());
   }
 
-  @override
-  void dispose() {
-    _cubit.dispose();
-    _cubit.close();
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   _cubit.dispose();
+  //   _cubit.close();
+  //   super.dispose();
+  // }
 
   void setupScrollController() {
     if (scrollController.position.pixels ==
@@ -474,8 +474,9 @@ class ChatPageChild extends State<ChatPage> {
                         value: _cubit,
                         // create: (context) => CloseChatCubit(TicketRepository()),
                         child: ScreenCloseChat(
+                            id: state.data.idChat,
                             flag: widget.flag,
-                            chat: widget.chats.id.toString(),
+                            idkey: widget.idKey,
                             ticket: state.ticket),
                       );
                     }));

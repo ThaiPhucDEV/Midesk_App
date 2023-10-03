@@ -21,12 +21,14 @@ import '../../../../home_screen/bottomNav/ticket/item_ticket/item_priority.dart'
 class ScreenCloseChat extends StatefulWidget {
   ScreenCloseChat({
     super.key,
-    this.chat = '',
     this.flag = -1,
+    this.idkey = '-1',
+    this.id = -1,
     this.ticket = const Ticketdetail.empty(),
   });
-  String chat;
   int flag;
+  int id;
+  String idkey;
   Ticketdetail ticket;
   @override
   State<ScreenCloseChat> createState() => _ScreenCloseChatState();
@@ -67,12 +69,12 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
     // cubit.getCategorysCubit();
   }
 
-  @override
-  void dispose() {
-    // TODO: implement dispose
-    // cubit.close();
-    super.dispose();
-  }
+  // @override
+  // void dispose() {
+  //   // TODO: implement dispose
+  //   // cubit.close();
+  //   super.dispose();
+  // }
 
   bool visibility = false;
 
@@ -216,7 +218,7 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                           onTap: () {
                             showDialog(
                               context: context,
-                              builder: (context) {
+                              builder: (contextt) {
                                 return CupertinoAlertDialog(
                                   title: const Text("Create Ticket"),
                                   content: const Text(
@@ -224,7 +226,8 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                   actions: [
                                     TextButton(
                                         onPressed: () async {
-                                          Future.wait([
+                                          Navigator.pop(contextt);
+                                          await Future.wait([
                                             cubit.createChat(
                                                 idCate: state.onTapCategoryId,
                                                 title: state.ticket.title,
@@ -232,16 +235,16 @@ class _ScreenCloseChatState extends State<ScreenCloseChat> {
                                                     int.tryParse(state.idCate),
                                                 idRequester:
                                                     state.ticket.requester,
-                                                idTicket:
-                                                    int.parse(widget.chat),
+                                                idTicket: widget.id,
                                                 priority: state.ticket.priority,
                                                 idAgent:
                                                     state.ticket.assignAgent,
-                                                status: state.ticket.status)
-                                          ]);
-
-                                          Navigator.of(context).popUntil(
-                                              (route) => route.isFirst);
+                                                status: state.ticket.status),
+                                            cubit.nofitiCloseChat(widget.idkey)
+                                          ]).whenComplete(() {
+                                            Navigator.of(context).popUntil(
+                                                (route) => route.isFirst);
+                                          });
                                         },
                                         child: const Text('OK')),
                                     TextButton(
