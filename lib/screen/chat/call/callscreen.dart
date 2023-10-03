@@ -55,40 +55,41 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   CallStateEnum lastStreamState = CallStateEnum.CALL_INITIATION;
   bool hasLastStreamState = false;
 
+  bool flagIncomingCall = false;
+
   @override
   void dispose() {
     MifoneSdkFlutter.instance.removeHelperListen();
     MifoneSdkFlutter.instance.clean();
-    timer.cancel();
+
     _stopTimer();
     super.dispose();
   }
 
-  @override
-  deactivate() {
-    super.deactivate();
-    MifoneSdkFlutter.instance.removeHelperListen();
-    MifoneSdkFlutter.instance.clean();
-  }
+  // @override
+  // deactivate() {
+  //   super.deactivate();
+  //   MifoneSdkFlutter.instance.removeHelperListen();
+  //   MifoneSdkFlutter.instance.clean();
+  // }
 
   @override
   void initState() {
     super.initState();
     _startTimer();
-    getCurrentCallRemote();
+    //getCurrentCallRemote();
   }
 
   void _startTimer() {
     _timerDots = Timer.periodic(const Duration(milliseconds: 500), (timer) {
-      setState(() {
-        _dotCount = (_dotCount + 1) % 4;
-        _dotsNotifier.value = '.' * _dotCount;
-      });
+      _dotCount = (_dotCount + 1) % 4;
+      _dotsNotifier.value = '.' * _dotCount;
     });
   }
 
   void _stopTimer() {
     _timerDots.cancel();
+    timer.cancel();
   }
 
   void getCurrentCallRemote() {
@@ -104,13 +105,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
         }
       },
     );
-  }
-
-  @override
-  void setState(fn) {
-    if (mounted) {
-      super.setState(fn);
-    }
   }
 
   void _handleDtmf(String tone) {
@@ -149,7 +143,6 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     ];
 
     return [
-      // TextField để hiển thị số mình vừa nhấn
       Padding(
         padding: const EdgeInsets.all(8.0),
         child: TextField(
@@ -192,9 +185,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     MifoneSdkFlutter.instance.setEventListener(
       (event) {
         print("[CHECK CALL STATE] ${event.state.toString()}");
-        setState(() {
-          check = event.state.toString();
-        });
+        check = event.state.toString();
         if (check == 'CallStateEnum.CONFIRMED') {
           setState(() {
             checkConfir = true;
@@ -209,15 +200,12 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
             });
           });
           callId = MifoneSdkFlutter.instance.getCallId();
-        } else if (event.state.toString() == 'CallStateEnum.CONNECTING') {
-          String direct = MifoneSdkFlutter.instance.callDirect();
-          if (direct == "INCOMING") {
-            String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-            String callId = MifoneSdkFlutter.instance.getCallId();
-            CallService().makeFakeCallInComing(
-                callId: callId, name: remoteCall, phone: remoteCall);
-            CallService().listenerEvent(onEvent, context, callId, remoteCall);
-            print("INCOMING CALL 1:  $direct");
+        } else if (check == 'CallStateEnum.CONNECTING') {
+          String direction = MifoneSdkFlutter.instance.callDirect();
+          if (direction == 'INCOMING') {
+            flagIncomingCall = true;
+          } else {
+            flagIncomingCall = false;
           }
         } else if (check == 'CallStateEnum.ENDED' ||
             check == 'CallStateEnum.FAILED') {
@@ -232,12 +220,9 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
   }
 
   void _backToDialPad() {
-    CallService().endAllCalls();
-    setState(() {
-      isCheckEnableButton = false;
-    });
+    isCheckEnableButton = false;
     timer.cancel();
-    Navigator.of(context).pop();
+    Navigator.of(context).maybePop(true);
     MifoneSdkFlutter.instance.clean();
   }
 
@@ -249,10 +234,8 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     lastStreamState = newState;
     print("[CHECK CALL STATE] ${lastStreamState.toString()}");
 
-    if (lastStreamState == CallStateEnum.STREAM && !hasLastStreamState) {
-      setState(() {
-        isCheckEnableButton = true;
-      });
+    if (lastStreamState == 'CallStateEnum.STREAM' && !hasLastStreamState) {
+      isCheckEnableButton = true;
     }
   }
 
@@ -286,7 +269,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
     checkConfirm();
     Size sizeScreen = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: Colors.green,
+      backgroundColor: Colors.blue[300],
       body: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -361,7 +344,8 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                             width: 60,
                             height: 60,
                             decoration: BoxDecoration(
-                                color: checkMute ? Colors.white : Colors.green,
+                                color:
+                                    checkMute ? Colors.white : Colors.blue[300],
                                 borderRadius: BorderRadius.circular(100)),
                             child: Icon(
                                 checkMute ? Icons.mic_off_outlined : Icons.mic,
@@ -404,7 +388,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                             width: 60,
                             height: 60,
                             decoration: BoxDecoration(
-                                color: Colors.green,
+                                color: Colors.blue[300],
                                 borderRadius: BorderRadius.circular(100)),
                             child: const Icon(
                               Icons.keyboard_alt_outlined,
@@ -445,7 +429,9 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                             width: 60,
                             height: 60,
                             decoration: BoxDecoration(
-                                color: _speakerOn ? Colors.white : Colors.green,
+                                color: _speakerOn
+                                    ? Colors.white
+                                    : Colors.blue[300],
                                 borderRadius: BorderRadius.circular(100)),
                             child: Icon(
                                 _speakerOn
@@ -484,6 +470,7 @@ class _MyCallScreenWidget extends State<CallScreenWidget> {
                   child: IconButton(
                     onPressed: () {
                       MifoneSdkFlutter.instance.hangup();
+                      Navigator.of(context).maybePop(true);
                     },
                     icon: const Icon(
                       Icons.call_end,

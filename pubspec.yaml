@@ -125,6 +125,7 @@ dependencies:
   isar_generator: ^3.1.0+1
   html_unescape: ^2.0.0
   html_editor_enhanced: ^2.5.1
+  animated_text_kit: ^4.2.2
   # isar: ^3.0.0
   # isar_flutter_libs: ^3.1.0+1
   # package_info_plus: ^1.0.6

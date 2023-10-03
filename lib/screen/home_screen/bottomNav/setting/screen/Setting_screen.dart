@@ -343,7 +343,7 @@ class _SettingScreenState extends State<SettingScreen> {
                                       //     : "Unkown",
                                       userExtension!.isEmpty
                                           ? "Unknown"
-                                          : "${userExtension}",
+                                          : "$userExtension",
                                       style: const TextStyle(fontSize: 15),
                                     ),
                                     flex: 2,

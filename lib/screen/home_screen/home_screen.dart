@@ -11,11 +11,13 @@ import 'package:flutter_callkeep/flutter_callkeep.dart';
 import 'package:get/get.dart';
 import 'package:midesk/accessories/size/scale_size.dart';
 import 'package:midesk/accessories/style/HexColor.dart';
+import 'package:midesk/bloc/call/call_bloc_event.dart';
 import 'package:midesk/bloc/ticketNew_bloc/ticket_new_cubit.dart';
 import 'package:midesk/bloc/ticket_bloc_cubit/ticket_detail/ticket_detail_cubit.dart';
 import 'package:midesk/helper/db/database_helper.dart';
 import 'package:midesk/libs/auths/authorize.dart';
 import 'package:midesk/respository/firebase_push_token.dart';
+import 'package:midesk/screen/chat/call/call_incoming.dart';
 import 'package:midesk/screen/chat/call/callscreen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/contact/Contact_screen.dart';
 import 'package:midesk/screen/home_screen/bottomNav/ticket/Ticket_screen.dart';
@@ -59,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     scrollController = ScrollController();
     init();
-    listenerEvent(onEvent);
+    //listenerEvent(onEvent);
     // getDevicePushTokenVoIP();
     // CallService().getCurrentCall();
     super.initState();
@@ -128,32 +130,26 @@ class _HomeScreenState extends State<HomeScreen> {
   int selectedIndex = 0;
 
   int bottomSelectedIndex = 0;
+  bool statusCallback = false;
   @override
   Widget build(BuildContext context) {
     auth.init(userMap);
-    MifoneSdkFlutter.instance.setEventListener((event) {
+    MifoneSdkFlutter.instance.setEventListener((event) async {
       print("[DEBUG] State Call:  ${event.state.toString()}");
-      if (event.state.toString() == 'CallStateEnum.PROGRESS') {
+      if (event.state.toString() == 'CallStateEnum.CALL_INITIATION') {
         String direct = MifoneSdkFlutter.instance.callDirect();
         String remoteCall = MifoneSdkFlutter.instance.getRemoteIdentity();
-        String callId = MifoneSdkFlutter.instance.getCallId();
-        // CallService().makeFakeCallInComing(
-        //     callId: callId, name: remoteCall, phone: remoteCall);
-        Navigator.push(
-                context,
-                CupertinoPageRoute(
-                  builder: (context) => CallScreenWidget("TEST CALL"),
-                ));
+        final data = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => CallIncomingWidgets(remoteCall, 'Incoming call'),
+            ));
+        setState(() {
+          if (data != null) {
+            statusCallback = data;
+          }
+        });
       }
-      // else if (event.state.toString() == 'CallStateEnum.FAILED' || event.state.toString() == 'CallStateEnum.ENDED') {
-      //   CallService().endAllCalls();
-      // }else if(event.state.toString() == 'CallStateEnum.CONNECTING') {
-      //   Navigator.push(
-      //           context,
-      //           CupertinoPageRoute(
-      //             builder: (context) => CallScreenWidget("TEST CALL"),
-      //           ));
-      // }
     });
 
     SizeExtension().init(context);
@@ -399,7 +395,7 @@ class _HomeScreenState extends State<HomeScreen> {
             final data = event.data as CallKeepCallData;
             print('call answered: ${data.toMap()}');
             MifoneSdkFlutter.instance.answer();
-            
+
             if (callback != null) callback.call(event);
             break;
           case CallKeepEventType.callDecline:
